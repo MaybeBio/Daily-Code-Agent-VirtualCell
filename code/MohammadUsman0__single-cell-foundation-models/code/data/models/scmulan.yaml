@@ -1,0 +1,32 @@
+id: scmulan
+kind: model
+name: scMulan
+title: 'scMulan: a multitask generative pre-trained language model for single-cell analysis'
+year: 2024
+venue: RECOMB
+category: llm
+tags:
+- llm
+- text
+- generative
+modality: Single-cell
+architecture: Multitask Generative Pre-trained Language Model
+architecture_family: transformer-decoder
+key: Single-cell analysis
+links:
+  paper: https://doi.org/10.1007/978-1-0716-3989-4_57
+  code: https://github.com/SuperBianC/scMulan
+model_card:
+  species:
+  - human
+  license: MIT
+citation: 'Bian, Haiyang, Yixin Chen, Xiaomin Dong, Chen Li, Minsheng Hao, Sijie Chen, Jinyi Hu, Maosong
+  Sun, Lei Wei, and Xuegong Zhang. "scMulan: a multitask generative pre-trained language model for single-cell
+  analysis." In International Conference on Research in Computational Molecular Biology, pp. 479-482.
+  Cham: Springer Nature Switzerland, 2024.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1007/978-1-0716-3989-4_57
+- https://github.com/SuperBianC/scMulan
+review_basis: repo
+reviewed: false

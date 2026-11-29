@@ -1,0 +1,33 @@
+id: get
+kind: model
+name: GET
+aliases:
+- General Expression Transformer
+title: A foundation model of transcription across human cell types
+year: 2025
+venue: Nature
+category: seq2exp
+tags:
+- dna-sequence
+- scatac-seq
+modality: Chromatin Accessibility, Sequence Information
+architecture: Transformer
+inputs:
+- chromatin-accessibility
+- dna-sequence
+outputs:
+- expression-prediction
+- gene-regulatory-network
+key: Predicts gene expression in seen and unseen cell types and learns regulatory grammar across 213 human
+  cell types.
+links:
+  paper: https://doi.org/10.1038/s41586-024-08391-z
+  code: https://github.com/GET-Foundation/get_model
+citation: 'Fu, Xi, Shentong Mo, Alejandro Buendia, Anouchka P. Laurent, Anqi Shao, Maria del Mar Alvarez-Torres,
+  Tianji Yu et al. "A foundation model of transcription across human cell types." Nature 637, no. 8047
+  (2025): 965-973.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41586-024-08391-z
+review_basis: abstract
+reviewed: false

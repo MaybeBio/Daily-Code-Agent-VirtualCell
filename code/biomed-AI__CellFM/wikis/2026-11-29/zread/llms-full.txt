@@ -1,0 +1,3022 @@
+# Overview
+
+
+
+CellFM is a **large-scale foundation model** pre-trained on transcriptomics data from 100 million human cells, designed to revolutionize single-cell analysis through advanced deep learning techniques. This comprehensive overview introduces the core architecture, capabilities, and applications of CellFM for developers beginning their journey with this powerful biological AI system.
+
+## Architecture Overview
+
+CellFM employs a sophisticated transformer-based architecture specifically optimized for single-cell RNA sequencing data analysis. The model combines **retention mechanisms** with **LoRA parameter efficiency** to handle the massive scale and complexity of cellular transcriptomics data.
+
+```mermaid
+graph TB
+    A[Input Data] --> B[Gene Expression + Gene IDs]
+    B --> C[Value Encoder]
+    C --> D[Gene Embeddings]
+    D --> E[Retention Layers]
+    E --> F[Cell Representation]
+    F --> G[Value Decoder]
+    F --> H[Cellwise Decoder]
+    G --> I[Expression Reconstruction]
+    H --> J[Cell-wise Predictions]
+    
+    subgraph "Model Components"
+        C
+        E
+        G
+        H
+    end
+    
+    subgraph "Core Architecture"
+        D
+        F
+    end
+```
+
+The core model architecture consists of:
+
+- **ValueEncoder**: Processes raw expression values into embeddings [model.py#L171-L183](model.py#L171-L183)
+- **RetentionLayer**: Advanced attention mechanism for capturing long-range dependencies [retention.py#L224-L239](retention.py#L224-L239)  
+- **ValueDecoder**: Reconstructs expression patterns [model.py#L217-L235](model.py#L217-L235)
+- **CellwiseDecoder**: Generates cell-specific predictions [model.py#L244-L260](model.py#L244-L260)
+
+## Key Features and Capabilities
+
+CellFM offers a comprehensive suite of functionalities for single-cell analysis:
+
+| Feature | Description | Implementation |
+|---------|-------------|----------------|
+| **Pre-training Scale** | 100M+ human cells | Large-scale transformer architecture |
+| **Parameter Efficiency** | LoRA integration for fine-tuning | [lora.py](lora.py) with configurable rank |
+| **Multi-task Learning** | Cell annotation, gene function prediction, batch correction | Unified model with task-specific heads |
+| **Distributed Training** | Multi-node NPU support | [train.py](train.py) with parallel processing |
+| **Zero-shot Learning** | Apply to new cell types without training | Foundation model capabilities |
+
+### Model Configuration
+
+CellFM supports flexible configuration through the Config class [config.py#L1-L24](config.py#L1-L24):
+
+- **Architecture**: 1536 embedding dimensions, 40 encoder layers, 48 attention heads
+- **Training**: Learning rate scheduling with warm-up and decay
+- **Optimization**: Adam optimizer with mixed precision training
+- **Regularization**: Dropout (0.1) and gradient clipping for stability
+
+## Project Structure
+
+The CellFM repository is organized into logical components for ease of navigation and development:
+
+```
+CellFM/
+├── Core Model Components
+│   ├── model.py              # Main CellFM architecture
+│   ├── attention.py          # Attention mechanisms
+│   ├── retention.py          # Retention layer implementation
+│   └── lora.py               # LoRA parameter efficiency
+├── Training Infrastructure  
+│   ├── train.py              # Training script
+│   ├── config.py             # Model configurations
+│   ├── loss_function.py      # Loss functions
+│   └── metrics.py            # Evaluation metrics
+├── Data Processing
+│   ├── data_process.py       # Data preprocessing
+│   ├── utils.py              # Utility functions
+│   └── csv/                  # Gene metadata files
+├── Tutorials & Applications
+│   ├── CellAnnotation/       # Cell type annotation
+│   ├── BatchIntegration/     # Batch effect correction
+│   ├── Perturbation/         # Gene perturbation analysis
+│   └── ChemicalPerturbation/ # Chemical response modeling
+└── Deployment Scripts
+    ├── 1node_train.sh        # Single-node training
+    ├── scheduler_sc100m.sh   # Training scheduler
+    └── worker_sc100m.sh      # Worker node setup
+```
+
+## Supported Applications
+
+CellFM provides comprehensive tutorials covering major single-cell analysis tasks:
+
+1. **Cell Type Annotation**: Automated cell type identification using pre-trained knowledge
+2. **Gene Function Prediction**: Binary and multi-class gene functional annotation
+3. **Batch Effect Correction**: Integration of datasets from different platforms
+4. **Perturbation Response Analysis**: Understanding gene and chemical perturbations
+5. **Cell-type-specific lncRNA Identification**: Novel non-coding RNA discovery
+
+Each application includes detailed Jupyter notebooks with step-by-step guidance and example datasets.
+
+## Getting Started
+
+To begin using CellFM, follow this logical progression through the documentation:
+
+1. **[Quick Start](2-quick-start)**: Basic installation and first model usage
+2. **[Installation and Setup](3-installation-and-setup)**: Detailed environment configuration
+3. **[Data Preprocessing Pipeline](4-data-preprocessing-pipeline)**: Prepare your single-cell data
+
+For developers ready to dive deeper into the technical implementation:
+
+- **[CellFM Core Model Design](5-cellfm-core-model-design)**: Detailed architecture analysis
+- **[ERetNet Framework Implementation](6-eretnet-framework-implementation)**: Advanced retention mechanisms
+- **[Training Configuration and Hyperparameters](8-training-configuration-and-hyperparameters)**: Optimization strategies
+
+CellFM represents a significant advancement in single-cell analysis, bringing foundation model capabilities to the field of computational biology. Its scalable architecture and comprehensive application support make it an ideal platform for both research and production environments.
+
+# Quick Start
+
+
+
+Welcome to CellFM, a large-scale foundation model pre-trained on transcriptomics of 100 million human cells. This guide will help you get started with CellFM quickly, from installation to running your first experiments.
+
+## System Architecture Overview
+
+CellFM follows a transformer-based architecture specifically designed for single-cell transcriptomics analysis. The system consists of several key components working together to provide comprehensive single-cell analysis capabilities.
+
+```mermaid
+graph TB
+    A[Raw Single-Cell Data<br/>(h5/h5ad format)] --> B[Data Preprocessing<br/>process.ipynb]
+    B --> C[CellFM Model<br/>Transformer Architecture]
+    C --> D[Training Pipeline<br/>train.py]
+    C --> E[Applications]
+    
+    E --> F[Cell Annotation]
+    E --> F2[Gene Function Prediction]
+    E --> F3[Batch Effect Correction]
+    E --> F4[Perturbation Analysis]
+    E --> F5[lncRNA Identification]
+    
+    G[Pre-trained Weights<br/>HuggingFace] --> C
+    H[Configuration<br/>config.py] --> C
+```
+
+## Prerequisites and Installation
+
+### System Requirements
+
+- Python 3.9
+- MindSpore 2.2.10 (primary framework)
+- Optional: PyTorch (for certain tutorials)
+- NPU/GPU support recommended for training
+
+### Environment Setup
+
+Create a conda environment and install dependencies:
+
+```bash
+# Create conda environment
+conda create -n CellFM python=3.9
+conda activate CellFM
+
+# Install core dependencies
+pip install mindspore==2.2.10
+pip install scanpy==1.10
+pip install scib==1.1.5
+
+# Optional dependencies for specific tutorials
+pip install gears torch
+```
+
+## Project Structure
+
+![CellFM Project Structure](https://github.com/biomed-AI/CellFM/blob/main/figures/model.png?raw=true)
+
+The CellFM repository is organized as follows:
+
+| Component | Description | Key Files |
+|-----------|-------------|-----------|
+| **Core Model** | Main CellFM implementation | [model.py](model.py#L14), [config.py](config.py#L1) |
+| **Training** | Training scripts and utilities | [train.py](train.py#L33), [1node_train.sh](1node_train.sh#L1) |
+| **Data Processing** | Preprocessing pipelines | [data_process.py](data_process.py), [tutorials/process.ipynb](tutorials/process.ipynb) |
+| **Applications** | Tutorial notebooks | [tutorials/](tutorials/) directory |
+| **Configuration** | Model and training configs | [config.py](config.py#L1) |
+
+## Quick Start: Three Steps to CellFM
+
+### Step 1: Data Preparation
+
+CellFM accepts single-cell data in h5 or h5ad format. Use the preprocessing pipeline to prepare your data:
+
+```python
+# Reference: tutorials/process.ipynb
+import scanpy as sc
+# Load your single-cell data
+adata = sc.read_h5ad('your_data.h5ad')
+# Follow the preprocessing steps in process.ipynb
+```
+
+> [!TIP]
+> The preprocessing pipeline includes filtering, normalization, and formatting steps specific to CellFM's requirements. Always use the provided [process.ipynb](tutorials/process.ipynb) notebook as a reference.
+
+### Step 2: Model Training
+
+Choose between single-device or distributed training:
+
+#### Single Device Training
+```bash
+python train.py --data HumanPBMC --batch 4 --epoch 5 --load_pretrain
+```
+
+#### Distributed Training (8 devices)
+```bash
+bash 1node_train.sh train 4 5 HumanPBMC
+```
+
+| Parameter | Description | Default |
+|-----------|-------------|---------|
+| `--data` | Dataset name (must be in datasets folder) | Required |
+| `--batch` | Batch size per device | 4 |
+| `--epoch` | Number of training epochs | 1 |
+| `--load_pretrain` | Load pre-trained weights | False |
+| `--lora` | LoRA rank for parameter-efficient fine-tuning | 0 |
+| `--workpath` | Working directory path | Current directory |
+
+### Step 3: Run Applications
+
+CellFM supports various downstream tasks. Here's how to get started with each:
+
+#### Cell Type Annotation
+```bash
+# Zero-shot annotation
+cd tutorials/CellAnnotation/
+jupyter notebook CellAnnotation_zeroshot.ipynb
+
+# Fine-tuning for specific datasets
+jupyter notebook CellAnnotation_finetune.ipynb
+```
+
+#### Gene Function Prediction
+```bash
+# Binary classification
+jupyter notebooks/tutorials/BinaryclassGeneFunction.ipynb
+
+# Multi-class classification  
+jupyter notebooks/tutorials/MulticlassGeneFunction.ipynb
+```
+
+#### Batch Effect Correction
+```bash
+cd tutorials/BatchIntegration/
+jupyter notebook BatchIntegration.ipynb
+```
+
+## Configuration Options
+
+CellFM provides flexible configuration through [config.py](config.py#L1). Key parameters include:
+
+| Category | Parameter | Description | Value Range |
+|----------|-----------|-------------|-------------|
+| **Model Architecture** | `enc_dims` | Encoder dimension | 1536 |
+| | `enc_nlayers` | Number of encoder layers | 40 |
+| | `enc_num_heads` | Number of attention heads | 48 |
+| **Training** | `start_lr` | Starting learning rate | 1e-7 |
+| | `max_lr` | Maximum learning rate | 1e-6 |
+| | `nonz_len` | Non-zero gene length | 2048 |
+| **Optimization** | `lora` | LoRA rank for efficient tuning | 0-64 |
+| | `dropout` | Dropout rate | 0.1 |
+
+> [!TIP]
+> For most applications, start with the default [Config](config.py#L1) class. Use [Config_80M](config.py#L27) for smaller-scale experiments or when working with limited computational resources.
+
+## Next Steps
+
+Now that you have CellFM running, explore the advanced features and applications:
+
+- **[Installation and Setup](3-installation-and-setup)**: Detailed environment configuration
+- **[Data Preprocessing Pipeline](4-data-preprocessing-pipeline)**: Comprehensive data preparation guide  
+- **[Cell Type Annotation](11-cell-type-annotation)**: Deep dive into cell annotation workflows
+- **[Gene Function Prediction](12-gene-function-prediction)**: Advanced gene analysis techniques
+
+## Troubleshooting Common Issues
+
+| Issue | Solution |
+|-------|----------|
+| **Memory errors** | Reduce batch size or use gradient accumulation |
+| **Slow training** | Enable mixed precision with `--fp16` flag |
+| **Poor convergence** | Adjust learning rate in [config.py](config.py#L2) |
+| **Data format errors** | Ensure data follows preprocessing pipeline in [process.ipynb](tutorials/process.ipynb) |
+
+For more detailed troubleshooting and advanced configurations, refer to the specific documentation pages linked above.
+
+# Installation and Setup
+
+
+
+This guide provides comprehensive instructions for setting up CellFM, a foundation model for single-cell analysis. CellFM is built on MindSpore framework and requires specific environment configurations for optimal performance.
+
+## System Requirements
+
+CellFM requires specific hardware and software configurations to run effectively:
+
+| Component | Minimum Requirement | Recommended |
+|-----------|-------------------|-------------|
+| Python | 3.9 | 3.9+ |
+| GPU | CUDA-compatible | NVIDIA A100/V100 |
+| Memory | 16GB RAM | 32GB+ RAM |
+| Storage | 50GB free space | 100GB+ SSD |
+
+## Environment Setup
+
+### Create Conda Environment
+
+Start by creating a dedicated conda environment for CellFM:
+
+```bash
+conda create -n CellFM python=3.9
+conda activate CellFM
+```
+
+### Core Dependencies Installation
+
+Install the essential packages required for CellFM:
+
+```bash
+# Core MindSpore framework
+pip install mindspore==2.2.10
+
+# Single-cell analysis libraries
+pip install scanpy==1.10
+pip install scib==1.1.5
+```
+
+### Optional Dependencies
+
+Depending on your specific use cases, you may want to install additional packages:
+
+```bash
+# For perturbation analysis
+pip install gears
+
+# For compatibility with other frameworks
+pip install torch
+```
+
+> [!TIP]
+> MindSpore requires specific CUDA versions (10.1, 11.1, or 11.6). Ensure your system's CUDA installation matches these requirements and that the CUDA libraries are in your LD_LIBRARY_PATH.
+
+## Project Structure Overview
+
+Understanding the CellFM project structure helps with navigation and configuration:
+
+```mermaid
+graph TD
+    A[CellFM Root] --> B[Core Modules]
+    A --> C[Training Scripts]
+    A --> D[Tutorials]
+    A --> E[Configuration]
+    A --> F[Data Files]
+    
+    B --> B1[model.py]
+    B --> B2[attention.py]
+    B --> B3[retention.py]
+    B --> B4[loss_function.py]
+    
+    C --> C1[train.py]
+    C --> C2[1node_train.sh]
+    C --> C3[scheduler_sc100m.sh]
+    
+    D --> D1[CellAnnotation/]
+    D --> D2[GeneFunction/]
+    D --> D3[BatchIntegration/]
+    D --> D4[Perturbation/]
+    
+    E --> E1[config.py]
+    E --> E2[Config classes]
+    
+    F --> F1[csv/]
+    F --> F2[gene_info.csv]
+```
+
+## Configuration Setup
+
+CellFM uses configuration classes to manage model parameters and training settings. The main configuration is defined in [config.py](config.py):
+
+### Default Configuration
+```python
+class Config:
+    start_lr = 1e-7
+    max_lr = 1e-6
+    min_lr = 5e-7
+    lora = 0
+    nonz_len = 2048
+    mask_len = 2048
+    filt_len = 200
+    dropout = 0.1
+    enc_dims = 1536
+    enc_nlayers = 40
+    enc_num_heads = 48
+    # ... additional parameters
+```
+
+### 80M Model Configuration
+For smaller models, use [Config_80M](config.py#L27):
+```python
+class Config_80M:
+    start_lr = 1e-7
+    max_lr = 1e-6
+    min_lr = 5e-7
+    factor = 5
+    enc_nlayers = 2  # Reduced from 40
+    dec_dims = 512
+    dec_nlayers = 6
+    # ... additional parameters
+```
+
+## Training Environment Setup
+
+### Single Node Training
+
+For basic training setup, use the provided scripts:
+
+```bash
+# Basic single-node training
+bash 1node_train.sh
+
+# Training with checkpoint support
+bash 1node_train-checkpoint.sh
+```
+
+### Distributed Training Configuration
+
+CellFM supports distributed training across multiple nodes. The training script [train.py](train.py) includes distributed setup:
+
+```python
+# Distributed training initialization
+if args.dist:
+    ms.set_auto_parallel_context(
+        parallel_mode=ms.ParallelMode.DATA_PARALLEL, 
+        parameter_broadcast=True,
+        gradients_mean=True,
+        comm_fusion={"allreduce": {"mode": "auto", "config": None}},
+    )
+    init()
+    rank_id = get_rank()
+    rank_size = get_group_size()
+```
+
+### Key Training Parameters
+
+| Parameter | Description | Default Value |
+|-----------|-------------|---------------|
+| `--dist` | Enable distributed training | False |
+| `--npu` | NPU device ID | 0 |
+| `--epoch` | Number of training epochs | 1 |
+| `--batch` | Batch size | 4 |
+| `--lora` | LoRA parameter efficiency | 0 |
+| `--data` | Dataset name | Required |
+| `--workpath` | Working directory path | Current directory |
+
+## Tutorial Environment Setup
+
+Each tutorial may have specific requirements. For example, the Chemical Perturbation tutorial includes its own [setup.py](tutorials/ChemicalPerturbation/setup.py) and [requirements.txt](tutorials/ChemicalPerturbation/requirements.txt):
+
+### Chemical Perturbation Tutorial Setup
+```bash
+cd tutorials/ChemicalPerturbation/
+pip install -r requirements.txt
+python setup.py install
+```
+
+> [!TIP]
+> Some tutorials require specific versions of dependencies. Always check the individual tutorial directories for additional setup instructions before running the notebooks.
+
+## Verification and Testing
+
+After installation, verify your setup by running a simple import test:
+
+```python
+import mindspore as ms
+import scanpy as sc
+import numpy as np
+
+print(f"MindSpore version: {ms.__version__}")
+print(f"Scanpy version: {sc.__version__}")
+print("CellFM environment setup complete!")
+```
+
+## Troubleshooting Common Issues
+
+### CUDA Version Conflicts
+If you encounter CUDA-related errors, ensure your system has the correct CUDA version installed and accessible:
+
+```bash
+# Check CUDA version
+nvcc --version
+
+# Check MindSpore CUDA detection
+python -c "import mindspore; print(mindspore.get_context())"
+```
+
+### Memory Issues
+For memory-related problems during training, consider:
+- Reducing batch size in training scripts
+- Using gradient checkpointing
+- Enabling mixed precision training
+
+### Import Errors
+If you experience import errors, verify:
+- Conda environment is activated
+- All dependencies are installed
+- Python version compatibility (3.9 required)
+
+## Next Steps
+
+After successful installation, proceed to the [Data Preprocessing Pipeline](4-data-preprocessing-pipeline) to prepare your datasets for CellFM training. For a quick start, you can also visit the [Quick Start](2-quick-start) guide to run your first CellFM experiment.
+
+For detailed understanding of the model architecture, explore the [CellFM Core Model Design](5-cellfm-core-model-design) documentation.
+
+# Data Preprocessing Pipeline
+
+
+
+The Data Preprocessing Pipeline in CellFM is a comprehensive system designed to transform raw single-cell RNA sequencing data into the format required for training the foundation model. This pipeline handles data loading, filtering, normalization, gene mapping, and sequence preparation with built-in masking strategies for self-supervised learning.
+
+## Architecture Overview
+
+```mermaid
+flowchart TD
+    A[Raw scRNA-seq Data] --> B[SCrna Class]
+    B --> C[Data Loading & Filtering]
+    C --> D[Gene Mapping]
+    D --> E[Normalization]
+    E --> F[Prepare Class]
+    F --> G[Sequence Processing]
+    G --> H[Masking Strategy]
+    H --> I[Padding & Batching]
+    I --> J[Training Ready Dataset]
+    
+    K[Gene Info CSV] --> D
+    L[HGNC Database] --> D
+```
+
+The pipeline consists of two main components working in sequence:
+
+1. **SCrna Class** ([data_process.py#L105-L140](data_process.py#L105-L140)): Handles raw data loading, filtering, and initial processing
+2. **Prepare Class** ([data_process.py#L19-L103](data_process.py#L19-L103)): Manages sequence preparation, masking, and formatting for model input
+
+## Data Loading and Initial Processing
+
+The `SCrna` class serves as the primary interface for loading and preprocessing single-cell RNA sequencing data:
+
+```python
+class SCrna():
+    def __init__(self, path, data, filt_len=(200,2048), prep=False):
+```
+
+### Key Features
+
+- **Multi-format Support**: Handles both `.h5ad` and 10x Genomics `.h5` formats [data_process.py#L109-L112](data_process.py#L109-L112)
+- **Gene Filtering**: Applies configurable gene count filters (default: 200-2048 genes per cell) [data_process.py#L107-L108](data_process.py#L107-L108)
+- **Quality Control**: Optional preprocessing with cell and gene filtering [data_process.py#L125-L128](data_process.py#L125-L128)
+
+### Gene Mapping System
+
+The pipeline uses a comprehensive gene mapping system that references multiple databases:
+
+- **Primary Reference**: `gene_info.csv` containing 24,078 genes with metadata [csv/gene_info.csv#L1](csv/gene_info.csv#L1)
+- **HGNC Integration**: Human Gene Nomenclature Committee database for gene name standardization [tutorials/process.ipynb#L60-L77](tutorials/process.ipynb#L60-L77)
+- **Alias Resolution**: Maps gene aliases and previous symbols to current HGNC-approved names
+
+## Data Normalization and Transformation
+
+### Normalization Strategy
+
+The pipeline implements a two-stage normalization approach:
+
+1. **Library Size Normalization**: Scales expression to 10,000 reads per cell [data_process.py#L120](data_process.py#L120)
+2. **Log Transformation**: Applies `log1p` transformation for variance stabilization [data_process.py#L36](data_process.py#L36)
+
+```python
+def normalize(self, data, read):
+    data = np.log1p(data/read*1e4).astype(np.float32)
+    return data, read
+```
+
+### Data Compression
+
+Raw expression data is converted to sparse integer format to reduce memory usage while preserving biological information [data_process.py#L120-L121](data_process.py#L120-L121).
+
+## Sequence Preparation and Masking
+
+The `Prepare` class transforms normalized data into sequences suitable for transformer-based models:
+
+### Core Parameters
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `pad_len` | - | Maximum sequence length |
+| `mask_ratio` | 0.2 | Proportion of genes to mask for self-supervised learning |
+| `random` | False | Masking strategy (deterministic vs random) |
+| `zero_len` | None | Number of zero-expression genes to include |
+
+### Masking Strategies
+
+The pipeline implements sophisticated masking strategies for pretraining:
+
+1. **Gene Expression Masking**: Masks 20% of expressed genes [data_process.py#L58-L72](data_process.py#L58-L72)
+2. **Zero Padding**: Includes zero-expression genes with selective masking [data_process.py#L44-L57](data_process.py#L44-L57)
+3. **Attention Masking**: Creates attention masks to handle variable sequence lengths [data_process.py#L100-L103](data_process.py#L100-L103)
+
+```python
+def mask(self, nzdata):
+    seq_len = len(nzdata)
+    l = int(self.mask_ratio * seq_len)
+    # Implementation details...
+```
+
+## Dataset Construction Pipeline
+
+The `build_dataset` function orchestrates the entire preprocessing pipeline through a series of map operations:
+
+```mermaid
+flowchart LR
+    A[Raw Data] --> B[Separate Non-zero/Zero]
+    B --> C[Sample Genes]
+    C --> D[Compress Data]
+    D --> E[Normalize]
+    E --> F[Apply Masks]
+    F --> G[Pad Sequences]
+    G --> H[Batch Data]
+```
+
+### Processing Steps
+
+1. **Data Separation**: Identifies non-zero and zero expression genes [data_process.py#L159-L161](data_process.py#L159-L161)
+2. **Gene Sampling**: Samples genes based on expression weights [data_process.py#L162-L165](data_process.py#L162-L165)
+3. **Compression**: Creates compressed representations for efficient processing [data_process.py#L166-L173](data_process.py#L166-L173)
+4. **Masking Application**: Applies masking strategies for self-supervised learning [data_process.py#L185-L188](data_process.py#L185-L188)
+5. **Padding**: Ensures uniform sequence length [data_process.py#L189-L192](data_process.py#L189-L192)
+
+## Tutorial Integration
+
+The pipeline includes comprehensive tutorials demonstrating real-world usage:
+
+- **Basic Processing**: Complete workflow from raw data to processed dataset [tutorials/process.ipynb#L1-L345](tutorials/process.ipynb#L1-L345)
+- **Gene Function Prediction**: Specialized preprocessing for gene function tasks [tutorials/process.ipynb#L353-L398](tutorials/process.ipynb#L353-L398)
+- **Train/Validation Split**: Strategic data splitting for model evaluation [tutorials/process.ipynb#L324-L327](tutorials/process.ipynb#L324-L327)
+
+## Key Implementation Insights
+
+> [!TIP]
+> The pipeline uses weighted sampling for gene selection, where highly expressed genes have higher probability of being included in the sequence. This preserves biological signal while managing computational complexity [data_process.py#L88-L94](data_process.py#L88-L94).
+
+> [!TIP]
+> The masking strategy distinguishes between training (80% deterministic masking) and inference (random masking) modes, enabling flexible deployment scenarios [data_process.py#L52-L69](data_process.py#L52-L69).
+
+## Next Steps
+
+After completing data preprocessing, you can proceed to:
+
+- **[CellFM Core Model Design](5-cellfm-core-model-design)**: Understanding how the preprocessed data feeds into the model architecture
+- **[Training Configuration and Hyperparameters](8-training-configuration-and-hyperparameters)**: Configuring training parameters for your preprocessed dataset
+- **[Cell Type Annotation](11-cell-type-annotation)**: Applying the model to specific downstream tasks
+
+The preprocessing pipeline ensures that your single-cell data is optimally formatted for training CellFM's foundation model, maintaining biological fidelity while enabling efficient machine learning workflows.
+
+# CellFM Core Model Design
+
+
+
+The CellFM model represents a sophisticated foundation model architecture specifically designed for single-cell transcriptomics analysis. This documentation explores the core architectural components, design principles, and implementation details that enable CellFM to handle the unique challenges of single-cell data including sparsity, high dimensionality, and batch effects.
+
+## Architecture Overview
+
+CellFM implements a transformer-based architecture with specialized encoders and decoders tailored for gene expression data. The model consists of four primary components working in concert: a main CellFM class, ValueEncoder for expression encoding, and two complementary decoders for reconstruction tasks.
+
+```mermaid
+graph TB
+    A[Input Data] --> B[CellFM Model]
+    B --> C[ValueEncoder]
+    B --> D[Retention Layers]
+    B --> E[ValueDecoder]
+    B --> F[CellwiseDecoder]
+    
+    C --> G[Expression Embeddings]
+    D --> H[Contextual Features]
+    E --> I[Gene-wise Predictions]
+    F --> J[Cell-wise Predictions]
+    
+    subgraph "Core Components"
+        B
+        C
+        D
+        E
+        F
+    end
+    
+    subgraph "Outputs"
+        I
+        J
+        K[Classification Head]
+    end
+```
+
+## Core Model Components
+
+### CellFM Main Class
+
+The `CellFM` class serves as the central orchestrator of the entire architecture [model.py#L14-L170]. It manages the embedding layers, attention mechanisms, and coordinates between encoding and decoding operations.
+
+**Key Architecture Elements:**
+
+- **Gene Embeddings**: Learnable embeddings for each gene with dimension `cfg.enc_dims` [model.py#L24-L26]
+- **CLS Token**: Special classification token for global cell representation [model.py#L27]
+- **Zero Embedding**: Dedicated embedding for handling zero values in sparse data [model.py#L28]
+- **Retention Layers**: Multi-layer attention mechanism for contextual understanding [model.py#L32-L38]
+
+> [!TIP]
+> The model uses a dual-phase encoding strategy where the first half of retention layers handles masked attention while the second half processes unmasked sequences, enabling robust handling of sparse single-cell data.
+
+### ValueEncoder Architecture
+
+The `ValueEncoder` transforms raw gene expression values into meaningful embeddings [model.py#L171-L194]. This component is critical for handling the unique characteristics of single-cell data:
+
+- **Expression Processing**: Uses a feed-forward network to encode expression values [model.py#L174]
+- **Mask Handling**: Separates processing of masked vs. unmasked expression values [model.py#L185-L188]
+- **Flexible Input**: Supports both 2D and 3D input tensors for different use cases
+
+### Dual Decoder System
+
+CellFM employs two complementary decoder architectures for different reconstruction perspectives:
+
+#### ValueDecoder
+Focuses on gene-wise expression reconstruction [model.py#L217-L243]:
+- **Architecture**: Two-layer feed-forward network with LeakyReLU activation [model.py#L222-L224]
+- **Zero Prediction**: Optional zero-inflated prediction head for handling dropout events [model.py#L227-L234]
+
+#### CellwiseDecoder
+Implements cell-wise reconstruction through attention mechanisms [model.py#L244-L270]:
+- **Attention Mechanism**: Uses batch matrix multiplication for cell-gene interactions [model.py#L264]
+- **Zero Detection**: Separate zero prediction branch for dropout modeling [model.py#L258-L259]
+
+## Data Flow and Processing Pipeline
+
+The model processes input data through a sophisticated pipeline that handles the unique challenges of single-cell transcriptomics:
+
+```mermaid
+flowchart LR
+    A[Raw Expression] --> B[ValueEncoder]
+    C[Gene Indices] --> D[Gene Embeddings]
+    B --> E[Expression Embeddings]
+    D --> E
+    E --> F[CLS Token Addition]
+    F --> G[Retention Layers]
+    G --> H[Split Embeddings]
+    H --> I[ValueDecoder]
+    H --> J[CellwiseDecoder]
+    I --> K[Gene Predictions]
+    J --> L[Cell Predictions]
+```
+
+**Encoding Process** [model.py#L87-L118]:
+1. **Gene Embedding Lookup**: Retrieves gene-specific embeddings [model.py#L89]
+2. **Expression Encoding**: Processes expression values through ValueEncoder [model.py#L90]
+3. **Length Scaling**: Applies sequence length normalization [model.py#L91]
+4. **Token Composition**: Combines gene and expression embeddings with CLS token [model.py#L96-L98]
+5. **Retention Processing**: Applies multi-layer attention with masking [model.py#L102-L117]
+
+**Decoding and Loss Computation** [model.py#L125-L169]:
+The model supports multiple loss functions depending on configuration:
+- **Reconstruction Loss**: MSE loss for both gene-wise and cell-wise predictions [model.py#L150-L152]
+- **Zero-Inflated Loss**: Binary cross-entropy for dropout modeling [model.py#L154-L157]
+- **Classification Loss**: Cross-entropy for cell type classification [model.py#L158-L166]
+
+## Configuration and Scalability
+
+CellFM supports flexible configuration through the `Config` class [config.py#L1-L26]:
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `enc_dims` | 1536 | Embedding dimension for encoder layers |
+| `enc_nlayers` | 40 | Number of retention layers |
+| `enc_num_heads` | 48 | Number of attention heads |
+| `nonz_len` | 2048 | Maximum non-zero genes per cell |
+| `add_zero` | False | Enable zero-inflated modeling |
+| `pad_zero` | True | Zero padding strategy |
+
+> [!TIP]
+> The model architecture is designed to scale from 80M parameter configurations for rapid prototyping to full-scale models for production use, with the `Config_80M` class providing a lightweight alternative [config.py#L27-L57].
+
+## Advanced Features
+
+### Classification Head
+
+When enabled, CellFM includes a sophisticated classification mechanism [model.py#L41-L58]:
+- **Cluster Embeddings**: Learnable representations for each cell type [model.py#L44-L46]
+- **Dual Classification**: Both attention-based and projection-based classifiers [model.py#L136-L140]
+- **Class Weighting**: Supports imbalanced datasets through configurable weights [model.py#L42-L43]
+
+### LoRA Integration
+
+The model supports Low-Rank Adaptation for parameter-efficient fine-tuning [model.py#L35], enabling rapid adaptation to new tasks or domains while maintaining the foundation model's capabilities.
+
+## Implementation Considerations
+
+The CellFM architecture demonstrates several key design principles for single-cell foundation models:
+
+1. **Sparsity Handling**: Specialized mechanisms for zero-inflated data and variable gene detection
+2. **Scalability**: Modular design supporting different model sizes and computational budgets
+3. **Flexibility**: Multi-task learning capabilities for reconstruction, classification, and zero-shot inference
+4. **Efficiency**: Optimized attention patterns and memory management for large-scale single-cell datasets
+
+This architectural design enables CellFM to serve as a versatile foundation model for various single-cell analysis tasks while maintaining high performance and computational efficiency.
+
+## Next Steps
+
+For deeper understanding of the attention mechanisms, explore [ERetNet Framework Implementation](6-eretnet-framework-implementation). To understand parameter-efficient adaptation strategies, see [LoRA Parameter Efficiency](7-lora-parameter-efficiency). For practical training guidance, refer to [Training Configuration and Hyperparameters](8-training-configuration-and-hyperparameters).
+
+# ERetNet Framework Implementation
+
+
+
+The ERetNet (Efficient Retention Network) framework represents a novel approach to sequence modeling in single-cell analysis, combining retention mechanisms with parameter-efficient training strategies. This implementation leverages the retention concept as an alternative to traditional attention mechanisms, offering improved computational efficiency and memory management for large-scale genomic data processing.
+
+## Core Architecture Components
+
+### Multi-Head Retention Mechanism
+
+The **MHRetention** class forms the cornerstone of the ERetNet framework, implementing a retention-based alternative to multi-head attention [retention.py#L55-L160]. Unlike standard attention that computes pairwise relationships across all positions, retention employs a more efficient approach:
+
+- **Query-Key-Value-Update Projections**: The mechanism uses four parallel projections (Q, K, V, U) with Xavier initialization scaled by sequence length [retention.py#L71-L75]
+- **Kernel Processing**: Applies ReLU activation to queries and keys through the **Kernel** class [retention.py#L47-L53]
+- **Gated Computation**: Utilizes element-wise multiplication with the U projection for gated output control [retention.py#L153]
+
+The retention computation follows a streamlined flow: `O = Q × (K^T × V) ⊙ U`, where ⊙ denotes element-wise multiplication. This design reduces computational complexity from O(n²) in traditional attention to more efficient operations suitable for long genomic sequences.
+
+### Retention Layers
+
+Two primary layer types implement the retention mechanism:
+
+1. **RetentionLayer**: Standard retention layer with alpha scaling for residual connections [retention.py#L224-L247]
+2. **CrossRetentionLayer**: Cross-attention variant using dual retention mechanisms for inter-sequence processing [retention.py#L197-L222]
+
+Both layers incorporate **SRMSNorm** (Simplified Root Mean Square Normalization) [retention.py#L17-L30] and **GatedLinearUnit** components [retention.py#L161-L196] for enhanced stability and non-linear transformations.
+
+### Integration with CellFM Architecture
+
+The ERetNet framework integrates seamlessly with the CellFM model architecture through the **RetentionLayer** instantiation in the encoder stack [model.py#L32-L38]:
+
+```python
+self.encoder=nn.CellList([
+    RetentionLayer(
+        cfg.enc_dims,cfg.enc_num_heads,cfg.enc_nlayers,
+        cfg.enc_dropout*i/cfg.enc_nlayers, cfg.lora,cfg.recompute
+    )
+    for i in range(cfg.enc_nlayers)
+])
+```
+
+The encoder processes gene expression data through a two-phase approach:
+1. **First Half**: Standard retention with positional masking [model.py#L102-L107]
+2. **Second Half**: Enhanced retention with zero-aware masking [model.py#L112-L117]
+
+## Key Design Features
+
+### Parameter Efficiency with LoRA
+
+The framework implements **LoRA (Low-Rank Adaptation)** for parameter-efficient fine-tuning [retention.py#L93-L105]. Key aspects include:
+
+- **Adaptive Weight Combination**: LoRA weights are combined with base weights using the `combine_weight()` method
+- **Selective Integration**: LoRA can be toggled per layer through the `lora` parameter
+- **Memory Optimization**: Low-rank matrices significantly reduce trainable parameters during fine-tuning
+
+### Normalization Strategies
+
+The implementation employs multiple normalization approaches:
+
+| Component | Normalization Type | Purpose |
+|-----------|-------------------|---------|
+| Pre-retention | SRMSNorm | Input stabilization |
+| Inner-retention | SRMSNorm | Head-wise normalization |
+| Post-retention | LayerNorm | Residual connection normalization |
+| FFN | SRMSNorm | Gated unit normalization |
+
+### Computational Optimizations
+
+Several optimizations enhance training efficiency:
+
+1. **Recompute Support**: Optional gradient recomputation for memory savings [retention.py#L208-L211]
+2. **Structured Dropout**: Progressive dropout scaling across layers [model.py#L35]
+3. **Batch Processing**: Efficient batch matrix operations for multi-head computations
+
+## Memory and Performance Considerations
+
+### Sequence Length Scaling
+
+The framework adapts to varying sequence lengths through dynamic scaling:
+
+- **Beta Scaling**: Weight initialization scales with `(lth*8)^-0.25` for longer sequences [retention.py#L70]
+- **Alpha Scaling**: Residual connections use `(2*lth)^0.25` scaling [retention.py#L234]
+- **Length-aware Processing**: Adaptive masking based on zero-padding patterns
+
+### Masking Strategies
+
+Sophisticated masking handles sparse genomic data:
+
+- **Sequence Masking**: Zero-aware masking for variable-length sequences [model.py#L101]
+- **Attention Masking**: Position-aware masking for valid computation regions [model.py#L109-L111]
+- **Value Positioning**: Length-scale normalization for position encoding [model.py#L91]
+
+## Framework Advantages
+
+The ERetNet implementation provides several key benefits for single-cell analysis:
+
+1. **Computational Efficiency**: Reduced complexity compared to traditional attention mechanisms
+2. **Memory Optimization**: LoRA integration and recompute support for large-scale training
+3. **Scalability**: Adaptive scaling for varying sequence lengths and batch sizes
+4. **Flexibility**: Modular design supporting both standard and cross-attention patterns
+
+> [!TIP]
+> The retention mechanism's gated computation (U projection) provides crucial control over information flow, enabling more efficient processing of sparse genomic data compared to traditional attention mechanisms.
+
+> [!TIP]
+> The two-phase encoder design with different masking strategies optimizes both local feature extraction and global context integration for single-cell expression analysis.
+
+## Next Steps
+
+For understanding how ERetNet integrates with the broader architecture, explore [CellFM Core Model Design](5-cellfm-core-model-design). To learn about parameter-efficient training strategies, see [LoRA Parameter Efficiency](7-lora-parameter-efficiency). For practical applications, refer to [Cell Type Annotation](11-cell-type-annotation) and [Gene Function Prediction](12-gene-function-prediction).
+
+# LoRA Parameter Efficiency
+
+
+
+CellFM implements Low-Rank Adaptation (LoRA) as a parameter-efficient fine-tuning strategy that enables rapid adaptation to specific biological tasks without modifying the core pretrained weights. This approach dramatically reduces memory requirements while maintaining model performance across diverse single-cell analysis scenarios.
+
+## LoRA Architecture Overview
+
+The LoRA implementation in CellFM follows a rank decomposition strategy where weight updates are represented as the product of two low-rank matrices. For each linear transformation in the retention mechanism, LoRA injects trainable low-rank matrices alongside the frozen pretrained weights.
+
+```mermaid
+graph TD
+    A[Input Features] --> B[Original Linear Layer]
+    A --> C[LoRA Block A: down-projection]
+    C --> D[LoRA Block B: up-projection]
+    D --> E[Scaling Factor α/r]
+    B --> F[Addition]
+    E --> F
+    F --> G[Output Features]
+    
+    style C fill:#e1f5fe
+    style D fill:#e1f5fe
+    style E fill:#e1f5fe
+```
+
+## Core LoRA Implementation
+
+### LoRA Block Structure
+
+The fundamental LoRA block ([`lora.py`](lora.py#L8-L29)) implements a two-layer bottleneck architecture:
+
+- **Matrix A**: Down-projects from input dimension to rank `r` (default 16)
+- **Matrix B**: Up-projects from rank `r` back to output dimension
+- **Scaling factor**: α controls the magnitude of LoRA contributions
+
+```python
+class lora_block(nn.Cell):
+    def __init__(self, in_dims, out_dims, hid_dims=16, shard=None):
+        super().__init__()
+        self.dim = in_dims
+        self.alpha = 1
+        self.A = nn.Dense(in_dims, hid_dims, has_bias=False, weight_init='normal')
+        self.B = nn.Dense(hid_dims, out_dims, has_bias=False, weight_init='zeros')
+```
+
+The initialization strategy is critical: Matrix A uses normal initialization while Matrix B starts with zeros, ensuring the LoRA contribution begins at zero and gradually adapts during training.
+
+### Integration with Retention Mechanism
+
+LoRA is seamlessly integrated into the multi-head retention layers ([`retention.py`](retention.py#L63-L64), [`retention.py`](retention.py#L170-L171)). When `lora > 0`, the system creates LoRA blocks for all projection layers:
+
+- **Query, Key, Value projections** in MHRetention
+- **Update and Output projections** in both MHRetention and GatedLinearUnit
+
+> [!TIP]
+> The conditional LoRA activation allows the same model architecture to support both full fine-tuning (lora=0) and parameter-efficient fine-tuning (lora>0) modes without code changes.
+
+## Parameter Efficiency Analysis
+
+### Memory Savings Calculation
+
+The parameter reduction follows the formula: `Original: d×d → LoRA: d×r + r×d = 2×d×r`
+
+For CellFM's configuration ([`config.py`](config.py#L11)):
+- **Embedding dimension**: 1536
+- **Default LoRA rank**: 16
+- **Reduction ratio**: 2×16/1536 ≈ 2.1% of original parameters
+
+### Computational Flow
+
+During forward pass ([`retention.py`](retention.py#L117-L123)), LoRA contributions are computed and added to the original projections:
+
+```python
+if self.lora > 0:
+    q_, k_, v_, u_ = self.lora_compute(x, y)
+    q = self.add(q, q_)
+    k = self.add(k, k_)
+    v = self.add(v, v_)
+    u = self.add(u, u_)
+```
+
+This design maintains the original computational graph while adding minimal overhead.
+
+## Weight Merging Strategy
+
+CellFM implements an efficient weight merging mechanism ([`retention.py`](retention.py#L99-L105), [`retention.py`](retention.py#L177-L181)) that combines LoRA weights with the original weights:
+
+```python
+def combine_weight(self):
+    self.q_proj.weight = self.q_proj.weight + self.lora_q.update_weight()
+    # ... similar for other projections
+    self.lora = 0  # Disable LoRA after merging
+```
+
+The [`update_weight()`](lora.py#L22-L25) method computes the effective LoRA weight matrix as `B^T × A × α`, which can be directly added to the original weights.
+
+> [!TIP]
+> Weight merging enables deployment without LoRA overhead, converting the adapted model back to standard architecture while preserving learned adaptations.
+
+## Configuration and Usage
+
+### LoRA Configuration Options
+
+The system provides flexible LoRA configuration through the Config class ([`config.py`](config.py#L5), [`config.py`](config.py#L32)):
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `lora` | 0 | LoRA rank (0 disables LoRA) |
+| `alpha` | 0 | Scaling factor (defaults to 1) |
+
+### Distributed Training Support
+
+LoRA blocks support distributed training through the `set_shard()` method ([`lora.py`](lora.py#L19-L21)), enabling data and model parallelism:
+
+```python
+def set_shard(self, dp, mp):
+    self.A.matmul.shard(((dp,1),(1,1)))
+    self.B.matmul.shard(((dp,1),(1,1)))
+```
+
+## Biological Applications
+
+The parameter-efficient design makes CellFM particularly suitable for:
+
+- **Rapid task adaptation**: Fine-tune for specific cell types or conditions
+- **Multi-task learning**: Maintain separate LoRA weights for different biological questions
+- **Resource-constrained environments**: Deploy on limited hardware while maintaining performance
+
+For practical implementation examples, see the fine-tuning tutorials in [Cell Type Annotation](11-cell-type-annotation) and [Gene Function Prediction](12-gene-function-prediction), which demonstrate LoRA adaptation strategies for specific biological applications.
+
+# Training Configuration and Hyperparameters
+
+
+
+This comprehensive guide covers the training configuration and hyperparameter setup for CellFM, providing developers with the essential parameters needed to effectively train and fine-tune the model for various single-cell analysis tasks.
+
+## Configuration Classes
+
+CellFM provides two main configuration classes tailored for different model scales and training scenarios:
+
+### Base Configuration (Config)
+
+The primary configuration class [`Config`](config.py#L1-L26) defines the core hyperparameters for the full-scale CellFM model:
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `start_lr` | 1e-7 | Initial learning rate |
+| `max_lr` | 1e-6 | Maximum learning rate |
+| `min_lr` | 5e-7 | Minimum learning rate |
+| `nonz_len` | 2048 | Non-zero sequence length |
+| `mask_len` | 2048 | Mask sequence length |
+| `filt_len` | 200 | Filter length for data preprocessing |
+| `dropout` | 0.1 | Dropout rate |
+| `enc_dims` | 1536 | Encoder dimension |
+| `enc_nlayers` | 40 | Number of encoder layers |
+| `enc_num_heads` | 48 | Number of attention heads in encoder |
+| `enc_dropout` | 0.1 | Encoder dropout rate |
+| `temp` | 0.2 | Temperature parameter |
+| `eps` | 1e-2 | Epsilon value for numerical stability |
+| `recompute` | True | Enable gradient recomputation |
+| `sim` | 0.8 | Similarity threshold |
+| `ttl_step` | 1e5 | Total training steps |
+
+### Compact Configuration (Config_80M)
+
+The [`Config_80M`](config.py#L27-L57) class is optimized for the 80M parameter model variant with additional decoder parameters:
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `factor` | 5 | Scaling factor for model architecture |
+| `lamb` | 10 | Lambda regularization parameter |
+| `nb_features` | 256 | Number of features |
+| `dec_dims` | 512 | Decoder dimension |
+| `dec_nlayers` | 6 | Number of decoder layers |
+| `dec_num_heads` | 16 | Number of attention heads in decoder |
+| `dec_dropout` | 0.1 | Decoder dropout rate |
+| `num_cls` | 80 | Number of classes for classification |
+| `platforms` | 27 | Number of platforms |
+
+## Training Pipeline Configuration
+
+### Model Architecture Setup
+
+The training pipeline begins with establishing the computational context and model architecture:
+
+```python
+ms.set_context(
+    device_target='Ascend', 
+    mode=ms.GRAPH_MODE,
+    device_id=args.npu,
+)
+cfg=Config()
+cfg.enc_dims=1536
+cfg.enc_nlayers=40
+cfg.enc_num_heads=48
+cfg.lora=args.lora
+cfg.add_zero=False
+cfg.pad_zero=True
+```
+
+### Data Preparation and Preprocessing
+
+The data preparation involves filtering and masking operations:
+
+- **Filter Length**: `(cfg.filt_len, cfg.nonz_len)` - Controls gene filtering and sequence length
+- **Mask Ratio**: 0.2 - Proportion of sequence to mask during training
+- **Padding**: Enabled with `pad_zero=True` for consistent batch processing
+
+### Optimization Configuration
+
+The optimizer setup uses Adam with specific hyperparameters:
+
+| Parameter | Value | Purpose |
+|-----------|-------|---------|
+| Learning Rate | 1e-7 | Initial learning rate |
+| Epsilon | 1e-8 | Numerical stability |
+| Beta1 | 0.9 | First moment decay rate |
+| Beta2 | 0.95 | Second moment decay rate |
+
+### Mixed Precision Training
+
+CellFM employs mixed precision training for efficiency:
+
+```python
+update_cell=nn.DynamicLossScaleUpdateCell(1,2,1000)
+wrapper=WrapperWithLossScaleCell(model.to_float(ms.float16),optimizer,update_cell)
+```
+
+> [!TIP]
+> The dynamic loss scaling with initial value 1, growth factor 2, and maximum scale 1000 helps prevent gradient underflow in FP16 training while maintaining numerical stability.
+
+## Loss Functions
+
+### Masked Mean Squared Error
+
+The [`MaskedMSE`](loss_function.py#L8-L45) loss function provides robust training with optional masking:
+
+- **Masking Support**: Handles variable-length sequences through masking
+- **Numerical Stability**: Uses FP32 computation for loss calculation
+- **Logging Integration**: Built-in loss monitoring via ScalarSummary
+
+### Loss Function Selection
+
+Depending on the training task, CellFM supports multiple loss functions:
+- **MaskedMSE**: For reconstruction tasks
+- **BCE**: For binary classification tasks
+- **NLL_loss**: For multi-class classification tasks
+
+## Training Scripts and Distributed Setup
+
+### Single Node Training
+
+The [`1node_train.sh`](1node_train.sh#L1-L40) script orchestrates single-node training with distributed data parallelism:
+
+- **Worker Count**: Configurable number of worker processes
+- **Batch Size**: User-specified batch size per worker
+- **Epochs**: User-specified training epochs
+- **Pretrained Loading**: Option to load pretrained weights
+
+### Distributed Training Configuration
+
+For large-scale training, CellFM supports distributed setup with:
+
+```bash
+export MS_WORKER_NUM=$ttl          # Number of worker processes
+export MS_SCHED_HOST=127.0.0.1     # Scheduler IP address
+export MS_SCHED_PORT=$port         # Scheduler port
+export MS_ROLE=MS_SCHED/MS_WORKER  # Process roles
+```
+
+### Checkpoint Management
+
+Training checkpoints are configured with:
+
+- **Save Frequency**: Every 5000 steps
+- **Retention**: Maximum 2 checkpoints
+- **Async Saving**: Disabled for consistency
+- **Integrated Save**: Disabled for distributed scenarios
+
+## Training Workflow
+
+```mermaid
+flowchart TD
+    A[Initialize Config] --> B[Set Context & Model]
+    B --> C[Load & Preprocess Data]
+    C --> D[Setup Distributed Training]
+    D --> E[Configure Optimizer & Loss]
+    E --> F[Initialize Checkpointing]
+    F --> G[Start Training Loop]
+    G --> H[Monitor Loss & Metrics]
+    H --> I[Save Checkpoints]
+    I --> J{Training Complete?}
+    J -->|No| G
+    J -->|Yes| K[Final Model Export]
+```
+
+## Key Training Considerations
+
+### Memory Management
+
+- **Gradient Recomputation**: Enabled (`recompute=True`) to reduce memory usage
+- **Mixed Precision**: FP16 training with FP32 loss computation
+- **LoRA Support**: Configurable LoRA rank for parameter-efficient fine-tuning
+
+### Hyperparameter Tuning Guidelines
+
+> [!TIP]
+> For optimal performance, consider scaling the learning rate proportionally with batch size and adjusting the temperature parameter based on task complexity. The default configuration is optimized for single-cell RNA-seq data with typical gene expression distributions.
+
+### Monitoring and Debugging
+
+Training progress is monitored through:
+- **Loss Tracking**: Every 20 steps via LossMonitor
+- **Summary Collection**: Comprehensive metrics logging
+- **Checkpoint Verification**: Automatic checkpoint path tracking
+
+## Next Steps
+
+For practical implementation details, see [Distributed Training Setup](9-distributed-training-setup) for scaling across multiple nodes, or explore [Loss Functions and Metrics](10-loss-functions-and-metrics) for deeper understanding of the optimization objectives.
+
+# Distributed Training Setup
+
+
+
+CellFM implements a sophisticated distributed training framework built on MindSpore's parallel computing capabilities, designed specifically for large-scale single-cell RNA sequencing (scRNA-seq) model training across multiple nodes and devices. The setup supports both data parallelism and gradient synchronization, enabling efficient training of models with billions of parameters.
+
+## Architecture Overview
+
+The distributed training architecture follows a scheduler-worker pattern with the following key components:
+
+```mermaid
+graph TB
+    A[Scheduler Process] --> B[Worker Process 0]
+    A --> C[Worker Process 1]
+    A --> D[Worker Process N]
+    B --> E[Data Parallel Training]
+    C --> F[Data Parallel Training]
+    D --> G[Data Parallel Training]
+    E --> H[Gradient AllReduce]
+    F --> H
+    G --> H
+    H --> I[Parameter Update]
+    I --> E
+    I --> F
+    I --> G
+```
+
+The system utilizes MindSpore's communication primitives for efficient gradient aggregation and parameter synchronization across multiple Ascend NPU devices.
+
+## Core Training Components
+
+### Main Training Script
+
+The primary training logic is implemented in [`train.py`](train.py#L33-L143), which handles both single-node and distributed training modes. Key aspects include:
+
+**Argument parsing and initialization**:
+- `--dist` flag enables distributed training mode [train.py#L36]
+- Device configuration for Ascend NPU targets [train.py#L45-L49]
+- Rank and size detection for distributed setup [train.py#L51-L52]
+
+**Distributed context configuration**:
+```python
+if args.dist:
+    ms.set_auto_parallel_context(
+        parallel_mode=ms.ParallelMode.DATA_PARALLEL, 
+        parameter_broadcast=True,
+        gradients_mean=True,
+        comm_fusion={"allreduce": {"mode": "auto", "config": None}},
+    )
+    init()
+    rank_id = get_rank()
+    rank_size = get_group_size()
+```
+[train.py#L66-L76]
+
+### Distributed Training Scripts
+
+#### Single Node Training
+
+The [`1node_train.sh`](1node_train.sh#L1-L40) script orchestrates local distributed training:
+
+**Environment setup**:
+- Sets `MS_WORKER_NUM` to control worker processes [1node_train.sh#L18]
+- Configures scheduler host and port [1node_train.sh#L19-L20]
+- Implements process synchronization through file-based signaling [1node_train.sh#L61-L65]
+
+**Process management**:
+- Launches one scheduler process [1node_train.sh#L23]
+- Spawns multiple worker processes in parallel [1node_train.sh#L25-L33]
+- Each worker receives unique `MS_NODE_ID` for identification [1node_train.sh#L28]
+
+#### Multi-Node Training
+
+For large-scale deployments, CellFM provides specialized scripts:
+
+**Scheduler script** ([`scheduler_sc100m.sh`](scheduler_sc100m.sh#L1-L47)):
+- Configures 32 total workers across multiple nodes [scheduler_sc100m.sh#L25]
+- Sets up network communication parameters [scheduler_sc100m.sh#L28-L29]
+- Handles scheduler initialization and coordination
+
+**Worker script** ([`worker_sc100m.sh`](worker_sc100m.sh#L1-L42)):
+- Manages worker process allocation across nodes [worker_sc100m.sh#L25-L33]
+- Implements distributed job execution with proper node identification
+- Supports scaling to hundreds of NPU devices
+
+## Advanced Training Features
+
+### Loss Scale Management
+
+CellFM implements dynamic loss scaling for numerical stability in mixed-precision training:
+
+**Loss scale wrapper** ([`utils.py`](utils.py#L116-L158)):
+- Custom `WrapperWithLossScaleCell` extends MindSpore's training cell
+- Handles overflow detection across distributed devices [utils.py#L97-L106]
+- Implements gradient clipping and scaling [utils.py#L133-L150]
+
+**Overflow detection**:
+- Distributed status checking via all-reduce operations [utils.py#L99]
+- Automatic loss scale adjustment based on overflow conditions [utils.py#L153-L157]
+
+### Checkpoint Management
+
+The training system includes robust checkpoint handling:
+
+**Checkpoint configuration** [train.py#L122-L127]:
+- Configurable save intervals (every 5000 steps)
+- Limited checkpoint retention (maximum 2 files)
+- Integrated save disabled for distributed consistency
+
+**Rank-specific storage** [train.py#L130]:
+- Each rank saves to separate directories
+- Only rank 0 handles summary collection and checkpoint saving
+
+### Dataset Distribution
+
+Data parallelism is implemented through careful dataset sharding:
+
+**Dataset building** [train.py#L88-L96]:
+- Rank-aware data distribution
+- Proper padding and zero handling
+- Batch size configuration per device
+
+## Configuration Management
+
+Training parameters are centralized in [`config.py`](config.py#L1-L57):
+
+**Model architecture parameters**:
+- Encoder dimensions: 1536 [config.py#L11]
+- Number of layers: 40 [config.py#L12]
+- Attention heads: 48 [config.py#L13]
+
+**Training hyperparameters**:
+- Learning rate range: 1e-7 to 1e-6 [config.py#L2-L4]
+- Sequence length: 2048 [config.py#L7-L8]
+- Dropout rate: 0.1 [config.py#L10]
+
+## Performance Optimization
+
+### Memory Management
+
+The system implements several memory optimization strategies:
+
+**Gradient checkpointing** [config.py#L17]:
+- Recomputation enabled for memory efficiency
+- Trade-off between computation and memory usage
+
+**Mixed precision training**:
+- FP16 computation for reduced memory footprint [train.py#L105]
+- Dynamic loss scaling for numerical stability
+
+### Communication Optimization
+
+**Gradient fusion** [train.py#L71]:
+- Automatic all-reduce fusion for improved bandwidth utilization
+- Configurable communication patterns
+
+**Parameter broadcasting** [train.py#L69]:
+- Efficient parameter synchronization across ranks
+- Reduced communication overhead
+
+## Usage Guidelines
+
+### Local Development
+
+For single-node distributed training:
+```bash
+bash 1node_train.sh train.py 4 100 dataset_name
+```
+
+### Production Deployment
+
+For multi-node training:
+1. Deploy scheduler script on head node
+2. Launch worker scripts on compute nodes
+3. Monitor training through rank-specific logs
+
+### Monitoring and Debugging
+
+**Log management**:
+- Separate log files per worker process
+- Scheduler coordination logs for synchronization tracking
+- Performance metrics collection via MindSpore SummaryCollector
+
+**Checkpoint recovery**:
+- Automatic checkpoint path tracking [train.py#L140-L143]
+- Rank-aware checkpoint loading
+- Pretrained model integration support
+
+This distributed training setup enables CellFM to scale efficiently across multiple nodes while maintaining training stability and performance, making it suitable for large-scale single-cell analysis tasks.
+
+For comprehensive training configuration details, see [Training Configuration and Hyperparameters](8-training-configuration-and-hyperparameters). To understand the underlying model architecture, refer to [CellFM Core Model Design](5-cellfm-core-model-design).
+
+# Loss Functions and Metrics
+
+
+
+The loss functions and metrics in CellFM are specifically designed to handle the unique challenges of single-cell data analysis, including sparse expression profiles, batch effects, and perturbation response modeling. This comprehensive suite provides both training optimization and evaluation capabilities across different biological tasks.
+
+## Loss Functions Architecture
+
+CellFM implements three primary loss functions that cater to different learning objectives, each with support for distributed training and masked operations for handling missing data.
+
+### Masked Mean Squared Error (MaskedMSE)
+
+The `MaskedMSE` class implements a flexible mean squared error loss that can handle partial masking of data points, essential for single-cell data where certain genes or cells may have missing measurements [loss_function.py#L8-L44].
+
+```python
+class MaskedMSE(nn.Cell):
+    def __init__(self, tag=None, shard=None):
+        # Supports distributed training through shard configuration
+        # Includes loss logging with ScalarSummary
+```
+
+The key features include:
+- **Mask Support**: Handles missing or unreliable measurements by computing loss only on valid data points
+- **Distributed Training**: Implements parallel sharding for data and model parallelism through `set_shard()` method [loss_function.py#L24-L30]
+- **Loss Logging**: Automatic scalar summary logging for monitoring during training
+
+### Binary Cross-Entropy (BCE)
+
+The BCE implementation is optimized for binary classification tasks common in cell annotation and gene function prediction [loss_function.py#L46-L85]. It employs numerical stability techniques and supports masked operations.
+
+Key implementation details:
+- **Numerical Stability**: Uses clamping with `ops.clamp(pred, 1e-12, 1)` to prevent log(0) errors [loss_function.py#L76]
+- **Efficient Computation**: Concatenates positive and negative logits for vectorized operations
+- **Mask Integration**: Supports per-sample masking for handling ambiguous or incomplete annotations
+
+### Negative Log-Likelihood Loss (NLL_loss)
+
+The NLL loss is designed for multi-class classification scenarios with configurable reduction strategies and ignore index support [loss_function.py#L87-L114].
+
+## Comprehensive Metrics Suite
+
+CellFM provides specialized metrics for different biological applications, from basic accuracy measurements to sophisticated perturbation response evaluation.
+
+### Classification Metrics
+
+#### Binary Accuracy
+The `BinaryACC` metric implements threshold-based binary classification accuracy with configurable decision thresholds [metrics.py#L14-L29].
+
+#### Multi-class Annotation Metrics
+The `annote_metric` class provides comprehensive evaluation for cell type annotation tasks, including accuracy, macro F1, weighted F1, macro precision, and macro recall [metrics.py#L30-L62].
+
+| Metric | Purpose | Implementation |
+|--------|---------|----------------|
+| Accuracy | Overall classification rate | `tp.sum()/self.ttl` |
+| Macro F1 | Unweighted average across classes | `np.nanmean(f1)` |
+| Weighted F1 | Class-frequency weighted average | `np.nansum(f1*(num/self.ttl))` |
+| Macro Precision | Unweighted precision average | `np.nanmean(tp/np.maximum(tp+fp,0.1))` |
+| Macro Recall | Unweighted recall average | `np.nanmean(tp/np.maximum(tp+fn,0.1))` |
+
+#### F1 Score Implementation
+The dedicated `F1` class offers both macro and weighted F1 score calculations with efficient confusion matrix tracking [metrics.py#L63-L91].
+
+### Perturbation Response Metrics
+
+The `perturb_metric` class implements the most sophisticated evaluation framework, designed specifically for assessing perturbation response accuracy [metrics.py#L93-L160].
+
+> [!TIP]
+> The perturbation metrics implement three different correlation strategies: PCC1 (direct correlation), PCC2 (differential correlation relative to source), and PCC3 (differential correlation relative to control), providing comprehensive evaluation from multiple biological perspectives.
+
+#### Perturbation Evaluation Pipeline
+
+```mermaid
+flowchart TD
+    A[Perturbation Input] --> B[Group by Perturbation ID]
+    B --> C[Aggregate Predictions & Targets]
+    C --> D[Extract DE Gene Indices]
+    D --> E[Compute Multiple Metrics]
+    E --> F[PCC1: Direct Correlation]
+    E --> G[PCC2: Differential vs Source]
+    E --> H[PCC3: Differential vs Control]
+    E --> I[MSE: Mean Squared Error]
+    E --> J[R2: Coefficient of Determination]
+    F --> K[Aggregate Results]
+    G --> K
+    H --> K
+    I --> K
+    J --> K
+```
+
+### Specialized Evaluation Metrics
+
+#### Batch Evaluation
+The `eval_batch` class provides simple loss accumulation for validation batch monitoring [metrics.py#L162-L173].
+
+#### Sequence-based MSE
+The `mse_metric` implements L2 norm calculation for sequence-level predictions, useful for time-series or trajectory modeling [metrics.py#L175-L194].
+
+## Integration with Training Pipeline
+
+All loss functions and metrics are designed to integrate seamlessly with CellFM's training infrastructure:
+
+1. **Loss Logging**: Each loss function includes `ScalarSummary` logging for real-time monitoring
+2. **Distributed Support**: Sharding configurations enable efficient multi-GPU training
+3. **Flexible Masking**: Support for handling missing data common in single-cell experiments
+4. **Metric Aggregation**: Metrics implement the standard MindSpore `Metric` interface with `clear()`, `update()`, and `eval()` methods
+
+> [!TIP]
+> The unified design pattern across all metrics (clear → update → eval) enables consistent evaluation workflows and easy integration with automated hyperparameter tuning frameworks.
+
+## Application-Specific Usage
+
+Different CellFM applications leverage specific combinations of these loss functions and metrics:
+
+- **Cell Type Annotation**: BCE loss with `annote_metric` for comprehensive classification evaluation
+- **Gene Function Prediction**: NLL loss for multi-class problems with F1 score metrics
+- **Perturbation Response**: MaskedMSE loss with sophisticated `perturb_metric` for differential expression analysis
+- **Batch Integration**: MaskedMSE with custom evaluation metrics for batch effect assessment
+
+For practical implementation details, refer to the specific application tutorials such as [Cell Type Annotation](11-cell-type-annotation) and [Perturbation Response Analysis](14-perturbation-response-analysis).
+
+# Cell Type Annotation
+
+
+
+Cell Type Annotation is a fundamental task in single-cell analysis that involves automatically identifying and classifying cell types based on gene expression patterns. CellFM provides two complementary approaches for cell type annotation: fine-tuning for supervised learning and zero-shot inference for scenarios without labeled training data.
+
+## Architecture Overview
+
+The cell annotation system builds upon CellFM's foundation architecture with specialized components for classification tasks. The system consists of two main approaches that share a common backbone but differ in their training strategies.
+
+```mermaid
+graph TD
+    A[Gene Expression Data] --> B[Backbone Encoder]
+    B --> C{Annotation Strategy}
+    C -->|Fine-tuning| D[Supervised Training]
+    C -->|Zero-shot| E[Direct Inference]
+    D --> F[Classification Head]
+    E --> F
+    F --> G[Cell Type Predictions]
+    
+    B --> H[Gene Embeddings]
+    B --> I[Value Encoder]
+    H & I --> J[Retention Layers]
+    J --> K[CLS Token + Expression Embeddings]
+```
+
+## Model Components
+
+### Backbone Architecture
+
+The annotation model extends CellFM's core architecture with a classification-specific backbone [annotation_model.py#L5-L54]:
+
+- **Gene Embeddings**: Learnable parameters for gene representation [annotation_model.py#L9-L12]
+- **Value Encoder**: Processes gene expression values [annotation_model.py#L16]
+- **Retention Layers**: Multi-layer attention mechanism for capturing gene-gene relationships [annotation_model.py#L18-L25]
+- **CLS Token**: Special token for cell-level classification [annotation_model.py#L13]
+
+### Classification Head
+
+The classification module implements a dual-path approach for robust prediction [annotation_model.py#L55-L113]:
+
+- **Cluster Embeddings**: Learnable representations for each cell type [annotation_model.py#L66-L68]
+- **Cross-Retention Layers**: Attention mechanisms for cell-type matching [annotation_model.py#L70-L73]
+- **Dual Classifiers**: Two complementary prediction strategies [annotation_model.py#L75-L76]
+
+> [!TIP]
+> The dual-classifier design combines learnable cluster embeddings with direct CLS token matching, providing both parameterized and similarity-based predictions for enhanced robustness.
+
+## Implementation Approaches
+
+### Fine-tuning Approach
+
+The fine-tuning method adapts the pre-trained CellFM model to specific cell annotation tasks through supervised learning:
+
+1. **Data Preparation**: Load and preprocess single-cell datasets with known cell type labels
+2. **Model Initialization**: Load pre-trained CellFM weights and initialize classification head
+3. **Training Strategy**: Use LoRA (Low-Rank Adaptation) for parameter-efficient fine-tuning
+4. **Loss Computation**: Combine losses from both classification paths [annotation_model.py#L103-L108]
+
+```python
+# Loss calculation combines both prediction strategies
+loss1=self.nll_loss(logits1,label,self.weight.astype(ms.float32))[0]
+loss2=self.nll_loss(logits2,label,self.weight.astype(ms.float32))[0]
+loss=loss1+loss2
+```
+
+### Zero-shot Approach
+
+The zero-shot method enables cell type annotation without task-specific training:
+
+1. **Pre-trained Knowledge**: Leverages CellFM's general understanding of gene expression patterns
+2. **Similarity Matching**: Uses learned gene and cell embeddings for direct inference
+3. **No Additional Training**: Directly applies the pre-trained model to new datasets
+
+## Performance Metrics
+
+The annotation system uses comprehensive metrics for evaluation [metrics.py#L30-L62]:
+
+| Metric | Description | Use Case |
+|--------|-------------|----------|
+| Accuracy | Overall classification accuracy | General performance |
+| Macro F1 | Unweighted average F1 score | Balanced class evaluation |
+| Weighted F1 | Class-weighted F1 score | Imbalanced datasets |
+| Macro Precision | Average precision across classes | False positive analysis |
+| Macro Recall | Average recall across classes | False negative analysis |
+
+## Usage Workflow
+
+```mermaid
+flowchart TD
+    A[Load Single-Cell Data] --> B{Choose Approach}
+    B -->|Fine-tuning| C[Prepare Labeled Dataset]
+    B -->|Zero-shot| D[Load Pre-trained Model]
+    C --> E[Configure Training Parameters]
+    D --> F[Direct Inference]
+    E --> G[Fine-tune Model]
+    G --> H[Evaluate Performance]
+    F --> H
+    H --> I[Generate Cell Type Predictions]
+```
+
+## Key Features
+
+- **Parameter Efficiency**: LoRA support for memory-efficient fine-tuning [CellAnnotation_finetune.ipynb#L54-L60]
+- **Multi-task Capability**: Single model handles various annotation scenarios
+- **Robust Evaluation**: Comprehensive metric suite for performance assessment
+- **Scalable Design**: Handles datasets of varying sizes and complexities
+
+> [!TIP]
+> The system supports both research and production deployments through its flexible architecture and comprehensive evaluation framework.
+
+## Next Steps
+
+For comprehensive understanding of the annotation system, explore:
+- [CellFM Core Model Design](5-cellfm-core-model-design) for foundation architecture details
+- [LoRA Parameter Efficiency](7-lora-parameter-efficiency) for fine-tuning optimization
+- [Training Configuration and Hyperparameters](8-training-configuration-and-hyperparameters) for setup guidance
+
+# Gene Function Prediction
+
+
+
+Gene Function Prediction in CellFM leverages the powerful gene embeddings learned during pre-training to predict various functional annotations for genes, including Gene Ontology (GO) terms and other biological annotations. This capability enables researchers to systematically annotate genes with their predicted functions based on learned representations from single-cell expression data.
+
+## Architecture Overview
+
+The gene function prediction framework builds upon CellFM's pre-trained gene embeddings and applies specialized classification heads for different prediction tasks. The system supports both binary classification (single function prediction) and multi-label classification (multiple functions per gene).
+
+```mermaid
+graph TD
+    A[Pre-trained Gene Embeddings] --> B[Function Prediction Models]
+    B --> C[Binary Classification]
+    B --> D[Multi-label Classification]
+    C --> E[MLP Head]
+    D --> F[MLP_GO Head]
+    E --> G[Function Prediction]
+    F --> G
+    H[Gene Annotations] --> I[Training Data]
+    I --> B
+```
+
+## Model Components
+
+### Binary Classification Model
+
+The binary classification approach uses a multi-layer perceptron (MLP) that takes gene embeddings as input and predicts whether a gene belongs to a specific functional category [BinaryclassGeneFunction.ipynb](tutorials/BinaryclassGeneFunction.ipynb#L43-L86):
+
+```python
+class MLP(nn.Cell):
+    def __init__(self, gene_emb, cfg, shard=None):
+        super().__init__()
+        self.depth = cfg.enc_nlayers
+        self.gene_emb = ms.Parameter(ms.Tensor(gene_emb))
+        emb_dims = gene_emb.shape[-1]
+        self.gene_emb.requires_grad = False
+        self.mlp = nn.SequentialCell(
+            nn.Dense(emb_dims, emb_dims//2, has_bias=False),
+            nn.Dropout(p=0.15),
+            nn.SiLU(),
+            nn.Dense(emb_dims//2, emb_dims//4, has_bias=False),
+            nn.Dropout(p=0.15),
+            nn.SiLU(),
+            nn.Dense(emb_dims//4, 2, has_bias=False),
+        )
+```
+
+### Multi-label Classification Model
+
+For predicting multiple GO terms simultaneously, the MLP_GO model employs a more sophisticated architecture with layer normalization and deeper networks [MulticlassGeneFunction.ipynb](tutorials/MulticlassGeneFunction.ipynb#L25-L73):
+
+```python
+class MLP_GO(nn.Module):
+    def __init__(self, gene_emb, label_size, hidden_dim=1028, num_emb_layers=2, dropout=0.2):
+        super(MLP_GO, self).__init__()
+        
+        self.gene_emb = gene_emb
+        feature_dim = gene_emb.shape[-1]
+        
+        # Embedding layers
+        self.input_block = nn.Sequential(
+            nn.LayerNorm(feature_dim, eps=1e-6),
+            nn.Linear(feature_dim, hidden_dim),
+            nn.SiLU()
+        )
+        
+        # Output layer
+        self.output_block = nn.Sequential(
+            nn.Linear(hidden_dim, 512),
+            nn.Dropout(p=0.2),
+            nn.SiLU(),
+            nn.Linear(512, 256),
+            nn.Dropout(p=0.2),
+            nn.SiLU(),
+            nn.Linear(256, self.label_size)
+        )
+```
+
+## Data Preparation
+
+### Gene Embedding Loading
+
+Gene embeddings are loaded from pre-trained CellFM models and stored as frozen parameters [BinaryclassGeneFunction.ipynb](tutorials/BinaryclassGeneFunction.ipynb#L200-L207):
+
+```python
+gene_index = pd.read_csv(f'../../csv/gene_info.csv', index_col=0, header=0).index
+gene_emb = ms.load_checkpoint("../checkpoint/base_weight.ckpt")['gene_emb'].value()
+```
+
+### Dataset Structure
+
+The training data includes gene annotations from various sources, organized with cross-validation splits for robust evaluation [BinaryclassGeneFunction.ipynb](tutorials/BinaryclassGeneFunction.ipynb#L135-L185):
+
+```python
+class SCrna():
+    def __init__(self, path, data, fold, mode, gene_index):
+        self.mode = mode
+        adata = sc.read_h5ad(f'{path}/t123.h5ad')
+        common_gene = np.intersect1d(list(adata.var_names), list(gene_index))
+        self.adata = adata[:, common_gene].copy()
+        gene = self.adata.var[self.adata.var[f'train_{data}'] > -1]
+        idx = gene[f'train_{data}'] == fold
+        self.geneset = {j: i+1 for i, j in enumerate(gene_index)}
+```
+
+## Training Process
+
+### Binary Classification Training
+
+The binary classification task uses negative log-likelihood loss with careful data splitting for cross-validation [BinaryclassGeneFunction.ipynb](tutorials/BinaryclassGeneFunction.ipynb#L43-L86):
+
+```python
+def construct(self, gene_id, label):
+    gene_emb = self.gather(self.gene_emb, gene_id, 0).astype(ms.float32)
+    func_pred = self.mlp(gene_emb)
+    loss = self.nll_loss(self.logsoftmax(func_pred), label)
+    if self.training:
+        return loss
+    else:
+        return loss, func_pred, label
+```
+
+### Multi-label Classification Training
+
+Multi-label classification employs weighted binary cross-entropy loss to handle class imbalance [MulticlassGeneFunction.ipynb](tutorials/MulticlassGeneFunction.ipynb#L400-L450):
+
+```python
+loss = criterion(outputs, batch_labels.float())
+loss = (loss*batch_labels).sum()/batch_labels.sum() + (loss*(1-batch_labels)).sum()/(1-batch_labels).sum()
+```
+
+## Evaluation Metrics
+
+### Binary Classification Metrics
+
+For binary tasks, the system uses accuracy, F1-score, and other standard metrics [metrics.py](metrics.py#L14-L29):
+
+```python
+class BinaryACC(ms.train.Metric):
+    def __init__(self, threshold=0.5):
+        super(BinaryACC, self).__init__()
+        self.threshold = threshold
+        self.correct_num = 0
+        self.total_num = 0
+```
+
+### Multi-label Classification Metrics
+
+Multi-label evaluation uses Area Under Precision-Recall Curve (AUPR) and F-max score [MulticlassGeneFunction.ipynb](tutorials/MulticlassGeneFunction.ipynb#L470-L490):
+
+```python
+precision, recall, _ = precision_recall_curve(y_true, y_scores)
+aupr = auc(recall, precision)
+
+best_f1 = 0
+thresholds = np.arange(0.0, 1.0, interval)
+for threshold in thresholds:
+    predictions = (y_scores >= threshold).astype(int)
+    f1 = f1_score(y_true, predictions, average='macro')
+    best_f1 = max(best_f1, f1)
+```
+
+## Configuration and Hyperparameters
+
+### Training Configuration
+
+Key hyperparameters for gene function prediction include:
+
+| Parameter | Binary Classification | Multi-label Classification | Description |
+|-----------|----------------------|---------------------------|-------------|
+| Learning Rate | 1e-4 | 1e-4 | Optimizer learning rate |
+| Batch Size | 4 | 1024 | Training batch size |
+| Epochs | 30 | 5 | Number of training epochs |
+| Dropout | 0.15 | 0.2 | Dropout rate for regularization |
+| Hidden Dim | emb_dims//2 | 1028 | Hidden layer dimensions |
+
+### Model Configuration
+
+The configuration system allows flexible setup for different prediction tasks [BinaryclassGeneFunction.ipynb](tutorials/BinaryclassGeneFunction.ipynb#L180-L210):
+
+```python
+class config:
+    def __init__(self, args):
+        self.id = args['id']
+        self.epoch = args['epoch']
+        self.batch = args['batch']
+        self.fold = args['fold']
+        self.fp16 = args['fp16']
+        self.data = args['data']
+        self.datapath = args['datapath']
+        self.readpath = args['readpath']
+        self.savepath = args['savepath']
+        self.lr = args['lr']
+```
+
+## Performance Results
+
+### Binary Classification Performance
+
+Typical binary classification results show strong performance with accuracy around 77.6% and weighted F1-score of 71.9% [BinaryclassGeneFunction.ipynb](tutorials/BinaryclassGeneFunction.ipynb#L83-L84):
+
+```
+{'accuracy': 0.7764705882352941, 'macro f1': 0.5817145817145817, 
+ 'weighted f1': 0.719386931151637, 'macro recall': 0.5829725829725829, 
+ 'macro precision': 0.7875000000000001}
+```
+
+### Multi-label Classification Performance
+
+Multi-label GO term prediction achieves AUPR of 0.7663 and F-max score of 0.8215 on test data [MulticlassGeneFunction.ipynb](tutorials/MulticlassGeneFunction.ipynb#L540-L545):
+
+```
+best epoch: 4, best valid loss: 0.8872, Test Loss: 0.4436, 
+Test AUPR: 0.7663, Test Fmax: 0.8215
+```
+
+## Implementation Workflow
+
+```mermaid
+flowchart TD
+    A[Load Pre-trained Embeddings] --> B[Prepare Gene Annotations]
+    B --> C[Configure Model Parameters]
+    C --> D[Initialize Classification Model]
+    D --> E[Setup Training Data]
+    E --> F[Train Model]
+    F --> G[Evaluate Performance]
+    G --> H[Save Best Model]
+    H --> I[Predict Gene Functions]
+```
+
+> [!TIP]
+> The gene function prediction models use frozen pre-trained embeddings, ensuring that the learned biological knowledge from CellFM is preserved while allowing task-specific adaptation through the classification heads.
+
+> [!TIP]
+> For multi-label classification, the weighted loss function helps address the severe class imbalance typical in GO term annotation, where some functions are rare while others are common.
+
+## Next Steps
+
+To explore gene function prediction further, you can:
+
+1. **Try the tutorials**: Work through [BinaryclassGeneFunction.ipynb](tutorials/BinaryclassGeneFunction.ipynb) and [MulticlassGeneFunction.ipynb](tutorials/MulticlassGeneFunction.ipynb) for hands-on experience
+2. **Understand the core model**: Review [CellFM Core Model Design](5-cellfm-core-model-design) to understand how the gene embeddings are generated
+3. **Explore other applications**: Check [Cell Type Annotation](11-cell-type-annotation) for related functional analysis capabilities
+4. **Examine training details**: See [Training Configuration and Hyperparameters](8-training-configuration-and-hyperparameters) for optimization strategies
+
+# Batch Effect Correction
+
+
+
+Batch effect correction is a critical preprocessing step in single-cell RNA sequencing analysis that removes technical variations between different batches while preserving biological signals. CellFM provides a sophisticated approach to batch integration through fine-tuning the foundation model on multi-batch datasets.
+
+## Architecture Overview
+
+The batch effect correction pipeline in CellFM leverages the foundation model's representation learning capabilities, enhanced with specialized integration techniques. The architecture consists of several key components working in concert to achieve effective batch removal while maintaining cell type fidelity.
+
+```mermaid
+flowchart TD
+    A[Input Multi-batch Data] --> B[Data Preprocessing]
+    B --> C[Gene Expression Normalization]
+    C --> D[CellFM Foundation Model]
+    D --> E[Batch Integration Fine-tuning]
+    E --> F[ECS Loss Optimization]
+    F --> G[Integrated Embeddings]
+    G --> H[Downstream Analysis]
+    
+    subgraph "Fine-tuning Components"
+        E --> I[Cluster Embeddings]
+        E --> J[Attention Mechanisms]
+        E --> K[Reconstruction Loss]
+    end
+    
+    subgraph "Evaluation Metrics"
+        G --> L[SCIB Metrics]
+        G --> M[Batch Mixing]
+        G --> N[Biological Conservation]
+    end
+```
+
+## Core Implementation
+
+### Data Processing Pipeline
+
+The batch integration process begins with sophisticated data handling that ensures compatibility across different experimental batches:
+
+```python
+class TestSCrna():
+    def __init__(self, adata, prep=True):
+        # Load gene information from expanded gene database
+        self.gene_info = pd.read_csv(f'../../csv/expand_gene_info.csv', index_col=0, header=0)
+        self.geneset = {j:i+1 for i,j in enumerate(self.gene_info.index)}
+        
+        # Batch encoding
+        adata.obs['batch'] = adata.obs['batch'].astype('category')
+        bi = adata.obs['batch'].cat.codes.values
+        adata.obs['bi'] = bi
+        
+        # Cell type labeling
+        adata.obs['cell_type'] = adata.obs['cell_type'].astype('category')
+        label = adata.obs['cell_type'].cat.codes.values
+        adata.obs['label'] = label
+```
+
+The preprocessing pipeline handles gene matching across batches, ensuring consistent feature spaces, and encodes both batch and cell type information for downstream integration tasks.
+
+### Fine-tuning Model Architecture
+
+The integration model extends CellFM's foundation architecture with specialized components for batch correction:
+
+```python
+class FinetuneModel(nn.Cell):
+    def __init__(self, n_genes, cfg, **kwargs):
+        # Enhanced cluster embeddings for batch integration
+        if cfg.label:
+            self.cluster_emb = ms.Parameter(
+                initializer(XavierNormal(0.5), [cfg.num_cls, cfg.enc_dims])
+            )
+            self.query = RetentionLayer(
+                cfg.enc_dims, cfg.enc_num_heads, 0.5, 0, 0, False
+            )
+            self.classifier = nn.Dense(cfg.enc_dims, 1, has_bias=False)
+```
+
+The model incorporates **explicit cluster embeddings** that learn batch-invariant representations of cell types, enabling the model to distinguish biological variation from technical batch effects.
+
+### Enhanced Contrastive Similarity (ECS) Loss
+
+A key innovation in CellFM's batch integration is the ECS loss, which optimizes embedding similarity to improve batch mixing:
+
+```python
+if self.ecs:
+    # Normalize cell embeddings for batch integration
+    cell_emb_normed = self.norm1(cw_pred)
+    
+    # Compute cosine similarity matrix
+    cos_sim = self.mm(cell_emb_normed, cell_emb_normed)
+    
+    # Mask diagonal elements (self-similarity)
+    batch_size = cos_sim.shape[0]
+    eye_mask = self.eye(batch_size, batch_size, ms.float32)
+    cos_sim = cos_sim * (1 - eye_mask)
+    
+    # Optimize positive similarities only
+    cos_sim = self.relu(cos_sim)
+```
+
+The ECS mechanism encourages cells of the same type across different batches to have similar embeddings while maintaining distinctiveness between different cell types.
+
+## Training Configuration
+
+### Key Parameters for Batch Integration
+
+| Parameter | Default | Description | Impact on Integration |
+|-----------|---------|-------------|----------------------|
+| `ecs_threshold` | 0.8 | ECS loss activation threshold | Controls strength of batch mixing |
+| `enc_dims` | 1536 | Encoder dimensionality | Higher dimensions capture more complex patterns |
+| `enc_nlayers` | 40 | Number of encoder layers | Deeper networks learn better representations |
+| `dropout` | 0.1 | Dropout rate | Prevents overfitting to batch-specific patterns |
+| `label` | False | Enable cell type classification | When true, improves biological preservation |
+
+### Loss Function Composition
+
+The total loss for batch integration combines multiple objectives:
+
+```python
+# Reconstruction losses preserve expression information
+loss1 = self.reconstruct1(gw_pred, raw_nzdata, mask)
+loss2 = self.reconstruct2(cw_pred, raw_nzdata, mask)
+
+# Classification losses maintain biological fidelity
+if self.if_cls:
+    loss5 = self.nll_loss(logits1, label, self.weight.astype(ms.float32))[0]
+    loss6 = self.nll_loss(logits2, label, self.weight.astype(ms.float32))[0]
+
+# ECS loss enhances batch mixing
+loss = loss1 + loss2 + loss5 + loss6 + ecs_loss
+```
+
+> [!TIP]
+> The multi-objective loss function is carefully balanced to ensure batch effect removal without compromising biological signal preservation. The reconstruction losses maintain expression fidelity, while classification losses preserve cell type distinctions.
+
+## Evaluation and Metrics
+
+### SCIB Integration Metrics
+
+CellFM utilizes the comprehensive SCIB (Single-cell Integration Benchmark) metrics suite for quantitative evaluation:
+
+```python
+def eval_scib_metrics(adata, batch_key="str_batch", label_key="celltype", embed_key="X"):
+    import scib
+    
+    results = scib.metrics.metrics(
+        adata, adata_int=adata,
+        batch_key=batch_key, label_key=label_key, embed=embed_key,
+        silhouette_=True, graph_conn_=True, pcr_=True,
+        nmi_=True, ari_=True
+    )
+    
+    # Calculate biological conservation score
+    result_dict["avg_bio"] = np.mean([
+        result_dict["NMI_cluster/label"],
+        result_dict["ARI_cluster/label"], 
+        result_dict["ASW_label"]
+    ])
+```
+
+The evaluation framework provides both **batch mixing metrics** (how well batches are integrated) and **biological conservation metrics** (how well biological signals are preserved).
+
+## Practical Implementation
+
+### Data Requirements
+
+For effective batch integration, ensure your dataset meets these criteria:
+
+1. **Consistent Gene Annotation**: Use the expanded gene database (`expand_gene_info.csv`) for gene mapping
+2. **Batch Metadata**: Include batch information in `adata.obs['batch']`
+3. **Cell Type Labels**: Provide cell type annotations in `adata.obs['cell_type']`
+4. **Quality Control**: Apply gene and cell filtering (200-2048 genes per cell)
+
+### Integration Workflow
+
+```mermaid
+flowchart LR
+    A[Load Multi-batch Data] --> B[Preprocess & Filter]
+    B --> C[Initialize Integration Model]
+    C --> D[Configure ECS Parameters]
+    D --> E[Fine-tune on Dataset]
+    E --> F[Generate Integrated Embeddings]
+    F --> G[Evaluate with SCIB Metrics]
+    G --> H[Visualize Integration Results]
+```
+
+### Performance Optimization
+
+> [!TIP]
+> For large-scale integration tasks, consider enabling `recompute=True` to reduce memory usage during training, and adjust `ecs_threshold` based on your dataset's complexity. Higher thresholds work better for datasets with strong biological signals.
+
+## Next Steps
+
+After successful batch integration, you can proceed with downstream analyses:
+
+- [Cell Type Annotation](11-cell-type-annotation) for automated cell labeling
+- [Gene Function Prediction](12-gene-function-prediction) using integrated data
+- [Perturbation Response Analysis](14-perturbation-response-analysis) with batch-corrected inputs
+
+The integrated embeddings from CellFM provide a robust foundation for various single-cell analyses, free from technical batch artifacts while preserving the underlying biological complexity.
+
+# Perturbation Response Analysis
+
+
+
+Perturbation Response Analysis in CellFM enables precise prediction of cellular transcriptomic responses to genetic interventions through advanced graph neural network architectures. This capability forms the foundation for understanding gene function, drug mechanisms, and cellular system dynamics.
+
+## Architecture Overview
+
+The perturbation analysis framework integrates multiple sophisticated components to model complex gene-gene and gene-environment interactions:
+
+```mermaid
+graph TB
+    A[CellFM Pretrained Model] --> B[GEARS Architecture]
+    B --> C[Gene Ontology GNN]
+    B --> D[Co-expression GNN]
+    B --> E[Perturbation Embedding]
+    
+    C --> F[Gene Relationship Graph]
+    D --> G[Expression Correlation Graph]
+    E --> H[Global Perturbation Context]
+    
+    F --> I[Cross-gene State MLP]
+    G --> I
+    H --> I
+    
+    I --> J[Gene-specific Decoder]
+    J --> K[Transcriptome Prediction]
+    
+    L[Perturbation Dataset] --> M[Data Processing Pipeline]
+    M --> N[Train/Val/Test Splits]
+    N --> B
+```
+
+The core GEARS (Gene Expression Response Simulator) model leverages pretrained CellFM embeddings as its foundation, augmenting them with perturbation-specific information through dual graph neural networks [tutorials/Perturbation/gears/model.py](tutorials/Perturbation/gears/model.py#L14-L16).
+
+## Model Components
+
+### Pretrained Embedding Integration
+
+The system supports multiple embedding strategies:
+
+| Embedding Type | Description | Use Case |
+|----------------|-------------|----------|
+| CellFM Pretrained | 1536-dimensional gene embeddings from CellFM foundation model | General purpose perturbation analysis |
+| MAEAutobin | Autoencoder-based embeddings for specific datasets | Dataset-specific fine-tuning |
+| API | Random embeddings for testing | Development and debugging |
+
+The embedding transformation pipeline processes these inputs through a multi-layer perceptron: `MLP([1536, 1024, 512])` to standardize dimensions for downstream processing [tutorials/Perturbation/gears/model.py](tutorials/Perturbation/gears/model.py#L67).
+
+### Dual Graph Neural Network Architecture
+
+**Gene Ontology GNN**: Processes hierarchical gene relationships using simplified graph convolution (SGConv) layers to capture functional similarities between perturbed genes. This enables knowledge transfer from well-studied genes to less-characterized perturbations [tutorials/Perturbation/gears/model.py](tutorials/Perturbation/gears/model.py#L78-L82).
+
+**Co-expression GNN**: Leverages gene co-expression patterns to model regulatory relationships. This graph captures statistical dependencies between genes that often reflect shared regulatory mechanisms [tutorials/Perturbation/gears/model.py](tutorials/Perturbation/gears/model.py#L73-L77).
+
+### Perturbation Encoding Strategy
+
+The model employs sophisticated perturbation representation:
+
+1. **Global Perturbation Embedding**: Each perturbation receives a learnable embedding vector
+2. **Graph Augmentation**: Perturbation embeddings are refined through GNN processing
+3. **Gene-specific Fusion**: Perturbation effects are combined with gene-specific representations
+
+> [!TIP]
+> The perturbation fusion mechanism uses a two-stage process: first combining multiple perturbations through `pert_fuse` MLP, then adding the result to base gene embeddings. This enables modeling of both additive and synergistic effects in combination perturbations.
+
+## Data Processing Pipeline
+
+### Dataset Structure
+
+The system expects perturbation datasets with specific structure:
+
+- **Gene Expression Matrix**: Cells × Genes expression values
+- **Perturbation Annotations**: Which genes are perturbed in each cell
+- **Control Cells**: Unperturbed baseline expression profiles
+- **Metadata**: Cell type, batch information, experimental conditions
+
+### Split Strategies
+
+The framework supports multiple evaluation scenarios through sophisticated data splitting [tutorials/Perturbation/gears/pertdata.py](tutorials/Perturbation/gears/pertdata.py#L137-L145):
+
+| Split Type | Description | Challenge Addressed |
+|------------|-------------|-------------------|
+| simulation | Comprehensive split with multiple subcategories | Generalization to unseen perturbations |
+| combo_seen0 | Neither perturbation seen in training | Zero-shot combination prediction |
+| combo_seen1 | One perturbation seen, one unseen | Partial knowledge transfer |
+| combo_seen2 | Both perturbations seen individually | Novel combination modeling |
+| single | Single gene perturbations only | Basic perturbation response |
+
+## Training Configuration
+
+### Model Initialization
+
+Key hyperparameters for perturbation model initialization [tutorials/Perturbation/gears/gears.py](tutorials/Perturbation/gears/gears.py#L104-L129):
+
+```python
+hidden_size = 512                    # Hidden dimension for embeddings
+num_go_gnn_layers = 1               # Gene ontology GNN depth
+num_gene_gnn_layers = 1             # Co-expression GNN depth
+decoder_hidden_size = 16            # Decoder network capacity
+uncertainty = False                 # Uncertainty quantification mode
+mode = 'v1'                         # Embedding combination strategy
+```
+
+### Training Process
+
+The training loop implements gradient accumulation for memory efficiency and supports multiple fine-tuning strategies [tutorials/Perturbation/gears/gears.py](tutorials/Perturbation/gears/gears.py#L350-L420):
+
+- **Frozen**: Keeps pretrained parameters fixed
+- **Finetune_lr_1**: Uses differential learning rates (10× lower for pretrained components)
+- **Full**: Updates all parameters with uniform learning rate
+
+The loss function incorporates direction-aware regularization to ensure biologically plausible predictions, penalizing deviations from expected perturbation effects [tutorials/Perturbation/gears/gears.py](tutorials/Perturbation/gears/gears.py#L384-L390).
+
+## Prediction and Analysis
+
+### Transcriptome Prediction
+
+The `predict` method generates transcriptomic responses for arbitrary perturbation combinations [tutorials/Perturbation/gears/gears.py](tutorials/Perturbation/gears/gears.py#L219-L278):
+
+```python
+# Single gene perturbation
+results = gears_model.predict([['TP53']])
+
+# Combination perturbation
+results = gears_model.predict([['TP53', 'MDM2']])
+```
+
+The system supports uncertainty quantification when enabled, providing confidence estimates for each predicted gene expression value.
+
+### Genetic Interaction Analysis
+
+For gene pair combinations, the framework offers specialized genetic interaction prediction [tutorials/Perturbation/gears/gears.py](tutorials/Perturbation/gears/gears.py#L279-L306):
+
+- **Synergy Scores**: Quantifies non-additive effects between gene perturbations
+- **Epistasis Detection**: Identifies hierarchical gene relationships
+- **Pathway Inference**: Reveals functional pathway connections
+
+## Performance Evaluation
+
+The system evaluates predictions using multiple metrics:
+
+- **Pearson Correlation Coefficient (PCC)**: Overall expression prediction accuracy
+- **Differential Expression PCC**: Accuracy for significantly changed genes
+- **Mean Squared Error (MSE)**: Absolute prediction error
+- **Direction Accuracy**: Correct prediction of up/down regulation
+
+> [!TIP]
+> During training, the system logs performance for multiple test perturbations every epoch, enabling real-time monitoring of generalization across different perturbation categories (combo_seen0, combo_seen1, combo_seen2, unseen_single).
+
+## Integration with CellFM Ecosystem
+
+The perturbation analysis module seamlessly integrates with other CellFM capabilities:
+
+- **[Cell Type Annotation](11-cell-type-annotation)**: Leverages perturbation responses for improved cell type classification
+- **[Gene Function Prediction](12-gene-function-prediction)**: Uses perturbation phenotypes to infer gene functions
+- **[Zero-shot Learning](18-zero-shot-learning-capabilities)**: Applies perturbation knowledge to novel genes
+
+This integration enables comprehensive cellular system analysis, from baseline characterization to dynamic response prediction.
+
+## Advanced Features
+
+### Uncertainty Quantification
+
+When enabled, the model predicts both expression values and associated uncertainties using heteroscedastic noise modeling. This enables:
+
+- **Confidence-aware Decision Making**: Prioritize high-confidence predictions
+- **Experimental Design**: Target uncertain regions for additional data collection
+- **Risk Assessment**: Quantify prediction reliability for downstream applications
+
+### Cell Fitness Prediction
+
+The framework can simultaneously predict cellular fitness outcomes alongside transcriptomic responses, providing insights into:
+
+- **Drug Toxicity**: Identify potentially lethal perturbations
+- **Synthetic Lethality**: Discover gene pairs essential for cell survival
+- **Therapeutic Windows**: Find perturbations with selective effects
+
+## Best Practices
+
+1. **Data Quality**: Ensure high-quality control samples and accurate perturbation annotations
+2. **Split Selection**: Choose appropriate split strategy based on intended use case
+3. **Hyperparameter Tuning**: Optimize hidden size and GNN depth for dataset complexity
+4. **Validation Strategy**: Use multiple metrics to assess different aspects of prediction quality
+5. **Biological Interpretation**: Combine quantitative predictions with domain knowledge
+
+The perturbation response analysis framework provides a powerful foundation for understanding cellular system dynamics, enabling applications from drug discovery to basic biology research.
+
+# Chemical Perturbation Modeling
+
+
+
+Chemical Perturbation Modeling in CellFM combines the power of foundational cell representations with optimal transport theory to predict cellular responses to drug treatments. This approach enhances CellOT (Cellular Optimal Transport) with CellFM's sophisticated gene embedding capabilities, enabling accurate prediction of how cells respond to chemical perturbations at the transcriptomic level.
+
+## Architecture Overview
+
+The chemical perturbation framework integrates two major components: CellFM for gene expression representation and CellOT for optimal transport-based trajectory prediction. The architecture follows a two-stage process where CellFM first learns drug-specific cellular representations, which are then used by CellOT to model the transformation from control to perturbed states.
+
+```mermaid
+graph TB
+    A[Input: Single-cell RNA-seq Data] --> B[CellFM Fine-tuning]
+    B --> C[Drug-specific Embeddings]
+    C --> D[CellOT Transport Model]
+    D --> E[Perturbation Prediction]
+    
+    F[Control Cells] --> D
+    G[Treated Cells] --> D
+    
+    H[Config Files] --> B
+    H --> D
+    
+    subgraph "Stage 1: Representation Learning"
+        B
+        C
+    end
+    
+    subgraph "Stage 2: Transport Prediction"
+        D
+        E
+    end
+```
+
+## Implementation Pipeline
+
+The workflow consists of three sequential steps that transform raw single-cell data into accurate perturbation predictions:
+
+### Step 1: Data Preparation
+The process begins with the sciplex dataset, which contains single-cell RNA-seq data across multiple drug treatments. The dataset is loaded and filtered for the specific drug of interest [readme.md](tutorials/ChemicalPerturbation/readme.md#L7-L9).
+
+### Step 2: CellFM Fine-tuning
+CellFM is fine-tuned on drug-specific data to learn perturbation-aware representations. The fine-tuning process uses a specialized architecture with:
+
+- **CellwiseDecoder2**: Handles gene-specific decoding with attention mechanisms [finetune_sciplex.py](tutorials/ChemicalPerturbation/finetune_sciplex.py#L34-L83)
+- **Backbone Network**: Main encoder-decoder architecture for cellular representation learning [finetune_sciplex.py](tutorials/ChemicalPerturbation/finetune_sciplex.py#L84-L265)
+
+The training configuration includes:
+- Learning rate: 1e-5 for fine-tuning [finetune_sciplex.py](tutorials/ChemicalPerturbation/finetune_sciplex.py#L374)
+- Batch size: 32 cells [finetune_sciplex.py](tutorials/ChemicalPerturbation/finetune_sciplex.py#L357)
+- Mask ratio: 0.4 for robust learning [finetune_sciplex.py](tutorials/ChemicalPerturbation/finetune_sciplex.py#L356)
+
+### Step 3: CellOT Integration
+The fine-tuned CellFM embeddings are integrated into CellOT for optimal transport-based prediction:
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python train.py --outdir ./results/scrna-sciplex3/drug-trametinib/model-cellot-cellfm --config ./configs/tasks/sciplex3.yaml --config ./configs/models/cellot_cellfm.yaml --config.data.target trametinib --config.data.cellfm_emb 1
+```
+
+[readme.md](tutorials/ChemicalPerturbation/readme.md#L14-L18)
+
+## Model Configuration
+
+### CellOT-CellFM Configuration
+The integrated model uses specific hyperparameters optimized for chemical perturbation:
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| Hidden Units | [512, 512, 512, 512] | Neural network architecture [cellot_cellfm.yaml](tutorials/ChemicalPerturbation/configs/models/cellot_cellfm.yaml#L3) |
+| Latent Dimension | 1536 | Embedding space dimension [cellot_cellfm.yaml](tutorials/ChemicalPerturbation/configs/models/cellot_cellfm.yaml#L4) |
+| Learning Rate | 0.0001 | Optimizer learning rate [cellot_cellfm.yaml](tutorials/ChemicalPerturbation/configs/models/cellot_cellfm.yaml#L11) |
+| Training Iterations | 100,000 | Maximum training steps [cellot_cellfm.yaml](tutorials/ChemicalPerturbation/configs/models/cellot_cellfm.yaml#L16) |
+
+### Task Configuration
+The sciplex3 task configuration specifies:
+- Data type: single-cell RNA-seq [sciplex3.yaml](tutorials/ChemicalPerturbation/configs/tasks/sciplex3.yaml#L3)
+- Source condition: control cells [sciplex3.yaml](tutorials/ChemicalPerturbation/configs/tasks/sciplex3.yaml#L4)
+- Target condition: drug-treated cells [sciplex3.yaml](tutorials/ChemicalPerturbation/configs/tasks/sciplex3.yaml#L5)
+
+## Core Components
+
+### CellFM Model Architecture
+The CellFM backbone implements a sophisticated encoder-decoder structure:
+
+- **Encoder**: Multi-head attention with 48 heads and 1536 dimensions [cellfm.py](tutorials/ChemicalPerturbation/cellot_model/models/cellfm.py#L201-L204)
+- **Decoder**: 6-layer transformer with 16 attention heads [cellfm.py](tutorials/ChemicalPerturbation/cellot_model/models/cellfm.py#L205-L208)
+- **Configuration**: Comprehensive parameter settings for optimal performance [cellfm.py](tutorials/ChemicalPerturbation/cellot_model/models/cellfm.py#L188-L218)
+
+### CellOT Transport Model
+The optimal transport component includes:
+- **Generator Network (g)**: Maps between source and target distributions [cellot.py](tutorials/ChemicalPerturbation/cellot_model/models/cellot.py#L103-L110)
+- **Potential Network (f)**: Computes transport costs [cellot.py](tutorials/ChemicalPerturbation/cellot_model/models/cellot.py#L127-L133)
+- **Distance Computation**: Wasserstein-2 distance for optimal transport [cellot.py](tutorials/ChemicalPerturbation/cellot_model/models/cellot.py#L134-L153)
+
+## Model Loading and Integration
+
+The system provides seamless integration between CellFM and CellOT through the `load_cellfm_model` function:
+
+```python
+def load_cellfm_model(drug):
+    cfg = Config()
+    gene_info_path = '../../csv/expand_gene_info.csv'
+    gene_info = pd.read_csv(gene_info_path, index_col=0, header=0)
+    geneset = {j:i+1 for i,j in enumerate(gene_info.index)}
+    model = backbone(len(geneset), cfg)
+    check_point_path = f'./checkpoint/sciplex_{drug}.ckpt'
+    para = ms.load_checkpoint(check_point_path)
+    ms.load_param_into_net(model, para)
+    return model, geneset
+```
+
+[cellfm.py](tutorials/ChemicalPerturbation/cellot_model/models/cellfm.py#L221-L231)
+
+## Evaluation Framework
+
+The evaluation system supports comprehensive assessment of perturbation predictions:
+
+- **Settings**: Both IID (in-distribution) and OOD (out-of-distribution) evaluation [evaluate.py](tutorials/ChemicalPerturbation/evaluate.py#L27-L29)
+- **Metrics**: Multiple evaluation criteria including correlation and MMD loss [evaluate.py](tutorials/ChemicalPerturbation/evaluate.py#L43-L60)
+- **Scalability**: Evaluation across different cell numbers (100 to 1500 cells) [evaluate.py](tutorials/ChemicalPerturbation/evaluate.py#L20-L21)
+
+> [!TIP]
+> The integration of CellFM embeddings with CellOT creates a powerful framework for chemical perturbation modeling, combining the strengths of representation learning with optimal transport theory to achieve state-of-the-art performance in predicting cellular responses to drug treatments.
+
+## Training Process
+
+The training pipeline orchestrates the entire workflow:
+
+1. **Configuration Loading**: Parses YAML configurations for model and task parameters [train.py](tutorials/ChemicalPerturbation/train.py#L22-L30)
+2. **Model Selection**: Automatically selects appropriate training function based on model type [train.py](tutorials/ChemicalPerturbation/train.py#L32-L44)
+3. **Execution**: Runs training with comprehensive error handling and status tracking [train.py](tutorials/ChemicalPerturbation/train.py#L50-L70)
+
+> [!TIP]
+> The modular design allows for easy extension to new drugs and datasets, with the fine-tuning process adapting CellFM's foundational knowledge to specific perturbation contexts while maintaining generalization capabilities.
+
+## Next Steps
+
+For comprehensive understanding of the chemical perturbation capabilities, explore these related topics:
+
+- **[Perturbation Response Analysis](14-perturbation-response-analysis)**: Broader context of perturbation modeling
+- **[CellFM Core Model Design](5-cellfm-core-model-design)**: Deep dive into the foundational architecture
+- **[Training Configuration and Hyperparameters](8-training-configuration-and-hyperparameters)**: Detailed training optimization strategies
+
+# Gene-Gene Relationship Analysis
+
+
+
+CellFM provides sophisticated capabilities for analyzing gene-gene relationships through its transformer-based architecture and attention mechanisms. This analysis enables researchers to uncover functional interactions, co-regulation patterns, and pathway relationships encoded in single-cell transcriptomic data.
+
+## Core Architecture for Gene Relationship Analysis
+
+The foundation of gene-gene relationship analysis in CellFM lies in its attention-based encoding mechanism, which captures complex interdependencies between genes across cellular contexts.
+
+### Gene Embedding Generation
+
+CellFM generates comprehensive gene embeddings through a multi-stage encoding process that captures both intrinsic gene properties and contextual expression patterns:
+
+```python
+def encode(self,expr,gene,zero_idx):
+    b,l=gene.shape
+    gene_emb=self.gather(self.gene_emb,gene,0)
+    expr_emb,unmask=self.value_enc(expr)
+    len_scale=self.detach(self.rsqrt(self.sum(zero_idx,-1)-1).reshape(b,1,1,1))
+```
+
+The encoding process begins by gathering pre-trained gene embeddings using the `gather` operation on `self.gene_emb` [model.py#L89], which contains learned representations for each gene in the genomic space. These embeddings are then combined with expression-specific information through the value encoder [model.py#L90].
+
+### Attention-Based Relationship Modeling
+
+The core of gene-gene relationship analysis utilizes a sophisticated attention mechanism that computes pairwise interactions between all genes in a cellular context:
+
+```python
+def construct(self, x, y=None, attn_mask=None,k_pos=None,v_pos=None):
+    b,l1,d=x.shape
+    h=self.num_heads
+    q = self.transpose1(P.Reshape()(self.q_proj(x),(-1,l1,h,self.head_dim)),(0,2,1,3))
+    if y is None:
+        y=x
+    b,l2,_=y.shape
+    k = self.transpose1(P.Reshape()(self.k_proj(y),(-1,l2,h,self.head_dim)),(0,2,1,3))
+    v = self.transpose1(P.Reshape()(self.v_proj(y),(-1,l2,h,self.head_dim)),(0,2,1,3))
+```
+
+The attention mechanism computes query, key, and value projections for each gene [attention.py#L37-L42], enabling the model to learn complex relationships through multi-head attention. The attention scores are then computed through scaled dot-product attention:
+
+```python
+scores = self.QK_matmul(q, k)
+scores = self.mul(scores.astype(ms.float32),self.scale)
+attn = self.softmax(scores).astype(x.dtype)
+```
+
+This architecture allows CellFM to capture both direct and indirect gene relationships across multiple attention heads, each potentially focusing on different aspects of gene interactions.
+
+## Gene Relationship Extraction Pipeline
+
+The process of extracting meaningful gene-gene relationships from CellFM involves several key stages:
+
+### 1. Embedding Extraction
+
+CellFM provides utilities for extracting comprehensive gene embeddings from trained models:
+
+```python
+def get_embedding(x, encoder):
+    encoder.set_train(False)
+    expr,if_pert,pert_id,zero_mask = process(x)
+    expr_emb=encoder(expr,if_pert,pert_id,zero_mask).asnumpy()
+    return expr_emb
+```
+
+The `get_embedding` function [get_gene_emb.py#L324-L329] processes gene expression data through the encoder to generate high-dimensional embeddings that capture gene relationships learned during training.
+
+### 2. Batch Processing for Large-Scale Analysis
+
+For comprehensive gene relationship analysis, CellFM implements efficient batch processing:
+
+```python
+for data in tqdm(dataloader):
+    ctrl_data,pert_data,if_pert,pert_id,zero_mask=data
+    expr_emb = encoder(ctrl_data,if_pert,pert_id,zero_mask).asnumpy()
+    new_emb.append(expr_emb)
+new_emb = np.concatenate(new_emb, axis=0)
+```
+
+This batch processing approach [get_gene_emb.py#L355-L359] enables analysis of large genomic datasets while maintaining computational efficiency.
+
+### 3. Gene Mapping and Indexing
+
+CellFM maintains comprehensive gene mappings through structured CSV files:
+
+```
+A1BG,1
+A1BG-AS1,2
+A1CF,3
+A2M,4
+```
+
+The gene mapping file [csv/genemap.csv#L2-L5] provides systematic indexing of genes, enabling efficient lookup and relationship analysis across the genomic space.
+
+## Relationship Analysis Applications
+
+### Functional Gene Interaction Discovery
+
+The attention weights learned by CellFM can be analyzed to identify functional gene interactions. Genes that consistently receive high attention scores from similar query genes across multiple cellular contexts likely participate in shared pathways or regulatory mechanisms.
+
+### Co-regulation Pattern Identification
+
+By examining attention patterns across different cell types and conditions, researchers can identify co-regulated gene modules. The multi-head attention architecture allows discovery of various types of relationships, from direct regulatory interactions to indirect pathway associations.
+
+### Perturbation Response Analysis
+
+CellFM's architecture supports analysis of how gene-gene relationships change under different perturbation conditions. The conditional attention mechanism can reveal how genetic or chemical perturbations rewire gene interaction networks.
+
+> [!TIP]
+> The attention weights in CellFM provide interpretable gene-gene relationship scores that can be extracted and analyzed separately from the main model output, enabling detailed network analysis without additional training.
+
+## Computational Implementation Details
+
+### Multi-Head Attention Architecture
+
+CellFM employs multi-head attention to capture diverse relationship types:
+
+```python
+class FullAttention(nn.Cell):
+    def __init__(self,emb_dims,num_heads,dropout=0.):
+```
+
+The `FullAttention` class [attention.py#L10] implements the core attention mechanism with configurable numbers of attention heads, allowing the model to learn different types of gene relationships simultaneously.
+
+### Positional Encoding for Gene Context
+
+The model incorporates sophisticated positional encoding to account for gene-specific context:
+
+```python
+expr_emb=self.posa(gene_emb,expr_emb)
+```
+
+The positional attention mechanism [model.py#L96] integrates gene-specific embeddings with expression data, ensuring that gene relationships are contextualized within their biological roles.
+
+### Masking Strategies for Sparse Data
+
+CellFM implements advanced masking strategies to handle the inherent sparsity of single-cell data:
+
+```python
+mask_pos=self.cat2((self.one((b,1,1),unmask.dtype),unmask)).reshape(b,1,-1,1)
+```
+
+The masking approach [model.py#L101] ensures that attention computations focus on biologically meaningful gene interactions while avoiding spurious correlations from missing data.
+
+## Integration with Downstream Analysis
+
+The gene-gene relationship analysis capabilities in CellFM integrate seamlessly with other analytical frameworks:
+
+- **Gene Function Prediction**: Relationship insights enhance multi-class gene function classification [tutorials/MulticlassGeneFunction.ipynb]
+- **Cell Type Annotation**: Gene interaction patterns improve cell type identification accuracy
+- **Perturbation Response Modeling**: Relationship changes under perturbations reveal mechanistic insights
+
+> [!TIP]
+> Gene embeddings generated by CellFM can be exported and used with traditional network analysis tools, bridging deep learning approaches with classical bioinformatics methods.
+
+## Performance Considerations
+
+The gene-gene relationship analysis in CellFM is optimized for both accuracy and computational efficiency:
+
+- **Batch Processing**: Supports large-scale genomic datasets through efficient batching
+- **Memory Optimization**: Implements gradient checkpointing and memory-efficient attention computation
+- **Scalability**: Designed to handle datasets with tens of thousands of genes
+
+## Next Steps
+
+For comprehensive understanding of CellFM's analytical capabilities, explore these related topics:
+
+- **[Attention Mechanism Interpretation](17-attention-mechanism-interpretation)**: Deep dive into how to extract and interpret attention weights for biological insights
+- **[Gene Function Prediction](12-gene-function-prediction)**: Applications of gene relationships in functional annotation
+- **[Perturbation Response Analysis](14-perturbation-response-analysis)**: How gene relationships change under experimental conditions
+
+The gene-gene relationship analysis capabilities in CellFM represent a powerful approach to understanding the complex regulatory networks that govern cellular function, providing researchers with unprecedented insights into genomic organization and function.
+
+# Attention Mechanism Interpretation
+
+
+
+The attention mechanism in CellFM represents a sophisticated hybrid approach combining traditional transformer attention with Retention Network principles for efficient biological sequence modeling. This implementation enables interpretable gene-gene and cell-gene relationship analysis through multi-head attention patterns and position-aware encoding.
+
+## Core Attention Architecture
+
+CellFM implements two complementary attention mechanisms: **FullAttention** for standard transformer operations and **MHRetention** for efficient sequence processing with linear complexity. The architecture supports both self-attention and cross-attention patterns crucial for biological data analysis.
+
+### FullAttention Implementation
+
+The `FullAttention` class implements standard multi-head attention with several biological-specific adaptations:
+
+```python
+class FullAttention(nn.Cell):
+    def construct(self, x, y=None, attn_mask=None, k_pos=None, v_pos=None):
+        # Query-Key-Value projections with Xavier initialization
+        q = self.transpose1(P.Reshape()(self.q_proj(x),(-1,l1,h,self.head_dim)),(0,2,1,3))
+        k = self.transpose1(P.Reshape()(self.k_proj(y),(-1,l2,h,self.head_dim)),(0,2,1,3))
+        v = self.transpose1(P.Reshape()(self.v_proj(y),(-1,l2,h,self.head_dim)),(0,2,1,3))
+        
+        # Position-aware key/value modulation
+        if k_pos is not None:
+            k = self.posmul(k, k_pos)
+        if v_pos is not None:
+            v = self.posmul(v, v_pos)
+        
+        # Scaled dot-product attention with masking
+        scores = self.QK_matmul(q, k)
+        scores = self.mul(scores.astype(ms.float32), self.scale)
+        attn = self.softmax(scores).astype(x.dtype)
+        o = self.transpose2(self.QKV_matmul(attn, v),(0,2,1,3))
+```
+
+Key features include **position encoding integration** for biological sequence context and **masking mechanisms** for handling variable-length gene expression profiles [attention.py#L33-L59].
+
+### Retention Network Integration
+
+The `MHRetention` class provides a more efficient alternative with linear complexity, particularly suited for long biological sequences:
+
+```python
+class MHRetention(nn.Cell):
+    def construct(self, x, y=None, v_pos=None, attn_mask=None, seq_mask=None):
+        # Multi-head retention with kernel-based attention
+        Q = self.kernelQ(Q)
+        K = self.kernelK(K) 
+        U = self.kernelU(U)
+        
+        # Position and sequence masking
+        if seq_mask is not None:
+            Q = self.maskmul(Q, seq_mask)
+        if attn_mask is not None:
+            K = self.maskmul(K, attn_mask)
+        
+        # Retention mechanism computation
+        O = self.qkvmul(Q, self.kvmul(K, V))
+        O = self.inner_norm(O)
+        O = self.oumul(O, U)
+```
+
+The retention mechanism uses **kernel-based transformations** and **gated linear units** to maintain biological interpretability while reducing computational complexity [retention.py#L124-L160].
+
+## Biological Attention Patterns
+
+### Gene-Gene Relationship Modeling
+
+The attention mechanism captures complex gene-gene interactions through learned attention weights. Each attention head can specialize in different biological pathways:
+
+- **Pathway-specific attention**: Different heads focus on distinct biological processes
+- **Co-expression patterns**: Attention weights reflect gene co-regulation relationships
+- **Distance-dependent interactions**: Position encoding maintains spatial gene context
+
+### Cell-Gene Cross-Attention
+
+For cell annotation tasks, the model employs cross-attention between cell embeddings and gene embeddings:
+
+```python
+def encode(self, expr, gene, zero_idx):
+    # Gene embedding lookup and value encoding
+    gene_emb = self.gather(self.gene_emb, gene, 0)
+    expr_emb, unmask = self.value_enc(expr)
+    
+    # Position-aware encoding with length scaling
+    len_scale = self.detach(self.rsqrt(self.sum(zero_idx, -1) - 1).reshape(b,1,1,1))
+    expr_emb = self.posa(gene_emb, expr_emb)
+    
+    # Multi-layer attention processing
+    for i in range(self.depth//2):
+        expr_emb = self.encoder[i](
+            expr_emb,
+            v_pos=len_scale,
+            attn_mask=mask_pos
+        )
+```
+
+This architecture enables **cell-type specific attention patterns** and **gene importance ranking** for downstream tasks [model.py#L87-L119].
+
+> [!TIP]
+> The attention mechanism supports both additive and multiplicative position encoding, allowing the model to capture both absolute and relative gene positions within the expression profile.
+
+## Interpretation Framework
+
+### Attention Weight Analysis
+
+The attention weights provide direct interpretability for biological relationships:
+
+| Attention Type | Biological Interpretation | Use Case |
+|---------------|-------------------------|----------|
+| Self-Attention | Gene co-regulation patterns | Pathway discovery |
+| Cross-Attention | Cell-gene specificity | Cell type annotation |
+| Masked Attention | Structured biological relationships | Perturbation analysis |
+
+### Position Encoding Significance
+
+The implementation uses sophisticated position encoding to maintain biological context:
+
+- **Length scaling**: Normalizes attention based on sequence length
+- **Zero masking**: Handles sparse expression data effectively  
+- **Position modulation**: Allows attention to focus on biologically relevant regions
+
+> [!TIP]
+> Retention layers use an alpha scaling factor of `(2*lth)^0.25` to maintain gradient stability across multiple attention layers, crucial for deep biological sequence modeling.
+
+## Integration with Downstream Tasks
+
+### Zero-Shot Cell Annotation
+
+The attention mechanism enables zero-shot cell annotation through learned gene-gene relationships:
+
+```python
+if cfg.label:
+    # Classification query layer
+    self.query = RetentionLayer(
+        cfg.enc_dims, cfg.enc_num_heads, 0.5,
+        0, 0, False
+    )
+    # Cell type embeddings
+    self.cluster_emb = ms.Parameter(
+        initializer(XavierNormal(0.5), [cfg.num_cls, cfg.enc_dims])
+    )
+```
+
+The attention weights between query embeddings and cluster embeddings provide **interpretable cell type assignments** [model.py#L66-L80].
+
+### Gene Function Prediction
+
+For gene function tasks, attention patterns reveal **functional gene modules** and **pathway memberships** through learned attention distributions across gene pairs.
+
+## Technical Performance Considerations
+
+### Computational Efficiency
+
+- **FullAttention**: O(n²) complexity, suitable for shorter sequences
+- **MHRetention**: O(n) complexity, optimized for long biological sequences
+- **LoRA integration**: Parameter-efficient fine-tuning for specific tasks
+
+### Memory Optimization
+
+The implementation uses gradient checkpointing and recomputation for memory efficiency:
+
+```python
+if recompute:
+    self.attn.recompute()
+    self.ffn.recompute()
+```
+
+This enables training on large-scale biological datasets while maintaining interpretability [retention.py#L236-L238].
+
+## Next Steps
+
+For practical applications of attention mechanism interpretation, explore:
+
+- [Cell Type Annotation](11-cell-type-annotation) for attention-based cell classification
+- [Gene Function Prediction](12-gene-function-prediction) for pathway discovery through attention patterns  
+- [Zero-shot Learning Capabilities](18-zero-shot-learning-capabilities) for attention-based transfer learning
+
+The attention mechanism in CellFM provides a powerful framework for interpretable biological sequence analysis, combining theoretical elegance with practical efficiency for single-cell genomics applications.
+
+# Zero-shot Learning Capabilities
+
+
+
+CellFM's zero-shot learning capabilities represent a breakthrough in single-cell analysis, enabling the model to perform cell type annotation on completely unseen cell types without any task-specific training. This capability leverages the model's pre-trained knowledge of gene-gene relationships and cellular biology to generalize to novel biological contexts.
+
+## Core Architecture for Zero-shot Learning
+
+The zero-shot learning framework in CellFM is built upon a two-stage architecture that separates feature extraction from task-specific adaptation. The core model remains frozen during zero-shot applications, preserving its pre-trained biological knowledge while allowing lightweight adaptation layers to learn the specific classification task.
+
+### Model Components
+
+The zero-shot implementation utilizes a specialized `Backbone` class that inherits the core CellFM architecture but is optimized for annotation tasks [tutorials/CellAnnotation/annotation_model.py#L6-L45]:
+
+```python
+class Backbone(nn.Cell):
+    def __init__(self, n_genes, cfg, **kwargs):
+        super().__init__()
+        self.depth = cfg.enc_nlayers
+        self.if_cls = cfg.label
+        self.n_genes = n_genes
+        # Gene embeddings and CLS token
+        self.gene_emb = ms.Parameter(
+            initializer(XavierNormal(0.5), [n_genes+1+(-n_genes-1)%8, cfg.enc_dims])
+        )
+        self.cls_token = ms.Parameter(initializer(XavierNormal(0.5), [1,1,cfg.enc_dims]))
+```
+
+The backbone incorporates the same retention mechanism and gene embedding strategy as the core CellFM model, ensuring consistent feature representation across different tasks.
+
+### Task-Specific Adaptation Layer
+
+The zero-shot capability is achieved through a lightweight adaptation network that sits on top of the frozen backbone [tutorials/CellAnnotation/annotation_model.py#L47-L95]:
+
+```python
+class Net(nn.Cell):
+    def __init__(self, backbone, cfg, **kwargs):
+        super().__init__()
+        self.num_class = cfg.num_cls
+        self.extractor = backbone
+        # Learnable cluster embeddings for each cell type
+        self.cluster_emb = ms.Parameter(
+            initializer(XavierNormal(0.5), [cfg.num_cls, cfg.enc_dims])
+        )
+        # Cross-retention layers for cell-cluster interaction
+        self.query_layer = nn.CellList([
+            CrossRetentionLayer(cfg.enc_dims, cfg.enc_num_heads, cfg.enc_dropout, False)
+            for i in range(2)
+        ])
+```
+
+This architecture enables the model to learn task-specific representations while leveraging the frozen backbone's biological knowledge.
+
+## Zero-shot Training Pipeline
+
+The training process for zero-shot learning follows a carefully designed pipeline that maximizes the model's ability to generalize to unseen cell types.
+
+### Parameter Freezing Strategy
+
+A critical aspect of zero-shot learning is the selective freezing of backbone parameters to preserve pre-trained knowledge [tutorials/CellAnnotation/CellAnnotation_zeroshot.ipynb#L43-L51]:
+
+```python
+def freeze_module(module, filter_tag=[None]):
+    for param in module.trainable_params():
+        x = False
+        for tag in filter_tag:
+            if tag and tag in param.name:
+                x = True
+                break
+        param.requires_grad = x
+```
+
+This function is applied to the backbone extractor during training [tutorials/CellAnnotation/CellAnnotation_zeroshot.ipynb#L205]:
+
+```python
+freeze_module(model.extractor)
+```
+
+### Dual-Path Classification Mechanism
+
+The zero-shot model employs a sophisticated dual-path classification approach that combines both learnable and fixed representations:
+
+1. **Learnable Path**: Uses cross-retention mechanisms to interact cell embeddings with learnable cluster embeddings
+2. **Fixed Path**: Directly computes similarity between cell representations and cluster prototypes
+
+This dual approach enhances robustness and improves generalization to novel cell types [tutorials/CellAnnotation/annotation_model.py#L71-L85]:
+
+```python
+def forward(self, expr, gene, zero_idx):
+    emb = self.extractor(expr, gene, zero_idx)
+    cls_token, expr_emb = emb[:,:1], emb[:,1:]
+    b, l, d = expr_emb.shape
+    
+    # Combine CLS token with cluster embeddings
+    clst_emb = self.cat1((
+        cls_token.reshape(-1,1,d),
+        self.tile(self.cluster_emb.astype(cls_token.dtype), (b,1,1))
+    ))
+    
+    # Apply cross-retention layers
+    for query in self.query_layer:
+        clst_emb = query(clst_emb, y=expr_emb, attn_mask=attn_mask.reshape(b,1,-1,1))
+    
+    cls_token, cluster = clst_emb[:,0], clst_emb[:,1:]
+    labelpred1 = self.classifier(cluster).reshape(b,-1)
+    labelpred2 = self.mm(cls_token, self.cluster_emb.astype(cls_token.dtype))
+    return labelpred1, labelpred2
+```
+
+## Implementation Workflow
+
+The zero-shot learning implementation follows a systematic workflow that can be visualized as follows:
+
+```mermaid
+flowchart TD
+    A[Load Pre-trained CellFM Checkpoint] --> B[Initialize Backbone]
+    B --> C[Load Pre-trained Weights]
+    C --> D[Create Zero-shot Model]
+    D --> E[Freeze Backbone Parameters]
+    E --> F[Prepare Dataset]
+    F --> G[Train Adaptation Layer Only]
+    G --> H[Evaluate on Test Data]
+    
+    subgraph "Key Components"
+        I[Gene Embeddings] --> J[Retention Layers]
+        J --> K[CLS Token]
+        K --> L[Cross-Retention]
+        L --> M[Dual Classification]
+    end
+```
+
+### Data Preparation
+
+The zero-shot training requires careful data preparation to ensure the model can generalize effectively [tutorials/CellAnnotation/CellAnnotation_zeroshot.ipynb#L54-L95]:
+
+```python
+class SCrna():
+    def __init__(self, adata, mode='train', prep=True):
+        self.cls = len(adata.obs['cell_type'].unique())
+        if mode == "train":
+            adata = adata[adata.obs.train == 0]
+        elif mode == 'val':
+            adata = adata[adata.obs.train == 1]
+        else:
+            adata = adata[adata.obs.train == 2]
+        
+        # Load gene information and create gene mapping
+        self.gene_info = pd.read_csv(f'../../csv/expand_gene_info.csv', index_col=0, header=0)
+        self.geneset = {j:i+1 for i,j in enumerate(self.gene_info.index)}
+```
+
+The data preprocessing includes gene filtering, normalization, and proper handling of sparse expression matrices to maintain compatibility with the pre-trained model.
+
+### Training Configuration
+
+The training process for zero-shot learning uses specific hyperparameters optimized for rapid convergence of the adaptation layer [tutorials/CellAnnotation/CellAnnotation_zeroshot.ipynb#L206-L220]:
+
+```python
+optimizer = nn.Adam(model.trainable_params(), 1e-4, weight_decay=1e-5)
+update_cell = nn.DynamicLossScaleUpdateCell(1, 2, 1000)
+wrapper = Wrapper(model, optimizer)
+trainer = Model(
+    wrapper,
+    eval_network=model,
+    amp_level='O0',
+    metrics={
+        'accuracy': annote_metric(trainset.cls, key='accuracy'),
+    },
+    eval_indexes=[0,1,2]
+)
+```
+
+## Performance Characteristics
+
+The zero-shot learning capability demonstrates remarkable efficiency and effectiveness:
+
+- **Training Speed**: Converges rapidly within 20-25 epochs due to the limited number of trainable parameters
+- **Memory Efficiency**: Only the adaptation layer parameters require gradients, significantly reducing memory requirements
+- **Generalization**: Maintains high accuracy on completely unseen cell types through leveraging pre-trained biological knowledge
+
+### Training Progress
+
+The training log shows rapid convergence with loss values decreasing from ~2.5 to <0.001 within the first few epochs [tutorials/CellAnnotation/CellAnnotation_zeroshot.ipynb#L400-L600]. This indicates effective utilization of the pre-trained representations for the new task.
+
+## Key Advantages
+
+CellFM's zero-shot learning capabilities offer several significant advantages for single-cell analysis:
+
+1. **Rapid Adaptation**: New cell type annotation tasks can be solved with minimal training time
+2. **Knowledge Transfer**: Pre-trained biological knowledge is effectively transferred to novel contexts
+3. **Parameter Efficiency**: Only a small fraction of parameters require training, reducing computational costs
+4. **Robust Generalization**: The dual-path classification mechanism ensures reliable performance on unseen cell types
+
+> [!TIP]
+> The success of zero-shot learning in CellFM hinges on the quality of the pre-trained gene embeddings and the retention mechanism's ability to capture meaningful biological relationships during the initial training phase.
+
+> [!TIP]
+> The dual-path classification strategy, combining both learnable and fixed similarity computations, provides robustness against domain shift and improves generalization to truly novel cell types.
+
+## Integration with CellFM Ecosystem
+
+The zero-shot learning capabilities seamlessly integrate with the broader CellFM ecosystem, sharing the same underlying architecture and gene embeddings. This consistency ensures that zero-shot models can benefit from continuous improvements in the core pre-trained models.
+
+For developers looking to extend zero-shot capabilities to other tasks, the modular design allows for easy adaptation while maintaining the core principles of frozen backbone training and lightweight task-specific adaptation.
+
+The zero-shot learning framework represents a significant advancement in making sophisticated single-cell analysis accessible to researchers without requiring extensive computational resources or task-specific training data.

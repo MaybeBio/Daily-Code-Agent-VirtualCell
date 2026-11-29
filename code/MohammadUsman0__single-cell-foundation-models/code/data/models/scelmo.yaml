@@ -1,0 +1,32 @@
+id: scelmo
+kind: model
+name: scELMo
+title: Embeddings from language models are good learners for single-cell data analysis
+year: 2026
+venue: Patterns
+category: llm
+tags:
+- llm
+- text
+modality: Single-cell Data
+architecture: Language Models
+task: Single-cell data analysis (embeddings)
+inputs:
+- expression
+- text
+outputs:
+- cell-embedding
+- cell-type-label
+architecture_family: llm
+key: Uses LLM-written descriptions of genes and cell metadata, and their embeddings, as features for zero-shot
+  and fine-tuned single-cell analysis.
+links:
+  paper: https://doi.org/10.1016/j.patter.2025.101431
+  code: https://github.com/HelloWorldLTY/scELMo
+citation: 'Liu, Tianyu, Tianqi Chen, Wangjie Zheng, Xiao Luo, Yiqun Chen, and Hongyu Zhao. "Embeddings
+  from language models are good learners for single-cell data analysis." Patterns 7, no. 2 (2026): 101431.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1016/j.patter.2025.101431
+review_basis: abstract
+reviewed: false

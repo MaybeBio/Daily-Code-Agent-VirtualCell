@@ -1,0 +1,21 @@
+id: a-deep-dive-into-single-cell
+kind: resource
+type: benchmark
+title: A Deep Dive into Single-Cell RNA Sequencing Foundation Models
+year: 2023
+venue: bioRxiv
+tags:
+- scrna-seq
+links:
+  paper: https://www.biorxiv.org/content/10.1101/2023.10.19.563100v1
+evaluates:
+- scbert
+- scgpt
+findings: Simple baselines match scBERT, and fine-tuning is sensitive to hyperparameters and initialisation.
+citation: Boiarsky, Rebecca, Nalini Singh, Alejandro Buendia, Gad Getz, and David Sontag. "A Deep Dive
+  into Single-Cell RNA Sequencing Foundation Models." bioRxiv (2023).
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.1101/2023.10.19.563100v1
+review_basis: paper
+reviewed: false

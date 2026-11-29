@@ -1,0 +1,10 @@
+id: string
+kind: resource
+type: dataset
+title: 'STRING: Protein functional association and interaction networks'
+tags:
+- proteomics
+links:
+  dataset: https://string-db.org/
+added: '2026-06-02'
+reviewed: false

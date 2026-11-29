@@ -1,0 +1,10 @@
+id: omnipath
+kind: resource
+type: dataset
+title: 'OmniPath: Signaling, ligand-receptor, and causal network priors for multi-omics analysis'
+tags:
+- multi-omics
+links:
+  dataset: https://omnipathdb.org/
+added: '2026-06-02'
+reviewed: false

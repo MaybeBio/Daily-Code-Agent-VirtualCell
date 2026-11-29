@@ -1,0 +1,16 @@
+id: cellflux
+kind: model
+name: CellFlux
+title: 'CellFlux: Simulating Cellular Morphology Changes via Flow Matching'
+year: 2025
+venue: ICML
+venue_detail: poster
+category: morphology
+tags:
+- imaging
+- generative
+links:
+  paper: https://proceedings.mlr.press/v267/zhang25bt.html
+  code: https://github.com/yuhui-zh15/CellFlux
+added: '2026-06-02'
+reviewed: false

@@ -1,0 +1,31 @@
+id: scouter
+kind: model
+name: Scouter
+title: Scouter predicts transcriptional responses to genetic perturbations with large language model embeddings
+year: 2025
+venue: Nature Computational Science
+category: perturbation
+tags:
+- perturbation
+- text
+- scrna-seq
+modality: scRNA-seq + LLM embeddings
+architecture: LLM-embedding model
+inputs:
+- expression
+- text
+outputs:
+- perturbation-response
+architecture_family: llm
+perturbation_type:
+- genetic
+- combination
+key: Predicts transcriptional responses to genetic perturbations using LLM embeddings.
+links:
+  paper: https://www.nature.com/articles/s43588-025-00912-8
+  code: https://github.com/PancakeZoy/scouter
+added: '2026-06-02'
+sources:
+- https://www.nature.com/articles/s43588-025-00912-8
+review_basis: abstract
+reviewed: false

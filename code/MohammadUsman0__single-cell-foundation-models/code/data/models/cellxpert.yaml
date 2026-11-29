@@ -1,0 +1,31 @@
+id: cellxpert
+kind: model
+name: CellxPert
+title: 'CellxPert: Inference-Time MCMC Steering of a Multi-Omics Single-Cell Foundation Model for In-Silico
+  Perturbation'
+year: 2026
+venue: arXiv
+category: perturbation
+tags:
+- perturbation
+- multi-omics
+inputs:
+- expression
+- chromatin-accessibility
+- protein-abundance
+- spatial-coordinates
+outputs:
+- cell-type-label
+- perturbation-response
+perturbation_type:
+- genetic
+links:
+  paper: https://arxiv.org/abs/2605.00930
+citation: 'Demir, Andac, Erik W. Anderson, Jeremy L. Jenkins, and Srayanta Mukherjee. "CellxPert: Inference-Time
+  MCMC Steering of a Multi-Omics Single-Cell Foundation Model for In-Silico Perturbation." arXiv preprint
+  arXiv:2605.00930 (2026).'
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2605.00930
+review_basis: abstract
+reviewed: false

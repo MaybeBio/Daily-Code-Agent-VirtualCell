@@ -1,0 +1,10 @@
+id: human-protein-atlas
+kind: resource
+type: dataset
+title: 'Human Protein Atlas: Subcellular and tissue protein expression atlases'
+tags:
+- proteomics
+links:
+  dataset: https://www.proteinatlas.org/
+added: '2026-06-02'
+reviewed: false

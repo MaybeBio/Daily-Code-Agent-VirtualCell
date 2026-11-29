@@ -1,0 +1,15 @@
+id: transformers-in-single-cell-omics-a
+kind: resource
+type: survey
+title: 'Transformers in single-cell omics: a review and new perspectives'
+year: 2024
+venue: Nature Methods
+tags:
+- scrna-seq
+- foundation-model
+links:
+  paper: https://www.nature.com/articles/s41592-024-02353-z
+added: '2026-06-02'
+sources: []
+review_basis: metadata
+reviewed: false

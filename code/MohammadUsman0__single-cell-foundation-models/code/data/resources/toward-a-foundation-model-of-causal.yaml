@@ -1,0 +1,18 @@
+id: toward-a-foundation-model-of-causal
+kind: resource
+type: perspective
+title: Toward a foundation model of causal cell and tissue biology with a Perturbation Cell and Tissue
+  Atlas
+year: 2024
+venue: Cell
+tags:
+- perturbation
+links:
+  paper: https://doi.org/10.1016/j.cell.2024.07.035
+citation: 'Rood, Jennifer E., Anna Hupalowska, and Aviv Regev. "Toward a foundation model of causal cell
+  and tissue biology with a Perturbation Cell and Tissue Atlas." Cell 187, no. 17 (2024): 4520-4545.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1016/j.cell.2024.07.035
+review_basis: metadata
+reviewed: false

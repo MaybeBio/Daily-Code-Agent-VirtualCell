@@ -1,0 +1,32 @@
+id: spatranslator
+kind: model
+name: SpaTranslator
+title: 'SpaTranslator: A deep generative framework for universal spatial multi-omics cross-modality translation'
+year: 2025
+venue: bioRxiv
+category: spatial
+tags:
+- spatial
+- multi-omics
+- generative
+modality: Spatial Multi-omics
+architecture: deep generative model
+task: Cross-modality translation and marker genes and proteins recovery, motif enrichment analysis, and
+  gene regulation inference
+inputs:
+- spatial-coordinates
+outputs:
+- expression-prediction
+key: Generative model (graph neural network + adversarial VAE) that translates between spatial omics modalities
+  to simulate paired data.
+links:
+  paper: https://doi.org/10.1101/2025.11.15.688644
+  code: https://github.com/donghongyu2020/SpaTranslator
+citation: 'Dong, Hongyu, Sheng Mao, Yukuan Liu, Tian Tian, Lihua Zhang, Juanshu Wu, Shichen Zhang et al.
+  "SpaTranslator: A deep generative framework for universal spatial multi-omics cross-modality translation."
+  bioRxiv (2025): 2025-11.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2025.11.15.688644
+review_basis: abstract
+reviewed: false

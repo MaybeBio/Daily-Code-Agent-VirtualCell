@@ -1,0 +1,36 @@
+id: scpilot
+kind: model
+name: scPilot
+title: 'scPilot: Large Language Model Reasoning Toward Automated Single-Cell Analysis and Discovery'
+year: 2026
+venue: arXiv
+category: agents
+tags:
+- agent
+- llm
+- scrna-seq
+modality: scRNA-seq
+inputs:
+- expression
+- text
+outputs:
+- cell-type-label
+- gene-regulatory-network
+- text
+architecture_family: agent
+key: LLM that reasons step by step while inspecting single-cell data and tools, with scBench to grade
+  annotation, trajectory and TF-target tasks.
+links:
+  preprint: https://arxiv.org/abs/2602.11609
+  code: https://github.com/maitrix-org/scPilot
+citation: 'Gao, Yiming, Zhen Wang, Jefferson Chen, Mark Antkowiak, Mengzhou Hu, JungHo Kong, Dexter Pratt
+  et al. "scPilot: Large Language Model Reasoning Toward Automated Single-Cell Analysis and Discovery."
+  arXiv preprint arXiv:2602.11609 (2026).'
+added: '2026-10-22'
+sources:
+- https://arxiv.org/abs/2602.11609
+- https://github.com/maitrix-org/scPilot
+review_basis: abstract
+reviewed: false
+review_notes:
+- Not the same as `scpilot-perturbation` (scPILOT, a perturbation model with a similar name).

@@ -1,0 +1,28 @@
+id: perturbdiff
+kind: model
+name: PerturbDiff
+title: 'PerturbDiff: Functional Diffusion for Single-Cell Perturbation Modeling'
+year: 2026
+venue: arXiv
+category: perturbation
+tags:
+- perturbation
+- generative
+inputs:
+- expression
+- perturbation
+outputs:
+- perturbation-response
+architecture_family: diffusion
+generalization:
+- unseen-perturbation
+links:
+  paper: https://arxiv.org/abs/2602.19685
+  code: https://github.com/DeepGraphLearning/PerturbDiff
+citation: 'Yuan, Xinyu, Xixian Liu, Ya Shi Zhang, Zuobai Zhang, Hongyu Guo, and Jian Tang. "PerturbDiff:
+  Functional Diffusion for Single-Cell Perturbation Modeling." arXiv preprint arXiv:2602.19685 (2026).'
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2602.19685
+review_basis: abstract
+reviewed: false

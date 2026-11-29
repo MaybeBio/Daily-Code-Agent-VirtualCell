@@ -25,7 +25,7 @@ prints every command's arguments.
 | `sl-embedding` | the gene-knowledge, cell-set SL model: GeneEffect pretraining, then the pair head on gene-in-line embeddings, then the line term (`sl.embedding`) | one GPU | [SL benchmark baselines](#sl-benchmark-baselines) |
 | `sl-slidr` | SLIdR, ported to Python, scores for `sl-baselines` (`sl.slidr`) | CPU | [SL benchmark baselines](#sl-benchmark-baselines) |
 | `sl-pie-pass`, `sl-pie-editor` | the PIE editor of the SL backbone: PIE's profile changes, then the scores (`sl.pie_pass`, `sl.pie_editor`) | PIE on GPUs (`.venv-pie`); the editor on CPU | [SL benchmark baselines](#sl-benchmark-baselines) |
-| `sl-gene-in-line` | the gene-in-line caches of the SL line term: Tx1-3B's gene embeddings, PIE's predicted changes (`sl.gene_in_line`) | Tx1-3B on GPUs; PIE on CPU | [SL benchmark baselines](#sl-benchmark-baselines) |
+| `sl-gene-in-line` | the gene-in-line caches of the SL line term: Tx1-3B's gene embeddings, PIE's predicted changes, wide expression, spread over cells, paralog and complex buffers, DepMap mutations and copy number (`sl.gene_in_line`) | Tx1-3B on GPUs; the others on CPU | [SL benchmark baselines](#sl-benchmark-baselines) |
 
 GPU use, measured on 30838 in October 2026 (one H20 per job unless noted; SM is `nvidia-smi dmon`'s busy share):
 
@@ -57,7 +57,6 @@ Direct entry points, `python -m src.<module>` from the repository root (`.venv-t
 | `data.builders.build_extra_bulk_lines`, `build_cell_line_geneeffect_226_split`, `build_sl_screen_benchmark`, `build_sl_study_benchmark`, `build_sl_split`, `build_pc9_hela_basal` | tracked membership files and benchmarks | their cards: [bulk lines](https://github.com/ENNCELADUS/gene-perturbation-prediction/blob/HEAD/docs/data/extra-bulk-lines-26q1.md), [226](https://github.com/ENNCELADUS/gene-perturbation-prediction/blob/HEAD/docs/data/cell-line-geneeffect-226.md), [SL benchmark](https://github.com/ENNCELADUS/gene-perturbation-prediction/blob/HEAD/docs/data/sl-benchmark.html) |
 | `data.builders.build_context_reference`, `build_state_programs` | the linear model's reference tables and pinned cell-state programs (on the Mac) | [context-generalization design](https://github.com/ENNCELADUS/gene-perturbation-prediction/blob/HEAD/docs/specs/2026-10-04-context-generalization-design.md), [noise-diagnosis design](https://github.com/ENNCELADUS/gene-perturbation-prediction/blob/HEAD/docs/specs/2026-10-12-noise-diagnosis-design.md) |
 | `data.builders.prepare_kinker_umi_h5ad`, `prepare_cell_line_atlas_raw_umi`, `materialize_exp13_original47_raw_umi`, `bootstrap_exp13_uniprot_cache`, `build_exp13_esm2_universe`, `precompute_esm2_embeddings` | the 226 benchmark's raw-UMI basal h5ad and ESM2 table | [226 card](https://github.com/ENNCELADUS/gene-perturbation-prediction/blob/HEAD/docs/data/cell-line-geneeffect-226.md), [Tx1 input record](https://github.com/ENNCELADUS/gene-perturbation-prediction/blob/HEAD/results/exp13_stage0/README.md) |
-| `experiments.historical.*` | retired probes and builders, kept runnable | [historical README](https://github.com/ENNCELADUS/gene-perturbation-prediction/blob/HEAD/src/experiments/historical/README.md) |
 
 ## The `all` command
 
@@ -218,8 +217,7 @@ the training lines' genetic pairs, with each line's own label (SL when half or m
 probability of each held-out (line, pair) to `benchmark/scores.parquet`. A pair whose genes are not both in the line's
 top 2,048 tokens gets 0.5, so these pairs tie. `--gene-subset 200 --epochs 2` makes a smoke run (`benchmark_smoke`, 5 min).
 
-The port's coverage report (step 0, CPU only) runs in the project environment:
-`.venv-tx1/bin/python -m src.experiments.historical.cilantro_coverage --out outputs/cilantro_coverage/<id>`.
+The port's coverage report (step 0) was `src/experiments/historical/cilantro_coverage.py` (removed; `git show a313239:<path>`).
 
 ## The PIE harness
 
@@ -510,6 +508,70 @@ done
 hpc/run.sh sl-baselines configs/sl/benchmark_line_term.yaml --run-id benchmark_line_term_seed0_v2
 ```
 
+The study of the cross-line loss and the local gene-in-line data (SL protocol §20) is seven CPU cache steps, the
+other-line controls of the finished reference run, five `sl-embedding` runs (one GPU each), then the harness. With
+`eval.other_lines: N` a run writes one score table for each other line (`embedding_other_line.parquet`,
+`embedding_other_line_2.parquet`, ...; the same for `embedding_line_term_other_line`). `cross_line_wide` and
+`cross_line_depmap_dna` read the new caches, so the caches come first:
+
+```bash
+for STEP in wide_expression cell_spread paralog_buffer complex_buffer partner_low depmap_mutation depmap_copy_number; do
+  OMP_NUM_THREADS=16 hpc/run.sh sl-gene-in-line configs/sl/gene_in_line.yaml --steps $STEP
+done
+# the reference run's four other-line controls, from its best.pt (no training)
+CUDA_VISIBLE_DEVICES=0 hpc/run.sh sl-embedding configs/sl/embedding_direct_mean_token.yaml \
+  --run-id embedding_direct_mean_token_seed0_v2 --line-input-controls
+i=0
+for NAME in cross_line_frozen cross_line_joint cross_line_genes_input cross_line_wide cross_line_depmap_dna; do
+  CUDA_VISIBLE_DEVICES=$((i % 4)) setsid nohup hpc/run.sh sl-embedding configs/sl/$NAME.yaml --run-id ${NAME}_seed0 \
+    > outputs/launches/${NAME}_seed0.log 2>&1 < /dev/null &
+  i=$((i + 1))
+done
+# when the five runs have finished
+hpc/run.sh sl-baselines configs/sl/benchmark_cross_line.yaml --run-id benchmark_cross_line_seed0_v2
+```
+
+The rows of SL protocol §21 are the wide row on the v2 caches (`cross_line_wide_v2`), then that row with one change
+each: the bulk-RNA training lines (`cross_line_80_lines`), the wide mean token (`cross_line_wide_token`) and the
+pair-in-line features (`cross_line_pair_in_line`). The cache root is `data/sl_gene_in_line/v2` since 2026-11-25
+(each gene's 10th percentile is over the SL training lines that measure it); `v1` keeps the caches of the earlier
+runs, and `tx1_gene` and `pie_change` of `v2` are links to `v1`. The CPU cache steps also write the split file's
+bulk-only lines with a labelled row (bulk RNA mapped onto the pseudo-bulk; `bulk_expression` in the config). The
+seven CPU caches first, then four `sl-embedding` runs and the harness:
+
+```bash
+mkdir -p data/sl_gene_in_line/v2
+for STEP in tx1_gene pie_change; do ln -sfn ../v1/$STEP data/sl_gene_in_line/v2/$STEP; done
+for STEP in wide_expression cell_spread paralog_buffer complex_buffer partner_low depmap_mutation depmap_copy_number; do
+  OMP_NUM_THREADS=16 hpc/run.sh sl-gene-in-line configs/sl/gene_in_line.yaml --steps $STEP
+done
+i=0
+for NAME in cross_line_wide_v2 cross_line_80_lines cross_line_wide_token cross_line_pair_in_line; do
+  CUDA_VISIBLE_DEVICES=$i setsid nohup hpc/run.sh sl-embedding configs/sl/$NAME.yaml --run-id ${NAME}_seed0 \
+    > outputs/launches/${NAME}_seed0.log 2>&1 < /dev/null &
+  i=$((i + 1))
+done
+# when the four runs have finished
+hpc/run.sh sl-baselines configs/sl/benchmark_context_rows.yaml --run-id benchmark_context_rows_seed0
+```
+
+Since 2026-11-26 the phase of stage two follows the selection rule of SL protocol §8 (line specificity within one
+standard error of the best validation recall). The eleven runs that `benchmark_context_rows.yaml` reads were
+trained again under it, as `<config>_seed0_select`, three or two runs on each GPU:
+
+```bash
+i=0
+for NAME in embedding_direct_mean_token embedding_direct_pie_change cross_line_frozen cross_line_joint \
+    cross_line_genes_input cross_line_wide cross_line_depmap_dna cross_line_wide_v2 cross_line_80_lines \
+    cross_line_wide_token cross_line_pair_in_line; do
+  OMP_NUM_THREADS=8 CUDA_VISIBLE_DEVICES=$((i % 4)) setsid nohup hpc/run.sh sl-embedding configs/sl/$NAME.yaml \
+    --run-id ${NAME}_seed0_select > outputs/launches/${NAME}_seed0_select.log 2>&1 < /dev/null &
+  i=$((i + 1))
+done
+# when the eleven runs have finished
+hpc/run.sh sl-baselines configs/sl/benchmark_context_rows.yaml --run-id benchmark_context_rows_seed0_select
+```
+
 Two single-cell parts of the backbone (SL protocol §13). `sl-codetection JOINT_CONFIG LABELS SL_SPLIT` reads the raw
 cells of each SL split line with labelled rows and writes, per line, the co-detection of each of its pairs (real and
 after each gene's counts are permuted across the cells) to `<prepared_root>/codetection/<ModelID>.parquet` (CPU,
@@ -596,13 +658,19 @@ laptop: the H20 reaches neither figshare nor DepMap's bucket, and 26Q1's links n
 (`data/sl_baselines/string/`); GOA human release 218 (`data/sl_baselines/go/`). By default its features read the
 held-out line's measured GeneEffect, so that run is a reference row. With `--held-gene-effect`, the held-out lines read
 stage one's predicted GeneEffect (the SL backbone's `predictions.parquet`), and the fit keeps the training-side lines'
-measured GeneEffect, both on the predicted genes: that run is a baseline row.
+measured GeneEffect, both on the predicted genes: that run is a baseline row. With `--mean-input`, each held-out line
+reads the training-side lines' mean of every line input (GeneEffect, expression, copy number, mutations): the
+context-ablated control of the same run. `configs/sl/benchmark_baseline_mean_input.yaml` scores it and the logistic
+regression's `head_ablated.parquet` beside their own-input scores (recall: own − mean input).
 
 ```bash
 .venv-tx1/bin/python hpc/paralog/dekegel_scores.py --out outputs/sl/dekegel   # seconds
 OMP_NUM_THREADS=32 .venv-tx1/bin/python hpc/paralog/kebabci.py --out outputs/sl/kebabci/seed0
 OMP_NUM_THREADS=32 .venv-tx1/bin/python hpc/paralog/kebabci.py --out outputs/sl/kebabci/predicted_seed0 \
   --held-gene-effect outputs/sl/conditional/conditional_seed0/predictions.parquet
+OMP_NUM_THREADS=32 .venv-tx1/bin/python hpc/paralog/kebabci.py --out outputs/sl/kebabci/predicted_mean_input_seed0 \
+  --held-gene-effect outputs/sl/conditional/conditional_seed0/predictions.parquet --mean-input
+hpc/run.sh sl-baselines configs/sl/benchmark_baseline_mean_input.yaml --run-id benchmark_baseline_mean_input_seed0
 ```
 
 MiT4SL (`hpc/mit4sl/`, `.venv-mit4sl`: torch 2.6 on CUDA 12.4, PyG 2.6.1, torch-sparse built from source; the released
@@ -639,7 +707,9 @@ OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 hpc/run.sh sl-line-sp
 `sl-target-options` (`src.experiments.sl.target_options`) uses the same statistics to compare four ways to make the
 training target less noisy: the continuous score against the SL call, the mean of several measurements, a weight
 from each pair's measurement error, and one score definition for all studies. It also reads the raw tables of Ito
-2021, Klingbeil 2024 and Harle 2025 (`raw` in the config); Harle's replicates give the repeat inside one study.
+2021, Klingbeil 2024 and Harle 2025 (`raw` in the config); Harle's replicates give the repeat inside one study,
+and the cross-line ordering that one replicate's score reaches against another replicate's calls (Table 2: the top
+of that harness measure in this study).
 Outputs: `outputs/sl/target_options/<run id>/results.md` and `metrics.json`.
 
 ```bash
@@ -650,8 +720,8 @@ OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 hpc/run.sh sl-target-
 ## The `linear-model` command
 
 `hpc/run.sh linear-model CONFIG [--run-id <id>] [--experiments A,B]` runs the experiment runner of the linear model
-([protocol §10](https://github.com/ENNCELADUS/gene-perturbation-prediction/blob/HEAD/docs/03-geneeffect-protocol.md#10-linear-model); `configs/linear_model/bridge_remedies.yaml`).
-The run id defaults to a timestamp, and the route needs no GPU. The config lists experiments, each a bridge remedy
+([protocol §10](https://github.com/ENNCELADUS/gene-perturbation-prediction/blob/HEAD/docs/03-geneeffect-protocol.md#10-linear-model); `configs/linear_model/default_linear_model.yaml`).
+The run id defaults to a timestamp, and the route needs no GPU. The config lists experiments, each a bridge kind (only `affine` is left)
 with its settings and block sets; the runner first prepares pseudo-bulk into `prepared_root` (summing the raw UMI of
 each line's basal cells; the one step that reads raw data; the prepared root of `all` is reused), then for every
 setting builds the bridged inputs, fits the linear model for every block set and penalty, and scores validation and test
@@ -692,11 +762,9 @@ directory is refused, so a rerun needs a new run id.
 finished section is skipped, so a rerun with the same run id resumes. The first section that needs them prepares
 `noise/subsamples.parquet` and `noise/programs/` under `prepared_root` from every line's raw cells (CPU, 16 processes);
 Sections run in the order `--sections` lists them, so the two that read no raw cells go first. `deposit_swap` first needs
-the second-deposit builds (Extra single-cell lines, below). The Cilantro-SL encodings run through `linear-model`:
+the second-deposit builds (Extra single-cell lines, below).
 
 ```bash
-OMP_NUM_THREADS=32 nohup hpc/run.sh linear-model configs/linear_model/cilantro_encodings.yaml \
-  --run-id cilantro_encodings_20261012 > outputs/launches/cilantro_encodings_20261012.log 2>&1 &
 OMP_NUM_THREADS=32 nohup hpc/run.sh linear-model-noise configs/linear_model/noise_diagnosis.yaml --run-id noise_20261012 \
   --sections learning_curve,deposit_confound,cell_sampling,cell_states > outputs/launches/noise_20261012.log 2>&1 &
 ```
@@ -808,7 +876,7 @@ PCA or ST responses. It fits a shared diagonal GMM64 on equal numbers of cells f
 each labeled training line (seed 0), then a standardized 68-feature context vector
 and independent Ridge(alpha=1) per gene. Both standardizers and the GMM are train-only.
 The frozen settings and comparison boundaries are in the
-design (`docs/specs/2026-09-07-tx1-gmm-ridge-design.md`, removed; `git show 1694f5c:<path>`).
+design (`docs/specs/2026-09-07-tx1-gmm-ridge-design.md`, removed; `git show e6852ac:<path>`).
 
 ```bash
 uv run python -m src.experiments.joint.tx1_gmm_ridge fit --config configs/geneeffect_joint.yaml --out-dir outputs/baselines/tx1_gmm_seed0

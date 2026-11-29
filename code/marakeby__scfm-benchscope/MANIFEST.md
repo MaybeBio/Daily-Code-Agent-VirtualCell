@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/marakeby/scfm-benchscope
-- 快照日期: 2026-11-22
-- 快照 commit: [`6d0f49d73d6c`](https://github.com/marakeby/scfm-benchscope/commit/6d0f49d73d6c49c584d3e927c031af4feac9209d)
+- 快照日期: 2026-11-29
+- 快照 commit: [`3b2a9429ec03`](https://github.com/marakeby/scfm-benchscope/commit/3b2a9429ec033f8b2f7df949072f781c5d31aa37)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (515 个文件, 7.6 MB)
@@ -14,15 +14,15 @@
 | 文档 | 19 | 118.4 KB |
 | README | 5 | 11.0 KB |
 
-按后缀: `.ipynb` 20 (5.1 MB)、`.py` 146 (1.1 MB)、`.lock` 1 (970.2 KB)、`.html` 5 (210.9 KB)、`.yaml` 256 (80.0 KB)、`无后缀` 2 (68.6 KB)、`.sh` 40 (62.7 KB)、`.md` 22 (60.8 KB)、`.css` 1 (15.3 KB)、`Dockerfile` 8 (13.6 KB)、`.toml` 2 (13.5 KB)、`.yml` 4 (5.6 KB)、`.txt` 7 (2.0 KB)、`pyproject.toml` 1 (1.5 KB)
+按后缀: `.ipynb` 20 (5.1 MB)、`.py` 146 (1.1 MB)、`.lock` 1 (970.2 KB)、`.html` 5 (219.5 KB)、`.yaml` 256 (80.0 KB)、`无后缀` 2 (68.6 KB)、`.sh` 40 (62.7 KB)、`.md` 22 (60.8 KB)、`.css` 1 (15.3 KB)、`Dockerfile` 8 (13.6 KB)、`.toml` 2 (13.5 KB)、`.yml` 4 (5.6 KB)、`.txt` 7 (2.0 KB)、`pyproject.toml` 1 (1.5 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (146 个文件, 21.9 MB)
+## 省略 (155 个文件, 21.9 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 146 | 21.9 MB |
+| 后缀不在白名单 | 155 | 21.9 MB |
 
 体积最大的省略文件:
 
@@ -40,8 +40,8 @@
 | [`docs/results/embedding_bootstrap/embedding.metrics.bootstrap.json`](https://github.com/marakeby/scfm-benchscope/raw/HEAD/docs/results/embedding_bootstrap/embedding.metrics.bootstrap.json) | 141.2 KB |
 | [`results/embedding_bootstrap/embedding.metrics.bootstrap.json`](https://github.com/marakeby/scfm-benchscope/raw/HEAD/results/embedding_bootstrap/embedding.metrics.bootstrap.json) | 141.2 KB |
 | [`docs/assets/scfm-benchscope-logo.png`](https://github.com/marakeby/scfm-benchscope/raw/HEAD/docs/assets/scfm-benchscope-logo.png) | 112.1 KB |
+| [`docs/models.json`](https://github.com/marakeby/scfm-benchscope/raw/HEAD/docs/models.json) | 104.1 KB |
 | [`analysis/classification/plots/param_size_mil_publication.pdf`](https://github.com/marakeby/scfm-benchscope/raw/HEAD/analysis/classification/plots/param_size_mil_publication.pdf) | 99.3 KB |
-| [`docs/models.json`](https://github.com/marakeby/scfm-benchscope/raw/HEAD/docs/models.json) | 94.1 KB |
 | [`analysis/embedding/plots/dotplot_gf2_continue.pdf`](https://github.com/marakeby/scfm-benchscope/raw/HEAD/analysis/embedding/plots/dotplot_gf2_continue.pdf) | 91.0 KB |
 | [`analysis/embedding/plots/dotplot_geneformer_v1_continue.pdf`](https://github.com/marakeby/scfm-benchscope/raw/HEAD/analysis/embedding/plots/dotplot_geneformer_v1_continue.pdf) | 61.9 KB |
 | [`docs/results/embedding_bootstrap/embedding.metrics.aggregates.json`](https://github.com/marakeby/scfm-benchscope/raw/HEAD/docs/results/embedding_bootstrap/embedding.metrics.aggregates.json) | 42.6 KB |

@@ -1,0 +1,11 @@
+id: virtual-cell-challenge
+kind: resource
+type: dataset
+title: 'Virtual Cell Challenge: Community perturbation-prediction challenge and hidden evaluation resources'
+tags:
+- perturbation
+- virtual-cell
+links:
+  project: https://virtualcellchallenge.org/
+added: '2026-06-02'
+reviewed: false

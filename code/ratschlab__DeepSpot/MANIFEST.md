@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/ratschlab/DeepSpot
-- 快照日期: 2026-11-19
-- 快照 commit: [`ebc56ef3546a`](https://github.com/ratschlab/DeepSpot/commit/ebc56ef3546a3893263289bad69fd7ae0c94f7cf)
+- 快照日期: 2026-11-29
+- 快照 commit: [`c010df99629c`](https://github.com/ratschlab/DeepSpot/commit/c010df99629c8a71beac7b6e9546fb0f1ba8b9e7)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (35 个文件, 255.0 KB)
+## 保留 (35 个文件, 256.1 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 源码 | 22 | 177.7 KB |
 | 文档 | 7 | 52.0 KB |
-| README | 2 | 21.2 KB |
+| README | 2 | 22.3 KB |
 | 构建/配置 | 4 | 4.1 KB |
 
-按后缀: `.py` 14 (94.3 KB)、`.ipynb` 7 (83.3 KB)、`.md` 8 (72.1 KB)、`pyproject.toml` 1 (2.3 KB)、`无后缀` 1 (1.0 KB)、`.yml` 1 (1.0 KB)、`.yaml` 1 (615 B)、`setup.py` 1 (137 B)、`.sh` 1 (86 B)
+按后缀: `.py` 14 (94.3 KB)、`.ipynb` 7 (83.3 KB)、`.md` 8 (73.2 KB)、`pyproject.toml` 1 (2.3 KB)、`无后缀` 1 (1.0 KB)、`.yml` 1 (1.0 KB)、`.yaml` 1 (615 B)、`setup.py` 1 (137 B)、`.sh` 1 (86 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
@@ -35,7 +35,7 @@
 | [`figures/figure_2.png`](https://github.com/ratschlab/DeepSpot/raw/HEAD/figures/figure_2.png) | 1.3 MB |
 | [`example_data/data/h5ad/NCBI858.h5ad`](https://github.com/ratschlab/DeepSpot/raw/HEAD/example_data/data/h5ad/NCBI858.h5ad) | 597.6 KB |
 | [`example_data/data/image/NCBI858.jpg`](https://github.com/ratschlab/DeepSpot/raw/HEAD/example_data/data/image/NCBI858.jpg) | 439.7 KB |
-| [`scripts/citations.json`](https://github.com/ratschlab/DeepSpot/raw/HEAD/scripts/citations.json) | 11.1 KB |
+| [`scripts/citations.json`](https://github.com/ratschlab/DeepSpot/raw/HEAD/scripts/citations.json) | 12.6 KB |
 | [`llms.txt`](https://github.com/ratschlab/DeepSpot/raw/HEAD/llms.txt) | 2.5 KB |
 | [`example_data/data/meta/ZEN38.json`](https://github.com/ratschlab/DeepSpot/raw/HEAD/example_data/data/meta/ZEN38.json) | 2.2 KB |
 | [`CITATION.cff`](https://github.com/ratschlab/DeepSpot/raw/HEAD/CITATION.cff) | 1.9 KB |

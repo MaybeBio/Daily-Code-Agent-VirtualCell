@@ -1,0 +1,29 @@
+id: genept
+kind: model
+name: GenePT
+title: Simple and effective embedding model for single-cell biology built from ChatGPT
+year: 2024
+venue: Nature Biomedical Engineering
+category: llm
+tags:
+- llm
+- text
+- scrna-seq
+modality: scRNA-seq
+architecture: LLM text embeddings
+inputs:
+- expression
+- text
+outputs:
+- gene-embedding
+- cell-embedding
+architecture_family: llm
+key: Builds single-cell embeddings from ChatGPT gene/text descriptions.
+links:
+  paper: https://www.nature.com/articles/s41551-024-01284-6
+  code: https://github.com/yiqunchen/GenePT
+added: '2026-06-02'
+sources:
+- https://www.nature.com/articles/s41551-024-01284-6
+review_basis: abstract
+reviewed: false

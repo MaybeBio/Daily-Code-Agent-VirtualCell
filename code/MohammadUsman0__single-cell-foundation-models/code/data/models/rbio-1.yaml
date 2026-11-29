@@ -1,0 +1,29 @@
+id: rbio-1
+kind: model
+name: rBio-1
+title: rBio1-Training Scientific Reasoning LLMs with Biological World Models as Soft Verifiers
+year: 2025
+venue: bioRxiv
+category: agents
+tags:
+- agent
+- text
+- virtual-cell
+inputs:
+- text
+outputs:
+- perturbation-response
+- disease-state
+- text
+architecture_family: llm
+links:
+  paper: https://doi.org/10.1101/2025.08.18.670981
+  code: https://github.com/czi-ai/rbio
+citation: Istrate, Ana-Maria, Fausto Milletari, Fabrizio Castrotorres, Jakub M. Tomczak, Michaela Torkar,
+  Donghui Li, and Theofanis Karaletsos. "rbio1 - training scientific reasoning LLMs with biological world
+  models as soft verifiers." bioRxiv (2025).
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2025.08.18.670981
+review_basis: abstract
+reviewed: false

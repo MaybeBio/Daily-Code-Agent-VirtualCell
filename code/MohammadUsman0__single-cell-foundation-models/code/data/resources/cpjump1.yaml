@@ -1,0 +1,16 @@
+id: cpjump1
+kind: resource
+type: dataset
+title: 'CPJUMP1: Three million images and morphological profiles of cells treated with matched chemical
+  and genetic perturbations'
+year: 2024
+venue: Nature Methods
+tags:
+- imaging
+- perturbation
+links:
+  paper: https://www.nature.com/articles/s41592-024-02241-6
+added: '2026-06-02'
+sources: []
+review_basis: metadata
+reviewed: false

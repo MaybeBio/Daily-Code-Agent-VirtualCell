@@ -1,0 +1,15 @@
+id: cigs
+kind: resource
+type: dataset
+title: 'CIGS: High-Throughput Profiling of Chemical-Induced Gene Expression across 93,644 Perturbations'
+year: 2025
+venue: Nature Methods
+tags:
+- perturbation
+- scrna-seq
+links:
+  paper: https://www.nature.com/articles/s41592-025-02781-5
+added: '2026-06-02'
+sources: []
+review_basis: metadata
+reviewed: false

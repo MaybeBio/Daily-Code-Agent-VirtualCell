@@ -1,0 +1,36 @@
+id: langcell
+kind: model
+name: LangCell
+title: 'Langcell: Language-cell pre-training for cell identity understanding'
+year: 2024
+venue: arXiv
+category: llm
+tags:
+- llm
+architecture: Language-Cell Pre-training
+task: Cell Identity Understanding
+inputs:
+- expression
+- text
+outputs:
+- cell-type-label
+key: Pre-trains single-cell and natural-language representations jointly, so cell identity tasks like
+  annotation work with few or no labels.
+links:
+  paper: https://arxiv.org/abs/2405.06708
+  code: https://github.com/PharMolix/LangCell
+model_card:
+  params: '172.8M: cell encoder 39.3M + text encoder 133.1M (counted from released weights)'
+  pretraining_cells: 27.5M
+  pretraining_data: scLibrary
+  weights: released
+  weights_url: https://drive.google.com/drive/folders/1cuhVG9v0YoAnjW-t_WMpQQguajumCBTp
+  license: MIT
+citation: 'Zhao, Suyuan, Jiahuan Zhang, Yushuai Wu, Yizhen Luo, and Zaiqing Nie. "Langcell: Language-cell
+  pre-training for cell identity understanding." arXiv preprint arXiv:2405.06708 (2024).'
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2405.06708
+- https://github.com/PharMolix/LangCell
+review_basis: repo
+reviewed: false

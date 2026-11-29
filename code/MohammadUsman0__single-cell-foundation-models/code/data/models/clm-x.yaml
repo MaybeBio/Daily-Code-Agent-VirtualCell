@@ -1,0 +1,33 @@
+id: clm-x
+kind: model
+name: CLM-X
+title: 'CLM-X: A multimodal single-cell foundation model with flexible multi-way Transformer for unified
+  scRNA-seq and scATAC-seq analysis'
+year: 2026
+venue: bioRxiv
+category: multimodal
+tags:
+- multi-omics
+- scrna-seq
+modality: scRNA-seq + scATAC-seq
+architecture: Multi-way Transformer
+inputs:
+- chromatin-accessibility
+- expression
+outputs:
+- expression-prediction
+- cell-type-label
+- perturbation-response
+key: Multimodal foundation model pretrained on million-scale unimodal and multimodal data; unifies scRNA-seq
+  and scATAC-seq with strong RNA-ATAC cross-modal translation and genetic-perturbation-response prediction.
+links:
+  paper: https://www.biorxiv.org/content/10.64898/2026.02.17.704943v1
+  code: https://github.com/HIM-AIM/CLM-X
+citation: 'Li, Bowen, Ziqiang Liu, Zhen Wang, Zhenyu Xu, Yantao Li, Chulin Sha, and Xiaolin Li. "CLM-X:
+  A multimodal single-cell foundation model with flexible multi-way Transformer for unified scRNA-seq
+  and scATAC-seq analysis." bioRxiv (2026): 2026-02.'
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.64898/2026.02.17.704943v1
+review_basis: abstract
+reviewed: false

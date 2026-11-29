@@ -1,0 +1,32 @@
+id: mvcbench
+kind: resource
+type: benchmark
+title: 'MVCBench: A Multimodal Benchmark for Drug-induced Virtual Cell Phenotypes'
+year: 2026
+venue: bioRxiv
+tags:
+- multi-omics
+- drug-response
+- virtual-cell
+links:
+  paper: https://www.biorxiv.org/content/10.64898/2026.04.22.720110v1
+evaluates:
+- tgpt
+- scfoundation
+- scgpt
+- geneformer
+- cellplm
+- scbert
+- uce
+- state
+- cell2sentence
+- scimilarity
+findings: Performance collapses under distribution shift; adding morphology to transcriptomics consistently
+  helps.
+citation: 'Li, Bo, Qing Wang, Shihang Wang, Bob Zhang, Yuzhong Peng, Pinxian Zeng, Chengliang Liu et al.
+  "MVCBench: A Multimodal Benchmark for Drug-induced Virtual Cell Phenotypes." bioRxiv (2026).'
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.64898/2026.04.22.720110v1
+review_basis: paper
+reviewed: false

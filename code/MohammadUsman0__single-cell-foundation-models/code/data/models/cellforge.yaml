@@ -1,0 +1,26 @@
+id: cellforge
+kind: model
+name: CellForge
+title: AI Scientists for Building Virtual-Cell Models
+year: 2025
+venue: arXiv
+category: perturbation
+tags:
+- perturbation
+- virtual-cell
+- agent
+architecture: Agentic
+architecture_family: agent
+perturbation_type:
+- genetic
+- chemical
+links:
+  paper: https://arxiv.org/abs/2508.02276
+  code: https://github.com/gersteinlab/CellForge
+citation: 'Tang, Xiangru, Zhuoyun Yu, Jiapeng Chen, Yan Cui, Daniel Shao, Weixu Wang, Fang Wu et al. "CellForge:
+  agentic design of virtual cell models." arXiv preprint arXiv:2508.02276 (2025).'
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2508.02276
+review_basis: abstract
+reviewed: false

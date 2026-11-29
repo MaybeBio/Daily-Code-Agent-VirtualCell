@@ -1,0 +1,14 @@
+id: drug-repurposing-hub-curated-compound-library
+kind: resource
+type: dataset
+title: 'The Drug Repurposing Hub: a next-generation drug library and information resource'
+year: 2017
+venue: Nature Medicine
+tags:
+- drug-response
+links:
+  paper: https://www.nature.com/articles/nm.4306
+added: '2026-06-02'
+sources: []
+review_basis: metadata
+reviewed: false

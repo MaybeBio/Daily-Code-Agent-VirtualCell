@@ -12,8 +12,9 @@ in one sentence. Give validation and test as separate tables or columns; validat
 once. Contrasts with bootstrap intervals go in a second table. Never use bullet dumps or arm × scorer pivots as the
 main presentation, and name every row by what it is, not by an internal label.
 
-**Order.** The goal is SL performance, so the SL (stage two) table comes first: recall in the top 10%, AUROC and AUPRC on
-the SL benchmark. After it, give the stage-one numbers of the reader behind the SL model (per-line residual Spearman,
+**Order.** The goal is SL performance, so the SL (stage two) table comes first: the cross-line ordering, recall in the top
+10%, recall at 10% false positives, AUROC and the chance-corrected AUPRC on the SL benchmark (the harness's test-metrics
+table). After it, give the stage-one numbers of the reader behind the SL model (per-line residual Spearman,
 whole-line Pearson, MSE). Stage-one accuracy is not a goal: never present it as the headline or as a bar for SL work.
 
 Report in chat by default: one line on what ran (config, host, code SHA, seed), the result tables, then a short
@@ -29,8 +30,7 @@ records written before 2026-10-29 stay as they are.
   the user asks.
 
 **Location.** `results/<run>/` holds `summary.html`, `figures/*.svg` and the copied host report it reads
-(`results.md`, small JSON or CSV). Both pages are committed and pushed with the change; the repo is public, so put
-nothing in them that `results/` would not already hold.
+(`results.md`, small JSON or CSV). `results/` is gitignored (since 2026-11-25): the pages stay on the local Mac and are not committed.
 
 **Build.** Load the `artifact-design` skill for its design rules, then write the page as a local, self-contained file.
 Never publish it with the Artifact tool or upload it anywhere. Because nothing wraps it, the file carries its own

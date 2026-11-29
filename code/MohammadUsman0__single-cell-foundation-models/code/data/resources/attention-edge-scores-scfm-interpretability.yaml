@@ -1,0 +1,37 @@
+id: attention-edge-scores-scfm-interpretability
+kind: resource
+type: interpretability
+aliases:
+- Systematic Evaluation of Single-Cell Foundation Model Interpretability Reveals Attention Captures Co-Expression
+  Rather Than Unique Regulatory Signal
+title: 'Systematic evaluation of single-cell foundation model interpretability: attention-derived edge
+  scores add no incremental value over gene-level features for perturbation-target prediction'
+year: 2026
+venue: BMC Genomics
+tags:
+- interpretability
+- foundation-model
+- gene-regulation
+- scrna-seq
+key: Tests whether attention-derived gene-gene edges in scGPT and Geneformer carry regulatory information,
+  with ablations and trivial baselines across cell types and CRISPR modalities.
+links:
+  paper: https://doi.org/10.1186/s12864-026-12965-8
+  preprint: https://arxiv.org/abs/2602.17532
+  code: https://github.com/Biodyn-AI/biomechinterp-framework
+evaluates:
+- scgpt
+- geneformer
+findings: Attention maps carry layer-specific biological structure, but add nothing beyond simple gene-level
+  statistics for predicting perturbation targets.
+interp_method:
+- attention-analysis
+citation: 'Kendiukhov, Ihor. "Systematic evaluation of single-cell foundation model interpretability:
+  attention-derived edge scores add no incremental value over gene-level features for perturbation-target
+  prediction." BMC Genomics (2026).'
+added: '2026-10-22'
+sources:
+- https://doi.org/10.1186/s12864-026-12965-8
+- https://arxiv.org/abs/2602.17532
+review_basis: abstract
+reviewed: false

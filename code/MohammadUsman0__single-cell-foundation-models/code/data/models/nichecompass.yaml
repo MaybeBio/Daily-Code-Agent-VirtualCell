@@ -1,0 +1,33 @@
+id: nichecompass
+kind: model
+name: nichecompass
+title: Quantitative characterization of cell niches in spatially resolved omics data
+year: 2025
+venue: Nature Genetics
+category: spatial
+tags:
+- spatial
+- cross-species
+- graph
+architecture: Knowledge-Informed Cross-Species Foundation Model
+inputs:
+- expression
+- spatial-coordinates
+outputs:
+- cell-embedding
+- spatial-domain
+architecture_family: graph-neural-network
+key: Deciphering universal gene regulatory mechanisms
+links:
+  paper: https://doi.org/10.1038/s41588-025-02120-6
+  preprint: https://doi.org/10.1101/2024.02.21.581428
+  code: https://github.com/Lotfollahi-lab/nichecompass
+citation: 'Birk, Sebastian, Irene Bonafonte-Pardàs, Adib Miraki Feriz, Adam Boxall, Eneritz Agirre, Fani
+  Memi, Anna Maguza et al. "Quantitative characterization of cell niches in spatially resolved omics data."
+  Nature Genetics 57, no. 4 (2025): 897-909.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41588-025-02120-6
+- https://doi.org/10.1101/2024.02.21.581428
+review_basis: abstract
+reviewed: false

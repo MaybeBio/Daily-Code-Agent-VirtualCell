@@ -1,0 +1,13 @@
+id: scgenescope
+kind: resource
+type: dataset
+title: 'scGeneScope: scGeneScope: A Treatment-Matched Single Cell Imaging and Transcriptomics Dataset
+  and Benchmark for Treatment Response Mo'
+year: 2025
+tags:
+- imaging
+- scrna-seq
+links:
+  paper: https://openreview.net/forum?id=918POZbZ50
+added: '2026-06-02'
+reviewed: false

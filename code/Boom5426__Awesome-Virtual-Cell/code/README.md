@@ -1,0 +1,1753 @@
+<h1 align="center">Awesome Virtual Cell</h1>
+
+
+<p align="center">
+  <a href="https://github.com/Boom5426/Awesome-Virtual-Cell/blob/HEAD/README.zh-CN.md"><img src="https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-1BA39C?style=flat-square&amp;logo=googletranslate&amp;logoColor=white" alt="语言：简体中文"></a>
+  <a href="https://awesome.re"><img src="https://awesome.re/badge.svg" alt="Awesome" /></a>
+  <a href="https://github.com/Boom5426/Awesome-Virtual-Cell/stargazers"><img src="https://img.shields.io/github/stars/Boom5426/Awesome-Virtual-Cell?style=flat-square&logo=github&label=Stars" /></a>
+  <a href="https://github.com/Boom5426/Awesome-Virtual-Cell/commits/main"><img src="https://img.shields.io/github/last-commit/Boom5426/Awesome-Virtual-Cell?style=flat-square&logo=github&label=Updated" /></a>
+</p>
+
+<p align="center"><b>Papers, datasets, benchmarks, and community resources for AI-powered virtual cell research.</b></p>
+
+<p align="center">
+  Virtual Cells &nbsp;·&nbsp; Foundation Models &nbsp;·&nbsp; Perturbation Modeling &nbsp;·&nbsp; Multimodal &amp; Spatial &nbsp;·&nbsp; Intervention Design
+</p>
+
+<p align="center">
+  <a href="https://boom5426.github.io/Awesome-Virtual-Cell/"><img src="https://img.shields.io/badge/Search%20%26%20Filter-Browse%20Catalog-0B6E99?style=for-the-badge" alt="Search and filter the Awesome Virtual Cell catalog" /></a>
+  <a href="https://boom5426.github.io/Awesome-Virtual-Cell/landscape.html"><img src="https://img.shields.io/badge/Research%20Landscape-Interactive%20Map-24B6A6?style=for-the-badge" alt="Explore the interactive research landscape" /></a>
+</p>
+
+<p align="center">
+  <sub>
+    <a href="#start-here">Start Here</a> ·
+    <a href="#news">Latest Updates</a> ·
+    <a href="#research-papers">Papers</a> ·
+    <a href="#datasets">Datasets</a> ·
+    <a href="#challenges-and-competitions">Challenges</a>
+  </sub>
+</p>
+
+<a id="start-here"></a>
+## 🚀 Start Here
+
+New to virtual cell research? Pick a track instead of reading the full list from top to bottom.
+
+Start with the **bold entry** in your track, then compare the other examples. These are selective reading suggestions, not a leaderboard; see the full catalog for publication status.
+
+| Goal | Recommended entry points |
+| --- | --- |
+| 🧬 **Understand the field** | **[Cell perspective](https://doi.org/10.1016/j.cell.2024.11.015)** · [Grow AI Virtual Cells](https://www.nature.com/articles/s41422-025-01101-y) · [Nature perspective](https://www.nature.com/articles/s41586-025-08710-y) |
+| 🧫 **Predict perturbations** | **[GEARS](https://www.nature.com/articles/s41587-023-01905-6)** · [STATE](https://doi.org/10.1016/j.cell.2026.07.052) · [PIE](https://doi.org/10.64898/2026.10.02.756297) · [MAP](https://doi.org/10.1038/s42256-026-01286-w) · [CellFlow](https://doi.org/10.1101/2025.04.11.648220) |
+| 🧠 **Cellular foundation models** | **[Geneformer](https://doi.org/10.1038/s41586-023-06139-9)** · [scGPT](https://doi.org/10.1038/s41592-024-02201-0) · [scFoundation](https://doi.org/10.1038/s41592-024-02305-7) · [UCE](https://doi.org/10.1038/s41586-026-10689-z) · [TranscriptFormer](https://doi.org/10.1126/science.aec8514) |
+| 🌐 **World models & cell-state transitions** | **[A world model of the virtual cell](https://doi.org/10.1016/j.cell.2026.08.042)** · [CellOS](https://doi.org/10.64898/2026.06.18.733163) · [Chreode](https://arxiv.org/abs/2605.28111) |
+| 🖼️ **Multimodal & spatial** | **[Nicheformer](https://doi.org/10.1038/s41592-025-02814-z)** · [VirTues](https://doi.org/10.1038/s41586-026-10884-y) · [DePass](https://doi.org/10.1038/s41556-026-02067-8) · [UniPert-G2CP](https://doi.org/10.1016/j.cell.2026.06.005) |
+| 🎯 **Intervention design** | **[PDGrapher](https://doi.org/10.1038/s41551-025-01481-x)** · [DrugReflector](https://doi.org/10.1126/science.adi8577) · [LabCompass](https://doi.org/10.64898/2026.10.07.756550) · [CellNavi](https://doi.org/10.1038/s41556-025-01755-1) · [PAIRING](https://doi.org/10.1016/j.cels.2025.101405) · [VCDesign](https://github.com/Boom5426/VCDesign-CED) |
+| 📏 **Evaluation & measurement** | **[Systema](https://doi.org/10.1038/s41587-025-02777-8)** · [SCMBench](https://doi.org/10.1038/s41467-026-72570-x) · [PertResolve](https://github.com/Boom5426/PertResolve) · [Signal, Bounds & Baselines](https://doi.org/10.64898/2026.04.20.719650) · [Principled Evaluation](https://doi.org/10.64898/2026.07.23.740433) |
+
+<a id="news"></a>
+## 📰 Latest Updates
+
+Deadlines for the live competitions first, then a dated log of what changed in this list. Competition entries move into the log once they close.
+
+<!-- GENERATED:LIVE-CHALLENGES:START -->
+
+**Live challenges**: none open right now.
+
+<!-- GENERATED:LIVE-CHALLENGES:END -->
+
+**Updates** (latest three; [full update log](https://github.com/Boom5426/Awesome-Virtual-Cell/blob/HEAD/docs/updates.md))
+
+| Date | What changed |
+| --- | --- |
+| `2026-11-26` | Both 2026 challenges closed for submissions; Arc final scores published, Virtual Embryo final ranking expected 12 Dec |
+| `2026-11-26` | KPMP and KPMP Xenium kidney virtual spatial transcriptomics datasets (community PR) |
+| `2026-11-23` | Tahoe-100M vs. SEA-AD drug-scoring notebook added to Related Resources (community PR) |
+
+<a id="research-papers"></a>
+## 🔬 Research Papers
+
+Browse the full research collection below; each paper may carry multiple independently assigned tags.
+
+<!-- GENERATED:RESEARCH-PAPERS:START -->
+
+**578 papers** · [2026 (428)](#2026) · [2025 (123)](#2025) · [2024 (27)](#2024)
+
+Papers can have multiple topics. [Search and combine topics](https://boom5426.github.io/Awesome-Virtual-Cell/) · [Tag definitions](https://github.com/Boom5426/Awesome-Virtual-Cell/blob/HEAD/docs/taxonomy.md)
+
+<a id="2026"></a>
+### 🗓️ 2026 — 428 papers
+
+- **[CoMM / SIS]** `[Foundation Model]` `[Multimodal]` `[Spatial]` `[Evaluation & Measurement]` Multimodal cell foundation models require synergistic integration beyond alignment (**Nature Machine Intelligence 2026**) [[paper](https://doi.org/10.1038/s42256-026-01328-3)] [[code](https://github.com/microsoft/cell_synergy)] ![GitHub stars](https://img.shields.io/github/stars/microsoft/cell_synergy.svg?logo=github&label=Stars)
+
+- **[Superb-seq]** `[Perturbation]` `[Multimodal]` `[Gene Regulation]` Joint single-cell capture of Cas9 edits and transcriptomes reveals on- and off-target effects on gene expression (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03319-z)] [[code](https://github.com/BradBalderson/Sheriff)] ![GitHub stars](https://img.shields.io/github/stars/BradBalderson/Sheriff.svg?logo=github&label=Stars) [[Superb-seq analysis](https://github.com/BradBalderson/superb_analysis)]
+
+- **[Space-map]** `[Spatial]` `[Tool]` `[Representation Learning]` Space-map: 3D single-cell atlas reconstruction from serial sections (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03310-8)] [[code](https://github.com/czhu/space-map)] ![GitHub stars](https://img.shields.io/github/stars/czhu/space-map.svg?logo=github&label=Stars)
+
+- **[PANGEA]** `[Dataset]` `[Representation Learning]` PANGEA: an integrated cell atlas across diverse biological contexts enables systematic profiling of multicellular responses in human diseases (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03295-4)] [[code](https://github.com/srkim727/pangeapy)] ![GitHub stars](https://img.shields.io/github/stars/srkim727/pangeapy.svg?logo=github&label=Stars)
+
+- **[Hist2Prot]** `[Morphology]` `[Protein]` `[Spatial]` `[Multimodal]` The deep learning framework Hist2Prot infers single-cell spatial proteomics from histology to predict biomarkers and clinical outcomes (**Nature Cancer 2026**) [[paper](https://doi.org/10.1038/s43018-026-01270-8)] [[code](https://github.com/Jsf826/Hist2Prot)] ![GitHub stars](https://img.shields.io/github/stars/Jsf826/Hist2Prot.svg?logo=github&label=Stars)
+
+- **[PIANO]** `[Multimodal]` `[Representation Learning]` `[Foundation Model]` PIANO enables generative modeling of gene expression and scales multi-omics integration to 100 million cells (**Cell Reports Methods 2026**) [[paper](https://doi.org/10.1016/j.crmeth.2026.101661)] [[code](https://github.com/NingWang1729/piano)] ![GitHub stars](https://img.shields.io/github/stars/NingWang1729/piano.svg?logo=github&label=Stars)
+
+- **[Morphological SSL comparison]** `[Morphology]` `[Perturbation]` `[Foundation Model]` `[Benchmark]` `[Evaluation & Measurement]` Advancing morphological profiling with self-supervised learning through comparative insights into representation learning of cellular perturbations (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03270-z)] [[code](https://github.com/johnsonandjohnson/DeepCellMorpho)] ![GitHub stars](https://img.shields.io/github/stars/johnsonandjohnson/DeepCellMorpho.svg?logo=github&label=Stars)
+
+- **[Cas12a DDR screens]** `[Perturbation]` `[Dataset]` `[Gene Regulation]` Cas12a-based combinatorial knockout screens define the genetic architecture of the DNA damage response (**Nature Biotechnology 2026**) [[paper](https://doi.org/10.1038/s41587-026-03339-2)]
+
+- **[EpiPack]** `[Tool]` `[Representation Learning]` `[Evaluation & Measurement]` EpiPack: A computational framework for reference mapping and out-of-reference detection for single-cell ATAC-seq data with heterogeneous peak features (**Nature Communications 2026**) [[paper](https://doi.org/10.1038/s41467-026-78924-9)] [[code](https://github.com/ZhangLabGT/EpiPack)] ![GitHub stars](https://img.shields.io/github/stars/ZhangLabGT/EpiPack.svg?logo=github&label=Stars)
+
+- **[Deep Lineage]** `[Dynamics]` `[Representation Learning]` Deep Lineage: Single-cell lineage tracing and fate inference using deep learning (**Cell Systems 2026**) [[paper](https://doi.org/10.1016/j.cels.2026.101759)] [[code](https://github.com/garyhlai/deep-lineage)] ![GitHub stars](https://img.shields.io/github/stars/garyhlai/deep-lineage.svg?logo=github&label=Stars)
+
+- **[GENESIS]** `[Perturbation]` `[Evaluation & Measurement]` Single-cell perturbation prediction near experimental reproducibility with GENESIS (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.30.763081)] [[code](https://github.com/rickconci/GENESIS)] ![GitHub stars](https://img.shields.io/github/stars/rickconci/GENESIS.svg?logo=github&label=Stars)
+
+- **[ExPert]** `[Intervention Design]` `[Perturbation]` `[Gene Regulation]` ExPert infers causal perturbations from cell states across biological and clinical contexts (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.11.02.762549)] [[code](https://github.com/GoyalLab/ExPert)] ![GitHub stars](https://img.shields.io/github/stars/GoyalLab/ExPert.svg?logo=github&label=Stars)
+
+- **[MitoWorld]** `[World Model]` `[Virtual Cell]` `[Dynamics]` `[Morphology]` `[Perturbation]` MitoWorld: A Stochastic World Model of the Single-Cell Cycle under Genetic Perturbation (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2611.23953)]
+
+- **[S1Pert]** `[Perturbation]` `[Gene Regulation]` `[Evaluation & Measurement]` S1Pert: Scalable Target-Specific Gene Response Prediction with System-One Intelligence (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2611.17705)] [[code](https://github.com/liujiawen-jpg/S1Pert)] ![GitHub stars](https://img.shields.io/github/stars/liujiawen-jpg/S1Pert.svg?logo=github&label=Stars)
+
+- **[CellCanon]** `[Agent]` `[World Model]` `[Virtual Cell]` `[Perturbation]` `[Evaluation & Measurement]` CellCanon: An Agentic Cellular World Model for Prediction, Explanation, and Observation-Driven Updating (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2611.05890)] [[code](https://github.com/ZhaokangLiang123/CellCanon)] ![GitHub stars](https://img.shields.io/github/stars/ZhaokangLiang123/CellCanon.svg?logo=github&label=Stars)
+
+- **[scAnyOmics]** `[Virtual Cell]` `[Foundation Model]` `[Multimodal]` `[Protein]` `[Representation Learning]` scAnyOmics: Foundation-Model Distillation for Any-to-Any Completion of Multi-omics Virtual Cells (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.41399)]
+
+- **[LingoCell]** `[Foundation Model]` `[Multimodal]` `[Spatial]` `[Perturbation]` LingoCell interprets gene perturbations through natural language and tissue niches (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.11.08.765157)] [[project (code on request)](https://lingocell.com/resources.html)]
+
+- **[scDisentangle]** `[Perturbation]` `[Representation Learning]` scDisentangle: sequential disentanglement for single-cell perturbation response prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.11.04.764292)]
+
+- **[Graph-guided Flow Matching]** `[Perturbation]` `[Gene Regulation]` Graph-guided flow matching enables biologically informed prediction at single-cell resolution (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.11.12.766125)] [[code](https://github.com/TRON-Bioinformatics/GFM)] ![GitHub stars](https://img.shields.io/github/stars/TRON-Bioinformatics/GFM.svg?logo=github&label=Stars)
+
+- **[scFM baseline benchmark Nov]** `[Benchmark]` `[Foundation Model]` `[Perturbation]` `[Gene Regulation]` `[Evaluation & Measurement]` Where single-cell foundation models help: a benchmark of annotation, perturbation and regulatory inference against simple baselines (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.11.03.763968)]
+
+- **[GRAFT]** `[Perturbation]` `[Intervention Design]` `[Multimodal]` Cross-modal transfer enables zero-shot prediction of drug responses across cell types (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.27.762107)]
+
+- **[EMBER]** `[Representation Learning]` `[Perturbation]` `[Gene Regulation]` EMBER: Contextualized gene representations enable compositional prediction across cellular perturbations (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.28.762655)] [[code](https://github.com/ma-compbio-lab/EMBER)] ![GitHub stars](https://img.shields.io/github/stars/ma-compbio-lab/EMBER.svg?logo=github&label=Stars) [[EMBER dataset](https://huggingface.co/datasets/NickDST/EMBER-data)]
+
+- **[Unified Perturbational Modeling]** `[Virtual Cell]` `[Perturbation]` `[Evaluation & Measurement]` How Much Can AI Virtual Cells Gain from Unified Perturbational Modeling? (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.25.761625)] [[code](https://github.com/youlab2025/UPM)] ![GitHub stars](https://img.shields.io/github/stars/youlab2025/UPM.svg?logo=github&label=Stars)
+
+- **[Dynamic-state Disentangled Perturbation]** `[Perturbation]` `[Dynamics]` `[Representation Learning]` Disentangled generative modeling of single-cell perturbation responses across dynamic cellular states (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.11.07.765083)]
+
+- **[BLOOM Virtual Embryo]** `[Virtual Cell]` `[Dynamics]` `[Perturbation]` BLOOM: Biologically Informed Flow Matching for Transcriptomic Virtual Embryo Modeling (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.26.761895)]
+
+- **[Causal Mediator Dynamics]** `[Gene Regulation]` `[Perturbation]` `[Dynamics]` Inferring gene regulatory networks from single-cell perturbation data by optimizing causal reach of latent mediator dynamics (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.11.05.764481)] [[code](https://github.com/welch-lab/causalode)] ![GitHub stars](https://img.shields.io/github/stars/welch-lab/causalode.svg?logo=github&label=Stars)
+
+- **[Predicted-NN-distance]** `[Perturbation]` `[Foundation Model]` `[Evaluation & Measurement]` A low-rank decoder bottleneck bounds reliability in foundation-model perturbation prediction (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=DjV66HdJ1r)]
+
+- **[NOVA]** `[Morphology]` `[Perturbation]` `[Representation Learning]` Biological Graph Priors Enable Representation Learning for Cellular Microscopy (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=dgCUPMyqg5)]
+
+- **[PT-RAG]** `[Perturbation]` Differentiable Retrieval-Augmented Generation for Predicting Cellular Responses to Gene Perturbation (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=UbCFFQ9TmZ)] [[preprint](https://arxiv.org/abs/2603.07233)] [[code](https://github.com/difra100/PT-RAG_NIPS)] ![GitHub stars](https://img.shields.io/github/stars/difra100/PT-RAG_NIPS.svg?logo=github&label=Stars)
+
+- **[DynaCell]** `[Morphology]` `[Benchmark]` `[Dataset]` `[Perturbation]` `[Evaluation & Measurement]` DynaCell: an Evaluation Framework for Dynamic 3D Virtual Staining of Live Cells (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=Uc0kjRCFXo)]
+
+- **[SPEAR]** `[Perturbation]` Spectral Adaptive Repositioning for Flow-Based Single-Cell Perturbation Modeling (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=VsHXKYG0Sq)]
+
+- **[scOntoFM]** `[Foundation Model]` `[Representation Learning]` Learning Biological Hierarchies in Single-Cell Foundation Models (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=bbkLH5srxD)]
+
+- **[Regulator Tokens]** `[Spatial]` `[Morphology]` `[Multimodal]` `[Gene Regulation]` Pathway-Aligned Regulator Tokens for Interpretable Spatial Gene Expression Prediction from Histology (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=9gb3vNBdFP)]
+
+- **[scIFLF]** `[Spatial]` `[Dynamics]` `[Gene Regulation]` Identifiable Feedback-Controlled Latent Flow for Unpaired Single-cell Spatio-Temporal Dynamics (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=06mL3T4arr)]
+
+- **[TraceSim]** `[Dynamics]` `[Benchmark]` TraceSim: A Generative Simulator and Benchmark for Joint scRNA-seq and Lineage Tracing (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=KQzlJvrFVl)]
+
+- **[PACE]** `[Dynamics]` PACE: Geometry-Aware Bridge Transport for Single-Cell Trajectory Inference (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=2PQtt7QLHJ)] [[preprint](https://arxiv.org/abs/2605.18587)] [[code](https://github.com/AI4Science-WestlakeU/PACE)] ![GitHub stars](https://img.shields.io/github/stars/AI4Science-WestlakeU/PACE.svg?logo=github&label=Stars)
+
+- **[TopoScape]** `[Spatial]` `[Morphology]` `[Multimodal]` Layout Before Pixels: Topology-Anchored Transcriptome-to-Histology Generation (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=V7ybz9CSNM)]
+
+- **[GRNAgent]** `[Agent]` `[Gene Regulation]` `[Multimodal]` GRNAgent: A Multimodal Graph Reasoning Agent for Gene Regulatory Network Inference (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=nlaQh30azU)]
+
+- **[AI in Single-Cell Genomics]** `[Review]` `[Foundation Model]` `[Virtual Cell]` `[Perturbation]` `[Gene Regulation]` `[Multimodal]` Emerging frontiers for AI in single-cell genomics (**Molecular Cell 2026**) [[paper](https://doi.org/10.1016/j.molcel.2026.09.014)]
+
+- **[bento-sc]** `[Foundation Model]` `[Evaluation & Measurement]` `[Benchmark]` A systematic assessment of single-cell language model configurations (**NAR Genomics and Bioinformatics 2026**) [[paper](https://doi.org/10.1093/nargab/lqag095)] [[preprint](https://doi.org/10.1101/2025.04.02.646825)] [[code](https://github.com/gdewael/bento-sc)] ![GitHub stars](https://img.shields.io/github/stars/gdewael/bento-sc.svg?logo=github&label=Stars)
+
+- **[BulkFormer]** `[Foundation Model]` `[Representation Learning]` `[Related]` BulkFormer: A large-scale foundation model for bulk transcriptomes (**Cell Systems 2026**) [[paper](https://doi.org/10.1016/j.cels.2026.101657)] [[preprint](https://doi.org/10.1101/2025.06.11.659222)] [[code](https://github.com/KangBoming/BulkFormer)] ![GitHub stars](https://img.shields.io/github/stars/KangBoming/BulkFormer.svg?logo=github&label=Stars)
+
+- **[CardamomOT]** `[Gene Regulation]` `[Dynamics]` `[Perturbation]` CardamomOT: A mechanistic optimal transport-based framework for gene regulatory network inference, trajectory reconstruction and generative modeling (**PLOS Computational Biology 2026**) [[paper](https://doi.org/10.1371/journal.pcbi.1014838)] [[preprint](https://doi.org/10.64898/2026.03.31.715390)] [[code](https://github.com/eliasventre/CardamomOT)] ![GitHub stars](https://img.shields.io/github/stars/eliasventre/CardamomOT.svg?logo=github&label=Stars) [[documentation](https://cardamomot.readthedocs.io/en/latest/)]
+
+- **[CauTrigger]** `[Perturbation]` `[Gene Regulation]` `[Intervention Design]` CauTrigger: deciphering biological system state transitions by hierarchical causal decomposition (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03274-9)] [[code](https://github.com/ChengmingZhang-CAS/CauTrigger)] ![GitHub stars](https://img.shields.io/github/stars/ChengmingZhang-CAS/CauTrigger.svg?logo=github&label=Stars)
+
+- **[CCCvelo]** `[Dynamics]` `[Spatial]` `[Gene Regulation]` Decoding cell state transitions driven by dynamic cell–cell communication in spatial transcriptomics (**Nature Computational Science 2026**) [[paper](https://doi.org/10.1038/s43588-025-00934-2)] [[code](https://github.com/SunXQlab/CCCvelo)] ![GitHub stars](https://img.shields.io/github/stars/SunXQlab/CCCvelo.svg?logo=github&label=Stars) [[reproducibility](https://github.com/SunXQlab/CCCvelo-analysis)]
+
+- **[3D Spheroid Cell Painting]** `[Morphology]` `[Perturbation]` `[Dataset]` High-content morphological profiling by Cell Painting in 3D spheroids (**Nature Communications 2026**) [[paper](https://doi.org/10.1038/s41467-026-78596-5)] [[preprint](https://doi.org/10.1101/2025.02.05.636642)] [[code](https://github.com/pharmbio/colopaint3D)] ![GitHub stars](https://img.shields.io/github/stars/pharmbio/colopaint3D.svg?logo=github&label=Stars) [[dataset](https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD2254)]
+
+- **[Combinatorial TF Screening]** `[Perturbation]` `[Intervention Design]` Pooled combinatorial screening identifies transcription factor sets that drive hematopoietic progenitor-like cell fate (**Cell Systems 2026**) [[paper](https://doi.org/10.1016/j.cels.2026.101644)]
+
+- **[Counting Cells Baseline]** `[Evaluation & Measurement]` `[Morphology]` `[Benchmark]` `[Perturbation]` Counting cells can accurately predict small-molecule bioactivity benchmarks (**Nature Communications 2026**) [[paper](https://doi.org/10.1038/s41467-026-68725-5)] [[preprint](https://doi.org/10.1101/2025.04.27.650853)] [[code](https://github.com/srijitseal/The_Seal_Files)] ![GitHub stars](https://img.shields.io/github/stars/srijitseal/The_Seal_Files.svg?logo=github&label=Stars) [[data](https://doi.org/10.5281/zenodo.17168185)]
+
+- **[CoxFormer]** `[Representation Learning]` `[Spatial]` `[Multimodal]` CoxFormer enables spatial omics inference with multimodal generative modeling (**Nature Communications 2026**) [[paper](https://doi.org/10.1038/s41467-026-76404-8)] [[preprint](https://doi.org/10.21203/rs.3.rs-9062650/v1)] [[code](https://github.com/yyyancy/CoxFormer)] ![GitHub stars](https://img.shields.io/github/stars/yyyancy/CoxFormer.svg?logo=github&label=Stars) [[documentation](https://coxformer.readthedocs.io/en/latest/)]
+
+- **[D-SPIN]** `[Gene Regulation]` `[Perturbation]` D-SPIN constructs regulatory network models from scRNA-seq that reveal organizing principles of perturbation response (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.04.028)] [[preprint](https://doi.org/10.1101/2023.04.19.537364)] [[code](https://github.com/JialongJiang/DSPIN)] ![GitHub stars](https://img.shields.io/github/stars/JialongJiang/DSPIN.svg?logo=github&label=Stars) [[data](https://doi.org/10.22002/2cjss-wgh69)]
+
+- **[DiffusionOT]** `[Dynamics]` `[Perturbation]` `[Gene Regulation]` Learning stochastic dynamics and cell-fate landscapes from single-cell snapshots via optimal transport (**Science Advances 2026**) [[paper](https://doi.org/10.1126/sciadv.aeb4205)] [[code](https://github.com/liujuntan/DiffusionOT)] ![GitHub stars](https://img.shields.io/github/stars/liujuntan/DiffusionOT.svg?logo=github&label=Stars)
+
+- **[DynaVelo]** `[Dynamics]` `[Perturbation]` `[Gene Regulation]` `[Multimodal]` `[Intervention Design]` Deep dynamical models of single-cell multiomic velocities predict loss-of-function and rescue perturbations in B cells (**Nature Biotechnology 2026**) [[paper](https://doi.org/10.1038/s41587-026-03348-1)] [[preprint](https://doi.org/10.1101/2025.04.24.650458)] [[code](https://github.com/karbalayghareh/DynaVelo)] ![GitHub stars](https://img.shields.io/github/stars/karbalayghareh/DynaVelo.svg?logo=github&label=Stars) [[data](https://doi.org/10.6084/m9.figshare.29169602)]
+
+- **[ELISA]** `[Agent]` `[Multimodal]` ELISA (Embedding-Linked Interactive Single-cell Agent): an interpretable hybrid generative Artificial Intelligence agent for expression-grounded discovery in single-cell genomics (**Briefings in Bioinformatics 2026**) [[paper](https://doi.org/10.1093/bib/bbag501)] [[preprint](https://arxiv.org/abs/2603.11872)] [[code](https://github.com/omaruno/ELISA-An-AI-Agent-for-Expression-Grounded-Discovery-in-Single-Cell-Genomics)] ![GitHub stars](https://img.shields.io/github/stars/omaruno/ELISA-An-AI-Agent-for-Expression-Grounded-Discovery-in-Single-Cell-Genomics.svg?logo=github&label=Stars)
+
+- **[GLM-Prior]** `[Gene Regulation]` `[Foundation Model]` `[Multimodal]` GLM-Prior: a genomic language model for transferable sequence-derived priors in gene regulatory network inference (**Nature Communications 2026**) [[paper](https://doi.org/10.1038/s41467-026-77381-8)] [[preprint](https://doi.org/10.1101/2025.06.29.662198)] [[code](https://github.com/cskokgibbs/GLM-Prior)] ![GitHub stars](https://img.shields.io/github/stars/cskokgibbs/GLM-Prior.svg?logo=github&label=Stars) [[models](https://huggingface.co/collections/cskokgibbs/glm-prior)]
+
+- **[GRNvelo]** `[Dynamics]` `[Gene Regulation]` `[Perturbation]` Multiscale learning of gene network-driven phenotypic dynamics of single cells (**Molecular Systems Biology 2026**) [[paper](https://doi.org/10.1038/s44320-026-00220-x)] [[code](https://github.com/SunXQlab/GRNvelo)] ![GitHub stars](https://img.shields.io/github/stars/SunXQlab/GRNvelo.svg?logo=github&label=Stars)
+
+- **[LCD]** `[Perturbation]` `[Gene Regulation]` Latent causal diffusions for single-cell perturbation modeling (**PNAS 2026**) [[paper](https://doi.org/10.1073/pnas.2602630123)] [[preprint](https://arxiv.org/abs/2601.15341)] [[code](https://github.com/larslorch/lcd-clipr)] ![GitHub stars](https://img.shields.io/github/stars/larslorch/lcd-clipr.svg?logo=github&label=Stars)
+
+- **[PaSCient]** `[Representation Learning]` Learning multi-cellular representations of single-cell transcriptomics data enables characterization of patient-level disease states (**Cell Systems 2026**) [[paper](https://doi.org/10.1016/j.cels.2026.101570)] [[preprint](https://doi.org/10.1101/2024.11.18.624166)]
+
+- **[RNA Fingerprinting]** `[Perturbation]` `[Representation Learning]` Mapping transcriptional responses to cellular perturbations with RNA fingerprinting (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.09.017)] [[preprint](https://doi.org/10.1101/2025.09.19.676866)] [[code](https://github.com/satijalab/rna-fingerprinting)] ![GitHub stars](https://img.shields.io/github/stars/satijalab/rna-fingerprinting.svg?logo=github&label=Stars) [[data](https://doi.org/10.5281/zenodo.17127744)]
+
+- **[scDiffusion-X]** `[Multimodal]` `[Representation Learning]` `[Gene Regulation]` `[Perturbation]` A multi-modal diffusion model with dual-cross-attention for multi-omics data generation and translation (**Nature Communications 2026**) [[paper](https://doi.org/10.1038/s41467-026-71744-x)] [[preprint](https://doi.org/10.1101/2025.02.27.640020)] [[code](https://github.com/EperLuo/scDiffusion-X)] ![GitHub stars](https://img.shields.io/github/stars/EperLuo/scDiffusion-X.svg?logo=github&label=Stars) [[models](https://figshare.com/articles/dataset/scDiffusion-X/28582061)]
+
+- **[scE2TM]** `[Representation Learning]` `[Perturbation]` scE2TM improves single-cell embedding interpretability and reveals cellular perturbation signatures (**Nature Communications 2026**) [[paper](https://doi.org/10.1038/s41467-026-76825-5)] [[preprint](https://arxiv.org/abs/2507.08355)] [[code](https://github.com/li-lab-mcgill/scE2TM)] ![GitHub stars](https://img.shields.io/github/stars/li-lab-mcgill/scE2TM.svg?logo=github&label=Stars)
+
+- **[SCIGMA]** `[Spatial]` `[Multimodal]` `[Representation Learning]` `[Protein]` `[Tool]` Scalable, generalizable and uncertainty-aware integration of spatial multiomics across diverse modalities and platforms with SCIGMA (**Nature Genetics 2026**) [[paper](https://doi.org/10.1038/s41588-026-02706-8)] [[preprint](https://doi.org/10.64898/2026.04.19.718223)] [[code](https://github.com/YMa-lab/SCIGMA)] ![GitHub stars](https://img.shields.io/github/stars/YMa-lab/SCIGMA.svg?logo=github&label=Stars) [[documentation](https://scigma-tutorial.readthedocs.io/en/latest/)] [[reproducibility](https://github.com/YMa-lab/SCIGMA_analyses)]
+
+- **[Single-Cell Agent Benchmark]** `[Agent]` `[Benchmark]` Benchmarking LLM-based agents for single-cell omics analysis (**Genome Biology 2026**) [[paper](https://doi.org/10.1186/s13059-026-03998-z)] [[preprint](https://arxiv.org/abs/2508.13201)] [[code](https://github.com/lyyang01/bioagent-benchmark)] ![GitHub stars](https://img.shields.io/github/stars/lyyang01/bioagent-benchmark.svg?logo=github&label=Stars) [[dataset](https://doi.org/10.5281/zenodo.17291196)]
+
+- **[SPARCS]** `[Morphology]` `[Perturbation]` `[Tool]` `[Protein]` `[Multimodal]` SPARCS enables scalable recovery of complex image-based phenotypes for genetic screening (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.09.021)] [[preprint](https://doi.org/10.1101/2023.06.01.542416)] [[code](https://github.com/MannLabs/SPARCSpy)] ![GitHub stars](https://img.shields.io/github/stars/MannLabs/SPARCSpy.svg?logo=github&label=Stars) [[image-processing code](https://github.com/MannLabs/SPARCStools)]
+
+- **[TFActProfiler]** `[Gene Regulation]` `[Perturbation]` `[Dataset]` A transcription factor regulatory atlas for activity inference and perturbation prediction (**Nucleic Acids Research 2026**) [[paper](https://doi.org/10.1093/nar/gkag897)] [[preprint](https://doi.org/10.1101/2025.10.05.680506)] [[code](https://github.com/HikaruSugimoto/tfactprofiler)] ![GitHub stars](https://img.shields.io/github/stars/HikaruSugimoto/tfactprofiler.svg?logo=github&label=Stars) [[project](https://tfact.wpgsa.org/)] [[dataset](https://zenodo.org/records/20779282)]
+
+- **[Whole-Cell Digital Twin]** `[Virtual Cell]` `[Morphology]` `[Dynamics]` `[Perturbation]` Whole-cell particle-based digital twin simulations from 4D lattice light-sheet microscopy data (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.06.010)] [[preprint](https://doi.org/10.1101/2025.04.09.647865)]
+
+- **[ATLAS]** `[Multimodal]` `[Dynamics]` `[Representation Learning]` ATLAS: Adaptive Temporal Learning for Single-Cell Multi-Omics Alignment and Dynamics (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=TEIXzoW2jj)]
+
+- **[Bigger Isn't Better]** `[Review]` `[Foundation Model]` Bigger Isn’t Better: Why the Indiscriminate Scaling of Foundation Models Can’t Solve Biology (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=1SNf7AVj6d)]
+
+- **[Bulk Causal Recoverability]** `[Gene Regulation]` `[Evaluation & Measurement]` On the Recoverability of Causal Relations from Bulk Gene Expression Data (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=pKBv1h4LAZ)] [[preprint](https://arxiv.org/abs/2606.00568)]
+
+- **[Cellina]** `[Spatial]` `[Perturbation]` `[Representation Learning]` Querying Counterfactuals on Tissue Graphs with Supervised Disentanglement (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=YYY27OR76u)] [[preprint](https://arxiv.org/abs/2606.08493)] [[code](https://github.com/PMBio/cellina)] ![GitHub stars](https://img.shields.io/github/stars/PMBio/cellina.svg?logo=github&label=Stars) [[documentation](https://cellina.readthedocs.io)] [[reproducibility](https://github.com/PMBio/cellina-reproducibility)]
+
+- **[ChanSFormer]** `[Morphology]` `[Representation Learning]` ChanSFormer: A Channel Agnostic Vision Transformer for Multi-Channel Cell Painting Images (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=ov9pIIpqw4)]
+
+- **[Chem-PerturBridge]** `[Dataset]` `[Perturbation]` `[Benchmark]` `[Evaluation & Measurement]` Chem-PerturBridge: a harmonized compendium of small molecule perturbation transcriptomic effects (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=UFv9oyIlVq)] [[preprint](https://arxiv.org/abs/2605.31522)] [[code](https://github.com/theislab/Chem-PerturBridge)] ![GitHub stars](https://img.shields.io/github/stars/theislab/Chem-PerturBridge.svg?logo=github&label=Stars) [[dataset](https://huggingface.co/datasets/theislab/chem-perturbridge)] [[analysis code](https://github.com/theislab/Chem-PerturBridge_analysis)] [[LPM model code](https://github.com/theislab/chem-perturbridge_lpm)] [[OP3 signatures code](https://github.com/theislab/op3_signatures)]
+
+- **[Cross-Cell-Line Controls]** `[Perturbation]` `[Evaluation & Measurement]` `[Benchmark]` `[Foundation Model]` Cross-Cell-Line Perturbation Prediction Needs Controls (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=lnpzb1HvwX)]
+
+- **[CytoWave]** `[Perturbation]` `[Foundation Model]` CytoWave: Perturbation-Centric Pretraining for Single-Cell Response Prediction (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=sx5qHeS9ux)]
+
+- **[DragH2ST]** `[Spatial]` `[Morphology]` `[Multimodal]` `[Gene Regulation]` Dynamic Regulatory Graph Learning for Histology-to-Spatial Transcriptomics (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=gJdp2KTAFJ)]
+
+- **[EVA-RNA]** `[Foundation Model]` `[Representation Learning]` When Transcriptomic Foundation Models Scale: Domain-Focused Pretraining for Drug Development in Immunology and Inflammation (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=oTXdmO0QFD)] [[models](https://huggingface.co/ScientaLab/eva-rna)]
+
+- **[Flow Matching in ST]** `[Spatial]` `[Morphology]` `[Multimodal]` When Does Flow Matching Help Deterministic Multimodal Prediction: A Spatial Transcriptomics Study (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=goLFZzz8Fi)] [[code](https://anonymous.4open.science/r/Understanding-When-Flow-Matching-Helps-Deterministic-Multimodal-Prediction-B426/)]
+
+- **[HoloGene]** `[Spatial]` HoloGene: Learning to Lift Sliced Spatial Transcriptomics to Holistic 3D Gene Fields (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=UPzmDuUKQ3)]
+
+- **[LeCellModel]** `[Representation Learning]` `[JEPA]` LeCellModel: Interpretable Density Estimation over the Gene Expression Manifold (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=LiIO6ykiB6)]
+
+- **[MapPFN]** `[Perturbation]` `[Foundation Model]` MapPFN: Learning Causal Perturbation Maps in Context (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=skdhOj5NkC)] [[preprint](https://arxiv.org/abs/2601.21092)] [[code](https://github.com/marvinsxtr/MapPFN)] ![GitHub stars](https://img.shields.io/github/stars/marvinsxtr/MapPFN.svg?logo=github&label=Stars) [[project](https://marvinsxtr.github.io/MapPFN)] [[models](https://huggingface.co/marvinsxtr/MapPFN)] [[dataset](https://huggingface.co/datasets/marvinsxtr/MapPFN)]
+
+- **[MorphGen]** `[Morphology]` `[Perturbation]` MorphGen: Controllable Cell-Image Generation with Biological Representation Alignment (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=SLQ96uBfLV)] [[preprint](https://arxiv.org/abs/2510.01298)] [[code](https://github.com/czi-ai/MorphGen)] ![GitHub stars](https://img.shields.io/github/stars/czi-ai/MorphGen.svg?logo=github&label=Stars)
+
+- **[MorphoHELM]** `[Benchmark]` `[Morphology]` `[Evaluation & Measurement]` `[Representation Learning]` MorphoHELM: A Comprehensive Benchmark for Evaluating Representations for Microscopy-Based Morphology Assays (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=Lw6zDn55qc)] [[preprint](https://arxiv.org/abs/2605.15383)] [[code](https://github.com/microsoft/MorphoHELM)] ![GitHub stars](https://img.shields.io/github/stars/microsoft/MorphoHELM.svg?logo=github&label=Stars)
+
+- **[MUSS]** `[Gene Regulation]` `[Multimodal]` `[Representation Learning]` MUSS: A Multi-scale and Sequence-based Model for Single-cell Gene Regulation (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=jamWXjBXkt)]
+
+- **[OrgBench / OrgFM]** `[Morphology]` `[Benchmark]` `[Foundation Model]` `[Representation Learning]` Adapting Vision Transformers to Organoid Imaging (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=gtWsD9XmKl)]
+
+- **[PhenoAIR]** `[Morphology]` `[Agent]` `[Perturbation]` From Retrieval to Reasoning: Agentic Mechanism Prediction from Cell Painting Profiles (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=40FqRHHc3L)] [[preprint](https://arxiv.org/abs/2609.36406)] [[code](https://github.com/The-Real-JerryChen/PhenoAIR_NeurIPS26)] ![GitHub stars](https://img.shields.io/github/stars/The-Real-JerryChen/PhenoAIR_NeurIPS26.svg?logo=github&label=Stars) [[dataset](https://huggingface.co/datasets/Jerrychen229/PhenoAIR_MOA)]
+
+- **[Plausibility Is Not Prediction]** `[Evaluation & Measurement]` `[Perturbation]` `[Agent]` `[Virtual Cell]` Plausibility Is Not Prediction: Contrastive Evidence for LLM-Based Cellular Perturbation Reasoning (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=TK0wNbf8IH)] [[preprint](https://arxiv.org/abs/2606.01042)]
+
+- **[scDecomp]** `[Multimodal]` `[Representation Learning]` Decomposed Representations Mitigate the Alignment–Specificity Trade-off in Multi-Omics (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=tY6lfTLggZ)]
+
+- **[scPertCRL]** `[Perturbation]` Causally Structured Differential Network Modeling for Single-Cell Perturbation Prediction (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=v30gAQvUAX)]
+
+- **[scShapeBench]** `[Benchmark]` `[Dataset]` `[Evaluation & Measurement]` scShapeBench: Discovering geometry from high dimensional scRNAseq data (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=eE5wOtNka2)] [[preprint](https://arxiv.org/abs/2605.12662)] [[dataset](https://huggingface.co/datasets/scShape-Benchmark/scShapeBench)]
+
+- **[scTrilemma]** `[Representation Learning]` scTrilemma: Balancing Identity, Invariance, and Fidelity in Single-Cell Representation Learning (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=V8h1VhYtud)] [[preprint](https://arxiv.org/abs/2609.38840)] [[code](https://github.com/yunhak0/scTrilemma)] ![GitHub stars](https://img.shields.io/github/stars/yunhak0/scTrilemma.svg?logo=github&label=Stars)
+
+- **[scWavelet]** `[Multimodal]` `[Representation Learning]` Multi-Scale Representation Learning for Single-Cell Multi-Omics (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=g8gHNmVwmS)]
+
+- **[sMMC-22M]** `[Dataset]` `[Benchmark]` `[Spatial]` `[Morphology]` `[Multimodal]` `[Foundation Model]` sMMC-22M: A Context-Aware Dataset and Benchmark for Single-Cell Spatial Transcriptomics (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=Hk85ZGSGbQ)]
+
+- **[spora]** `[Dataset]` `[Spatial]` `[Protein]` `[Multimodal]` `[Benchmark]` `[Tool]` `[Foundation Model]` spora: A Unified Multimodal Dataset and Platform for Spatial Proteomics (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=3pB5d76pyz)] [[preprint](https://arxiv.org/abs/2610.24002)] [[code](https://github.com/bunnelab/spora-bench)] ![GitHub stars](https://img.shields.io/github/stars/bunnelab/spora-bench.svg?logo=github&label=Stars) [[dataset](https://spora.bioimagearchive.org/)] [[documentation](https://spora.epfl.ch/docs/)] [[spora-io code](https://github.com/bunnelab/spora-io)]
+
+- **[Vermeer]** `[Protein]` `[Morphology]` `[Multimodal]` Vermeer: Autoregressive generative modeling of microscopy predicts protein localization (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=02iC73NJ6H)] [[preprint](https://doi.org/10.64898/2026.06.01.729395)] [[code](https://github.com/microsoft/vermeer)] ![GitHub stars](https://img.shields.io/github/stars/microsoft/vermeer.svg?logo=github&label=Stars)
+
+- **[ALHENA]** `[Morphology]` `[Spatial]` `[Foundation Model]` `[Multimodal]` `[Representation Learning]` `[Tool]` ALHENA, an H&E encoder distilled from transcriptomic foundation models for multi-scale slide analysis (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.20.760439)] [[code](https://github.com/prism-oncology/ALHENA)] ![GitHub stars](https://img.shields.io/github/stars/prism-oncology/ALHENA.svg?logo=github&label=Stars) [[models](https://huggingface.co/prism-oncology/ALHENA)] [[project](https://prism-oncology.github.io/ALHENA/)]
+
+- **[AmbiModBench]** `[Benchmark]` `[Perturbation]` `[Evaluation & Measurement]` AmbiModBench: Benchmarking Gene Perturbation Prediction Beyond Shared Responses (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.32527)] [[code](https://anonymous.4open.science/r/ambimod-4D5B/)] [[dataset](https://huggingface.co/datasets/wozhen/ambimod)]
+
+- **[AssayLoop]** `[Benchmark]` `[Intervention Design]` `[Perturbation]` Biology-in-the-loop: Amortized Adaptive Hit Discovery in CRISPR Screens (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.11877)] [[code](https://github.com/genentech/assayloop)] ![GitHub stars](https://img.shields.io/github/stars/genentech/assayloop.svg?logo=github&label=Stars) [[project](https://genentech.github.io/AssayLoop)] [[models & data](https://huggingface.co/collections/Genentech/assaybench)]
+
+- **[ATAC-to-RNA Benchmark]** `[Benchmark]` `[Multimodal]` `[Evaluation & Measurement]` An autoencoder outperforms two transformers on prediction of gene expression from chromatin accessibility (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.28853)] [[code](https://doi.org/10.6084/m9.figshare.34617930)]
+
+- **[BatchBench]** `[Benchmark]` `[Morphology]` `[Evaluation & Measurement]` BatchBench: Benchmarking AI Robustness to Batch Effects and Domain Shift in Biomedical Images - A JUMP Cell Painting Leaderboard (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.30104)] [[code](https://github.com/ml-jku/batchbench-baselines)] ![GitHub stars](https://img.shields.io/github/stars/ml-jku/batchbench-baselines.svg?logo=github&label=Stars) [[leaderboard](https://huggingface.co/spaces/ai-lab-jku/jumpcp-challenge)] [[dataset](https://huggingface.co/datasets/ai-lab-jku/jumpcp-challenge-datasets)]
+
+- **[BioBench]** `[Benchmark]` `[Evaluation & Measurement]` `[Representation Learning]` Beyond Accuracy: Benchmarking the Reproducibility and Robustness of Single-Cell Embeddings (**Research Square 2026**) [[preprint](https://doi.org/10.21203/rs.3.rs-11109782/v1)]
+
+- **[Biological Input Use]** `[Evaluation & Measurement]` `[Multimodal]` `[Foundation Model]` `[Agent]` When Do Biological Reasoning Models Use Their Biological Inputs? (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.00898)] [[code](https://github.com/mims-harvard/bio-mirage)] ![GitHub stars](https://img.shields.io/github/stars/mims-harvard/bio-mirage.svg?logo=github&label=Stars) [[project](https://zitniklab.hms.harvard.edu/biomirage)]
+
+- **[BioMod]** `[Foundation Model]` `[Representation Learning]` `[Perturbation]` BioMod: Biological Module Tokenization for Single-Cell Foundation Modeling (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.12.758490)]
+
+- **[Bison]** `[Perturbation]` `[Benchmark]` Bison: Cross-Dataset Learning for Unseen-Compound Perturbation Prediction (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.32467)]
+
+- **[Bolero]** `[Gene Regulation]` `[Multimodal]` `[Foundation Model]` `[Perturbation]` Predicting cell-state-specific gene regulation from DNA across species (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.19.760026)]
+
+- **[Brieflow-auto]** `[Agent]` `[Morphology]` `[Perturbation]` `[Tool]` Harness-Driven Agentic Operation of Optical Pooled Screen Analysis (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.22617)] [[code](https://github.com/cheeseman-lab/brieflow-auto)] ![GitHub stars](https://img.shields.io/github/stars/cheeseman-lab/brieflow-auto.svg?logo=github&label=Stars) [[Brieflow pipeline](https://github.com/cheeseman-lab/brieflow)]
+
+- **[Calibrated Benchmarking Audit]** `[Evaluation & Measurement]` `[Perturbation]` `[Benchmark]` Auditing Confidence-Calibrated Benchmarking of Single-Cell Perturbation Models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.12.758706)]
+
+- **[CEE]** `[Evaluation & Measurement]` `[Intervention Design]` `[Perturbation]` `[Benchmark]` Cause-excluded Effect Evaluation: a framework for the faithful assessment of genetic perturbation target identification (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.03.752923)]
+
+- **[CellAudit]** `[Evaluation & Measurement]` `[Agent]` `[Perturbation]` `[Virtual Cell]` Discover, Falsify, Revise: Auditing Input-Use Claims from Source Code to Predictive Contribution in Agent-Discovered Cell Models (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.27234)] [[code](https://github.com/limengran98/CellAudit)] ![GitHub stars](https://img.shields.io/github/stars/limengran98/CellAudit.svg?logo=github&label=Stars) [[project](https://limengran98.github.io/CellAudit/)]
+
+- **[CellChain]** `[Benchmark]` `[Perturbation]` `[Evaluation & Measurement]` `[Agent]` CellChain: Benchmarking Cross-Scale Evidence Use for Perturbation Reasoning (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.16346)]
+
+- **[CellMAPP]** `[Morphology]` `[Perturbation]` `[Protein]` `[Tool]` Archetype analysis of multiplexed antibody imaging reveals interpretable morphological programs in optical pooled screens (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.07.757470)] [[code](https://github.com/Genentech/CHART)] ![GitHub stars](https://img.shields.io/github/stars/Genentech/CHART.svg?logo=github&label=Stars)
+
+- **[CellNet]** `[Foundation Model]` `[Representation Learning]` Panoramic modelling of single-cell transcriptomes at scale with CellNet (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.21943)] [[code](https://github.com/daydayup-xq/CellNet)] ![GitHub stars](https://img.shields.io/github/stars/daydayup-xq/CellNet.svg?logo=github&label=Stars) [[project](https://cellnet.top/)]
+
+- **[CELLO]** `[Spatial]` `[Morphology]` `[Multimodal]` Towards Scalable Context-Aware Single-Cell Spatial Transcriptomics Prediction from Histology Images (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=ZvH7ZrvJgK)] [[preprint](https://arxiv.org/abs/2609.36429)] [[code](https://github.com/zjgao02/CELLO)] ![GitHub stars](https://img.shields.io/github/stars/zjgao02/CELLO.svg?logo=github&label=Stars) [[models](https://huggingface.co/gaozijun/CELLO)] [[dataset](https://huggingface.co/datasets/gaozijun/cello_data)]
+
+- **[CellScribe]** `[Foundation Model]` `[Multimodal]` `[Representation Learning]` From Closed-Set Annotation to In-Context Discovery: Biologically Grounded LLMs for Cellular Profiling (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.07.757352)]
+
+- **[Centered Cross-Context Transfer]** `[Perturbation]` Centered cross-context perturbation transfer on the public 2025 Virtual Cell Challenge benchmark (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.20.760514)]
+
+- **[ChromaPert]** `[Perturbation]` `[Multimodal]` `[Gene Regulation]` Beyond the Transcriptome: Chromatin-Informed Prediction of Cell-State-Dependent Perturbation Responses (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.09054)]
+
+- **[CloneOT]** `[Perturbation]` `[Dynamics]` CloneOT: predicting clone-specific perturbation responses with lineage-supervised neural inverse optimal transport (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.16093)] [[code](https://github.com/poseidonchan/CloneOT)] ![GitHub stars](https://img.shields.io/github/stars/poseidonchan/CloneOT.svg?logo=github&label=Stars) [[documentation](https://poseidonchan.github.io/CloneOT/)]
+
+- **[Concept Directions]** `[Foundation Model]` `[Representation Learning]` `[Related]` Representing biological concepts as directions in foundation model embeddings (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.10.758204)]
+
+- **[COSMIC]** `[Morphology]` `[Multimodal]` `[Foundation Model]` `[Spatial]` Generative modeling reveals the connection between nuclear morphology and gene expression (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.01.22.700673)] [[code](https://github.com/mlbio-epfl/COSMIC)] ![GitHub stars](https://img.shields.io/github/stars/mlbio-epfl/COSMIC.svg?logo=github&label=Stars)
+
+- **[CP-BG-Bench]** `[Benchmark]` `[Morphology]` `[Evaluation & Measurement]` `[Representation Learning]` Same Encoder, Different Winner: A Paired-View Framework for Cell Painting Encoder Evaluation (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.12761)]
+
+- **[CRISPR Escape Dilution]** `[Evaluation & Measurement]` `[Perturbation]` Escaping cells dilute CRISPR screen responses unequally across cell types (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.35508)] [[code](https://github.com/xuanruihuang/which-cells-are-measured)] ![GitHub stars](https://img.shields.io/github/stars/xuanruihuang/which-cells-are-measured.svg?logo=github&label=Stars) [[software archive](https://doi.org/10.5281/zenodo.23480448)]
+
+- **[CUBE]** `[Morphology]` `[Spatial]` `[Protein]` `[Multimodal]` `[Representation Learning]` CUBE: Multimodal Representation Learning Reveals Biological Structure Across Histomorphology, Spatial Protein Phenotypes, and Transcriptome-Associated Signals (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.14.751379)]
+
+- **[DE Evaluation Pitfall]** `[Evaluation & Measurement]` `[Perturbation]` `[Benchmark]` A Pitfall in the Evaluation of Gene Perturbation Models (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.26267)]
+
+- **[DeepMAST]** `[Agent]` `[Spatial]` `[Tool]` An evidence-governed agent harness for spatial transcriptomics prioritizes ICAM-1 as a target in lung fibrosis (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.22.760550)]
+
+- **[DELPHAI]** `[Perturbation]` DELPHAI predicts heterogeneous perturbation responses with learned single-cell fitness (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.01.735965)]
+
+- **[FM Perturbation Utility]** `[Foundation Model]` `[Perturbation]` `[Evaluation & Measurement]` `[Benchmark]` `[Representation Learning]` Foundation Models Improve Perturbation Response Prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.02.18.706454)] [[code](https://github.com/genbio-ai/foundation-models-perturbation)] ![GitHub stars](https://img.shields.io/github/stars/genbio-ai/foundation-models-perturbation.svg?logo=github&label=Stars)
+
+- **[GEM-GPT]** `[Intervention Design]` `[Perturbation]` `[Multimodal]` `[Foundation Model]` GEM-GPT Enables Personalized Cell Type-Resolved Therapeutic Design for Systems Pharmacology (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.17.739269)]
+
+- **[GEMOT]** `[World Model]` `[Agent]` `[Dynamics]` `[Related]` GEMOT: Towards Mechanistic World Models for Biology (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.26.754619)]
+
+- **[GENIE]** `[Agent]` `[Morphology]` `[Tool]` GENIE: a multi-agent system for closed-loop autonomous microscopy (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.12.758370)]
+
+- **[GENOAR]** `[Dataset]` `[Agent]` `[Tool]` GENOAR: Global Engine for Navigating the Omnicell space via Agent-based Research (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.15.759380)]
+
+- **[GeoSinkhorn Flow]** `[Perturbation]` `[Dynamics]` `[Protein]` GeoSinkhorn Flow: Geometry-Aware Flow Matching for Perturbation-Conditioned Dynamics in Single cell Data Phenoscapes (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.16.759724)]
+
+- **[hallsim]** `[Virtual Cell]` `[Dynamics]` `[Perturbation]` `[Tool]` An AI-ready compositional framework for mechanistic aging research and in silico intervention testing (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.22.753641)] [[code](https://github.com/BabaJaguska/HallSim)] ![GitHub stars](https://img.shields.io/github/stars/BabaJaguska/HallSim.svg?logo=github&label=Stars)
+
+- **[H&E-to-ST Error Structure]** `[Evaluation & Measurement]` `[Spatial]` `[Morphology]` `[Multimodal]` Is H&E Image-to-Spatial Transcriptomics Simpler Than It Looks? (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.32857)]
+
+- **[HistAgent]** `[Agent]` `[Foundation Model]` `[Spatial]` `[Morphology]` `[Multimodal]` HistAgent: an evidence-grounded agent for spatial molecular reasoning from routine histology (**Research Square 2026**) [[preprint](https://doi.org/10.21203/rs.3.rs-10677502/v1)] [[code (project)](https://github.com/zipging/HistAgent)] ![GitHub stars](https://img.shields.io/github/stars/zipging/HistAgent.svg?logo=github&label=Stars) [[models](https://huggingface.co/wli13/HistAgent)]
+
+- **[Immune World Model]** `[World Model]` `[Agent]` `[Perturbation]` `[Intervention Design]` An immune world model for multiscale forecasting and therapeutic hypothesis generation (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.14709)]
+
+- **[InverseBench]** `[Intervention Design]` `[Benchmark]` `[Evaluation & Measurement]` `[Perturbation]` Information contracts determine what inverse perturbation benchmarks measure (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.19.760271)]
+
+- **[Mechanisms Matter]** `[Perturbation]` `[Evaluation & Measurement]` `[Benchmark]` Mechanisms Matter: Transportability of Cellular Perturbation Effects (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.05.08.723625)] [[code](https://github.com/microsoft/mechanisms_matter)] ![GitHub stars](https://img.shields.io/github/stars/microsoft/mechanisms_matter.svg?logo=github&label=Stars)
+
+- **[MILK]** `[Tool]` `[Representation Learning]` Global tree encoding of atlas-scale single-cell genomics (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.31.747971)]
+
+- **[MRFlow]** `[Virtual Cell]` `[Perturbation]` MRFlow: Mechanism-Structured Residual Flow Matching for Virtual Cell Perturbation Prediction (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.13966)]
+
+- **[OmicsBench]** `[Agent]` `[Benchmark]` `[Evaluation & Measurement]` OmicsBench: a long-horizon multi-turn benchmark of AI agents on research-study-scale bioinformatics (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.21074)] [[code](https://huggingface.co/datasets/gideonshaked/OmicsBench)] [[data](https://huggingface.co/datasets/gideonshaked/OmicsBench-grader-databases)]
+
+- **[OmniVCBench]** `[Virtual Cell]` `[Benchmark]` `[Agent]` `[Multimodal]` `[Evaluation & Measurement]` OmniVCBench: Benchmarking Evidence-Grounded Multimodal Reasoning Towards AI Virtual Cells (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.37773)] [[code](https://anonymous.4open.science/r/OmniVCBench)]
+
+- **[P2P]** `[Perturbation]` `[Virtual Cell]` P2P: Cross-View Population Denoising for Unpaired Single-Cell Perturbation Response Prediction (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.34391)]
+
+- **[EL-PERTURB]** `[Benchmark]` `[Perturbation]` `[Evaluation & Measurement]` Genetic Perturbation Prediction Models Fail Out-of-Distribution: A Rigorous Benchmark and Systematic Evaluation (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.16.759604)] [[code (project)](https://github.com/ElucidataInc/EL-PERTURB)] ![GitHub stars](https://img.shields.io/github/stars/ElucidataInc/EL-PERTURB.svg?logo=github&label=Stars)
+
+- **[Perturbation-Strength Averaging]** `[Evaluation & Measurement]` `[Perturbation]` Averaging in gene perturbation benchmarks hides perturbation-strength variation: Consequences for model evaluation (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.20.760537)]
+
+- **[PerturbBridge (image)]** `[Perturbation]` `[Morphology]` `[Virtual Cell]` PerturbBridge: Direct Phenotypic Supervision for Cellular Perturbation Generation (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.17066)] [[code](https://github.com/yeung-lab/PerturbBridge)] ![GitHub stars](https://img.shields.io/github/stars/yeung-lab/PerturbBridge.svg?logo=github&label=Stars)
+
+- **[PerturbEnergy]** `[Perturbation]` `[Representation Learning]` Learning Perturbation-Specific Representations through Conditional Energy Prior for Cellular Response Prediction (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.18456)] [[code](https://github.com/BlueWhaleLab/PerturbEnergy)] ![GitHub stars](https://img.shields.io/github/stars/BlueWhaleLab/PerturbEnergy.svg?logo=github&label=Stars)
+
+- **[PETRO]** `[Perturbation]` `[Evaluation & Measurement]` `[Tool]` PETRO enables robust estimation of on-target perturbation effects in Perturb-seq (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.15.759256)] [[code (project)](https://github.com/zsun263/PETRO)] ![GitHub stars](https://img.shields.io/github/stars/zsun263/PETRO.svg?logo=github&label=Stars)
+
+- **[Pooled-Screen Pseudoreplication]** `[Evaluation & Measurement]` `[Perturbation]` Shared clones make random cell halves look reproducible in pooled screens (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.32962)] [[code](https://github.com/xuanruihuang/random-halves-not-replicates)] ![GitHub stars](https://img.shields.io/github/stars/xuanruihuang/random-halves-not-replicates.svg?logo=github&label=Stars) [[software archive](https://doi.org/10.5281/zenodo.23476349)]
+
+- **[PRAXIS-VirtualCell]** `[Virtual Cell]` `[Agent]` `[Tool]` `[Perturbation]` PRAXIS-VirtualCell: A Programmable and Trustworthy Framework for Agentic Virtual Cell Experiments (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.29221)]
+
+- **[Reliability Transfer]** `[Foundation Model]` `[Evaluation & Measurement]` `[Perturbation]` Prediction transfer does not imply reliability transfer in single-cell foundation models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.21.760716)]
+
+- **[RevPert]** `[Intervention Design]` `[Perturbation]` RevPert: predicting candidate drivers of transcriptomic state transitions via gallery-native reverse perturbation (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.19.745674)]
+
+- **[scDrug Response Benchmark]** `[Benchmark]` `[Perturbation]` `[Evaluation & Measurement]` Predicting Pre-treatment Resistance or Post-treatment Effect? A Systematic Benchmarking of Single-Cell Drug Response Models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.04.10.717709)]
+
+- **[SC-islet Digital Model]** `[Intervention Design]` `[Gene Regulation]` `[Dynamics]` `[Multimodal]` `[Perturbation]` Predictive control of human pancreatic cell fate using a digital model of in vitro differentiation (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.04.27.721124)]
+
+- **[scACORN]** `[Agent]` `[Foundation Model]` `[Multimodal]` scACORN: Context-engineered agent orchestration of specialized small language models for single-cell transcriptomic interpretation (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.10.750801)]
+
+- **[scDEFT]** `[Perturbation]` scDEFT: A deep learning framework for drug-effect prediction and counterfactual reasoning (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.10831)]
+
+- **[scFM Confidence Reliability]** `[Foundation Model]` `[Evaluation & Measurement]` Cross-domain confidence reliability and remappability of frozen single-cell representations (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.31.748446)]
+
+- **[scFM Layer Probes]** `[Foundation Model]` `[Evaluation & Measurement]` `[Benchmark]` `[Perturbation]` `[Representation Learning]` Beyond the Final Layer: Evaluating Single-Cell Foundation Model Representations for Molecular Prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.05.756880)]
+
+- **[scFM Long-Tail Benchmark]** `[Benchmark]` `[Foundation Model]` `[Evaluation & Measurement]` Rethinking Class Imbalance for Single-Cell Foundation Models: A Systematic Benchmark Across Architectures and Long-Tail Loss Functions (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.23325)] [[code](https://github.com/jz890/sc-imbalance)] ![GitHub stars](https://img.shields.io/github/stars/jz890/sc-imbalance.svg?logo=github&label=Stars)
+
+- **[scFM Low-Data Benchmark]** `[Foundation Model]` `[Benchmark]` `[Evaluation & Measurement]` `[Representation Learning]` Benchmarking single-cell foundation models reveals an advantage in the low-data regime for cell-type and disease-state prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.12.758421)]
+
+- **[SHERLOCK]** `[Perturbation]` `[Representation Learning]` SHERLOCK: Structured representation learning and causal inference of downstream perturbation effects (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.25.754573)] [[code](https://github.com/azizilab/SHERLOCK)] ![GitHub stars](https://img.shields.io/github/stars/azizilab/SHERLOCK.svg?logo=github&label=Stars)
+
+- **[Signature Recontextualization]** `[Perturbation]` `[Benchmark]` `[Evaluation & Measurement]` `[Tool]` A benchmarking framework for perturbational signature recontextualization across biological contexts (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.14.744937)] [[code (project)](https://github.com/montilab/sigrecon)] ![GitHub stars](https://img.shields.io/github/stars/montilab/sigrecon.svg?logo=github&label=Stars)
+
+- **[Single-Cell Split Leakage]** `[Evaluation & Measurement]` `[Benchmark]` `[Tool]` Cell-level random splits leak group-owned answers in single-cell benchmarks (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.09.750484)]
+
+- **[Slide-Level Batch Structure]** `[Evaluation & Measurement]` `[Spatial]` `[Foundation Model]` `[Morphology]` `[Multimodal]` `[Representation Learning]` Slide-level batch structure limits histology-guided supervision of transcriptomic foundation models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.30.755585)] [[code](https://github.com/ratschlab/vision-guided-transcriptomics-fm-2026)] ![GitHub stars](https://img.shields.io/github/stars/ratschlab/vision-guided-transcriptomics-fm-2026.svg?logo=github&label=Stars) [[models](https://huggingface.co/umcconnell/vgtfm)]
+
+- **[spaGFM]** `[Foundation Model]` `[Spatial]` `[Representation Learning]` `[Perturbation]` spaGFM is a scalable graph foundation model for spatial transcriptomics analyses (**Research Square 2026**) [[preprint](https://doi.org/10.21203/rs.3.rs-11012643/v1)] [[code](https://github.com/yzhong36/spaGFM)] ![GitHub stars](https://img.shields.io/github/stars/yzhong36/spaGFM.svg?logo=github&label=Stars) [[reproducibility](https://github.com/yzhong36/spaGFM_reproducibility)]
+
+- **[SpatialOmicsLab]** `[Agent]` `[Spatial]` `[Tool]` SpatialOmicsLab: an integrated research environment for AI co-scientists in spatial transcriptomics (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.01.756049)] [[code](https://github.com/jiangyi01/SpatialOmicsLab)] ![GitHub stars](https://img.shields.io/github/stars/jiangyi01/SpatialOmicsLab.svg?logo=github&label=Stars)
+
+- **[SafeDelta]** `[Evaluation & Measurement]` `[Perturbation]` A split-control criterion for few-shot adaptation in single-cell perturbation prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.05.756906)] [[code](https://github.com/yyb2020/safedelta)] ![GitHub stars](https://img.shields.io/github/stars/yyb2020/safedelta.svg?logo=github&label=Stars)
+
+- **[Beyond the Global Trend]** `[Evaluation & Measurement]` `[Perturbation]` Transcriptional perturbation effects remain structured beyond the leading global trend (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.05.756839)] [[code](https://github.com/liuqiyuanhhh/perturbation-structure)] ![GitHub stars](https://img.shields.io/github/stars/liuqiyuanhhh/perturbation-structure.svg?logo=github&label=Stars) [[data](https://doi.org/10.25442/hku.34002315)]
+
+- **[SubcellPert]** `[Benchmark]` `[Perturbation]` `[Spatial]` `[Evaluation & Measurement]` `[Virtual Cell]` SubcellPert: Benchmarking Subcellular Perturbation Prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.11.758305)] [[code](https://github.com/king159/SubcellPert)] ![GitHub stars](https://img.shields.io/github/stars/king159/SubcellPert.svg?logo=github&label=Stars) [[dataset](https://huggingface.co/datasets/king159/SubcellPert)] [[project](https://personal-page.wjh.app/SubcellPert/)]
+
+- **[SVC]** `[Spatial]` `[Representation Learning]` `[Perturbation]` SVC: A Vision Transformer-based Spatially and Virtually Embedded Cell Model for Deciphering Subcellular Spatial Transcriptomic Heterogeneity (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.07.757371)] [[code](https://github.com/aster-ww/SVC)] ![GitHub stars](https://img.shields.io/github/stars/aster-ww/SVC.svg?logo=github&label=Stars) [[documentation](https://svc.readthedocs.io)] [[reproducibility](https://github.com/aster-ww/SVC-reproducibility)]
+
+- **[SynGeneFlow]** `[Perturbation]` Synergy-Aware Residual Flow Matching for Single-Cell Perturbation Prediction (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.25021)]
+
+- **[Tahoe-100M Response Axes]** `[Evaluation & Measurement]` `[Perturbation]` Two largely independent axes of drug transcriptional response in Tahoe-100M (**Research Square 2026**) [[preprint](https://doi.org/10.21203/rs.3.rs-10448056/v2)] [[code](https://doi.org/10.5281/zenodo.21449974)]
+
+- **[TDEP]** `[Perturbation]` TDEP: Predicting Target Perturbation Response from Drug-Induced Transcriptomes (**Research Square 2026**) [[preprint](https://doi.org/10.21203/rs.3.rs-10699182/v1)]
+
+- **[TempoBridge]** `[Perturbation]` `[Dynamics]` TempoBridge: Source-Conditioned Flow Matching with Optimal Transport Couplings for Single-Cell Population Transitions (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.04945)]
+
+- **[Training Scale Re-evaluation]** `[Foundation Model]` `[Evaluation & Measurement]` `[Representation Learning]` Re-evaluating the benefit of training scale in cell foundation models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.04.730272)]
+
+- **[UOT-IOT]** `[Dynamics]` Identifiable inverse optimal transport for single-cell state transitions (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.01.756056)]
+
+- **[VCLMU]** `[Virtual Cell]` `[World Model]` `[Perturbation]` VCLMU: Mechanism-Centric Virtual Cell World Modeling for Perturbation Response (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.04475)]
+
+- **[Virtual ST Gene Representations]** `[Spatial]` `[Evaluation & Measurement]` `[Morphology]` `[Foundation Model]` `[Representation Learning]` `[Multimodal]` Pretrained gene representations transfer mean expression more broadly than spatial patterns in virtual spatial transcriptomics (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.15.751768)] [[code](https://github.com/tjchen020524/SpatioS2E)] ![GitHub stars](https://img.shields.io/github/stars/tjchen020524/SpatioS2E.svg?logo=github&label=Stars)
+
+- **[Virtual-ST Uncertainty]** `[Evaluation & Measurement]` `[Benchmark]` `[Spatial]` `[Morphology]` Probabilistic uncertainty in virtual spatial transcriptomics from histology is largely redundant with the predicted mean (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.23.760875)] [[code](https://github.com/ratschlab/uncertainty-vst-2026)] ![GitHub stars](https://img.shields.io/github/stars/ratschlab/uncertainty-vst-2026.svg?logo=github&label=Stars)
+
+- **[scPerturbBench (Sci Adv)]** `[Benchmark]` `[Perturbation]` `[Evaluation & Measurement]` A systematic comparison of single-cell perturbation response prediction models (**Science Advances 2026**) [[paper](https://doi.org/10.1126/sciadv.aed3414)] [[preprint](https://doi.org/10.1101/2024.12.23.630036)] [[code](https://github.com/TianGzlab/scPerturbBench)] ![GitHub stars](https://img.shields.io/github/stars/TianGzlab/scPerturbBench.svg?logo=github&label=Stars)
+
+- **[PrePR-CT]** `[Perturbation]` Predicting and interpreting cell-type-specific drug responses in the small-data regime using inductive priors (**Nature Machine Intelligence 2026**) [[paper](https://www.nature.com/articles/s42256-026-01202-2)] [[preprint](https://doi.org/10.1101/2024.07.24.604816)] [[code](https://github.com/reem12345/Cell-Type-Specific-Graphs)] ![GitHub stars](https://img.shields.io/github/stars/reem12345/Cell-Type-Specific-Graphs.svg?logo=github&label=Stars)
+
+- **[scPILOT]** `[Perturbation]` Predicting Single-Cell Perturbation Responses Across Biological Contexts With a Deep Generative Model Integrating Optimal Transport (**Advanced Science 2026**) [[paper](https://doi.org/10.1002/advs.77461)] [[code](https://github.com/yongzhuangliulab/scPILOT)] ![GitHub stars](https://img.shields.io/github/stars/yongzhuangliulab/scPILOT.svg?logo=github&label=Stars)
+
+- **[PRIM]** `[Perturbation]` Incorporating valuable prior knowledge to improve deep learning prediction of genetic perturbation responses (**Genome Research 2026**) [[paper](https://doi.org/10.1101/gr.281523.125)]
+
+- **[scDEBART]** `[Foundation Model]` `[Perturbation]` scDEBART: Predicting in silico Single-Cell Perturbation Responses via Large-Scale Differential Expression Learning (**ICML 2026**) [[paper](https://icml.cc/virtual/2026/poster/61521)]
+
+- **[AdaPert]** `[Perturbation]` Learning Adaptive Perturbation-Conditioned Contexts for Robust Transcriptional Response Prediction (**ICML 2026**) [[paper](https://icml.cc/virtual/2026/poster/63076)] [[preprint](https://arxiv.org/abs/2602.18885)]
+
+- **[CURE]** `[Intervention Design]` `[Perturbation]` `[Multimodal]` Reading the Cell, Designing the Cure: Perturbation-Conditioned Molecular Diffusion for Function-Oriented Drug Design (**ICML 2026**) [[paper](https://icml.cc/virtual/2026/poster/66023)] [[code](https://github.com/EdwardCurry/CURE_TBDD)] ![GitHub stars](https://img.shields.io/github/stars/EdwardCurry/CURE_TBDD.svg?logo=github&label=Stars)
+
+- **[AROMA]** `[Virtual Cell]` `[Perturbation]` `[Multimodal]` AROMA: Augmented Reasoning Over a Multimodal Architecture for Virtual Cell Genetic Perturbation Modeling (**ACL Findings 2026**) [[preprint](https://arxiv.org/abs/2604.20263)] [[code](https://github.com/blazerye/AROMA)] ![GitHub stars](https://img.shields.io/github/stars/blazerye/AROMA.svg?logo=github&label=Stars)
+
+- **[MultiFlow]** `[Perturbation]` `[Multimodal]` MultiFlow: coupled flow matching for predicting single-cell multiomic perturbation responses in unseen cellular contexts (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.20.746112)] [[code (project)](https://github.com/liuq-lab/MultiFlow)] ![GitHub stars](https://img.shields.io/github/stars/liuq-lab/MultiFlow.svg?logo=github&label=Stars)
+
+- **[DRIFT]** `[Perturbation]` `[Representation Learning]` DRIFT: Disentangled Responsive-Invariant Flow Transport for Single-Cell Perturbation Prediction (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.35106)]
+
+- **[scEGFlow]** `[Perturbation]` `[Morphology]` Generalizable single-cell perturbation response prediction using energy-guided flow matching (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2610.02232)]
+
+- **[CIFM]** `[Virtual Cell]` `[Spatial]` `[Foundation Model]` `[Perturbation]` `[Intervention Design]` A Generative Virtual Tissue Model Enables Computational Design of Therapeutic Perturbation Strategies (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.12.743536)]
+
+- **[PRiMeFlow]** `[Perturbation]` PRiMeFlow: Capturing Complex Expression Heterogeneity in Perturbation Response Modelling (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2604.13986)]
+
+- **[scDrugPerturb-Bench]** `[Benchmark]` `[Evaluation & Measurement]` `[Perturbation]` A mechanism-annotated benchmark reveals limited fidelity to drug-response signatures in single-cell perturbation models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.19.745729)]
+
+- **[Intervention Geometry]** `[Evaluation & Measurement]` `[Perturbation]` `[Virtual Cell]` Virtual-cell models compress unseen intervention geometry through a target-specific generalization bottleneck (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.21.746243)]
+
+- **[Calibrated Metrics]** `[Evaluation & Measurement]` `[Benchmark]` `[Perturbation]` Deep learning perturbation models can outperform baselines on calibrated metrics (**Nature Biotechnology 2026**) [[paper](https://www.nature.com/articles/s41587-026-03307-w)]
+
+- **[Schmidt Center T-cell Challenge]** `[Benchmark]` `[Perturbation]` `[Intervention Design]` A community machine learning challenge to predict the effects of gene perturbations on T cell differentiation for cancer immunotherapy (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.05.21.726863)] [[challenge](https://www.ericandwendyschmidtcenter.org/cancer-immunotherapy-grand-data-science-challenge)]
+
+- **[AlphaGenome]** `[Foundation Model]` `[Gene Regulation]` `[Multimodal]` `[Related]` Advancing regulatory variant effect prediction with AlphaGenome (**Nature 2026**) [[paper](https://www.nature.com/articles/s41586-025-10014-0)] [[preprint](https://doi.org/10.1101/2025.06.25.661532)] [[code (project)](https://github.com/google-deepmind/alphagenome_research)] ![GitHub stars](https://img.shields.io/github/stars/google-deepmind/alphagenome_research.svg?logo=github&label=Stars)
+
+- **[ChromBERT]** `[Foundation Model]` `[Gene Regulation]` `[Representation Learning]` ChromBERT: A foundation model for learning interpretable representations for context-specific transcriptional regulatory networks (**Cell Genomics 2026**) [[paper](https://doi.org/10.1016/j.xgen.2025.101130)] [[preprint](https://doi.org/10.1101/2025.03.29.646077)] [[code](https://github.com/TongjiZhanglab/ChromBERT)] ![GitHub stars](https://img.shields.io/github/stars/TongjiZhanglab/ChromBERT.svg?logo=github&label=Stars)
+
+- **[MaxToki]** `[Foundation Model]` `[Dynamics]` `[Perturbation]` `[Intervention Design]` Temporal AI model predicts drivers of cell state trajectories across human aging (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.03.30.715396)] [[code](https://github.com/NVIDIA/maxToki)] ![GitHub stars](https://img.shields.io/github/stars/NVIDIA/maxToki.svg?logo=github&label=Stars)
+
+- **[CellMSA]** `[Foundation Model]` `[Representation Learning]` CellMSA: Context Modeling for Single-Cell Representation Learning (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=aqtv1iusCF)] [[preprint](https://arxiv.org/abs/2609.38908)] [[code](https://github.com/PharMolix/CellMSA)] ![GitHub stars](https://img.shields.io/github/stars/PharMolix/CellMSA.svg?logo=github&label=Stars)
+
+- **[scELMo]** `[Foundation Model]` `[Representation Learning]` `[Multimodal]` Embeddings from language models are good learners for single-cell data analysis (**Patterns 2026**) [[paper](https://doi.org/10.1016/j.patter.2025.101431)] [[preprint](https://doi.org/10.1101/2023.12.07.569910)] [[code](https://github.com/HelloWorldLTY/scELMo)] ![GitHub stars](https://img.shields.io/github/stars/HelloWorldLTY/scELMo.svg?logo=github&label=Stars)
+
+- **[SQUALL]** `[Foundation Model]` `[Spatial]` `[Multimodal]` `[Morphology]` A multimodal foundation model to integrate histology with spatial molecular programs (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.01.729028)]
+
+- **[OmicsFM]** `[Foundation Model]` `[Protein]` `[Representation Learning]` OmicsFM brings proteomics into the foundation model era (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.25.747021)]
+
+- **[Cross-Modal Proteomics Pretraining]** `[Foundation Model]` `[Protein]` `[Multimodal]` `[Representation Learning]` Single-cell foundation models benefit from cross-modal training: adding proteomics data beats parameter scaling (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.14.744845)]
+
+- **[BioMicroscopyProfiler]** `[Morphology]` `[Multimodal]` `[Representation Learning]` `[Perturbation]` Intervention-Aware Multiscale Representation Learning from Imaging Phenomics and Perturbation Transcriptomics (**CVPR 2026**) [[paper](https://openaccess.thecvf.com/content/CVPR2026/html/Chen_Intervention-Aware_Multiscale_Representation_Learning_from_Imaging_Phenomics_and_Perturbation_Transcriptomics_CVPR_2026_paper.html)] [[preprint](https://arxiv.org/abs/2604.22832)] [[code (project)](https://github.com/The-Real-JerryChen/BioMicroscopyProfiler)] ![GitHub stars](https://img.shields.io/github/stars/The-Real-JerryChen/BioMicroscopyProfiler.svg?logo=github&label=Stars)
+
+- **[TxFM]** `[Foundation Model]` `[Representation Learning]` `[Evaluation & Measurement]` Effective Biological Representation Learning by Masking Gene Expression (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=N5JfcgHkY9)] [[preprint](https://arxiv.org/abs/2605.31562)] [[code](https://github.com/recursionpharma/opentxfm)] ![GitHub stars](https://img.shields.io/github/stars/recursionpharma/opentxfm.svg?logo=github&label=Stars)
+
+- **[AssayBench]** `[Agent]` `[Benchmark]` `[Virtual Cell]` `[Evaluation & Measurement]` AssayBench: An Assay-Level Virtual Cell Benchmark for LLMs and Agents (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=L6NiXA9cBN)] [[preprint](https://arxiv.org/abs/2605.10876)] [[code](https://github.com/Genentech/AssayBench)] ![GitHub stars](https://img.shields.io/github/stars/Genentech/AssayBench.svg?logo=github&label=Stars) [[dataset](https://huggingface.co/datasets/Genentech/assaybench)]
+
+- **[iPSC CRISPRi Atlas]** `[Dataset]` `[Perturbation]` `[Gene Regulation]` A genome-scale CRISPRi perturbation atlas of human induced pluripotent stem cells (**Nature Biotechnology 2026**) [[paper](https://www.nature.com/articles/s41587-026-03199-w)] [[preprint](https://doi.org/10.1101/2024.11.03.621734)] [[code](https://github.com/y-doctor/KOLF2.1J_Perturbation_Cell_Atlas)] ![GitHub stars](https://img.shields.io/github/stars/y-doctor/KOLF2.1J_Perturbation_Cell_Atlas.svg?logo=github&label=Stars) [[dataset](https://doi.org/10.25452/figshare.plus.27261219)]
+
+- **[In Vivo Brain Perturb-seq]** `[Dataset]` `[Perturbation]` Genome-scale functional mapping of the mammalian whole brain with in vivo Perturb-seq (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.03.16.711480)]
+
+- **[SPAC-seq]** `[Dataset]` `[Spatial]` `[Perturbation]` Uncovering spatially resolved functional genomics with CRISPR screen sequencing (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.04.049)]
+
+- **[4D Minimal Cell]** `[Virtual Cell]` `[Dynamics]` Bringing the genetically minimal cell to life on a computer in 4D (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.02.009)]
+
+- **[CellAgent]** `[Agent]` `[Tool]` CellAgent: LLM-Driven Multi-Agent Framework for Natural Language-Based Single-Cell Analysis (**ICLR 2026**) [[paper](https://openreview.net/forum?id=BsA2GNkJhz)] [[preprint](https://doi.org/10.1101/2024.05.13.593861)]
+
+- **[LabCompass]** `[Intervention Design]` `[Perturbation]` `[Tool]` Generative inverse design steers human hematopoietic cell fate in vitro (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.07.756550)] [[code](https://github.com/theislab/LabCompass)] ![GitHub stars](https://img.shields.io/github/stars/theislab/LabCompass.svg?logo=github&label=Stars) [[reproducibility](https://github.com/theislab/LabCompass-reproducibility)] [[data & checkpoints](https://huggingface.co/datasets/theislab/LabCompass)]
+
+- **[PIE]** `[Perturbation]` `[Multimodal]` PIE: Generalizing perturbation effects across unseen perturbations, contexts and datasets (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.10.02.756297)] [[code](https://github.com/ArcInstitute/pie)] ![GitHub stars](https://img.shields.io/github/stars/ArcInstitute/pie.svg?logo=github&label=Stars) [[data & knowledge sources](https://huggingface.co/collections/arcinstitute/pie)]
+
+- **[Recoverable Resolution]** `[Evaluation & Measurement]` `[Benchmark]` `[Perturbation]` `[Virtual Cell]` The recoverable resolution of cellular perturbation-response prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.30.755756)] [[code](https://github.com/yongqih/cgc-counterfactual-resolution)] ![GitHub stars](https://img.shields.io/github/stars/yongqih/cgc-counterfactual-resolution.svg?logo=github&label=Stars) [[source data](https://doi.org/10.5281/zenodo.22664304)]
+
+- **[Pop-Corn]** `[Perturbation]` `[Spatial]` `[Intervention Design]` Pop-Corn: Predicting Perturbation Phenotype Effects Across Single-Cell and Spatial Contexts (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.25.754560)]
+
+- **[NexuST]** `[Foundation Model]` `[Spatial]` `[Representation Learning]` NexuST: A Hierarchical Foundation Model for Spatial Transcriptomics (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.22.753590)]
+
+- **[EpiZoo]** `[Foundation Model]` `[Gene Regulation]` `[Multimodal]` `[Representation Learning]` EpiZoo: a DNA sequence-aware foundation model for cross-species single-cell epigenomics (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.24.754017)]
+
+- **[PerturbBridge]** `[Perturbation]` `[Dynamics]` `[Representation Learning]` PerturbBridge: Conditional Latent Schrödinger Bridge for Single-Cell Perturbation Response Prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.24.754259)]
+
+- **[BioPert]** `[Perturbation]` `[Representation Learning]` A biological-response compound representation allows chemical perturbation prediction across cell lines (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.28.755146)]
+
+- **[SPECTRA]** `[Perturbation]` `[Gene Regulation]` SPECTRA: predicting cellular perturbation responses with Graph Learning over Gene Regulatory Networks (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.21.752624)]
+
+- **[ISP³ Platform]** `[Tool]` `[Foundation Model]` `[Perturbation]` `[Intervention Design]` `[Dynamics]` ISP³ Platform powered by Geneformer: Framework for Cross-Species, Sequential, and Multi-Gene In Silico Perturbation Screens with Application to iPS Cell State Transitions (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.17.752497)]
+
+- **[Aging scFM Benchmark]** `[Benchmark]` `[Foundation Model]` `[Evaluation & Measurement]` `[Related]` Benchmarking single-cell foundation models for aging biology (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.21.753191)]
+
+- **[CellRFT]** `[Perturbation]` `[Evaluation & Measurement]` CellRFT: Reinforcement Fine-Tuning for Single-Cell Perturbation Modeling (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.19970)]
+
+- **[PopPert]** `[Perturbation]` PopPert: Population-level Joint-Distribution Modeling for Single-Cell Perturbation Prediction (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.01357)] [[code](https://github.com/whd1125/PopPert)] ![GitHub stars](https://img.shields.io/github/stars/whd1125/PopPert.svg?logo=github&label=Stars)
+
+- **[STP-BENCH]** `[Benchmark]` `[Spatial]` `[Morphology]` `[Evaluation & Measurement]` STP-BENCH: A Unified Systematic Benchmark for Virtual Spatial Transcriptomics from Histopathology Images (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.05956)] [[code](https://github.com/NEXGEM/STP-Bench)] ![GitHub stars](https://img.shields.io/github/stars/NEXGEM/STP-Bench.svg?logo=github&label=Stars)
+
+- **[RAGCell]** `[Foundation Model]` `[Multimodal]` `[Representation Learning]` RAGCell: Retrieval-Augmented Generation as Supervision for Versatile Single-cell Analysis (**Bioinformatics 2026**) [[paper](https://doi.org/10.1093/bioinformatics/btag732)] [[preprint](https://arxiv.org/abs/2609.14147)]
+
+- **[stFormer]** `[Foundation Model]` `[Spatial]` `[Gene Regulation]` `[Representation Learning]` stFormer integrates spatial ligand signaling into a foundation model for spatial transcriptomics (**Cell Reports Methods 2026**) [[paper](https://doi.org/10.1016/j.crmeth.2026.101612)]
+
+- **[scLDM]** `[Perturbation]` `[Dynamics]` scLDM: a conditional diffusion framework for single-cell perturbation prediction (**Bioinformatics 2026**) [[paper](https://doi.org/10.1093/bioinformatics/btag727)] [[code](https://github.com/samrogers1233/scLDM)] ![GitHub stars](https://img.shields.io/github/stars/samrogers1233/scLDM.svg?logo=github&label=Stars)
+
+- **[CSGDA]** `[Perturbation]` `[Representation Learning]` CSGDA: A Cell State-Guided Graph Domain Adaptation Network for Single-Cell Drug Response Prediction (**Bioinformatics 2026**) [[paper](https://doi.org/10.1093/bioinformatics/btag726)] [[preprint](https://doi.org/10.64898/2026.07.02.735966)]
+
+- **[DePass]** `[Tool]` `[Spatial]` `[Multimodal]` `[Representation Learning]` The dual-enhanced graph learning framework DePass allows paired data integration in single-cell and spatial multiomics (**Nature Cell Biology 2026**) [[paper](https://doi.org/10.1038/s41556-026-02067-8)] [[code](https://github.com/zhanglabNKU/DePass)] ![GitHub stars](https://img.shields.io/github/stars/zhanglabNKU/DePass.svg?logo=github&label=Stars) [[documentation](https://depass.readthedocs.io/en/latest/)]
+
+- **[IRIS]** `[Perturbation]` `[Dynamics]` `[Intervention Design]` `[Dataset]` Reconstructing signaling histories of single cells via perturbation screens and transfer learning (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03213-8)] [[dataset](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE289836)]
+
+- **[MAP]** `[Perturbation]` `[Foundation Model]` `[Multimodal]` `[Representation Learning]` A knowledge-driven framework for predicting single-cell responses for unprofiled drugs (**Nature Machine Intelligence 2026**) [[paper](https://doi.org/10.1038/s42256-026-01286-w)] [[preprint](https://doi.org/10.64898/2026.02.25.708091)] [[code](https://github.com/MAGIC-AI4Med/MAP)] ![GitHub stars](https://img.shields.io/github/stars/MAGIC-AI4Med/MAP.svg?logo=github&label=Stars) [[dataset](https://huggingface.co/datasets/RainGate/MAP-KG)]
+
+- **[SCMBench]** `[Benchmark]` `[Foundation Model]` `[Multimodal]` `[Evaluation & Measurement]` SCMBench: benchmarking domain-specific and foundation models for single-cell multi-omics data integration (**Nature Communications 2026**) [[paper](https://doi.org/10.1038/s41467-026-72570-x)] [[code](https://github.com/ml4bio/SCMBench)] ![GitHub stars](https://img.shields.io/github/stars/ml4bio/SCMBench.svg?logo=github&label=Stars)
+
+- **[GeneformerV2]** `[Foundation Model]` `[Representation Learning]` `[Gene Regulation]` `[Perturbation]` `[Tool]` Scaling and quantization of large-scale foundation model enables resource-efficient predictions in network biology (**Nature Computational Science 2026**) [[paper](https://doi.org/10.1038/s43588-026-00972-4)] [[code](https://huggingface.co/ctheodoris/Geneformer)] [[dataset](https://huggingface.co/datasets/theodoris-lab/Genecorpus-104M)] [[documentation](https://geneformer.readthedocs.io/)]
+
+- **[XPert]** `[Perturbation]` `[Dynamics]` `[Gene Regulation]` Modelling drug-induced cellular perturbation responses with a biologically informed dual-branch transformer (**Nature Machine Intelligence 2026**) [[paper](https://doi.org/10.1038/s42256-025-01165-w)] [[code](https://github.com/GSanShui/XPert)] ![GitHub stars](https://img.shields.io/github/stars/GSanShui/XPert.svg?logo=github&label=Stars) [[dataset](https://doi.org/10.6084/m9.figshare.28955141)]
+
+- **[scDMC]** `[Foundation Model]` `[Representation Learning]` `[Gene Regulation]` scDMC: Unlocking biological insight from single-cell data with an interpretable dual-stream foundation model (**Genome Biology 2026**) [[paper](https://doi.org/10.1186/s13059-026-04193-w)]
+
+- **[CellVQ]** `[Foundation Model]` `[Representation Learning]` CellVQ: Illuminating cell states by a comprehensive and interpretable single cell foundation model (**Nature Communications 2026**) [[paper](https://doi.org/10.1038/s41467-026-70071-5)]
+
+- **[SpatialFormer]** `[Foundation Model]` `[Spatial]` `[Multimodal]` `[Representation Learning]` SpatialFormer: universal spatial representation learning from subcellular molecular to multicellular landscapes (**Nature Computational Science 2026**) [[paper](https://doi.org/10.1038/s43588-026-01016-7)]
+
+- **[VirTues]** `[Virtual Cell]` `[Foundation Model]` `[Spatial]` `[Protein]` `[Representation Learning]` The Virtual Tissues foundation model resolves spatial proteomics across scales (**Nature 2026**) [[paper](https://doi.org/10.1038/s41586-026-10884-y)]
+
+- **[HEX]** `[Spatial]` `[Morphology]` `[Protein]` `[Multimodal]` AI-enabled virtual spatial proteomics from histopathology for interpretable biomarker discovery in lung cancer (**Nature Medicine 2026**) [[paper](https://doi.org/10.1038/s41591-025-04060-4)]
+
+- **[spEMO]** `[Foundation Model]` `[Spatial]` `[Morphology]` `[Multimodal]` `[Representation Learning]` Leveraging Multi-Modal Foundation Models for Analyzing Spatial Multi-Omic and Histopathology Data (**Nature Biomedical Engineering 2026**) [[paper](https://doi.org/10.1038/s41551-025-01602-6)]
+
+- **[Scaling Is Much Pain]** `[Foundation Model]` `[Benchmark]` `[Evaluation & Measurement]` Scaling up training dataset size for transcriptomic AI models is much pain with little gain (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03119-5)]
+
+- **[Biomedical FM Benchmark]** `[Foundation Model]` `[Benchmark]` `[Evaluation & Measurement]` `[Related]` Benchmarking biomedical foundation models (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03182-y)]
+
+- **[scTranslation]** `[Benchmark]` `[Multimodal]` `[Evaluation & Measurement]` scTranslation: A Comprehensive Benchmark for Single-Cell Multi-Omics Modality Translation (**KDD 2026**) [[paper](https://doi.org/10.1145/3770855.3817464)]
+
+- **[Interpretation, Extrapolation & Perturbation]** `[Review]` `[Foundation Model]` `[Perturbation]` `[Gene Regulation]` Interpretation, extrapolation and perturbation of single cells (**Nature Reviews Genetics 2026**) [[paper](https://doi.org/10.1038/s41576-025-00920-4)]
+
+- **[AI Digital Organism]** `[Review]` `[Virtual Cell]` `[World Model]` `[Related]` How to build an AI-driven digital organism (**Nature Medicine 2026**) [[paper](https://doi.org/10.1038/s41591-026-04595-0)]
+
+- **[World Models for Biomedicine]** `[World Model]` `[Review]` `[Related]` World models for biomedicine (**Cell 2026**) [[paper](https://www.cell.com/cell/fulltext/S0092-8674(26)01005-6)]
+
+- **[Fifteen Challenges]** `[Review]` `[Virtual Cell]` `[Related]` Fifteen challenges for generative AI applications to cell biology (**Cell 2026**) [[paper](https://www.cell.com/cell/fulltext/S0092-8674(26)00802-0)]
+
+- **[Compositional Foundation Models]** `[Review]` `[Foundation Model]` `[Multimodal]` From modality-specific to compositional foundation models for cell biology (**Cell Systems 2026**) [[paper](https://www.cell.com/cell-systems/fulltext/S2405-4712(26)00016-5)]
+
+- **[Nuisance Robustness]** `[Foundation Model]` `[Benchmark]` `[Evaluation & Measurement]` Robustness to nuisance perturbations enables unsupervised evaluation of single-cell foundation models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.22.746357)]
+
+- **[Scaling Recipes]** `[Foundation Model]` `[Benchmark]` `[Evaluation & Measurement]` Scaling recipes for single-cell RNA sequencing foundation models: when do scaling laws hold? (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.31.747783)]
+
+- **[Accessible scFM Deployment]** `[Foundation Model]` `[Evaluation & Measurement]` `[Tool]` Accessible and reproducible deployment reveals the practical boundaries of single-cell foundation models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.01.06.698060)]
+
+- **[Parameter-Free Representations]** `[Foundation Model]` `[Benchmark]` `[Evaluation & Measurement]` `[Representation Learning]` `[Related]` Parameter-free representations outperform single-cell foundation models on downstream benchmarks (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2602.16696)]
+
+- **[PertResolve]** `[Evaluation & Measurement]` `[Benchmark]` `[Perturbation]` `[Virtual Cell]` `[Tool]` Measurement resolution constrains fine-grained perturbation prediction (**Manuscript 2026**) [[preprint](https://github.com/Boom5426/PertResolve/blob/main/manuscript/PertResolve_manuscript.pdf)] [[code](https://github.com/Boom5426/PertResolve)] ![GitHub stars](https://img.shields.io/github/stars/Boom5426/PertResolve.svg?logo=github&label=Stars) [[project](https://boom5426.github.io/PertResolve/)] [[dataset](https://huggingface.co/datasets/Boom5426/PertResolve_Bench)]
+
+- **[Signal, Bounds & Baselines]** `[Evaluation & Measurement]` `[Benchmark]` `[Perturbation]` `[Virtual Cell]` Signal, Bounds, and Baselines: Principles for Evaluating Virtual Cell Perturbation Models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.04.20.719650)] [[code](https://github.com/michavol/sbb-perturbation-benchmark)] ![GitHub stars](https://img.shields.io/github/stars/michavol/sbb-perturbation-benchmark.svg?logo=github&label=Stars)
+
+- **[Metric Failure Modes]** `[Evaluation & Measurement]` `[Benchmark]` `[Perturbation]` `[Virtual Cell]` Evaluating Single-Cell Perturbation Response Models Is Far from Straightforward (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.02.14.705879)]
+
+- **[VCBench (In-the-Wild)]** `[Benchmark]` `[Evaluation & Measurement]` `[Perturbation]` `[Virtual Cell]` Benchmarking virtual cell models for in-the-wild perturbation response (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2604.27646)] [[code](https://github.com/maoxinjie/VCBench)] ![GitHub stars](https://img.shields.io/github/stars/maoxinjie/VCBench.svg?logo=github&label=Stars) [[project](https://maoxinjie.github.io/VCBench-demo/)]
+
+- **[VCDesign]** `[Intervention Design]` `[Perturbation]` `[Virtual Cell]` VCDesign: Finite-Budget Intervention Design for Virtual Cells (**Manuscript 2026**) [[preprint](https://github.com/Boom5426/VCDesign-CED/blob/main/paper/VCDesign.pdf)] [[code](https://github.com/Boom5426/VCDesign-CED)] ![GitHub stars](https://img.shields.io/github/stars/Boom5426/VCDesign-CED.svg?logo=github&label=Stars) [[project](https://boom5426.github.io/VCDesign-CED/)] [[dataset](https://huggingface.co/datasets/Boom5426/VCDesign)]
+
+- **[NUDGE]** `[Intervention Design]` `[Gene Regulation]` `[Dynamics]` `[Related]` Uncovering minimal control of cell fate by natural dynamics (**PNAS 2026**) [[paper](https://doi.org/10.1073/pnas.2604777123)] [[code](https://github.com/chopper6/NUDGE)] ![GitHub stars](https://img.shields.io/github/stars/chopper6/NUDGE.svg?logo=github&label=Stars)
+
+- **[Speciesformer]** `[Virtual Cell]` `[Foundation Model]` `[Multimodal]` `[Perturbation]` `[Representation Learning]` Speciesformer learns conserved cellular states for cross-species generative virtual cell modeling (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.22.752128)]
+
+- **[DeepSCENIC]** `[Gene Regulation]` `[Multimodal]` `[Perturbation]` DeepSCENIC: transfer learning from sequence-to-function models enables causal gene regulatory network inference (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.18.752607)] [[code](https://github.com/aertslab/deepSCENIC)] ![GitHub stars](https://img.shields.io/github/stars/aertslab/deepSCENIC.svg?logo=github&label=Stars)
+
+- **[scKITE]** `[Foundation Model]` `[Representation Learning]` Towards a knowledge-enhanced single-cell foundation model (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2609.14970)] [[code](https://github.com/BaoJiee/scKITE)] ![GitHub stars](https://img.shields.io/github/stars/BaoJiee/scKITE.svg?logo=github&label=Stars)
+
+- **[PHAROS]** `[Perturbation]` `[Intervention Design]` `[Virtual Cell]` PHAROS: turning single-cell perturbation models into target-directed drug-combination screens (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.08.749477)] [[code](https://github.com/jbezney61/PHAROS)] ![GitHub stars](https://img.shields.io/github/stars/jbezney61/PHAROS.svg?logo=github&label=Stars) [[reproduce](https://github.com/jbezney61/PHAROS_reproduce)]
+
+- **[ProteinTalks]** `[Virtual Cell]` `[Foundation Model]` `[Perturbation]` `[Protein]` `[Dynamics]` `[Intervention Design]` An operational perturbation proteomics-based virtual cell model (**Nature 2026**) [[paper](https://doi.org/10.1038/s41586-026-11001-9)] [[preprint](https://doi.org/10.1101/2025.02.07.637070)] [[code](https://github.com/guomics-lab/PTV-1/tree/main/ProteinTalks)] ![GitHub stars](https://img.shields.io/github/stars/guomics-lab/PTV-1.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/iAmR6EhV7KYfneRktRaEfw)] [[ask deepwiki](https://deepwiki.com/guomics-lab/PTV-1)]
+
+- **[Virtual Cell Challenge 2026]** `[Benchmark]` `[Perturbation]` Virtual Cell Challenge 2026: Benchmarking zero-shot generalization across cellular contexts (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.08.004)] [[challenge](https://virtualcellchallenge.org/)]
+
+- **[LucaCell]** `[Foundation Model]` `[Representation Learning]` `[Multimodal]` LucaCell: a sequence-centric foundation model for cross-species single-cell analysis (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.08.750024)] [[code](https://github.com/LucaOne/LucaCell)] ![GitHub stars](https://img.shields.io/github/stars/LucaOne/LucaCell.svg?logo=github&label=Stars)
+
+- **[AnnFlux]** `[Perturbation]` `[Dynamics]` AnnFlux: object-conditioned neural stochastic differential equations for single-cell perturbation dynamics (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.09.01.748703)]
+
+- **[scRep]** `[Foundation Model]` `[Representation Learning]` scRep: A Latent-Space Self-Distilled Foundation Model for Single-Cell Representation Learning (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.31.747784)]
+
+- **[Cell-o1]** `[Agent]` `[Benchmark]` Cell-o1: Training LLMs to Solve Single-Cell Reasoning Puzzles with Reinforcement Learning (**Bioinformatics 2026**) [[paper](https://doi.org/10.1093/bioinformatics/btag208)] [[preprint](https://arxiv.org/abs/2506.02911)] [[code](https://github.com/ncbi-nlp/cell-o1)] ![GitHub stars](https://img.shields.io/github/stars/ncbi-nlp/cell-o1.svg?logo=github&label=Stars) [[hugging face](https://huggingface.co/ncbi/Cell-o1/)] [[ask deepwiki](https://deepwiki.com/ncbi-nlp/cell-o1)]
+
+- **[RegVelo]** `[Dynamics]` `[Gene Regulation]` `[Perturbation]` `[Multimodal]` RegVelo: Gene-Regulatory-Informed Dynamics of Single Cells (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.04.022)] [[preprint](https://doi.org/10.1101/2024.12.11.627935)] [[code](https://github.com/theislab/regvelo)] ![GitHub stars](https://img.shields.io/github/stars/theislab/regvelo.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/theislab/regvelo)]
+
+- **[TranscriptFormer]** `[Foundation Model]` `[Representation Learning]` TranscriptFormer: A Generative Cell Atlas across 1.5 Billion Years of Evolution (**Science 2026**) [[paper](https://doi.org/10.1126/science.aec8514)] [[preprint](https://doi.org/10.1101/2025.04.25.650731)] [[code](https://github.com/czi-ai/transcriptformer)] ![GitHub stars](https://img.shields.io/github/stars/czi-ai/transcriptformer.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/czi-ai/transcriptformer)]
+
+- **[CellAtria]** `[Agent]` `[Tool]` An Agentic AI Framework for Ingestion and Standardization of Single-Cell RNA-Seq Data Analysis (**npj Artificial Intelligence 2026**) [[paper](https://doi.org/10.1038/s44387-025-00064-0)] [[preprint](https://doi.org/10.1101/2025.07.31.667880)] [[code](https://github.com/AstraZeneca/cellatria)] ![GitHub stars](https://img.shields.io/github/stars/AstraZeneca/cellatria.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/F7SeT3NJEbjpbRBOIZihKw)] [[ask deepwiki](https://deepwiki.com/AstraZeneca/cellatria)]
+
+- **[CellVoyager]** `[Agent]` `[Benchmark]` CellVoyager: AI CompBio Agent Generates New Insights by Autonomously Analyzing Biological Data (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03029-6)] [[preprint](https://doi.org/10.1101/2025.06.03.657517)] [[code](https://github.com/zou-group/CellVoyager)] ![GitHub stars](https://img.shields.io/github/stars/zou-group/CellVoyager.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/BSWKav3U6MBxdf3ePAxzOg)] [[ask deepwiki](https://deepwiki.com/zou-group/CellVoyager)]
+
+- **[Biomni]** `[Agent]` `[Related]` Autonomous Biomedical Research with an Artificial Intelligence Agent (**Science 2026**) [[paper](https://doi.org/10.1126/science.adz4351)] [[preprint](https://doi.org/10.1101/2025.05.30.656746)] [[code](https://github.com/snap-stanford/biomni)] ![GitHub stars](https://img.shields.io/github/stars/snap-stanford/biomni.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/snap-stanford/Biomni)]
+
+- **[STATE]** `[Perturbation]` `[Foundation Model]` `[Benchmark]` Predicting cellular responses to perturbation across diverse contexts with State (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.07.052)] [[preprint](https://www.biorxiv.org/content/10.1101/2025.06.26.661135v2)] [[code](https://github.com/ArcInstitute/state)] ![GitHub stars](https://img.shields.io/github/stars/ArcInstitute/state.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/ArcInstitute/state)]
+
+- **[UniPert-G2CP]** `[Perturbation]` `[Multimodal]` UniPert-G2CP Bridges Genetic and Chemical Screens from Molecular Representation to Phenotype Modeling (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.06.005)] [[preprint](https://doi.org/10.1101/2025.02.02.635055)] [[code](https://github.com/TencentAILabHealthcare/UniPert)] ![GitHub stars](https://img.shields.io/github/stars/TencentAILabHealthcare/UniPert.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/TencentAILabHealthcare/UniPert)]
+
+- **[Cell Shapes]** `[Morphology]` `[Protein]` `[Perturbation]` Cell shapes decode molecular phenotypes in image-based spatial proteomics (**Cell Systems 2026**) [[paper](https://doi.org/10.1016/j.cels.2026.101589)] [[preprint](https://doi.org/10.1101/2025.05.13.653868)] [[code](https://github.com/CellProfiling/2D_shapespace)] ![GitHub stars](https://img.shields.io/github/stars/CellProfiling/2D_shapespace.svg?logo=github&label=Stars)
+
+- **[scLong]** `[Foundation Model]` `[Representation Learning]` `[Perturbation]` `[Gene Regulation]` scLong: A Billion-Parameter Foundation Model for Capturing Long-Range Gene Context in Single-Cell Transcriptomics (**Nature Communications 2026**) [[paper](https://doi.org/10.1038/s41467-026-69102-y)] [[preprint](https://doi.org/10.1101/2024.11.09.622759)] [[code](https://github.com/BaiDing1234/scLong)] ![GitHub stars](https://img.shields.io/github/stars/BaiDing1234/scLong.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/BaiDing1234/scLong)]
+
+- **[UCE]** `[Foundation Model]` `[Representation Learning]` Universal Cell Embedding Provides a Foundation Model for Cell Biology (**Nature 2026**) [[paper](https://doi.org/10.1038/s41586-026-10689-z)] [[preprint](https://www.biorxiv.org/content/10.1101/2023.11.28.568918v2)] [[code](https://github.com/snap-stanford/UCE)] ![GitHub stars](https://img.shields.io/github/stars/snap-stanford/UCE.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/snap-stanford/UCE)]
+
+- **[CellOS]** `[Virtual Cell]` `[World Model]` `[JEPA]` `[Foundation Model]` `[Representation Learning]` `[Multimodal]` `[Perturbation]` CellOS: Learning a World Model of Cellular State through Joint Embedding Prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.18.733163)]
+
+- **[Chreode]** `[World Model]` `[Foundation Model]` `[Dynamics]` `[Perturbation]` Chreode: A Cell World Model for One-Step Temporal Dynamics and Perturbation Prediction (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2605.28111)] [[code](https://github.com/MufanQiu/Chreode)] ![GitHub stars](https://img.shields.io/github/stars/MufanQiu/Chreode.svg?logo=github&label=Stars)
+
+- **[VCWM]** `[Virtual Cell]` `[World Model]` `[Review]` A world model of the virtual cell (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.08.042)] [[technical report](https://genbio.ai/research/virtual-cell-may-3.pdf)]
+
+- **[World Model Gaps]** `[World Model]` `[Virtual Cell]` `[Benchmark]` `[Evaluation & Measurement]` What Makes a Virtual Cell a World Model? Three Gaps, Three Experiments, and a Roadmap (**Research Square 2026**) [[preprint](https://doi.org/10.21203/rs.3.rs-10404367/v1)]
+
+- **[Biomedical World Models]** `[World Model]` `[Review]` `[Related]` Towards World Models in Biomedical Research (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2606.05925)]
+
+- **[CENO]** `[World Model]` `[Foundation Model]` `[Gene Regulation]` `[Intervention Design]` `[Related]` CENO: A Genome-Scale World Model for Evolutionary Sequence Interpretation and Programmable Regulatory Design (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.28.741284)] [[code](https://github.com/CladeTeam/CENO)] ![GitHub stars](https://img.shields.io/github/stars/CladeTeam/CENO.svg?logo=github&label=Stars)
+
+- **[Cell-JEPA]** `[JEPA]` `[Foundation Model]` `[Representation Learning]` `[Perturbation]` Cell-JEPA: Latent Representation Learning for Single-Cell Transcriptomics (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2602.02093)]
+
+- **[SpatialJEPA]** `[JEPA]` `[Spatial]` `[Multimodal]` `[Representation Learning]` SpatialJEPA: JEPA-Inspired Graph-Context Distillation for Spatially Aware Multiomics Integration (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.21.739810)] [[code](https://github.com/li-lab-mcgill/SpatialJEPA)] ![GitHub stars](https://img.shields.io/github/stars/li-lab-mcgill/SpatialJEPA.svg?logo=github&label=Stars)
+
+- **[BioM-JEPA]** `[JEPA]` `[Foundation Model]` `[Representation Learning]` `[Perturbation]` BioM-JEPA: Joint-Embedding Prediction of Graph-Connected Gene Blocks in Single Cells (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2608.05928)]
+
+- **[CellWorld]** `[JEPA]` `[Foundation Model]` `[Spatial]` `[Representation Learning]` CellWorld: From Gene-Level Reconstruction to Latent Cell Prediction in Spatial Transcriptomics Foundation Models (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2608.06659)] [[code](https://github.com/UoM-HealthAI/CellWorld)] ![GitHub stars](https://img.shields.io/github/stars/UoM-HealthAI/CellWorld.svg?logo=github&label=Stars)
+
+- **[TERRA]** `[JEPA]` `[Foundation Model]` `[Spatial]` `[Perturbation]` `[Representation Learning]` Multi-Scale Modeling of Human Tissues from Spatial Transcriptomics with TERRA (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.29.741565)] [[code](https://github.com/Lotfollahi-lab/terra)] ![GitHub stars](https://img.shields.io/github/stars/Lotfollahi-lab/terra.svg?logo=github&label=Stars)
+
+- **[Context Not Scale]** `[Virtual Cell]` `[Review]` `[Perturbation]` Position: Virtual Cells Need Context, Not Just Scale (**ICML 2026**) [[paper](https://openreview.net/forum?id=OI0AaBpeDK)] [[related implementation](https://github.com/Biohub/scldm_cd4)]
+
+- **[scDifformer]** `[Virtual Cell]` `[Foundation Model]` `[Representation Learning]` `[Perturbation]` scDifformer: diffusion-based post-training for virtual cell modeling across large-scale single-cell data (**Nucleic Acids Research 2026**) [[paper](https://doi.org/10.1093/nar/gkag706)] [[code](https://huggingface.co/allenxiao/scDIFFormer)] [[project](https://github.com/yaoqiqi17732/scDifformer)]
+
+- **[OCellus]** `[Virtual Cell]` `[Foundation Model]` `[Multimodal]` `[Spatial]` `[Perturbation]` OCellus: A Language-Model Framework for Single-Cell, Spatial, and Perturbation Biology with Natural-Language Reasoning (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.08.737248)]
+
+- **[CellQ / PACE]** `[Virtual Cell]` `[Agent]` `[Intervention Design]` `[Perturbation]` Virtual-cell verification enables self-auditing AI discovery for immune rejuvenation (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.04.742916)]
+
+- **[VCHarness]** `[Agent]` `[Virtual Cell]` Harnessing AI to Build Virtual Cells (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.04.11.717183)] [[code](https://github.com/genbio-ai/VCHarness)] ![GitHub stars](https://img.shields.io/github/stars/genbio-ai/VCHarness.svg?logo=github&label=Stars)
+
+- **[VCR-Agent]** `[Agent]` `[Virtual Cell]` `[Perturbation]` `[Gene Regulation]` Towards Autonomous Mechanistic Reasoning in Virtual Cells (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2604.11661)] [[code](https://github.com/valence-labs/VCR-Agent)] ![GitHub stars](https://img.shields.io/github/stars/valence-labs/VCR-Agent.svg?logo=github&label=Stars)
+
+- **[SpaCellAgent]** `[Agent]` `[Dynamics]` `[Spatial]` `[Tool]` SpaCellAgent: A Self-Evolving LLM-Based Multi-Agent Framework for Trajectory Analysis (**KDD 2026**) [[paper](https://doi.org/10.1145/3770855.3818914)] [[preprint](https://arxiv.org/abs/2607.07467)] [[code](https://github.com/LittleXH-shw/SpaCellAgent)] ![GitHub stars](https://img.shields.io/github/stars/LittleXH-shw/SpaCellAgent.svg?logo=github&label=Stars)
+
+- **[CellConsensus]** `[Agent]` `[Tool]` `[Dataset]` CellConsensus: An agent-curated atlas for automatic cell typing (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.07.743503)] [[code](https://github.com/tansey-lab/cellconsensus)] ![GitHub stars](https://img.shields.io/github/stars/tansey-lab/cellconsensus.svg?logo=github&label=Stars)
+
+- **[Literature-Authored Embeddings]** `[Agent]` `[Representation Learning]` Coding agents author interpretable single-cell embedding models from the literature (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.07.737048)] [[code](https://github.com/NiklasBrunn/blueprint-embedding)] ![GitHub stars](https://img.shields.io/github/stars/NiklasBrunn/blueprint-embedding.svg?logo=github&label=Stars)
+
+- **[LLM4Cell]** `[Benchmark]` `[Agent]` `[Review]` LLM4Cell: Taxonomy and Evaluation of LLM and Agentic Models for Single-Cell Biology (**ACL 2026**) [[paper](https://aclanthology.org/2026.acl-long.1942/)]
+
+- **[scBench-Long]** `[Benchmark]` `[Agent]` `[Multimodal]` scBench-Long: Verifiable Benchmarking of Long-Horizon Single-Cell Biology (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2606.26563)] [[code](https://github.com/latchbio/scbench-long)] ![GitHub stars](https://img.shields.io/github/stars/latchbio/scbench-long.svg?logo=github&label=Stars)
+
+- **[Score Distributions]** `[Benchmark]` `[Perturbation]` `[Evaluation & Measurement]` Score Distributions, Not Cells: Evaluating Single-Cell Perturbations Under Class Overlap (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2607.04595)]
+
+- **[Projection Basis]** `[Benchmark]` `[Perturbation]` `[Representation Learning]` `[Evaluation & Measurement]` The projection basis determines the information ceiling for perturbation prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.07.737004)]
+
+- **[Harmonised FM Benchmark]** `[Benchmark]` `[Foundation Model]` `[Spatial]` `[Perturbation]` Harmonised benchmarking of foundation models for single-cell and spatial transcriptomics reveals context-dependent generalisation (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2607.17227)] [[code](https://github.com/iced-soda/FM-benchmark)] ![GitHub stars](https://img.shields.io/github/stars/iced-soda/FM-benchmark.svg?logo=github&label=Stars)
+
+- **[scContam]** `[Benchmark]` `[Foundation Model]` `[Evaluation & Measurement]` Auditing pretraining contamination in single-cell foundation model benchmarks (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2607.20572)] [[code](https://github.com/sarwanpasha/scContam)] ![GitHub stars](https://img.shields.io/github/stars/sarwanpasha/scContam.svg?logo=github&label=Stars)
+
+- **[PertReason]** `[Benchmark]` `[Perturbation]` `[Agent]` `[Gene Regulation]` PertReason: A Knowledge-Grounded Benchmark and Framework for Cell-State–Conditioned Mechanistic Reasoning of Perturbation Effects (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=nDBq0FPB7Y)] [[preprint](https://arxiv.org/abs/2607.18777)] [[dataset](https://github.com/dongkwan-kim/PertReasonQA)]
+
+- **[DE Classification]** `[Benchmark]` `[Perturbation]` `[Evaluation & Measurement]` Beyond Expression Prediction: Benchmarking Differential Expression Classification in Single-Cell Perturbation Models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.20.739620)]
+
+- **[Principled Evaluation]** `[Benchmark]` `[Perturbation]` `[Evaluation & Measurement]` Towards Principled Evaluation of Single-Cell Perturbation Prediction Models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.23.740433)] [[code](https://github.com/Virtual-Cell-Research-Community/scPertEval)] ![GitHub stars](https://img.shields.io/github/stars/Virtual-Cell-Research-Community/scPertEval.svg?logo=github&label=Stars)
+
+- **[Response Magnitude]** `[Benchmark]` `[Perturbation]` `[Foundation Model]` `[Evaluation & Measurement]` Response Magnitude as a Dominant Signal for Held-Out CRISPRi Perturbation Effect Prediction (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2608.00152)]
+
+- **[SAFFRON]** `[Benchmark]` `[Foundation Model]` `[Spatial]` Evaluating the ability of spatial transcriptomics foundation models to learn multi-scale spatial variation (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.01.742217)] [[code](https://github.com/chitra-lab/SAFFRON)] ![GitHub stars](https://img.shields.io/github/stars/chitra-lab/SAFFRON.svg?logo=github&label=Stars)
+
+- **[Confound Diagnostics]** `[Benchmark]` `[Foundation Model]` `[Perturbation]` `[Tool]` `[Evaluation & Measurement]` A confound-diagnostic toolkit for in silico perturbation with single-cell foundation models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.04.732812)] [[code](https://github.com/willow0077/isp-confound-toolkit)] ![GitHub stars](https://img.shields.io/github/stars/willow0077/isp-confound-toolkit.svg?logo=github&label=Stars)
+
+- **[Reliable Perturbations]** `[Benchmark]` `[Perturbation]` `[Evaluation & Measurement]` Reliable single-cell perturbations explain and improve model performance (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.11.744177)]
+
+- **[Cell Line Bottleneck]** `[Benchmark]` `[Perturbation]` `[Evaluation & Measurement]` Cancer Cell Line Heterogeneity Imposes a Primary Bottleneck for Virtual Perturbation Screening at Scale (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.10.743942)] [[code](https://github.com/wkr112344/VirtualCellWorkbench)] ![GitHub stars](https://img.shields.io/github/stars/wkr112344/VirtualCellWorkbench.svg?logo=github&label=Stars)
+
+- **[ST Agent Benchmark]** `[Benchmark]` `[Agent]` `[Spatial]` Mind the alignment gap: a spatial transcriptomics benchmark for scientific coding agents (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.05.736638)]
+
+- **[CRISPRko vs CRISPRi]** `[Benchmark]` `[Dataset]` `[Perturbation]` Direct comparison of CRISPR knockout and interference with Perturb-seq (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.04.736492)] [[code](https://github.com/ldrepano/head-to-head-CRISPRko-CRISPRi-Perturbseq)] ![GitHub stars](https://img.shields.io/github/stars/ldrepano/head-to-head-CRISPRko-CRISPRi-Perturbseq.svg?logo=github&label=Stars)
+
+- **[JUMP-lite]** `[Benchmark]` `[Morphology]` `[Dataset]` `[Tool]` JUMP-lite: Compact, reproducible benchmarking of cell representations (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2608.07632)] [[code](https://github.com/afermg/JUMP_lite)] ![GitHub stars](https://img.shields.io/github/stars/afermg/JUMP_lite.svg?logo=github&label=Stars)
+
+- **[scVision]** `[Foundation Model]` `[Representation Learning]` A vision foundation model for single-cell biology via spatial gene cartography (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2607.14163)] [[project](https://islamlab.org/scvision)]
+
+- **[SATScG]** `[Foundation Model]` `[Representation Learning]` Scaling an Autoregressive Transformer for Single-Cell Generation (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2608.02961)] [[code](https://github.com/haw-ai-i/SATScG)] ![GitHub stars](https://img.shields.io/github/stars/haw-ai-i/SATScG.svg?logo=github&label=Stars)
+
+- **[Gene Intelligence]** `[Foundation Model]` `[Representation Learning]` `[Benchmark]` Raw-count embeddings improve single-cell foundation models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.29.735389)] [[code](https://github.com/beleggia-lab/geneintelligence)] ![GitHub stars](https://img.shields.io/github/stars/beleggia-lab/geneintelligence.svg?logo=github&label=Stars)
+
+- **[Task-Adapted FM]** `[Foundation Model]` `[Perturbation]` `[Representation Learning]` Task-adapted biological foundation models uncover perturbation-centric representations (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.30.735584)] [[code](https://github.com/sbnb-irb/LINCS_scGPT_embeddings)] ![GitHub stars](https://img.shields.io/github/stars/sbnb-irb/LINCS_scGPT_embeddings.svg?logo=github&label=Stars)
+
+- **[Species-Native Tokens]** `[Foundation Model]` `[Representation Learning]` Single-cell foundation modeling with species-native protein tokens links regenerative competence across frog and mouse (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.27.740807)] [[code](https://github.com/hucang0/uce-competence-ruler)] ![GitHub stars](https://img.shields.io/github/stars/hucang0/uce-competence-ruler.svg?logo=github&label=Stars)
+
+- **[Complementary Views]** `[Foundation Model]` `[Representation Learning]` `[Gene Regulation]` Beyond Gene Reconstruction: Learning Cell Representations through Complementary Transcriptomic Views (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2608.00985)]
+
+- **[Tabula]** `[Foundation Model]` `[Gene Regulation]` `[Intervention Design]` Predictive single cell foundation model for gene regulation and aging with privacy-preserving tabular learning (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2607.19400)] [[code](https://github.com/aristoteleo/tabula)] ![GitHub stars](https://img.shields.io/github/stars/aristoteleo/tabula.svg?logo=github&label=Stars)
+
+- **[AdaGeneBudget]** `[Foundation Model]` `[Tool]` `[Representation Learning]` AdaGeneBudget: Cell-Adaptive Gene-Token Allocation for Efficient Single-Cell Foundation Models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.06.743174)]
+
+- **[CellTosg2Sequence]** `[Foundation Model]` `[Multimodal]` `[Representation Learning]` CellTosg2Sequence: A Unified Text-Omics-Signaling-Graph Large Language Model for Single-Cell Analysis (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.16.732397)]
+
+- **[Stable-Shift]** `[Perturbation]` Stable-Shift: Predicting Transcriptional Responses of Unseen Gene Perturbations Using Graph Neural Networks with Biological Priors (**ACM BCB 2026**) [[paper](https://doi.org/10.1145/3807503.3820871)] [[preprint](https://arxiv.org/abs/2606.24940)] [[code](https://github.com/Sajib-006/PerturbGraph)] ![GitHub stars](https://img.shields.io/github/stars/Sajib-006/PerturbGraph.svg?logo=github&label=Stars)
+
+- **[PertOmni]** `[Perturbation]` `[Multimodal]` `[Morphology]` `[Representation Learning]` Learning Perturbation Effects Through Contrastive Alignment of Multimodal Biological Embeddings (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.23.734145)]
+
+- **[scCycleMol]** `[Perturbation]` Modeling Cell-Cycle-Aware Single-Cell Drug Perturbation Responses (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2606.30695)]
+
+- **[U-Pert]** `[Perturbation]` `[Dynamics]` `[Intervention Design]` Unbalanced Perturbation Dynamics For Cell Fate Design (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.30.735555)] [[code](https://github.com/QiangweiPeng/UPT)] ![GitHub stars](https://img.shields.io/github/stars/QiangweiPeng/UPT.svg?logo=github&label=Stars)
+
+- **[GeneSpeak-FP]** `[Perturbation]` `[Intervention Design]` GeneSpeak-FP: Target and Compound Retrieval from Observed Cell-Level Perturbation Signatures (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2607.17671)]
+
+- **[PerturbPFN]** `[Perturbation]` `[Foundation Model]` `[Gene Regulation]` PerturbPFN: Probing the Limits of Synthetic Priors in Drug Perturbation Modelling (**ICML 2026**) [[paper](https://arxiv.org/abs/2607.23447)]
+
+- **[Response Decomposition]** `[Perturbation]` `[Benchmark]` Perturbation response decomposition enables biologically aligned generalization to unseen perturbations and cellular contexts (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.24.740459)] [[code](https://github.com/xinyizhanglab/perturbation-decomposition)] ![GitHub stars](https://img.shields.io/github/stars/xinyizhanglab/perturbation-decomposition.svg?logo=github&label=Stars)
+
+- **[Cytokine Atlas]** `[Perturbation]` `[Gene Regulation]` `[Dataset]` A human cytokine response atlas to reconstruct underlying gene regulatory networks (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.27.740961)] [[code](https://github.com/poconnel3/CytoCarto)] ![GitHub stars](https://img.shields.io/github/stars/poconnel3/CytoCarto.svg?logo=github&label=Stars) [[project](https://cytocarto.vercel.app)] [[dataset](https://zenodo.org/records/21497681)]
+
+- **[PerturbMap]** `[Perturbation]` PerturbMap: Cross-Context Transfer of Single-Cell Perturbation Responses (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2607.28090)]
+
+- **[LGR]** `[Perturbation]` `[Agent]` LLM-Guided Retrieval for Prediction of Molecular Perturbation Responses (**ICLR 2026**) [[paper](https://arxiv.org/abs/2608.01734)]
+
+- **[MEGA-ODE]** `[Perturbation]` `[Dynamics]` `[Gene Regulation]` `[Intervention Design]` MEGA-ODE: Learning Biologically Structured and Navigable Continuous Perturbation Dynamics from Sparse Omics (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.05.742921)] [[code](https://github.com/Candlelight-XYJ/MEGA-ODE)] ![GitHub stars](https://img.shields.io/github/stars/Candlelight-XYJ/MEGA-ODE.svg?logo=github&label=Stars)
+
+- **[TranScouter]** `[Perturbation]` `[Benchmark]` A structured study of cross-condition prediction of transcriptional responses to gene perturbations (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.30.741892)] [[code](https://github.com/PancakeZoy/TranScouter)] ![GitHub stars](https://img.shields.io/github/stars/PancakeZoy/TranScouter.svg?logo=github&label=Stars)
+
+- **[COMPASS]** `[Perturbation]` COMPASS: Component-Wise Inference of Shared and Gene-Specific Perturbation Response (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.03.742643)] [[code](https://github.com/rohitsinghlab/compass)] ![GitHub stars](https://img.shields.io/github/stars/rohitsinghlab/compass.svg?logo=github&label=Stars)
+
+- **[SLIM]** `[Perturbation]` SLIM: A small linear model with STRING embeddings for single-cell genetic perturbation prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.07.743481)] [[code](https://github.com/RasmussenLab/SLIM)] ![GitHub stars](https://img.shields.io/github/stars/RasmussenLab/SLIM.svg?logo=github&label=Stars)
+
+- **[GeneGeoFlow]** `[Perturbation]` Control-Anchored Residual Flow Matching Conditioned on Gene Geometry for Virtual Cell Perturbation Modeling (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2608.06824)]
+
+- **[PerturbLDM]** `[Perturbation]` PerturbLDM: conditional latent diffusion for modelling single-cell perturbation responses (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.07.743610)] [[code](https://github.com/davidroad/PerturbLDM)] ![GitHub stars](https://img.shields.io/github/stars/davidroad/PerturbLDM.svg?logo=github&label=Stars)
+
+- **[Coladan]** `[Spatial]` `[Morphology]` `[Multimodal]` `[Perturbation]` `[Dataset]` Trimodal, uncertainty-guided whole-slide framework for genome-scale spatial expression and image-only virtual perturbation in cancer cohorts (**Genome Medicine 2026**) [[paper](https://doi.org/10.1186/s13073-026-01713-y)] [[code](https://github.com/99wzj/Coladan)] ![GitHub stars](https://img.shields.io/github/stars/99wzj/Coladan.svg?logo=github&label=Stars)
+
+- **[Spaceland]** `[Spatial]` `[Morphology]` `[Multimodal]` Spaceland: Histology-Guided Reconstruction of High-Resolution Whole-Organ 3D Molecular Atlases from Sparse Spatial Transcriptomics (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.23.739686)]
+
+- **[TissueFormer (Pathology)]** `[Spatial]` `[Morphology]` `[Multimodal]` `[Foundation Model]` Multi-Modal Foundation Model with Whole-Slide Attention Enables Transferrable Digital Pathology at Single-Cell Resolution (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.31.741265)] [[code](https://github.com/uhlerlab/TissueFormer)] ![GitHub stars](https://img.shields.io/github/stars/uhlerlab/TissueFormer.svg?logo=github&label=Stars)
+
+- **[VOICE]** `[Spatial]` `[Morphology]` `[Multimodal]` `[Foundation Model]` VOICE: A Vision-Omics Foundation Model Integrating Direct and Retrieval-Based Prediction of In-situ Single-Cell Gene Expression (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2608.08366)] [[code](https://github.com/Luosanj/VOICE_HE_ST_Pred)] ![GitHub stars](https://img.shields.io/github/stars/Luosanj/VOICE_HE_ST_Pred.svg?logo=github&label=Stars)
+
+- **[VISTA]** `[Spatial]` `[Morphology]` `[Multimodal]` Virtual spatial transcriptomics from histopathology enables prognostic and therapeutic response prediction in cancer (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.04.742671)] [[code](https://github.com/23AIBox/VISTA)] ![GitHub stars](https://img.shields.io/github/stars/23AIBox/VISTA.svg?logo=github&label=Stars)
+
+- **[SQUINT]** `[Spatial]` `[Representation Learning]` Learning Discrete Cell and Niche Codes from Spatial Transcriptomics Using Dual Residual Vector Quantization (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.08.07.743490)] [[code (project)](https://github.com/Lotfollahi-lab/squint)] ![GitHub stars](https://img.shields.io/github/stars/Lotfollahi-lab/squint.svg?logo=github&label=Stars)
+
+- **[MAE-3D]** `[Morphology]` `[Multimodal]` `[Representation Learning]` `[Benchmark]` 3D Masked Autoencoders are Robust Learners of Volumetric and Multimodal Cellular Representations for Microscopy (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2606.23964)] [[code](https://github.com/marrlab/mae3d-opencell)] ![GitHub stars](https://img.shields.io/github/stars/marrlab/mae3d-opencell.svg?logo=github&label=Stars)
+
+- **[Cell Painting RAG Audit]** `[Morphology]` `[Agent]` `[Benchmark]` Auditing Retrieval-Augmented LLM Hypotheses for Longitudinal Cell Painting Morphology (**ACM BCB 2026**) [[paper](https://doi.org/10.1145/3807503.3819448)] [[preprint](https://arxiv.org/abs/2607.19415)]
+
+- **[Spatium]** `[Protein]` `[Spatial]` `[Foundation Model]` `[Representation Learning]` Spatium: A Protein Language Foundation Model for Spatial Proteomics (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.23.740264)] [[code](https://github.com/ploughhh/Spatium)] ![GitHub stars](https://img.shields.io/github/stars/ploughhh/Spatium.svg?logo=github&label=Stars)
+
+- **[PerturbMatch]** `[Perturbation]` `[Tool]` Joint analysis of multiply perturbed cells improves statistical power and cost efficiency in Perturb-seq (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.10.737863)] [[code](https://github.com/Genentech/perturbmatch)] ![GitHub stars](https://img.shields.io/github/stars/Genentech/perturbmatch.svg?logo=github&label=Stars)
+
+- **[scRepresenter]** `[Representation Learning]` `[Tool]` `[Benchmark]` `[Foundation Model]` scRepresenter: a workflow for computing, integrating and benchmarking cellular representations in single-cell transcriptomics (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.07.15.738660)] [[code](https://github.com/GuilhermePocas/scRepresenter)] ![GitHub stars](https://img.shields.io/github/stars/GuilhermePocas/scRepresenter.svg?logo=github&label=Stars)
+
+- **[CELLens]** `[Virtual Cell]` `[Gene Regulation]` `[Tool]` Human-Guided Causal Knowledge Injection for Virtual Cells (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2608.08430)] [[code](https://github.com/hnu-vis/CELLens)] ![GitHub stars](https://img.shields.io/github/stars/hnu-vis/CELLens.svg?logo=github&label=Stars)
+
+- **[Tabular FM Perturbation]** `[Benchmark]` `[Perturbation]` `[Foundation Model]` Tabular Foundation Models Are Competitive Cellular Perturbation Predictors Across Biological Scales (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.28.735106)] [[code](https://github.com/royerlab/tfm-perturbation)] ![GitHub stars](https://img.shields.io/github/stars/royerlab/tfm-perturbation.svg?logo=github&label=Stars)
+
+- **[CellFM-Datasets]** `[Foundation Model]` `[Spatial]` `[Tool]` Cellfm-datasets: A Unified Data Infrastructure for Single-Cell and Spatial Transcriptomics Foundation Model Pretraining (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.11.731508)]
+
+- **[OCOO-T]** `[Virtual Cell]` `[Perturbation]` OCOO-T : A Simple and Scalable Virtual Cell Model for Transcriptional Perturbation Response Prediction (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2606.12838)]
+
+- **[Glitch Genes]** `[Benchmark]` `[Foundation Model]` `[Representation Learning]` Do Geometric Outliers Identify Important Genes in Single-Cell Foundation Models? (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.22.733850)]
+
+- **[VCBench]** `[Virtual Cell]` `[Benchmark]` `[Foundation Model]` VCBench: A Multi-Dimensional Benchmark for Single-Cell Foundation Models (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.18.733146)] [[code](https://github.com/AppliedScientific/VCBench)] ![GitHub stars](https://img.shields.io/github/stars/AppliedScientific/VCBench.svg?logo=github&label=Stars)
+
+- **[Design Space]** `[Perturbation]` `[Benchmark]` `[Representation Learning]` Elucidating the Design Space of Generative Models for Single-Cell Perturbation Prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.15.732063)] [[code](https://github.com/sanjukta7/sc-evae)] ![GitHub stars](https://img.shields.io/github/stars/sanjukta7/sc-evae.svg?logo=github&label=Stars)
+
+- **[PertDiffBench]** `[Perturbation]` `[Benchmark]` PertDiffBench: Benchmarking Diffusion Models for Single-Cell Perturbation Response Prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.13.732013)] [[code (project)](https://github.com/ZijunSong/PertDiffBench)] ![GitHub stars](https://img.shields.io/github/stars/ZijunSong/PertDiffBench.svg?logo=github&label=Stars)
+
+- **[Zero-Shot Benchmark]** `[Benchmark]` `[Foundation Model]` `[Representation Learning]` Context-dependent utility and robustness of pretrained single-cell foundation model representations across analytical tasks (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.18.733285)] [[code](https://github.com/ShellyCoder/scFMBench)] ![GitHub stars](https://img.shields.io/github/stars/ShellyCoder/scFMBench.svg?logo=github&label=Stars)
+
+- **[DeepSpot-M]** `[Spatial]` `[Morphology]` `[Multimodal]` `[Foundation Model]` DeepSpot-M: a multimodal foundation model for transcriptome-wide virtual spatial transcriptomics from histology (**medRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.19.26356060)] [[code](https://github.com/ratschlab/DeepSpotM)] ![GitHub stars](https://img.shields.io/github/stars/ratschlab/DeepSpotM.svg?logo=github&label=Stars)
+
+- **[V3Cell]** `[Virtual Cell]` `[Morphology]` `[Perturbation]` `[Dynamics]` V3Cell: A Vision-Guided Virtual 3D Cell Framework for Phenotypic Modeling and Perturbation Prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.23.734130)] [[code](https://github.com/Laineyoulu/V3Cell)] ![GitHub stars](https://img.shields.io/github/stars/Laineyoulu/V3Cell.svg?logo=github&label=Stars)
+
+- **[Cross-Context DrugPert]** `[Perturbation]` `[Multimodal]` Enhancing Cross-Context Generalization in Drug Perturbation Prediction with a Multimodal Conditional Diffusion Framework (**Bioinformatics 2026**) [[paper](https://doi.org/10.1093/bioinformatics/btag482)] [[code](https://github.com/Panda-myj/PertDiff)] ![GitHub stars](https://img.shields.io/github/stars/Panda-myj/PertDiff.svg?logo=github&label=Stars)
+
+- **[SciCore-Omics]** `[Foundation Model]` `[Spatial]` `[Morphology]` `[Multimodal]` SciCore-Omics: a tri-modal foundation model unifying histology, spatial transcriptomics and language for spatial biology (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.05.30.728937)] [[code](https://github.com/OpenBMB/Scicore-Omics)] ![GitHub stars](https://img.shields.io/github/stars/OpenBMB/Scicore-Omics.svg?logo=github&label=Stars)
+
+- **[HoloCell]** `[Virtual Cell]` `[Foundation Model]` `[Multimodal]` `[Protein]` HoloCell: A Generative Foundation Model for Holistic Cellular Modeling (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.06.07.730684)] [[project (code pending)](https://github.com/bjzgcai/HoloCell)]
+
+- **[FM Roadmap]** `[Foundation Model]` `[Spatial]` `[Review]` A User’s Roadmap to Foundation Models on Single-Cell and Spatial-Omics – Cell Type and Lineage applications (**National Science Review 2026**) [[paper](https://doi.org/10.1093/nsr/nwag371)]
+
+- **[PerturbCellRL]** `[Perturbation]` PerturbCellRL: Verifier-Guided Reinforcement Learning for Single-Cell Perturbation Prediction (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2606.27752)]
+
+- **[KG-Reasoning LLM]** `[Perturbation]` `[Agent]` Knowledge Graphs and Reasoning LLMs for Finding Simple Yet Effective Transcriptomic Perturbation Predictors (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2606.08816)]
+
+- **[Cross-Modal Transfer]** `[Foundation Model]` `[Multimodal]` `[Spatial]` Single-Cell Cross-Modal Transfer by Adversarial Fine-Tuning of Foundation Models (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2606.07676)]
+
+- **[BRIDGE]** `[Foundation Model]` `[Morphology]` `[Spatial]` `[Multimodal]` BRIDGE: A Multi-organ Histo-ST Foundation Model Enables Virtual Spatial Transcriptomics for Enhanced Few-shot Cancer Diagnosis (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.05.05.722971)] [[code](https://github.com/tracy666/BRIDGE)] ![GitHub stars](https://img.shields.io/github/stars/tracy666/BRIDGE.svg?logo=github&label=Stars)
+
+- **[Morphodynamics-Expr]** `[Morphology]` `[Dynamics]` `[Multimodal]` Single-cell morphodynamical trajectories enable prediction of gene expression accompanying cell state change (**Cell Systems 2026**) [[paper](https://doi.org/10.1016/j.cels.2026.101567)] [[code](https://github.com/cancer-dynamics/MMIST_Copperman_2026)] ![GitHub stars](https://img.shields.io/github/stars/cancer-dynamics/MMIST_Copperman_2026.svg?logo=github&label=Stars) [[implementation package](https://github.com/cancer-dynamics/celltraj)]
+
+- **[Morph-Transcriptomic GenModel]** `[Perturbation]` `[Morphology]` `[Multimodal]` A generative framework for predicting cellular morphological and transcriptomic perturbation responses (**Cell Reports Methods 2026**) [[paper](https://doi.org/10.1016/j.crmeth.2026.101459)] [[code](https://github.com/prsigma/MultiVCDiff)] ![GitHub stars](https://img.shields.io/github/stars/prsigma/MultiVCDiff.svg?logo=github&label=Stars)
+
+- **[DoFormer]** `[Perturbation]` `[Gene Regulation]` `[Multimodal]` DoFormer: Causal Transformer for Gene Perturbation (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.05.02.722054)]
+
+- **[RegFormer]** `[Foundation Model]` `[Gene Regulation]` `[Representation Learning]` RegFormer: a single-cell foundation model powered by gene regulatory hierarchies (**Nature Communications 2026**) [[paper](https://doi.org/10.1038/s41467-026-72198-x)] [[code](https://github.com/BGIResearch/RegFormer)] ![GitHub stars](https://img.shields.io/github/stars/BGIResearch/RegFormer.svg?logo=github&label=Stars)
+
+- **[Spurious Correlation]** `[Benchmark]` `[Perturbation]` `[Evaluation & Measurement]` Spurious correlation inflates performance in single-cell perturbation prediction (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.05.07.723486)] [[code](https://github.com/phillipnicol/systema)] ![GitHub stars](https://img.shields.io/github/stars/phillipnicol/systema.svg?logo=github&label=Stars)
+
+- **[scArchon]** `[Benchmark]` `[Perturbation]` `[Tool]` scArchon: a scalable benchmarking framework for assessing single-cell perturbation models (**Genome Biology 2026**) [[paper](https://doi.org/10.1186/s13059-026-04104-z)] [[code](https://github.com/hdsu-bioquant/scArchon)] ![GitHub stars](https://img.shields.io/github/stars/hdsu-bioquant/scArchon.svg?logo=github&label=Stars)
+
+- **[Chemical Pert DL]** `[Benchmark]` `[Perturbation]` `[Evaluation & Measurement]` Deep learning models for chemical perturbation prediction do not yet utilise drug molecular features (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.05.13.724458)]
+
+- **[Cycle-Consistent GenModel]** `[Spatial]` `[Multimodal]` `[Protein]` `[Representation Learning]` Cycle-consistent deep generative modeling unifies cellular states across unpaired spatial and single-cell modalities (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.05.25.727736)] [[code](https://github.com/tansey-lab/multitme)] ![GitHub stars](https://img.shields.io/github/stars/tansey-lab/multitme.svg?logo=github&label=Stars)
+
+- **[StateXDiff]** `[Perturbation]` `[Multimodal]` StateXDiff: Cell State-Contextualized Multimodal Diffusion for Single-Cell Perturbation Prediction (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2605.16104)]
+
+- **[DeSCOPE]** `[Perturbation]` `[Multimodal]` Decoding Single-Cell Omics of Perturbation Responses Using DeSCOPE (**bioRxiv 2026**) [[preprint](https://www.biorxiv.org/content/10.64898/2026.04.13.718147v1)] [[code](https://github.com/wanglabtongji/DeSCOPE)] ![GitHub stars](https://img.shields.io/github/stars/wanglabtongji/DeSCOPE.svg?logo=github&label=Stars)
+
+- **[Dataset Size & Diversity]** `[Foundation Model]` `[Benchmark]` Evaluating the role of pretraining dataset size and diversity on single-cell foundation model performance (**Nature Methods 2026**) [[paper](https://www.nature.com/articles/s41592-026-03120-y)] [[code](https://github.com/microsoft/scFM-dataselection)] ![GitHub stars](https://img.shields.io/github/stars/microsoft/scFM-dataselection.svg?logo=github&label=Stars)
+
+- **[Lingshu-Cell]** `[Virtual Cell]` `[World Model]` `[Foundation Model]` `[Perturbation]` Lingshu-Cell: A generative cellular world model for transcriptome modeling toward virtual cells (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2603.25240)] [[code](https://github.com/alibaba-damo-academy/Lingshu-Cell)] ![GitHub stars](https://img.shields.io/github/stars/alibaba-damo-academy/Lingshu-Cell.svg?logo=github&label=Stars) [[homepage](https://github.com/alibaba-damo-academy/lingshu-cell-homepage)]
+
+- **[SCALE]** `[Perturbation]` SCALE: Scalable Conditional Atlas-Level Endpoint transport for virtual cell perturbation prediction (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2603.17380)]
+
+- **[Conditional Monge Gap]** `[Perturbation]` Conditional Monge Gap enables generalizable single-cell perturbation modelling (**Nature Machine Intelligence 2026**) [[paper](https://www.nature.com/articles/s42256-026-01242-8)] [[code](https://github.com/AI4SCR/conditional-monge-gap)] ![GitHub stars](https://img.shields.io/github/stars/AI4SCR/conditional-monge-gap.svg?logo=github&label=Stars)
+
+- **[ProtiCelli]** `[Virtual Cell]` `[Protein]` `[Morphology]` Generative machine learning unlocks the first proteome-wide image of human cells (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.03.31.715748)] [[code](https://github.com/CellProfiling/ProtiCelli)] ![GitHub stars](https://img.shields.io/github/stars/CellProfiling/ProtiCelli.svg?logo=github&label=Stars)
+
+- **[AetherCell]** `[Virtual Cell]` `[Foundation Model]` `[Perturbation]` `[Intervention Design]` AetherCell: A generative engine for virtual cell perturbation and in vivo drug discovery (**bioRxiv 2026**) [[preprint](https://www.biorxiv.org/content/10.64898/2026.03.13.710968v1)] [[code](https://github.com/Wenyuan-AI4science/AetherCell)] ![GitHub stars](https://img.shields.io/github/stars/Wenyuan-AI4science/AetherCell.svg?logo=github&label=Stars)
+
+- **[AlphaCell]** `[Virtual Cell]` `[World Model]` `[Perturbation]` `[Dynamics]` Towards building a World Model to simulate perturbation-induced cellular dynamics by AlphaCell (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.03.02.709176)]
+
+- **[VCWorld]** `[Virtual Cell]` `[World Model]` `[Foundation Model]` `[Perturbation]` VCWorld: A Biological World Model for Virtual Cell Simulation (**ICLR 2026**) [[paper](https://openreview.net/forum?id=hhq89Hs7T3)] [[code](https://github.com/GENTEL-lab/VCWorld)] ![GitHub stars](https://img.shields.io/github/stars/GENTEL-lab/VCWorld.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/GENTEL-lab/VCWorld)]
+
+- **[Spatial Perturb-seq]** `[Perturbation]` `[Spatial]` `[Dataset]` Spatial perturb-seq: single-cell functional genomics within intact tissue architecture (**Nature Communications 2026**) [[paper](https://www.nature.com/articles/s41467-026-69677-6)] [[code](https://github.com/kimberle9/spatialperturbseq)] ![GitHub stars](https://img.shields.io/github/stars/kimberle9/spatialperturbseq.svg?logo=github&label=Stars)
+
+- **[Celcomen]** `[Perturbation]` `[Spatial]` `[Gene Regulation]` Celcomen: spatial causal disentanglement for single-cell and tissue perturbation modeling (**Nature Communications 2026**) [[paper](https://www.nature.com/articles/s41467-026-69856-5)] [[code](https://github.com/Teichlab/celcomen)] ![GitHub stars](https://img.shields.io/github/stars/Teichlab/celcomen.svg?logo=github&label=Stars)
+
+- **[stVCR]** `[Spatial]` `[Dynamics]` stVCR: spatiotemporal dynamics of single cells (**Nature Methods 2026**) [[paper](https://www.nature.com/articles/s41592-026-03010-3)] [[code](https://github.com/QiangweiPeng/stVCR)] ![GitHub stars](https://img.shields.io/github/stars/QiangweiPeng/stVCR.svg?logo=github&label=Stars)
+
+- **[CONCORD]** `[Representation Learning]` Revealing a coherent cell-state landscape across single-cell datasets with CONCORD (**Nature Biotechnology 2026**) [[paper](https://www.nature.com/articles/s41587-025-02950-z)] [[code](https://github.com/Gartner-Lab/Concord)] ![GitHub stars](https://img.shields.io/github/stars/Gartner-Lab/Concord.svg?logo=github&label=Stars)
+
+- **[AI Scientist]** `[Agent]` `[Related]` Towards end-to-end automation of AI research (**Nature 2026**) [[paper](https://www.nature.com/articles/s41586-026-10265-5)] [[code](https://github.com/SakanaAI/AI-Scientist)] ![GitHub stars](https://img.shields.io/github/stars/SakanaAI/AI-Scientist.svg?logo=github&label=Stars) [[template-free code](https://github.com/SakanaAI/AI-Scientist-v2)]
+
+- **[Conformation Description Language]** `[Protein]` `[Multimodal]` `[Related]` Bridging three-dimensional molecular structures and artificial intelligence with a conformation description language (**Nature Machine Intelligence 2026**) [[paper](https://doi.org/10.1038/s42256-026-01250-8)] [[code](https://github.com/jiachengxiong/ConfSeq)] ![GitHub stars](https://img.shields.io/github/stars/jiachengxiong/ConfSeq.svg?logo=github&label=Stars)
+
+- **[CRISPRi Map]** `[Perturbation]` `[Gene Regulation]` `[Dataset]` A genome-scale single-cell CRISPRi map of trans gene regulation across human pluripotent stem cell lines (**Cell Genomics 2026**) [[paper](https://doi.org/10.1016/j.xgen.2025.101076)] [[code](https://github.com/claudiafeng123/crispri_scrnaseq_hipsci)] ![GitHub stars](https://img.shields.io/github/stars/claudiafeng123/crispri_scrnaseq_hipsci.svg?logo=github&label=Stars) [[publisher](https://www.cell.com/cell-genomics/fulltext/S2666-979X(25)00332-5?_returnURL=https%3A%2F%2Flinkinghub.elsevier.com%2Fretrieve%2Fpii%2FS2666979X25003325%3Fshowall%3Dtrue)]
+
+- **[TxPert]** `[Perturbation]` TxPert: using multiple knowledge graphs for prediction of transcriptomic perturbation effects (**Nature Biotechnology 2026**) [[paper](https://www.nature.com/articles/s41587-026-03113-4)] [[code](https://github.com/valence-labs/TxPert)] ![GitHub stars](https://img.shields.io/github/stars/valence-labs/TxPert.svg?logo=github&label=Stars)
+
+- **[Therapeutic Design]** `[Perturbation]` `[Intervention Design]` Deep-learning-based de novo discovery and design of therapeutics that reverse disease-associated transcriptional phenotypes (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.02.016)] [[code](https://github.com/Bin-Chen-Lab/GPS)] ![GitHub stars](https://img.shields.io/github/stars/Bin-Chen-Lab/GPS.svg?logo=github&label=Stars)
+
+- **[X-Pert]** `[Perturbation]` `[Multimodal]` Unified Multimodal Learning Enables Generalized Cellular Response Prediction to Diverse Perturbations (**bioRxiv 2026**) [[preprint](https://www.biorxiv.org/content/10.1101/2025.11.13.688367v2)] [[code](https://github.com/Chen-Li-17/X-Pert)] ![GitHub stars](https://img.shields.io/github/stars/Chen-Li-17/X-Pert.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/Chen-Li-17/X-Pert)]
+
+- **[MVCBench]** `[Benchmark]` `[Perturbation]` `[Multimodal]` `[Morphology]` MVCBench: A Multimodal Benchmark for Drug-induced Virtual Cell Phenotypes (**bioRxiv 2026**) [[preprint](https://www.biorxiv.org/content/10.64898/2026.04.22.720110v1)] [[code](https://github.com/QSong-github/MVCBench)] ![GitHub stars](https://img.shields.io/github/stars/QSong-github/MVCBench.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/QSong-github/MVCBench)]
+
+- **[HarmonyCell]** `[Agent]` `[Perturbation]` `[Tool]` HarmonyCell: Automating Single-Cell Perturbation Modeling under Semantic and Distribution Shifts (**bioRxiv 2026**) [[preprint](https://arxiv.org/abs/2603.01396)]
+
+- **[scDFM]** `[Perturbation]` scDFM: Distributional Flow Matching Model for Robust Single-Cell Perturbation Prediction (**ICLR 2026**) [[paper](https://openreview.net/forum?id=QSGanMEcUV)] [[code](https://github.com/AI4Science-WestlakeU/scDFM)] ![GitHub stars](https://img.shields.io/github/stars/AI4Science-WestlakeU/scDFM.svg?logo=github&label=Stars)
+
+- **[Doloris]** `[Perturbation]` Doloris: Dual Conditional Diffusion Implicit Bridges with Sparsity Masking Strategy for Unpaired Single-Cell Perturbation Estimation (**ICLR 2026**) [[paper](https://openreview.net/forum?id=rvpDHfoTd2)] [[code](https://github.com/ChangxiChi/Doloris)] ![GitHub stars](https://img.shields.io/github/stars/ChangxiChi/Doloris.svg?logo=github&label=Stars)
+
+- **[Departures]** `[Perturbation]` Departures: Distributional Transport for Single-Cell Perturbation Prediction with Neural Schrödinger Bridges (**AAAI 2026**) [[paper](https://ojs.aaai.org/index.php/AAAI/article/view/39190)] [[preprint](https://arxiv.org/abs/2511.13124)] [[code](https://github.com/ChangxiChi/Departures)] ![GitHub stars](https://img.shields.io/github/stars/ChangxiChi/Departures.svg?logo=github&label=Stars)
+
+- **[PETRI]** `[Foundation Model]` `[Multimodal]` `[Representation Learning]` PETRI: Learning Unified Cell Embeddings from Unpaired Modalities via Early-Fusion Joint Reconstruction (**ICLR 2026**) [[paper](https://openreview.net/forum?id=Vu8YXDooG5)]
+
+- **[STRAND]** `[Perturbation]` `[Gene Regulation]` STRAND: Sequence-Conditioned Transport for Single-Cell Perturbations (**NeurIPS 2026**) [[paper](https://openreview.net/forum?id=Sxea2QV2oZ)] [[preprint](https://arxiv.org/abs/2602.10156)]
+
+- **[PerturbDiff]** `[Perturbation]` PerturbDiff: Functional Diffusion for Single-Cell Perturbation Modeling (**ICML 2026**) [[paper](https://openreview.net/forum?id=yBAqonxCdp)] [[preprint](https://arxiv.org/abs/2602.19685)] [[code](https://github.com/DeepGraphLearning/PerturbDiff)] ![GitHub stars](https://img.shields.io/github/stars/DeepGraphLearning/PerturbDiff.svg?logo=github&label=Stars) [[project](https://katarinayuan.github.io/PerturbDiff-ProjectPage/)]
+
+- **[scBIG]** `[Perturbation]` `[Representation Learning]` `[Gene Regulation]` Beyond Independent Genes: Learning Module-Inductive Representations for Single-Cell Gene Perturbation Prediction (**ICML 2026**) [[paper](https://openreview.net/forum?id=onuLk72nRw)] [[preprint](https://arxiv.org/abs/2602.04901)] [[code](https://github.com/ttruan2426-dot/scBIG)] ![GitHub stars](https://img.shields.io/github/stars/ttruan2426-dot/scBIG.svg?logo=github&label=Stars)
+
+- **[CellxPert]** `[Foundation Model]` `[Perturbation]` `[Multimodal]` `[Spatial]` `[Protein]` CellxPert: Inference-Time MCMC Steering of a Multi-Omics Single-Cell Foundation Model for In-Silico Perturbation (**ICLR 2026**) [[paper](https://arxiv.org/abs/2605.00930)]
+
+- **[Perturbation Representation]** `[Perturbation]` `[Representation Learning]` `[Benchmark]` `[Evaluation & Measurement]` What Makes a Representation Good for Single-Cell Perturbation Prediction? (**ICML 2026**) [[paper](https://openreview.net/forum?id=5cLRC1hrTP)] [[preprint](https://arxiv.org/abs/2605.19343)] [[code](https://github.com/week3ndzZ/PerturbedVAE)] ![GitHub stars](https://img.shields.io/github/stars/week3ndzZ/PerturbedVAE.svg?logo=github&label=Stars)
+
+- **[CisTransCell]** `[Perturbation]` `[Gene Regulation]` `[Multimodal]` CisTransCell: Single-Cell Perturbation Prediction via Gene Function, Regulatory Control, and Cellular Context (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2606.13713)]
+
+- **[Latent Causal Processes]** `[Perturbation]` `[Dynamics]` `[Gene Regulation]` Learning Latent Dynamical Causal Processes for Single-Cell Perturbation Prediction (**KDD 2026**) [[paper](https://doi.org/10.1145/3770855.3818868)] [[preprint](https://arxiv.org/abs/2605.25581)] [[code](https://github.com/week3ndzZ/CITEVAE)] ![GitHub stars](https://img.shields.io/github/stars/week3ndzZ/CITEVAE.svg?logo=github&label=Stars)
+
+- **[msInfer]** `[Protein]` `[Multimodal]` `[Tool]` Large-scale proteome inference from unpaired single-cell transcriptomic and proteomic data by msInfer (**Research Square 2026**) [[preprint](https://doi.org/10.21203/rs.3.rs-9068677/v1)] [[code](https://github.com/YuzhiSun/msInfer)] ![GitHub stars](https://img.shields.io/github/stars/YuzhiSun/msInfer.svg?logo=github&label=Stars)
+
+- **[Stack]** `[Foundation Model]` `[Representation Learning]` `[Perturbation]` Stack: In-Context Learning of Single-Cell Biology (**bioRxiv 2026**) [[preprint](https://www.biorxiv.org/content/10.64898/2026.01.09.698608v1)] [[code](https://github.com/ArcInstitute/stack)] ![GitHub stars](https://img.shields.io/github/stars/ArcInstitute/stack.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/ArcInstitute/stack)]
+
+- **[BioWorldModel]** `[World Model]` `[Dynamics]` `[Related]` BioWorldModel: a single architecture predicts phenotype from genotype across four kingdoms of life (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.03.27.714912)]
+
+- **[Gene Importance]** `[Foundation Model]` `[Gene Regulation]` `[Tool]` Scoring gene importance by interpreting single-cell foundation models (**Nature Biotechnology 2026**) [[paper](https://doi.org/10.1038/s41587-026-03112-5)] [[code](https://github.com/Genentech/SIGnature)] ![GitHub stars](https://img.shields.io/github/stars/Genentech/SIGnature.svg?logo=github&label=Stars)
+
+- **[Hi-C FM]** `[Foundation Model]` `[Gene Regulation]` `[Multimodal]` A generalizable Hi-C foundation model for chromatin architecture, single-cell and multiomics analysis across species (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03097-8)] [[code](https://github.com/Noble-Lab/HiCFoundation)] ![GitHub stars](https://img.shields.io/github/stars/Noble-Lab/HiCFoundation.svg?logo=github&label=Stars)
+
+- **[Virtual Spatial Tumor]** `[Morphology]` `[Spatial]` `[Protein]` `[Multimodal]` Cellular architecture and neighborhood-informed virtual spatial tumor profiling from histopathology (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.05.031)] [[code](https://github.com/lilab-stanford/CANVAS)] ![GitHub stars](https://img.shields.io/github/stars/lilab-stanford/CANVAS.svg?logo=github&label=Stars)
+
+- **[SynCell]** `[Virtual Cell]` `[Review]` `[Related]` A framework for building a synthetic cell from the SynCell Asia Initiative (**Nature Biotechnology 2026**) [[paper](https://doi.org/10.1038/s41587-026-03153-w)]
+
+- **[3D Genome FM]** `[Foundation Model]` `[Gene Regulation]` `[Review]` A foundation model to help understand the regulatory implications of 3D genome organization (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03098-7)]
+
+- **[CytoSignal]** `[Spatial]` `[Dynamics]` `[Gene Regulation]` `[Tool]` CytoSignal detects locations and dynamics of ligand–receptor signaling at cellular resolution from spatial transcriptomic data (**Nature Genetics 2026**) [[paper](https://doi.org/10.1038/s41588-026-02624-9)] [[code](https://github.com/welch-lab/cytosignal)] ![GitHub stars](https://img.shields.io/github/stars/welch-lab/cytosignal.svg?logo=github&label=Stars)
+
+- **[graphene-seq]** `[Spatial]` `[Multimodal]` `[Dynamics]` `[Dataset]` In situ graphene-seq: spatial transcriptomics and chronic electrophysiological characterization of tissue microenvironments (**Nature Communications 2026**) [[paper](https://doi.org/10.1038/s41467-026-73883-7)] [[code](https://github.com/LiuLab-Bioelectronics-Harvard/Graphene_seq)] ![GitHub stars](https://img.shields.io/github/stars/LiuLab-Bioelectronics-Harvard/Graphene_seq.svg?logo=github&label=Stars)
+
+- **[Deep Molecular Profiling]** `[Spatial]` `[Multimodal]` `[Review]` Deep molecular profiling in three dimensions (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03149-z)]
+
+- **[SpaMosaic]** `[Spatial]` `[Multimodal]` `[Protein]` `[Representation Learning]` Mosaic integration of spatial multi-omics with SpaMosaic (**Nature Genetics 2026**) [[paper](https://doi.org/10.1038/s41588-026-02573-3)] [[code](https://github.com/JinmiaoChenLab/SpaMosaic)] ![GitHub stars](https://img.shields.io/github/stars/JinmiaoChenLab/SpaMosaic.svg?logo=github&label=Stars)
+
+- **[veloAgent]** `[Dynamics]` `[Spatial]` `[Intervention Design]` Dissecting and steering cell dynamics using spatially-informed RNA velocity with veloAgent (**Molecular Systems Biology 2026**) [[paper](https://doi.org/10.1038/s44320-026-00213-w)] [[code](https://github.com/mcgilldinglab/veloAgent)] ![GitHub stars](https://img.shields.io/github/stars/mcgilldinglab/veloAgent.svg?logo=github&label=Stars)
+
+- **[Morphodynamics]** `[Morphology]` `[Dynamics]` Single-cell morphodynamics predict cell fate decisions during mucociliary epithelial differentiation (**Molecular Systems Biology 2026**) [[paper](https://doi.org/10.1038/s44320-026-00212-x)] [[code](https://github.com/Sedzinski-Lab/trackomics/tree/v1_paper)] ![GitHub stars](https://img.shields.io/github/stars/Sedzinski-Lab/trackomics.svg?logo=github&label=Stars) [[image-processing code](https://github.com/kapoorlab/CopenhagenWorkflow)]
+
+- **[Single Cell Notebooks]** `[Tool]` `[Spatial]` The Single Cell Notebooks for inclusive and accessible training in single-cell and spatial omics (**Nature Genetics 2026**) [[paper](https://doi.org/10.1038/s41588-026-02584-0)] [[code](https://github.com/integrativebioinformatics/scNotebooks)] ![GitHub stars](https://img.shields.io/github/stars/integrativebioinformatics/scNotebooks.svg?logo=github&label=Stars)
+
+- **[CAPTAIN]** `[Foundation Model]` `[Multimodal]` `[Protein]` `[Representation Learning]` CAPTAIN: a multimodal foundation model pretrained on co-assayed single-cell RNA and protein (**Nature Communications 2026**) [[paper](https://doi.org/10.1038/s41467-026-72882-y)] [[preprint](https://doi.org/10.1101/2025.07.07.663366)] [[code](https://github.com/iamjiboya/CAPTAIN)] ![GitHub stars](https://img.shields.io/github/stars/iamjiboya/CAPTAIN.svg?logo=github&label=Stars)
+
+- **[scpFormer]** `[Foundation Model]` `[Protein]` `[Representation Learning]` scpFormer: A Foundation Model for Unified Representation and Integration of the Single-Cell Proteomics (**arXiv 2026**) [[preprint](https://arxiv.org/abs/2604.20003)] [[code](https://github.com/qfchou/scpFormer)] ![GitHub stars](https://img.shields.io/github/stars/qfchou/scpFormer.svg?logo=github&label=Stars)
+
+- **[MultiPert]** `[Perturbation]` `[Multimodal]` `[Protein]` MultiPert: An adversarial alignment and dual attention framework for single-cell multi-omics perturbation prediction (**PLOS Computational Biology 2026**) [[paper](https://doi.org/10.1371/journal.pcbi.1014054)] [[code](https://github.com/MengyuanZhaoo/MultiPert)] ![GitHub stars](https://img.shields.io/github/stars/MengyuanZhaoo/MultiPert.svg?logo=github&label=Stars)
+
+- **[UniCure]** `[Foundation Model]` `[Perturbation]` `[Multimodal]` `[Intervention Design]` UniCure: A multi-modal model for predicting personalized cancer therapy response (**Cancer Cell 2026**) [[paper](https://doi.org/10.1016/j.ccell.2026.07.010)] [[preprint](https://www.biorxiv.org/content/10.1101/2025.06.14.658531v1)] [[code](https://github.com/ZexiChen502/UniCure)] ![GitHub stars](https://img.shields.io/github/stars/ZexiChen502/UniCure.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/ZexiChen502/UniCure)]
+
+<a id="2025"></a>
+### 🗓️ 2025 — 123 papers
+
+- **[CASSIA]** `[Agent]` `[Tool]` CASSIA: a multi-agent large language model for automated and interpretable cell annotation (**Nature Communications 2025**) [[paper](https://doi.org/10.1038/s41467-025-67084-x)] [[preprint](https://doi.org/10.1101/2024.12.04.626476)] [[code](https://github.com/ElliotXie/CASSIA)] ![GitHub stars](https://img.shields.io/github/stars/ElliotXie/CASSIA.svg?logo=github&label=Stars)
+
+- **[CP-POSH]** `[Morphology]` `[Perturbation]` `[Representation Learning]` A pooled Cell Painting CRISPR screening platform enables de novo inference of gene function by self-supervised deep learning (**Nature Communications 2025**) [[paper](https://doi.org/10.1038/s41467-025-66778-6)] [[preprint](https://doi.org/10.1101/2023.08.13.553051)] [[code](https://github.com/insitro/cp-posh)] ![GitHub stars](https://img.shields.io/github/stars/insitro/cp-posh.svg?logo=github&label=Stars) [[models](https://huggingface.co/insitro/cp-posh)] [[data](https://doi.org/10.5281/zenodo.17470307)]
+
+- **[inspre]** `[Gene Regulation]` `[Perturbation]` Large-scale causal discovery using interventional data sheds light on gene network structure in k562 cells (**Nature Communications 2025**) [[paper](https://doi.org/10.1038/s41467-025-64353-7)] [[preprint](https://doi.org/10.1101/2023.10.13.562293)] [[code](https://github.com/brielin/inspre)] ![GitHub stars](https://img.shields.io/github/stars/brielin/inspre.svg?logo=github&label=Stars) [[data](https://doi.org/10.5281/zenodo.14501665)]
+
+- **[MorphoGenie]** `[Morphology]` `[Representation Learning]` Generalizable morphological profiling of cells by interpretable unsupervised learning (**Nature Communications 2025**) [[paper](https://doi.org/10.1038/s41467-025-66267-w)] [[preprint](https://doi.org/10.1101/2024.09.24.614684)] [[code](https://github.com/rashmisrm/MorphoGenie)] ![GitHub stars](https://img.shields.io/github/stars/rashmisrm/MorphoGenie.svg?logo=github&label=Stars)
+
+- **[scFM Biology Insights]** `[Foundation Model]` `[Benchmark]` `[Evaluation & Measurement]` Biology-driven insights into the power of single-cell foundation models (**Genome Biology 2025**) [[paper](https://doi.org/10.1186/s13059-025-03781-6)] [[code](https://github.com/wujialu/scFM-Bench)] ![GitHub stars](https://img.shields.io/github/stars/wujialu/scFM-Bench.svg?logo=github&label=Stars)
+
+- **[scKGBERT]** `[Foundation Model]` `[Representation Learning]` scKGBERT: a knowledge-enhanced foundation model for single-cell transcriptomics (**Genome Biology 2025**) [[paper](https://doi.org/10.1186/s13059-025-03862-6)] [[preprint](https://doi.org/10.1101/2024.07.09.602633)] [[models](https://huggingface.co/catly/scKGBERT)] [[dataset](https://huggingface.co/datasets/catly/scKGBERT-41M)]
+
+- **[SIDISH]** `[Perturbation]` `[Intervention Design]` `[Spatial]` SIDISH integrates single-cell and bulk transcriptomics to identify high-risk cells and guide precision therapeutics through in silico perturbation (**Nature Communications 2025**) [[paper](https://doi.org/10.1038/s41467-025-66162-4)] [[preprint](https://doi.org/10.21203/rs.3.rs-5921999/v1)] [[code](https://github.com/mcgilldinglab/SIDISH)] ![GitHub stars](https://img.shields.io/github/stars/mcgilldinglab/SIDISH.svg?logo=github&label=Stars)
+
+- **[STORIES]** `[Spatial]` `[Dynamics]` STORIES: learning cell fate landscapes from spatial transcriptomics using optimal transport (**Nature Methods 2025**) [[paper](https://doi.org/10.1038/s41592-025-02855-4)] [[preprint](https://doi.org/10.1101/2024.07.26.605241)] [[code](https://github.com/cantinilab/stories)] ![GitHub stars](https://img.shields.io/github/stars/cantinilab/stories.svg?logo=github&label=Stars) [[reproducibility](https://github.com/cantinilab/stories_reproducibility)]
+
+- **[CONCERT]** `[Spatial]` `[Perturbation]` `[Dynamics]` Generative modeling of spatially resolved perturbation responses with CONCERT (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.11.08.686890)] [[code](https://github.com/mims-harvard/CONCERT)] ![GitHub stars](https://img.shields.io/github/stars/mims-harvard/CONCERT.svg?logo=github&label=Stars) [[project](https://zitniklab.hms.harvard.edu/projects/CONCERT/)]
+
+- **[CIPHER]** `[Perturbation]` `[Gene Regulation]` `[Intervention Design]` Co-fluctuations of genes in single cells predict transcriptome-wide outcomes to perturbations (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.06.27.661814)] [[code](https://github.com/GoyalLab/CIPHER)] ![GitHub stars](https://img.shields.io/github/stars/GoyalLab/CIPHER.svg?logo=github&label=Stars) [[project](https://goyallab.github.io/CIPHERWebsite/)] [[data](https://doi.org/10.5281/zenodo.21729034)] [[data](https://doi.org/10.5281/zenodo.21728754)]
+
+- **[NetDes]** `[Gene Regulation]` `[Dynamics]` Building dynamical models of multi-step state transitions from single cell gene expression trajectories (**bioRxiv 2025**) [[preprint](https://doi.org/10.64898/2025.12.08.693064)] [[code](https://github.com/lusystemsbio/NetDes)] ![GitHub stars](https://img.shields.io/github/stars/lusystemsbio/NetDes.svg?logo=github&label=Stars) [[reproducibility](https://github.com/lusystemsbio/NetDesAnalysis)]
+
+- **[scConcept]** `[Foundation Model]` `[Representation Learning]` `[Spatial]` scConcept: Contrastive pretraining for technology-agnostic single-cell representations beyond reconstruction (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.10.14.682419)] [[code](https://github.com/theislab/scConcept)] ![GitHub stars](https://img.shields.io/github/stars/theislab/scConcept.svg?logo=github&label=Stars) [[documentation](https://scconcept.readthedocs.io)]
+
+- **[scFM Cancer Outcomes]** `[Foundation Model]` `[Benchmark]` `[Evaluation & Measurement]` `[Representation Learning]` `[Agent]` Empirical Evaluation of Single-Cell Foundation Models for Predicting Cancer Outcomes (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.10.31.685892)] [[code](https://github.com/marakeby/scfm-benchscope)] ![GitHub stars](https://img.shields.io/github/stars/marakeby/scfm-benchscope.svg?logo=github&label=Stars)
+
+- **[scFME]** `[Benchmark]` `[Foundation Model]` `[Perturbation]` `[Evaluation & Measurement]` Single Cell Foundation Models Evaluation (scFME) for In-Silico Perturbation (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.09.22.677811)]
+
+- **[PEREGGRN]** `[Benchmark]` `[Perturbation]` `[Gene Regulation]` `[Evaluation & Measurement]` A comparison of computational methods for expression forecasting (**Genome Biology 2025**) [[paper](https://doi.org/10.1186/s13059-025-03840-y)] [[preprint](https://doi.org/10.1101/2023.07.28.551039)] [[code](https://github.com/ekernf01/perturbation_benchmarking)] ![GitHub stars](https://img.shields.io/github/stars/ekernf01/perturbation_benchmarking.svg?logo=github&label=Stars)
+
+- **[PertEval-scFM]** `[Benchmark]` `[Foundation Model]` `[Perturbation]` `[Evaluation & Measurement]` PertEval-scFM: Benchmarking Single-Cell Foundation Models for Perturbation Effect Prediction (**ICML 2025**) [[paper](https://proceedings.mlr.press/v267/wenteler25a.html)] [[preprint](https://doi.org/10.1101/2024.10.02.616248)] [[code](https://github.com/aaronwtr/PertEval)] ![GitHub stars](https://img.shields.io/github/stars/aaronwtr/PertEval.svg?logo=github&label=Stars)
+
+- **[BioDiscoveryAgent]** `[Agent]` `[Intervention Design]` `[Perturbation]` BioDiscoveryAgent: An AI Agent for Designing Genetic Perturbation Experiments (**ICLR 2025**) [[paper](https://proceedings.iclr.cc/paper_files/paper/2025/hash/4252dc94531833029000f85dc5fac792-Abstract-Conference.html)] [[preprint](https://arxiv.org/abs/2405.17631)] [[code](https://github.com/snap-stanford/BioDiscoveryAgent)] ![GitHub stars](https://img.shields.io/github/stars/snap-stanford/BioDiscoveryAgent.svg?logo=github&label=Stars)
+
+- **[PerturbQA]** `[Benchmark]` `[Perturbation]` `[Agent]` Contextualizing biological perturbation experiments through language (**ICLR 2025**) [[paper](https://proceedings.iclr.cc/paper_files/paper/2025/file/b6e67ae290635d0874c4cb43ba2a2cfb-Paper-Conference.pdf)] [[preprint](https://arxiv.org/abs/2502.21290)] [[code](https://github.com/Genentech/PerturbQA)] ![GitHub stars](https://img.shields.io/github/stars/Genentech/PerturbQA.svg?logo=github&label=Stars)
+
+- **[dbDiffusion]** `[Perturbation]` Predicting the unseen: A diffusion-based debiasing framework for transcriptional response prediction at single-cell resolution (**PNAS 2025**) [[paper](https://doi.org/10.1073/pnas.2525268122)] [[code](https://github.com/ergan-shang/dbDiffusion)] ![GitHub stars](https://img.shields.io/github/stars/ergan-shang/dbDiffusion.svg?logo=github&label=Stars)
+
+- **[scCausalVI]** `[Perturbation]` `[Representation Learning]` scCausalVI disentangles single-cell perturbation responses with causality-aware generative model (**Cell Systems 2025**) [[paper](https://doi.org/10.1016/j.cels.2025.101443)] [[preprint](https://doi.org/10.1101/2025.02.02.636136)] [[code](https://github.com/ShaokunAn/scCausalVI)] ![GitHub stars](https://img.shields.io/github/stars/ShaokunAn/scCausalVI.svg?logo=github&label=Stars)
+
+- **[CellCap]** `[Perturbation]` `[Representation Learning]` Explainable modeling of single-cell perturbation data using attention and sparse dictionary learning (**Cell Systems 2025**) [[paper](https://doi.org/10.1016/j.cels.2025.101245)] [[preprint](https://doi.org/10.1101/2024.03.14.585078)] [[code (project)](https://github.com/broadinstitute/CellCap)] ![GitHub stars](https://img.shields.io/github/stars/broadinstitute/CellCap.svg?logo=github&label=Stars)
+
+- **[Meta Flow Matching]** `[Perturbation]` `[Dynamics]` Meta Flow Matching: Integrating Vector Fields on the Wasserstein Manifold (**ICLR 2025**) [[paper](https://proceedings.iclr.cc/paper_files/paper/2025/file/ebdb990471f653dffb425eff03c7c980-Paper-Conference.pdf)] [[preprint](https://arxiv.org/abs/2408.14608)] [[code](https://github.com/lazaratan/meta-flow-matching)] ![GitHub stars](https://img.shields.io/github/stars/lazaratan/meta-flow-matching.svg?logo=github&label=Stars)
+
+- **[scFM Zero-Shot Evaluation]** `[Benchmark]` `[Evaluation & Measurement]` `[Foundation Model]` `[Representation Learning]` Zero-shot evaluation reveals limitations of single-cell foundation models (**Genome Biology 2025**) [[paper](https://doi.org/10.1186/s13059-025-03574-x)] [[preprint](https://doi.org/10.1101/2023.10.16.561085)] [[code](https://github.com/microsoft/zero-shot-scfoundation)] ![GitHub stars](https://img.shields.io/github/stars/microsoft/zero-shot-scfoundation.svg?logo=github&label=Stars)
+
+- **[Novae]** `[Foundation Model]` `[Spatial]` `[Representation Learning]` Novae: a graph-based foundation model for spatial transcriptomics data (**Nature Methods 2025**) [[paper](https://www.nature.com/articles/s41592-025-02899-6)] [[preprint](https://doi.org/10.1101/2024.09.09.612009)] [[code](https://github.com/prism-oncology/novae)] ![GitHub stars](https://img.shields.io/github/stars/prism-oncology/novae.svg?logo=github&label=Stars)
+
+- **[scooby]** `[Foundation Model]` `[Gene Regulation]` `[Multimodal]` scooby: modeling multimodal genomic profiles from DNA sequence at single-cell resolution (**Nature Methods 2025**) [[paper](https://www.nature.com/articles/s41592-025-02854-5)] [[preprint](https://doi.org/10.1101/2024.09.19.613754)] [[code (project)](https://github.com/gagneurlab/scooby)] ![GitHub stars](https://img.shields.io/github/stars/gagneurlab/scooby.svg?logo=github&label=Stars)
+
+- **[ViTally Consistent]** `[Foundation Model]` `[Morphology]` `[Representation Learning]` ViTally Consistent: Scaling Biological Representation Learning for Cell Microscopy (**ICML 2025**) [[paper](https://proceedings.mlr.press/v267/kenyon-dean25a.html)] [[preprint](https://arxiv.org/abs/2411.02572)] [[code (project)](https://github.com/recursionpharma/maes_microscopy)] ![GitHub stars](https://img.shields.io/github/stars/recursionpharma/maes_microscopy.svg?logo=github&label=Stars)
+
+- **[Cell-DINO]** `[Foundation Model]` `[Morphology]` `[Representation Learning]` Cell-DINO: Self-supervised image-based embeddings for cell fluorescent microscopy (**PLOS Computational Biology 2025**) [[paper](https://doi.org/10.1371/journal.pcbi.1013828)] [[code](https://github.com/facebookresearch/dinov2)] ![GitHub stars](https://img.shields.io/github/stars/facebookresearch/dinov2.svg?logo=github&label=Stars) [[Cell-DINO docs](https://github.com/facebookresearch/dinov2/blob/main/docs/README_CELL_DINO.md)]
+
+- **[ChromFound]** `[Foundation Model]` `[Gene Regulation]` `[Representation Learning]` ChromFound: Towards A Universal Foundation Model for Single-Cell Chromatin Accessibility Data (**NeurIPS 2025**) [[paper](https://papers.nips.cc/paper_files/paper/2025/hash/6f4c216895c2c424ee328fcdde9cc314-Abstract-Conference.html)] [[preprint](https://arxiv.org/abs/2505.12638)] [[code](https://github.com/SAIS-LifeScience/ChromFound)] ![GitHub stars](https://img.shields.io/github/stars/SAIS-LifeScience/ChromFound.svg?logo=github&label=Stars)
+
+- **[GHIST]** `[Spatial]` `[Morphology]` `[Multimodal]` Spatial gene expression at single-cell resolution from histology using deep learning with GHIST (**Nature Methods 2025**) [[paper](https://www.nature.com/articles/s41592-025-02795-z)] [[preprint](https://doi.org/10.1101/2024.07.02.601790)] [[code](https://github.com/SydneyBioX/GHIST)] ![GitHub stars](https://img.shields.io/github/stars/SydneyBioX/GHIST.svg?logo=github&label=Stars)
+
+- **[GigaTIME]** `[Spatial]` `[Protein]` `[Morphology]` `[Multimodal]` Multimodal AI generates virtual population for tumor microenvironment modeling (**Cell 2025**) [[paper](https://doi.org/10.1016/j.cell.2025.11.016)] [[code](https://github.com/prov-gigatime/GigaTIME)] ![GitHub stars](https://img.shields.io/github/stars/prov-gigatime/GigaTIME.svg?logo=github&label=Stars)
+
+- **[PUPS]** `[Protein]` `[Morphology]` `[Multimodal]` Prediction of protein subcellular localization in single cells (**Nature Methods 2025**) [[paper](https://www.nature.com/articles/s41592-025-02696-1)] [[preprint](https://doi.org/10.1101/2024.07.25.605178)] [[code (project)](https://github.com/uhlerlab/PUPS)] ![GitHub stars](https://img.shields.io/github/stars/uhlerlab/PUPS.svg?logo=github&label=Stars)
+
+- **[KRONOS]** `[Foundation Model]` `[Spatial]` `[Protein]` `[Representation Learning]` A Foundation Model for Spatial Proteomics (**arXiv 2025**) [[preprint](https://arxiv.org/abs/2506.03373)] [[code](https://github.com/mahmoodlab/KRONOS)] ![GitHub stars](https://img.shields.io/github/stars/mahmoodlab/KRONOS.svg?logo=github&label=Stars)
+
+- **[PerTurboAgent]** `[Agent]` `[Perturbation]` `[Intervention Design]` PerTurboAgent: An LLM-based Agent for Designing Iterative Perturb-Seq Experiments (**MLCB 2025**) [[paper](https://proceedings.mlr.press/v311/hao25b.html)] [[preprint](https://doi.org/10.1101/2025.05.25.656020)]
+
+- **[CellVerse]** `[Agent]` `[Benchmark]` `[Evaluation & Measurement]` CellVerse: Do Large Language Models Really Understand Cell Biology? (**NeurIPS 2025**) [[paper](https://neurips.cc/virtual/2025/poster/121757)] [[preprint](https://arxiv.org/abs/2505.07865)]
+
+- **[Virtual Lab]** `[Agent]` `[Protein]` `[Related]` The Virtual Lab of AI agents designs new SARS-CoV-2 nanobodies (**Nature 2025**) [[paper](https://www.nature.com/articles/s41586-025-09442-9)] [[preprint](https://doi.org/10.1101/2024.11.11.623004)] [[code](https://github.com/zou-group/virtual-lab)] ![GitHub stars](https://img.shields.io/github/stars/zou-group/virtual-lab.svg?logo=github&label=Stars)
+
+- **[LLMs Meet Virtual Cell]** `[Review]` `[Agent]` `[Virtual Cell]` Large Language Models Meet Virtual Cell: A Survey (**arXiv 2025**) [[preprint](https://arxiv.org/abs/2510.07706)]
+
+- **[Human Cytokine Dictionary]** `[Dataset]` `[Perturbation]` A single-cell cytokine dictionary of human peripheral blood (**bioRxiv 2025**) [[preprint](https://doi.org/10.64898/2025.12.12.693897)] [[Parse 10M PBMC dataset](https://www.parsebiosciences.com/datasets/10-million-human-pbmcs-in-a-single-experiment/)]
+
+- **[Open Problems]** `[Benchmark]` `[Evaluation & Measurement]` `[Tool]` Defining and benchmarking open problems in single-cell analysis (**Nature Biotechnology 2025**) [[paper](https://www.nature.com/articles/s41587-025-02694-w)] [[code (project)](https://github.com/openproblems-bio/openproblems)] ![GitHub stars](https://img.shields.io/github/stars/openproblems-bio/openproblems.svg?logo=github&label=Stars) [[platform](https://openproblems.bio/)]
+
+- **[CRISP]** `[Foundation Model]` `[Perturbation]` Predicting drug responses of unseen cell types through transfer learning with foundation models (**Nature Computational Science 2025**) [[paper](https://doi.org/10.1038/s43588-025-00887-6)] [[code](https://github.com/ml4bio/CRISP)] ![GitHub stars](https://img.shields.io/github/stars/ml4bio/CRISP.svg?logo=github&label=Stars)
+
+- **[PDGrapher]** `[Perturbation]` `[Intervention Design]` `[Gene Regulation]` `[Representation Learning]` Combinatorial prediction of therapeutic perturbations using causally inspired neural networks (**Nature Biomedical Engineering 2025**) [[paper](https://doi.org/10.1038/s41551-025-01481-x)] [[preprint](https://www.biorxiv.org/content/10.1101/2024.01.03.573985v5)] [[code](https://github.com/mims-harvard/PDGrapher)] ![GitHub stars](https://img.shields.io/github/stars/mims-harvard/PDGrapher.svg?logo=github&label=Stars) [[project](https://zitniklab.hms.harvard.edu/projects/PDGrapher/)]
+
+- **[PAIRING]** `[Perturbation]` `[Intervention Design]` `[Representation Learning]` Identifying an optimal perturbation to induce a desired cell state by generative deep learning (**Cell Systems 2025**) [[paper](https://doi.org/10.1016/j.cels.2025.101405)] [[code](https://doi.org/10.5281/zenodo.15848686)]
+
+- **[ARC]** `[Intervention Design]` `[Gene Regulation]` `[Dynamics]` `[Related]` Reverse control of biological networks to restore phenotype landscapes (**Science Advances 2025**) [[paper](https://doi.org/10.1126/sciadv.adw3995)] [[code](https://github.com/Insoo-Jung/Phenotype-Landscape-Reversion)] ![GitHub stars](https://img.shields.io/github/stars/Insoo-Jung/Phenotype-Landscape-Reversion.svg?logo=github&label=Stars) [[software archive](https://doi.org/10.5281/zenodo.15532673)]
+
+- **[PerturbNet]** `[Perturbation]` `[Intervention Design]` `[Representation Learning]` PerturbNet predicts single-cell responses to unseen chemical and genetic perturbations (**Molecular Systems Biology 2025**) [[paper](https://doi.org/10.1038/s44320-025-00131-3)] [[preprint](https://doi.org/10.1101/2022.07.20.500854)] [[code](https://github.com/welch-lab/PerturbNet)] ![GitHub stars](https://img.shields.io/github/stars/welch-lab/PerturbNet.svg?logo=github&label=Stars)
+
+- **[GeneJEPA]** `[JEPA]` `[World Model]` `[Foundation Model]` `[Representation Learning]` `[Perturbation]` GeneJEPA: A Predictive World Model of the Transcriptome (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.10.14.682378)] [[code](https://github.com/BiostateAI/GeneJEPA)] ![GitHub stars](https://img.shields.io/github/stars/BiostateAI/GeneJEPA.svg?logo=github&label=Stars)
+
+- **[STELLA]** `[Agent]` `[Multimodal]` `[Related]` STELLA: Self-Evolving LLM Agent for Biomedical Research (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.07.01.662467)] [[code](https://github.com/zaixizhang/STELLA)] ![GitHub stars](https://img.shields.io/github/stars/zaixizhang/STELLA.svg?logo=github&label=Stars)
+
+- **[scPRINT-2]** `[Foundation Model]` `[Representation Learning]` `[Perturbation]` `[Gene Regulation]` `[Benchmark]` scPRINT-2: Towards the Next Generation of Cell Foundation Models and Benchmarks (**bioRxiv 2025**) [[preprint](https://doi.org/10.64898/2025.12.11.693702)] [[code](https://github.com/cantinilab/scPRINT-2)] ![GitHub stars](https://img.shields.io/github/stars/cantinilab/scPRINT-2.svg?logo=github&label=Stars)
+
+- **[Pertpy]** `[Perturbation]` `[Tool]` Pertpy: an End-to-end Framework for Perturbation Analysis (**Nature Methods 2025**) [[paper](https://www.nature.com/articles/s41592-025-02909-7)] [[code](https://github.com/scverse/pertpy)] ![GitHub stars](https://img.shields.io/github/stars/scverse/pertpy.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/scverse/pertpy)]
+
+- **[scPerturBench (Nat Methods)]** `[Benchmark]` `[Perturbation]` `[Foundation Model]` Benchmarking Algorithms for Generalizable Single-Cell Perturbation Response Prediction (**Nature Methods 2025**) [[paper](https://www.nature.com/articles/s41592-025-02980-0)] [[code](https://github.com/bm2-lab/scPerturBench/)] ![GitHub stars](https://img.shields.io/github/stars/bm2-lab/scPerturBench.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/bm2-lab/scPerturBench)]
+
+- **[DeepSpot2Cell]** `[Spatial]` `[Morphology]` `[Multimodal]` DeepSpot2Cell: Predicting Virtual Single-Cell Spatial Transcriptomics from H&E images using Spot-Level Supervision (**NeurIPS 2025**) [[paper](https://openreview.net/forum?id=ofCkwXQKaz)] [[code](https://github.com/ratschlab/DeepSpot2Cell)] ![GitHub stars](https://img.shields.io/github/stars/ratschlab/DeepSpot2Cell.svg?logo=github&label=Stars)
+
+- **[Scouter]** `[Perturbation]` Scouter predicts transcriptional responses to genetic perturbations with large language model embeddings (**Nature Computational Science 2025**) [[paper](https://www.nature.com/articles/s43588-025-00912-8)] [[code](https://github.com/PancakeZoy/scouter)] ![GitHub stars](https://img.shields.io/github/stars/PancakeZoy/scouter.svg?logo=github&label=Stars) [[reproduce](https://github.com/PancakeZoy/scouter_misc)]
+
+- **[GPerturb]** `[Perturbation]` GPerturb: Gaussian process modelling of single-cell perturbation data (**Nature Communications 2025**) [[paper](https://www.nature.com/articles/s41467-025-61165-7)] [[code](https://github.com/hwxing3259/GPerturb)] ![GitHub stars](https://img.shields.io/github/stars/hwxing3259/GPerturb.svg?logo=github&label=Stars)
+
+- **[Squidiff]** `[Perturbation]` `[Dynamics]` Squidiff: Predicting Cellular Development and Responses to Perturbations using a Diffusion Model (**Nature Methods 2025**) [[paper](https://www.nature.com/articles/s41592-025-02877-y)] [[code](https://github.com/siyuh/Squidiff)] ![GitHub stars](https://img.shields.io/github/stars/siyuh/Squidiff.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/siyuh/Squidiff)]
+
+- **[Nicheformer]** `[Foundation Model]` `[Spatial]` `[Representation Learning]` Nicheformer: A Foundation Model for Single-Cell and Spatial Omics (**Nature Methods 2025**) [[paper](https://doi.org/10.1038/s41592-025-02814-z)] [[code](https://github.com/theislab/nicheformer)] ![GitHub stars](https://img.shields.io/github/stars/theislab/nicheformer.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/dCOncaXH2O1ArVxYiI4tjA)] [[ask deepwiki](https://deepwiki.com/theislab/nicheformer)]
+
+- **[NicheCompass]** `[Spatial]` `[Gene Regulation]` `[Representation Learning]` Quantitative characterization of cell niches in spatially resolved omics data (**Nature Genetics 2025**) [[paper](https://www.nature.com/articles/s41588-025-02120-6)] [[code](https://github.com/Lotfollahi-lab/nichecompass)] ![GitHub stars](https://img.shields.io/github/stars/Lotfollahi-lab/nichecompass.svg?logo=github&label=Stars)
+
+- **[STAMP]** `[Dataset]` `[Multimodal]` `[Protein]` `[Morphology]` STAMP: Single-cell transcriptomics analysis and multimodal profiling through imaging (**Cell 2025**) [[paper](https://doi.org/10.1016/j.cell.2025.05.027)] [[code](https://github.com/Single-Cell-Genomics-Group-CNAG-CRG/STAMP)] ![GitHub stars](https://img.shields.io/github/stars/Single-Cell-Genomics-Group-CNAG-CRG/STAMP.svg?logo=github&label=Stars)
+
+- **[Perturb-FISH]** `[Perturbation]` `[Spatial]` `[Dataset]` Simultaneous CRISPR screening and spatial transcriptomics reveal intracellular, intercellular, and functional transcriptional circuits (**Cell 2025**) [[paper](https://doi.org/10.1016/j.cell.2025.02.012)] [[code](https://github.com/lbinan/Perturb-FISH)] ![GitHub stars](https://img.shields.io/github/stars/lbinan/Perturb-FISH.svg?logo=github&label=Stars)
+
+- **[ADLF]** `[Perturbation]` `[Intervention Design]` Active Learning Framework Leveraging Transcriptomics Identifies Modulators of Disease Phenotypes (**Science 2025**) [[paper](https://doi.org/10.1126/science.adi8577)] [[code](https://github.com/Cellarity/drugreflector)] ![GitHub stars](https://img.shields.io/github/stars/Cellarity/drugreflector.svg?logo=github&label=Stars) [[software archive](https://doi.org/10.5281/zenodo.16921928)]
+
+- **[Tahoe-x1]** `[Foundation Model]` `[Perturbation]` `[Representation Learning]` Tahoe-x1: Scaling Perturbation-Trained Single-Cell Foundation Models to 3 Billion Parameters (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.10.23.683759)] [[code](https://github.com/tahoebio/tahoe-x1)] ![GitHub stars](https://img.shields.io/github/stars/tahoebio/tahoe-x1.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/tahoebio/tahoe-x1)] [[hugging face files](https://huggingface.co/tahoebio/Tahoe-x1/tree/main)]
+
+- **[LPM]** `[Foundation Model]` `[Perturbation]` `[Multimodal]` In Silico Biological Discovery with Large Perturbation Models (**Nature Computational Science 2025**) [[paper](https://doi.org/10.1038/s43588-025-00870-1)] [[code](https://github.com/perturblib/perturblib)] ![GitHub stars](https://img.shields.io/github/stars/perturblib/perturblib.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/i_UllqEDVwPQnw-X7dR2BQ)] [[ask deepwiki](https://deepwiki.com/perturblib/perturblib)]
+
+- **[CellNavi]** `[Perturbation]` `[Intervention Design]` `[Gene Regulation]` CellNavi Predicts Genes Directing Cellular Transitions by Learning a Gene Graph-Enhanced Cell State Manifold (**Nature Cell Biology 2025**) [[paper](https://doi.org/10.1038/s41556-025-01755-1)] [[code](https://github.com/DLS5-Omics/CellNavi)] ![GitHub stars](https://img.shields.io/github/stars/DLS5-Omics/CellNavi.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/RqLpybJxpHz-8epY7IXA3w)] [[ask deepwiki](https://deepwiki.com/DLS5-Omics/CellNavi)]
+
+- **[EpiAgent]** `[Foundation Model]` `[Representation Learning]` `[Gene Regulation]` EpiAgent: Foundation Model for Single-Cell Epigenomics (**Nature Methods 2025**) [[paper](https://doi.org/10.1038/s41592-025-02822-z)] [[code](https://github.com/xy-chen16/EpiAgent)] ![GitHub stars](https://img.shields.io/github/stars/xy-chen16/EpiAgent.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/Zuguvzdvx6YOIPT8O889NQ)] [[ask deepwiki](https://deepwiki.com/xy-chen16/EpiAgent)]
+
+- **[CellWhisperer]** `[Foundation Model]` `[Multimodal]` `[Representation Learning]` `[Tool]` Multimodal learning enables chat-based exploration of single-cell data (**Nature Biotechnology 2025**) [[paper](https://www.nature.com/articles/s41587-025-02857-9)] [[code](https://github.com/epigen/CellWhisperer)] ![GitHub stars](https://img.shields.io/github/stars/epigen/CellWhisperer.svg?logo=github&label=Stars)
+
+- **[CRISPR-GPT]** `[Agent]` `[Perturbation]` `[Intervention Design]` `[Tool]` CRISPR-GPT for Agentic Automation of Gene-Editing Experiments (**Nature Biomedical Engineering 2025**) [[paper](https://doi.org/10.1038/s41551-025-01463-z)] [[code](https://github.com/cong-lab/crispr-gpt-pub)] ![GitHub stars](https://img.shields.io/github/stars/cong-lab/crispr-gpt-pub.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/KuKndV469cvTczi9CePcqQ)] [[ask deepwiki](https://deepwiki.com/cong-lab/crispr-gpt-pub)]
+
+- **[Systema]** `[Benchmark]` `[Perturbation]` `[Evaluation & Measurement]` Systema: A Framework for Evaluating Genetic Perturbation Response Prediction Beyond Systematic Variation (**Nature Biotechnology 2025**) [[paper](https://doi.org/10.1038/s41587-025-02777-8)] [[code](https://github.com/mlbio-epfl/systema)] ![GitHub stars](https://img.shields.io/github/stars/mlbio-epfl/systema.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/QIhPbz034nwCPRBvd0P_tQ)] [[ask deepwiki](https://deepwiki.com/mlbio-epfl/systema)]
+
+- **[IMPA]** `[Perturbation]` `[Morphology]` Predicting cell morphological responses to perturbations using generative modeling (**Nature Communications 2025**) [[paper](https://www.nature.com/articles/s41467-024-55707-8)] [[code](https://github.com/theislab/IMPA)] ![GitHub stars](https://img.shields.io/github/stars/theislab/IMPA.svg?logo=github&label=Stars)
+
+- **[PhenoProfiler]** `[Morphology]` `[Representation Learning]` PhenoProfiler: advancing phenotypic learning for image-based drug discovery (**Nature Communications 2025**) [[paper](https://www.nature.com/articles/s41467-025-67479-w)] [[code](https://github.com/QSong-github/PhenoProfiler)] ![GitHub stars](https://img.shields.io/github/stars/QSong-github/PhenoProfiler.svg?logo=github&label=Stars) [[webserver](https://phenoprofiler.org/)] [[ask deepwiki](https://deepwiki.com/QSong-github/PhenoProfiler)]
+
+- **[PERISCOPE]** `[Morphology]` `[Perturbation]` `[Dataset]` A genome-wide atlas of human cell morphology (**Nature Methods 2025**) [[paper](https://www.nature.com/articles/s41592-024-02537-7)] [[code](https://github.com/broadinstitute/2022_PERISCOPE)] ![GitHub stars](https://img.shields.io/github/stars/broadinstitute/2022_PERISCOPE.svg?logo=github&label=Stars) [[dataset](https://registry.opendata.aws/cellpainting-gallery/)]
+
+- **[Morph Map]** `[Morphology]` `[Perturbation]` `[Dataset]` Morphological map of under- and overexpression of genes in human cells (**Nature Methods 2025**) [[paper](https://www.nature.com/articles/s41592-025-02753-9)] [[code](https://github.com/jump-cellpainting/2025_Chandrasekaran_NatureMethods_Morphmap)] ![GitHub stars](https://img.shields.io/github/stars/jump-cellpainting/2025_Chandrasekaran_NatureMethods_Morphmap.svg?logo=github&label=Stars) [[dataset](https://github.com/jump-cellpainting/2025_Chandrasekaran_NatureMethods_Morphmap/blob/main/README.md)]
+
+- **[MorphDiff]** `[Perturbation]` `[Morphology]` `[Multimodal]` Prediction of Cellular Morphology Changes under Perturbations with a Transcriptome-Guided Diffusion Model (**Nature Communications 2025**) [[paper](https://www.nature.com/articles/s41467-025-63478-z)] [[code](https://github.com/biomap-research/MorphDiff)] ![GitHub stars](https://img.shields.io/github/stars/biomap-research/MorphDiff.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/f_4Q0DEuy3K4sy_jsYhabQ)] [[ask deepwiki](https://deepwiki.com/biomap-research/MorphDiff)]
+
+- **[rBio-1]** `[Agent]` `[World Model]` `[Perturbation]` rBio1-Training Scientific Reasoning LLMs with Biological World Models as Soft Verifiers (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.08.18.670981)] [[code](https://github.com/czi-ai/rbio)] ![GitHub stars](https://img.shields.io/github/stars/czi-ai/rbio.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/QPS1L1MRQr9-F8u8fZsNWw)] [[ask deepwiki](https://deepwiki.com/czi-ai/rbio)]
+
+- **[Scvi-hub]** `[Tool]` `[Dataset]` Scvi-hub: An Actionable Repository for Model-Driven Single-Cell Analysis (**Nature Methods 2025**) [[paper](https://doi.org/10.1038/s41592-025-02799-9)] [[code](https://github.com/YosefLab/scvi-hub-reproducibility)] ![GitHub stars](https://img.shields.io/github/stars/YosefLab/scvi-hub-reproducibility.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/VzGqZAUmpC4z4rq_laK8KQ)] [[ask deepwiki](https://deepwiki.com/YosefLab/scvi-hub-reproducibility)]
+
+- **[GraphVelo]** `[Dynamics]` `[Multimodal]` `[Gene Regulation]` GraphVelo Allows for Accurate Inference of Multimodal Velocities and Molecular Mechanisms for Single Cells (**Nature Communications 2025**) [[paper](https://www.nature.com/articles/s41467-025-62784-w)] [[code](https://github.com/xing-lab-pitt/GraphVelo)] ![GitHub stars](https://img.shields.io/github/stars/xing-lab-pitt/GraphVelo.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/zhZOzhhPiYYBYwfAipM_-Q)] [[ask deepwiki](https://deepwiki.com/xing-lab-pitt/GraphVelo)]
+
+- **[Stereo-Cell]** `[Spatial]` `[Dataset]` `[Multimodal]` Stereo-Cell: Spatial Enhanced-Resolution Single-Cell Sequencing with High-Density DNA Nanoball-Patterned Arrays (**Science 2025**) [[paper](https://doi.org/10.1126/science.adr0475)] [[code](https://github.com/haoshijie13/Stereo-cell-paper-code)] ![GitHub stars](https://img.shields.io/github/stars/haoshijie13/Stereo-cell-paper-code.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/vlzSO2QTsAm3QIIdpp4wXQ)] [[ask deepwiki](https://deepwiki.com/haoshijie13/Stereo-cell-paper-code)]
+
+- **[SToFM]** `[Spatial]` `[Foundation Model]` `[Representation Learning]` SToFM: A Multi-scale Foundation Model for Spatial Transcriptomics (**ICML 2025**) [[paper](https://openreview.net/forum?id=PQx66EJUu0)] [[code](https://github.com/PharMolix/SToFM)] ![GitHub stars](https://img.shields.io/github/stars/PharMolix/SToFM.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/BevOy589OoJ6qnKt_wG3sg)] [[ask deepwiki](https://deepwiki.com/PharMolix/SToFM)]
+
+- **[NicheFlow]** `[Spatial]` `[Dynamics]` Modeling Microenvironment Trajectories on Spatial Transcriptomics with NicheFlow (**NeurIPS 2025**) [[paper](https://openreview.net/forum?id=5ofJyjgrth)] [[code](https://github.com/kristiyansakalyan/nicheflow)] ![GitHub stars](https://img.shields.io/github/stars/kristiyansakalyan/nicheflow.svg?logo=github&label=Stars)
+
+- **[scGPT-spatial]** `[Foundation Model]` `[Spatial]` `[Representation Learning]` scGPT-spatial: Continual Pretraining of Single-Cell Foundation Model for Spatial Transcriptomics (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.02.05.636714)] [[code](https://github.com/bowang-lab/scGPT-spatial)] ![GitHub stars](https://img.shields.io/github/stars/bowang-lab/scGPT-spatial.svg?logo=github&label=Stars)
+
+- **[SpatialAgent]** `[Agent]` `[Spatial]` `[Multimodal]` `[Tool]` SpatialAgent: An Autonomous AI Agent for Spatial Biology (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.04.03.646459)] [[code](https://github.com/Genentech/SpatialAgent)] ![GitHub stars](https://img.shields.io/github/stars/Genentech/SpatialAgent.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/uoJ3RGxR2fa5Wy3gUcjeLQ)] [[ask deepwiki](https://deepwiki.com/Genentech/SpatialAgent)]
+
+- **[CellFlux]** `[Perturbation]` `[Morphology]` CellFlux: Simulating Cellular Morphology Changes via Flow Matching (**ICML 2025**) [[paper](https://openreview.net/forum?id=3NLNmdheIi)] [[code](https://github.com/yuhui-zh15/CellFlux)] ![GitHub stars](https://img.shields.io/github/stars/yuhui-zh15/CellFlux.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/yuhui-zh15/CellFlux)]
+
+- **[CellCLIP]** `[Morphology]` `[Perturbation]` `[Multimodal]` `[Representation Learning]` CellCLIP: Learning Perturbation Effects in Cell Painting via Text-Guided Contrastive Learning (**NeurIPS 2025**) [[paper](https://papers.nips.cc/paper_files/paper/2025/hash/b4689a8e6ac04c0919f7162365f1248d-Abstract-Conference.html)] [[code](https://github.com/suinleelab/CellCLIP)] ![GitHub stars](https://img.shields.io/github/stars/suinleelab/CellCLIP.svg?logo=github&label=Stars)
+
+- **[CELTIC]** `[Morphology]` `[Protein]` Cell context-dependent in silico organelle localization in label-free microscopy images (**Nature Methods 2025**) [[paper](https://www.nature.com/articles/s41592-025-02960-4)] [[code](https://github.com/zaritskylab/CELTIC)] ![GitHub stars](https://img.shields.io/github/stars/zaritskylab/CELTIC.svg?logo=github&label=Stars)
+
+- **[MorphoDiff]** `[Perturbation]` `[Morphology]` MorphoDiff: Cellular Morphology Painting with Diffusion Models (**ICLR 2025**) [[paper](https://openreview.net/forum?id=PstM8YfhvI)] [[preprint](https://doi.org/10.1101/2024.12.19.629451)] [[code](https://github.com/bowang-lab/MorphoDiff)] ![GitHub stars](https://img.shields.io/github/stars/bowang-lab/MorphoDiff.svg?logo=github&label=Stars)
+
+- **[PRESCRIBE]** `[Perturbation]` PRESCRIBE: Predicting Single-Cell Responses with Bayesian Estimation (**NeurIPS 2025**) [[paper](https://openreview.net/forum?id=A5O41ntKjk)] [[code](https://github.com/Bonniebeibei/PRESCRIBE)] ![GitHub stars](https://img.shields.io/github/stars/Bonniebeibei/PRESCRIBE.svg?logo=github&label=Stars)
+
+- **[GDE]** `[Representation Learning]` `[Morphology]` `[Related]` Generative Distribution Embeddings: Lifting Autoencoders to the Space of Distributions for Multiscale Representation Learning (**NeurIPS 2025**) [[paper](https://openreview.net/forum?id=ERQRSnqLRb)] [[preprint](https://arxiv.org/abs/2505.18150)] [[code](https://github.com/njwfish/DistributionEmbeddings)] ![GitHub stars](https://img.shields.io/github/stars/njwfish/DistributionEmbeddings.svg?logo=github&label=Stars)
+
+- **[CellPB]** `[Benchmark]` `[Perturbation]` Benchmarking AI Models for in Silico Gene Perturbation of Cells (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2024.12.20.629581)] [[code](https://github.com/Chen-Li-17/CellPB)] ![GitHub stars](https://img.shields.io/github/stars/Chen-Li-17/CellPB.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/Chen-Li-17/CellPB)]
+
+- **[PerturBench]** `[Benchmark]` `[Perturbation]` `[Tool]` Benchmarking Machine Learning Models for Cellular Perturbation Analysis (**NeurIPS 2025**) [[paper](https://proceedings.neurips.cc/paper_files/paper/2025/hash/8aee537279a66ced96319dfca3c00002-Abstract-Datasets_and_Benchmarks_Track.html)] [[code](https://github.com/altoslabs/perturbench)] ![GitHub stars](https://img.shields.io/github/stars/altoslabs/perturbench.svg?logo=github&label=Stars)
+
+- **[CellForge]** `[Agent]` `[Virtual Cell]` `[Perturbation]` AI Scientists for Building Virtual-Cell Models (**arXiv 2025**) [[preprint](https://arxiv.org/abs/2508.02276)] [[code](https://github.com/gersteinlab/CellForge)] ![GitHub stars](https://img.shields.io/github/stars/gersteinlab/CellForge.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/kX43st2-SYRgxP57_xOoWw)] [[ask deepwiki](https://deepwiki.com/gersteinlab/CellForge)] [[Research Square](https://doi.org/10.21203/rs.3.rs-10954762/v1)]
+
+- **[Cradle-VAE]** `[Perturbation]` `[Representation Learning]` Cradle-VAE: Enhancing Single-Cell Gene Perturbation Modeling with Counterfactual Reasoning-based Artifact Disentanglement (**AAAI 2025**) [[paper](https://ojs.aaai.org/index.php/AAAI/article/view/33695)] [[code](https://github.com/dmis-lab/CRADLE-VAE)] ![GitHub stars](https://img.shields.io/github/stars/dmis-lab/CRADLE-VAE.svg?logo=github&label=Stars)
+
+- **[XTransferCDR]** `[Perturbation]` `[Representation Learning]` Learning Cross-Domain Representations for Transferable Drug Perturbations on Single-Cell Transcriptional Responses (**AAAI 2025**) [[paper](https://ojs.aaai.org/index.php/AAAI/article/view/34073)] [[code](https://github.com/hliulab/XTransferCDR)] ![GitHub stars](https://img.shields.io/github/stars/hliulab/XTransferCDR.svg?logo=github&label=Stars)
+
+- **[Linear Perturbation Baselines]** `[Benchmark]` `[Perturbation]` `[Foundation Model]` `[Evaluation & Measurement]` Deep-Learning-Based Gene Perturbation Effect Prediction Does Not Yet Outperform Simple Linear Baselines (**Nature Methods 2025**) [[paper](https://doi.org/10.1038/s41592-025-02772-6)] [[code](https://github.com/const-ae/linear_perturbation_prediction-Paper)] ![GitHub stars](https://img.shields.io/github/stars/const-ae/linear_perturbation_prediction-Paper.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/const-ae/linear_perturbation_prediction-Paper)]
+
+- **[Drifting Islands]** `[Benchmark]` `[Representation Learning]` `[Evaluation & Measurement]` Limitations of Cell Embedding Metrics Assessed Using Drifting Islands (**Nature Biotechnology 2025**) [[paper](https://doi.org/10.1038/s41587-025-02702-z)] [[code](https://github.com/Genentech/Islander)] ![GitHub stars](https://img.shields.io/github/stars/Genentech/Islander.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/Genentech/Islander)]
+
+- **[GeneAgent]** `[Agent]` `[Gene Regulation]` `[Tool]` GeneAgent: Self-Verification Language Agent for Gene-Set Analysis Using Domain Databases (**Nature Methods 2025**) [[paper](https://doi.org/10.1038/s41592-025-02748-6)] [[code](https://github.com/ncbi-nlp/GeneAgent)] ![GitHub stars](https://img.shields.io/github/stars/ncbi-nlp/GeneAgent.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/ncbi-nlp/GeneAgent)]
+
+- **[Cell Behavior Grammar]** `[Virtual Cell]` `[Review]` `[Tool]` `[Dynamics]` Human Interpretable Grammar Encodes Multicellular Systems Biology Models to Democratize Virtual Cell Laboratories (**Cell 2025**) [[paper](https://doi.org/10.1016/j.cell.2025.06.048)] [[code](https://github.com/physicell-models/grammar_samples)] ![GitHub stars](https://img.shields.io/github/stars/physicell-models/grammar_samples.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/PhysiCell-Models/grammar_samples)]
+
+- **[GREmLN]** `[Foundation Model]` `[Gene Regulation]` `[Representation Learning]` GREmLN: A Cellular Graph Structure Aware Transcriptomics Foundation Model (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.07.03.663009)] [[code](https://github.com/czi-ai/GREmLN)] ![GitHub stars](https://img.shields.io/github/stars/czi-ai/GREmLN.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/YlgiFnb-6MmhAcE5qZAwKA)] [[ask deepwiki](https://deepwiki.com/czi-ai/GREmLN)]
+
+- **[CausCell]** `[Perturbation]` `[Representation Learning]` `[Dynamics]` Causal Disentanglement for Single-Cell Representations and Controllable Counterfactual Generation (**Nature Communications 2025**) [[paper](https://doi.org/10.1038/s41467-025-62008-1)] [[code](https://github.com/bm2-lab/CausCell)] ![GitHub stars](https://img.shields.io/github/stars/bm2-lab/CausCell.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/N8nG9g3ur99zbcXhHC2xAQ)] [[ask deepwiki](https://deepwiki.com/bm2-lab/CausCell)]
+
+- **[CLIP^n]** `[Morphology]` `[Perturbation]` `[Representation Learning]` Transitive Prediction of Small-Molecule Function through Alignment of High-Content Screening Resources (**Nature Biotechnology 2025**) [[paper](https://doi.org/10.1038/s41587-025-02729-2)] [[code](https://github.com/AltschulerWu-Lab/CLIPn)] ![GitHub stars](https://img.shields.io/github/stars/AltschulerWu-Lab/CLIPn.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/AltschulerWu-Lab/CLIPn)]
+
+- **[DrugPT]** `[Perturbation]` `[Multimodal]` DrugPT: A Flexible Framework for Integrating Gene and Chemical Representations in Perturbation Modeling (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.07.25.665130)]
+
+- **[OmniPert]** `[Foundation Model]` `[Perturbation]` OmniPert: A Deep Learning Foundation Model for Predicting Responses to Genetic and Chemical Perturbations in Single Cancer Cells (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.07.02.662744)]
+
+- **[UNAGI]** `[Dynamics]` `[Perturbation]` `[Intervention Design]` A Deep Generative Model for Deciphering Cellular Dynamics and in Silico Drug Discovery in Complex Diseases (**Nature Biomedical Engineering 2025**) [[paper](https://doi.org/10.1038/s41551-025-01423-7)] [[code](https://github.com/mcgilldinglab/UNAGI)] ![GitHub stars](https://img.shields.io/github/stars/mcgilldinglab/UNAGI.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/mcgilldinglab/UNAGI)]
+
+- **[OmiCLIP]** `[Foundation Model]` `[Spatial]` `[Morphology]` `[Multimodal]` A Visual-Omics Foundation Model to Bridge Histopathology with Spatial Transcriptomics (**Nature Methods 2025**) [[paper](https://doi.org/10.1038/s41592-025-02707-1)] [[code](https://github.com/GuangyuWangLab2021/Loki)] ![GitHub stars](https://img.shields.io/github/stars/GuangyuWangLab2021/Loki.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/GuangyuWangLab2021/Loki)]
+
+- **[OCTO-vc]** `[Virtual Cell]` `[Spatial]` `[Perturbation]` `[Morphology]` OCTO-vc: Virtual Cells in Real Tissue (**Noetik Technical Report 2025**) [[technical report](https://www.noetik.ai/octo-vc)] [[online demonstration](https://celleporter.noetik.ai/)]
+
+- **[Cell-GraphCompass]** `[Foundation Model]` `[Gene Regulation]` `[Representation Learning]` Cell-GraphCompass: Modeling Single Cells with Graph Structure Foundation Model (**National Science Review 2025**) [[paper](https://doi.org/10.1093/nsr/nwaf255)] [[code](https://github.com/epang-ucas/Cell-Graph-Compass)] ![GitHub stars](https://img.shields.io/github/stars/epang-ucas/Cell-Graph-Compass.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/epang-ucas/Cell-Graph-Compass)]
+
+- **[scPRINT]** `[Foundation Model]` `[Gene Regulation]` `[Representation Learning]` scPRINT: Pre-training on 50 Million Cells Allows Robust Gene Network Predictions (**Nature Communications 2025**) [[paper](https://doi.org/10.1038/s41467-025-58699-1)] [[code](https://github.com/cantinilab/scPRINT)] ![GitHub stars](https://img.shields.io/github/stars/cantinilab/scPRINT.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/cantinilab/scPRINT)]
+
+- **[CellFM]** `[Foundation Model]` `[Representation Learning]` `[Perturbation]` `[Gene Regulation]` CellFM: A Large-Scale Foundation Model Pre-trained on Transcriptomics of 100 Million Human Cells (**Nature Communications 2025**) [[paper](https://doi.org/10.1038/s41467-025-59926-5)] [[code](https://github.com/biomed-AI/CellFM)] ![GitHub stars](https://img.shields.io/github/stars/biomed-AI/CellFM.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/bZLJIiiGh8nhRC8923hOzw)] [[ask deepwiki](https://deepwiki.com/biomed-AI/CellFM)]
+
+- **[C2S-Scale]** `[Foundation Model]` `[Multimodal]` `[Representation Learning]` `[Perturbation]` C2S-Scale: Scaling Large Language Models for Next-Generation Single-Cell Analysis (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.04.14.648850)] [[code](https://github.com/vandijklab/cell2sentence)] ![GitHub stars](https://img.shields.io/github/stars/vandijklab/cell2sentence.svg?logo=github&label=Stars) [[中文解读](https://mp.weixin.qq.com/s/QTBpfyoNExkPN1fbqb6ggg)] [[ask deepwiki](https://deepwiki.com/vandijklab/cell2sentence)]
+
+- **[scNET]** `[Representation Learning]` `[Gene Regulation]` scNET: Learning Context-Specific Gene and Cell Embeddings by Integrating Single-Cell Gene Expression Data with Protein-Protein Interactions (**Nature Methods 2025**) [[paper](https://doi.org/10.1038/s41592-025-02627-0)] [[code](https://github.com/madilabcode/scNET)] ![GitHub stars](https://img.shields.io/github/stars/madilabcode/scNET.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/madilabcode/scNET)]
+
+- **[ProCyon]** `[Foundation Model]` `[Protein]` `[Multimodal]` ProCyon: A multimodal foundation model for protein phenotypes (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2024.12.10.627665)] [[code](https://github.com/mims-harvard/ProCyon)] ![GitHub stars](https://img.shields.io/github/stars/mims-harvard/ProCyon.svg?logo=github&label=Stars) [[project](https://zitniklab.hms.harvard.edu/ProCyon/)]
+
+- **[SubCell]** `[Foundation Model]` `[Morphology]` `[Protein]` `[Representation Learning]` SubCell: Proteome-aware vision foundation models for microscopy capture single-cell biology (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2024.12.06.627299)] [[code](https://github.com/CellProfiling/subcell-embed)] ![GitHub stars](https://img.shields.io/github/stars/CellProfiling/subcell-embed.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/CellProfiling/subcell-embed)]
+
+- **[Token-Mol 1.0]** `[Related]` `[Multimodal]` Token-Mol 1.0: Tokenized Drug Design with Large Language Models (**Nature Communications 2025**) [[paper](https://doi.org/10.1038/s41467-025-59628-y)] [[code](https://github.com/jkwang93/Token-Mol)] ![GitHub stars](https://img.shields.io/github/stars/jkwang93/Token-Mol.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/jkwang93/Token-Mol)]
+
+- **[Predictive Immunotherapy]** `[Virtual Cell]` `[Review]` `[Intervention Design]` Virtual Cells for Predictive Immunotherapy (**Nature Biotechnology 2025**) [[paper](https://www.nature.com/articles/s41587-025-02583-2)]
+
+- **[Predict, Explain, Discover]** `[Virtual Cell]` `[Review]` `[Perturbation]` `[Intervention Design]` Virtual Cells: Predict, Explain, Discover (**arXiv 2025**) [[preprint](https://arxiv.org/abs/2505.14613)]
+
+- **[scTranslator]** `[Foundation Model]` `[Protein]` `[Multimodal]` `[Perturbation]` A pre-trained large generative model for translating single-cell transcriptomes to proteomes (**Nature Biomedical Engineering 2025**) [[paper](https://doi.org/10.1038/s41551-025-01528-z)] [[preprint](https://doi.org/10.1101/2023.07.04.547619)] [[code](https://github.com/TencentAILabHealthcare/scTranslator)] ![GitHub stars](https://img.shields.io/github/stars/TencentAILabHealthcare/scTranslator.svg?logo=github&label=Stars)
+
+- **[MTIProteinImputation]** `[Protein]` `[Spatial]` `[Morphology]` Imputing single-cell protein abundance in multiplex tissue imaging (**Nature Communications 2025**) [[paper](https://doi.org/10.1038/s41467-025-59788-x)] [[code](https://github.com/goeckslab/MTIProteinImputation)] ![GitHub stars](https://img.shields.io/github/stars/goeckslab/MTIProteinImputation.svg?logo=github&label=Stars)
+
+- **[Cell Maps]** `[Virtual Cell]` `[Multimodal]` `[Protein]` `[Morphology]` `[Dataset]` Multimodal cell maps as a foundation for structural and functional genomics (**Nature 2025**) [[paper](https://doi.org/10.1038/s41586-025-08878-3)] [[code](https://github.com/idekerlab/cellmaps_pipeline)] ![GitHub stars](https://img.shields.io/github/stars/idekerlab/cellmaps_pipeline.svg?logo=github&label=Stars) [[project](https://musicmaps.ai/u2os-cellmap/)]
+
+- **[CellFlow]** `[Perturbation]` `[Multimodal]` CellFlow Enables Generative Single-Cell Phenotype Modeling with Flow Matching (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2025.04.11.648220)] [[code](https://github.com/theislab/CellFlow)] ![GitHub stars](https://img.shields.io/github/stars/theislab/CellFlow.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/theislab/CellFlow)]
+
+- **[Prophet]** `[Foundation Model]` `[Perturbation]` `[Multimodal]` Scalable and universal prediction of cellular phenotypes enables in silico experiments (**bioRxiv 2025**) [[preprint](https://doi.org/10.1101/2024.08.12.607533)] [[code](https://github.com/theislab/prophet)] ![GitHub stars](https://img.shields.io/github/stars/theislab/prophet.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/theislab/prophet)]
+
+- **[Ovarian Co-Culture Features]** `[Morphology]` `[Perturbation]` `[Benchmark]` Evaluating Feature Extraction in Ovarian Cancer Cell Line Co-Cultures Using Deep Neural Networks (**Communications Biology 2025**) [[paper](https://www.nature.com/articles/s42003-025-07766-w)] [[code](https://github.com/Functional-Precision-Medicine-Lab/Evaluating-Feature-Extraction-in-Ovarian-Cancer-Cell-Line-Co-Cultures-Using-Deep-Neural-Networks)] ![GitHub stars](https://img.shields.io/github/stars/Functional-Precision-Medicine-Lab/Evaluating-Feature-Extraction-in-Ovarian-Cancer-Cell-Line-Co-Cultures-Using-Deep-Neural-Networks.svg?logo=github&label=Stars)
+
+- **[Grow AI Virtual Cells]** `[Virtual Cell]` `[Review]` Grow AI Virtual Cells: Three Data Pillars and Closed-Loop Learning (**Cell Research 2025**) [[paper](https://www.nature.com/articles/s41422-025-01101-y)] [[中文解读](https://mp.weixin.qq.com/s/kPQmgzAbySrw3rp-B6JGfw)]
+
+- **[PS]** `[Perturbation]` `[Tool]` Decoding Heterogeneous Single-Cell Perturbation Responses (**Nature Cell Biology 2025**) [[paper](https://doi.org/10.1038/s41556-025-01626-9)] [[code](https://github.com/davidliwei/PS)] ![GitHub stars](https://img.shields.io/github/stars/davidliwei/PS.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/davidliwei/PS)]
+
+- **[Mixscale]** `[Perturbation]` `[Gene Regulation]` `[Multimodal]` `[Dataset]` Systematic Reconstruction of Molecular Pathway Signatures Using Scalable Single-Cell Perturbation Screens (**Nature Cell Biology 2025**) [[paper](https://doi.org/10.1038/s41556-025-01622-z)] [[code](https://github.com/satijalab/Mixscale)] ![GitHub stars](https://img.shields.io/github/stars/satijalab/Mixscale.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/satijalab/Mixscale)]
+
+- **[scDrugMap]** `[Benchmark]` `[Foundation Model]` `[Perturbation]` `[Tool]` scDrugMap: benchmarking large foundation models for drug response prediction (**Nature Communications 2025**) [[paper](https://www.nature.com/articles/s41467-025-67481-2)] [[code](https://github.com/QSong-github/scDrugMap)] ![GitHub stars](https://img.shields.io/github/stars/QSong-github/scDrugMap.svg?logo=github&label=Stars)
+
+- **[VCC Commentary]** `[Virtual Cell]` `[Benchmark]` `[Perturbation]` `[Review]` Virtual Cell Challenge: Toward a Turing Test for the Virtual Cell (**Cell 2025**) [[paper](https://www.cell.com/cell/fulltext/S0092-8674(25)00675-0)] [[homepage](https://virtualcellchallenge.org/)] [[beginner's guidance](https://fleetwood.dev/posts/virtual-cell-challenge)]
+
+- **[CZI Evaluation]** `[Benchmark]` `[Virtual Cell]` `[Review]` `[Evaluation & Measurement]` Benchmarking and Evaluation of AI Models in Biology: Outcomes and Recommendations from the CZI Virtual Cells Workshop (**arXiv 2025**) [[preprint](https://arxiv.org/abs/2507.10502)] [[中文解读](https://mp.weixin.qq.com/s/5iGqIUMq1IoHEm0Ssl84-w)]
+
+- **[GET]** `[Foundation Model]` `[Gene Regulation]` `[Multimodal]` A Foundation Model of Transcription across Human Cell Types (**Nature 2025**) [[paper](https://doi.org/10.1038/s41586-024-08391-z)] [[code](https://github.com/GET-Foundation/get_model)] ![GitHub stars](https://img.shields.io/github/stars/GET-Foundation/get_model.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/GET-Foundation/get_model)]
+
+<a id="2024"></a>
+### 🗓️ 2024 — 27 papers
+
+- **[OP3 Benchmark]** `[Benchmark]` `[Dataset]` `[Perturbation]` A benchmark for prediction of transcriptomic responses to chemical perturbations across cell types (**NeurIPS 2024**) [[paper](https://proceedings.neurips.cc/paper_files/paper/2024/hash/24c4d51f3ef48dd2dbab78243ecb26a1-Abstract-Datasets_and_Benchmarks_Track.html)] [[code (project)](https://github.com/openproblems-bio/task_perturbation_prediction)] ![GitHub stars](https://img.shields.io/github/stars/openproblems-bio/task_perturbation_prediction.svg?logo=github&label=Stars) [[NeurIPS 2023 competition](https://openproblems.bio/events/2023-08_neurips/)]
+
+- **[biolord]** `[Perturbation]` `[Representation Learning]` Disentanglement of single-cell data with biolord (**Nature Biotechnology 2024**) [[paper](https://doi.org/10.1038/s41587-023-02079-x)] [[preprint](https://doi.org/10.1101/2023.03.05.531195)] [[code](https://github.com/nitzanlab/biolord)] ![GitHub stars](https://img.shields.io/github/stars/nitzanlab/biolord.svg?logo=github&label=Stars)
+
+- **[scBERT Deeper Evaluation]** `[Evaluation & Measurement]` `[Foundation Model]` `[Benchmark]` Deeper evaluation of a single-cell foundation model (**Nature Machine Intelligence 2024**) [[paper](https://www.nature.com/articles/s42256-024-00949-w)] [[preprint](https://doi.org/10.1101/2023.10.19.563100)] [[code](https://github.com/clinicalml/sc-foundation-eval)] ![GitHub stars](https://img.shields.io/github/stars/clinicalml/sc-foundation-eval.svg?logo=github&label=Stars)
+
+- **[Phenom-1]** `[Foundation Model]` `[Morphology]` `[Representation Learning]` `[Perturbation]` Masked Autoencoders for Microscopy are Scalable Learners of Cellular Biology (**CVPR 2024**) [[paper](https://doi.org/10.1109/CVPR52733.2024.01117)] [[preprint](https://arxiv.org/abs/2404.10242)] [[code](https://github.com/recursionpharma/maes_microscopy)] ![GitHub stars](https://img.shields.io/github/stars/recursionpharma/maes_microscopy.svg?logo=github&label=Stars)
+
+- **[MolPhenix]** `[Morphology]` `[Multimodal]` `[Representation Learning]` `[Perturbation]` How Molecules Impact Cells: Unlocking Contrastive PhenoMolecular Retrieval (**NeurIPS 2024**) [[paper](https://doi.org/10.52202/079017-3513)] [[preprint](https://arxiv.org/abs/2409.08302)]
+
+- **[scCello]** `[Foundation Model]` `[Representation Learning]` Cell-ontology guided transcriptome foundation model (**NeurIPS 2024**) [[paper](https://doi.org/10.52202/079017-0204)] [[preprint](https://arxiv.org/abs/2408.12373)] [[code](https://github.com/DeepGraphLearning/scCello)] ![GitHub stars](https://img.shields.io/github/stars/DeepGraphLearning/scCello.svg?logo=github&label=Stars)
+
+- **[AIDO.Cell]** `[Foundation Model]` `[Representation Learning]` Scaling Dense Representations for Single Cell with Transcriptome-Scale Context (**bioRxiv 2024**) [[preprint](https://doi.org/10.1101/2024.11.28.625303)] [[code](https://github.com/genbio-ai/AIDO)] ![GitHub stars](https://img.shields.io/github/stars/genbio-ai/AIDO.svg?logo=github&label=Stars)
+
+- **[scMulan]** `[Foundation Model]` `[Representation Learning]` scMulan: A Multitask Generative Pre-Trained Language Model for Single-Cell Analysis (**RECOMB 2024**) [[paper](https://doi.org/10.1007/978-1-0716-3989-4_57)] [[preprint](https://doi.org/10.1101/2024.01.25.577152)] [[code](https://github.com/SuperBianC/scMulan)] ![GitHub stars](https://img.shields.io/github/stars/SuperBianC/scMulan.svg?logo=github&label=Stars)
+
+- **[GPTCelltype]** `[Agent]` `[Evaluation & Measurement]` Assessing GPT-4 for cell type annotation in single-cell RNA-seq analysis (**Nature Methods 2024**) [[paper](https://www.nature.com/articles/s41592-024-02235-4)] [[preprint](https://doi.org/10.1101/2023.04.16.537094)] [[code](https://github.com/Winnie09/GPTCelltype)] ![GitHub stars](https://img.shields.io/github/stars/Winnie09/GPTCelltype.svg?logo=github&label=Stars)
+
+- **[Zero-Shot Perturbation]** `[Foundation Model]` `[Perturbation]` Efficient Fine-Tuning of Single-Cell Foundation Models Enables Zero-Shot Molecular Perturbation Prediction (**arXiv 2024**) [[preprint](https://arxiv.org/abs/2412.13478)]
+
+- **[TranSiGen]** `[Perturbation]` `[Representation Learning]` `[Intervention Design]` Deep Representation Learning of Chemical-Induced Transcriptional Profile for Phenotype-Based Drug Discovery (**Nature Communications 2024**) [[paper](https://www.nature.com/articles/s41467-024-49620-3)] [[code](https://github.com/myzhengSIMM/TranSiGen)] ![GitHub stars](https://img.shields.io/github/stars/myzhengSIMM/TranSiGen.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/myzhengSIMM/TranSiGen)]
+
+- **[PRnet]** `[Perturbation]` `[Intervention Design]` Predicting transcriptional responses to novel chemical perturbations using deep generative model for drug discovery (**Nature Communications 2024**) [[paper](https://www.nature.com/articles/s41467-024-53457-1)] [[code](https://github.com/Perturbation-Response-Prediction/PRnet)] ![GitHub stars](https://img.shields.io/github/stars/Perturbation-Response-Prediction/PRnet.svg?logo=github&label=Stars)
+
+- **[GenePT]** `[Foundation Model]` `[Representation Learning]` Simple and Effective Embedding Model for Single-Cell Biology Built from ChatGPT (**Nature Biomedical Engineering 2024**) [[paper](https://doi.org/10.1038/s41551-024-01284-6)] [[code](https://github.com/yiqunchen/GenePT)] ![GitHub stars](https://img.shields.io/github/stars/yiqunchen/GenePT.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/yiqunchen/GenePT)]
+
+- **[SCimilarity]** `[Foundation Model]` `[Representation Learning]` `[Tool]` A Cell Atlas Foundation Model for Scalable Search of Similar Human Cells (**Nature 2024**) [[paper](https://doi.org/10.1038/s41586-024-08411-y)] [[code](https://github.com/Genentech/scimilarity)] ![GitHub stars](https://img.shields.io/github/stars/Genentech/scimilarity.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/Genentech/scimilarity)]
+
+- **[scFoundation]** `[Foundation Model]` `[Representation Learning]` `[Perturbation]` `[Gene Regulation]` Large-Scale Foundation Model on Single-Cell Transcriptomics (**Nature Methods 2024**) [[paper](https://doi.org/10.1038/s41592-024-02305-7)] [[code](https://github.com/biomap-research/scFoundation)] ![GitHub stars](https://img.shields.io/github/stars/biomap-research/scFoundation.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/biomap-research/scFoundation)]
+
+- **[scGPT]** `[Foundation Model]` `[Representation Learning]` `[Multimodal]` `[Perturbation]` `[Gene Regulation]` scGPT: Toward Building a Foundation Model for Single-Cell Multi-Omics Using Generative AI (**Nature Methods 2024**) [[paper](https://doi.org/10.1038/s41592-024-02201-0)] [[code](https://github.com/bowang-lab/scGPT)] ![GitHub stars](https://img.shields.io/github/stars/bowang-lab/scGPT.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/bowang-lab/scGPT)]
+
+- **[TamGen]** `[Related]` `[Multimodal]` TamGen: Drug Design with Target-Aware Molecule Generation through a Chemical Language Model (**Nature Communications 2024**) [[paper](https://doi.org/10.1038/s41467-024-53632-4)] [[code](https://github.com/microsoft/TamGen)] ![GitHub stars](https://img.shields.io/github/stars/microsoft/TamGen.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/SigmaGenX/TamGen)] [[publication code archive](https://github.com/SigmaGenX/TamGen)]
+
+- **[GeneCompass]** `[Foundation Model]` `[Representation Learning]` `[Gene Regulation]` `[Perturbation]` GeneCompass: Deciphering Universal Gene Regulatory Mechanisms with a Knowledge-Informed Cross-Species Foundation Model (**Cell Research 2024**) [[paper](https://doi.org/10.1038/s41422-024-01034-y)] [[code](https://github.com/xCompass-AI/GeneCompass)] ![GitHub stars](https://img.shields.io/github/stars/xCompass-AI/GeneCompass.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/xCompass-AI/GeneCompass)]
+
+- **[scTab]** `[Foundation Model]` `[Representation Learning]` scTab: Scaling Cross-Tissue Single-Cell Annotation Models (**Nature Communications 2024**) [[paper](https://doi.org/10.1038/s41467-024-51059-5)] [[code](https://github.com/theislab/scTab)] ![GitHub stars](https://img.shields.io/github/stars/theislab/scTab.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/theislab/scTab)]
+
+- **[SATURN]** `[Foundation Model]` `[Representation Learning]` Toward Universal Cell Embeddings: Integrating Single-Cell RNA-Seq Datasets across Species with SATURN (**Nature Methods 2024**) [[paper](https://doi.org/10.1038/s41592-024-02191-z)] [[code](https://github.com/snap-stanford/saturn)] ![GitHub stars](https://img.shields.io/github/stars/snap-stanford/saturn.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/snap-stanford/saturn)]
+
+- **[Cell2Sentence]** `[Foundation Model]` `[Multimodal]` `[Representation Learning]` Cell2Sentence: Teaching Large Language Models the Language of Biology (**ICML 2024**) [[paper](https://icml.cc/virtual/2024/poster/34580)] [[code](https://github.com/vandijklab/cell2sentence)] ![GitHub stars](https://img.shields.io/github/stars/vandijklab/cell2sentence.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/vandijklab/cell2sentence)]
+
+- **[LangCell]** `[Foundation Model]` `[Multimodal]` `[Representation Learning]` LangCell: Language-Cell Pre-training for Cell Identity Understanding (**ICML 2024**) [[paper](https://icml.cc/virtual/2024/poster/34495)] [[code](https://github.com/PharMolix/LangCell)] ![GitHub stars](https://img.shields.io/github/stars/PharMolix/LangCell.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/PharMolix/LangCell)]
+
+- **[CellPLM]** `[Foundation Model]` `[Representation Learning]` `[Spatial]` CellPLM: Pre-training of Cell Language Model beyond Single Cells (**ICLR 2024**) [[paper](https://openreview.net/forum?id=BKXvPDekud)] [[code](https://github.com/OmicsML/CellPLM)] ![GitHub stars](https://img.shields.io/github/stars/OmicsML/CellPLM.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/OmicsML/CellPLM)]
+
+- **[scPROTEIN]** `[Protein]` `[Representation Learning]` scPROTEIN: A Versatile Deep Graph Contrastive Learning Framework for Single-Cell Proteomics Embedding (**Nature Methods 2024**) [[paper](https://doi.org/10.1038/s41592-024-02214-9)] [[code](https://github.com/TencentAILabHealthcare/scPROTEIN)] ![GitHub stars](https://img.shields.io/github/stars/TencentAILabHealthcare/scPROTEIN.svg?logo=github&label=Stars)
+
+- **[scLinear]** `[Protein]` `[Multimodal]` scLinear Predicts Protein Abundance at Single-Cell Resolution (**Communications Biology 2024**) [[paper](https://doi.org/10.1038/s42003-024-05958-4)] [[code](https://github.com/DanHanh/scLinear)] ![GitHub stars](https://img.shields.io/github/stars/DanHanh/scLinear.svg?logo=github&label=Stars)
+
+- **[Perturbation Proteomics]** `[Protein]` `[Perturbation]` `[Review]` AI-Empowered Perturbation Proteomics for Complex Biological Systems (**Cell Genomics 2024**) [[paper](https://doi.org/10.1016/j.xgen.2024.100691)]
+
+- **[Stanford PhD Thesis]** `[Virtual Cell]` `[Perturbation]` `[Intervention Design]` `[Review]` Engineering Cells Using Artificial Intelligence (**Stanford University PhD Thesis 2024**) [[paper](https://stacks.stanford.edu/file/jw766pz3938/PhD_Thesis_Roohani_Yusuf_2024-augmented.pdf)] [[GitHub Homepage](https://github.com/yhr91)] [[Arc profile](https://arcinstitute.org/news/yusuf-roohani-virtual-cell-architecture)]
+
+<!-- GENERATED:RESEARCH-PAPERS:END -->
+
+<a id="contents"></a>
+## 🧭 Browse the Repository
+
+- [Start Here](#start-here)
+- [Latest Updates](#news)
+- [Research Papers](#research-papers)
+- [Overview Papers](#overview-papers)
+- [Datasets](#datasets)
+- [Challenges and Competitions](#challenges-and-competitions)
+- [Reports and Blogs](#reports-and-blogs)
+- [Videos](#videos)
+- [Historical and Foundational Works](#historical-and-foundational-works)
+- [Related Resources](#related-resources)
+
+<details>
+<summary><b>About, data, and maintenance</b></summary>
+
+- [Scope](#scope)
+- [Inclusion Rules](#inclusion-rules)
+- [Repository & Data](#repository-data)
+- [Contributing](#contributing)
+
+</details>
+
+<a id="overview-papers"></a>
+## 📚 Overview Papers
+
+Five high-signal overview and perspective papers are shown by default. Expand the rest only if you want broader background coverage.
+
+- **[Nature Review]** Revisiting the blueprint for an interpretable virtual cell (**Nature Reviews Genetics 2026**) [[paper](https://www.nature.com/articles/s41576-026-00940-8)]
+
+- **[Cell Review]** A world model of the virtual cell (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.08.042)]
+
+- **[Nature Perspective]** Towards Multimodal Foundation Models in Molecular Cell Biology (**Nature 2025**) [[paper](https://www.nature.com/articles/s41586-025-08710-y)] [[中文解读](https://mp.weixin.qq.com/s/BQw0kzfcREYHAyaYqm5MrA)]
+
+- **[Nature Methods]** The virtual cell (**Nature Methods 2025**) [[paper](https://www.nature.com/articles/s41592-025-02951-5)]
+
+- **[Cell Perspective]** How to Build the Virtual Cell with Artificial Intelligence: Priorities and Opportunities (**Cell 2024**) [[paper](https://www.cell.com/cell/fulltext/S0092-8674(24)01332-1)] [[中文解读](https://mp.weixin.qq.com/s/JSV6zclrx3UloG401khHRQ)]
+
+<details>
+<summary><b>More overview and perspective papers (13)</b></summary>
+
+- **[Nature News]** Can AI Build a Virtual Cell? Scientists Race to Model Life's Smallest Unit (**Nature 2025**) [[paper](https://www.nature.com/articles/d41586-025-02011-0)] [[中文解读](https://mp.weixin.qq.com/s/s-tH8ccpyBAag_QMpv0toQ)]
+
+- **[Nature]** The Human Cell Atlas from a cell census to a unified foundation model (**Nature 2024**) [[paper](https://www.nature.com/articles/s41586-024-08338-4)]
+
+- **[Nature Review]** Interpretation, extrapolation and perturbation of single cells (**Nature Reviews Genetics 2026**) [[paper](https://www.nature.com/articles/s41576-025-00920-4)]
+
+- **[npj Digital Medicine]** AI-driven virtual cell models in preclinical research: technical pathways, validation mechanisms, and clinical translation potential (**npj Digital Medicine 2025**) [[paper](https://www.nature.com/articles/s41746-025-02198-6)]
+
+- **[Nature Review]** Adapting systems biology to address the complexity of human disease in the single-cell era (**Nature Reviews Genetics 2025**) [[paper](https://www.nature.com/articles/s41576-025-00821-6)]
+
+- **[Nature Genetics]** Causal machine learning for single-cell genomics (**Nature Genetics 2025**) [[paper](https://www.nature.com/articles/s41588-025-02124-2)]
+
+- **[Nature Methods]** Multimodal foundation transformer models for multiscale genomics (**Nature Methods 2025**) [[paper](https://www.nature.com/articles/s41592-025-02918-6)]
+
+- **[Nature Methods]** AI proteomics: from protein identification to virtual cells (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03085-y)]
+
+- **[Review]** AI virtual cells for drug discovery and pharmacology (**Trends in Pharmacological Sciences 2026**) [[paper](https://doi.org/10.1016/j.tips.2026.08.006)]
+
+- **[Cell Review]** World models for biomedicine (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.08.032)]
+
+- **[Nature Methods]** Towards predictive virtual embryos with genomics and AI (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03055-4)]
+
+- **[Cell Perspective]** Empowering Biomedical Discovery with AI Agents (**Cell 2024**) [[paper](https://www.cell.com/cell/fulltext/S0092-8674(24)01070-5)] [[中文解读](https://mp.weixin.qq.com/s/QX1jzqrIMjy4_fL6brfYlQ)]
+
+- **[Cell Review]** Toward a Foundation Model of Causal Cell and Tissue Biology with a Perturbation Cell and Tissue Atlas (**Cell 2024**) [[paper](https://doi.org/10.1016/j.cell.2024.07.035)] [[中文解读](https://mp.weixin.qq.com/s/uXdSz-XCR_2gC2enwN_lDg)]
+
+</details>
+
+<a id="datasets"></a>
+## 🗃️ Datasets
+
+<a id="perturbation-and-cell-state-atlases"></a>
+### 🧫 Perturbation and Cell-State Atlases
+
+- **[Arc Virtual Cell Atlas]** Large-scale perturbation atlas and codebase from Arc Institute [[resource](https://arcinstitute.org/tools/virtualcellatlas)] [[repo](https://github.com/ArcInstitute/arc-virtual-cell-atlas)]
+
+- **[Tahoe-100M]** Tahoe-100M: Mapping drug-induced molecular phenotypes at single-cell resolution (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.08.035)] [[preprint](https://www.biorxiv.org/content/10.1101/2025.02.20.639398v1)] [[code](https://github.com/ArcInstitute/arc-virtual-cell-atlas)] ![GitHub stars](https://img.shields.io/github/stars/ArcInstitute/arc-virtual-cell-atlas.svg?logo=github&label=Stars)
+
+- **[X-Atlas/Orion]** Genome-Wide Perturb-Seq Datasets via a Scalable Fix-Cryopreserve Platform for Training Dose-Dependent Biological Foundation Models (**bioRxiv 2025**) [[paper](https://www.biorxiv.org/content/10.1101/2025.06.11.659105v1)] [[dataset](https://doi.org/10.25452/figshare.plus.29190726)]
+
+- **[Primary CD4+ T cell Perturb-seq]** Genome-scale perturb-seq in primary human CD4+ T cells maps context-specific regulators of T cell programs and human immune traits (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.08.002)] [[dataset](https://genome-scale-tcell-perturb-seq.s3.amazonaws.com/marson2025_data/data_sharing_readme.md)]
+
+- **[TRADE: HepG2 and Jurkat Perturb-seq]** Transcriptome-wide analysis of differential expression in perturbation atlases (**Nature Genetics 2025**) [[paper](https://doi.org/10.1038/s41588-025-02169-3)] [[dataset](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE264667)]
+
+<details>
+<summary><b>More resources (11)</b></summary>
+
+- **[scPerturb]** scPerturb: Harmonized Single-Cell Perturbation Data (**Nature Methods 2024**) [[paper](https://www.nature.com/articles/s41592-023-02144-y)] [[dataset](https://projects.sanderlab.org/scperturb/)] [[code](https://github.com/sanderlab/scPerturb)] ![GitHub stars](https://img.shields.io/github/stars/sanderlab/scPerturb.svg?logo=github&label=Stars)
+
+- **[CIGS]** High-Throughput Profiling of Chemical-Induced Gene Expression across 93,644 Perturbations (**Nature Methods 2025**) [[paper](https://www.nature.com/articles/s41592-025-02781-5)] [[dataset](https://cigs.iomicscloud.com/)] [[code](https://github.com/Wang-lab302/CIGS)] ![GitHub stars](https://img.shields.io/github/stars/Wang-lab302/CIGS.svg?logo=github&label=Stars)
+
+- **[L1000/CMap]** A Next Generation Connectivity Map: L1000 Platform and the First 1,000,000 Profiles (**Cell 2017**) [[paper](https://doi.org/10.1016/j.cell.2017.10.049)] [[dataset](https://clue.io/data/CMap2020#LINCS2020)]
+
+- **[Sci-Plex]** Massively Multiplex Chemical Transcriptomics at Single-Cell Resolution (**Science 2019**) [[paper](https://doi.org/10.1126/science.aax6234)] [[dataset](https://figshare.com/articles/dataset/sciPlex_dataset/24681285)] [[code](https://github.com/cole-trapnell-lab/sci-plex)] ![GitHub stars](https://img.shields.io/github/stars/cole-trapnell-lab/sci-plex.svg?logo=github&label=Stars)
+
+- **[Perturb-seq datasets]** Genome-scale and combinatorial Perturb-seq datasets from Replogle, Norman, Dixit, Adamson, and related screens [[overview](https://github.com/sanderlab/scPerturb)]
+
+- **[Virtual Cell Challenge]** Community perturbation-prediction challenge and hidden evaluation resources [[homepage](https://virtualcellchallenge.org/)]
+
+- **[iPSC CRISPRi Perturbation Atlas]** A genome-scale CRISPRi perturbation atlas of human induced pluripotent stem cells: transcriptional and fitness phenotypes for 11,739 targeted genes in KOLF2.1J iPSCs (**Nature Biotechnology 2026**) [[paper](https://www.nature.com/articles/s41587-026-03199-w)] [[dataset](https://doi.org/10.25452/figshare.plus.27261219)] [[code](https://github.com/y-doctor/KOLF2.1J_Perturbation_Cell_Atlas)]
+
+- **[In vivo brain Perturb-seq]** Genome-scale functional mapping of the mammalian whole brain with in vivo Perturb-seq: 1,947 disease-associated genes, over 7.7 million mouse brain cells (**bioRxiv 2026**) [[preprint](https://doi.org/10.64898/2026.03.16.711480)]
+
+- **[Human Cytokine Dictionary (Parse 10M PBMC)]** A single-cell cytokine dictionary of human peripheral blood: 9.7 million PBMCs from 12 donors stimulated with 90 cytokines (**bioRxiv 2025**) [[preprint](https://doi.org/10.64898/2025.12.12.693897)] [[dataset](https://www.parsebiosciences.com/datasets/10-million-human-pbmcs-in-a-single-experiment/)]
+
+- **[Immune Dictionary]** Dictionary of immune responses to cytokines at single-cell resolution: 86 cytokines across more than 17 immune cell types in mouse lymph nodes in vivo (**Nature 2023**) [[paper](https://doi.org/10.1038/s41586-023-06816-9)] [[resource](https://www.immune-dictionary.org)]
+
+- **[OP3]** Open Problems perturbation-prediction dataset and benchmark: 146 compounds tested on human PBMCs, from the NeurIPS 2023 competition (**NeurIPS 2024 Datasets and Benchmarks**) [[paper](https://doi.org/10.52202/079017-0650)] [[dataset](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE279945)] [[code](https://github.com/openproblems-bio/task_perturbation_prediction)]
+
+</details>
+
+<a id="single-cell-reference-atlases"></a>
+### 🔬 Single-Cell Reference Atlases
+
+- **[scBaseCount]** scBaseCount: An AI agent-curated, standardized, auto-updated single-cell data repository (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.08.025)] [[preprint](https://doi.org/10.1101/2025.02.27.640494)] [[code-scRecounter](https://github.com/ArcInstitute/scRecounter)] [[code-SRAgent](https://github.com/ArcInstitute/SRAgent)] ![GitHub stars](https://img.shields.io/github/stars/ArcInstitute/SRAgent.svg?logo=github&label=Stars)
+
+- **[CZ CELLxGENE Discover]** A single-cell data platform for scalable exploration, analysis, and modeling of aggregated data (**NAR 2025**) [[paper](https://academic.oup.com/nar/article/53/D1/D886/7912032)] [[dataset](https://cellxgene.cziscience.com/)]
+
+- **[Human Cell Atlas]** International atlas of human cells and tissues [[portal](https://data.humancellatlas.org/)] [[paper](https://www.nature.com/articles/s41586-024-08338-4)]
+
+<details>
+<summary><b>More resources (3)</b></summary>
+
+- **[Tabula Sapiens]** A multiple-organ single-cell transcriptomic atlas of humans (**Science 2022**) [[paper](https://www.science.org/doi/10.1126/science.abl4896)] [[dataset](https://tabula-sapiens-portal.ds.czbiohub.org/)]
+
+- **[Human BioMolecular Atlas Program]** HuBMAP healthy human tissue atlas and common coordinate framework [[portal](https://hubmapconsortium.org/)] [[paper](https://www.nature.com/articles/s41592-024-02563-5)]
+
+- **[GTEx]** Genotype-Tissue Expression project for human tissue expression baselines [[portal](https://gtexportal.org/)] [[overview](https://www.genome.gov/Funded-Programs-Projects/Genotype-Tissue-Expression-Project)]
+
+</details>
+
+<a id="multimodal-morphology-and-imaging"></a>
+### 🖼️ Multimodal, Morphology, and Imaging
+
+- **[scGeneScope]** scGeneScope: A Treatment-Matched Single Cell Imaging and Transcriptomics Dataset and Benchmark for Treatment Response Modeling (**NeurIPS 2025 Datasets and Benchmarks Track**) [[paper](https://openreview.net/forum?id=918POZbZ50)] [[dataset](https://huggingface.co/datasets/altoslabs/scGeneScope)]
+
+- **[CPJUMP1]** Three million images and morphological profiles of cells treated with matched chemical and genetic perturbations (**Nature Methods 2024**) [[paper](https://www.nature.com/articles/s41592-024-02241-6)] [[dataset](https://registry.opendata.aws/cellpainting-gallery/)] [[code](https://github.com/jump-cellpainting/2024_Chandrasekaran_NatureMethods_CPJUMP1)] ![GitHub stars](https://img.shields.io/github/stars/jump-cellpainting/2024_Chandrasekaran_NatureMethods_CPJUMP1.svg?logo=github&label=Stars)
+
+- **[Cell Painting Gallery]** Public high-content cell painting datasets from Broad and partners [[dataset](https://registry.opendata.aws/cellpainting-gallery/)] [[overview](https://github.com/broadinstitute/cellpainting-gallery)]
+
+<details>
+<summary><b>More resources (5)</b></summary>
+
+- **[RxRx]** Recursion high-content cellular imaging datasets for perturbation and batch-correction research [[datasets](https://www.rxrx.ai/datasets)]
+
+- **[CM4AI]** Cell Maps for Artificial Intelligence: AI-Ready Maps of Human Cell Architecture from Disease-Relevant Cell Lines (**bioRxiv 2024**) [[paper](https://doi.org/10.1101/2024.05.21.589311)] [[dataset](https://cm4ai.org/)]
+
+- **[STAMP]** Single-cell transcriptomics analysis and multimodal profiling through imaging (**Cell 2025**) [[paper](https://doi.org/10.1016/j.cell.2025.05.027)]
+
+- **[JUMP Cell Painting]** JUMP Cell Painting dataset: morphological impact of 136,000 chemical and genetic perturbations, covering over 116,000 compounds, 12,602 overexpressed genes and 7,975 CRISPR knockouts in U2OS cells (**bioRxiv 2023**) [[preprint](https://doi.org/10.1101/2023.03.23.534023)] [[dataset](https://github.com/jump-cellpainting/datasets)] [[gallery](https://registry.opendata.aws/cellpainting-gallery/)]
+
+- **[NeurIPS 2021 Multimodal]** A sandbox for prediction and integration of DNA, RNA, and proteins in single cells: multi-donor bone-marrow CITE-seq and 10x Multiome benchmark data (**NeurIPS 2021 Datasets and Benchmarks**) [[paper](https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/158f3069a435b314a80bdcb024f8e422-Abstract-round2.html)] [[dataset](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194122)]
+
+</details>
+
+<a id="spatial-and-tissue-context"></a>
+### 🗺️ Spatial and Tissue Context
+
+- **[HEST-1k]** HEST-1k: A Dataset for Spatial Transcriptomics and Histology Image Analysis (**NeurIPS 2024**) [[paper](https://arxiv.org/abs/2406.16192)] [[code](https://github.com/mahmoodlab/HEST)] ![GitHub stars](https://img.shields.io/github/stars/mahmoodlab/HEST.svg?logo=github&label=Stars)
+
+- **[TCGA virtual ST atlas]** TCGA virtual spatial transcriptomics atlas: DeepSpot-M predicted transcriptome-wide ST for TCGA H&E (FF + FFPE; ~28.7k slides / 32 cancer types) (**medRxiv 2026**) [[paper](https://www.medrxiv.org/content/10.64898/2026.06.19.26356060v1)] [[dataset](https://huggingface.co/datasets/ratschlab/TCGA_virtual_spatial_transcriptomics_atlas)] [[code](https://github.com/ratschlab/DeepSpotM)] ![GitHub stars](https://img.shields.io/github/stars/ratschlab/DeepSpotM.svg?logo=github&label=Stars)
+
+- **[HEST Xenium virtual ST]** HEST Xenium virtual spatial transcriptomics: DeepSpot-M predicted transcriptome-wide ST for 59 HEST-1k 10x Xenium samples (~13.3M cells) (**medRxiv 2026**) [[paper](https://www.medrxiv.org/content/10.64898/2026.06.19.26356060v1)] [[dataset](https://huggingface.co/datasets/ratschlab/HEST_Xenium_virtual_spatial_transcriptomics)] [[code](https://github.com/ratschlab/DeepSpotM)] ![GitHub stars](https://img.shields.io/github/stars/ratschlab/DeepSpotM.svg?logo=github&label=Stars)
+
+- **[KPMP virtual ST atlas]** KPMP virtual spatial transcriptomics atlas: DeepSpot-M predicted transcriptome-wide ST for 1,534 H&E kidney biopsy slides from 476 KPMP participants (~5.46M spots; linked clinical and histopathological annotations) (**medRxiv 2026**) [[paper](https://www.medrxiv.org/content/10.64898/2026.11.17.26368273v1)] [[dataset](https://huggingface.co/datasets/ratschlab/KPMP_virtual_spatial_transcriptomics_atlas)] [[code](https://github.com/ratschlab/DeepSpotM)] ![GitHub stars](https://img.shields.io/github/stars/ratschlab/DeepSpotM.svg?logo=github&label=Stars)
+
+- **[KPMP Xenium virtual ST]** KPMP Xenium virtual spatial transcriptomics: DeepSpot-M predicted transcriptome-wide ST for 49 H&E sections of KPMP 10x Xenium kidney biopsies (~1.64M cells; includes the measured Xenium panel) (**medRxiv 2026**) [[paper](https://www.medrxiv.org/content/10.64898/2026.11.17.26368273v1)] [[dataset](https://huggingface.co/datasets/ratschlab/KPMP_Xenium_virtual_spatial_transcriptomics)] [[code](https://github.com/ratschlab/DeepSpotM)] ![GitHub stars](https://img.shields.io/github/stars/ratschlab/DeepSpotM.svg?logo=github&label=Stars)
+
+<details>
+<summary><b>More resources (5)</b></summary>
+
+- **[Spatial Perturb-seq]** Spatial perturb-seq data for functional genomics within intact tissue architecture (**Nature Communications 2026**) [[paper](https://www.nature.com/articles/s41467-026-69677-6)] [[code](https://github.com/kimberle9/spatialperturbseq)]
+
+- **[Perturb-FISH]** CRISPR screening with imaging-based spatial transcriptomics (**Cell 2025**) [[paper](https://doi.org/10.1016/j.cell.2025.02.012)]
+
+- **[SPAC-seq]** Uncovering spatially resolved functional genomics with CRISPR screen sequencing: pooled CRISPR screens read out with whole-transcriptome spatial profiling in tumors (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.04.049)]
+
+- **[10x Genomics spatial datasets]** Visium, Xenium, and related public spatial transcriptomics example datasets [[datasets](https://www.10xgenomics.com/datasets)]
+
+- **[Vizgen MERFISH datasets]** Public MERFISH example datasets for spatial transcriptomics [[datasets](https://vizgen.com/data-release-program/)]
+
+</details>
+
+<a id="protein-organelle-and-molecular-priors"></a>
+### 🧬 Protein, Organelle, and Molecular Priors
+
+- **[Human Protein Atlas]** Subcellular and tissue protein expression atlases [[resource](https://www.proteinatlas.org/)] [[subcellular](https://www.proteinatlas.org/humanproteome/subcellular)] [[paper](https://doi.org/10.1126/science.aal3321)]
+
+- **[OpenCell]** Endogenous protein tagging, localization, and interaction data for human cellular organization (**Science 2022**) [[paper](https://doi.org/10.1126/science.abi6983)] [[dataset](https://registry.opendata.aws/czb-opencell/)]
+
+- **[ProtiCelli]** Proteome-wide image generation resources for human cell protein localization (**bioRxiv 2026**) [[paper](https://doi.org/10.64898/2026.03.31.715748)] [[code](https://github.com/CellProfiling/ProtiCelli)]
+
+<details>
+<summary><b>More resources (3)</b></summary>
+
+- **[SubCell]** Proteome-aware microscopy foundation model resources based on HPA images (**bioRxiv 2025**) [[paper](https://doi.org/10.1101/2024.12.06.627299)] [[code](https://github.com/CellProfiling/subcell-embed)]
+
+- **[STRING]** Protein functional association and interaction networks [[resource](https://string-db.org/)] [[paper](https://academic.oup.com/nar/article/53/D1/D730/7903368)]
+
+- **[OmniPath]** Signaling, ligand-receptor, and causal network priors for multi-omics analysis [[resource](https://omnipathdb.org/)] [[paper](https://academic.oup.com/nar/article/54/D1/D652/8326458)]
+
+</details>
+
+<a id="chemical-drug-and-target-resources"></a>
+### 💊 Chemical, Drug, and Target Resources
+
+- **[Drug Repurposing Hub]** Curated compound library with targets, mechanisms, and clinical annotations (**Nature Medicine 2017**) [[paper](https://www.nature.com/articles/nm.4306)] [[resource](https://clue.io/repurposing)]
+
+- **[DepMap/CCLE/PRISM]** Cancer dependency, molecular profile, and drug-response resources for cell-line perturbation modeling [[resource](https://depmap.org/portal/)] [[paper](https://www.nature.com/articles/s41568-024-00763-x)]
+
+- **[ChEMBL]** Drug-like molecules, bioactivities, targets, and assays [[resource](https://www.ebi.ac.uk/chembl/)] [[paper](https://academic.oup.com/nar/article/52/D1/D1180/7337608)]
+
+<details>
+<summary><b>More resources (2)</b></summary>
+
+- **[BindingDB]** Protein-small molecule binding affinity knowledgebase [[resource](https://www.bindingdb.org/)] [[paper](https://academic.oup.com/nar/article/53/D1/D1633/7906836)]
+
+- **[PubChem]** Compound identifiers, structures, assays, and bioactivity records [[resource](https://pubchem.ncbi.nlm.nih.gov/)] [[paper](https://academic.oup.com/nar/article/51/D1/D1373/6777787)]
+
+</details>
+
+<a id="challenges-and-competitions"></a>
+## 🏆 Challenges and Competitions
+
+Time-boxed competitions with hidden test sets and live leaderboards. Both entries below ask a version of the same question, whether a model can predict cell state under perturbation, at two different biological scales: cultured cell lines for the Arc challenge, a developing embryo for the NeurIPS one. Their current deadlines are mirrored at the top of [News](#news). [Earlier community challenges](#earlier-community-challenges) lists the closed competitions whose datasets and lessons these build on.
+
+<a id="virtual-cell-challenge-arc-institute"></a>
+### 🧪 Virtual Cell Challenge (Arc Institute)
+
+The Virtual Cell Challenge (VCC) is Arc Institute's annual AI virtual cell competition, explicitly modeled on CASP: every edition generates a fresh perturbation benchmark, keeps the test split hidden, and runs a live leaderboard. Two editions have run so far. Note that [virtualcellchallenge.org](https://virtualcellchallenge.org/) now serves the current 2026 edition, so the 2025 links below point to Arc's archived posts rather than to the challenge site.
+
+#### 1st Edition (2025)
+
+- **Question**: can a computational model stand in for a real Perturb-seq experiment?
+
+- **Task**: predict the single-cell transcriptional response to held-out CRISPRi gene knockdowns, in a cell context deliberately chosen to sit off the training distribution of existing foundation models.
+
+- **Data**: a newly generated Perturb-seq dataset of about 300,000 H1 human embryonic stem cells (H1 hESC) covering 300 genetic perturbations, produced with 10x Genomics Flex chemistry and released in segments for training, validation, and testing.
+
+- **Metrics**: Perturbation Discrimination Score (PDS), Differential Expression Score (DES), and Mean Absolute Error (MAE), implemented in Arc's `cell-eval` suite. A Generalist Prize introduced during the competition re-ranked the 50 top-scoring final entries on the average rank across seven metrics: the three challenge metrics plus four from the STATE model paper (Pearson delta, Spearman correlation of log fold change, AUPRC, and Spearman correlation of effect size).
+
+- **Timeline and scale**: registration opened on 26 June 2025, winners were announced on 6 December 2025 at NeurIPS 2025. Over 5,000 people registered from 114 countries, over 1,200 teams submitted results, and over 300 teams made final submissions.
+
+- **Winners**:
+  - 1st place, $100k: **BM_xTVC** (BioMap Research), entry `xTrimoSCPerturb`, a hybrid of deep learning with classical statistical features, protein embeddings, and curated public data.
+  - 2nd place, $50k: **XLearning Lab** (Sichuan University, Tianfu Jincheng Lab), a metric-driven conditional generation framework over pseudo-bulk representations.
+  - 3rd place, $25k: **Outlier** (UChicago, Dartmouth, HKU), entry `TransPert`, cross-cell-line prediction from summary-level statistics with similarity-aware aggregation and global linear scaling.
+  - Generalist Prize, $100k: **Altos Labs** (Institute of Computation), entry `go-with-the-flow`, a flow matching generative model that learns time-dependent dynamics directly in gene expression space.
+
+- **Reported takeaway**: the winning entries all paired deep learning with classical statistical features. Arc's own wrap-up states that pure end-to-end neural networks did not yet outperform hybrid models. As of this entry none of the four winning entries has released code or a methods paper; the `TransPert` manuscript is described as forthcoming.
+
+- **[Launch]** Arc Institute launches its inaugural virtual cell competition (**Arc Institute 2025**) [[announcement](https://arcinstitute.org/news/virtual-cell-challenge-2025)]
+
+- **[Commentary]** Virtual Cell Challenge: Toward a Turing Test for the Virtual Cell (**Cell Commentary 2025**) [[paper](https://www.cell.com/cell/fulltext/S0092-8674(25)00675-0)]
+
+- **[Data]** Behind the Data of the Virtual Cell Challenge (**Arc Institute 2025**) [[post](https://arcinstitute.org/news/behind-the-data-virtual-cell-challenge)]
+
+- **[Results]** Virtual Cell Challenge 2025 Wrap-Up: Winners and Reflections (**Arc Institute 2025**) [[post](https://arcinstitute.org/news/virtual-cell-challenge-2025-wrap-up)]
+
+- **[Evaluation Code]** cell-eval: the metrics suite used to score submissions [[code](https://github.com/ArcInstitute/cell-eval)] ![GitHub stars](https://img.shields.io/github/stars/ArcInstitute/cell-eval.svg?logo=github&label=Stars)
+
+- **[Metric Analysis]** Effects of Distance Metrics and Scaling on the Perturbation Discrimination Score (**arXiv 2025**) [[paper](https://arxiv.org/abs/2511.16954)]
+
+#### 2nd Edition (2026)
+
+The second edition was hosted at [virtualcellchallenge.org](https://virtualcellchallenge.org/), sponsored by NVIDIA, 10x Genomics, and Ultima Genomics. The task specifications below come from the challenge homepage, its [Evaluation page](https://virtualcellchallenge.org/evaluation) and accompanying *Cell* paper; the final results were announced by Arc Institute on 19 November 2026.
+
+- **Question**: does a perturbation model transfer to cell contexts in which it has never seen a perturbation?
+
+- **Task**: multi-context generalization and zero-shot prediction. Participants predict how multiple cell lines respond to specified gene knockdowns, given only non-targeting control profiles for those lines. Predictions are scored against new experimental perturbation data that Arc generates from those cell lines and that no submitted model has trained on.
+
+- **Data**: no net-new training dataset this year. Arc ran CRISPRi Perturb-seq with 10x Flex in six cell lines from different tissues. Participants receive only non-targeting control profiles (18,400 control cells per context: 46 guides × 400 cells) for three anonymized validation contexts (A–C), together with the 300 CRISPRi knockdowns to predict in each; the final test set uses a new 300-perturbation panel in three different contexts (D–F). Participants may train on the H1 hESC data from the 2025 edition plus any other public or private data.
+
+- **Submission format**: one `.vcc` file (an AnnData wrapper built with the `vcc` CLI) covering all three contexts, 400 predicted cells per perturbation, raw counts over 18,533 genes; two scored submissions per team per day.
+
+- **Metrics**: six metrics scored by [`cell-eval2`](https://github.com/ArcInstitute/cell-eval2) on its `vcc2026` profile: perturbation discrimination (`pds`), expression accuracy (`mse`), DE log-fold-change accuracy (`nmae`), DE direction fidelity (`fid`), DE direction reach (`reach`), and DE significance overlap (`jac`); the perturbed gene itself is excluded. Each metric is reference-scaled within its context, with 0 = the cell-context mean baseline and 1 = a real replicate experiment (mean of five disjoint half-splits), so scores above 1 and below 0 are both possible. The overall score is the unweighted mean over six metrics × three contexts. Validation and final-test scores are not comparable, and final-test scores stay hidden until winners are announced. This is a substantial revision of the 2025 PDS/DES/MAE scheme.
+
+- **Submission policy**: entries do not require open weights or code. Arc frames this as a deliberate choice to encourage industry participation alongside academia and individual entrants. It also makes this edition less reproducible than the 2025 one, so treat leaderboard positions as claims rather than as verifiable results.
+
+- **Timeline**: registration opened 4 August 2026, submissions and the live leaderboard opened 20 August 2026, the final test set was released 22 October 2026, submissions closed 5 November 2026, and winners were announced 19 November 2026.
+
+- **Prizes**: the top three models win prizes valued at $100,000, $50,000, and $25,000, each half cash and half NVIDIA Brev credits.
+
+- **Final results (19 November 2026)**: **BioInsight AI Lab (Illumina)** placed first with its CellularAI Algorithm (0.4399), followed by **FlowState** (0.3348) and **X-team (Xaira Therapeutics)** (0.3263). The composite score is normalized between the cell-context mean (0) and an experimental replicate reference (1); it is **not** a 44% accuracy rate. The winning systems relied heavily on transferring perturbation responses from related public screens. [[Official winners and evaluation](https://arcinstitute.org/news/virtual-cell-challenge-2026-wrap-up)]
+
+- **[Homepage]** Virtual Cell Challenge (**Arc Institute 2026**) [[homepage](https://virtualcellchallenge.org/)] [[Virtual Cell Initiative](https://arcinstitute.org/virtual-cell-initiative)]
+
+- **[Paper]** Virtual Cell Challenge 2026: Benchmarking zero-shot generalization across cellular contexts (**Cell 2026**) [[paper](https://doi.org/10.1016/j.cell.2026.08.004)]
+
+- **[Evaluation Code]** cell-eval2: GPU-accelerated scorer and the `vcc2026` metric specification [[code](https://github.com/ArcInstitute/cell-eval2)] ![GitHub stars](https://img.shields.io/github/stars/ArcInstitute/cell-eval2.svg?logo=github&label=Stars) [[metric spec](https://github.com/ArcInstitute/cell-eval2/blob/main/docs/vcc2026_metrics/vcc2026-metrics.pdf)]
+
+- **[Community Baseline]** zero-shot-perturbation: an open, reproducible transfer baseline for the 2026 task (average the same knockdown's response across six public CRISPRi screens, restore the magnitude; validation rank 433, overall 0.137 in Oct 2026) with a leave-one-line-out benchmark scored by `cell-eval2`, a fast pseudobulk evaluator, and noise- and transfer-ceiling code that bounds what any transfer model can reach [[code](https://github.com/MMatinGerami/zero-shot-perturbation)] ![GitHub stars](https://img.shields.io/github/stars/MMatinGerami/zero-shot-perturbation.svg?logo=github&label=Stars)
+
+<a id="virtual-embryo-challenge-neurips-2026"></a>
+### 🐣 Virtual Embryo Challenge (NeurIPS 2026)
+
+The Virtual Embryo Challenge is a NeurIPS 2026 Competition Track entry organized by the Qiu Lab at Stanford with Harvard, UC San Diego, MBZUAI, Carnegie Mellon, GenBio AI, and Vizgen. It moves the perturbation question from cultured cell lines into a developing embryo, and scores prediction across developmental time, 3D position, and gene knockout. Challenge status and evaluation details were refreshed from the official pages on 26 November 2026.
+
+- **Question**: can a generative model predict how an embryo takes shape across space, scale, time, and perturbation?
+
+- **Tasks**: three, scored on shared hidden test sets. Temporal: predict gene-expression distributions at later developmental stages (train on E8.5 and E9.5, validate on E10.5, hidden test at E12.5). Spatial-temporal: jointly predict expression and 3D location across scales, scored separately on the heart and on the whole embryo. Perturbation: predict a held-out knockout from wild-type development plus one observed perturbation (Mab21l2 knockout for training, Gata4 for validation, β-catenin as the hidden test).
+
+- **Data**: one MERFISH resource covering whole embryos and a heart-focused subset, about 1M cells across 11 time points from E6.75 to E12.5. The challenge page says "mammalian" without naming the species; the companion [Virtual Embryo atlas](https://virtualembryo.ai/) is mouse, indexed by Theiler stage.
+
+- **Tracks**: two, scored separately on identical hidden test sets. The Human Team follows a conventional ML competition workflow. The Agent Team requires the run to belong to the coding agent or LLM-driven system: a human may write the initial prompt, but may not inspect intermediate results and feed judgement back in. Because both tracks are scored on the same held-out data, the agent track is a direct comparison against human-designed pipelines.
+
+- **Metrics**: task-specific biological scores are normalized to a reference floor (50) and a split-half experimental reference (100), with an upper cap of 100; scores are not percentages of accuracy. Both tracks use the same hidden test sets. See the [evaluation page](https://virtualembryo.ai/challenge/evaluation) and [leaderboard scoring notes](https://virtualembryo.ai/challenge/leaderboard).
+
+- **Timeline**: portal opened 10 August 2026; starter kit and reference baselines released 15 August; P3 opened 27 October; final submissions closed 25 November at 23:59 AoE (26 November, 12:00 UTC); official evaluation began 26 November. Winners are scheduled to be notified by 1 December and publicly announced at NeurIPS on **12 December 2026**. [[Official timeline](https://virtualembryo.ai/challenge/timeline)]
+
+- **Status (26 November 2026)**: submissions closed; official scoring and Agent Team evidence review are underway. The final ranking and award recipients have not yet been confirmed. [[Leaderboard](https://virtualembryo.ai/challenge/leaderboard)] [[Rules](https://virtualembryo.ai/challenge/rules)]
+
+- **Prizes**: $112K total from the Laude Institute Moonshots Seed Grant, split into $54K in winner prizes ($27K per track: one $8K first, two $5K second, and three $3K third prizes), an $8K Generality Award for the best single architecture that answers more than one task, $30K in travel awards, and a $20K Community Contribution Award.
+
+- **[Homepage]** The Virtual Embryo Challenge: Generative Modeling of Embryogenesis Across Space, Scale and Time (**NeurIPS 2026 Competition Track**) [[homepage](https://virtualembryo.ai/challenge)] [[atlas](https://virtualembryo.ai/)] [[NeurIPS announcement](https://blog.neurips.cc/2026/07/28/neurips-2026-competitions-announced/)]
+
+- **[Background]** Towards Predictive Virtual Embryos with Genomics and AI (**Nature Methods 2026**) [[paper](https://doi.org/10.1038/s41592-026-03055-4)]
+
+<a id="earlier-community-challenges"></a>
+### 🗂️ Earlier Community Challenges
+
+Closed competitions that are still useful for their datasets, baselines, and lessons about evaluation. Most were hosted by [Open Problems in Single-Cell Analysis](https://openproblems.bio/), whose living benchmark is described in [Luecken et al., Nature Biotechnology 2025](https://www.nature.com/articles/s41587-025-02694-w).
+
+- **[NeurIPS 2023]** Single-cell perturbation prediction: generalizing experimental interventions to unseen contexts (**Open Problems · Kaggle 2023**): predict small-molecule responses in held-out PBMC cell types; the resulting 146-compound dataset and benchmark became OP3. [[event](https://openproblems.bio/events/2023-08_neurips/)] [[Kaggle](https://www.kaggle.com/competitions/open-problems-single-cell-perturbations)] [[benchmark paper](https://doi.org/10.52202/079017-0650)] [[dataset](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE279945)]
+
+- **[NeurIPS 2022]** Multimodal Single-Cell Integration Across Time, Individuals, and Batches (**Open Problems · Kaggle 2022**): predict one modality from another in a 300,000-cell CD34+ hematopoietic stem and progenitor time course, with the test set taken from a later time point than any training data. [[event](https://openproblems.bio/events/2022-08_neurips)] [[Kaggle](https://www.kaggle.com/competitions/open-problems-multimodal)]
+
+- **[NeurIPS 2021]** Multimodal Single-Cell Data Integration (**Open Problems 2021**): modality prediction, modality matching, and joint embedding on bone-marrow CITE-seq and Multiome data. [[event](https://openproblems.bio/events/2021-09_neurips)] [[results paper](https://proceedings.mlr.press/v176/lance22a.html)] [[dataset paper](https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/158f3069a435b314a80bdcb024f8e422-Abstract-round2.html)]
+
+- **[Schmidt Center]** Cancer Immunotherapy Grand Data Science Challenge (**Broad Institute 2023**): predict the effects of held-out T-cell gene knockouts from in vivo Perturb-seq and propose new perturbations; the Hacohen Lab then tested predictions in mouse models. [[challenge](https://www.ericandwendyschmidtcenter.org/cancer-immunotherapy-grand-data-science-challenge)] [[results preprint](https://doi.org/10.64898/2026.05.21.726863)]
+
+- **[Schmidt Center × CrunchDAO]** Obesity ML Competition (**Broad Institute 2025–2026**): predict how CRISPR perturbations shift adipocytes between energy-storing and energy-burning states from single-cell data, in three rounds from December 2025 to July 2026; submissions are closed and top models are slated for lab testing. [[challenge](https://ericandwendyschmidtcenter.org/ml-competitions/obesity-ml-competition)] [[CrunchDAO](https://hub.crunchdao.com/competitions/broad-obesity-1)]
+
+<a id="reports-and-blogs"></a>
+## 📝 Reports and Blogs
+
+- **[Announcement]** International, cross-sector collaboration commits nearly $2 billion to build foundational data for AI models to predict and treat disease: Biohub's Virtual Biology Initiative, with DOE, NIH, Google DeepMind, Isomorphic Labs and Meta (**© by Biohub 2026**) [[announcement](https://biohub.org/news/virtual-biology-initiative-expansion/)] [[DOE release](https://www.energy.gov/science/articles/doe-nih-and-biohub-partner-build-foundational-data-predictive-biological-super)]
+
+- **[Symposium]** AI Proteomics and Virtual Cell (**© by Westlake University 2025**) [[media](https://mp.weixin.qq.com/s/45Evl-tKw9DAY8xdcWSlPg)] [[中文解读](https://mp.weixin.qq.com/s/efB7nMeXLjxEqpfbhv8AWg?scene=1)]
+
+- **[Report]** Projections at the Frontier: Snapshot 2025 (**© by Decoding Bio's Team 2025**) [[slide](https://drive.google.com/file/d/15ku6sly5P9yjehvMnfrija8F2oFl7koR/view)] [[中文解读](https://mp.weixin.qq.com/s/XMtP2LZJIAl6a3nDsw-AEQ?scene=1&click_id=10)]
+
+- **[Post]** Chan Zuckerberg Initiative's rBio Uses Virtual Cells to Train AI, Bypassing Lab Work (**© by Michael Nuñez 2025**) [[blog](https://venturebeat.com/ai/chan-zuckerberg-initiatives-rbio-uses-virtual-cells-to-train-ai-bypassing-lab-work)]
+
+<details>
+<summary><b>More reports and blogs (5)</b></summary>
+
+- **[Blog]** AI's Next Frontier: Modeling Life Itself (**© by Chan Zuckerberg Initiative 2025**) [[blog](https://www.freethink.com/artificial-intelligence/virtual-cells)] [[中文解读](https://mp.weixin.qq.com/s/nVJDT3LqzRY6QZUU6odNLQ)]
+
+- **[Blog]** The State of Research on Virtual Cell Modeling (**© by Will Connell 2025**) [[blog](https://behindbioml.substack.com/p/the-state-of-research-on-virtual)]
+
+- **[Blog]** What Are Virtual Cells? Learning "Universal Representations" of Life's Fundamental Unit (**© by Elliot Hershberg 2025**) [[blog](https://centuryofbio.com/p/virtual-cell)]
+
+- **[中文 Blog]** 什么是虚拟细胞：AI 生物学的“登月时刻”和“苦涩教训” (**© by 范阳 2025**) [[blog](https://mp.weixin.qq.com/s/vmXIwW1XNCOVinI31Eh1Bw)]
+
+- **[Introduction]** Virtual Cells (**© by Udara Jay 2025**) [[blog](https://udara.io/science/virtual-cells)]
+
+</details>
+
+<a id="videos"></a>
+## 🎥 Videos
+
+- **[Arc Institute]** Predicting Cellular Responses to Perturbation across Diverse Contexts with STATE [[YouTube](https://www.youtube.com/watch?v=rPWzpPf-3N0)]
+
+- **[Valence Labs]** Virtual Cells: Predict, Explain, Discover [[YouTube](https://www.youtube.com/watch?v=QSfVjsa1i4g)]
+
+- **[EPFL]** Virtual Cells and Digital Twins: AI in Personalized Medicine [[YouTube](https://www.youtube.com/watch?v=AJL7fMYvCKE)]
+
+<details>
+<summary><b>More videos (4)</b></summary>
+
+- **[SciLifeLab]** Emma Lundberg: AI Virtual Cells Could Revolutionize Biological Science [[YouTube](https://www.youtube.com/watch?v=Ifc1FDdDlvw)]
+
+- **[Chan Zuckerberg Initiative]** AI Virtual Cell Models: How AI is Accelerating Science [[YouTube](https://www.youtube.com/watch?v=bzSdgzDVpq4)]
+
+- **[Chan Zuckerberg Initiative]** CZI's Vision for AI-Powered "Virtual Cells" [[YouTube](https://www.youtube.com/watch?v=DxVL0oVMr60)]
+
+- **[Podcast]** Google DeepMind CEO: We Want to Build a Virtual Cell [[YouTube](https://www.youtube.com/watch?v=CEOOMYxMvY4)]
+
+</details>
+
+<a id="historical-and-foundational-works"></a>
+## 🕰️ Historical and Foundational Works
+
+- **[HPA Cell Atlas]** `[Morphology]` A subcellular map of the human proteome (**Science 2017**) [[paper](https://doi.org/10.1126/science.aal3321)] [[resource](https://www.proteinatlas.org/humanproteome/subcellular)]
+
+- **[OpenCell]** `[Morphology]` OpenCell: Endogenous tagging for the cartography of human cellular organization (**Science 2022**) [[paper](https://doi.org/10.1126/science.abi6983)] [[dataset](https://registry.opendata.aws/czb-opencell/)]
+
+- **[Genome-scale Perturb-seq]** `[Perturbation]` Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq (**Cell 2022**) [[paper](https://doi.org/10.1016/j.cell.2022.05.013)] [[code](https://github.com/thomasmaxwellnorman/Perturbseq_GI)]
+
+- **[GEARS]** `[Perturbation]` Predicting transcriptional outcomes of novel multigene perturbations with GEARS (**Nature Biotechnology 2023**) [[paper](https://www.nature.com/articles/s41587-023-01905-6)] [[code](https://github.com/snap-stanford/GEARS)] ![GitHub stars](https://img.shields.io/github/stars/snap-stanford/GEARS.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/snap-stanford/GEARS)]
+
+- **[Geneformer]** `[Foundation Model]` Transfer Learning Enables Predictions in Network Biology (**Nature 2023**) [[paper](https://doi.org/10.1038/s41586-023-06139-9)] [[code](https://huggingface.co/ctheodoris/Geneformer)] [[documentation](https://geneformer.readthedocs.io/)]
+
+- **[CellOT]** `[Perturbation]` Learning Single-Cell Perturbation Responses Using Neural Optimal Transport (**Nature Methods 2023**) [[paper](https://www.nature.com/articles/s41592-023-01969-x)] [[code](https://github.com/bunnech/cellot)] ![GitHub stars](https://img.shields.io/github/stars/bunnech/cellot.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/bunnech/cellot)]
+
+<details>
+<summary><b>More historical and foundational works (23)</b></summary>
+
+- **[CPA]** `[Perturbation]` Predicting cellular responses to complex perturbations in high-throughput screens (**Molecular Systems Biology 2023**) [[paper](https://doi.org/10.15252/msb.202211517)] [[code](https://github.com/theislab/cpa)] ![GitHub stars](https://img.shields.io/github/stars/theislab/cpa.svg?logo=github&label=Stars)
+
+- **[CellOracle]** `[Gene Regulation]` `[Perturbation]` Dissecting cell identity via network inference and in silico gene perturbation (**Nature 2023**) [[paper](https://doi.org/10.1038/s41586-022-05688-9)] [[code](https://github.com/morris-lab/CellOracle)] ![GitHub stars](https://img.shields.io/github/stars/morris-lab/CellOracle.svg?logo=github&label=Stars)
+
+- **[chemCPA]** `[Perturbation]` Predicting Cellular Responses to Novel Drug Perturbations at a Single-Cell Resolution (**NeurIPS 2022**) [[paper](https://proceedings.neurips.cc/paper_files/paper/2022/hash/aa933b5abc1be30baece1d230ec575a7-Abstract-Conference.html)] [[code](https://github.com/theislab/chemCPA)] ![GitHub stars](https://img.shields.io/github/stars/theislab/chemCPA.svg?logo=github&label=Stars)
+
+- **[scBERT]** `[Foundation Model]` scBERT as a large-scale pretrained deep language model for cell type annotation of single-cell RNA-seq data (**Nature Machine Intelligence 2022**) [[paper](https://doi.org/10.1038/s42256-022-00534-z)] [[code](https://github.com/TencentAILabHealthcare/scBERT)] ![GitHub stars](https://img.shields.io/github/stars/TencentAILabHealthcare/scBERT.svg?logo=github&label=Stars)
+
+- **[Review]** `[Perturbation]` Machine learning for perturbational single-cell omics (**Cell Systems 2021**) [[paper](https://doi.org/10.1016/j.cels.2021.05.016)]
+
+- **[scGen]** `[Perturbation]` scGen predicts single-cell perturbation responses (**Nature Methods 2019**) [[paper](https://doi.org/10.1038/s41592-019-0494-8)] [[code](https://github.com/theislab/scgen)] ![GitHub stars](https://img.shields.io/github/stars/theislab/scgen.svg?logo=github&label=Stars)
+
+- **[Norman 2019]** `[Perturbation]` Exploring genetic interaction manifolds constructed from rich single-cell phenotypes (**Science 2019**) [[paper](https://doi.org/10.1126/science.aax4438)] [[dataset](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE133344)]
+
+- **[scVI]** `[Representation Learning]` Deep generative modeling for single-cell transcriptomics (**Nature Methods 2018**) [[paper](https://doi.org/10.1038/s41592-018-0229-2)] [[code](https://github.com/scverse/scvi-tools)] ![GitHub stars](https://img.shields.io/github/stars/scverse/scvi-tools.svg?logo=github&label=Stars)
+
+- **[Perturb-seq 2016]** `[Perturbation]` Perturb-Seq: Dissecting Molecular Circuits with Scalable Single-Cell RNA Profiling of Pooled Genetic Screens (**Cell 2016**) [[paper](https://doi.org/10.1016/j.cell.2016.11.038)] · companion: A Multiplexed Single-Cell CRISPR Screening Platform Enables Systematic Dissection of the Unfolded Protein Response (**Cell 2016**) [[paper](https://doi.org/10.1016/j.cell.2016.11.048)] [[dataset](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE90546)]
+
+- **[tGPT]** `[Foundation Model]` Generative Pretraining from Large-Scale Transcriptomes for Single-Cell Deciphering (**iScience 2023**) [[paper](https://doi.org/10.1016/j.isci.2023.106536)] [[code](https://github.com/deeplearningplus/tGPT)] ![GitHub stars](https://img.shields.io/github/stars/deeplearningplus/tGPT.svg?logo=github&label=Stars) [[ask deepwiki](https://deepwiki.com/deeplearningplus/tGPT)]
+
+- `[Virtual Cell]` Building the Next Generation of Virtual Cells to Understand Cellular Biology (**Biophysical Journal 2023**) [[paper](https://doi.org/10.1016/j.bpj.2023.04.006)]
+
+- **[Research Highlight]** `[Virtual Cell]` Simulating a Whole Cell (**Nature Methods 2022**) [[paper](https://doi.org/10.1038/s41592-022-01429-y)]
+
+- **[sciPENN]** `[Protein]` A Multi-Use Deep Learning Method for CITE-seq and Single-Cell RNA-seq Data Integration with Cell Surface Protein Prediction and Imputation (**Nature Machine Intelligence 2022**) [[paper](https://doi.org/10.1038/s42256-022-00545-w)] [[code](https://github.com/jlakkis/sciPENN)] ![GitHub stars](https://img.shields.io/github/stars/jlakkis/sciPENN.svg?logo=github&label=Stars)
+
+- **[totalVI]** `[Protein]` Joint Probabilistic Modeling of Single-Cell Multi-Omic Data with totalVI (**Nature Methods 2021**) [[paper](https://doi.org/10.1038/s41592-020-01050-x)] [[code](https://github.com/scverse/scvi-tools)] ![GitHub stars](https://img.shields.io/github/stars/scverse/scvi-tools.svg?logo=github&label=Stars)
+
+- **[cTP-net]** `[Protein]` Surface Protein Imputation from Single Cell Transcriptomes by Deep Neural Networks (**Nature Communications 2020**) [[paper](https://doi.org/10.1038/s41467-020-14391-0)] [[code](https://github.com/zhouzilu/cTPnet)] ![GitHub stars](https://img.shields.io/github/stars/zhouzilu/cTPnet.svg?logo=github&label=Stars)
+
+- **[CITE-seq]** `[Protein]` Simultaneous Epitope and Transcriptome Measurement in Single Cells (**Nature Methods 2017**) [[paper](https://doi.org/10.1038/nmeth.4380)]
+
+- **[Comment]** Personalized Medicine: Time for One-Person Trials (**Nature Comment 2015**) [[paper](https://doi.org/10.1038/520609a)]
+
+- **[Theory]** `[Virtual Cell]` A Whole-Cell Computational Model Predicts Phenotype from Genotype (**Cell 2012**) [[paper](https://doi.org/10.1016/j.cell.2012.05.044)]
+
+- **[Virtual Cell]** The Virtual Cell - A Candidate Co-Ordinator for "Middle-Out" Modelling of Biological Systems (**BIB 2009**) [[paper](https://doi.org/10.1093/bib/bbp010)]
+
+- **[VCell 7.7]** `[Virtual Cell]` Virtual Cell Modelling and Simulation Software Environment (**IET Systems Biology 2008**) [[paper](https://doi.org/10.1049/iet-syb:20080102)] [[software](https://vcell.org/)]
+
+- Quantitative Cell Biology with the Virtual Cell (**Trends in Cell Biology 2003**) [[paper](https://doi.org/10.1016/j.tcb.2003.09.002)]
+
+- **[Review]** The Virtual Cell: A Software Environment for Computational Cell Biology (**Trends in Biotechnology 2001**) [[paper](https://doi.org/10.1016/S0167-7799(01)01740-1)]
+
+- **[Opinion]** Whole-Cell Simulation: A Grand Challenge of the 21st Century (**Trends in Biotechnology 2001**) [[paper](https://doi.org/10.1016/S0167-7799(01)01636-5)]
+
+</details>
+
+<a id="related-resources"></a>
+## 🔗 Related Resources
+
+- **[Virtual Cell Challenge]** Official challenge site for evaluation and community updates [[homepage](https://virtualcellchallenge.org/)]
+
+- **[Virtual Embryo]** Interactive mouse development atlas with 3D reconstructions, annotated sections, and open REST and MCP endpoints [[site](https://virtualembryo.ai/)] [[challenge](https://virtualembryo.ai/challenge)]
+
+- **[Arc Virtual Cell Atlas]** Large-scale perturbation atlas and codebase from Arc Institute [[repo](https://github.com/ArcInstitute/arc-virtual-cell-atlas)]
+
+- **[VCell Software]** Long-running software environment for computational cell biology [[site](https://vcell.org/)]
+
+- **[Noetik OCTO-vc]** Technical report and demo for virtual cells in tissue [[report](https://www.noetik.ai/octo-vc)] [[demo](https://celleporter.noetik.ai/)]
+
+- **[Tahoe-100M vs. SEA-AD Notebook]** Worked notebook that reads Tahoe-100M's pseudobulk differential-expression tables for its three glial lines (H4, SW 1088, A-172) and scores all 379 drugs against the SEA-AD astrocyte signature of Alzheimer's progression; it then shows the reversal score mostly tracks one ribosomal-gene growth axis (Spearman -0.89), so a high score is not evidence of efficacy [[repo](https://github.com/Scigantic/tahoe-seaad-alzheimers)]
+
+<a id="scope"></a>
+## 🎯 Scope
+
+Here, **AIVC** stands for **Artificial Intelligence Virtual Cell**, a term popularized by the *Cell* perspective ["How to Build the Virtual Cell with Artificial Intelligence: Priorities and Opportunities."](https://doi.org/10.1016/j.cell.2024.11.015) The repository is intentionally broad but practical: resources that help researchers understand, model, benchmark, or build virtual cells and related cellular foundation models.
+
+- In scope: virtual cell perspectives, perturbation modeling, single-cell and multimodal foundation models, spatial and morphology modeling, biological AI agents, datasets, benchmarks, and community resources closely connected to virtual cell research.
+- Also included: adjacent work that is broadly useful for the virtual cell community, especially when it contributes data, evaluation methods, or modeling tools for cellular systems.
+- Usually out of scope: generic biomedical AI work with weak cell-modeling relevance, low-confidence secondary sources, broken links, or items that do not add clear value beyond more central references already listed here.
+
+<a id="inclusion-rules"></a>
+## ✅ Inclusion Rules
+
+- **Published papers** come only from the journals and conferences listed in [config/venue_policy.json](https://github.com/Boom5426/Awesome-Virtual-Cell/blob/HEAD/config/venue_policy.json): leading journals, the main tracks of leading ML conferences, and a short list of solid field journals. CI rejects any other venue.
+- **Preprints** are included when they present a new method compared against established baselines, or a new dataset or benchmark. Reviews, perspectives and position papers are added once formally published.
+- **Technical reports** from companies and institutes are included when they are first-party and release a model, dataset or code, or report a quantitative evaluation. A blog that announces a listed paper is linked from that paper. Substantive standalone blogs go to [Reports and Blogs](#reports-and-blogs).
+- Use primary-source links. Include code, datasets, project pages, or Chinese summaries when they are clearly useful.
+- Keep entries concise and broadly reusable for readers who are scanning the field.
+- Use the controlled multi-label [taxonomy](https://github.com/Boom5426/Awesome-Virtual-Cell/blob/HEAD/docs/taxonomy.md); assign tags from the actual task and evidence, not only model names.
+
+<a id="repository-data"></a>
+## 🧰 Repository & Data
+
+These links are mainly for reuse, contribution, and maintenance rather than day-to-day browsing.
+
+- **[Searchable catalog](https://boom5426.github.io/Awesome-Virtual-Cell/)** — filter papers by keyword, year, topic, and publication status.
+- **[Curation record](https://github.com/Boom5426/Awesome-Virtual-Cell/blob/HEAD/data/curation/2026-09-26.json)** — per-paper tagging rationale, source links and code-association checks.
+- **[Structured paper data](https://github.com/Boom5426/Awesome-Virtual-Cell/blob/HEAD/data/papers.json)** — machine-readable JSON backing the Research Papers section.
+- **[Architecture](https://github.com/Boom5426/Awesome-Virtual-Cell/blob/HEAD/docs/architecture.md)** — how structured data, generated views, validation, and automation fit together.
+- **[Automation](https://github.com/Boom5426/Awesome-Virtual-Cell/blob/HEAD/docs/automation.md)** — how literature updates are proposed and validated.
+
+<a id="contributing"></a>
+## 🤝 Contributing
+
+If you want to suggest a paper, dataset, benchmark, blog, or project, open an Issue or Pull Request. Please follow [CONTRIBUTING.md](https://github.com/Boom5426/Awesome-Virtual-Cell/blob/HEAD/CONTRIBUTING.md) for the submission format and quality bar.
+
+<a id="star-history"></a>
+## ⭐ Star History
+
+<p align="center">
+  <a href="https://star-history.com/#Boom5426/Awesome-Virtual-Cell&Date">
+    <img src="https://api.star-history.com/svg?repos=Boom5426/Awesome-Virtual-Cell&type=Date" alt="Star History Chart" />
+  </a>
+</p>
+

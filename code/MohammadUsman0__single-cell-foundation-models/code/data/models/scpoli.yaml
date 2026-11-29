@@ -1,0 +1,27 @@
+id: scpoli
+kind: model
+name: scPoli
+title: Population-level integration of single-cell datasets enables multi-scale analysis across samples
+year: 2023
+venue: Nature Methods
+category: atlas
+tags:
+- scrna-seq
+modality: Single-cell datasets
+inputs:
+- expression
+outputs:
+- cell-embedding
+- cell-type-label
+key: Population-level integration, multi-scale analysis
+links:
+  paper: https://doi.org/10.1038/s41592-023-02035-2
+  code: https://github.com/theislab/scArches
+citation: 'De Donno, Carlo, Soroor Hediyeh-Zadeh, Amir Ali Moinfar, Marco Wagenstetter, Luke Zappia, Mohammad
+  Lotfollahi, and Fabian J. Theis. "Population-level integration of single-cell datasets enables multi-scale
+  analysis across samples." Nature Methods 20, no. 11 (2023): 1683-1692.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41592-023-02035-2
+review_basis: abstract
+reviewed: false

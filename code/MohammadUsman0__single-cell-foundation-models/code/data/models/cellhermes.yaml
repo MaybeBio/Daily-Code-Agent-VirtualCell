@@ -1,0 +1,36 @@
+id: cellhermes
+kind: model
+name: CellHermes
+title: 'Language may be all omics needs: Harmonizing multimodal data for omics understanding with CellHermes'
+year: 2025
+venue: bioRxiv
+category: llm
+tags:
+- llm
+- multi-omics
+- text
+modality: Multi-omics + text
+architecture: LLM
+inputs:
+- text
+- expression
+- prior-network
+outputs:
+- cell-embedding
+- gene-embedding
+- cell-type-label
+- perturbation-response
+- text
+architecture_family: llm
+key: Harmonizes multimodal omics data via language for omics understanding.
+links:
+  paper: https://www.biorxiv.org/content/10.1101/2025.11.07.687322v1
+  code: https://github.com/theislab/CellHermes
+citation: 'Gao, Yicheng, Weixu Wang, Yuheng Zhao, Kejing Dong, Caihua Shan, Weizhong Zheng, Till Richter
+  et al. "Language may be all omics needs: Harmonizing multimodal data for omics understanding with CellHermes."
+  bioRxiv (2025).'
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.1101/2025.11.07.687322v1
+review_basis: abstract
+reviewed: false

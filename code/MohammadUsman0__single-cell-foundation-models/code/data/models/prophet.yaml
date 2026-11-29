@@ -1,0 +1,27 @@
+id: prophet
+kind: model
+name: Prophet
+title: Scalable and universal prediction of cellular phenotypes enables in silico experiments
+year: 2024
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+inputs:
+- perturbation
+outputs:
+- perturbation-response
+perturbation_type:
+- genetic
+- chemical
+generalization:
+- unseen-perturbation
+- unseen-cell-context
+links:
+  paper: https://www.biorxiv.org/content/10.1101/2024.08.12.607533v2.full.pdf
+  code: https://github.com/theislab/prophet
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.1101/2024.08.12.607533v2.full.pdf
+review_basis: abstract
+reviewed: false

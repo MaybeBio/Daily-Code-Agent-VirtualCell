@@ -41,11 +41,15 @@ The Space keeps the pages it builds in memory: the registry, the boards, the
 persisted results and their HTML. A page load asks the Hub only for the hash of
 the results file, and builds the pages again when it changed. Each view is
 rendered once per results file, for a page load or a click on a pill, with no
-reload and no new fetch. Until the first page load ends, one loader stands in
-for the pages.
+reload and no new fetch. After the first page load of new pages, a background
+thread renders every view, so a click on a pill finds its view ready. A click is
+one direct request, not a job in the queue. The pills share one event: a click
+made while another one runs waits, and only the last waiting click runs. Until
+the first page load ends, one loader stands in for the pages.
 """
 
 import os
+import threading
 import traceback
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -79,7 +83,7 @@ from evaluator import (
     score_all,
     scoreable_tasks,
 )
-from leaderboard import RESERVED_COLUMNS, source_repositories
+from leaderboard import RESERVED_COLUMNS, best_of_hvg, source_repositories
 from render import (
     CREDIT,
     VERSION_PARAM,
@@ -112,6 +116,7 @@ from results import (
     results_hash,
     task_rows,
     version_rows,
+    without_hvg,
 )
 from submit_api import (
     ERROR,
@@ -150,9 +155,12 @@ TAB_IDS = ("leaderboard", "tasks", "submit", "contribute", "method")
 LEGACY_TABS = {"boards": "leaderboard", "board": "leaderboard"}
 DEFAULT_MODALITY = "bulk-rna"
 SHOW = "show"
+BEST = "best"
 HIDE = "hide"
 TOGGLE_CHOICES = [("Show", SHOW), ("Hide", HIDE)]
-VIEW_CACHE_SIZE = 128
+HVG_CHOICES = [("Show", SHOW), ("Best", BEST), ("Hide", HIDE)]
+DEFAULT_VIEW = (DEFAULT_MODALITY, ALL, ALL, BEST, SHOW)
+VIEW_CACHE_SIZE = 1024
 
 THEME = gr.themes.Base(
     font=[gr.themes.LocalFont("IBM Plex Sans", weights=(400, 700)), "sans-serif"],
@@ -160,11 +168,15 @@ THEME = gr.themes.Base(
 )
 
 VIEW_URL_JS = """
-(modality, area, task, hvg, pub) => {
+(modality, area, task, hvg, pub, board) => {
+  const view = [modality, area, task, hvg, pub].join("|");
+  if (board?.includes(`data-view="${view}"`)) {
+    document.documentElement.classList.remove("pm-loading");
+  }
   const url = new URL(window.location.href);
   const values = { modality, area, task, hvg, public: pub };
   const defaults = {
-    modality: "bulk-rna", area: "all", task: "all", hvg: "show", public: "show",
+    modality: "bulk-rna", area: "all", task: "all", hvg: "best", public: "show",
   };
   for (const [key, value] of Object.entries(values)) {
     if (!value || value === defaults[key]) url.searchParams.delete(key);
@@ -176,6 +188,11 @@ VIEW_URL_JS = """
 """
 RELOAD_AFTER_EVALUATION_JS = "() => { window.pmReload = true; }"
 PAGE_READY_JS = '() => document.documentElement.classList.add("pm-ready")'
+CLEAR_LOADING_JS = '() => document.documentElement.classList.remove("pm-loading")'
+RELOAD_NOTE = (
+    '<div class="pm-card"><p class="pm-empty">This page is out of date. '
+    "Please reload it.</p></div>"
+)
 
 SUBMIT_HEAD = (
     '<div class="pm-head"><div><h1>Submit a model</h1>'
@@ -284,6 +301,16 @@ TABLE_SORT_JS = """
     const wrap = table.parentElement;
     wrap.scrollLeft = query ? wrap.scrollWidth : 0;
   });
+  document.addEventListener("input", (event) => {
+    if (!event.target.closest("#pm-controls")) return;
+    document.documentElement.classList.add("pm-loading");
+  });
+  document.addEventListener("mouseover", (event) => {
+    const best = event.target.closest('#pm-hvg [data-testid="Best-radio-label"]');
+    if (!best) return;
+    best.title = "One row per model: its plain row or its + HVG row, " +
+      "whichever has the higher Elo on this view.";
+  });
 
   const showTab = (tab) => {
     const button = Array.from(
@@ -364,6 +391,7 @@ def _registry_by_id(version: Version) -> dict[str, dict]:
 
 
 PageState = tuple[dict[str, dict], list[Board], pd.DataFrame, Version]
+View = tuple[str, str, str, str, str]
 
 
 def _page_state(version: Version = CURRENT, revision: str | None = None) -> PageState:
@@ -406,6 +434,7 @@ class Pages:
     about: str
     history: str
     cta: str
+    warm_up_started: bool = False
 
 
 PAGES_BY_VERSION: dict[str, Pages] = {}
@@ -735,39 +764,99 @@ def _view_name(by_id: dict[str, dict], modality: str, area: str, category: str) 
     )
 
 
+def _marker(modality: str, area: str, category: str, hvg: str, public: str) -> str:
+    """A hidden marker of the pills a board answers."""
+    return (
+        f'<span hidden data-view="{modality}|{area}|{category}|{hvg}|{public}"></span>'
+    )
+
+
 @lru_cache(maxsize=VIEW_CACHE_SIZE)
 def _view_html(
     pages: Pages, modality: str, area: str, category: str, hvg: str, public: str
 ) -> str:
-    """The tables of one view, rendered once per state of the results file."""
+    """The tables of one view after a marker of its pills, once per results file."""
     by_id, _, df, _ = pages.state
     board = view_board(by_id, modality, area, category)
     if public == HIDE:
         board = without_public(board, by_id)
+    if hvg == HIDE:
+        df = without_hvg(df)
+    elif hvg == BEST:
+        df = best_of_hvg(df, by_id, board)
     name = _view_name(by_id, modality, area, category)
-    return render_view(board, df, by_id, name, hvg != HIDE)
+    tables = render_view(board, df, by_id, name)
+    return _marker(modality, area, category, hvg, public) + tables
 
 
-def _render_view(
-    pages: Pages | None, modality: str, area: str, category: str, hvg: str, public: str
-) -> str:
-    """The tables of the view the pills select, on the version on screen.
+def _views_of(by_id: dict[str, dict]) -> list[View]:
+    """Every combination of the pills, the fewest clicks from the default first."""
+    views = [
+        (modality, area, category, hvg, public)
+        for _, modality in modality_choices(by_id)
+        for _, area in area_choices(by_id, modality)
+        for _, category in category_choices(by_id, modality)
+        for hvg in (SHOW, BEST, HIDE)
+        for public in (SHOW, HIDE)
+    ]
+    return sorted(
+        views,
+        key=lambda view: sum(pill != usual for pill, usual in zip(view, DEFAULT_VIEW)),
+    )
 
-    A pill clicked before the page has loaded has no pages yet, and changes nothing.
+
+def _is_kept(pages: Pages) -> bool:
+    """Are ``pages`` the ones kept for their board version?"""
+    return PAGES_BY_VERSION.get(pages.state[3].number) is pages
+
+
+def _render_every_view(pages: Pages) -> None:
+    """Render every view of ``pages`` into the cache, while they stay kept."""
+    for view in _views_of(pages.state[0]):
+        if not _is_kept(pages):
+            return
+        try:
+            _view_html(pages, *view)
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+
+
+def _warm_up(pages: Pages) -> None:
+    """Render every view of newly kept ``pages`` in a background thread, once."""
+    if pages.warm_up_started or not _is_kept(pages):
+        return
+    pages.warm_up_started = True
+    threading.Thread(target=_render_every_view, args=(pages,), daemon=True).start()
+
+
+def _on_pill(
+    pages: Pages | None,
+    shown: str | None,
+    modality: str,
+    area: str,
+    category: str,
+    hvg: str,
+    public: str,
+):
+    """The view of the pills; a new modality brings its own area and task pills.
+
+    ``shown`` is the modality on screen. When the modality pill differs from it,
+    the area and task pills get the choices of the new modality, both on All.
+    Gradio drops the pages of a session whose heartbeat stopped (a laptop asleep, a
+    new network) once they are an hour old. A click then shows a note that asks for
+    a reload, after the marker of the pills, so the fade ends.
     """
     if pages is None:
-        return gr.skip()
-    return _view_html(pages, modality, area, category, hvg, public)
-
-
-def _on_modality(pages: Pages, modality: str, hvg: str, public: str):
-    """A new modality brings its own area and task pills, both back on All."""
-    by_id = pages.state[0]
-    return (
-        gr.Radio(choices=area_choices(by_id, modality), value=ALL),
-        gr.Radio(choices=category_choices(by_id, modality), value=ALL),
-        _render_view(pages, modality, ALL, ALL, hvg, public),
-    )
+        board = _marker(modality, area, category, hvg, public) + RELOAD_NOTE
+        return gr.skip(), gr.skip(), board, gr.skip()
+    areas, tasks = gr.skip(), gr.skip()
+    if modality != shown:
+        by_id = pages.state[0]
+        areas = gr.Radio(choices=area_choices(by_id, modality), value=ALL)
+        tasks = gr.Radio(choices=category_choices(by_id, modality), value=ALL)
+        area, category = ALL, ALL
+    board = _view_html(pages, modality, area, category, hvg, public)
+    return areas, tasks, board, modality
 
 
 def _viewed_version(params: dict) -> Version:
@@ -782,20 +871,21 @@ def _init(request: gr.Request):
     """Fill every page from the kept pages, on the tab and the view the query asks.
 
     The pages are returned too, so a click on a pill shows its view without a
-    new fetch.
+    new fetch, and so is the modality on screen. New pages render their other
+    views in the background, after the view of this page load.
     """
     params = dict(request.query_params) if request else {}
     pages = _pages(_viewed_version(params))
     by_id, boards, _, version = pages.state
     tab = _landing_tab(params)
     modality, area, category = _initial_view(params, by_id, boards)
-    hvg = HIDE if params.get("hvg") == HIDE else SHOW
+    hvg = params["hvg"] if params.get("hvg") in (SHOW, HIDE) else BEST
     public = HIDE if params.get("public") == HIDE else SHOW
-    return (
+    page = (
         gr.Tabs(selected=tab),
         nav_html(tab, version),
         pages.hero,
-        _render_view(pages, modality, area, category, hvg, public),
+        _view_html(pages, modality, area, category, hvg, public),
         gr.Radio(choices=modality_choices(by_id), value=modality),
         gr.Radio(choices=area_choices(by_id, modality), value=area),
         gr.Radio(choices=category_choices(by_id, modality), value=category),
@@ -806,12 +896,16 @@ def _init(request: gr.Request):
         pages.about,
         pages.history,
         pages.cta,
+        modality,
     )
+    _warm_up(pages)
+    return page
 
 
 def build_demo() -> gr.Blocks:
     with gr.Blocks(title="PRIMO Benchmark", fill_width=True) as demo:
         page_state = gr.State(None)
+        shown_modality = gr.State(None)
         gr.HTML(page_loader(), padding=False, elem_id="pm-loader")
         with gr.Column(elem_id="pm-site"):
             nav = gr.HTML(padding=False)
@@ -830,9 +924,10 @@ def build_demo() -> gr.Blocks:
                             label="Task", elem_classes=["pm-seg", "pm-seg--line"]
                         )
                         hvg_f = gr.Radio(
-                            TOGGLE_CHOICES,
-                            value=SHOW,
+                            HVG_CHOICES,
+                            value=BEST,
                             label="+ HVG models",
+                            elem_id="pm-hvg",
                             elem_classes=["pm-seg", "pm-seg--minor"],
                         )
                         public_f = gr.Radio(
@@ -842,7 +937,7 @@ def build_demo() -> gr.Blocks:
                             visible=False,
                             elem_classes=["pm-seg", "pm-seg--minor"],
                         )
-                    board_html = gr.HTML(padding=False)
+                    board_html = gr.HTML(padding=False, elem_id="pm-board")
                     history = gr.HTML(padding=False)
                     cta = gr.HTML(padding=False)
                 with gr.Tab("Tasks", id="tasks"):
@@ -960,19 +1055,17 @@ def build_demo() -> gr.Blocks:
         modality_in.change(_download_help, modality_in, download_md)
 
         pills = [modality_f, area_f, task_f, hvg_f, public_f]
-        modality_f.input(
-            _on_modality,
-            [page_state, modality_f, hvg_f, public_f],
-            [area_f, task_f, board_html],
+        pill_event = gr.on(
+            [pill.input for pill in pills],
+            _on_pill,
+            [page_state, shown_modality, *pills],
+            [area_f, task_f, board_html, shown_modality],
             show_progress="hidden",
-        ).then(None, pills, None, js=VIEW_URL_JS)
-        for pill in pills[1:]:
-            pill.input(
-                _render_view,
-                [page_state, *pills],
-                board_html,
-                show_progress="hidden",
-            ).then(None, pills, None, js=VIEW_URL_JS)
+            queue=False,
+            trigger_mode="always_last",
+        )
+        pill_event.then(None, [*pills, board_html], None, js=VIEW_URL_JS)
+        pill_event.failure(None, js=CLEAR_LOADING_JS)
         demo.load(
             _init,
             None,
@@ -987,6 +1080,7 @@ def build_demo() -> gr.Blocks:
                 about_md,
                 history,
                 cta,
+                shown_modality,
             ],
             show_progress="hidden",
         ).then(None, js=PAGE_READY_JS)

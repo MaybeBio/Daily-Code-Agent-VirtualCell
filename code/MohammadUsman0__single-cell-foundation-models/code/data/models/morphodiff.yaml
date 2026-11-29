@@ -1,0 +1,23 @@
+id: morphodiff
+kind: model
+name: MorphoDiff
+title: 'MorphoDiff: Cellular Morphology Painting with Diffusion Models'
+year: 2025
+venue: ICLR
+category: morphology
+tags:
+- imaging
+- generative
+inputs:
+- perturbation
+outputs:
+- image
+architecture_family: diffusion
+links:
+  paper: https://openreview.net/forum?id=PstM8YfhvI
+  code: https://github.com/bowang-lab/MorphoDiff
+added: '2026-06-02'
+reviewed: false
+review_basis: abstract
+sources:
+- https://openreview.net/forum?id=PstM8YfhvI

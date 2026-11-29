@@ -1,0 +1,39 @@
+id: omiclip-loki
+kind: model
+name: OmiCLIP / Loki
+aliases:
+- OmiCLIP
+title: A visual–omics foundation model to bridge histopathology with spatial transcriptomics
+year: 2025
+venue: Nature Methods
+category: spatial
+tags:
+- spatial
+- histology
+- imaging
+- scrna-seq
+modality: Histopathology Image + Spatial Transcriptomics
+architecture: Visual-Omics (Contrastive Learning)
+inputs:
+- expression
+- histology-image
+- spatial-coordinates
+outputs:
+- cell-type-label
+- expression-prediction
+architecture_family: contrastive-dual-encoder
+key: Links histology images and spatial transcriptomics by turning expression into text 'sentences'; used
+  for cell-type decomposition, expression prediction and image–transcriptomics retrieval.
+links:
+  paper: https://doi.org/10.1038/s41592-025-02707-1
+  code: https://github.com/GuangyuWangLab2021/Loki
+citation: 'Chen, Weiqing, Pengzhi Zhang, Tu N. Tran, Yiwei Xiao, Shengyu Li, Vrutant V. Shah, Hao Cheng
+  et al. "A visual–omics foundation model to bridge histopathology with spatial transcriptomics." Nature
+  Methods (2025): 1-15.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41592-025-02707-1
+review_basis: abstract
+reviewed: false
+review_notes:
+- merged duplicate row 'OmiCLIP' with the same title

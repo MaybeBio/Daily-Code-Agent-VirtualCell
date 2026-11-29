@@ -1,0 +1,25 @@
+id: omnipert
+kind: model
+name: OmniPert
+title: 'OmniPert: A Deep Learning Foundation Model for Predicting Responses to Genetic and Chemical Perturbations
+  in Single Cancer Cells'
+year: 2025
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- drug-response
+outputs:
+- perturbation-response
+perturbation_type:
+- genetic
+- chemical
+links:
+  paper: https://doi.org/10.1101/2025.07.02.662744
+citation: 'Taj, Farzan, and Lincoln D Stein. "OmniPert: A Deep Learning Foundation Model for Predicting
+  Responses to Genetic and Chemical Perturbations in Single Cancer Cells." bioRxiv (2025).'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2025.07.02.662744
+review_basis: abstract
+reviewed: false

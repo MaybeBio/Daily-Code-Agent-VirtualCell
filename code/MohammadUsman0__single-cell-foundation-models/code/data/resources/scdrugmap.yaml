@@ -1,0 +1,26 @@
+id: scdrugmap
+kind: resource
+type: benchmark
+title: 'scDrugMap: benchmarking large foundation models for drug response prediction'
+year: 2025
+venue: Nature Communications
+tags:
+- perturbation
+- drug-response
+links:
+  paper: https://www.nature.com/articles/s41467-025-67481-2
+evaluates:
+- scfoundation
+- scgpt
+- uce
+- cellplm
+- scbert
+- tgpt
+- geneformer
+- celllm
+findings: scFoundation is best when data are pooled, UCE when fine-tuned across datasets, and scGPT zero-shot.
+added: '2026-06-02'
+sources:
+- https://www.nature.com/articles/s41467-025-67481-2
+review_basis: paper
+reviewed: false

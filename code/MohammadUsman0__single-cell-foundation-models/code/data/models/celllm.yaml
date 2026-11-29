@@ -1,0 +1,30 @@
+id: celllm
+kind: model
+name: CellLM
+title: Large-scale cell representation learning via divide-and-conquer contrastive learning
+year: 2023
+venue: arXiv
+category: scrna
+tags:
+- scrna-seq
+architecture: Divide-and-Conquer Contrastive Learning
+task: Cell Representation Learning
+inputs:
+- expression
+outputs:
+- cell-type-label
+- perturbation-response
+key: 50M-parameter cell language model trained on 2M normal and cancer cells, using divide-and-conquer
+  contrastive learning to allow large batches.
+links:
+  paper: https://arxiv.org/abs/2306.04371
+model_card:
+  params: '>50M'
+  pretraining_cells: 2M
+citation: Zhao, Suyuan, Jiahuan Zhang, and Zaiqing Nie. "Large-scale cell representation learning via
+  divide-and-conquer contrastive learning." arXiv preprint arXiv:2306.04371 (2023).
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2306.04371
+review_basis: paper
+reviewed: false

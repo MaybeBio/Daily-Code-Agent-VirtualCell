@@ -6,7 +6,9 @@ lines' pairs above random, and the inputs' readers fail closed."""
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -28,14 +30,23 @@ CONFIG = {
                   "lines_per_step": 4, "rows_per_line": 64, "learning_rate": 1.0e-2,
                   "backbone_learning_rate": 1.0e-3, "weight_decay": 0.0,
                   "geneeffect_weights": [1.0]},
-    "eval": {"rows_per_chunk": 64, "genes_per_chunk": 16},
+    "eval": {"rows_per_chunk": 64, "genes_per_chunk": 16, "other_lines": 1},
     "line_term": None,
 }  # fmt: skip
 SIDES = {"train": 8, "val": 4, "test": 4}
 LINE_CONFIG = CONFIG | {
     "line_term": {"reference_lines": 3, "max_epochs": 4, "patience": 2,
-                  "learning_rate": 1.0e-2, "own_expression": True, "gene_in_line": {}}
+                  "learning_rate": 1.0e-2, "own_expression": True, "gene_in_line": {},
+                  "joint": False, "input": "model", "cross_line": None,
+                  "pair_in_line": False}
 }  # fmt: skip
+
+CROSS_CONFIG = LINE_CONFIG | {
+    "line_term": LINE_CONFIG["line_term"]
+    | {"cross_line": {"weight": 0.5, "examples_per_step": 32}}
+}
+
+JOINT_CONFIG = CROSS_CONFIG | {"line_term": CROSS_CONFIG["line_term"] | {"joint": True}}
 
 
 def world(seed: int = 0) -> tuple[embedding.Data, np.ndarray, np.ndarray]:
@@ -133,7 +144,9 @@ def test_the_model_learns_geneeffect_and_ranks_held_out_pairs():
     assert result["phases"][0]["val_recall_top10"] > 0.2
     phases = result["phases"]
     assert [p["phase"] for p in phases] == ["frozen", "trained further"]
-    assert result["chosen"] == int(np.argmax([p["val_recall_top10"] for p in phases]))
+    assert result["chosen"] == embedding.choose_phase(phases)
+    assert all(p["val_recall_se"] >= 0 and np.isfinite(p["val_own_minus_other_line"])
+               for p in phases)  # fmt: skip
     assert np.isfinite(result["scores"]).all()
     assert result["line_term"] is None
     # the controls: with the fit lines' mean input a pair has one score in every line
@@ -172,7 +185,8 @@ def test_the_model_learns_geneeffect_and_ranks_held_out_pairs():
         "counts": {"fit_lines": 80, "fit_lines_with_cells": 40, "stop_lines": 8,
                    "sl_lines_left_out": 8, "patient_mates_left_out": 0, "cells": 1,
                    "genes": 30, "gene_source_coverage": {"knowledge": 29},
-                   "training_rows": 1},
+                   "training_rows": 1, "bulk_training_lines": 0,
+                   "held_rows_seen_only_in_bulk_training_lines": {"val": 0, "test": 0}},
         "sl_line_term": None, "line_term": None,
     }  # fmt: skip
     report = embedding.results_markdown(report_metrics)
@@ -192,7 +206,7 @@ def test_line_term_is_a_deviation_from_the_training_lines():
     data, *_ = world()
     torch.manual_seed(0)
     model = embedding.build_model(LINE_CONFIG, data)
-    pairs = embedding.pair_rows(data)
+    pairs = embedding.pair_rows(data, LINE_CONFIG)
     every = np.arange(len(data.rows))
     torch.nn.init.normal_(model.mean_token[-1].weight, std=0.5)
     model_scores = embedding.pair_scores(model, data, pairs, every, LINE_CONFIG)
@@ -204,7 +218,7 @@ def test_line_term_is_a_deviation_from_the_training_lines():
     start = embedding.line_term_scores(model, data, pairs, every, LINE_CONFIG)
     assert np.allclose(start, model_scores, atol=1e-5)
     # read in another line, the model's score is the other-line control
-    other = embedding.other_lines(data, LINE_CONFIG)
+    other = embedding.other_lines(data, LINE_CONFIG)[0]
     moved = embedding.line_term_scores(
         model, data, pairs, every, LINE_CONFIG, other.__getitem__
     )
@@ -228,10 +242,10 @@ def test_line_term_scores_follow_the_definition_row_by_row():
     model = embedding.build_model(LINE_CONFIG, data)
     torch.nn.init.normal_(model.mean_token[-1].weight, std=0.5)
     torch.nn.init.normal_(model.line_head[-1].weight, std=0.5)
-    pairs = embedding.pair_rows(data)
+    pairs = embedding.pair_rows(data, LINE_CONFIG)
     rows = np.array([0, 1, 5, 400, len(data.rows) - 1])
     got = embedding.line_term_scores(model, data, pairs, rows, LINE_CONFIG)
-    other = embedding.other_lines(data, LINE_CONFIG)
+    other = embedding.other_lines(data, LINE_CONFIG)[0]
     got_other = embedding.line_term_scores(
         model, data, pairs, rows, LINE_CONFIG, other.__getitem__
     )
@@ -249,8 +263,9 @@ def test_line_term_scores_follow_the_definition_row_by_row():
         def deviation(line: int, a: int, b: int, c: torch.Tensor) -> torch.Tensor:
             tokens = embedding.one_line(model, data, line, None, None)
             return model.line_term(
-                u[[a]], u[[b]], c, features(line, a), features(line, b), *tokens
-            )[0]
+                u[[a]], u[[b]], c, features(line, a), features(line, b),
+                torch.zeros(1, 0), *tokens,
+            )[0]  # fmt: skip
 
         def score(line: int, a: int, b: int, c: torch.Tensor) -> torch.Tensor:
             tokens = embedding.one_line(model, data, line, None, None)
@@ -280,13 +295,32 @@ def test_the_line_term_trains_alone_and_train_reports_it():
     assert not np.allclose(line["scores"], result["controls"]["mean_input"])
     before = copy.deepcopy(model.state_dict())
     state, _, history = embedding.fit_line_term(
-        model, data, embedding.pair_rows(data), LINE_CONFIG,
+        model, data, embedding.pair_rows(data, LINE_CONFIG), LINE_CONFIG,
         torch.Generator().manual_seed(1),
     )  # fmt: skip
     moved = {k for k in before if not torch.equal(before[k], state[k])}
     assert moved and all(k.startswith(("line_head.", "in_line.")) for k in moved)
     assert all(p.requires_grad for p in model.parameters())
     assert history and all("val_recall_top10" in r for r in history)
+
+
+def test_the_phase_is_the_most_line_specific_one_within_one_standard_error():
+    def phase(recall, se, specific):
+        return {"val_recall_top10": recall, "val_recall_se": se,
+                "val_own_minus_other_line": specific}  # fmt: skip
+
+    # the second phase is within one standard error of the best and more line-specific
+    assert (
+        embedding.choose_phase([phase(0.50, 0.02, 0.01), phase(0.49, 0.03, 0.05)]) == 1
+    )
+    # a phase below the floor is not a candidate, however line-specific
+    assert (
+        embedding.choose_phase([phase(0.50, 0.02, 0.01), phase(0.45, 0.03, 0.09)]) == 0
+    )
+    # a tie goes to the earlier phase
+    assert (
+        embedding.choose_phase([phase(0.50, 0.02, 0.03), phase(0.50, 0.02, 0.03)]) == 0
+    )
 
 
 def test_training_reads_only_training_rows_of_two_class_genetic_screens():
@@ -300,10 +334,168 @@ def test_training_reads_only_training_rows_of_two_class_genetic_screens():
     assert set(rows.loc[keep, "split"]) == {"train"}
     assert not keep[one_class.to_numpy()].any() and not keep[treated.to_numpy()].any()
     data.rows = rows
-    draws = embedding.pair_rows(data).draws
+    draws = embedding.pair_rows(data, CONFIG).draws
     assert sorted(draws) == sorted(data.lines.index(f"train{i}") for i in range(2, 8))
     totals = [float(rates.sum()) for _, rates in draws.values()]
     assert np.allclose(totals, totals[0])  # every line weighs the same
+
+
+def test_cross_line_examples_pair_two_lines_of_one_study_for_one_pair():
+    def screen(study, line, rows, split="train"):
+        return [
+            {"split": split, "design": "combinatorial", "condition": HEADLINE,
+             "study_id": study, "list_id": f"{study}:{line}", "model_id": line[:2],
+             "gene_a": a, "gene_b": b, "label": label}
+            for a, b, label in rows
+        ]  # fmt: skip
+
+    records = [
+        *screen("S1", "L1", [("A", "B", 1), ("X1", "Y", 0)]),
+        *screen("S1", "L2", [("A", "B", 0), ("X2", "Y", 1)]),
+        *screen("S1", "L3", [("A", "B", 0), ("X3", "Y", 1)]),
+        # one line, both calls in two screens: never an example with itself
+        *screen("S1", "L4a", [("A", "B", 1), ("X4", "Y", 0)]),
+        *screen("S1", "L4b", [("A", "B", 0), ("X5", "Y", 1)]),
+        # not training rows: a validation line and a screen with one class
+        *screen("S1", "L5", [("A", "B", 0), ("X6", "Y", 1)], split="val"),
+        *screen("S1", "L6", [("A", "B", 0), ("X7", "Y", 0)]),
+        # a study whose lines never differ on a pair
+        *screen("S2", "L1", [("A", "B", 0), ("X8", "Y", 1)]),
+        *screen("S2", "L2", [("A", "B", 0), ("X9", "Y", 1)]),
+    ]
+    rows = pd.DataFrame(records)
+    examples = embedding.cross_line_examples(rows)
+    assert len(examples) == 1  # S2 has no example
+    positive, negative = examples[0]
+    got = {
+        (rows.at[p, "list_id"], rows.at[n, "list_id"])
+        for p, n in zip(positive.tolist(), negative.tolist())
+    }
+    assert got == {
+        ("S1:L1", "S1:L2"), ("S1:L1", "S1:L3"), ("S1:L1", "S1:L4b"),
+        ("S1:L4a", "S1:L2"), ("S1:L4a", "S1:L3"),
+    }  # fmt: skip
+    assert len(positive) == len(got)
+    assert (rows.loc[positive, "gene_a"] == "A").all()
+
+
+def test_a_score_that_ignores_the_line_gives_log_two():
+    data, *_ = world()
+    torch.manual_seed(0)
+    model = embedding.build_model(CROSS_CONFIG, data)  # untrained
+    pairs = embedding.pair_rows(data, CROSS_CONFIG)
+    assert pairs.cross and all(p.dtype == torch.long for p, _ in pairs.cross)
+    loss = embedding.cross_line_loss(
+        model, data, pairs, CROSS_CONFIG, torch.Generator().manual_seed(0), False
+    )
+    assert abs(float(loss.detach()) - math.log(2)) < 1e-6
+
+
+def test_the_cross_line_loss_trains_only_the_line_term_when_the_model_is_frozen():
+    data, *_ = world()
+    torch.manual_seed(0)
+    model = embedding.build_model(CROSS_CONFIG, data)
+    torch.nn.init.normal_(model.mean_token[-1].weight, std=0.5)
+    before = copy.deepcopy(model.state_dict())
+    state, _, history = embedding.fit_line_term(
+        model, data, embedding.pair_rows(data, CROSS_CONFIG), CROSS_CONFIG,
+        torch.Generator().manual_seed(1),
+    )  # fmt: skip
+    moved = {k for k in before if not torch.equal(before[k], state[k])}
+    assert any(k.startswith("line_head.") for k in moved)
+    assert all(k.startswith(("line_head.", "in_line.")) for k in moved)
+    assert history
+
+
+def test_cross_line_without_an_example_is_refused():
+    data, *_ = world()
+    train = data.rows["split"] == "train"
+    # the call depends on the pair alone, so two training lines never differ on it
+    data.rows.loc[train, "label"] = (
+        (data.rows.loc[train, "a"] + data.rows.loc[train, "b"]) % 5 == 0
+    ).astype(int)
+    assert embedding.training_rows(data.rows).any()
+    embedding.pair_rows(data, LINE_CONFIG)  # no cross_line: no example needed
+    with pytest.raises(ValueError, match="cross_line"):
+        embedding.pair_rows(data, CROSS_CONFIG)
+
+
+def test_joint_training_moves_the_model_and_the_line_term_together():
+    data, *_ = world()
+    torch.manual_seed(0)
+    model = embedding.build_model(JOINT_CONFIG, data)
+    before = copy.deepcopy(model.state_dict())
+    state, _, history = embedding.fit_pairs(
+        model, data, embedding.pair_rows(data, JOINT_CONFIG), JOINT_CONFIG,
+        torch.Generator().manual_seed(1), 1.0, with_line_term=True,
+    )  # fmt: skip
+    moved = {k for k in before if not torch.equal(before[k], state[k])}
+    for part in ("line_head.", "head.", "mean_token.", "gene_encoder.", "deviation"):
+        assert any(k.startswith(part) for k in moved), part
+    assert history and all(p.requires_grad for p in model.parameters())
+
+
+def test_joint_training_has_no_separate_line_term_phase(monkeypatch):
+    def refuse(*args, **kwargs):
+        raise AssertionError("fit_line_term runs in joint training")
+
+    monkeypatch.setattr(embedding, "fit_line_term", refuse)
+    data, *_ = world()
+    torch.manual_seed(0)
+    model = embedding.build_model(JOINT_CONFIG, data)
+    result = embedding.train(model, data, JOINT_CONFIG)
+    line = result["line_term"]
+    chosen = result["phases"][result["chosen"]]
+    assert line["history"] == chosen["history"]
+    assert line["val_recall_top10"] == chosen["val_recall_top10"]
+    every = np.arange(len(data.rows))
+    pairs = embedding.pair_rows(data, JOINT_CONFIG)
+    assert np.allclose(
+        line["scores"],
+        embedding.line_term_scores(model, data, pairs, every, JOINT_CONFIG),
+    )
+
+
+def with_other_lines(config: dict, count: int) -> dict:
+    return config | {"eval": config["eval"] | {"other_lines": count}}
+
+
+def test_each_other_line_is_another_line_and_the_first_is_the_old_control():
+    data, *_ = world()
+    maps = embedding.other_lines(data, with_other_lines(CONFIG, 3))
+    assert len(maps) == 3
+    order = np.random.default_rng(0).permutation(np.unique(data.rows["line"]))
+    assert maps[0] == dict(zip(order.tolist(), np.roll(order, 1).tolist()))
+    for line in order.tolist():
+        others = [m[line] for m in maps]
+        assert line not in others and len(set(others)) == 3
+
+
+def test_more_other_lines_than_benchmark_lines_is_refused():
+    data, *_ = world()
+    lines = data.rows["line"].nunique()
+    embedding.other_lines(data, with_other_lines(CONFIG, lines - 1))
+    with pytest.raises(ValueError, match="other_lines"):
+        embedding.other_lines(data, with_other_lines(CONFIG, lines))
+
+
+def test_a_run_writes_one_table_for_each_other_line():
+    data, *_ = world()
+    config = with_other_lines(LINE_CONFIG, 2)
+    torch.manual_seed(0)
+    model = embedding.build_model(config, data)
+    torch.nn.init.normal_(model.mean_token[-1].weight, std=0.5)
+    pairs = embedding.pair_rows(data, config)
+    controls = embedding.line_input_controls(model, data, pairs, config)
+    assert set(controls) == {"mean_input", "other_line", "other_line_2"}
+    assert not np.allclose(controls["other_line"], controls["other_line_2"])
+    result = embedding.train(model, data, config)
+    assert set(result["controls"]) == set(controls)
+    line = result["line_term"]
+    assert set(line) == {
+        "val_recall_top10", "history", "scores", "other_line", "other_line_2"
+    }  # fmt: skip
+    assert not np.allclose(line["other_line"], line["other_line_2"])
 
 
 def test_cell_batch_caps_drops_and_pads():
@@ -412,6 +604,41 @@ def test_the_config_loads_and_a_missing_key_is_refused(tmp_path: Path):
         embedding.load_config(tmp_path / "bad.yaml")
 
 
+def test_a_line_term_without_the_new_keys_is_refused(tmp_path: Path):
+    text = Path("configs/sl/embedding_direct.yaml").read_text()
+    assert (
+        embedding.load_config(Path("configs/sl/embedding_direct.yaml"))["eval"][
+            "other_lines"
+        ]
+        == 1
+    )
+    for line, key in (("  joint: false\n", "joint"), ("  input: model\n", "input"),
+                      ("  cross_line: null\n", "cross_line"),
+                      ("  pair_in_line: false\n", "pair_in_line"),
+                      ("space_measured_share: null\n", "space_measured_share"),
+                      ("bulk_training_lines: false\n", "bulk_training_lines"),
+                      ):  # fmt: skip
+        assert line in text
+        (tmp_path / "bad.yaml").write_text(text.replace(line, ""))
+        with pytest.raises(ValueError, match=key):
+            embedding.load_config(tmp_path / "bad.yaml")
+    bad = {
+        "input": text.replace("  input: model\n", "  input: cells\n"),
+        "cross_line": text.replace(
+            "  cross_line: null\n", "  cross_line: {weight: 0.5}\n"
+        ),
+        "other_lines": text.replace("other_lines: 1", "other_lines: 0"),
+        # the pair-in-line features need the wide expression cache
+        "pair_in_line": text.replace(
+            "  pair_in_line: false\n", "  pair_in_line: true\n"
+        ),
+    }
+    for key, wrong in bad.items():
+        (tmp_path / "bad.yaml").write_text(wrong)
+        with pytest.raises(ValueError, match=key):
+            embedding.load_config(tmp_path / "bad.yaml")
+
+
 def test_the_study_configs_differ_only_where_the_plan_says():
     base = embedding.load_config(Path("configs/sl/embedding_direct.yaml"))
     finished = embedding.load_config(Path("configs/sl/embedding.yaml"))
@@ -421,10 +648,13 @@ def test_the_study_configs_differ_only_where_the_plan_says():
     assert finished["line_term"] is None
     assert base["line_term"] == {
         "reference_lines": 8, "max_epochs": 30, "patience": 5, "learning_rate": 1.0e-3,
-        "own_expression": True, "gene_in_line": {},
+        "own_expression": True, "gene_in_line": {}, "joint": False, "input": "model",
+        "cross_line": None, "pair_in_line": False,
     }  # fmt: skip
     changes = {
-        "embedding_direct_mean_token": {("cell_embeddings",): None},
+        # four other-line controls: the reference of the cross-line study (§20)
+        "embedding_direct_mean_token": {("cell_embeddings",): None,
+                                        ("eval", "other_lines"): 4},
         "embedding_direct_pie_change": {("line_term", "gene_in_line"): {
             "pie_change": "data/sl_gene_in_line/v1/pie_change"}},
         "embedding_direct_tx1_gene": {("line_term", "gene_in_line"): {
@@ -446,6 +676,44 @@ def test_the_harness_names_every_table_of_the_study():
     )
     assert set(config["extra_scores"]) <= set(benchmark_baselines.NAMES)
     assert len([k for k in config["extra_scores"] if k.startswith("direct")]) == 20
+
+
+def test_the_cross_line_configs_change_one_thing_for_each_row():
+    """SL protocol §20: each config is the row above with one change."""
+    cache = "data/sl_gene_in_line/v1/"
+    wide = {n: cache + n for n in ("wide_expression", "cell_spread", "paralog_buffer",
+                                   "complex_buffer", "partner_low")}  # fmt: skip
+    dna = {n: cache + n for n in ("depmap_mutation", "depmap_copy_number")}
+    rows = [
+        ("embedding_direct_mean_token", {}),
+        ("cross_line_frozen", {("line_term", "cross_line"): {
+            "weight": 0.5, "examples_per_step": 256}}),
+        ("cross_line_joint", {("line_term", "joint"): True}),
+        ("cross_line_genes_input", {("line_term", "input"): "genes"}),
+        ("cross_line_wide", {("line_term", "own_expression"): False,
+                             ("line_term", "gene_in_line"): wide}),
+        ("cross_line_depmap_dna", {("line_term", "gene_in_line"): wide | dna}),
+    ]  # fmt: skip
+    expected = None
+    for name, change in rows:
+        config = embedding.load_config(Path(f"configs/sl/{name}.yaml"))
+        if expected is not None:
+            for (section, key), value in change.items():
+                expected[section][key] = value
+            assert config == expected, name
+        expected = copy.deepcopy(config)
+
+
+def test_the_harness_names_every_table_of_the_cross_line_study():
+    config = benchmark_baselines.load_config(
+        Path("configs/sl/benchmark_cross_line.yaml")
+    )
+    named = set(config["extra_scores"]) | set(config["scorer_means"])
+    assert named <= set(benchmark_baselines.NAMES)
+    # the harness's own scorers need no table
+    own = {"labels", "random", "stage_one", "pan_essentiality", "measured_geneeffect"}
+    assert set(config["cross_line_ordering"]) <= set(config["extra_scores"]) | own
+    assert {n for pair in config["paired_differences"] for n in pair} <= named
 
 
 def test_stage_one_fits_no_sl_line_and_no_line_of_an_sl_lines_patient():
@@ -475,3 +743,132 @@ def test_stage_one_fits_no_sl_line_and_no_line_of_an_sl_lines_patient():
         embedding.stage_one_lines(
             split, [], patient, {"S1"}, sl_train=set(), with_geneeffect=labelled
         )
+
+
+def test_the_context_rows_change_one_thing_from_the_wide_row():
+    """SL protocol §21: the wide row on the v2 caches, then each config is that row
+    with one change."""
+    old = embedding.load_config(Path("configs/sl/cross_line_wide.yaml"))
+    wide = embedding.load_config(Path("configs/sl/cross_line_wide_v2.yaml"))
+    caches = old["line_term"]["gene_in_line"]
+    assert wide["line_term"]["gene_in_line"] == {
+        n: p.replace("/v1/", "/v2/") for n, p in caches.items()
+    }
+    old["line_term"]["gene_in_line"] = wide["line_term"]["gene_in_line"]
+    assert old == wide
+    assert wide["space_measured_share"] is None and not wide["bulk_training_lines"]
+    assert wide["line_term"]["pair_in_line"] is False
+    for name, keys, value in (
+        ("cross_line_80_lines", ("bulk_training_lines",), True),
+        ("cross_line_wide_token", ("space_measured_share",), 0.5),
+        ("cross_line_pair_in_line", ("line_term", "pair_in_line"), True),
+    ):
+        expected = copy.deepcopy(wide)
+        target = expected
+        for key in keys[:-1]:
+            target = target[key]
+        target[keys[-1]] = value
+        assert embedding.load_config(Path(f"configs/sl/{name}.yaml")) == expected, name
+
+
+def test_the_harness_names_every_table_of_the_context_rows():
+    config = benchmark_baselines.load_config(
+        Path("configs/sl/benchmark_context_rows.yaml")
+    )
+    named = set(config["extra_scores"]) | set(config["scorer_means"])
+    assert named <= set(benchmark_baselines.NAMES)
+    own = {"labels", "random", "stage_one", "pan_essentiality", "measured_geneeffect"}
+    assert set(config["cross_line_ordering"]) <= set(config["extra_scores"]) | own
+    assert {n for pair in config["paired_differences"] for n in pair} <= named
+    assert ["cross_wide_v2", "cross_wide"] in config["paired_differences"]
+    for run in ("cross_80_lines", "cross_wide_token", "cross_pair_in_line"):
+        assert [run, "cross_wide_v2"] in config["paired_differences"]
+        assert [run, f"{run}_other_lines"] in config["paired_differences"]
+
+
+def test_the_pair_tables_follow_the_reference():
+    from types import SimpleNamespace
+
+    reference = SimpleNamespace(
+        paralogs=pd.DataFrame({"gene": ["A", "A"], "paralog": ["C", "B"],
+                               "identity": [60.0, 40.0]}),
+        complexes=pd.DataFrame({"complex_id": [1, 1, 2, 2],
+                                "gene": ["A", "D", "B", "D"]}),
+    )  # fmt: skip
+    index = embedding.pair_index(["A", "B", "C", "D"], reference)
+    assert index["paralogs"][0].tolist() == [2, 1]  # closest first
+    assert (index["paralogs"][1:] == 4).all()  # padded with the row of "no gene"
+    member = index["member"]
+    assert member.shape == (5, 5) and (member == member.T).all()
+    assert not member.diagonal().any() and not member[4].any()
+    # B is a paralog of A in the table, so A is a partner of B; D joins A and B
+    assert np.flatnonzero(member[1]).tolist() == [0, 3]
+    assert index["partners"][1].tolist() == [0, 3, 4]
+    assert index["partners"][0].tolist() == [1, 2, 3]
+
+
+def test_the_pair_in_line_features_reach_the_line_term():
+    """With the pair tables, the line head has the wider input and the line term of
+    a pair changes when the line's expression of a paralog of one gene changes."""
+    data, *_ = world()
+    rng = np.random.default_rng(0)
+    wide = np.concatenate([rng.normal(size=(16, 30, 2)), np.ones((16, 30, 1))], axis=2)
+    wide = np.concatenate([wide, np.zeros((16, 1, 3))], axis=1)
+    data.in_line["wide_expression"] = torch.tensor(wide, dtype=torch.float16)
+    from types import SimpleNamespace
+
+    reference = SimpleNamespace(
+        paralogs=pd.DataFrame({"gene": ["G0"], "paralog": ["G2"], "identity": [50.0]}),
+        complexes=pd.DataFrame({"complex_id": [1, 1], "gene": ["G0", "G1"]}),
+    )
+    data.pair_index = {
+        k: torch.from_numpy(v)
+        for k, v in embedding.pair_index(data.genes, reference).items()
+    }
+    config = LINE_CONFIG | {
+        "line_term": LINE_CONFIG["line_term"] | {"pair_in_line": True}
+    }
+    torch.manual_seed(0)
+    model = embedding.build_model(config, data)
+    plain = embedding.build_model(
+        LINE_CONFIG, dataclasses.replace(data, pair_index=None)
+    )
+    assert (
+        model.line_head[0].in_features
+        == plain.line_head[0].in_features + embedding.PAIR_WIDTH
+    )
+    torch.nn.init.normal_(model.mean_token[-1].weight, std=0.5)
+    torch.nn.init.normal_(model.line_head[-1].weight, std=0.5)
+    line = data.lines.index("train0")
+    a, b, flag = torch.tensor([0, 3]), torch.tensor([1, 4]), torch.tensor([True, True])
+
+    def term() -> torch.Tensor:
+        with torch.no_grad():
+            u, tokens = (
+                model.gene_vectors(),
+                embedding.one_line(model, data, line, None, None),
+            )
+            return embedding.line_term_of(
+                model, data, u, model.line_vectors(), a, b, flag, line, tokens
+            )
+
+    before = term()
+    at = int(data.in_line_at[line])
+    data.in_line["wide_expression"][at, 2, 0] += 3.0  # G2, the other paralog of G0
+    after = term()
+    assert before[0] != after[0] and before[1] == after[1]
+    pairs = embedding.pair_rows(data, config)
+    scores = embedding.line_term_scores(model, data, pairs, np.arange(40), config)
+    assert np.isfinite(scores).all()
+
+
+def test_rows_seen_only_in_the_bulk_training_lines_are_counted():
+    rows = pd.DataFrame(
+        {"split": ["train", "train", "train", "val", "val", "test"],
+         "model_id": ["T", "B", "B", "V", "V", "X"], "study_id": "S",
+         "gene_a": ["A", "A", "C", "A", "C", "C"],
+         "gene_b": ["B", "B", "D", "B", "D", "D"]}
+    )  # fmt: skip
+    # (A, B) is also in the training line T; (C, D) is in the bulk line B alone
+    assert embedding.seen_only_in(rows, ["B"]) == {"val": 1, "test": 1}
+    assert embedding.seen_only_in(rows, []) == {"val": 0, "test": 0}

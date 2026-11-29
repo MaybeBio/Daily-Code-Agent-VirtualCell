@@ -1,0 +1,24 @@
+# Zenodo record of the test sets (stratified subsets of 1,000 and 10,000 cells) and the clustering
+# contexts. DOI 10.5281/zenodo.24590958 (this version); concept DOI 10.5281/zenodo.19707182 (the
+# latest version). Test sets drawn with subset_strategy = 'random' are not on the record; build
+# them locally with download_from_zenodo = false.
+record_id: 24590958
+base_url: https://zenodo.org/api/records/24590958/files
+files:
+  HFRA_sub1000_stratified.h5ad:  {md5: 5827c0447d357b34718f6978a122c2d2, size: 9952202}
+  HFRA_sub10000_stratified.h5ad: {md5: d984db128343217043c7ca1ce530ab7d, size: 67934640}
+  HIHA_sub1000_stratified.h5ad:  {md5: 27b3c54c58c388cef04bd01a22cd5d56, size: 12989196}
+  HIHA_sub10000_stratified.h5ad: {md5: 1aed57b7fa68dee0d8040ebbff35ff97, size: 85470007}
+  Zeisel_sub1000_stratified.h5ad:  {md5: 3053f49a9a3192f03835481d2f35bce7, size: 13009397}
+  Zeisel_sub10000_stratified.h5ad: {md5: d3ea4410f0ef503681eb24b2fdd56d73, size: 80287216}
+  human_pancreas_sub1000_stratified.h5ad:  {md5: 38a73f4d6a3e5563ea53f7ddc65e3ac8, size: 11384232}
+  human_pancreas_sub10000_stratified.h5ad: {md5: e9a60fc6332fe5e5b0ca02787a56a956, size: 101764721}
+  # Clustering contexts for scType and SCSA (fetch_context_from_zenodo = true), with X, obs and
+  # var only: 100,000 cells each (human_pancreas: the whole dataset, about 11,700 cells), 0.7 to
+  # 1.35 GB.
+  # Adding files to the record creates a new Zenodo version with a new record_id, so record_id and
+  # base_url must then be updated.
+  HFRA_context.h5ad:           {md5: 3296a87751296c077c3e227c003e2e0c, size: 1108277388}
+  HIHA_context.h5ad:           {md5: 88a22a1f1d934a5eca8306225efb781d, size: 1321809150}
+  Zeisel_context.h5ad:         {md5: afe6341fb8e610eaa1e40bedb869c731, size: 1349038988}
+  human_pancreas_context.h5ad: {md5: 06d38daec4661e4bb0d75999e2374bc0, size: 703394543}

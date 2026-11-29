@@ -1,0 +1,35 @@
+id: scimilarity
+kind: model
+name: SCimilarity
+title: A cell atlas foundation model for scalable search of similar human cells
+year: 2024
+venue: Nature
+category: atlas
+tags:
+- scrna-seq
+modality: Single-Cell Transcriptomics
+architecture: Metric-Learning Framework
+inputs:
+- expression
+outputs:
+- cell-embedding
+key: Scalable search of similar human cells, rapid queries of millions of profiles.
+links:
+  paper: https://doi.org/10.1038/s41586-024-08411-y
+  code: https://github.com/Genentech/scimilarity
+model_card:
+  species:
+  - human
+  weights: released
+  license: Apache-2.0 (per PyPI)
+  package: scimilarity
+citation: 'Heimberg, Graham, Tony Kuo, Daryle J. DePianto, Omar Salem, Tobias Heigl, Nathaniel Diamant,
+  Gabriele Scalia et al. "A cell atlas foundation model for scalable search of similar human cells." Nature
+  638, no. 8052 (2025): 1085-1094.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41586-024-08411-y
+- https://github.com/Genentech/scimilarity
+- https://pypi.org/project/scimilarity/
+review_basis: repo
+reviewed: false

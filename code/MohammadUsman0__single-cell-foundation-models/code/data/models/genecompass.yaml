@@ -1,0 +1,34 @@
+id: genecompass
+kind: model
+name: GeneCompass
+title: 'GeneCompass: deciphering universal gene regulatory mechanisms with a knowledge-informed cross-species
+  foundation model'
+year: 2024
+venue: Cell Research
+category: grn
+tags:
+- gene-regulation
+- cross-species
+inputs:
+- expression
+outputs:
+- gene-prioritization
+links:
+  paper: https://doi.org/10.1038/s41422-024-01034-y
+  code: https://github.com/xCompass-AI/GeneCompass
+model_card:
+  pretraining_cells: ~101.8M
+  species:
+  - human
+  - mouse
+  weights: released
+  weights_url: https://www.scidb.cn/en/anonymous/SUZOdk1y
+citation: 'Yang, Xiaodong, Guole Liu, Guihai Feng, Dechao Bu, Pengfei Wang, Jie Jiang, Shubai Chen et
+  al. "GeneCompass: deciphering universal gene regulatory mechanisms with a knowledge-informed cross-species
+  foundation model." Cell Research 34, no. 12 (2024): 830-845.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41422-024-01034-y
+- https://github.com/xCompass-AI/GeneCompass
+review_basis: repo
+reviewed: false

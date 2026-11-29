@@ -1,0 +1,85 @@
+# ============================================================================
+# PoC compound roster — T18 (build-plan human-owned task).
+#
+# Which 20-40 compounds are "lung-relevant with published exposure" is a
+# CLAIM, so this file is hand-curated by the principal. It is validated,
+# never generated, by chipsim.harmonize.roster.load_poc_roster (S11a) --
+# that module parses and checks this file; it does not write it.
+#
+# Selection: every candidate carrying a resolvable exposure/deposition/
+# pharmacology citation, out of the mechanically-derived ATC R03 candidate
+# pool (39 candidates; evidence assembled via PubMed at the principal's
+# direction, /grill-with-res).
+#
+# PROVENANCE, stated by what each source ACTUALLY carries.
+# AUTHORITY, corrected 2026-10-31: the ruling behind this block arrived by CTO DISPATCH on
+#   2026-10-30 and is recorded by the agent. *** NO approvals row covers this decision. ***
+#   This block previously cited "approvals row 79", which is WRONG: row 79 is about the
+#   lung-on-chipsim-stage2 branch and its payload blobs and says nothing about the roster, the
+#   lost per-row table or the dead pointer. A search of approvals.md for the decision returns
+#   zero hits. Row 33 (2026-10-23) approves the roster's FORM and entry count -- not this
+#   provenance statement -- so it is not a substitute citation and is not offered as one.
+#   The error was a correct row number attached to the wrong subject, which is the exact defect
+#   this block was written to remove. Found by review, not by the author.
+#   DURABLE, in-repo, reproducible:
+#     workstreams/lung-on-chipsim/qa/_adhoc/lung-on-chipsim-t18-candidate-list.md
+#       -- the mechanical derivation (every snapshot compound carrying an ATC R03 code
+#          -> 39 candidates), the tri-state results for all 39, the aggregate evidence
+#          summary (26 carry a resolvable DOI; 13 do not, each with its reason; of the
+#          26, 9 rest on measured human lung exposure or deposition), and FINALIZED
+#          2026-09-20.
+#     this file -- every one of the 26 entries carries its own `evidence_doi`.
+#   NOT IN THE REPOSITORY, and readable only by the surface's owner:
+#     the full per-row table -- compound, key, ATC, WHAT EACH SOURCE SHOWS, DOI and
+#     CONFIDENCE TIER -- exists ONLY on a claude.ai artifact, which is ACCOUNT-SCOPED:
+#     it resolves for its owner and for nobody else. A dead-for-us pointer to it used
+#     to sit on this line. It is removed rather than re-pointed, because such a
+#     citation is unreadable for every account but its author's and therefore dead for
+#     every reader of a published paper from the moment of publication.
+# CORRECTED 2026-10-31: this block previously said the table was "LOST, and NOT
+#   recoverable". That was FALSE. The CTO read the artifact at 02:20 on 2026-10-31 and
+#   the table is INTACT -- all 26 cited candidates with their confidence tiers, plus
+#   the 13 without a usable citation. What was measured was that *I* could not read it;
+#   what was written was that it did not exist. "I cannot see it" and "it is not there"
+#   are different claims and only the first was ever measured.
+#   The narrower claim is true and still justifies everything done here: the table is
+#   not IN this repository, its only copy is account-scoped, and no substitute source
+#   has been invented. It is deliberately NOT transcribed in: every row pairs a
+#   substance NAME with a structure KEY, and whether that pairing may sit on a public
+#   surface is an unresolved question with the principal (CTO escalation, 2026-10-31).
+#
+# Identity and citation only -- no biological numbers.
+# ============================================================================
+
+# retrieved: dates are the DATE OF RECORD -- the git commit date at which each entry entered
+# the tree, an upper bound on when the DOI was consulted, NOT a claim about when a database
+# was queried. Read from git, never typed; every line of this file traces to one commit
+# (e59cb3d, 2026-09-20), so the per-entry and whole-file routes give the same date.
+# Principal-ruled 2026-09-29, verbatim: "Use the file's git commit date for all 26".
+compounds:
+  - {canonical_inchikey: ASMXXROZKSBQIH-VITNCHFBSA-N, name: "Aclidinium", evidence_doi: "10.1007/164_2016_68", retrieved: 2026-09-20}
+  - {canonical_inchikey: SGRYPYWGNKJSDL-UHFFFAOYSA-N, name: "Amlexanox", evidence_doi: "10.1002/bmc.5288", retrieved: 2026-09-20}
+  - {canonical_inchikey: IBIIDGIPJPTFBZ-XYWKZLDCSA-N, name: "Beclomethasone", evidence_doi: "10.1089/jamp.2021.0046", retrieved: 2026-09-20}
+  - {canonical_inchikey: FZGVEKPRDOIXJY-UHFFFAOYSA-N, name: "Bitolterol", evidence_doi: "10.1002/j.1875-9114.1985.tb03410.x", retrieved: 2026-09-20}
+  - {canonical_inchikey: UNISKOOZAQCSPC-KWVAZRHASA-N, name: "Budesonide", evidence_doi: "10.1186/s12931-015-0318-z", retrieved: 2026-09-20}
+  - {canonical_inchikey: STJMRWALKKWQGH-UHFFFAOYSA-N, name: "Clenbuterol", evidence_doi: "10.1016/bs.podrm.2017.02.002", retrieved: 2026-09-20}
+  - {canonical_inchikey: KSCFJBIXMNOVSH-UHFFFAOYSA-N, name: "Dyphylline", evidence_doi: "10.1016/0091-6749(75)90128-1", retrieved: 2026-09-20}
+  - {canonical_inchikey: UCTWMZQNUQWSLP-VIFPVBQESA-N, name: "Epinephrine", evidence_doi: "10.1007/s11095-026-04048-w", retrieved: 2026-09-20}
+  - {canonical_inchikey: XSFJVAJPIHIPKU-XWCQMRHXSA-N, name: "Flunisolide", evidence_doi: "10.2500/aap.2015.36.3835", retrieved: 2026-09-20}
+  - {canonical_inchikey: WMWTYOKRWGGJOA-CENSZEJFSA-N, name: "Fluticasone Propionate", evidence_doi: "10.1111/bph.15621", retrieved: 2026-09-20}
+  - {canonical_inchikey: BPZSYCZIITTYBL-UHFFFAOYSA-N, name: "Formoterol", evidence_doi: "10.1089/jamp.2021.0046", retrieved: 2026-09-20}
+  - {canonical_inchikey: ZJVFLBOZORBYFE-UHFFFAOYSA-N, name: "Ibudilast", evidence_doi: "10.1517/14656560903426189", retrieved: 2026-09-20}
+  - {canonical_inchikey: QZZUEBNBZAPZLX-QFIPXVFZSA-N, name: "Indacaterol", evidence_doi: "10.1056/NEJMoa1516385", retrieved: 2026-09-20}
+  - {canonical_inchikey: OEXHQOGQTVQTAT-JRNQLAHRSA-N, name: "Ipratropium bromide", evidence_doi: "10.1007/164_2016_68", retrieved: 2026-09-20}
+  - {canonical_inchikey: HUYWAWARQUIQLE-UHFFFAOYSA-N, name: "Isoetarine", evidence_doi: "10.1007/BF02991319", retrieved: 2026-09-20}
+  - {canonical_inchikey: UCHDWCPVSPXUMX-TZIWLTJVSA-N, name: "Montelukast", evidence_doi: "10.1002/(sici)1099-081x(199712)18:9<769::aid-bdd60>3.0.co;2-k", retrieved: 2026-09-20}
+  - {canonical_inchikey: RQTOOFIXOKYGAN-UHFFFAOYSA-N, name: "Nedocromil", evidence_doi: "10.1177/106002809302700515", retrieved: 2026-09-20}
+  - {canonical_inchikey: VQDBNKDJNJQRDG-UHFFFAOYSA-N, name: "Pirbuterol", evidence_doi: "10.2165/00003495-198530010-00002", retrieved: 2026-09-20}
+  - {canonical_inchikey: FKNXQNWAXFXVNW-BLLLJJGKSA-N, name: "Procaterol", evidence_doi: "10.3390/ijms19071999", retrieved: 2026-09-20}
+  - {canonical_inchikey: MNDBXUUTURYVHR-UHFFFAOYSA-N, name: "Roflumilast", evidence_doi: "10.1016/bs.apha.2023.05.001", retrieved: 2026-09-20}
+  - {canonical_inchikey: NDAUXUAQIAJITI-UHFFFAOYSA-N, name: "Salbutamol", evidence_doi: "10.1111/bph.15621", retrieved: 2026-09-20}
+  - {canonical_inchikey: GIIZNNXWQWCKIB-UHFFFAOYSA-N, name: "Salmeterol", evidence_doi: "10.1111/bph.15621", retrieved: 2026-09-20}
+  - {canonical_inchikey: XWTYSIMOBUGWOL-UHFFFAOYSA-N, name: "Terbutaline", evidence_doi: "10.1056/NEJMoa1715274", retrieved: 2026-09-20}
+  - {canonical_inchikey: ZFXYFBGIUFBOJW-UHFFFAOYSA-N, name: "Theophylline", evidence_doi: "10.1016/bs.apha.2023.05.001", retrieved: 2026-09-20}
+  - {canonical_inchikey: LERNTVKEWCAPOY-KYQOMENCSA-N, name: "Tiotropium", evidence_doi: "10.2165/00003495-200262080-00008", retrieved: 2026-09-20}
+  - {canonical_inchikey: GFNANZIMVAIWHM-OBYCQNJPSA-N, name: "Triamcinolone", evidence_doi: "10.1089/08942680152484090", retrieved: 2026-09-20}

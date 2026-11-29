@@ -1,0 +1,12 @@
+id: depmap-ccle-prism
+kind: resource
+type: dataset
+title: 'DepMap/CCLE/PRISM: Cancer dependency, molecular profile, and drug-response resources for cell-line
+  perturbation modeling'
+tags:
+- perturbation
+- drug-response
+links:
+  dataset: https://depmap.org/portal/
+added: '2026-06-02'
+reviewed: false

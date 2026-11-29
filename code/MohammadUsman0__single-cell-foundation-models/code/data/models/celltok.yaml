@@ -1,0 +1,33 @@
+id: celltok
+kind: model
+name: CellTok
+title: Tokenizing single-cell transcriptomes as a native language for large language models
+year: 2025
+venue: bioRxiv
+category: llm
+tags:
+- llm
+- multi-omics
+- text
+- scrna-seq
+modality: scRNA-seq
+architecture: Early-fusion multimodal LLM
+inputs:
+- expression
+- text
+outputs:
+- generated-cells
+- disease-state
+- cell-type-label
+architecture_family: llm
+key: Early-fusion multimodal LLM for single-cell transcriptomics via tokenization.
+links:
+  paper: https://www.biorxiv.org/content/10.1101/2025.10.22.684047v1
+  code: https://github.com/sunnsset/CellTok
+citation: Xiao, Chuxi, Yuang Ding, Haiyang Bian, Yixin Chen, Lei Wei, and Xuegong Zhang. "Tokenizing single-cell
+  transcriptomes as a native language for large language models." bioRxiv (2025).
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.1101/2025.10.22.684047v1
+review_basis: abstract
+reviewed: false

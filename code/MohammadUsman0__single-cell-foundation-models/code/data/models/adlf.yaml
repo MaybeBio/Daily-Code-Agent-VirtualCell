@@ -1,0 +1,23 @@
+id: adlf
+kind: model
+name: ADLF
+title: Active Learning Framework Leveraging Transcriptomics Identifies Modulators of Disease Phenotypes
+year: 2025
+venue: Science
+category: perturbation
+tags:
+- perturbation
+- scrna-seq
+perturbation_type:
+- chemical
+links:
+  paper: https://doi.org/10.1126/science.adi8577
+  code: https://doi.org/10.5281/zenodo.16921928
+citation: 'DeMeo, Benjamin, Charlotte Nesbitt, Samuel A. Miller, Daniel B. Burkhardt, Inna Lipchina, Doris
+  Fu, Peter Holderrieth et al. "Active learning framework leveraging transcriptomics identifies modulators
+  of disease phenotypes." Science 390, no. 6776 (2025): eadi8577.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1126/science.adi8577
+review_basis: abstract
+reviewed: false

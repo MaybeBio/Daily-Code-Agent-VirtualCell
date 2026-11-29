@@ -1,0 +1,49 @@
+id: tahoe-x1
+kind: model
+name: Tahoe-x1
+title: 'Tahoe-x1: Scaling Perturbation-Trained Single-Cell Foundation Models to 3 Billion Parameters'
+year: 2025
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+modality: Single-Cell (Perturbation-Trained)
+task: Scaling to 3 Billion Parameters, gene essentiality, cancer hallmarks, cell type calssification,
+  simulating perturbations
+inputs:
+- perturbation
+- expression
+outputs:
+- cell-embedding
+- gene-embedding
+- cell-type-label
+- perturbation-response
+perturbation_type:
+- chemical
+generalization:
+- unseen-cell-context
+key: Tx1 jointly learns representations of genes, cells, and compounds using a masked-expression generative
+  objective that incorporates a drug token, enabling flexible adaptation to diverse downstream applications
+links:
+  paper: https://doi.org/10.1101/2025.10.23.683759
+  code: https://github.com/tahoebio/tahoe-x1
+model_card:
+  params: up to 3B
+  pretraining_cells: 266M
+  pretraining_data: CELLxGENE 2025-01, scBaseCamp 2025-02, Tahoe-100M
+  context_length: 2,048 (Tx1-3B)
+  weights: released
+  weights_url: https://huggingface.co/tahoebio/Tahoe-x1
+  license: Apache-2.0
+  package: tahoe-x1
+citation: 'Gandhi, Shreshth, Farnoosh Javadi, Valentine Svensson, Umair Khan, Matthew G. Jones, John Yu,
+  Daniele Merico, Hani Goodarzi, and Nima Alidoust. "Tahoe-x1: Scaling Perturbation-Trained Single-Cell
+  Foundation Models to 3 Billion Parameters." bioRxiv (2025): 2025-10.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2025.10.23.683759
+- https://github.com/tahoebio/tahoe-x1
+- https://huggingface.co/tahoebio/Tahoe-x1
+- https://pypi.org/project/tahoe-x1/
+review_basis: repo
+reviewed: false

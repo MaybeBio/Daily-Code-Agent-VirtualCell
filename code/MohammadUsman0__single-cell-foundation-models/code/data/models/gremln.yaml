@@ -1,0 +1,36 @@
+id: gremln
+kind: model
+name: GREmLN
+title: 'GREmLN: A Cellular Graph Structure Aware Transcriptomics Foundation Model'
+year: 2025
+venue: bioRxiv
+category: grn
+tags:
+- gene-regulation
+- graph
+- scrna-seq
+modality: Single-cell
+architecture: FM
+inputs:
+- expression
+- prior-network
+outputs:
+- gene-embedding
+- cell-type-label
+key: Transcriptomics foundation model that builds gene-regulatory graph structure into attention to give
+  cell-specific gene embeddings.
+links:
+  paper: https://doi.org/10.1101/2025.07.03.663009
+  code: https://github.com/czi-ai/GREmLN
+citation: 'Zhang, Mingxuan, Vinay S. Swamy, Rowan Cassius, Léo Dupire, Charilaos I. Kanatsoulis, Evan
+  Paull, Mohammed AlQuraishi, Theofanis Karaletsos, and Andrea Califano. "GREmLN: A Cellular Graph Structure
+  Aware Transcriptomics Foundation Model." In ICLR 2026 Workshop on Machine Learning for Genomics Explorations.
+  2025.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2025.07.03.663009
+review_basis: abstract
+reviewed: false
+review_notes:
+- venue was 'Cell' with no supporting source; set to the verified bioRxiv preprint. The citation mentions
+  an ICLR 2026 MLGenX workshop paper — not confirmed by any source.

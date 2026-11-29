@@ -1,0 +1,10 @@
+id: human-biomolecular-atlas-program-hubmap-healthy
+kind: resource
+type: dataset
+title: 'Human BioMolecular Atlas Program: HuBMAP healthy human tissue atlas and common coordinate framework'
+tags:
+- spatial
+links:
+  dataset: https://hubmapconsortium.org/
+added: '2026-06-02'
+reviewed: false

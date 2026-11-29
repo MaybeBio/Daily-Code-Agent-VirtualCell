@@ -1,0 +1,29 @@
+id: scale
+kind: model
+name: SCALE
+title: 'SCALE: Scalable Conditional Atlas-Level Endpoint transport for virtual cell perturbation prediction'
+year: 2026
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- virtual-cell
+inputs:
+- expression
+- perturbation
+outputs:
+- perturbation-response
+perturbation_type:
+- genetic
+- chemical
+- cytokine
+links:
+  paper: https://doi.org/10.64898/2026.03.17.712536
+citation: 'Chen, Shuizhou, Lang Yu, Kedu Jin, Songming Zhang, Hao Wu, Sheng Xu, Quan Qian et al. "SCALE:
+  Scalable Conditional Atlas-Level Endpoint transport for virtual cell perturbation prediction." bioRxiv
+  (2026): 2026-03.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.64898/2026.03.17.712536
+review_basis: abstract
+reviewed: false

@@ -1,0 +1,27 @@
+id: proticelli
+kind: model
+name: ProtiCelli
+title: Generative machine learning unlocks the first proteome-wide image of human cells
+year: 2026
+venue: bioRxiv
+category: morphology
+tags:
+- perturbation
+- proteomics
+- imaging
+- generative
+inputs:
+- cell-image
+outputs:
+- image
+links:
+  paper: https://doi.org/10.64898/2026.03.31.715748
+  code: https://github.com/CellProfiling/ProtiCelli
+citation: Sun, Huangqingbo, Konstantin Kahnert, Jan N. Hansen, William Leineweber, Mingyang Li, Wanyue
+  Feng, Frederic Ballllosera Navarro et al. "Generative machine learning unlocks the first proteome-wide
+  image of human cells." bioRxiv (2026).
+added: '2026-06-02'
+sources:
+- https://doi.org/10.64898/2026.03.31.715748
+review_basis: abstract
+reviewed: false

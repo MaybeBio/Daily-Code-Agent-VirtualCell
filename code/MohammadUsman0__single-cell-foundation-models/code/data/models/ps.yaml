@@ -1,0 +1,30 @@
+id: ps
+kind: model
+name: PS
+aliases:
+- perturbation-response score
+title: Decoding Heterogeneous Single-Cell Perturbation Responses
+year: 2025
+venue: Nature Cell Biology
+category: perturbation
+tags:
+- perturbation
+inputs:
+- expression
+- perturbation
+outputs:
+- perturbation-response
+architecture_family: other
+perturbation_type:
+- genetic
+links:
+  paper: https://doi.org/10.1038/s41556-025-01626-9
+  code: https://github.com/davidliwei/PS
+citation: 'Song, Bicna, Dingyu Liu, Weiwei Dai, Natalie F. McMyn, Qingyang Wang, Dapeng Yang, Adam Krejci
+  et al. "Decoding heterogeneous single-cell perturbation responses." Nature Cell Biology 27, no. 3 (2025):
+  493-504.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41556-025-01626-9
+review_basis: abstract
+reviewed: false

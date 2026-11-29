@@ -1,0 +1,17 @@
+id: morph-map
+kind: resource
+type: dataset
+title: Morphological map of under- and overexpression of genes in human cells
+aliases:
+- Morph Map
+year: 2025
+venue: Nature Methods
+tags:
+- imaging
+links:
+  paper: https://www.nature.com/articles/s41592-025-02753-9
+  code: https://github.com/jump-cellpainting/2025_Chandrasekaran_NatureMethods_Morphmap
+added: '2026-06-02'
+sources: []
+review_basis: metadata
+reviewed: false

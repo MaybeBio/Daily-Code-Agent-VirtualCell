@@ -1,0 +1,35 @@
+id: tissuenarrator
+kind: model
+name: TissueNarrator
+title: 'TISSUENARRATOR: Generative Modeling of Spatial Transcriptomics with Large Language Models'
+year: 2025
+venue: bioRxiv
+category: llm
+tags:
+- llm
+- spatial
+- text
+- generative
+- scrna-seq
+modality: Spatial transcriptomics
+architecture: Generative LLM
+inputs:
+- expression
+- spatial-coordinates
+- text
+outputs:
+- generated-cells
+- perturbation-response
+- text
+architecture_family: llm
+key: Generative modeling of spatial transcriptomics with LLMs.
+links:
+  paper: https://www.biorxiv.org/content/10.1101/2025.11.24.690325v1
+  code: https://github.com/Steven51516/tissuenarrator
+citation: 'Liu, Sizhe, Junjie Tang, Jian Ma, and Shaoheng Liang. "TissueNarrator: Generative Modeling
+  of Spatial Transcriptomics with Large Language Models." bioRxiv (2025).'
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.1101/2025.11.24.690325v1
+review_basis: abstract
+reviewed: false

@@ -1,0 +1,26 @@
+id: impa
+kind: model
+name: IMPA
+title: Predicting cell morphological responses to perturbations using generative modeling
+year: 2025
+venue: Nature Communications
+category: morphology
+tags:
+- imaging
+- perturbation
+- generative
+inputs:
+- cell-image
+- perturbation
+outputs:
+- image
+- perturbation-response
+architecture_family: other
+links:
+  paper: https://www.nature.com/articles/s41467-024-55707-8
+  code: https://github.com/theislab/IMPA
+added: '2026-06-02'
+sources:
+- https://www.nature.com/articles/s41467-024-55707-8
+review_basis: abstract
+reviewed: false

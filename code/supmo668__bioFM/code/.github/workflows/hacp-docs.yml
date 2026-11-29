@@ -1,0 +1,104 @@
+name: hacp-docs
+
+# The HACP floor pages under docs/hacp/ are the local source that the Notion Index rows mirror.
+# A relative link that does not resolve is a claim that looks true and is not, so every push
+# or pull request that touches the floor (or the checker) verifies that all links resolve and
+# that the checker itself is lint-clean.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/hacp/**"
+      - "scripts/hacp_linkcheck.py"
+      - "scripts/hacp_sync_check.py"
+      - "workstreams/**/approvals.md"
+      - ".github/workflows/hacp-docs.yml"
+  pull_request:
+    paths:
+      - "docs/hacp/**"
+      - "scripts/hacp_linkcheck.py"
+      - "scripts/hacp_sync_check.py"
+      - "workstreams/**/approvals.md"
+      - ".github/workflows/hacp-docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linkcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The sync check reads each page's last commit date. A shallow clone holds one
+          # commit, so git log -1 returns THAT date for every file and the check reports
+          # the whole floor as edited today — it cannot pass. Full history or no check.
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+
+      - name: Lint the checkers
+        run: uv run --with ruff ruff check scripts/hacp_linkcheck.py scripts/hacp_sync_check.py && uv run --with ruff ruff format --check scripts/hacp_linkcheck.py scripts/hacp_sync_check.py
+
+      - name: Every relative link in docs/hacp resolves
+        run: uv run python scripts/hacp_linkcheck.py docs/hacp
+
+      # The Notion HACP rows are the source of truth for review; a floor page edited after the
+      # sync date recorded in its project's notion-map.json has drifted from its row.
+      #
+      # Floors are DISCOVERED, not listed. Until 2026-10-31 this step named
+      # docs/hacp/lung-on-chipsim only, so 11 of the 29 floor pages had no staleness detection at
+      # all and nobody could see that from a green check. A named list also means a NEW floor
+      # escapes the guard silently, which is the same defect one level up. Discovery fixes both:
+      # every directory holding floor pages is checked, and a floor with no notion-map.json fails
+      # the check rather than being skipped. An empty discovery is itself a failure, because a
+      # check that silently finds nothing to do is a manufactured green light.
+      - name: Every floor page in every floor matches its recorded Notion sync
+        run: |
+          set -euo pipefail
+          floors=$(find docs/hacp -type f -name '*.md' -exec dirname {} \; | sort -u)
+          if [ -z "$floors" ]; then
+            echo "no floor directories discovered under docs/hacp - refusing to pass"
+            exit 1
+          fi
+          echo "floors discovered:"; echo "$floors" | sed 's/^/  /'
+          # Passed through xargs rather than as an unquoted $floors. Unquoted expansion
+          # word-splits in bash but NOT in zsh, so the bare form works in CI and silently
+          # collapses to a single bogus path when a maintainer runs the same line locally --
+          # a check that behaves differently where it is debugged is worse than no check.
+          echo "$floors" | xargs uv run python scripts/hacp_sync_check.py
+
+      # An approvals-only PR triggers this workflow (so a ruling PR carries a check), but the two
+      # checks above are repo-wide and would pass whatever the approvals diff said. A trigger whose
+      # check cannot fail on the thing being changed is a manufactured green light, so this step
+      # asserts the one property an approvals edit can actually break: row numbers are UNIQUE.
+      # DUPLICATES ONLY - a GAP is legitimate, because a row number is reserved when a worktree
+      # branch has already claimed it and its PR has not landed yet (lung 66, 2026-10-28).
+      - name: Approvals row numbers are unique within each workstream
+        run: |
+          uv run python - <<'PY'
+          import glob, pathlib, re, sys
+          bad = []
+          checked = 0
+          for f in sorted(glob.glob("workstreams/*/approvals.md")):
+              nums = re.findall(r"^\| (\d+) \|", pathlib.Path(f).read_text(encoding="utf-8"), re.M)
+              checked += len(nums)
+              seen, dupes = set(), []
+              for n in nums:
+                  if n in seen and n not in dupes:
+                      dupes.append(n)
+                  seen.add(n)
+              if dupes:
+                  bad.append(f"{f}: duplicate row number(s) {', '.join(dupes)}")
+          if not checked:
+              sys.exit("approvals-rows: parsed ZERO rows across all workstreams - the row pattern no "
+                       "longer matches the table, so this check proves nothing. Fix the pattern.")
+          if bad:
+              sys.exit("approvals-rows: " + "; ".join(bad))
+          print(f"approvals-rows: {checked} rows across "
+                f"{len(glob.glob('workstreams/*/approvals.md'))} workstream(s), no duplicates")
+          PY

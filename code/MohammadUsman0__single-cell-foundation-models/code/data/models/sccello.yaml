@@ -1,0 +1,31 @@
+id: sccello
+kind: model
+name: scCello
+title: Cell ontology guided transcriptome foundation model
+year: 2024
+venue: NeurIPS
+category: grn
+tags:
+- gene-regulation
+- scrna-seq
+modality: Transcriptome
+inputs:
+- expression
+outputs:
+- cell-type-label
+- gene-prioritization
+- perturbation-response
+links:
+  paper: https://doi.org/10.52202/079017-0204
+  code: https://github.com/DeepGraphLearning/scCello
+model_card:
+  pretraining_cells: 22M
+citation: 'Yuan, Xinyu, Zhihao Zhan, Zuobai Zhang, Manqi Zhou, Jianan Zhao, Boyu Han, Yue Li, and Jian
+  Tang. "Cell ontology guided transcriptome foundation model." Advances in Neural Information Processing
+  Systems 37 (2024): 6323-6366.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.52202/079017-0204
+- https://arxiv.org/abs/2408.12373
+review_basis: paper
+reviewed: false

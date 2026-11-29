@@ -1,0 +1,36 @@
+id: cellpolaris
+kind: model
+name: CellPolaris
+title: 'CellPolaris: Decoding Cell Fate through Generalization Transfer Learning of Gene Regulatory Networks'
+year: 2023
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- gene-regulation
+- scrna-seq
+modality: Transcriptomic Data
+architecture: Transfer Learning
+inputs:
+- expression
+outputs:
+- gene-regulatory-network
+- gene-prioritization
+- perturbation-response
+perturbation_type:
+- genetic
+generalization:
+- cross-species
+key: Generates cell-type-specific gene regulatory networks from transcriptomic data alone via transfer
+  learning, and simulates in-silico perturbations.
+links:
+  paper: https://doi.org/10.1101/2023.09.25.559244
+  code: https://github.com/xCompass-AI/CellPolaris
+citation: 'Feng, Guihai, Xin Qin, Jiahao Zhang, Wuliang Huang, Yiyang Zhang, Wentao Cui, Shirui Li et
+  al. "CellPolaris: Decoding Cell Fate through Generalization Transfer Learning of Gene Regulatory Networks."
+  bioRxiv (2023): 2023-09.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2023.09.25.559244
+review_basis: abstract
+reviewed: false

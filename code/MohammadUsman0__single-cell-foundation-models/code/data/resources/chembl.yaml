@@ -1,0 +1,10 @@
+id: chembl
+kind: resource
+type: dataset
+title: 'ChEMBL: Drug-like molecules, bioactivities, targets, and assays'
+tags:
+- drug-response
+links:
+  dataset: https://www.ebi.ac.uk/chembl/
+added: '2026-06-02'
+reviewed: false

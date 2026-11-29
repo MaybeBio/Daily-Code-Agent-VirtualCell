@@ -1,0 +1,14 @@
+id: pertpy-an-end-to-end-framework
+kind: resource
+type: tool
+title: 'Pertpy: an End-to-end Framework for Perturbation Analysis'
+year: 2025
+venue: Nature Methods
+tags:
+- perturbation
+links:
+  paper: https://www.nature.com/articles/s41592-025-02909-7
+added: '2026-06-02'
+sources: []
+review_basis: metadata
+reviewed: false

@@ -1,0 +1,32 @@
+id: aethercell
+kind: model
+name: AetherCell
+title: 'AetherCell: A generative engine for virtual cell perturbation and in vivo drug discovery'
+year: 2026
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- drug-response
+- virtual-cell
+- generative
+inputs:
+- expression
+- perturbation
+outputs:
+- perturbation-response
+perturbation_type:
+- genetic
+- chemical
+generalization:
+- unseen-perturbation
+links:
+  paper: https://doi.org/10.64898/2026.03.13.710968
+  code: https://github.com/Wenyuan-AI4science/AetherCell
+citation: 'Xie, Zhi, Wenyuan Li, Yang Chen, Zhaoyi Peng, Lei Xiang, and Dong Wang. "AetherCell: A generative
+  engine for virtual cell perturbation and in vivo drug discovery." bioRxiv (2026): 2026-03.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.64898/2026.03.13.710968
+review_basis: abstract
+reviewed: false

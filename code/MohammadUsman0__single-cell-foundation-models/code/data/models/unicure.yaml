@@ -1,0 +1,27 @@
+id: unicure
+kind: model
+name: UniCure
+title: 'Unicure: A Foundation Model for Predicting Personalized Cancer Therapy Response'
+year: 2025
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+inputs:
+- expression
+- perturbation
+outputs:
+- perturbation-response
+perturbation_type:
+- chemical
+- combination
+links:
+  paper: https://www.biorxiv.org/content/10.1101/2025.06.14.658531v1
+  code: https://github.com/ZexiChen502/UniCure
+citation: 'Chen, Zexi, Saisai Tian, Jiazheng Pei, Ruichu Gu, Yongge Li, Shizhi Ding, Yaqian Xu et al.
+  "UniCure: A Foundation Model for Predicting Personalized Cancer Therapy Response." bioRxiv (2025).'
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.1101/2025.06.14.658531v1
+review_basis: abstract
+reviewed: false

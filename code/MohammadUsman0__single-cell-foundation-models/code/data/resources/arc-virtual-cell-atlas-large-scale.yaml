@@ -1,0 +1,11 @@
+id: arc-virtual-cell-atlas-large-scale
+kind: resource
+type: dataset
+title: 'Arc Virtual Cell Atlas: Large-scale perturbation atlas and codebase from Arc Institute'
+tags:
+- perturbation
+- virtual-cell
+links:
+  dataset: https://arcinstitute.org/tools/virtualcellatlas
+added: '2026-06-02'
+reviewed: false

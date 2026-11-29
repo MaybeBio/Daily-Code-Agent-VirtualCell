@@ -1,0 +1,30 @@
+id: cell-jepa
+kind: model
+name: Cell-JEPA
+title: 'Cell-JEPA: Latent Representation Learning for Single-Cell Transcriptomics'
+year: 2026
+venue: arXiv
+category: scrna
+tags:
+- scrna-seq
+modality: Single-cell
+architecture: FM
+task: cell-type clustering, Perturbation prediction
+inputs:
+- expression
+outputs:
+- cell-embedding
+- perturbation-response
+key: Joint-embedding predictive model that predicts cell embeddings in latent space instead of reconstructing
+  sparse counts, for representations robust to dropout.
+links:
+  paper: https://arxiv.org/abs/2602.02093
+  code: https://github.com/thereecer13/VirtualCellJEPA
+citation: 'ElSheikh, Ali, Rui-Xi Wang, Weimin Wu, Yibo Wen, Payam Dibaeinia, Jennifer Yuntong Zhang, Jerry
+  Yao-Chieh Hu et al. "Cell-JEPA: Latent Representation Learning for Single-Cell Transcriptomics." arXiv
+  preprint arXiv:2602.02093 (2026).'
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2602.02093
+review_basis: abstract
+reviewed: false

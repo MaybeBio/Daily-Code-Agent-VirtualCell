@@ -1,0 +1,37 @@
+id: cellama
+kind: model
+name: CELLama
+title: 'CELLama: Foundation Model for Single Cell and Spatial Transcriptomics by Cell Embedding Leveraging
+  Language Model Abilities'
+year: 2025
+venue: Advanced Science
+category: llm
+tags:
+- llm
+- spatial
+- text
+- scrna-seq
+modality: scRNA-seq + spatial
+architecture: Language-model embedding
+inputs:
+- expression
+- spatial-coordinates
+- text
+outputs:
+- cell-embedding
+- cell-type-label
+architecture_family: llm
+key: Cell embeddings for sc + spatial transcriptomics via LLM abilities.
+links:
+  paper: https://doi.org/10.1002/advs.202513210
+  preprint: https://www.biorxiv.org/content/10.1101/2024.05.08.593094v1
+  code: https://github.com/portrai-io/CELLama
+citation: 'Park, Jeongbin, Sumin Kim, Jiwon Kim, Dongjoo Lee, Sungwoo Bae, Haenara Shin, Daeseung Lee
+  et al. "CELLama: Foundation Model for Single Cell and Spatial Transcriptomics by Cell Embedding Leveraging
+  Language Model Abilities." Advanced Science 13, no. 7 (2025): e13210.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1002/advs.202513210
+- https://www.biorxiv.org/content/10.1101/2024.05.08.593094v1
+review_basis: abstract
+reviewed: false

@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/czi-ai/transcriptformer
-- 快照日期: 2026-11-22
-- 快照 commit: [`c943a89a4de9`](https://github.com/czi-ai/transcriptformer/commit/c943a89a4de9511a8ab1010715bf1cfa8827cc99)
+- 快照日期: 2026-11-29
+- 快照 commit: [`2ce3b4aa0711`](https://github.com/czi-ai/transcriptformer/commit/2ce3b4aa071192202ae30cbc9f91b33c6d8be2ed)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (51 个文件, 1.5 MB)
@@ -11,7 +11,7 @@
 |---|---:|---:|
 | 源码 | 35 | 1.4 MB |
 | README | 2 | 25.6 KB |
-| 构建/配置 | 10 | 13.0 KB |
+| 构建/配置 | 10 | 13.1 KB |
 | 文档 | 4 | 11.2 KB |
 
 按后缀: `.ipynb` 2 (1.2 MB)、`.py` 33 (197.1 KB)、`.md` 6 (36.8 KB)、`.yaml` 4 (6.2 KB)、`.yml` 4 (3.7 KB)、`pyproject.toml` 1 (3.1 KB)、`.txt` 1 (57 B)

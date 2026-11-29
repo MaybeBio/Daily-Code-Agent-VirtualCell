@@ -1,0 +1,26 @@
+id: departures
+kind: model
+name: Departures
+title: 'Departures: Distributional Transport for Single-Cell Perturbation Prediction with Neural Schrödinger
+  Bridges'
+year: 2026
+venue: AAAI
+category: perturbation
+tags:
+- perturbation
+inputs:
+- expression
+- perturbation
+outputs:
+- perturbation-response
+architecture_family: flow-matching
+links:
+  paper: https://doi.org/10.1609/aaai.v40i25.39190
+citation: 'Chi, Changxi, Yufei Huang, Jun Xia, Jiangbin Zheng, Yunfan Liu, Zelin Zang, and Stan Z. Li.
+  "Departures: Distributional Transport for Single-Cell Perturbation Prediction with Neural Schrödinger
+  Bridges." Proceedings of the AAAI Conference on Artificial Intelligence 40, no. 25 (2026): 20544-20552.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1609/aaai.v40i25.39190
+review_basis: abstract
+reviewed: false

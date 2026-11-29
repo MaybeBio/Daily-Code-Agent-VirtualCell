@@ -1,0 +1,25 @@
+id: scpretrain
+kind: model
+name: scPretrain
+title: 'scPretrain: multi-task self-supervised learning for cell-type classification'
+year: 2022
+venue: Bioinformatics
+category: scrna
+tags:
+- scrna-seq
+architecture: Multi-task Self-Supervised Learning
+inputs:
+- expression
+outputs:
+- cell-type-label
+key: Cell-type classification
+links:
+  paper: https://doi.org/10.1093/bioinformatics/btac007
+  code: https://github.com/ruiyi-zhang/scPretrain
+citation: 'Zhang, Ruiyi, Yunan Luo, Jianzhu Ma, Ming Zhang, and Sheng Wang. "scPretrain: multi-task self-supervised
+  learning for cell-type classification." Bioinformatics 38, no. 6 (2022): 1607-1614.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1093/bioinformatics/btac007
+review_basis: abstract
+reviewed: false

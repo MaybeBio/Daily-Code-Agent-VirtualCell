@@ -1,0 +1,18 @@
+id: build-the-virtual-cell-with-artificial
+kind: resource
+type: perspective
+title: 'Build the virtual cell with artificial intelligence: a perspective for cancer research'
+year: 2025
+venue: Military Medical Research
+tags:
+- virtual-cell
+links:
+  paper: https://doi.org/10.1186/s40779-025-00591-6
+citation: 'Yang, Tao, Yuan-Yi Wang, Fei Ma, Bing-He Xu, and Hai-Li Qian. "Build the virtual cell with
+  artificial intelligence: a perspective for cancer research." Military Medical Research 12, no. 1 (2025):
+  4.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1186/s40779-025-00591-6
+review_basis: metadata
+reviewed: false

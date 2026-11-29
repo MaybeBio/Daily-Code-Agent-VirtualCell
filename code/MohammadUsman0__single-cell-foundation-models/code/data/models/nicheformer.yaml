@@ -1,0 +1,40 @@
+id: nicheformer
+kind: model
+name: Nicheformer
+title: 'Nicheformer: a foundation model for single-cell and spatial omics'
+year: 2025
+venue: Nature Methods
+category: spatial
+tags:
+- spatial
+modality: Single-cell and Spatial Omics
+inputs:
+- spatial-coordinates
+- expression
+outputs:
+- cell-embedding
+- spatial-domain
+links:
+  paper: https://doi.org/10.1038/s41592-025-02814-z
+  preprint: https://doi.org/10.1101/2024.04.15.589472
+  code: https://github.com/theislab/nicheformer
+model_card:
+  params: 49.3M
+  pretraining_cells: 110M (57M dissociated + 53M spatial)
+  pretraining_data: SpatialCorpus-110M
+  species:
+  - human
+  - mouse
+  weights: released
+  weights_url: https://data.mendeley.com/preview/87gm9hrgm8?a=d95a6dde-e054-4245-a7eb-0522d6ea7dff
+  license: BSD-3-Clause
+citation: 'Tejada-Lapuerta, Alejandro, Anna C. Schaar, Robert Gutgesell, Giovanni Palla, Lennard Halle,
+  Mariia Minaeva, Larsen Vornholz et al. "Nicheformer: a foundation model for single-cell and spatial
+  omics." Nature methods (2025): 1-14.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41592-025-02814-z
+- https://doi.org/10.1101/2024.04.15.589472
+- https://github.com/theislab/nicheformer
+review_basis: repo
+reviewed: false

@@ -1,0 +1,35 @@
+id: sclambda
+kind: model
+name: scLAMBDA
+title: Modeling and predicting single-cell multi-gene perturbation responses with scLAMBDA
+year: 2024
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- generative
+- scrna-seq
+modality: scRNA-seq (perturbation)
+architecture: Generative model
+inputs:
+- expression
+- perturbation
+- text
+outputs:
+- perturbation-response
+perturbation_type:
+- genetic
+- combination
+generalization:
+- unseen-perturbation
+key: Predicts single-cell multi-gene perturbation responses.
+links:
+  paper: https://www.biorxiv.org/content/10.1101/2024.12.04.626878v1
+  code: https://github.com/gefeiwang/scLAMBDA
+citation: Wang, Gefei, Tianyu Liu, Jia Zhao, Youshu Cheng, and Hongyu Zhao. "Modeling and predicting single-cell
+  multi-gene perturbation responses with scLAMBDA." bioRxiv (2024).
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.1101/2024.12.04.626878v1
+review_basis: abstract
+reviewed: false

@@ -1,0 +1,20 @@
+id: grow-ai-virtual-cells-three-data
+kind: resource
+type: perspective
+title: 'Grow AI virtual cells: three data pillars and closed-loop learning'
+year: 2025
+venue: Cell Research
+tags:
+- cross-species
+- virtual-cell
+key: Argues that AI virtual cells need three data pillars (prior knowledge, static architecture, dynamic
+  states) plus closed-loop learning.
+links:
+  paper: https://doi.org/10.1038/s41422-025-01101-y
+citation: 'Qian, Liujia, Zhen Dong, and Tiannan Guo. "Grow AI virtual cells: three data pillars and closed-loop
+  learning." Cell Research (2025): 1-3.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41422-025-01101-y
+review_basis: metadata
+reviewed: false

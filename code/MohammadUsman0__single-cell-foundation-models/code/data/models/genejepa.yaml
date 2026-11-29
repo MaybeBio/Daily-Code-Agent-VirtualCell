@@ -1,0 +1,30 @@
+id: genejepa
+kind: model
+name: GeneJEPA
+title: 'GeneJepa: A Predictive World Model of the Transcriptome'
+year: 2025
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- virtual-cell
+- scrna-seq
+modality: scRNA-seq
+architecture: JEPA world model
+inputs:
+- expression
+outputs:
+- cell-embedding
+- perturbation-response
+architecture_family: transformer-encoder
+key: A predictive (JEPA) world model of the transcriptome.
+links:
+  paper: https://www.biorxiv.org/content/10.1101/2025.10.14.682378v1
+  code: https://github.com/BiostateAI/GeneJEPA
+citation: 'Litman, Elon, Tyler Myers, Vinayak Agarwal, Ekansh Mittal, Orion Li, Ashwin Gopinath, and Timothy
+  Kassis. "GeneJepa: A Predictive World Model of the Transcriptome." bioRxiv (2025).'
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.1101/2025.10.14.682378v1
+review_basis: abstract
+reviewed: false

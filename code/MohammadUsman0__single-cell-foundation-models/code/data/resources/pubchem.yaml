@@ -1,0 +1,10 @@
+id: pubchem
+kind: resource
+type: dataset
+title: 'PubChem: Compound identifiers, structures, assays, and bioactivity records'
+tags:
+- drug-response
+links:
+  dataset: https://pubchem.ncbi.nlm.nih.gov/
+added: '2026-06-02'
+reviewed: false

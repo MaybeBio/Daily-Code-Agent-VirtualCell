@@ -1,0 +1,479 @@
+# AIADLC instance configuration — copy to your repo root as `agency.yaml` and edit.
+#
+# This is the ONLY file you customize per repo. The plugin ships the framework;
+# everything project-specific is read from here through `tools/config`.
+#
+# Read a value:   <plugin>/tools/config get quality.review_confidence_threshold
+# Resolve $USER:  <plugin>/tools/config get-principal
+
+# ── Principals ────────────────────────────────────────────────────────────
+# Map each contributor's system $USER to a stable principal identity. The
+# framework never hardcodes names; it resolves them here. `name` is the slug
+# used for sandbox/handoff paths under <sandbox_root>/<name>/.
+principals:
+  mymm-psu:
+    name: matthew-mo
+    seat: cto
+    display_name: "Matthew Mo"
+    address:
+      informal: "Matthew"
+  mo:
+    name: matthew-mo
+    display_name: "Matthew Mo"
+    address:
+      informal: "Matthew"
+  # alice:                       # system $USER
+  #   name: alice                # principal slug (sandbox dir, addressing)
+  #   display_name: "Alice Example"
+  #   address:
+  #     informal: "Alice"
+  #   platforms:
+  #     github:
+  #       - username: alice-gh
+  #         repos:
+  #           - org: your-org
+  #             repo: your-repo
+  default: unknown               # fallback principal when $USER is unmapped
+
+# ── Project ───────────────────────────────────────────────────────────────
+project:
+  name: "bioFM"
+  timezone: "UTC"
+  # Monorepo app modules. Each becomes a workstream + a worktree (one worktree
+  # agent per module) when you run `/aiadlc-init-monorepo`. Leave empty for a
+  # single-app repo. Populated by init-monorepo; safe to edit by hand.
+  modules: ["perturb-seq-eval", "cellforge-agents", "lung-on-chipsim"]
+
+# ── Plugin source (autonomous feedback loop) ──────────────────────────────────
+# The plugin runs from a READ-ONLY install cache (${CLAUDE_PLUGIN_ROOT}), so an
+# agent can't fix the framework there. Point this at your local, EDITABLE aiadlc
+# plugin source repo so `/feedback` becomes autonomous: filed feedback is
+# dispatched and an aiadlc agent addresses it AT the source (edit → test →
+# /cto-release). Leave empty if you don't maintain the plugin — `/feedback` then
+# just logs locally. Prompted at `/cto-init`.
+plugin:
+  source_path: "/Users/mo/github/workos/airdlc"   # editable checkout — /feedback can now dispatch, not just log
+
+# ── Paths (externalized — no hardcoded usr/ assumption) ─────────────────────
+paths:
+  sandbox_root: ".claude/usr"          # per-principal local AI sandboxes (gitignored): <sandbox_root>/<name>/
+  worktree_base: "worktrees"           # git worktrees of modules/submodules: worktrees/<module>
+                                       # (branch == <module>); gitignored.
+  staging_worktree: "worktrees/staging"  # ephemeral integration worktree for /staging-preview
+                                       # (trunk + all pending worktree work); rebuilt each run.
+  workstreams_root: "workstreams"      # workstream artifacts, receipts, dispatches
+  workstream_context: ".claude/workstreams"  # committed per-workstream context/state
+                                       # index (context.json): pointers to Linear/gh/
+                                       # commit/QGR + per-phase status.
+
+# ── Framework version tracking ──────────────────────────────────────────────
+framework:
+  version: "0.7.1"
+
+# ── Agent defaults ──────────────────────────────────────────────────────────
+agents:
+  # launch_command: "claude --agent {agent} -p {prompt}"   # how tools/agent-wake starts an
+                                  #   idle agent's headless session ({agent}/{prompt} substituted).
+                                  #   Override if your repo wraps the CLI.
+  # <agent-name>:                 # per-agent wake opt-in, e.g.
+  #   wake_on_dispatch: true      #   web: { wake_on_dispatch: true }
+  default_model: "opus"          # subagents run on this unless overridden
+
+# ── Quality gate ────────────────────────────────────────────────────────────
+# Commands are project-specific; the gate shells out to whatever you declare.
+# Leave a command empty ("") to skip that check.
+quality:
+  block_on_secrets: true
+  block_on_console_log: false
+  review_confidence_threshold: 80      # findings below this are filtered (unified — was 50/80)
+  format_command: ""                   # e.g. "pnpm exec oxfmt --check ."
+  lint_command: ""                     # e.g. "pnpm exec oxlint"
+  typecheck_command: ""                # e.g. "pnpm exec tsc --noEmit"
+  test_command: ""                     # e.g. "pnpm exec jest"
+  test_timeout: 900                    # CTO 2026-09-30 (#554): lung-on-chipsim suite measured 453s (one sample); a timer must not decide the row-61 final gate. A timeout is reported as a timeout, never as a substantive fail.
+  # Per-role overrides (read by hooks/quality-check.sh as <key>_<role>; NOT yet by /quality-gate
+  # Step 8 or commit-precheck, which read only the global key; see .claude/aiadlc-feedback).
+  # aviary-biosim (#329): tests proven able to fail (planted assert -> exit 1). format/lint/typecheck
+  # deliberately unset: ruff defaults fail 93 pre-existing errors; lint adoption is scoped work after F08.
+  test_command_aviary-biosim: "uv run --with pytest --with pyyaml --with fhaviary --with openai --with weave --with requests python -B -m pytest science/tests -q -p no:cacheprovider && uv run --with pytest --with pyyaml python -B -m pytest .claude/skills/v2r-loop/scripts/tests -q -p no:cacheprovider && if [ -d dashboard/tests ]; then uv run --with pytest --with pyyaml python -B -m pytest dashboard/tests -q -p no:cacheprovider; else echo 'SUITE-ABSENT dashboard/tests (not on this branch)'; fi && if [ -d paper/tests ]; then uv run --with pytest --with pyyaml --with requests --with matplotlib python -B -m pytest paper/tests -q -p no:cacheprovider; else echo 'SUITE-ABSENT paper/tests (not on this branch)'; fi"   # CTO 2026-10-02 (#565 Q30, corrected after #571): paper/ and dashboard/ exist only on the whitepaper branch, so the role's two worktrees have different layouts. if/else, never `&& cmd || echo` — the latter reports exit 0 for a FAILING suite, which is the defect family this repo documents. An absent suite prints SUITE-ABSENT; a present one that fails still stops the chain.
+  # perturb-seq-eval per-agent keys (CTO #328/#365; re-added on main by the CTO 2026-09-29 after the #494 merge conflict; the agent branch copy is superseded by this one)
+  format_command_perturb-seq-eval: "cd projects/perturb-seq-eval && { git diff --name-only --diff-filter=ACMR HEAD -- '*.py'; git ls-files --others --exclude-standard -- '*.py'; } | sed 's|^projects/perturb-seq-eval/||' | xargs -r .venv/bin/ruff format --check"
+  lint_command_perturb-seq-eval: "cd projects/perturb-seq-eval && .venv/bin/ruff check --select E9,F63,F7,F82 src tests scripts"
+  typecheck_command_perturb-seq-eval: ""
+  test_command_perturb-seq-eval: "cd projects/perturb-seq-eval && .venv/bin/python -m pytest -q -p no:cacheprovider tests"
+  # lung-on-chipsim per-agent keys (G-14, principal-approved 2026-09-16; re-added on main by the CTO 2026-09-29 after #521 — the branch copy is superseded by this one; the extended accession oracle is REQUIRED in every gate for that role)
+  format_command_lung-on-chipsim: "cd projects/lung-on-chipsim && uv run ruff format --check ."
+  lint_command_lung-on-chipsim: "cd projects/lung-on-chipsim && uv run ruff check ."
+  typecheck_command_lung-on-chipsim: ""   # deliberate: no mypy/pyright configured (grep 0)
+  test_command_lung-on-chipsim: "cd projects/lung-on-chipsim && uv run pytest -q"
+  accession_oracle_extended_command_lung-on-chipsim: "cd projects/lung-on-chipsim && AIADLC_ACCESSION_ORACLE_EXTENDED=1 uv run pytest -q -p no:cacheprovider tests/test_accession_pattern_matrix.py"
+  # Definition of Done (Scrum) — the explicit, shared statement of what "complete"
+  # means, checked at /phase-complete by tools/dod-check. Recognised MECHANICAL
+  # keys are verified automatically (qg-receipt, docs-ticket-linked, ticket-linked,
+  # tests-pass); anything else is carried verbatim as an ATTEST item the agent must
+  # answer out loud at sign-off. Unset = the industry baseline. Phrases are fine —
+  # items are comma-separated, not word-separated.
+  definition_of_done: []               # e.g. ["qg-receipt", "docs-ticket-linked",
+                                       #       "ticket-linked", "tests-pass",
+                                       #       "code-reviewed", "no-known-regressions",
+                                       #       "rollback-known", "WCAG AA checked"]
+  rereview:                            # adaptive re-review thresholds (P3)
+    size_lines: 200                    # post-fix diff >= this ⇒ heavy re-review
+    size_files: 10                     # post-fix files  >= this ⇒ heavy re-review
+    critical_globs: []                 # e.g. ["tools/git-*", "hooks/*"] — always heavy
+
+# ── CI/CD gating layer (DevEx-owned) ─────────────────────────────────────────
+# The gating-layer contract: what runs at each stage and where. DevEx authors
+# the CI pipeline from this; cost lives left (commit/push), trust lives right
+# (CI/CD). `receipt-verify` re-checks the QGR receipt server-side — forge-enforced.
+cicd:
+  provider: "github-actions"
+  gates:
+    commit: ["hookify"]                                      # fast local guard rails
+    push:   ["lint", "unit"]                                 # cheap pre-push
+    ci:     ["lint", "typecheck", "test", "receipt-verify"]  # server-side QG mirror
+    cd:     ["ci-green", "receipt-verify"]                   # deploy only on green CI + valid receipt
+  # Long-running deploy completion watchdog (tools/deploy-watchdog). All optional
+  # and PROVIDER-DECOUPLED — you supply the probe commands; absent ones are skipped
+  # (no probes at all → watchdog is a documented no-op). See REFERENCE-WATCHDOG.md.
+  deploy:
+    verify_command: ""            # success oracle: exit 0 once prod is verified green
+    status_command: ""            # optional: prints success|failed|running (early hard-fail)
+    runner_health_command: ""     # optional: exit 0 == self-hosted runner/host healthy
+    recover_command: ""           # optional: self-heal a downed LOCAL runner (e.g. docker restart)
+    timeout_seconds: 2400         # hard deadline (≥ the deploy's realistic max runtime)
+    poll_seconds: 120             # recommended ScheduleWakeup re-tick interval
+    # ── Land→deploy hand-off + promotion gate (all optional; absent = no-op) ──
+    default_env: ""               # env the CTO trunk deploys to; /pr-cto-land Step 10 carries it in the ship hand-off
+    deployed_commit_command: ""   # prints the SHA currently deployed to $AIADLC_DEPLOY_ENV; read by tools/promote-precheck
+                                  #   (the probe the promote gate compares against — e.g. curl a /meta deployed_commit)
+    promote_from: {}              # promotion topology: <env>: <source-env> that must already run+be-green on a SHA
+                                  #   before <env> deploys it. e.g. { production: test }. /deploy blocks on the gate.
+  # DB-migration surfacing (tools/migration-delta) — flags migrations a branch adds
+  # so a schema-at-head boot failure becomes a checklist item at /pr-submit + /pr-cto-land.
+  migrations:
+    path: ""                      # glob/dir of migration files (e.g. "alembic/versions"); empty = feature off
+  # Prod promotion (/prod-promote) — promote the tested trunk to prod after human QA,
+  # gated on promote-precheck, then batch-retire the worktrees now in prod.
+  promote:
+    from_branch: ""               # the tested trunk to promote FROM (e.g. "test"); empty → prompt
+    to_branch: ""                 # the prod branch to promote TO (e.g. "main"); empty → prompt
+    source_env: ""                # env whose deploy must == <from_branch> & be green before promoting (e.g. "test")
+
+# ── Staging integration surface (/staging-preview + /staging-land) ────────────
+# The ephemeral worktree that amasses ALL active worktree work onto fresh trunk
+# for one combined local UI QA; local QA PASS lands the contributors.
+staging:
+  branch: "staging"               # throwaway integration branch name
+  preview_command: ""             # local UI/dev command run in the staging worktree (e.g. "pnpm dev");
+                                  #   empty = the CTO reports the staging path and you start the preview yourself
+
+# ── Product impact rubric (/create, and the loops' next-unit choice) ──────────
+# The computed answer to "what do we build next?". Scored 1-5 on reach/impact/
+# confidence/fit/effort, then a CLASS MULTIPLIER decides the contest: refinement is
+# favoured, so a net-new feature must out-score it by >20% AND cite evidence.
+# Creation below the confidence floor is BLOCKED outright, not merely ranked low.
+product:
+  rubric:
+    refine_multiplier: 1.2        # refinement scores ×1.2 (the 120% side)
+    create_multiplier: 1.0        # creation scores ×1.0  (the 100% side)
+    min_score: 60                 # 0-100 floor to qualify at all
+    creation_confidence_floor: 4  # 1-5; a creation below this is blocked ("strictly rationalized")
+    weights:                      # relative weight of each dimension
+      reach: 1.0
+      impact: 1.5
+      confidence: 1.0
+      fit: 1.5                    # alignment with the stated <focus>
+      effort: 1.0                 # inverse-scored: 5 = cheap
+
+# ── Time-boxed coordinator loops (tools/cycle-engine) ─────────────────────────
+# One block per loop LABEL, named <coordinator>-loop. The engine is shared; each
+# loop skill supplies its own playbook — `cto-loop` is /cto-loop (eng:
+# land-to-staging), and `ceo-loop` would back a business-lane loop. Overridable
+# per-invocation (`/cto-loop <duration> <frequency>`). Standing authorizations
+# (land-to-staging, auto-deploy) are declared ONCE at arm-time, recorded in state.
+cycle:
+  cto-loop:
+    default_duration: "12h"       # window when /cto-loop is called with no duration
+    default_frequency: "1h"       # iteration interval when called with no frequency
+  ceo-loop:                       # the business-lane loop (/ceo-loop), same engine
+    default_duration: "12h"       # window when /ceo-loop is called with no duration
+    default_frequency: "1h"
+  # Pre-rename keys (cycle.nightbuild.* / nightbuild.*) are still read as
+  # back-compat aliases for cto-loop; prefer the names above for new configs.
+
+# ── Development docs (in-flight dev-doc propagation) ──────────────────────────
+# Where in-flight development docs go. The phase-complete boundary (re)generates
+# a per-workstream LOCAL dev doc + index (the floor); the iteration boundary
+# appends a local dev-log line. When provider=notion, the CTO additionally
+# mirrors the doc to a Notion "Developer Documentation" page under
+# docs.notion.parent (CTO-only MCP write — worktree agents never write Notion).
+# This in-flight Developer-Documentation tier is DISTINCT from the completed-
+# system reference tier written only at /plan-complete. Read by tools/docs-plan.
+docs:
+  provider: "notion"             # none | notion — in-flight dev-doc target
+                                 # set 2026-09-26 (#414, principal wants HACP-on-Notion).
+                                 # NOTE: propagation stays INERT until a target resolves —
+                                 # docs.notion.parent is deliberately BLANK and the CTO scope
+                                 # below is the only resolving target, so "CTO-only writer"
+                                 # is enforced by CONFIG rather than by convention. Do not set
+                                 # `parent` without an enforcement: docs-plan uses agent identity
+                                 # to pick a SCOPE, never to gate the write.
+  root: "docs"                   # local docs tree; per-ws doc → <root>/workstreams/<ws>.md
+                                 # indexed by <root>/workstreams/index.md
+  notion:
+    root: "3e5749bd250d8058bebbef1ad738508c"
+                                 # The AI-RDLC HACP ROOT PAGE — the page that embeds the HACP Index
+                                 # database and whose Root directory view lists bioFM.
+                                 # SET 2026-11-02 as a REPO-LOCAL OVERRIDE. A repo's non-empty value
+                                 # beats ~/.aiadlc/user.yaml, and the global value had been pointed at
+                                 # ANOTHER project's HACP home (pokemon labs, set 2026-10-31 from the
+                                 # workos/paperclip checkout). `docs-plan root --check` therefore
+                                 # reported ROOT_UNREACHABLE on every bioFM session start: the probe
+                                 # 404s because that page belongs to a workspace this connection
+                                 # cannot see. The global comment also claims "old root 3e5749bd…
+                                 # unreachable" — VERIFIED FALSE 2026-11-02: notion-fetch returned the
+                                 # live page, Status=Current, carrying the HACP Index. Overriding here
+                                 # rather than editing the global file keeps paperclip's root working.
+    parent: ""                   # Notion parent page (title/id) for Developer Documentation
+                                 # pages; the fallback when no per-agent scope matches
+                                 # (blank + no scope → local index only)
+    scopes:                      # per-agent Notion sub-workspace scopes: <agent>: <parent page>
+      cto: "3e5749bd250d806899f1d04b1053d1e7"
+                                 # SET 2026-09-26 (#416). This is the HACP Index DATABASE id, read
+                                 # back from the Notion API by perturb-seq-eval (not recalled).
+                                 # WHY the database and not the AI-RDLC root page: docs-plan is a
+                                 # pure planner — it emits PROPAGATE|<parent>|notion and the calling
+                                 # skill performs the MCP write — so the value is opaque here, and the
+                                 # write must land as a ROW of the HACP Index. The root page id is
+                                 # already carried by docs.notion.root in the principal user.yaml.
+                                 # UNVERIFIED END-TO-END: no write has been attempted against this
+                                 # value. If the first write fails with a parent-type error, the
+                                 # alternative is the data-source id
+                                 # 3e5749bd-250d-80c1-9927-000bb80a2b0d (newer Notion API takes
+                                 # parent.data_source_id). Try that before assuming anything else.
+                                 # Scoping to `cto` alone is the ENFORCEMENT: every other agent
+                                 # resolves no scope, falls back to the blank parent, and docs-plan
+                                 # documents that as no Notion propagation.
+                                 # e.g. { web: "Web Docs", api: "API Docs" } — docs-plan resolves
+                                 # the current agent's scope first, then falls back to parent
+  # ── Usage docs (what the user can DO) — the tier the TICKET must stay aligned
+  # with. Distinct from the dev docs above (how it WORKS): different artifact,
+  # different audience. Only user-facing work owes one; tools/docs-ticket-align
+  # checks that the doc has not fallen behind the code it describes.
+  usage_root: ""                # default <docs.root>/usage — per-workstream usage docs
+  # notion:
+  #   usage_parent: ""          # Notion parent for USAGE pages; falls back to docs.notion.parent
+
+
+# ── Sealed-referee TDD (P2) ───────────────────────────────────────────────────
+tests:
+  sealed_dir: "tests/sealed"           # challenge suite root; test-seal hook blocks
+                                       # all agents except test-author/referee from reading it
+  referee_command: ""                  # how `referee` runs the sealed suite; emits
+                                       # per-test "RESULT pass|fail <category>" (or TAP) lines.
+                                       # Empty = sealed-referee TDD disabled.
+  # Per-module overrides (monorepo): referee_command_<module> is resolved first;
+  # falls back to the global referee_command above when absent.
+  # Mirrors quality.lint_command_<agent> / quality.test_command_<agent> convention.
+  # referee_command_web: "pnpm exec vitest run --reporter=tap"
+  # referee_command_api: "pytest tests/sealed/ -q --tb=no"
+  # aviary-biosim (#429 G1, 2026-09-26): the separate Aviary-BioSim repo has no agency.yaml and may not get one (it
+  # would shadow this file), so its referee command lives here. Runs from the aviary worktree root.
+  referee_command_aviary-biosim: "sh paper/scripts/sealed_suite_results.sh"
+
+# ── Review fan-out ──────────────────────────────────────────────────────────
+review:
+  reviewers: ["code", "security", "design", "test"]   # canonical roster
+  scorer_model: "opus"                 # reconciled — opus everywhere
+
+# ── Methodology ──────────────────────────────────────────────────────────────
+methodology:
+  numbering: "phase.iteration"
+  work_pattern: "discuss-plan-review-revise-finalize-implement"
+  strictness: "standard"        # strict | standard | relaxed — the adjustable system
+                                # parameter for inner-loop boundary rigor (hand-off
+                                # dispatch, receipt-chain, phase Y/N default). Read via
+                                # tools/strictness. Landing gates are NEVER relaxed.
+
+# ── ISCP (inter-agent messaging) ──────────────────────────────────────────────
+iscp:
+  # SQLite DB lives OUTSIDE git, keyed by repo name. {repo} is substituted.
+  db_path_template: "~/.aiadlc/{repo}/iscp.db"
+
+# ── Coordination ──────────────────────────────────────────────────────────
+# Cross-coordinator behavior shared by the CTO and any peer coordinators.
+# ── Dispatch delivery (wake-on-dispatch — aiadlc-feedback 2026-08-14 §7) ──────
+# Dispatch is a PULL system: an agent with no live session never sees its inbox.
+# These make delivery visible and, optionally, active.
+dispatch:
+  wake_priority: "high"           # auto-wake an IDLE recipient at/above this priority
+                                  #   (any | normal | high | urgent). Requires the
+                                  #   per-agent opt-in below. `--wake` overrides always.
+  stale_unread_hours: 4           # blocker-sweep flags any dispatch unread longer than
+                                  #   this, fleet-wide, as PARKED (0 = disable)
+
+coordination:
+  blocker_interval: 900          # seconds between blocker-sweep heartbeats (default
+                                 # 900 = 15 min). Each coordinator runs
+                                 # tools/blocker-sweep on this cadence to ensure its
+                                 # own agents' blockers are being cleared. See the
+                                 # `blocker` monitor in monitors lists below.
+  # cto_build_subagents: "web api mobile"   # extra sub-agent types the
+                                 # cto-no-build-subsession hook blocks a COORDINATOR
+                                 # from spawning (build/write), on top of the built-in
+                                 # set (general-purpose, claude, worktree-agent,
+                                 # test-author). Add your module worktree-agent names
+                                 # so a coordinator delegates build to a worktree
+                                 # SESSION + lands the QGR handoff, never builds via a
+                                 # sub-agent. reviewer-*/Explore/Plan stay allowed.
+
+# ── CTO coordination ──────────────────────────────────────────────────────
+cto:
+  branch: "main"                 # the branch the coordination agent lives on
+                                 # (was "master" — template default; this repo's trunk is main)
+  monitors: ["dispatch", "issue", "blocker"]  # background monitors the CTO starts on launch
+  # protected_branches: ""       # space/comma/newline list of branches non-CTO agents cannot
+                                 # write (checkout/switch/push). Default when unset: cto.branch
+                                 # + "main master". Cannot be bypassed with AIADLC_ALLOW_RAW=1.
+                                 # The CTO role is always exempt. Unresolved agent role → allow
+                                 # (fail-open; safe for framework-dev repos without agency.yaml).
+  # Per-submodule trunk overrides (monorepo only): tools/module-context resolves
+  # these before the submodule's own origin/HEAD and the global cto.branch.
+  # Used so diff-hash and receipt-sign bind to the correct trunk for each submodule
+  # agent, preventing receipt rot when the parent monorepo trunk advances.
+  # Naming: cto.branch_<module>  where <module> is the submodule basename / agent slug.
+  # branch_api: "develop"        # e.g. api submodule tracks `develop` not `master`
+  # branch_web: "main"
+
+# ── Push / branch naming (opt-in) ─────────────────────────────────────────────
+# git:
+#   push:
+#     # User-namespace for PUSHED branches (multi-user forks): a local branch <b>
+#     # is pushed to origin as <namespace>/<b>, so contributors' same-named agent
+#     # branches (e.g. two people's `backend`) never collide on the remote. LOCAL
+#     # branch names stay BARE — the worktree/agent invariant requires
+#     # branch == agent name. `gh pr create` follows the namespaced upstream that
+#     # git-push sets, so the PR head is namespaced automatically.
+#     #   "<string>"   → that literal namespace (e.g. "alice")
+#     #   true         → the principal slug (per-user; the multi-user default)
+#     #   unset/false  → OFF: push the bare branch name (default — no change)
+#     namespace: true
+
+# ── Multi-coordinator fleet (MC-a — opt-in) ───────────────────────────────────
+# Peer coordinators under ONE principal, each owning a domain + its worktree
+# fleet, WITHOUT breaking the single-trunk-writer invariant: exactly one
+# coordinator carries trunk_writer: true (lands ALL PRs to the trunk); every
+# peer carries defers_landing_to and dispatches finished domain branches UP.
+# Domains must not overlap (mutual exclusivity: every path — and every worktree
+# agent — has exactly ONE owning coordinator, chosen at
+# `/worktree-create --coordinator <role>` and recorded in .aiadlc-coordinator).
+# Peers live on
+# their OWN branch, not the trunk. When this map is present, the legacy cto.*
+# keys resolve from coordinators.cto.* automatically. Validate with
+# tools/coordinator validate.
+# coordinators:
+#   cto:
+#     branch: "master"
+#     domain: "apps/eng/**"
+#     monitors: ["dispatch", "issue", "blocker"]
+#     trunk_writer: true
+#   ceo:
+#     branch: "business"
+#     domain: "apps/business/**"      # peer owns its domain’s worktrees only
+#     monitors: ["dispatch", "blocker"]
+#     defers_landing_to: "cto"        # blocker escalations flow UP to the cto
+
+# ── Autonomy (P5) ─────────────────────────────────────────────────────────────
+autonomy:
+  mode: "supervised"             # supervised | autonomous. autonomous: hand off at
+                                 # PVR approval, suppress mid-flight principal gates
+                                 # (QG/receipts still run), single human gate = human-QA.
+
+# ── Notifications (P5/P6) ─────────────────────────────────────────────────────
+notifications:
+  slack:
+    enabled: true
+    channel: "#research-approvals"                  # e.g. "#aiadlc-qa" — target for human-QA hand-offs
+    webhook: ""                  # optional incoming-webhook URL; if set, tools/notify
+                                 # POSTs directly (else the skill sends via Slack MCP)
+
+# ── Observability (P6) ────────────────────────────────────────────────────────
+observability:
+  logfire:
+    enabled: true               # Claude SESSION tracing (not the app/dev stack) via the
+                                 # pydantic logfire-session-capture plugin. LOGFIRE_TOKEN /
+                                 # LOGFIRE_BASE_URL are fetched from the secrets provider by
+                                 # /cto-init and written to ~/.bashrc.
+  app:                           # APP/PROD observability (DevEx-owned) — distinct from logfire's session tracing
+    sentry:     { enabled: true,  dsn_secret: "SENTRY_DSN" }   # errors + releases via the Sentry MCP
+    prometheus: { enabled: false, alerts: [] }                 # alert rules (Fly metrics / Prometheus)
+
+# ── Issues (proof-of-work audit trail) ────────────────────────────────────────
+issues:
+  provider: "github"             # legacy: backs tools/agency-issue (friction/bug filing)
+  tracker: "linear"             # /to-issue routing: linear | github | both (P4)
+  github:
+    target_repo: ""              # "org/repo" where issues are filed (blank = current repo)
+  linear:
+    # The linear-* skill suite (CTO-only) consumes team/project/initiative to map
+    # Workstream→Initiative, Plan→Project, Phase→Milestone, Iteration→Issue and
+    # writes the resulting URLs back into .claude/workstreams/<ws>/context.json.
+    team: "Syntropyhealth"       # Linear team name or key (required when tracker includes linear)
+    project: ""                  # optional Linear project name to file phase issues under
+                                 # (per-workstream projects are set in context.json instead)
+    initiative: ""               # optional Initiative name override (default: derived from workstream)
+    # ── Lifecycle-label taxonomy (P7) ──────────────────────────────────────
+    # Map canonical slugs to workspace label names. Unset slugs default to the
+    # slug string itself (identity default — no config needed for default names).
+    # Read by tools/linear-label; written only by the CTO via P7b skill suite.
+    labels: {}
+    # Examples (uncomment and edit to match your Linear workspace):
+    #   labels:
+    #     agent-ready: "Agent Ready"
+    #     human-ready: "Needs Human"
+    #     blocked: "Blocked"
+    #     brainstorm-ready: "Brainstorm Ready"
+    #     design-ready: "Design Ready"
+    #     plan-ready: "Plan Ready"
+    #     build-ready: "Build Ready"
+    #     land-ready: "Land Ready"
+    #     ship-ready: "Ship Ready"
+    #     user-facing: "User Facing"
+    #     qa-required: "QA Required"
+    user_facing_paths: []        # glob patterns that mark a PR as user-facing (P7c QA gate)
+    # Examples: ["src/ui/**", "public/**", "app/components/**"]
+    qa_required: true            # require human QA hold for user-facing PRs before landing (P7c)
+    stale_window_days: 7         # agent-ready Issues with no activity past this many
+                                 # days are flagged as stale by /linear-audit (P7d)
+    iteration_sync: false        # true = ALSO housekeep Linear at each /iteration-complete
+                                 # (CTO posts the iteration comment to the phase's Linear
+                                 # issue via the boundary dispatch). Default false: iteration
+                                 # syncs GitHub only; Linear stays phase-granularity.
+
+# ── Instincts (memory / learning loop) ────────────────────────────────────────
+instincts:
+  enabled: true
+  store_dir: ".aiadlc/instincts"        # confidence-scored learned patterns
+  ttl_days: 30                          # entries decay if not reinforced
+  min_confidence: 0.6                   # surface only above this at SessionStart
+
+# ── Providers (extension points — plugin ships the contract, you supply impl) ──
+# Every provider is optional. Null/blank means "not configured"; the relevant
+# skill will report the capability as unavailable rather than fail.
+providers:
+  secrets: null                 # e.g. "infisical" or "doppler" — your tools/secret-<provider>
+  deploy: "fly"                 # managed via the flyctl MCP — scaling/releases/metrics delegated to the platform
+  db: null
+  frontend: null
+  gateway: null
+  dns: null
+  preview: null                 # e.g. "docker-compose"
+  design: null                  # e.g. "figma"
+  terminal: null                # e.g. "ghostty"
+
+# ── Collaboration (cross-repo dispatch channels — optional) ───────────────────
+collaboration:
+  auto_sync: false
+  news_expiry_days: 7
+  repos: {}

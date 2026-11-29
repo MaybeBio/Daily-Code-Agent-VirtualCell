@@ -1,0 +1,25 @@
+id: benchmarking-gene-embeddings-from-sequence-expression
+kind: resource
+type: benchmark
+title: Benchmarking gene embeddings from sequence, expression, network, and text models for functional
+  prediction tasks
+year: 2025
+venue: bioRxiv
+tags:
+- text
+- dna-sequence
+links:
+  paper: https://www.biorxiv.org/content/10.1101/2025.01.29.635607v1
+evaluates:
+- genept
+- scgpt
+- geneformer
+findings: The type of training data matters more than how an embedding is built; sequence-based embeddings
+  suit genetic interactions, expression-based ones disease associations.
+citation: Zhong, Jeffrey, Lechuan Li, Ruth Dannenfelser, and Vicky Yao. "Benchmarking gene embeddings
+  from sequence, expression, network, and text models for functional prediction tasks." bioRxiv (2025).
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.1101/2025.01.29.635607v1
+review_basis: paper
+reviewed: false

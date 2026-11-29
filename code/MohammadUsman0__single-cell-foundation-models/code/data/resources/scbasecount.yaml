@@ -1,0 +1,19 @@
+id: scbasecount
+kind: resource
+type: dataset
+title: 'scBaseCount: an AI agent-curated, uniformly processed, and autonomously updated single cell data
+  repository'
+year: 2025
+venue: bioRxiv
+tags:
+- agent
+links:
+  paper: https://doi.org/10.1101/2025.02.27.640494
+citation: 'Youngblut, Nicholas D., Christopher Carpenter, Arshia Nayebnazar, Abhinav Adduri, Rohan Shah,
+  Chiara Ricci-Tam, Jaanak Prashar et al. "scBaseCount: an AI agent-curated, uniformly processed, and
+  autonomously updated single cell data repository." bioRxiv (2025).'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2025.02.27.640494
+review_basis: metadata
+reviewed: false

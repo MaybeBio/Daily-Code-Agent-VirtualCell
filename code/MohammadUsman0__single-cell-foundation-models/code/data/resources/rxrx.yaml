@@ -1,0 +1,11 @@
+id: rxrx
+kind: resource
+type: dataset
+title: 'RxRx: Recursion high-content cellular imaging datasets for perturbation and batch-correction research'
+tags:
+- imaging
+- perturbation
+links:
+  dataset: https://www.rxrx.ai/datasets
+added: '2026-06-02'
+reviewed: false

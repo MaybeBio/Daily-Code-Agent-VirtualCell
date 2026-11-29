@@ -1,0 +1,30 @@
+id: regvelo
+kind: model
+name: RegVelo
+title: 'RegVelo: Gene-Regulatory-Informed Dynamics of Single Cells'
+year: 2026
+venue: Cell
+category: perturbation
+tags:
+- perturbation
+- gene-regulation
+inputs:
+- expression
+outputs:
+- gene-regulatory-network
+- perturbation-response
+perturbation_type:
+- genetic
+links:
+  paper: https://doi.org/10.1016/j.cell.2026.04.022
+  preprint: https://doi.org/10.1101/2024.12.11.627935
+  code: https://github.com/theislab/regvelo
+citation: 'Wang, Weixu, Zhiyuan Hu, Philipp Weiler, Sarah Mayes, Marius Lange, Daniel M. Fountain, Julianna
+  O. Haug et al. "RegVelo: Gene-regulatory-informed dynamics of single cells." Cell 189, no. 12 (2026):
+  3773-3800.e44.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1016/j.cell.2026.04.022
+- https://doi.org/10.1101/2024.12.11.627935
+review_basis: abstract
+reviewed: false

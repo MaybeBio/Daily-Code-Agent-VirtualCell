@@ -1,0 +1,29 @@
+id: sclinguist
+kind: model
+name: scLinguist
+title: 'scLinguist: A pre-trained hyena-based foundation model for cross-modality translation in single-cell
+  multi-omics'
+year: 2025
+venue: bioRxiv
+category: multimodal
+tags:
+- multi-omics
+modality: Single-cell Multi-omics
+architecture: Hyena-based
+inputs:
+- expression
+outputs:
+- expression-prediction
+architecture_family: state-space
+key: Cross-modality translation
+links:
+  paper: https://doi.org/10.1101/2025.09.30.679123
+  code: https://github.com/OmicsML/scLinguist
+citation: 'Fang, Zhaoyu, Ziyang Miao, Jianhui Lin, Yuying Xie, Jiliang Tang, Jiayuan Ding, and Min Li.
+  "scLinguist: A pre-trained hyena-based foundation model for cross-modality translation in single-cell
+  multi-omics." bioRxiv (2025): 2025-09.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2025.09.30.679123
+review_basis: abstract
+reviewed: false

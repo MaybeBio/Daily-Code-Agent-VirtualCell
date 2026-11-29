@@ -1,0 +1,44 @@
+id: scgpt
+kind: model
+name: scGPT
+title: 'scGPT: toward building a foundation model for single-cell multi-omics using generative AI'
+year: 2024
+venue: Nature Methods
+category: multimodal
+tags:
+- multi-omics
+- generative
+modality: Single-cell Multi-omics
+architecture: Generative Pre-trained Transformer (Generative AI)
+inputs:
+- expression
+outputs:
+- cell-type-label
+- perturbation-response
+- gene-regulatory-network
+architecture_family: transformer-decoder
+key: Single-cell multi-omics, capturing biological insights into genes and cells.
+links:
+  paper: https://doi.org/10.1038/s41592-024-02201-0
+  preprint: https://doi.org/10.1101/2023.04.30.538439
+  code: https://github.com/bowang-lab/scGPT
+model_card:
+  params: 51.3M, whole-human checkpoint (counted from released weights)
+  pretraining_cells: 33M
+  species:
+  - human
+  weights: released
+  weights_url: https://drive.google.com/drive/folders/1oWh_-ZRdhtoGQ2Fw24HP41FgLoomVo-y
+  license: MIT
+  package: scgpt
+citation: 'Cui, Haotian, Chloe Wang, Hassaan Maan, Kuan Pang, Fengning Luo, Nan Duan, and Bo Wang. "scGPT:
+  toward building a foundation model for single-cell multi-omics using generative AI." Nature methods
+  21, no. 8 (2024): 1470-1480.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41592-024-02201-0
+- https://doi.org/10.1101/2023.04.30.538439
+- https://github.com/bowang-lab/scGPT
+- https://pypi.org/project/scgpt/
+review_basis: repo
+reviewed: false

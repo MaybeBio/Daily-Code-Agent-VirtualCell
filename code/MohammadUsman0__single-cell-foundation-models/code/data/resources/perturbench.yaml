@@ -1,0 +1,24 @@
+id: perturbench
+kind: resource
+type: benchmark
+title: 'PerturBench: Benchmarking Machine Learning Models for Cellular Perturbation Analysis'
+year: 2025
+venue: NeurIPS
+tags:
+- perturbation
+- scrna-seq
+key: PerturBench a comprehensive framework for modeling single cell transcriptomic responses to perturbations,
+  aimed at standardizing benchmarking
+links:
+  paper: https://doi.org/10.52202/085713-3225
+  preprint: https://arxiv.org/abs/2408.10609
+findings: No architecture clearly wins; simpler models are competitive and scale well.
+citation: 'Wu, Yan, Esther Wershof, Sebastian Schmon, Marcel Nassar, Błażej Osiński, Ridvan Eksi, Zichao
+  Yan et al. "PerturBench: Benchmarking Machine Learning Models for Cellular Perturbation Analysis." In
+  Advances in Neural Information Processing Systems 38 (2025): 106937-106977.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.52202/085713-3225
+- https://arxiv.org/abs/2408.10609
+review_basis: abstract
+reviewed: false

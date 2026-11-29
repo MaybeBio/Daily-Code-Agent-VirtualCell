@@ -1,0 +1,11 @@
+id: vizgen-merfish-datasets
+kind: resource
+type: dataset
+title: 'Vizgen MERFISH datasets: Public MERFISH example datasets for spatial transcriptomics'
+tags:
+- spatial
+- scrna-seq
+links:
+  dataset: https://vizgen.com/data-release-program/
+added: '2026-06-02'
+reviewed: false

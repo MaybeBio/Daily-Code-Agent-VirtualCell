@@ -1,0 +1,16 @@
+id: virtual-cells-need-context-not-just
+kind: resource
+type: reference
+title: Virtual Cells Need Context, Not Just Scale
+year: 2026
+venue: bioRxiv
+tags:
+- virtual-cell
+links:
+  paper: https://doi.org/10.64898/2026.02.04.703804
+citation: 'Dibaeinia, Payam, et al. "Virtual Cells Need Context, Not Just Scale." bioRxiv (2026): 2026-02.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.64898/2026.02.04.703804
+review_basis: metadata
+reviewed: false

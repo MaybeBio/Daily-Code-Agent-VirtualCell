@@ -1,0 +1,31 @@
+id: cancerfoundation
+kind: model
+name: CancerFoundation
+title: 'CancerFoundation: A single-cell RNA sequencing foundation model to decipher drug resistance in
+  cancer'
+year: 2024
+venue: bioRxiv
+category: scrna
+tags:
+- scrna-seq
+- drug-response
+modality: Single-cell RNA-seq (Malignant cells)
+architecture: scRNA-seq Foundation Model (scFM)
+task: Zero-shot batch integration, drug response prediction, survival prediction.
+inputs:
+- expression
+outputs:
+- perturbation-response
+key: scRNA-seq foundation model trained only on about 1M malignant cells, aimed at batch integration,
+  drug response and survival prediction.
+links:
+  paper: https://doi.org/10.1101/2024.11.01.621087
+  code: https://github.com/BoevaLab/CancerFoundation
+citation: 'Theus, Alexander, Florian Barkmann, David Wissel, and Valentina Boeva. "CancerFoundation: A
+  single-cell RNA sequencing foundation model to decipher drug resistance in cancer." bioRxiv (2024):
+  2024-11.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2024.11.01.621087
+review_basis: abstract
+reviewed: false

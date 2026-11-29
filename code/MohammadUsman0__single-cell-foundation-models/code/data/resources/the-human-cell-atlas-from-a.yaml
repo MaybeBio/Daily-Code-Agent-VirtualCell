@@ -1,0 +1,15 @@
+id: the-human-cell-atlas-from-a
+kind: resource
+type: perspective
+title: 'The Human Cell Atlas: from a cell census to a unified foundation model'
+year: 2024
+venue: Nature
+tags:
+- scrna-seq
+- foundation-model
+links:
+  paper: https://www.nature.com/articles/s41586-024-08338-4
+added: '2026-06-02'
+sources: []
+review_basis: metadata
+reviewed: false

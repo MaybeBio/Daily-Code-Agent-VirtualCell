@@ -1,0 +1,39 @@
+id: scfoundation
+kind: model
+name: scFoundation
+title: Large-scale foundation model on single-cell transcriptomics
+year: 2024
+venue: Nature Methods
+category: scrna
+tags:
+- scrna-seq
+modality: Single-cell Transcriptomics
+architecture: Asymmetric Transformer-like
+inputs:
+- expression
+outputs:
+- expression-prediction
+- perturbation-response
+- cell-type-label
+architecture_family: transformer-encoder-decoder
+key: Large pre-trained model for gene expression enhancement, drug response prediction and cell-type annotation.
+links:
+  paper: https://doi.org/10.1038/s41592-024-02305-7
+  code: https://github.com/biomap-research/scFoundation
+model_card:
+  params: 100M
+  pretraining_cells: 50M
+  species:
+  - human
+  context_length: ~20,000 genes
+  weights: released
+  license: 'Code: Apache-2.0; weights: separate Model License'
+citation: 'Hao, Minsheng, Jing Gong, Xin Zeng, Chiming Liu, Yucheng Guo, Xingyi Cheng, Taifeng Wang, Jianzhu
+  Ma, Xuegong Zhang, and Le Song. "Large-scale foundation model on single-cell transcriptomics." Nature
+  methods 21, no. 8 (2024): 1481-1491.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41592-024-02305-7
+- https://github.com/biomap-research/scFoundation
+review_basis: repo
+reviewed: false

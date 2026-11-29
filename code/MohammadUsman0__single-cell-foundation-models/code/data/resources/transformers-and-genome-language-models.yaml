@@ -1,0 +1,15 @@
+id: transformers-and-genome-language-models
+kind: resource
+type: survey
+title: Transformers and genome language models
+year: 2025
+venue: Nature Machine Intelligence
+tags:
+- text
+- dna-sequence
+links:
+  paper: https://www.nature.com/articles/s42256-025-01007-9
+added: '2026-06-02'
+sources: []
+review_basis: metadata
+reviewed: false

@@ -1,0 +1,32 @@
+id: scgenept
+kind: model
+name: scGenePT
+title: 'scGenePT: Is language all you need for modeling single-cell perturbations?'
+year: 2024
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- scrna-seq
+modality: scRNA-seq (perturbation)
+architecture: Language-augmented
+inputs:
+- expression
+- perturbation
+- text
+outputs:
+- perturbation-response
+perturbation_type:
+- genetic
+- combination
+key: Language-augmented modeling of single-cell perturbations.
+links:
+  paper: https://www.biorxiv.org/content/10.1101/2024.10.23.619972v1
+  code: https://github.com/czi-ai/scGenePT
+citation: 'Istrate, Ana-Maria, Donghui Li, and Theofanis Karaletsos. "scGenePT: Is language all you need
+  for modeling single-cell perturbations?." bioRxiv (2024).'
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.1101/2024.10.23.619972v1
+review_basis: abstract
+reviewed: false

@@ -1,0 +1,29 @@
+id: x-pert
+kind: model
+name: X-Pert
+title: Unified Multimodal Learning Enables Generalized Cellular Response Prediction to Diverse Perturbations
+year: 2025
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- multi-omics
+outputs:
+- perturbation-response
+perturbation_type:
+- genetic
+- chemical
+generalization:
+- unseen-cell-context
+links:
+  paper: https://www.biorxiv.org/content/10.1101/2025.11.13.688367v2
+  code: https://github.com/Chen-Li-17/X-Pert
+citation: Li, Chen, Lei Wei, and Xuegong Zhang. "Unified multimodal learning enables generalized cellular
+  response prediction to diverse perturbations." bioRxiv (2025).
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.1101/2025.11.13.688367v2
+review_basis: abstract
+reviewed: false
+review_notes:
+- Not the same as `xpert` (XPert, a different paper and authors).

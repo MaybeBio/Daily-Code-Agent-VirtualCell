@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/zchxhcz1/Morph2Mol
-- 快照日期: 2026-11-22
-- 快照 commit: [`2f7cd08df68d`](https://github.com/zchxhcz1/Morph2Mol/commit/2f7cd08df68dcb751936c9f55ae92a4997477797)
+- 快照日期: 2026-11-29
+- 快照 commit: [`feb476f0fa5d`](https://github.com/zchxhcz1/Morph2Mol/commit/feb476f0fa5dbdfb565cfc0f894034b02d9e55ce)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (61 个文件, 201.0 KB)
+## 保留 (61 个文件, 201.1 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 51 | 176.5 KB |
-| 文档 | 5 | 15.2 KB |
-| README | 2 | 8.5 KB |
+| 源码 | 51 | 176.6 KB |
+| 文档 | 5 | 15.3 KB |
+| README | 2 | 8.4 KB |
 | 构建/配置 | 3 | 772 B |
 
-按后缀: `.py` 51 (176.5 KB)、`.md` 5 (21.3 KB)、`无后缀` 2 (2.4 KB)、`pyproject.toml` 1 (551 B)、`.txt` 2 (221 B)
+按后缀: `.py` 51 (176.6 KB)、`.md` 5 (21.3 KB)、`无后缀` 2 (2.4 KB)、`pyproject.toml` 1 (551 B)、`.txt` 2 (221 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

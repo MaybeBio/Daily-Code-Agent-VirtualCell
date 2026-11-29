@@ -1,0 +1,28 @@
+id: seq2cells
+kind: model
+name: seq2cells
+title: Single-cell gene expression prediction from DNA sequence at large contexts
+year: 2023
+venue: bioRxiv
+category: seq2exp
+tags:
+- dna-sequence
+- scrna-seq
+modality: Single-cell Gene Expression from DNA Sequence
+task: Prediction from DNA sequence
+inputs:
+- dna-sequence
+outputs:
+- expression-prediction
+key: Predicts single-cell gene expression from DNA sequence by transfer learning from a pre-trained epigenome
+  model.
+links:
+  paper: https://doi.org/10.1101/2023.07.26.550634
+  code: https://github.com/GSK-AI/seq2cells
+citation: 'Schwessinger, Ron, Jacob Deasy, Rob T. Woodruff, Stephen Young, and Kim M. Branson. "Single-cell
+  gene expression prediction from DNA sequence at large contexts." bioRxiv (2023): 2023-07.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2023.07.26.550634
+review_basis: abstract
+reviewed: false

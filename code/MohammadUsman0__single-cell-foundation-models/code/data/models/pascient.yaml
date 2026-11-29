@@ -1,0 +1,30 @@
+id: pascient
+kind: model
+name: PaSCient
+title: Learning multi-cellular representations of single-cell transcriptomics data enables characterization
+  of patient-level disease states
+year: 2026
+venue: Cell Systems
+category: scrna
+tags:
+- scrna-seq
+modality: Single-Cell Transcriptomics
+inputs:
+- expression
+outputs:
+- disease-state
+- gene-prioritization
+key: Characterization of patient-level disease states
+links:
+  paper: https://doi.org/10.1016/j.cels.2026.101570
+  preprint: https://doi.org/10.1101/2024.11.18.624166
+  code: https://github.com/Genentech/pascient
+citation: 'Liu, Tianyu, Edward De Brouwer, Archit Verma, Alsu Missarova, Tony Kuo, Nathaniel Diamant,
+  Hanchen Wang et al. "Learning multi-cellular representations of single-cell transcriptomics data enables
+  characterization of patient-level disease states." Cell Systems 17, no. 5 (2026): 101570.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1016/j.cels.2026.101570
+- https://doi.org/10.1101/2024.11.18.624166
+review_basis: abstract
+reviewed: false

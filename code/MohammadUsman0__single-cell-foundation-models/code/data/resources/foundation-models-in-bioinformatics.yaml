@@ -1,0 +1,17 @@
+id: foundation-models-in-bioinformatics
+kind: resource
+type: survey
+title: Foundation models in bioinformatics
+year: 2025
+venue: National Science Review
+tags:
+- foundation-model
+links:
+  paper: https://doi.org/10.1093/nsr/nwaf028
+citation: 'Guo, Fei, Renchu Guan, Yaohang Li, Qi Liu, Xiaowo Wang, Can Yang, and Jianxin Wang. "Foundation
+  models in bioinformatics." National Science Review 12, no. 4 (2025): nwaf028.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1093/nsr/nwaf028
+review_basis: metadata
+reviewed: false

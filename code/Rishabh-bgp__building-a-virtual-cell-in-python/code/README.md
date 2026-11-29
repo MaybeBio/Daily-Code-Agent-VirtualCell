@@ -76,6 +76,8 @@ By comparing these numbers, we can see:
 
 In summary, this project demonstrates how machine learning can be used to build a sophisticated "Virtual Cell" model. This model can help scientists predict complex cellular responses to perturbations, potentially accelerating drug discovery and our understanding of diseases, all without needing to perform countless physical experiments in a lab!
 
+**Author · Scholar Profile:** [Rishabh Aryan](https://rishabh-bgp.github.io/scholar-profile/)
+
 ## 🔗 Other repositories by Rishabh Aryan
 
 | Repository | Description | Live |

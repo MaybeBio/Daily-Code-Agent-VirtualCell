@@ -1,0 +1,17 @@
+id: periscope
+kind: resource
+type: dataset
+title: A genome-wide atlas of human cell morphology
+aliases:
+- PERISCOPE
+year: 2025
+venue: Nature Methods
+tags:
+- imaging
+links:
+  paper: https://www.nature.com/articles/s41592-024-02537-7
+  code: https://github.com/broadinstitute/2022_PERISCOPE
+added: '2026-06-02'
+sources: []
+review_basis: metadata
+reviewed: false

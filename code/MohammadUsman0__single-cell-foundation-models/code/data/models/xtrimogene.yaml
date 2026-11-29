@@ -1,0 +1,30 @@
+id: xtrimogene
+kind: model
+name: xTrimoGene
+title: 'xTrimoGene: an efficient and scalable representation learner for single-cell RNA-seq data'
+year: 2023
+venue: NeurIPS
+category: scrna
+tags:
+- scrna-seq
+modality: Single-Cell RNA-Seq
+inputs:
+- expression
+outputs:
+- cell-type-label
+- perturbation-response
+architecture_family: transformer-encoder-decoder
+key: Efficient and Scalable Representation Learner
+links:
+  paper: https://doi.org/10.52202/075280-3039
+code_status: none-found
+citation: 'Gong, Jing, Minsheng Hao, Xingyi Cheng, Xin Zeng, Chiming Liu, Jianzhu Ma, Xuegong Zhang, Taifeng
+  Wang, and Le Song. "xTrimoGene: an efficient and scalable representation learner for single-cell RNA-seq
+  data." Advances in Neural Information Processing Systems 36 (2023): 69391-69403.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.52202/075280-3039
+review_basis: abstract
+reviewed: false
+review_notes:
+- 'Code link removed: the scFoundation repo builds on xTrimoGene but is not its own release.'

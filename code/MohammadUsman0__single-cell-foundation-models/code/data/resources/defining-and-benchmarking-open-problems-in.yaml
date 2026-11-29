@@ -1,0 +1,14 @@
+id: defining-and-benchmarking-open-problems-in
+kind: resource
+type: benchmark
+title: Defining and benchmarking open problems in single-cell analysis
+year: 2025
+venue: Nature Biotechnology
+tags:
+- scrna-seq
+links:
+  paper: https://www.nature.com/articles/s41587-025-02694-w
+added: '2026-06-02'
+sources: []
+review_basis: metadata
+reviewed: false

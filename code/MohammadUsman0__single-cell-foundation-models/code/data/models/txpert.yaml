@@ -1,0 +1,30 @@
+id: txpert
+kind: model
+name: TxPert
+title: 'TxPert: using multiple knowledge graphs for prediction of transcriptomic perturbation effects'
+year: 2026
+venue: Nature Biotechnology
+category: perturbation
+tags:
+- perturbation
+- graph
+- scrna-seq
+inputs:
+- perturbation
+- prior-network
+outputs:
+- perturbation-response
+perturbation_type:
+- genetic
+- combination
+generalization:
+- unseen-perturbation
+- unseen-cell-context
+links:
+  paper: https://www.nature.com/articles/s41587-026-03113-4
+  code: https://github.com/valence-labs/TxPert
+added: '2026-06-02'
+sources:
+- https://www.nature.com/articles/s41587-026-03113-4
+review_basis: abstract
+reviewed: false

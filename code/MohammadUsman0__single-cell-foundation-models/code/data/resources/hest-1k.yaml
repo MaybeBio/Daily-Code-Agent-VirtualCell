@@ -1,0 +1,23 @@
+id: hest-1k
+kind: resource
+type: dataset
+title: 'HEST-1k: A Dataset For Spatial Transcriptomics and Histology Image Analysis'
+year: 2024
+venue: NeurIPS
+tags:
+- spatial
+- histology
+- imaging
+- scrna-seq
+links:
+  paper: https://doi.org/10.52202/079017-1704
+  preprint: https://arxiv.org/abs/2406.16192
+citation: 'Jaume, Guillaume, Paul Doucet, Andrew Song, Ming Lu, Cristina Almagro-Pérez, Sophia Wagner,
+  Anurag Vaidya et al. "HEST-1k: A Dataset For Spatial Transcriptomics and Histology Image Analysis."
+  In Advances in Neural Information Processing Systems 37 (2024): 53798-53833.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.52202/079017-1704
+- https://arxiv.org/abs/2406.16192
+review_basis: metadata
+reviewed: false

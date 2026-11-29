@@ -1,0 +1,43 @@
+id: teddy
+kind: model
+name: TEDDY
+title: 'TEDDY: A Family of Foundation Models for Understanding Single Cell Biology'
+year: 2025
+venue: ICML
+venue_detail: GenBio Workshop
+category: scrna
+tags:
+- scrna-seq
+modality: scRNA-seq
+architecture: Foundation model family
+inputs:
+- expression
+outputs:
+- disease-state
+key: A family of foundation models for understanding single-cell biology.
+links:
+  paper: https://arxiv.org/pdf/2503.03485
+  code: https://huggingface.co/Merck/TEDDY
+model_card:
+  params: 70M, 160M, 400M (released)
+  pretraining_cells: ~116M
+  species:
+  - human
+  - mouse
+  tokenization: rank-based gene tokens
+  objective: masked language modelling + ontology classification
+  weights: released
+  weights_url: https://huggingface.co/Merck/TEDDY
+  license: Apache-2.0
+citation: 'Chevalier, Alexis, Soumya Ghosh, Urvi Awasthi, James Watkins, Julia Bieniewska, Nichita Mitrea,
+  Olga Kotova et al. "TEDDY: A Family Of Foundation Models For Understanding Single Cell Biology." arXiv
+  preprint arXiv:2503.03485 (2025).'
+added: '2026-06-02'
+reviewed: false
+review_notes:
+- 'ICML 2025 GenBio workshop paper: workshop papers are not in the PMLR proceedings, so the venue could
+  not be confirmed automatically'
+review_basis: repo
+sources:
+- https://arxiv.org/pdf/2503.03485
+- https://huggingface.co/Merck/TEDDY

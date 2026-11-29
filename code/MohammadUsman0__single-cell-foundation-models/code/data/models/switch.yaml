@@ -1,0 +1,32 @@
+id: switch
+kind: model
+name: SWITCH
+title: Integrative deep learning of spatial multi-omics with SWITCH
+year: 2025
+venue: Nature Computational Science
+category: spatial
+tags:
+- spatial
+- multi-omics
+- generative
+modality: Spatial Multi-omics
+architecture: generative model
+task: Integrative deep learning, facilitate Various downstream analyses such differential analysis, trajectory
+  inference and gene regulatory network inference
+inputs:
+- spatial-coordinates
+outputs:
+- expression-prediction
+- spatial-domain
+key: Deep generative model for integrating spatial multi-omics data and translating between modalities.
+links:
+  paper: https://doi.org/10.1038/s43588-025-00891-w
+  code: https://github.com/zzli123/SWITCH
+citation: 'Li, Zhongzhan, Sanqing Qu, Haixin Liang, Ruohui Tang, Xudong Zhang, Fan Lu, Jiani Yang et al.
+  "Integrative deep learning of spatial multi-omics with SWITCH." Nature Computational Science (2025):
+  1-13.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s43588-025-00891-w
+review_basis: abstract
+reviewed: false

@@ -1,0 +1,28 @@
+id: cellvoyager
+kind: model
+name: CellVoyager
+title: 'CellVoyager: AI CompBio Agent Generates New Insights by Autonomously Analyzing Biological Data'
+year: 2026
+venue: Nature Methods
+category: agents
+tags:
+- agent
+inputs:
+- expression
+- text
+outputs:
+- text
+architecture_family: agent
+links:
+  paper: https://doi.org/10.1038/s41592-026-03029-6
+  preprint: https://doi.org/10.1101/2025.06.03.657517
+  code: https://github.com/zou-group/CellVoyager
+citation: 'Alber, Samuel, Bowen Chen, Eric Sun, Alina Isakova, Aaron J. Wilk, and James Zou. "CellVoyager:
+  AI CompBio agent generates new insights by autonomously analyzing biological data." Nature Methods 23,
+  no. 4 (2026): 749-759.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41592-026-03029-6
+- https://doi.org/10.1101/2025.06.03.657517
+review_basis: abstract
+reviewed: false

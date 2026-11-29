@@ -1,0 +1,25 @@
+id: procyon
+kind: model
+name: ProCyon
+title: 'ProCyon: A multimodal foundation model for protein phenotypes'
+year: 2024
+venue: bioRxiv
+category: proteomics
+tags:
+- proteomics
+- text
+inputs:
+- protein-sequence
+- text
+outputs:
+- text
+links:
+  paper: https://doi.org/10.1101/2024.12.10.627665
+  code: https://github.com/mims-harvard/ProCyon
+citation: 'Queen, Owen, Yepeng Huang, Robert Calef, Valentina Giunchiglia, Tianlong Chen, George Dasoulas,
+  LeAnn Tai et al. "ProCyon: A multimodal foundation model for protein phenotypes." bioRxiv (2024).'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2024.12.10.627665
+review_basis: abstract
+reviewed: false

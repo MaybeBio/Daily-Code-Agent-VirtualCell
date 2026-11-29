@@ -1,0 +1,21 @@
+id: heimdall
+kind: resource
+type: benchmark
+title: 'HEIMDALL: Disentangling tokenizer design for robust transfer in single-cell foundation models'
+year: 2025
+venue: bioRxiv
+tags:
+- scrna-seq
+- foundation-model
+key: Modular tokenization framework for scFMs.
+links:
+  paper: https://www.biorxiv.org/content/10.1101/2025.11.09.687403v2
+findings: Tokenizer choice barely matters in-distribution but becomes critical under shift.
+citation: 'Haber, Ellie, Shahul Alam, Nicholas Ho, Renming Liu, Evan Trop, Shaoheng Liang, Muyu Yang et
+  al. "HEIMDALL: Disentangling tokenizer design for robust transfer in single-cell foundation models."
+  bioRxiv (2025).'
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.1101/2025.11.09.687403v2
+review_basis: abstract
+reviewed: false

@@ -1,0 +1,19 @@
+id: benchmarking-algorithms-for-generalizable-single-cell
+kind: resource
+type: benchmark
+title: Benchmarking algorithms for generalizable single-cell perturbation response prediction
+year: 2025
+venue: Nature Methods
+tags:
+- perturbation
+links:
+  paper: https://www.nature.com/articles/s41592-025-02980-0
+evaluates:
+- biolord
+findings: Across 27 methods and 29 datasets, generalising to unseen contexts calls for better cell-context
+  embeddings.
+added: '2026-06-02'
+sources:
+- https://www.nature.com/articles/s41592-025-02980-0
+review_basis: paper
+reviewed: false

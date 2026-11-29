@@ -1,0 +1,31 @@
+id: cellbench-ls
+kind: resource
+type: benchmark
+title: Task-dependent Performance of Single-cell Foundation Models under Low Supervision
+aliases:
+- CellBench-LS
+year: 2026
+venue: bioRxiv
+tags:
+- scrna-seq
+- foundation-model
+key: Benchmark evaluating single-cell foundation models under low-supervision (limited-label) scenarios.
+links:
+  paper: https://www.biorxiv.org/content/10.64898/2026.04.01.714123v1
+evaluates:
+- cellplm
+- scmulan
+- nicheformer
+- scfoundation
+- geneformer
+- langcell
+- scgpt
+findings: CellPLM leads clustering, annotation and batch correction, scMulan leads perturbation, and PCA
+  leads reconstruction.
+citation: Xu, Yongjie, Yiyun Li, Yue Yuan, Hangyao Tao, Fengjun Hu, and Zelin Zang. "Task-dependent Performance
+  of Single-cell Foundation Models under Low Supervision." bioRxiv (2026).
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.64898/2026.04.01.714123v1
+review_basis: paper
+reviewed: false

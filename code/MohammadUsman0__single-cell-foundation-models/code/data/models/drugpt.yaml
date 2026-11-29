@@ -1,0 +1,27 @@
+id: drugpt
+kind: model
+name: DrugPT
+title: 'DrugPT: A Flexible Framework for Integrating Gene and Chemical Representations in Perturbation
+  Modeling'
+year: 2025
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- drug-response
+inputs:
+- expression
+- perturbation
+outputs:
+- perturbation-response
+perturbation_type:
+- chemical
+links:
+  paper: https://doi.org/10.1101/2025.07.25.665130
+citation: 'Zhu, Linchang, and Yuanhanyu Luo. "DrugPT: A Flexible Framework for Integrating Gene and Chemical
+  Representations in Perturbation Modeling." bioRxiv (2025).'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2025.07.25.665130
+review_basis: abstract
+reviewed: false

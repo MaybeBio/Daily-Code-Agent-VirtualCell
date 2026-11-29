@@ -1,0 +1,23 @@
+id: limitations-of-cell-embedding-metrics-assessed
+kind: resource
+type: benchmark
+aliases:
+- Metric Mirages in Cell Embeddings
+title: Limitations of Cell Embedding Metrics Assessed Using Drifting Islands
+year: 2025
+venue: Nature Biotechnology
+tags:
+- scrna-seq
+links:
+  paper: https://doi.org/10.1038/s41587-025-02702-z
+  preprint: https://www.biorxiv.org/content/10.1101/2024.04.02.587824v1
+findings: A simple MLP tops current embedding metrics while distorting biology; scGraph is proposed to
+  catch this.
+citation: 'Wang, Hanchen, Jure Leskovec, and Aviv Regev. "Limitations of cell embedding metrics assessed
+  using drifting islands." Nature Biotechnology 44, no. 4 (2025): 574-577.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41587-025-02702-z
+- https://www.biorxiv.org/content/10.1101/2024.04.02.587824v1
+review_basis: abstract
+reviewed: false

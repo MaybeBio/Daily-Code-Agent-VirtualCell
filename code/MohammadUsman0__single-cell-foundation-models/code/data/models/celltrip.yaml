@@ -1,0 +1,31 @@
+id: celltrip
+kind: model
+name: CellTRIP
+title: Inferring virtual cell environments using multi-agent reinforcement learning
+year: 2025
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- virtual-cell
+- agent
+architecture: reinforcement learning
+inputs:
+- expression
+outputs:
+- gene-prioritization
+- perturbation-response
+architecture_family: other
+key: CellTRIP, Inferring virtual cell environments using multi-agent reinforcement learning for spatiotemporal
+  trajectory interpolation, imputation, and perturbation
+links:
+  paper: https://doi.org/10.1101/2025.11.21.689815
+  code: https://github.com/daifengwanglab/CellTRIP
+citation: 'Kalafut, Noah Cohen, Chenfeng He, Jie Sheng, Pramod Bharadwaj Chandrashekar, Jerome J. Choi,
+  and Daifeng Wang. "Inferring virtual cell environments using multi-agent reinforcement learning." bioRxiv
+  (2025): 2025-11.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2025.11.21.689815
+review_basis: abstract
+reviewed: false

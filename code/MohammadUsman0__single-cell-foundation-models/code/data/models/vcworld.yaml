@@ -1,0 +1,30 @@
+id: vcworld
+kind: model
+name: VCWorld
+title: 'VCWorld: A Biological World Model for Virtual Cell Simulation'
+year: 2025
+venue: arXiv
+category: perturbation
+tags:
+- perturbation
+- text
+- virtual-cell
+architecture: LLM based
+outputs:
+- perturbation-response
+- text
+architecture_family: llm
+perturbation_type:
+- chemical
+key: LLM-driven white-box simulator that reasons over biological knowledge to predict drug perturbation
+  responses with mechanistic explanations.
+links:
+  paper: https://arxiv.org/abs/2512.00306
+  code: https://github.com/GENTEL-lab/VCWorld
+citation: 'Wei, Zhijian, Runze Ma, Zichen Wang, Zhongmin Li, Shuotong Song, and Shuangjia Zheng. "VCWorld:
+  A Biological World Model for Virtual Cell Simulation." arXiv preprint arXiv:2512.00306 (2025).'
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2512.00306
+review_basis: abstract
+reviewed: false

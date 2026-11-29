@@ -1,0 +1,14 @@
+id: engineering-cells-using-artificial-intelligence
+kind: resource
+type: perspective
+title: Engineering Cells Using Artificial Intelligence
+year: 2024
+venue_detail: PhD thesis, Stanford University
+tags:
+- perturbation
+links:
+  paper: https://stacks.stanford.edu/file/jw766pz3938/PhD_Thesis_Roohani_Yusuf_2024-augmented.pdf
+added: '2026-06-02'
+reviewed: false
+review_notes:
+- venue field said '© by Yusuf Roohani', which is not a venue; left blank

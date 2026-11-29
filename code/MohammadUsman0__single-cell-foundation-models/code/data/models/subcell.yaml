@@ -1,0 +1,25 @@
+id: subcell
+kind: model
+name: SubCell
+title: 'SubCell: Proteome-aware vision foundation models for microscopy capture single-cell biology'
+year: 2024
+venue: bioRxiv
+category: morphology
+tags:
+- proteomics
+- imaging
+inputs:
+- cell-image
+outputs:
+- cell-embedding
+links:
+  paper: https://doi.org/10.1101/2024.12.06.627299
+  code: https://github.com/CellProfiling/subcell-embed
+citation: 'Gupta, Ankit, Zoe Wefers, Konstantin Kahnert, Jan N Hansen, Mohini K Misra, William D. Leineweber,
+  Anthony Cesnik et al. "SubCell: Proteome-aware vision foundation models for microscopy capture single-cell
+  biology." bioRxiv (2024).'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2024.12.06.627299
+review_basis: abstract
+reviewed: false

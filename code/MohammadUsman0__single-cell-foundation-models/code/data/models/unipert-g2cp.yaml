@@ -1,0 +1,29 @@
+id: unipert-g2cp
+kind: model
+name: UniPert-G2CP
+title: UniPert-G2CP bridges genetic and chemical screens from molecular representation to phenotype modeling
+year: 2026
+venue: Cell
+category: perturbation
+tags:
+- perturbation
+- multi-omics
+- drug-response
+outputs:
+- perturbation-response
+perturbation_type:
+- genetic
+- chemical
+links:
+  paper: https://doi.org/10.1016/j.cell.2026.06.005
+  preprint: https://doi.org/10.1101/2025.02.02.635055
+  code: https://github.com/TencentAILabHealthcare/UniPert
+citation: 'Li, Yiming, Min Zeng, Jun Zhu, Linjing Liu, Fang Wang, Longkai Huang, Fan Yang et al. "UniPert-G2CP
+  bridges genetic and chemical screens from molecular representation to phenotype modeling." Cell 189,
+  no. 16 (2026): 4946-4963.e8.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1016/j.cell.2026.06.005
+- https://doi.org/10.1101/2025.02.02.635055
+review_basis: abstract
+reviewed: false

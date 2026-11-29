@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/PRIMOmics/primo-eval
-- 快照日期: 2026-11-22
-- 快照 commit: [`da7cc6ddef0c`](https://github.com/PRIMOmics/primo-eval/commit/da7cc6ddef0c5a957313d172535abbf4b1f9b1da)
+- 快照日期: 2026-11-29
+- 快照 commit: [`fb6829df09e0`](https://github.com/PRIMOmics/primo-eval/commit/fb6829df09e08d261d7c9197462e630817775748)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (72 个文件, 969.3 KB)
+## 保留 (72 个文件, 985.7 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 52 | 693.4 KB |
+| 源码 | 52 | 709.7 KB |
 | 构建/配置 | 8 | 211.8 KB |
-| 文档 | 10 | 37.6 KB |
+| 文档 | 10 | 37.7 KB |
 | README | 2 | 26.4 KB |
 
-按后缀: `.py` 51 (661.3 KB)、`.lock` 1 (204.5 KB)、`.md` 10 (52.3 KB)、`.css` 1 (32.2 KB)、`无后缀` 2 (11.7 KB)、`.yaml` 2 (3.7 KB)、`.yml` 3 (2.3 KB)、`pyproject.toml` 1 (1.2 KB)、`.txt` 1 (153 B)
+按后缀: `.py` 51 (677.5 KB)、`.lock` 1 (204.5 KB)、`.md` 10 (52.4 KB)、`.css` 1 (32.2 KB)、`无后缀` 2 (11.7 KB)、`.yaml` 2 (3.7 KB)、`.yml` 3 (2.3 KB)、`pyproject.toml` 1 (1.2 KB)、`.txt` 1 (153 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

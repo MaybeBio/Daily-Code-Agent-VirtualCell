@@ -1,0 +1,22 @@
+id: cell-shapes
+kind: resource
+type: dataset
+title: Cell shapes decode molecular phenotypes in image-based spatial proteomics
+year: 2026
+venue: Cell Systems
+tags:
+- imaging
+- spatial
+- proteomics
+links:
+  paper: https://doi.org/10.1016/j.cels.2026.101589
+  preprint: https://doi.org/10.1101/2025.05.13.653868
+citation: 'Le, Trang, William D. Leineweber, Matheus P. Viana, Anthony Cesnik, Jan N. Hansen, Wei Ouyang,
+  Susanne M. Rafelski et al. "Cell shapes decode molecular phenotypes in image-based spatial proteomics."
+  Cell Systems 17, no. 6 (2026): 101589.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1016/j.cels.2026.101589
+- https://doi.org/10.1101/2025.05.13.653868
+review_basis: metadata
+reviewed: false

@@ -1,0 +1,26 @@
+id: pulsar
+kind: model
+name: PULSAR
+title: 'PULSAR: a Foundation Model for Multi-scale and Multicellular Biology'
+year: 2025
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+modality: Multi-scale and Multicellular Biology
+outputs:
+- disease-state
+- perturbation-response
+perturbation_type:
+- cytokine
+links:
+  paper: https://doi.org/10.1101/2025.11.24.685470
+  code: https://huggingface.co/KuanP/PULSAR-all-tissue
+citation: 'Pang, Kuan, Yanay Rosen, Kasia Kedzierska, Ziyuan He, Abhe Rajagopal, Claire E. Gustafson,
+  Grace Huynh, and Jure Leskovec. "PULSAR: a Foundation Model for Multi-scale and Multicellular Biology."
+  bioRxiv (2025): 2025-11.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2025.11.24.685470
+review_basis: abstract
+reviewed: false

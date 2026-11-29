@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/ratschlab/DeepSpot2Cell
-- 快照日期: 2026-11-19
-- 快照 commit: [`736599c7135e`](https://github.com/ratschlab/DeepSpot2Cell/commit/736599c7135e372a82d85e5f65fe4713495393c8)
+- 快照日期: 2026-11-29
+- 快照 commit: [`64765ba10a8e`](https://github.com/ratschlab/DeepSpot2Cell/commit/64765ba10a8e8d0430035af3c90d0612cb4be13d)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (30 个文件, 322.0 KB)
+## 保留 (30 个文件, 322.4 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 源码 | 19 | 297.2 KB |
 | 构建/配置 | 7 | 14.6 KB |
-| README | 3 | 9.1 KB |
+| README | 3 | 9.6 KB |
 | 文档 | 1 | 1.1 KB |
 
-按后缀: `.py` 16 (285.9 KB)、`.ipynb` 3 (11.3 KB)、`.yaml` 3 (9.8 KB)、`.md` 3 (9.1 KB)、`pyproject.toml` 1 (2.2 KB)、`无后缀` 1 (1.1 KB)、`.yml` 1 (1.0 KB)、`.txt` 1 (784 B)、`setup.py` 1 (772 B)
+按后缀: `.py` 16 (285.9 KB)、`.ipynb` 3 (11.3 KB)、`.yaml` 3 (9.8 KB)、`.md` 3 (9.6 KB)、`pyproject.toml` 1 (2.2 KB)、`无后缀` 1 (1.1 KB)、`.yml` 1 (1.0 KB)、`.txt` 1 (784 B)、`setup.py` 1 (772 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
@@ -31,7 +31,7 @@
 | [`example_data/data/h5ad/ZEN38.h5ad`](https://github.com/ratschlab/DeepSpot2Cell/raw/HEAD/example_data/data/h5ad/ZEN38.h5ad) | 41.5 MB |
 | [`example_data/data/image/ZEN38.jpg`](https://github.com/ratschlab/DeepSpot2Cell/raw/HEAD/example_data/data/image/ZEN38.jpg) | 16.1 MB |
 | [`figures/architecture.jpg`](https://github.com/ratschlab/DeepSpot2Cell/raw/HEAD/figures/architecture.jpg) | 478.0 KB |
-| [`scripts/citations.json`](https://github.com/ratschlab/DeepSpot2Cell/raw/HEAD/scripts/citations.json) | 4.1 KB |
+| [`scripts/citations.json`](https://github.com/ratschlab/DeepSpot2Cell/raw/HEAD/scripts/citations.json) | 4.8 KB |
 | [`llms.txt`](https://github.com/ratschlab/DeepSpot2Cell/raw/HEAD/llms.txt) | 1.9 KB |
 | [`CITATION.cff`](https://github.com/ratschlab/DeepSpot2Cell/raw/HEAD/CITATION.cff) | 1.5 KB |
 | [`.gitignore`](https://github.com/ratschlab/DeepSpot2Cell/raw/HEAD/.gitignore) | 71 B |

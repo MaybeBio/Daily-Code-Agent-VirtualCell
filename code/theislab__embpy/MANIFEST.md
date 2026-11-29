@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/theislab/embpy
-- 快照日期: 2026-11-19
-- 快照 commit: [`208805dee187`](https://github.com/theislab/embpy/commit/208805dee18714c405691b073be412b802cd75eb)
+- 快照日期: 2026-11-29
+- 快照 commit: [`4b24470b2618`](https://github.com/theislab/embpy/commit/4b24470b2618c31a51686f9a440dbe59fad1dd3b)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (348 个文件, 12.4 MB)
+## 保留 (351 个文件, 12.4 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 303 | 12.1 MB |
-| 文档 | 25 | 180.5 KB |
+| 源码 | 305 | 12.1 MB |
+| 文档 | 26 | 185.2 KB |
 | 构建/配置 | 18 | 68.3 KB |
 | README | 2 | 24.9 KB |
 
-按后缀: `.ipynb` 14 (8.3 MB)、`.py` 272 (3.7 MB)、`.md` 24 (202.4 KB)、`.sbatch` 12 (37.8 KB)、`.toml` 1 (28.7 KB)、`pyproject.toml` 1 (21.6 KB)、`.yml` 6 (8.9 KB)、`.yaml` 8 (8.3 KB)、`.sh` 4 (4.3 KB)、`无后缀` 1 (1.0 KB)、`.bib` 1 (1.0 KB)、`.rst` 1 (1015 B)、`Makefile` 1 (634 B)、`.css` 1 (165 B)、`.txt` 1 (60 B)
+按后缀: `.ipynb` 14 (8.3 MB)、`.py` 274 (3.8 MB)、`.md` 25 (207.1 KB)、`.sbatch` 12 (37.8 KB)、`.toml` 1 (28.7 KB)、`pyproject.toml` 1 (21.6 KB)、`.yml` 6 (9.0 KB)、`.yaml` 8 (8.3 KB)、`.sh` 4 (4.3 KB)、`无后缀` 1 (1.0 KB)、`.bib` 1 (1.0 KB)、`.rst` 1 (1015 B)、`Makefile` 1 (634 B)、`.css` 1 (165 B)、`.txt` 1 (60 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

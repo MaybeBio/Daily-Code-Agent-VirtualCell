@@ -1,0 +1,18 @@
+id: virtual-cell-challenge-toward-a-turing
+kind: resource
+type: benchmark
+title: 'Virtual Cell Challenge: Toward a Turing test for the virtual cell'
+year: 2025
+venue: Cell
+tags:
+- virtual-cell
+links:
+  paper: https://doi.org/10.1016/j.cell.2025.06.008
+citation: 'Roohani, Yusuf H., Tony J. Hua, Po-Yuan Tung, Lexi R. Bounds, Feiqiao B. Yu, Alexander Dobin,
+  Noam Teyssier et al. "Virtual Cell Challenge: Toward a Turing test for the virtual cell." Cell 188,
+  no. 13 (2025): 3370-3374.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1016/j.cell.2025.06.008
+review_basis: metadata
+reviewed: false

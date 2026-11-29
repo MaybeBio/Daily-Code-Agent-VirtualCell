@@ -1,0 +1,24 @@
+id: transcoder-based-circuit-analysis-for-interpretable
+kind: resource
+type: interpretability
+title: Transcoder-based Circuit Analysis for Interpretable Single-Cell Foundation Models
+year: 2025
+venue: arXiv
+tags:
+- interpretability
+- scrna-seq
+- foundation-model
+links:
+  paper: https://arxiv.org/abs/2509.14723
+evaluates:
+- cell2sentence
+findings: Transcoder circuits extracted from Cell2Sentence correspond to known biological mechanisms.
+interp_method:
+- circuit-tracing
+citation: Hosokawa, Sosuke, Toshiharu Kawakami, Satoshi Kodera, Masamichi Ito, and Norihiko Takeda. "Transcoder-based
+  Circuit Analysis for Interpretable Single-Cell Foundation Models." arXiv preprint arXiv:2509.14723 (2025).
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2509.14723
+review_basis: metadata
+reviewed: false

@@ -1,0 +1,21 @@
+id: human-interpretable-grammar-encodes-multicellular-systems
+kind: resource
+type: tool
+title: Human Interpretable Grammar Encodes Multicellular Systems Biology Models to Democratize Virtual
+  Cell Laboratories
+year: 2025
+venue: Cell
+tags:
+- perturbation
+- virtual-cell
+links:
+  paper: https://doi.org/10.1016/j.cell.2025.06.048
+  code: https://github.com/physicell-models/grammar_samples
+citation: 'Johnson, Jeanette A.I., Daniel R. Bergman, Heber L. Rocha, David L. Zhou, Eric Cramer, Ian
+  C. Mclean, Yoseph W. Dance et al. "Human interpretable grammar encodes multicellular systems biology
+  models to democratize virtual cell laboratories." Cell 188, no. 17 (2025): 4711-4733.e37.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1016/j.cell.2025.06.048
+review_basis: metadata
+reviewed: false

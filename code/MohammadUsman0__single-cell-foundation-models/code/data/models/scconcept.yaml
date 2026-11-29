@@ -1,0 +1,35 @@
+id: scconcept
+kind: model
+name: scConcept
+title: 'scConcept: Contrastive pretraining for technology-agnostic single-cell representations beyond
+  reconstruction'
+year: 2025
+venue: bioRxiv
+category: scrna
+tags:
+- scrna-seq
+modality: Single-cell (technology-agnostic)
+architecture: transformer-based contrastive learning framework
+task: cell-type annotation, technology integration, dissociated to spatial cell-type transfer, spatial
+  imputation, gene panel optimization, and mapping new technologies on already existing atlases.
+inputs:
+- expression
+outputs:
+- cell-embedding
+- cell-type-label
+- expression-prediction
+key: Contrastive transformer pre-trained on 30M+ cells that learns cell embeddings robust to sequencing
+  technology and gene panel.
+links:
+  paper: https://doi.org/10.1101/2025.10.14.682419
+  code: https://github.com/theislab/scConcept
+model_card:
+  pretraining_cells: '>30M'
+citation: 'Bahrami, Mojtaba, Alejandro Tejada-Lapuerta, Sören Becker, Fatemeh S. Hashemi G, and Fabian
+  J. Theis. "scConcept: Contrastive pretraining for technology-agnostic single-cell representations beyond
+  reconstruction." bioRxiv (2025): 2025-10.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2025.10.14.682419
+review_basis: paper
+reviewed: false

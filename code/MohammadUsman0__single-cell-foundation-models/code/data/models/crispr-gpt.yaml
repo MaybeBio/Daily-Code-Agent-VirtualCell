@@ -1,0 +1,26 @@
+id: crispr-gpt
+kind: model
+name: CRISPR-GPT
+title: CRISPR-GPT for Agentic Automation of Gene-Editing Experiments
+year: 2025
+venue: Nature Biomedical Engineering
+category: agents
+tags:
+- agent
+- perturbation
+inputs:
+- text
+outputs:
+- text
+architecture_family: agent
+links:
+  paper: https://doi.org/10.1038/s41551-025-01463-z
+  code: https://github.com/cong-lab/crispr-gpt-pub
+citation: 'Qu, Yuanhao, Kaixuan Huang, Ming Yin, Kanghong Zhan, Dyllan Liu, Di Yin, Henry C. Cousins et
+  al. "CRISPR-GPT for agentic automation of gene-editing experiments." Nature Biomedical Engineering 10,
+  no. 2 (2025): 245-258.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41551-025-01463-z
+review_basis: abstract
+reviewed: false

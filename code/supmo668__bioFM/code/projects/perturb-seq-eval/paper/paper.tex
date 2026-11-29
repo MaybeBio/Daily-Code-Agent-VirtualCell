@@ -1,0 +1,911 @@
+\documentclass[10pt,a4paper]{article}
+
+% ---- Packages ----
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlength{\emergencystretch}{1.5em} % third-pass stretch for paragraphs dense with code identifiers
+% No algorithm2e / algorithm / algpseudocode assumed available in the
+% target TeX distribution — we inline the procedure as a numbered list.
+
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black,
+            urlcolor=blue!50!black}
+
+\graphicspath{{figures/}}
+
+% ---- Result values ----
+% Every result value is a macro generated from artifacts/v0.6.0 (no number is typed by hand):
+% the "res" macro family holds the pre-registered and run-record values
+%   (sections/generated_numbers.tex, written by scripts/paper/fill_v060_numbers.py);
+% the "expl" macro family holds the exploratory values added after the outcome, Amendment 6
+%   (sections/generated_exploratory.tex, written with paper/data/exploratory_v060.json by
+%   scripts/paper/fill_v060_exploratory.py).
+% figures/fig_h4_scatter.pdf and figures/fig_confidence_by_round.pdf are drawn from that
+% JSON by scripts/paper/make_v060_figures.py.
+\input{sections/generated_numbers}
+\input{sections/generated_exploratory}
+
+% ---- Title ----
+\title{Does Multi-Agent Confidence Predict Task Difficulty, or Only React to It?\\
+       A Pre-registered Test on Perturb-seq}
+\hypersetup{pdftitle={Does Multi-Agent Confidence Predict Task Difficulty, or
+  Only React to It? A Pre-registered Test on Perturb-seq}}
+
+\author{%
+  Mang-yin Mo\\
+  Carnegie Mellon University\\
+  \texttt{mangyinm@alumni.cmu.edu}\\
+  ORCID: 0009-0009-5233-3142%
+}
+
+\date{}
+
+% ---- Document ----
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A multi-agent group-generation system, in which language-model agents propose,
+critique and vote over several rounds, spends test-time compute (computation at
+inference) uniformly across tasks as operated here. That a single agent's own vote distribution can gate its test-time compute
+is already reported by the \textsc{CATTS} method of \citet{lee2026catts}; we ask the
+multi-agent question: whether the distribution of stated confidences and
+critiques across a group of role-specialised agents predicts how hard a task
+is, which would let the group's compute be allocated adaptively. The testbed is
+a five-agent orchestrator that predicts gene-expression responses in Perturb-seq
+data (pooled CRISPR screens read out by single-cell RNA sequencing), inspired by
+the \textsc{CellForge} system~\citep{chen2025cellforge} and operated with the
+\textsc{MassGen} framework~\citep{massgen2025github}. We define metrics on
+the record of a run, among them Agent Confidence Entropy (an evenness index of the
+agents' stated confidences) and the change in the agents' mean stated confidence
+from the first round to the last, and a composite, the Task Difficulty Index (TDI).
+The testbed records no agent-by-agent critiques and no per-round winner, so only the
+confidence metrics and their composite are tested. We pre-register five hypotheses, each with
+a criterion: that a sweep of trained models can attain low error, taking the best
+configuration for each task (a best-case bound, selected on the data it is scored
+on), on each of two screens of the K562 cell
+line, \textsc{Adamson 2016}~\citep{adamson2016perturbseq} (CRISPR interference) and
+\textsc{Norman 2019}~\citep{norman2019perturbseq} (CRISPR activation); that the
+Architect, the agent that selects the prediction model (the backbone), states varied
+choices, as measured by their Shannon entropy; that one of those metrics or their
+composite ranks tasks, within a screen, by held-out error (the mean squared deviation
+on the twenty most differentially expressed genes of the held-out perturbation); and
+that a composite fitted on one screen (its weights estimated by regression on that screen's tasks) ranks the tasks of the other. The design is $41$ held-out
+perturbations, called tasks ($21$ from Adamson, and $15$ single-gene and $5$
+two-gene perturbations from Norman), a sweep of \resNTrainerRecordsPerTask{}
+model fits per task, and three runs of the agents per task, each of
+exactly three rounds. The agents
+are large language models from a pinned roster of Anthropic Claude
+models (Haiku 4.5 for the four roles that propose, Sonnet 5.5 for the role that
+validates) whose served model is recorded and asserted per call. A run in which
+any agent step falls back to a rule-based default is invalid, and every run
+records its code revision, configuration, dataset digests and serving models. We find that \resGateSummary. The sweep reaches
+the pre-registered error on both screens, and the entropy of the Architect's stated
+choices is above the pre-registered minimum. Within each screen, the drop in the
+agents' mean confidence across rounds, and the composite that includes it, rank tasks
+by held-out error, which meets the pre-registered ranking criterion. From the second
+round on, however, every agent's prompt carries the
+previous round's held-out error, so that drop is stated after an error has been
+shown. In an exploratory analysis, the mean confidence stated before any feedback does
+not rank tasks by error (Spearman's rank correlation
+$\rho=\explAdaConfRZeroMsdRho$ on Adamson and
+$\explNorConfRZeroMsdRho$ on Norman, both confidence intervals including zero). Read
+with the design and that analysis, the pre-registered pass is consistent with stated
+confidence falling further where a larger error was shown; it is not evidence that the
+group's confidence anticipates difficulty. The composite fitted
+on Adamson did not meet the pre-registered transfer criterion on Norman
+($\rho=\resHFiveRho$ against a criterion of $>\resHFiveThreshold$). The point
+estimates for Agent Confidence Entropy run against
+the pre-registered direction in both screens; this observation is exploratory and
+supports no claim. A probe that would observe the agents' confidences and critiques in a single
+shallow round, and a rule that would recommend an agent
+configuration from it, are specified but not evaluated. The values reported in the
+earlier release (v0.5.0) are superseded in full; the appendix lists the defects behind
+each.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+Test-time compute (TTC) has emerged as a first-class axis of capability in
+large language models (LLMs). \citet{snell2024scaling} showed that an
+\emph{optimally allocated} per-prompt TTC budget lets a small model match a
+$14\times$ larger model when the two are matched on floating-point operations, with the optimal
+allocation depending on the difficulty of the prompt. The recent taxonomy of
+\citet{zhang2025ttssurvey} organises the exploding TTC literature along four
+orthogonal axes --- \emph{what} to scale, \emph{how} to scale, \emph{where} to
+scale, and \emph{how well} the method scales --- but the prominent
+applications to date address \emph{single-chain} reasoning: parallel samples
+scored by a process reward model (PRM)~\citep{lightman2024prm}, sequential
+self-revision, tree search~\citep{yao2023tot}, or internal chain-of-thought
+trained via reinforcement learning~\citep{deepseek2025r1,muennighoff2025s1}.
+
+The multi-agent case is structurally different but no less TTC-laden. A
+group-generation system such as \textsc{CellForge}~\citep{chen2025cellforge}
+dispatches several specialised agents --- typically a data curator, an
+agent that supplies prior knowledge from the literature, a model architect, a
+trainer, and a biological validator --- and coordinates them through rounds in
+which the agents propose, critique one another and vote. As
+operated here, such a system spends compute \emph{uniformly}: the same number of agents
+for the same number of rounds regardless of whether the task is a
+well-characterised single-gene perturbation or a novel combinatorial one.
+\emph{This paper asks whether the group's own internal dynamics carry enough
+signal to allocate its compute adaptively}, and tests that question under a
+pre-registered design so that either answer is informative. The answer on this
+run is narrower than the question: the features of a run's record (its
+\emph{trace}) that meet the ranking criterion --- the drop in confidence across
+rounds and the composite that includes it --- are
+stated after the agents have been shown a held-out error, and, in an exploratory
+analysis added after the outcome, the mean confidence stated before any such
+feedback does not rank tasks (\S\ref{subsec:exploratory}). No pre-registered or
+claimed signal here is available before compute is spent.
+
+\paragraph{Contributions.} We make four contributions, all within the
+empirical frame of predicting the response to a perturbation in Perturb-seq
+data~\citep{norman2019perturbseq,%
+adamson2016perturbseq}, but applicable to any system built on rounds of proposal,
+critique and voting:
+
+\begin{enumerate}[leftmargin=*]
+  \item We test whether the distribution of confidences and critiques in a
+        \emph{multi-agent group} is an explicit signal of task difficulty. We
+        formalise four observables of such a run, each computed from the trace
+        (\S\ref{sec:metrics}): Agent Confidence Entropy (ACE), Critique Severity
+        Dispersion (CSD), the change across rounds in the mean confidence
+        ($\Delta C$) and in ACE ($\Delta\mathrm{ACE}$), and the Winner Flip
+        Rate (WFR). They are computed over the stated confidences and
+        critiques of $N$ role-specialised agents, within and across rounds,
+        and combined into a scalar Task Difficulty Index (TDI). That an
+        agent's own vote distribution can gate test-time compute is reported
+        by \textsc{CATTS}~\citep{lee2026catts}, whose statistics are computed
+        over $N$ candidate actions sampled from one base model at a single
+        step (their \S3.1) under the stated assumption of ``a fixed base
+        agent'' (their \S2); we claim nothing about that case.
+  \item We specify a \emph{preflight probe}: a single shallow round whose
+        four-dimensional signature is the feature vector of a recommender
+        over the orchestration hyperparameters $\varphi$: the number of agents
+        $N$, the number of rounds $R$ and the \emph{backbone}, the prediction
+        model that the agents configure and train. The probe and the recommender
+        are specified and released; neither is fitted or evaluated in this
+        paper (\S\ref{sec:probe}, \S\ref{sec:limits}).
+  \item We pre-register five hypotheses and their criteria
+        (\S\ref{sec:results}) and test them
+        on $41$ held-out tasks, each a perturbation from the
+        \textsc{Adamson 2016} or the \textsc{Norman 2019} screen of the K562 cell
+        line. A grid of trained models (the \emph{trainer sweep},
+        \S\ref{subsec:oracle}) and the agents' multi-round runs (the
+        \emph{agentic lifecycle}, \S\ref{subsec:lifecycle}) cover the identical
+        task set in one process.
+  \item We release a provenance-complete run record --- git revision,
+        resolved configuration, resolved library versions, dataset digests,
+        task plan, the rules that map dataset labels to tasks (the label
+        contract), and the serving model of every agent step --- together with
+        the calibration harness and the evaluation packaged as a plug-in (a
+        ``skill'') for the \textsc{MassGen} multi-agent
+        framework~\citep{massgen2025github} (\S\ref{sec:reproducibility}).
+\end{enumerate}
+
+\paragraph{Scope.} Both datasets are Perturb-seq screens of the K562 cell line,
+taken from the scPerturb collection of harmonised perturbation
+datasets~\citep{peidli2024scperturb} (Zenodo record $13350497$). Genome-scale validation on
+\textsc{Replogle 2022}~\citep{replogle2022perturbseq} is the natural next step
+and is enumerated in \S\ref{sec:limits}; the paper does not extrapolate
+beyond K562.
+
+% =====================================================================
+\section{Background and Related Work}\label{sec:related}
+
+\paragraph{Test-time compute scaling.} The modern TTC literature is usefully
+organised by whether the extra compute is spent \emph{in parallel} (best-of-$N$
+with a verifier~\citep{cobbe2021verifiers,lightman2024prm}, self-consistency
+voting~\citep{wang2023selfconsistency}), \emph{sequentially} (iterative
+revision, self-refine), \emph{hybrid} (tree search, Monte Carlo tree search,
+\citep{yao2023tot}), or \emph{internal} to the model
+(\citep{deepseek2025r1,muennighoff2025s1}); see \citet{zhang2025ttssurvey} for
+a taxonomy and \citet{wu2024smalltllm,liu2025rethinkingtts} for scaling-law
+analyses. \citet{snell2024scaling} is the primary reference for the
+difficulty-conditional compute-optimal idea that motivates our question in
+the group setting.
+
+\paragraph{Multi-agent TTC.} \textsc{AutoGen}~\citep{wu2023autogen} and
+\textsc{MassGen}~\citep{massgen2025github} generalise the propose-critique-vote
+pattern to heterogeneous agent pools; \textsc{Archon}~\citep{saad2024archon} and
+\textsc{MAV}~\citep{lifshitz2025mav} treat inference-time architecture
+\emph{itself} as the search space. \textsc{CellForge}~\citep{chen2025cellforge}
+applies this pattern specifically to single-cell experimental design. We do
+not claim the signal is new. Recent work reports gating test-time
+compute on confidence- or consensus-type signals from an agent's own vote
+distribution or from a group of agents~\citep{lee2026catts,morandi2026sprt};
+we have read the sections cited in the rest of this paragraph and have not reproduced or
+re-derived their methods; beyond the design differences stated there, we
+make no claim about how our signal relates to theirs. \textsc{CATTS}~\citep{lee2026catts} computes its uncertainty statistics over
+$N$ candidate actions sampled from one base model at a single step (their
+\S3.1), under the stated assumption of ``a fixed base agent'' (their \S2);
+the quantities tested here are computed over the stated confidences of the
+five role-specialised agents of one run, within and across rounds
+(\S\ref{sec:tdi-real}).
+The compute governor of \citet{morandi2026sprt}, built on Wald's sequential
+probability ratio test, consumes an LLM judge's
+consensus score on the agents' positions after each round (their \S III),
+with the agent count held fixed in its real-LLM evaluation (their
+\S VII-C14), and its author separates that across-agent signal from
+``within-agent confidence'' (their \S VII-C17); the quantities tested here
+are the agents' own stated confidences, and we do not gate rounds on them.
+
+\paragraph{Perturb-seq and single-cell foundation models.} Perturb-seq
+couples CRISPR perturbations with single-cell RNA-sequencing readouts,
+offering a testbed for agentic scientific reasoning because every held-out
+perturbation has a measured response against which a prediction is
+scored~\citep{norman2019perturbseq,adamson2016perturbseq,
+replogle2022perturbseq}. The difficulty proxy used in this paper is that held-out
+prediction error (\S\ref{subsec:eval}) and nothing else. Pretrained single-cell foundation models such as
+\textsc{scGPT}~\citep{cui2024scgpt}, \textsc{Geneformer}%
+~\citep{theodoris2023geneformer}, \textsc{scFoundation}~\citep{hao2024scfoundation},
+and \textsc{scPRINT}~\citep{kalfon2025scprint} are related work; none of them
+is among the backbones evaluated here (\S\ref{subsec:backbones}).
+
+% =====================================================================
+\section{Problem Setup}\label{sec:setup}
+
+We consider an orchestrator with $N$ specialised agents $\{\mathcal{A}_i\}_{i=1}^N$
+coordinated over $R$ rounds, indexed $r = 0, \dots, R-1$. At each round $r$, every agent produces a
+structured proposal with scalar confidence $c_i(r) \in [0,1]$ and every other
+agent emits a critique with severity $S_{ij}(r) \in [0,1]$ (row $i$ critic,
+column $j$ target; self-critique is undefined). A winner index $w(r)$ is
+assigned by the orchestrator (typically $\mathrm{argmax}\, c - \overline{S}$,
+where $\overline{S}$ is the mean severity received). We let
+$\mathbf{C}(r)\!\in\!\mathbb{R}^N$ and $\mathbf{S}(r)\!\in\!\mathbb{R}^{N\times(N-1)}$
+denote the per-round tuples.
+
+A task $t$ has a latent intrinsic difficulty $d_t\!\in\![0,1]$. The team's
+downstream utility on the task is proxied by the prediction error
+$u(t, \varphi)$ on the held-out perturbation (the mean squared deviation, MSD, on its top-$20$
+differentially expressed genes, \S\ref{subsec:eval}), where
+$\varphi = (N, R, b)$ with $b$ the choice of backbone.
+\emph{Agentic hyperparameter tuning} is the problem of picking, from a set
+$\Phi$ of candidate configurations, the
+$\varphi^\star\!\in\!\Phi$ that minimises compute subject to a target error ---
+the multi-agent analogue of \citet{snell2024scaling}'s compute-optimal
+single-chain allocation.
+
+% =====================================================================
+\section{Metrics}\label{sec:metrics}
+
+\subsection{Agent Confidence Entropy (ACE)}
+
+Let $p(r) = \mathrm{softmax}(\mathbf{C}(r)/\tau)$ be the softmax of the
+confidence vector at round $r$ with temperature $\tau$ (we use $\tau=1$). ACE is the Shannon entropy of this distribution, normalised to
+$[0,1]$ by its maximum:
+\begin{equation}
+  \mathrm{ACE}(r) = -\sum_{i=1}^{N} p_i(r) \log p_i(r),\quad
+  \mathrm{ACE}_{\mathrm{norm}}(r) = \mathrm{ACE}(r)\,/\,\log N.
+\end{equation}
+$\mathrm{ACE}_{\mathrm{norm}}\!=\!1$ when the distribution is flat. In this softmax
+form it cannot approach $0$ on the stated domain: with $c_i\in[0,1]$ and $\tau=1$
+no two softmax weights differ by more than a factor of $e$, so for five agents the value
+stays in a narrow band just below $1$ (the pre-registration gives the band). The pre-registered tests therefore use the entropy
+of the direct simplex projection $p_i = c_i/\sum_j c_j$ instead
+(\S\ref{sec:probe}), which does reach $0$ when one agent holds all the confidence.
+
+\paragraph{What ACE measures.} ACE is the entropy of a vector of stated
+confidences normalised across agents. It is not the entropy of a predictive
+distribution, and it is none of the total, expected (aleatoric) or
+mutual-information (epistemic) terms of the ensemble decomposition of predictive
+uncertainty. For the simplex projection, with $\mu$ the mean confidence,
+\begin{equation}
+  \mathrm{ACE}_{\mathrm{norm}} = 1 - \frac{T}{\log N},\qquad
+  T = \frac{1}{N}\sum_{i=1}^{N} \frac{c_i}{\mu}\log\frac{c_i}{\mu},
+\end{equation}
+where $T$ is the Theil index of the confidences: ACE is an \emph{evenness} index.
+In the simplex form, it is unchanged when every confidence is multiplied by the same factor, so five
+agents who all state a low confidence and five who all state a high one give the
+same value, and it \emph{falls}
+as the agents' confidences diverge. A flat distribution thus has two very
+different causes --- \emph{confident consensus} and \emph{uniform uncertainty}
+--- and ACE must be read alongside the mean confidence.
+
+\subsection{Critique Severity Dispersion (CSD)}
+
+Let $\mathbf{S}(r)$ collect the off-diagonal entries of the critique matrix.
+We define CSD as the population variance of its entries:
+\begin{equation}
+  \mathrm{CSD}(r) = \mathrm{Var}\left(\mathbf{S}(r)\right).
+\end{equation}
+Since $S_{ij}\in[0,1]$, $\mathrm{CSD}\in[0,\tfrac14]$. It is zero when all critiques
+are equally severe, whatever their level, and largest when the severities split
+evenly between $0$ and $1$: CSD measures how \emph{unequal} the critiques are, not
+how severe. We also track the row- and column-variances
+for diagnostic use (which critic is inconsistent? which proposal is contested?).
+
+\subsection{Convergence signals}
+
+For a run with $R$ rounds we track three convergence signals:
+\begin{align}
+  \Delta\mathrm{ACE}     &\triangleq \mathrm{ACE}_{\mathrm{norm}}(R-1) - \mathrm{ACE}_{\mathrm{norm}}(0), \\
+  \Delta C               &\triangleq \overline{\mathbf{C}}(R-1) - \overline{\mathbf{C}}(0), \\
+  \mathrm{WFR}           &\triangleq \frac{1}{R-1} \sum_{r=1}^{R-1} \mathbb{1}\!\left[w(r) \neq w(r-1)\right],
+\end{align}
+that is, last round minus first round, and the fraction of round transitions at
+which the winner changes. The design expectation for a run that converges was
+$\Delta C\!>\!0$ and $\mathrm{WFR}\!\approx\!0$. No sign of $\Delta\mathrm{ACE}$
+follows from convergence: agreement among the agents raises evenness, and one
+agent pulling ahead lowers it. We use $1-\min(\max(\Delta C,0),1)$ as a
+bounded ``lack of convergence'' feature.
+
+\paragraph{Undefined cases.} All three signals need $R\ge 2$. $\mathrm{ACE}_{\mathrm{norm}}$
+needs $N\ge 2$, and its simplex form needs a non-zero sum of confidences. In the
+pre-registered tests a quantity that is undefined for a run is recorded as
+undefined with its reason and is never imputed (\S\ref{sec:results}).
+
+\subsection{Task Difficulty Index}
+
+We combine the four signals linearly:
+\begin{equation}
+  \mathrm{TDI} = \alpha\,\mathrm{ACE}_{\mathrm{norm}}(R-1)
+               + \beta\,\mathrm{CSD}(R-1)
+               + \gamma\,\bigl(1 - \min(\max(\Delta C, 0), 1)\bigr)
+               + \delta\,\mathrm{WFR},
+  \label{eq:tdi}
+\end{equation}
+with non-negative weights that sum to unity so $\mathrm{TDI}\!\in\![0,1]$. The
+four terms are not on a common scale ($\mathrm{CSD}$ cannot exceed $\tfrac14$, and
+in its softmax form $\mathrm{ACE}_{\mathrm{norm}}$ occupies a narrow band near $1$),
+so the weights are not relative importances and the index is a heuristic
+composite, not a derived quantity. The hand-set \emph{default} weights are
+$(\alpha,\beta,\gamma,\delta)=(0.35,0.25,0.25,0.15)$. ``Calibrated'' in this paper
+means \emph{fitted by ridge regression against held-out error}; it is not a
+statement about probabilistic calibration, which the trace gives no label to
+assess. Three forms of the index appear and should not be confused:
+the four-term form~(\ref{eq:tdi}); the two-term composite with renormalised
+default weights that is computed on the agentic lifecycle of
+\S\ref{subsec:lifecycle} and enters the ranking tests (the \emph{lifecycle
+composite}, \S\ref{sec:probe});
+and the two-term ridge fit on standardised features that enters the transfer test
+(\S\ref{subsec:h5}).
+
+% =====================================================================
+\section{Preflight Probe and Recommender}\label{sec:probe}
+
+\paragraph{Forms used in the pre-registered tests.} For the pre-registered tests in
+\S\ref{sec:results}, $\mathrm{ACE}_{\mathrm{norm}}$ is the entropy of the \emph{direct
+simplex projection} of the confidence vector, with no temperature, and the confidence-drop
+term is the \emph{unclipped} $1-\Delta C\in[0,2]$; the lifecycle composite, written
+$\mathrm{TDI}_{\mathrm{lifecycle}}$, renormalises the
+two default weights over these two terms and is not clipped, so
+$\mathrm{TDI}_{\mathrm{lifecycle}}\in[0,17/12]$. The softmax form of \S\ref{sec:metrics} and the clipped
+term are reported descriptively beside them. Both changes were made by amendment before any
+data from this sweep existed (Table~\ref{tab:amendments}).
+
+\paragraph{Status of this section.} The probe and the recommender described in this section are a
+specification with released code. The recommender is not fitted on any data in
+this paper and no result in \S\ref{sec:results} depends on it.
+
+\paragraph{Probe signature.} Given a run, the round-$0$ probe signature is
+\[\mathbf{x}_0 = (\mathrm{ACE}_{\mathrm{norm}}(0), \overline{\mathbf{C}}(0),
+\max_i c_i(0), \mathrm{CSD}(0)) \in \mathbb{R}^4.\]
+The released code computes the first entry in the softmax form. The probe is
+meant to be produced by a \emph{shallow} one-round execution of the orchestrator
+(smaller tool-call budget, narrower retrieval), cheaper than a full run; no such
+shallow execution was run for this paper.
+
+\paragraph{Recommender.} Let $\Phi$ be a discrete configuration
+space of orchestration hyperparameters
+$\varphi = (N, R, b)$. We model
+$\mathbf{x}_0 \mid \varphi^\star \sim \mathcal{N}(\mu_\varphi,
+\Sigma_\varphi)$ with diagonal $\Sigma_\varphi$, and weight each configuration by
+$\pi(\varphi) \propto \exp(-\mathrm{cost}(\varphi) / \kappa)$, where $\kappa>0$
+is a scale parameter and
+$\mathrm{cost}(\varphi) = N \cdot R \cdot \omega_b$ is a unitless proxy for compute
+with a per-backbone weight $\omega_b$; it is not a count of floating-point
+operations. $\pi$ sits where a prior would, but it encodes a cost preference, not
+a belief about which configuration is best. Given a calibration set
+$\{(\mathbf{x}_0^{(k)}, \varphi^{\star(k)})\}_{k=1}^K$ of $K$ runs and a compute
+budget $B$, the recommender picks
+\begin{equation}
+  \widehat\varphi(\mathbf{x}_0) = \arg\max_{\varphi \in \Phi,\, \mathrm{cost}(\varphi) \leq B}
+  \;\; \log \pi(\varphi) + \log \mathcal{N}(\mathbf{x}_0; \mu_\varphi, \Sigma_\varphi).
+\end{equation}
+This is a cost-penalised, plug-in Gaussian discriminant with independent features:
+$\mu_\varphi$ and $\Sigma_\varphi$ are point estimates, no posterior over them or
+over $\varphi$ is computed, and the rule returns a single configuration. We
+therefore do not call it Bayesian in the text; the released class keeps the name
+\texttt{BayesianRecommender}. Unfitted, as it is throughout this paper, the rule
+ignores $\mathbf{x}_0$ and returns the cheapest configuration within the budget.
+The default configuration space in the released code names backbones that are
+not among those evaluated here (\S\ref{subsec:backbones}).
+
+\begin{center}
+\fbox{\begin{minipage}{0.92\linewidth}
+\textbf{Procedure 1: probe-based hyperparameter recommendation (one task; specified, not evaluated).}\\[2pt]
+\textbf{Input:} task $t$, calibrated means $\{\mu_\varphi\}$, variances
+$\{\Sigma_\varphi\}$, budget $B$.\\
+\begin{enumerate}[leftmargin=2em,topsep=1pt,itemsep=0pt]
+  \item $\mathbf{x}_0 \gets \textsc{Signature}(\textsc{ShallowOneRound}(t))$.
+  \item For each $\varphi \in \Phi$ with $\mathrm{cost}(\varphi) \le B$:
+        compute $\ell_\varphi = \log \pi(\varphi) + \log \mathcal{N}(\mathbf{x}_0; \mu_\varphi, \Sigma_\varphi)$.
+  \item Return $\arg\max_\varphi \ell_\varphi$.
+\end{enumerate}
+\end{minipage}}
+\end{center}
+
+% =====================================================================
+\input{sections/experimental_setup}
+
+\input{sections/results}
+
+% =====================================================================
+\section{Implementation and Observability Layer}\label{sec:impl}
+
+So far the paper has been algorithmic. This section is deliberately
+engineering-heavy, because a reader may fairly ask what had to be contributed to
+\textsc{MassGen} and \textsc{CellForge} to obtain the traces. We separate our work
+into three kinds --- novel contribution, thin adapter over existing
+infrastructure, and explicitly scoped future work
+(Table~\ref{tab:contrib}) --- and state each with enough detail that a reader
+can locate the corresponding component in the released code (the file names are
+given in \S\ref{sec:reproducibility}). A fuller design document is released with the code;
+what follows is a one-section summary.
+
+\subsection{The trace schema as the decoupling contract}
+
+Our central engineering contribution is a narrow, immutable trace schema
+that decouples the orchestrator from the evaluator. A per-round trace record
+carries
+\[(\text{round index}, \text{agent names}[N],
+\mathbf{C}[N], \mathbf{S}[N,N{-}1], w, \text{consensus score},
+\text{compute tokens});\]
+a per-run trace record is an ordered tuple of per-round records plus the task
+identifier, whether the run converged, and the backbone. Both are frozen
+(immutable) Python dataclasses, which makes them safe to serialise,
+hash, and pass across processes without defensive copying. The schema is
+deliberately \emph{numeric-only}: metrics operate on the numbers alone ---
+never on the LLM-facing proposal or critique text --- which makes metric
+computation costs negligible (\textit{ca.}\ $1$ ms per run) and also
+improves privacy posture (LLM content is never consumed by the metric layer).
+
+\begin{table}[ht]
+\small
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+Component & Kind & Status \\
+\midrule
+Trace types and metrics & Abstraction + metrics authored here & contributed \\
+Preflight probe, recommender, calibration & Procedures authored here & contributed \\
+Adapter for the \textsc{CellForge} consensus result & Adapter & contributed \\
+JSON entry points for the \textsc{MassGen} skill & Adapter & contributed \\
+Draft \textsc{MassGen} skill (in the repository) & Plug-in, ready to submit & not yet submitted to the \textsc{MassGen} project \\
+LLM-based severity projection (\S\ref{subsec:massgen_bridge}) & Extractor prompt + pure-Python scaffold & not yet calibrated on live traces \\
+\bottomrule
+\end{tabular}}
+\caption{The components contributed by this work, the kind of each, and its status. The
+design document released with the code gives the breakdown file by file.}
+\label{tab:contrib}
+\end{table}
+
+\subsection{Adapting CellForge: duck typing, no patching}
+
+The orchestrator returns a consensus result object whose rounds carry
+proposals (the agent, its confidence and the content) and critiques (the
+critic, the target agent and the severity). Our adapter is $\approx\!40$ lines of
+pure projection: it relies only on those attributes being present, with no
+dependence on the orchestrator's classes (duck typing), builds a critique
+matrix that excludes self-critique, and reconstructs the per-round winner
+as $\arg\max_j (c_j - \overline{S}_{\cdot j})$. No orchestrator patching is
+required. Any propose-critique-vote system that exposes these two minimal
+shapes gets the full evaluator stack for free.
+
+\subsection{MassGen's native observability is rich but differently
+shaped}\label{subsec:massgen_bridge}
+
+\textsc{MassGen}~\citep{massgen2025github} already provides a mature
+observability layer --- we are not claiming to add telemetry where there
+is none. Its coordination tracker records each agent's answer (agent, content
+and timestamp) and each vote (voter, the answer voted for, a reason and a
+timestamp), and its execution trace emits structured markdown with round, vote
+and tool-call entries.
+
+Two structural differences prevent a direct wiring:
+(i) a \textsc{MassGen} answer does not carry a numeric
+confidence; confidence is \emph{implicit} in how many peer voters endorse
+the answer.
+(ii) the reason attached to a \textsc{MassGen} vote is a free-text rationale,
+not a numeric severity.
+\textsc{MassGen}'s own contributor guidelines explicitly forbid
+categorisation of such rationales by keywords or regular expressions (\emph{``No
+keyword/heuristic matching for categorization or similarity''}), so the
+projection must use a small LLM-based rater.
+
+We therefore specify \textbf{a two-step extractor}, drafted in the
+repository:
+\begin{enumerate}[leftmargin=*,topsep=0pt,itemsep=1pt]
+  \item \emph{Vote-share confidence.} For each round, agent $j$'s projected
+        confidence is $\hat{c}_j = v_j/(N{-}1)$, where $v_j$ is the number of
+        votes agent $j$ receives. This
+        is deterministic and requires no LLM call.
+  \item \emph{LLM-rated severity.} For each vote, project the free-text
+        reason onto a severity score in $[0,1]$ via a terse rater
+        prompt, released with the code.
+        The extractor caches by reason string so at most one LLM call per
+        distinct reason per session.
+\end{enumerate}
+
+The corresponding \textsc{MassGen} skill declares two hooks: one at the start of
+a session runs the preflight probe, and one at its end runs the evaluation. Both
+handlers are $\leq 20$ lines of glue over the evaluator's JSON entry points, which
+keeps the skill minimal and audit-friendly.
+
+\paragraph{What we have \emph{not} done.} We have not (a) submitted the
+skill to the \textsc{MassGen} project, (b) calibrated the severity rater
+against human annotators on recorded \textsc{MassGen} traces, or (c) validated
+the vote-share confidence projection against an alternative projection
+(e.g.\ an LLM-rated confidence). Each of these is one incremental
+engineering step and we flag them here so the boundary between our paper's
+claims and ``plug it in and it works'' is unambiguous.
+
+% =====================================================================
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Why the question is posed as a question.} The title asks whether
+multi-agent confidence predicts task difficulty or only reacts to it, and asserts
+neither, so that a null answer is publishable as it
+stands. As the pre-registration requires, a null or unsupported outcome on the
+trace-feature ranking or the cross-dataset transfer hypothesis is reported as the
+answer and is not traded back into a claim-form title, abstract or contribution
+list. The title was amended twice after the outcome was known, by the fifth and
+sixth amendments (Table~\ref{tab:amendments}). The pre-registered title named agent
+confidence entropy, singular. The fifth amendment named the group's distribution, the
+object of the narrowed claim, and reported both outcomes of the ranking test in its
+subtitle. The sixth was made after the error feedback behind the ranking outcome was
+found (\S\ref{sec:setup_exp}): the title now also asks whether confidence only reacts
+to difficulty, and it reports no outcome. The question form is unchanged throughout.
+The fifth amendment also renames the
+pre-registration's ``gate'' to ``pre-registered criterion''; no hypothesis,
+threshold or outcome changes with the word. The sixth also records that the
+exploratory analyses of \S\ref{subsec:exploratory} were added after the outcome.
+
+\paragraph{Reading the criteria together.} The two attainable-error hypotheses
+bound what the trainer sweep can reach (an oracle quantity, selected on the data
+it is scored on; \S\ref{subsec:oracle}); they say
+nothing about whether the agents find those configurations. The backbone-choice
+hypothesis asks whether the Architect uses its choice of backbone at all, and the
+ranking and transfer hypotheses ask whether the trace metrics carry information
+about difficulty. Only those last two bear on the title question. On this run the
+first three hypotheses are supported. The
+ranking hypothesis is supported through the confidence-drop component
+($1-\Delta C$) and through the composite that inherits it, in both screens, while
+confidence entropy runs opposite to the hypothesis: its two tests do not meet the
+pre-registered one-sided criterion, and given the narrow observed spread of
+$\mathrm{ACE}_{\mathrm{norm}}$ the composite $\mathrm{TDI}_{\mathrm{lifecycle}}$
+ranks tasks nearly identically to $1-\Delta C$. The transfer hypothesis is not
+supported: the composite fitted on Adamson reaches $\rho=\resHFiveRho$ on Norman
+against a criterion of $\resHFiveThreshold$, with an interval that contains both
+zero and the criterion. On this evidence, the group's confidence entropy does not
+rank tasks in the pre-registered direction; its confidence drop across rounds ranks
+tasks by held-out error within each screen; and the composite fitted on Adamson did
+not meet the transfer criterion on Norman. The negative point estimates are
+reported, not interpreted, and a directional hypothesis about them would need a new
+pre-registration.
+
+\paragraph{How the pre-registered pass is to be read.} The title asks
+whether multi-agent confidence \emph{predicts} task difficulty or only reacts to it. The
+pre-registered ranking criterion is met, and that outcome stands. But the feature
+that meets it, $1-\Delta C$, compares confidence stated after the agents were shown
+the previous round's held-out error with confidence stated before
+(\S\ref{sec:setup_exp}), and the rank order of tasks by error is nearly the same
+from round to round. The exploratory analysis of \S\ref{subsec:exploratory} finds no
+rank association between the pre-feedback mean confidence and error, and a strong one
+once the error has been shown. Read with the design and that analysis, the
+pre-registered pass is consistent with a \emph{reactive} reading: agents lower their
+stated confidence more where a larger measured error was put in front of them. On
+that reading it is a check that the agents respond to their feedback. It is not
+evidence of prediction in the sense the allocation problem needs, because the feature
+exists only after a full train-and-evaluate round on the held-out cells, which is the
+compute an allocator would be trying to save. The reactive reading is itself not
+established as causal (\S\ref{sec:limits}). Whether confidence elicited without
+the error in context carries any signal is not answered by this run; it needs a
+new pre-registered experiment.
+
+\paragraph{What a single-round probe can and cannot observe.} A single-round
+probe by definition cannot observe convergence. It sees only the starting
+distribution of agent confidences and critiques, which encodes a snapshot of
+prior agreement but not the response-to-critique dynamics that the confidence
+change $\Delta C$ and the Winner Flip Rate summarise. That is a structural property of the minimal probe. The data now
+add an empirical observation, exploratory and stated as such: in this run the
+round-$0$ mean confidence, which is what such a probe would see, does not rank
+tasks by error (\S\ref{subsec:exploratory}), and the probe and recommender of
+\S\ref{sec:probe} were not evaluated.
+
+\paragraph{Implications for the systems this work builds on.} For
+\textsc{CellForge}~\citep{chen2025cellforge} and
+\textsc{MassGen}~\citep{massgen2025github}, one recommendation does not depend
+on the criterion outcomes: \emph{emit the $\{C(r), S(r), w(r)\}$ trace, and the
+serving model of every step, as first-class outputs} of every orchestrator
+run. Without them neither difficulty metrics nor the attribution of agent
+choices to a model is recoverable after the fact (Appendix~\ref{app:corrections}).
+
+% =====================================================================
+\section{Limitations and Threats to Validity}\label{sec:limits}
+
+\paragraph{Backbone scope.} \begin{sloppypar}The backbones are small models trained per task
+(\S\ref{subsec:backbones}); no pretrained single-cell foundation model is
+evaluated. Integrating pretrained \textsc{scGPT}~\citep{cui2024scgpt},
+\textsc{Geneformer}~\citep{theodoris2023geneformer}, or
+\textsc{scFoundation} is the most consequential follow-up.\end{sloppypar}
+
+\paragraph{Oracle, not held-out, error.} The attainable-error hypotheses select the
+best of \resNDistinctConfigs{} distinct configurations (\resNTrainerRecordsPerTask{}
+records per task) on the same evaluation genes and cells they are scored on
+(\S\ref{subsec:oracle}). There is no nested split into validation and test data; the
+quantity is an attainable upper bound.
+
+\paragraph{Evaluation genes and feature spaces.} The top-$20$ differentially
+expressed genes are chosen using the held-out cells (the convention of CPA and
+GEARS~\citep{lotfollahi2023cpa,roohani2024gears}), and
+each task's set of highly variable genes is selected on that task's training cells, so the cross-task
+medians aggregate models with different inputs (\S\ref{subsec:eval}).
+
+\paragraph{Language-model condition: a single model family.} All five roles are served
+by Anthropic Claude models, as fixed by the fourth amendment before data collection
+(Table~\ref{tab:amendments}), so nothing here
+supports a claim of cross-family generality, and the backbone-choice entropy may be
+lower than a multi-family pool would give. The Validator judges proposals from the
+same family; it sits on a different tier (Sonnet 5.5) from the four Haiku 4.5
+proposer roles, which is reported, not a remedy --- residual same-family judge
+bias is acknowledged. Model identity is recorded and asserted per call.
+
+\paragraph{The passing feature is conditioned on a shown error.} From round $1$ on,
+every role's prompt carries the previous round's held-out MSD (\S\ref{par:feedback}).
+The confidence drop that meets the ranking criterion is therefore stated after an
+error measured on the same evaluation genes as the target has been shown. The
+later-round prompts carry more than that error. The Architect's prompt adds the
+rule-based adjustment, failed-gene labels and the Literature genes. The prompts of the
+other four roles add those and a one-line rationale holding the held-out sign
+agreement and the accept-or-reject verdict against the Validator's threshold. The
+round index changes with them as well. The design therefore does not isolate the
+shown error as the cause of the drop. The pre-registered null (no association) does
+not model this feedback, the pre-registration did not state it, and the versions of
+this paper archived before version 0.6.2 (including versions 0.6.0 and 0.6.1, which report
+this run) did not disclose it. A test of prediction
+proper would elicit confidence with no error in context; that needs new runs under a
+new pre-registration.
+
+\paragraph{Point-estimate criteria, no power analysis, one sweep.} Every criterion
+thresholds a point estimate at about twenty tasks per screen, and no power analysis
+was made. The intervals of the tests that meet the ranking criterion extend below
+the criterion value, and the transfer interval contains both zero and its criterion
+(\S\ref{sec:results}). Tasks within a screen share control cells, a training pool,
+the models and the prompts, while the bootstrap and the null treat them as
+exchangeable. LLM sampling is not seeded, and the study is a single sweep with
+three within-sweep seeds per task and no replicate sweep. The tally of supported
+hypotheses counts two feasibility checks and one check of a design lever alongside
+the two hypotheses that bear on the title question.
+
+\paragraph{Sample size and the sign of confidence entropy.} The within-screen tests
+use $n=\resHFourAdaAceN$ and $n=\resHFourNorAceN$ tasks; every $\rho$ carries a
+bootstrap confidence interval (CI) over tasks (Table~\ref{tab:tdi-real}), and the pre-registered
+false-positive rate of the six-test criterion under the null is a few percent. The
+point estimates for confidence entropy were negative in both screens (the Adamson CI
+excludes zero, the Norman CI includes it); that direction was not pre-registered,
+generates no claim, and would need its own pre-registration to test. On Norman the
+oracle median of the doublet stratum (\resHTwoDoubletMedian) lies above the
+attainable-error criterion while the median over all tasks meets it; the stratum is
+reported, as pre-registered.
+
+\paragraph{Cell-line and dataset scope.} Both datasets are K562, and the
+Architect's backbone-choice distribution is K562-conditioned. Genome-scale
+validation on \textsc{Replogle 2022}~\citep{replogle2022perturbseq} and a
+non-K562 follow-up are explicit next steps.
+
+\paragraph{Configuration space.} The configuration space $\Phi$ remains small. Widening to
+include continuous learning-rate schedules, per-agent retrieval depth,
+and explicit batch-correction ablations is straightforward but would
+expand the trainer sweep beyond its budget cap.
+
+\paragraph{The probe and recommender are not evaluated.} The recommender of
+\S\ref{sec:probe} is never fitted in this paper, so nothing here shows that a
+round-$0$ signature can select a configuration. It is a plug-in point rule and
+reports no uncertainty.
+
+\paragraph{No learned reward model.} We deliberately do not train a
+process reward model. Such a model over agent traces could outperform hand-designed
+metrics, but it would also require an expensive labelling phase. The
+question tested here is whether hand-designed difficulty metrics over the
+already-produced trace carry the signal; a learned reward model is a complementary
+rather than competing direction.
+
+% =====================================================================
+\section{Reproducibility}\label{sec:reproducibility}
+
+The sweep is one command, run on the Modal cloud platform with the pinned
+\texttt{--prior-spend-usd} option:
+\begin{center}
+\texttt{modal run scripts/modal/app\_v05.py::entrypoint}
+\end{center}
+It runs a preflight check on CPU, the trainer sweep and the lifecycle sweep in one process.
+The preflight fetches and verifies the dataset digests, builds and validates
+the task plan, and refuses the whole run --- before any GPU work --- if the
+Anthropic key is absent, if any roster model is unprobed, if any role has fewer
+than two live models (each model is probed with every role's JSON schema), if a
+pool is smaller than its requested count (the draw is topped up or trimmed to the
+per-pool total), or if a target gene cannot be resolved.
+
+\paragraph{Where each provenance element lives.} The provenance record
+consists of the following artifacts; all paths are relative to the
+project directory unless stated.
+\begin{center}
+\small
+\begin{tabular}{p{0.38\linewidth}p{0.54\linewidth}}
+\toprule
+Element & Artifact \\
+\midrule
+git SHA and dirty flag & \texttt{git\_sha}, \texttt{git\_dirty} in the first record of
+  \texttt{trainer\_runs.jsonl} and \texttt{lifecycle\_runs.jsonl}, and in
+  \texttt{provenance.json} \\
+resolved entrypoint kwargs & \texttt{entrypoint\_kwargs} in the same records;
+  copy in \texttt{configs/runs/<run\_id>.json} \\
+resolved library versions & \texttt{lib\_versions} (versions imported at run
+  time, not constraint strings) \\
+dataset digests & \texttt{datasets} (path, SHA-256, cell and gene counts per
+  file) \\
+task plan & \texttt{tasks} (resolved lists, strata, eligible-pool sizes) \\
+label contract & per-dataset \texttt{label\_contract} and
+  \texttt{tasks\_excluded} (label and reason) \\
+HVG mode & \texttt{hvg\_selection} (train-only; per-task HVG counts) \\
+LLM pool & \texttt{llm\_pool} (roster) and \texttt{llm\_roster\_liveness} (per model: probe date, verdict, per-role result) \\
+serving model per step & \texttt{model\_id} and \texttt{source} on every
+  lifecycle step in \texttt{lifecycle\_runs.jsonl} \\
+run outcome & \texttt{status}, \texttt{cost\_usd\_actual},
+  \texttt{gpu\_seconds}, counts in \texttt{provenance.json} \\
+hypotheses and analysis plan & \texttt{paper/PREREGISTRATION.md}, at the
+  revision named by \texttt{git\_sha} \\
+known defects outside the sweep path & repository file
+  \path{workstreams/perturb-seq-eval/deferred-findings.md} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{sloppypar}
+The run files of this release (v0.6.0) are written to \path{artifacts/v0.6.0/}: run
+\texttt{\resRunId} at \texttt{git\_sha} \resGitSha{} (\texttt{git\_dirty}
+\resGitDirty), \texttt{prereg\_version} \resPreregVersion; \texttt{summary.json} carries the
+pre-registration pin copied from the first record. The run manifest
+\path{configs/runs/}\texttt{\resRunId}\path{.json} has SHA-256 prefix \resManifestSha{}
+since the first run-record amendment of \resRROneDate{} (superseded prefix
+\resManifestShaSuperseded; Appendix~\ref{app:rr}); every file's SHA-256 before and after the
+run-record amendments is in \path{paper/data/run_record_amendments.json}. The
+cache namespace and output directory of an earlier aborted attempt were archived
+with SHA-256 manifests (prefixes \resArchiveShaCache{} and
+\resArchiveShaOutputs), never deleted. Every estimator of \S\ref{sec:results} is
+implemented in \path{src/perturb_eval/experiments/preregistered.py} and called from
+\texttt{analyse\_v05\_run}; bootstrap resampling uses
+\texttt{numpy.random.default\_rng(2026)}; the null false-positive rates of the ranking
+criterion come from \path{scripts/local/prereg_null_fwer.py}; and the per-task
+evaluation genes are recorded in \texttt{summary.json} under
+\path{eval_genes_per_task}. The exploratory values of \S\ref{subsec:exploratory} are computed
+by \path{scripts/paper/fill_v060_exploratory.py} and stored in
+\path{paper/data/exploratory_v060.json}, and the two figures are drawn from that file by
+\path{scripts/paper/make_v060_figures.py}. The transformer backbone is \texttt{scgpt\_small} in the
+code.
+
+The run's code revision (\resGitSha) and the revision at which v0.6.0 was merged into
+the repository's main branch
+(\resLandSha, pull request~\resLandPR) differ in \resPostRunPathCount{} source files under
+\path{src/} and \path{scripts/modal/} (\path{src/perturb_eval/llm/anthropic_client.py},
+\path{src/perturb_eval/llm/openrouter_client.py},
+\path{src/perturb_eval/experiments/provenance.py},
+\path{src/perturb_eval/experiments/e_v05_real_traces.py},
+\path{src/perturb_eval/agentic_lifecycle/architect_dispatch.py},
+\path{scripts/modal/app_v05.py}), in code paths the run did not reach: a served-model
+mismatch now aborts without failover, ``replay'' is a finalisable status, a recorded
+mismatch withdraws the analyser's licence, and docstrings and one recorded-reason
+string changed. The run recorded \resServedMismatch{} mismatches, \resNFailover{}
+failovers and replay flag \resReplay. The analyser at the merged revision adds one key,
+\path{served_mismatch_count}, equal to \resServedMismatch; re-run on the committed run
+files, it reproduces every committed value of \texttt{summary.json}.
+This holds on Python 3.12: Python 3.12 made the built-in \texttt{sum()} over floats
+compensated, and before Python 3.12 the backbone entropy (stated and executed, which coincide
+here; five keys of \texttt{summary.json}) comes out one unit in the last place higher. The
+run itself ran on Python \resRunPython, and \texttt{provenance.json} records that higher
+value. No reported figure or criterion outcome changes.
+Across numpy and BLAS builds, two keys are reproduced to within four units in the last place
+rather than exactly: the cross-dataset ridge weight on $1-\Delta C$ and the transferred index
+on each Norman task. Every reported value is identical.
+\end{sloppypar}
+
+\paragraph{Pipeline.}
+\begin{sloppypar}
+\begin{itemize}[leftmargin=*,topsep=0pt,itemsep=0pt]
+  \item \path{src/perturb_eval/data/download.py} --- fetches Adamson's
+        three scPerturb subsets and Norman 2019 from Zenodo record
+        $13350497$; each file's SHA-256 is pinned and verified, and a
+        cached file without a pin or with a mismatching digest is refused.
+  \item \path{scripts/modal/app_v05.py} --- preflight, trainer sweep and
+        lifecycle sweep on one Modal A100 under the pre-registered spend
+        lines; atomic JSONL append per run.
+  \item \path{src/perturb_eval/experiments/e_v05_real_traces.py} ---
+        consumes both JSONLs and writes \texttt{summary.json}; it refuses
+        mismatched task sets, runs with a fallback step, and unfinished or
+        failed runs.
+\end{itemize}
+\end{sloppypar}
+
+\paragraph{Seeds.} The task draw uses CRC32-derived strata and
+\texttt{seed=2026}; the per-run seed is passed to the trainer and into the
+LLM cache key. The provenance record carries what is needed to re-run the
+sweep at the recorded SHA and configuration. Pool-model availability at
+re-run time is outside the record's control; the per-step
+\texttt{model\_id} states which model served each step.
+
+\paragraph{Software stack.} Pipeline runtime depends on \texttt{numpy},
+\texttt{scipy}, \texttt{anndata}, \texttt{h5py}, \texttt{torch} (for
+\textsc{mlp} and \texttt{scgpt\_small}), \texttt{pydantic}, \texttt{requests},
+and \texttt{modal}; the versions resolved at run time are in
+\texttt{lib\_versions}. LaTeX uses \texttt{natbib}, \texttt{booktabs},
+\texttt{hyperref}, \texttt{caption}, and \texttt{enumitem}.
+
+\paragraph{Companion design document.} The file \texttt{docs/DESIGN.md} in
+the project records the contribution audit and the MassGen bridge
+specification. The components of Table~\ref{tab:contrib} live in
+\texttt{types.py} and \texttt{metrics.py} (trace types and metrics);
+\texttt{probe.py}, \texttt{bayesian.py} and \texttt{calibration.py} (probe,
+recommender and calibration); \texttt{instrumentation.py} (the adapter for
+\textsc{CellForge}'s \texttt{ConsensusResult}); \texttt{massgen\_adapter.py} (the
+JSON entry points); and \path{massgen_skill_draft/} (the draft skill, whose
+severity-rater prompt is \path{massgen_skill_draft/prompts/severity_rater.md}).
+
+% =====================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+We have proposed Agent Confidence Entropy (ACE), Critique Severity Dispersion
+(CSD), convergence signals based on the change in mean confidence across rounds
+($\Delta C$), and the Winner Flip Rate (WFR) as four features of the traces of
+multi-agent group generation, combined into a
+Task Difficulty Index (TDI), and proposed the TDI and its probe as a candidate
+multi-agent analogue of \citet{snell2024scaling}'s compute-optimal
+single-chain allocation. We test whether these signals rank tasks by held-out
+error under five pre-registered criteria on $41$ held-out tasks from two screens
+of the K562 cell line, with
+every run carrying its revision, configuration, dataset digests, task plan,
+label contract and per-step serving model. The test gives this answer:
+\resGateSummary. Within each screen the change in confidence across rounds, and the
+composite that inherits it, rank tasks by held-out error at the pre-registered level;
+confidence entropy does not, in the pre-registered direction; and the
+fitted composite did not meet the transfer criterion across screens. The
+confidence change that meets its criterion is stated after the agents have been
+shown a held-out error, and in an exploratory analysis the mean confidence stated
+before any feedback does not rank tasks. Read with the design and that analysis,
+the pre-registered pass is consistent with the group's stated confidence
+responding to measured error; it is not evidence that confidence predicts
+difficulty before that error is measured. That question remains open, and the
+probe and recommender that would use such a signal were not evaluated.
+
+\paragraph{Code and data.} The code, the run files and the pre-registration are
+released under the Apache-2.0 licence at \url{https://github.com/supmo668/bioFM}
+(directory \path{projects/perturb-seq-eval}), including the draft \textsc{MassGen}
+skill that produces per-run metric reports for any orchestrator built on rounds of
+proposal, critique and voting.
+
+% =====================================================================
+\small
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\normalsize
+\appendix
+\input{sections/corrections}
+
+\end{document}

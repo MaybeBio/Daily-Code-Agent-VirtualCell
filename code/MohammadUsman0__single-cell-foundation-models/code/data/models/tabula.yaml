@@ -1,0 +1,37 @@
+id: tabula
+kind: model
+name: Tabula
+title: 'Tabula: A Tabular Self-Supervised Foundation Model for Single-Cell Transcriptomics'
+year: 2025
+venue: NeurIPS
+category: scrna
+tags:
+- scrna-seq
+modality: Single-Cell Transcriptomics
+architecture: Tabular Self-Supervised
+inputs:
+- expression
+outputs:
+- cell-type-label
+- expression-prediction
+- perturbation-response
+key: Single-cell foundation model with tabular-structure-aware self-supervised pre-training, designed
+  for privacy-preserving federated training.
+links:
+  paper: https://doi.org/10.52202/085713-3467
+  preprint: https://doi.org/10.1101/2025.01.06.631427
+  code: https://github.com/aristoteleo/tabula
+citation: 'Ding, Jiayuan, Jianhui Lin, Shiyu Jiang, Yixin Wang, Ziyang Miao, Zhaoyu Fang, Jiliang Tang,
+  Min Li, and Xiaojie Qiu. "Tabula: A Tabular Self-Supervised Foundation Model for Single-Cell Transcriptomics."
+  In The Thirty-ninth Annual Conference on Neural Information Processing Systems.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.52202/085713-3467
+- https://doi.org/10.1101/2025.01.06.631427
+- https://arxiv.org/abs/2607.19400
+review_basis: abstract
+reviewed: false
+review_notes:
+- 'Extended version by the same group: "Predictive single cell foundation model for gene regulation and
+  aging with privacy-preserving tabular learning" (https://arxiv.org/abs/2607.19400, 2026), adding the
+  Chiron federated platform; code https://github.com/aristoteleo/tabula.'

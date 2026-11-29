@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/enhansome/enhansome-bio-agent-skills
-- 快照日期: 2026-11-22
-- 快照 commit: [`da55663193b3`](https://github.com/enhansome/enhansome-bio-agent-skills/commit/da55663193b382f1a3d270bded3e1ca116a0cffb)
+- 快照日期: 2026-11-29
+- 快照 commit: [`c49da0da7cf4`](https://github.com/enhansome/enhansome-bio-agent-skills/commit/c49da0da7cf4ece6fd5a3db163a739bdce9da08a)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (2 个文件, 168.8 KB)

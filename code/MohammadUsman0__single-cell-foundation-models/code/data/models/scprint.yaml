@@ -1,0 +1,38 @@
+id: scprint
+kind: model
+name: scPRINT
+title: 'scPRINT: pre-training on 50 million cells allows robust gene network predictions'
+year: 2025
+venue: Nature Communications
+category: scrna
+tags:
+- scrna-seq
+modality: Single-cell (50 million cells)
+inputs:
+- expression
+outputs:
+- gene-regulatory-network
+- expression-prediction
+- cell-type-label
+key: Robust gene network predictions
+links:
+  paper: https://doi.org/10.1038/s41467-025-58699-1
+  code: https://github.com/cantinilab/scPRINT
+model_card:
+  params: 2M to 100M (several sizes)
+  pretraining_cells: 50M
+  pretraining_data: CELLxGENE
+  weights: released
+  weights_url: https://huggingface.co/jkobject/scPRINT
+  license: 'Code: GPL-3.0; weights (Hugging Face): Apache-2.0'
+  package: scprint
+citation: 'Kalfon, Jérémie, Jules Samaran, Gabriel Peyré, and Laura Cantini. "scPRINT: pre-training on
+  50 million cells allows robust gene network predictions." Nature Communications 16, no. 1 (2025): 3607.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41467-025-58699-1
+- https://github.com/cantinilab/scPRINT
+- https://huggingface.co/jkobject/scPRINT
+- https://pypi.org/project/scprint/
+review_basis: repo
+reviewed: false

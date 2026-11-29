@@ -1,0 +1,26 @@
+id: alphacell
+kind: model
+name: AlphaCell
+title: Towards building a World Model to simulate perturbation-induced cellular dynamics by AlphaCell
+year: 2026
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- virtual-cell
+inputs:
+- expression
+- perturbation
+outputs:
+- perturbation-response
+architecture_family: flow-matching
+links:
+  paper: https://doi.org/10.64898/2026.03.02.709176
+citation: 'Chuai, Guohui, Xiaohan Chen, Xingbo Yang, Cheng Zhang, Kairu Qu, Yiheng Wang, Wannian Li et
+  al. "Towards building a World Model to simulate perturbation-induced cellular dynamics by AlphaCell."
+  bioRxiv (2026): 2026-03.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.64898/2026.03.02.709176
+review_basis: abstract
+reviewed: false

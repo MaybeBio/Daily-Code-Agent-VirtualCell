@@ -1,0 +1,24 @@
+id: deep-learning-based-gene-perturbation-effect
+kind: resource
+type: benchmark
+title: Deep-learning-based gene perturbation effect prediction does not yet outperform simple linear baselines
+year: 2025
+venue: Nature Methods
+tags:
+- perturbation
+links:
+  paper: https://www.nature.com/articles/s41592-025-02772-6
+evaluates:
+- scfoundation
+- scgpt
+- uce
+- scbert
+- geneformer
+- gears
+- cpa
+findings: None of the five foundation models beat simple linear baselines at predicting perturbation effects.
+added: '2026-06-02'
+sources:
+- https://www.nature.com/articles/s41592-025-02772-6
+review_basis: paper
+reviewed: false

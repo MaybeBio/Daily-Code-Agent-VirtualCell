@@ -1,0 +1,30 @@
+id: unagi
+kind: model
+name: UNAGI
+title: A Deep Generative Model for Deciphering Cellular Dynamics and in Silico Drug Discovery in Complex
+  Diseases
+year: 2025
+venue: Nature Biomedical Engineering
+category: perturbation
+tags:
+- perturbation
+- drug-response
+- generative
+inputs:
+- expression
+outputs:
+- cell-embedding
+- perturbation-response
+perturbation_type:
+- chemical
+links:
+  paper: https://doi.org/10.1038/s41551-025-01423-7
+  code: https://github.com/mcgilldinglab/UNAGI
+citation: 'Zheng, Yumin, Jonas C. Schupp, Taylor Adams, Geremy Clair, Aurelien Justet, Farida Ahangari,
+  Xiting Yan et al. "A deep generative model for deciphering cellular dynamics and in silico drug discovery
+  in complex diseases." Nature Biomedical Engineering 9, no. 12 (2025): 2155-2180.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41551-025-01423-7
+review_basis: abstract
+reviewed: false

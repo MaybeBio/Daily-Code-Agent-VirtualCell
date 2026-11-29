@@ -1,0 +1,30 @@
+id: omnicell
+kind: model
+name: OmniCell
+title: 'OmniCell: Unified Foundation Modeling of Single-Cell and Spatial Transcriptomics for Cellular
+  and Molecular Insights'
+year: 2025
+venue: bioRxiv
+category: spatial
+tags:
+- spatial
+- scrna-seq
+modality: scRNA-seq + spatial
+architecture: Unified FM
+inputs:
+- expression
+- spatial-coordinates
+outputs:
+- gene-embedding
+- spatial-domain
+key: Unified FM over single-cell and spatial transcriptomics.
+links:
+  paper: https://www.biorxiv.org/content/10.64898/2025.12.29.696804v1
+citation: 'Pang, Jiangshuan, Ping Qiu, Youzhe He, Yiting Deng, Wangyang Tang, Zhi Huang, Jing Yan et al.
+  "OmniCell: Unified Foundation Modelling of Single-Cell and Spatial Transcriptomics for Cellular and
+  Molecular Insights." bioRxiv (2025).'
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.64898/2025.12.29.696804v1
+review_basis: abstract
+reviewed: false

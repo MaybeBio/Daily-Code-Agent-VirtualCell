@@ -1,0 +1,19 @@
+id: biology-driven-insights-into-the-power
+kind: resource
+type: benchmark
+title: Biology-driven insights into the power of single-cell foundation models
+year: 2025
+venue: Genome Biology
+tags:
+- scrna-seq
+- foundation-model
+links:
+  paper: https://genomebiology.biomedcentral.com/articles/10.1186/s13059-025-03781-6
+findings: No single foundation model wins every task; simpler models adapt better under limited resources.
+citation: 'Wu, Jialu, Qing Ye, Yilin Wang, Renling Hu, Yiheng Zhu, Mingze Yin, Tianyue Wang et al. "Biology-driven
+  insights into the power of single-cell foundation models." Genome Biology 26, no. 1 (2025): 334.'
+added: '2026-06-02'
+sources:
+- https://genomebiology.biomedcentral.com/articles/10.1186/s13059-025-03781-6
+review_basis: abstract
+reviewed: false

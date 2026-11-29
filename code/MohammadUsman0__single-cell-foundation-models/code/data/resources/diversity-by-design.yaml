@@ -1,0 +1,30 @@
+id: diversity-by-design
+kind: resource
+type: benchmark
+aliases:
+- 'Needles in the Haystack: Addressing Signal Dilution Improves scRNA-seq Perturbation Response Modeling
+  and Evaluation'
+title: 'Diversity by Design: Addressing Mode Collapse Improves scRNA-seq Perturbation Modeling on Well-Calibrated
+  Metrics'
+year: 2025
+venue: arXiv
+tags:
+- perturbation
+- scrna-seq
+links:
+  paper: https://arxiv.org/abs/2506.22641
+  code: https://github.com/shiftbioscience/Needles-In-The-Haystack
+evaluates:
+- gears
+findings: The mean baseline looks strong because of metric artefacts; DEG-aware metrics remove the effect.
+citation: 'Mejia, Gabriel M., Henry E. Miller, Francis J. A. Leblanc, Bo Wang, Brendan Swain, and Lucas
+  Paulo de Lima Camillo. "Diversity by Design: Addressing Mode Collapse Improves scRNA-seq Perturbation
+  Modeling on Well-Calibrated Metrics." arXiv preprint arXiv:2506.22641 (2025).'
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2506.22641
+review_basis: paper
+reviewed: false
+review_notes:
+- Later version retitled 'Needles in the Haystack…' (same authors), cited as ICML 2026; venue kept as
+  arXiv until the proceedings version is confirmed.

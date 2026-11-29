@@ -1,0 +1,26 @@
+id: celcomen
+kind: model
+name: Celcomen
+title: 'Celcomen: spatial causal disentanglement for single-cell and tissue perturbation modeling'
+year: 2026
+venue: Nature Communications
+category: spatial
+tags:
+- spatial
+- perturbation
+inputs:
+- expression
+- spatial-coordinates
+outputs:
+- generated-cells
+- perturbation-response
+- gene-regulatory-network
+architecture_family: graph-neural-network
+links:
+  paper: https://www.nature.com/articles/s41467-026-69856-5
+  code: https://github.com/Teichlab/celcomen
+added: '2026-06-02'
+sources:
+- https://www.nature.com/articles/s41467-026-69856-5
+review_basis: abstract
+reviewed: false

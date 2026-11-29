@@ -1,0 +1,29 @@
+id: stofm
+kind: model
+name: SToFM
+title: 'Stofm: a multi-scale foundation model for spatial transcriptomics'
+year: 2025
+venue: arXiv
+category: spatial
+tags:
+- spatial
+- scrna-seq
+modality: Spatial Transcriptomics
+inputs:
+- expression
+- spatial-coordinates
+outputs:
+- cell-embedding
+- spatial-domain
+- cell-type-label
+key: Multi-scale modeling
+links:
+  paper: https://arxiv.org/abs/2507.11588
+  code: https://github.com/PharMolix/SToFM
+citation: 'Zhao, Suyuan, Yizhen Luo, Ganbo Yang, Yan Zhong, Hao Zhou, and Zaiqing Nie. "Stofm: a multi-scale
+  foundation model for spatial transcriptomics." arXiv preprint arXiv:2507.11588 (2025).'
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2507.11588
+review_basis: abstract
+reviewed: false

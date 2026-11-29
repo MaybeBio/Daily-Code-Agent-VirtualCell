@@ -1,0 +1,37 @@
+id: dbdiffusion
+kind: model
+name: dbDiffusion
+title: 'Predicting the unseen: A diffusion-based debiasing framework for transcriptional response prediction
+  at single-cell resolution'
+year: 2025
+venue: PNAS
+category: generative
+tags:
+- generative
+- perturbation
+- scrna-seq
+modality: scRNA-seq (perturbation)
+architecture: Diffusion
+inputs:
+- expression
+- perturbation
+outputs:
+- perturbation-response
+- generated-cells
+architecture_family: diffusion
+perturbation_type:
+- genetic
+generalization:
+- unseen-perturbation
+key: Diffusion-based debiasing for single-cell transcriptional response prediction.
+links:
+  paper: https://www.pnas.org/doi/10.1073/pnas.2525268122
+  code: https://github.com/ergan-shang/dbDiffusion
+citation: 'Shang, Ergan, Yuting Wei, and Kathryn Roeder. "Predicting the unseen: A diffusion-based debiasing
+  framework for transcriptional response prediction at single-cell resolution." Proceedings of the National
+  Academy of Sciences 122, no. 52 (2025): e2525268122.'
+added: '2026-06-02'
+sources:
+- https://www.pnas.org/doi/10.1073/pnas.2525268122
+review_basis: abstract
+reviewed: false

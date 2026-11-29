@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/chengwang96/Awesome-World-Models-for-Healthcare
-- 快照日期: 2026-11-19
-- 快照 commit: [`11f4748327cc`](https://github.com/chengwang96/Awesome-World-Models-for-Healthcare/commit/11f4748327ccc95d9906860ecb1cfea39168a5b3)
+- 快照日期: 2026-11-29
+- 快照 commit: [`b5df06bf6b19`](https://github.com/chengwang96/Awesome-World-Models-for-Healthcare/commit/b5df06bf6b19647b57ab0c6a2f1758f8b21959e0)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (13 个文件, 192.6 KB)
+## 保留 (13 个文件, 207.1 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| README | 1 | 147.1 KB |
+| README | 1 | 161.6 KB |
 | 源码 | 4 | 25.3 KB |
 | 文档 | 3 | 11.4 KB |
 | 构建/配置 | 5 | 8.9 KB |
 
-按后缀: `.md` 3 (157.4 KB)、`.py` 4 (25.3 KB)、`.yml` 4 (7.5 KB)、`.toml` 1 (1.4 KB)、`无后缀` 1 (1.1 KB)
+按后缀: `.md` 3 (171.9 KB)、`.py` 4 (25.3 KB)、`.yml` 4 (7.5 KB)、`.toml` 1 (1.4 KB)、`无后缀` 1 (1.1 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

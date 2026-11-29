@@ -1,0 +1,35 @@
+id: captain
+kind: model
+name: CAPTAIN
+title: 'CAPTAIN: a multimodal foundation model pretrained on co-assayed single-cell RNA and protein'
+year: 2026
+venue: Nature Communications
+category: multimodal
+tags:
+- multi-omics
+- proteomics
+- scrna-seq
+modality: Single-cell RNA and Protein (co-assayed)
+architecture: Multimodal
+inputs:
+- expression
+- protein-abundance
+outputs:
+- expression-prediction
+- cell-type-label
+- cell-embedding
+key: Learns joint RNA–protein representations; used for protein imputation, cell-type annotation and batch
+  harmonization.
+links:
+  paper: https://doi.org/10.1038/s41467-026-72882-y
+  preprint: https://doi.org/10.1101/2025.07.07.663366
+  code: https://github.com/iamjiboya/CAPTAIN
+citation: 'Ji, Boya, Tingting Hu, Jiawen Wang, Mengmeng Liu, Liwen Xu, Qinhao Zhang, Siyun Zhong et al.
+  "CAPTAIN: a multimodal foundation model pretrained on co-assayed single-cell RNA and protein." Nature
+  Communications 17, no. 1 (2026): 6161.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41467-026-72882-y
+- https://doi.org/10.1101/2025.07.07.663366
+review_basis: abstract
+reviewed: false

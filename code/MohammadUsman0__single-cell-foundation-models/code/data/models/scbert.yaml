@@ -1,0 +1,36 @@
+id: scbert
+kind: model
+name: scBERT
+title: scBERT as a large-scale pretrained deep language model for cell type annotation of single-cell
+  RNA-seq data
+year: 2022
+venue: Nature Machine Intelligence
+category: llm
+tags:
+- llm
+- text
+- scrna-seq
+modality: Single-cell RNA-seq
+architecture: Deep Language Model
+inputs:
+- expression
+outputs:
+- cell-type-label
+architecture_family: transformer-encoder
+key: BERT-style model that bins gene expression values into categories; used for cell-type annotation.
+links:
+  paper: https://doi.org/10.1038/s42256-022-00534-z
+  code: https://github.com/TencentAILabHealthcare/scBERT
+model_card:
+  tokenization: binning (7 expression bins)
+  weights: released
+  license: GPL-3.0
+citation: 'Yang, Fan, Wenchuan Wang, Fang Wang, Yuan Fang, Duyu Tang, Junzhou Huang, Hui Lu, and Jianhua
+  Yao. "scBERT as a large-scale pretrained deep language model for cell type annotation of single-cell
+  RNA-seq data." Nature Machine Intelligence 4, no. 10 (2022): 852-866.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s42256-022-00534-z
+- https://github.com/TencentAILabHealthcare/scBERT
+review_basis: repo
+reviewed: false

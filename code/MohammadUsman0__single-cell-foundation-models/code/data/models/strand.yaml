@@ -1,0 +1,32 @@
+id: strand
+kind: model
+name: STRAND
+title: 'STRAND: Sequence-Conditioned Transport for Single-Cell Perturbations'
+year: 2026
+venue: arXiv
+category: perturbation
+tags:
+- perturbation
+inputs:
+- expression
+- perturbation
+- dna-sequence
+outputs:
+- perturbation-response
+architecture_family: flow-matching
+perturbation_type:
+- genetic
+generalization:
+- zero-shot
+- unseen-perturbation
+- unseen-cell-context
+links:
+  paper: https://arxiv.org/abs/2602.10156
+citation: 'Fu, Boyang, George Dasoulas, Sameer Gabbita, Xiang Lin, Shanghua Gao, Xiaorui Su, Soumya Ghosh
+  et al. "STRAND: Sequence-Conditioned Transport for Single-Cell Perturbations." arXiv preprint arXiv:2602.10156
+  (2026).'
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2602.10156
+review_basis: abstract
+reviewed: false

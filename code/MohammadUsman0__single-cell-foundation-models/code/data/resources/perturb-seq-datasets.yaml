@@ -1,0 +1,11 @@
+id: perturb-seq-datasets
+kind: resource
+type: dataset
+title: 'Perturb-seq datasets: Genome-scale and combinatorial Perturb-seq datasets from Replogle, Norman,
+  Dixit, Adamson, and related screens'
+tags:
+- perturbation
+links:
+  dataset: https://github.com/sanderlab/scPerturb
+added: '2026-06-02'
+reviewed: false

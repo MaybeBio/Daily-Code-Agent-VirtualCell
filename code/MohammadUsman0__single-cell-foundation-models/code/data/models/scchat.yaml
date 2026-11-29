@@ -1,0 +1,34 @@
+id: scchat
+kind: model
+name: scChat
+title: 'scChat: A Large Language Model-Powered Co-Pilot for Contextualized Single-Cell RNA Sequencing
+  Analysis'
+year: 2026
+venue: AIChE Journal
+category: llm
+tags:
+- llm
+- text
+- scrna-seq
+modality: scRNA-seq
+architecture: LLM copilot
+inputs:
+- expression
+outputs:
+- cell-type-label
+- text
+architecture_family: agent
+key: LLM-powered copilot for contextualized scRNA-seq analysis.
+links:
+  paper: https://doi.org/10.1002/aic.70285
+  preprint: https://www.biorxiv.org/content/10.1101/2024.10.01.616063v1
+  code: https://github.com/li-group/scChat
+citation: 'Chiu, Hsuan‐Han, Ashley Varghese, Kunming Shao, Yen‐Chun Lu, Rahul Nahar, Hao Chen, Qing Deng
+  et al. "scChat : A large language model‐powered co‐pilot for contextualized single‐cell RNA sequencing
+  analysis." AIChE Journal 72, no. 6 (2026): e70285.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1002/aic.70285
+- https://www.biorxiv.org/content/10.1101/2024.10.01.616063v1
+review_basis: abstract
+reviewed: false

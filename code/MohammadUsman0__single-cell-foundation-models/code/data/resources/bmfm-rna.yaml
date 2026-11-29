@@ -1,0 +1,25 @@
+id: bmfm-rna
+kind: resource
+type: benchmark
+title: 'BMFM-RNA: whole-cell expression decoding improves transcriptomic foundation models'
+year: 2025
+venue: arXiv
+tags:
+- scrna-seq
+key: Open framework for building/evaluating transcriptomic FMs.
+links:
+  paper: https://arxiv.org/abs/2506.14861
+evaluates:
+- scgpt
+- transcriptformer
+- geneformer
+- uce
+- aido-cell
+citation: 'Danziger, Michael M., Bharath Dandala, Viatcheslav Gurev, Matthew Madgwick, Sivan Ravid, Tim
+  Rumbell, Akira Koseki et al. "BMFM-RNA: whole-cell expression decoding improves transcriptomic foundation
+  models." arXiv preprint arXiv:2506.14861 (2025).'
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2506.14861
+review_basis: paper
+reviewed: false

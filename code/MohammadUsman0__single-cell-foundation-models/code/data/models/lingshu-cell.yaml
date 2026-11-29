@@ -1,0 +1,41 @@
+id: lingshu-cell
+kind: model
+name: Lingshu-Cell
+title: 'Lingshu-Cell: A generative cellular world model for transcriptome modeling toward virtual cells'
+year: 2026
+venue: arXiv
+category: perturbation
+tags:
+- perturbation
+- virtual-cell
+- generative
+- scrna-seq
+modality: Single-cell
+architecture: masked discrete diffusion model
+inputs:
+- expression
+- perturbation
+outputs:
+- generated-cells
+- perturbation-response
+architecture_family: diffusion
+perturbation_type:
+- genetic
+- cytokine
+key: masked discrete diffusion model that learns transcriptomic state distributions and supports conditional
+  simulation under perturbation
+links:
+  paper: https://arxiv.org/abs/2603.25240
+  code: https://github.com/alibaba-damo-academy/Lingshu-Cell
+  project: https://alibaba-damo-academy.github.io/lingshu-cell-homepage/
+citation: 'Zhang, Han, Guo-Hua Yuan, Chaohao Yuan, Tingyang Xu, Tian Bian, Hong Cheng, Wenbing Huang,
+  Deli Zhao, and Yu Rong. "Lingshu-Cell: A generative cellular world model for transcriptome modeling
+  toward virtual cells." arXiv preprint arXiv:2603.25240 (2026).'
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2603.25240
+review_basis: abstract
+reviewed: false
+review_notes:
+- code field pointed to a non-code site (https://alibaba-damo-academy.github.io/lingshu-cell-homepage/);
+  stored as project link

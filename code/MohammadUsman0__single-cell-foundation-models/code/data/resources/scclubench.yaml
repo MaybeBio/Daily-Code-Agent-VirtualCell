@@ -1,0 +1,24 @@
+id: scclubench
+kind: resource
+type: benchmark
+title: 'scCluBench: Comprehensive Benchmarking of Clustering Algorithms for Single-Cell RNA Sequencing'
+year: 2026
+venue: AAAI
+tags:
+- scrna-seq
+links:
+  paper: https://doi.org/10.1609/aaai.v40i2.37110
+  preprint: https://arxiv.org/abs/2512.02471
+evaluates:
+- scgpt
+- genecompass
+- geneformer
+citation: 'Xu, Ping, Zaitian Wang, Zhirui Wang, Pengjiang Li, Jiajia Wang, Ran Zhang, Pengfei Wang et
+  al. "scCluBench: Comprehensive Benchmarking of Clustering Algorithms for Single-Cell RNA Sequencing."
+  Proceedings of the AAAI Conference on Artificial Intelligence 40, no. 2 (2026): 1364-1372.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1609/aaai.v40i2.37110
+- https://arxiv.org/abs/2512.02471
+review_basis: paper
+reviewed: false

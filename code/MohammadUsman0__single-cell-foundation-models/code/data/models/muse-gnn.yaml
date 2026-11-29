@@ -1,0 +1,31 @@
+id: muse-gnn
+kind: model
+name: MuSe-GNN
+title: 'Muse-gnn: Learning unified gene representation from multimodal biological graph data'
+year: 2023
+venue: NeurIPS
+category: grn
+tags:
+- gene-regulation
+- multi-omics
+- graph
+modality: Multimodal Biological Graph Data
+architecture: GNN
+inputs:
+- expression
+- spatial-coordinates
+outputs:
+- gene-embedding
+architecture_family: graph-neural-network
+key: Learning unified gene representation
+links:
+  paper: https://doi.org/10.52202/075280-1071
+  code: https://github.com/HelloWorldLTY/MuSe-GNN
+citation: 'Liu, Tianyu, Yuge Wang, Rex Ying, and Hongyu Zhao. "Muse-gnn: Learning unified gene representation
+  from multimodal biological graph data." Advances in neural information processing systems 36 (2023):
+  24661-24677.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.52202/075280-1071
+review_basis: abstract
+reviewed: false

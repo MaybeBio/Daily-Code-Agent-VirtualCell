@@ -1,0 +1,29 @@
+id: exceiver
+kind: model
+name: Exceiver
+title: A single-cell gene expression language model
+year: 2022
+venue: arXiv
+category: llm
+tags:
+- llm
+- text
+- scrna-seq
+modality: Single-cell Gene Expression
+architecture: Language Model
+inputs:
+- expression
+outputs:
+- cell-embedding
+- gene-embedding
+key: Single-cell gene expression language model
+links:
+  paper: https://arxiv.org/abs/2210.14330
+  code: https://github.com/keiserlab/exceiver
+citation: Connell, William, Umair Khan, and Michael J. Keiser. "A single-cell gene expression language
+  model." arXiv preprint arXiv:2210.14330 (2022).
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2210.14330
+review_basis: abstract
+reviewed: false

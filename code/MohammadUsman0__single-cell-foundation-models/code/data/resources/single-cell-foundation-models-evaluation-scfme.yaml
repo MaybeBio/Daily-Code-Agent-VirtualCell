@@ -1,0 +1,22 @@
+id: single-cell-foundation-models-evaluation-scfme
+kind: resource
+type: benchmark
+title: Single Cell Foundation Models Evaluation (scFME) for In-Silico Perturbation
+year: 2025
+venue: bioRxiv
+tags:
+- perturbation
+links:
+  paper: https://www.biorxiv.org/content/10.1101/2025.09.22.677811v1
+evaluates:
+- geneformer
+- scgpt
+- gears
+citation: Boylan, James, Elizaveta Solovyeva, Theophile Bouiller, Xiong Liu, Sebastian Hoersch, Bulent
+  Ataman, Jeremy Jenkins et al. "Single Cell Foundation Models Evaluation (scFME) for In-Silico Perturbation."
+  bioRxiv (2025).
+added: '2026-06-02'
+sources:
+- https://www.biorxiv.org/content/10.1101/2025.09.22.677811v1
+review_basis: paper
+reviewed: false

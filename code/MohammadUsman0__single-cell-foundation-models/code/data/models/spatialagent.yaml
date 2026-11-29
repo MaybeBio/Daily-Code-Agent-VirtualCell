@@ -1,0 +1,28 @@
+id: spatialagent
+kind: model
+name: SpatialAgent
+title: 'SpatialAgent: An Autonomous AI Agent for Spatial Biology'
+year: 2025
+venue: bioRxiv
+category: agents
+tags:
+- agent
+- spatial
+inputs:
+- expression
+- spatial-coordinates
+outputs:
+- cell-type-label
+- expression-prediction
+- text
+architecture_family: agent
+links:
+  paper: https://doi.org/10.1101/2025.04.03.646459
+  code: https://github.com/Genentech/SpatialAgent
+citation: 'Wang, Hanchen, Yichun He, Paula P. Coelho, Matthew Bucci, Abbas Nazir, Bob Chen, Linh T. Trinh
+  et al. "SpatialAgent: An autonomous AI agent for spatial biology." bioRxiv (2025).'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1101/2025.04.03.646459
+review_basis: abstract
+reviewed: false

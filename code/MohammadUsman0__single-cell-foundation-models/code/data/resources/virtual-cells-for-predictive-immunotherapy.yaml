@@ -1,0 +1,16 @@
+id: virtual-cells-for-predictive-immunotherapy
+kind: resource
+type: perspective
+title: Virtual Cells for Predictive Immunotherapy
+year: 2025
+venue: Nature Biotechnology
+venue_detail: Comment
+tags:
+- perturbation
+- virtual-cell
+links:
+  paper: https://www.nature.com/articles/s41587-025-02583-2
+added: '2026-06-02'
+sources: []
+review_basis: metadata
+reviewed: false

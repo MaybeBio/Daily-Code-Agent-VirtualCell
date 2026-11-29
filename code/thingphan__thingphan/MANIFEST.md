@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/thingphan/thingphan
-- 快照日期: 2026-11-22
-- 快照 commit: [`50826698562c`](https://github.com/thingphan/thingphan/commit/50826698562c9ae751ac161c3cf29e0c408836d4)
+- 快照日期: 2026-11-29
+- 快照 commit: [`104ac4af5c78`](https://github.com/thingphan/thingphan/commit/104ac4af5c7872ee935dfb3010e9c8f44126a73f)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (1 个文件, 3.7 KB)
@@ -15,9 +15,17 @@
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (0 个文件, 0 B)
+## 省略 (1 个文件, 147.4 KB)
 
-(无)
+| 原因 | 文件数 | 大小 |
+|---|---:|---:|
+| 后缀不在白名单 | 1 | 147.4 KB |
+
+体积最大的省略文件:
+
+| 路径 | 大小 |
+|---|---:|
+| [`Myeongkwan_Kim_CV.pdf`](https://github.com/thingphan/thingphan/raw/HEAD/Myeongkwan_Kim_CV.pdf) | 147.4 KB |
 
 > 省略规则:普通源码 >2 MB、文档/构建配置 >1 MB(README 与 .ipynb 不设限),或后缀不在白名单(图片/权重/数据表/二进制/通用 .txt/.log/.csv/.json/.xml 等)、以及子模块。需要全文时按上表链接直接取回,或用 git 克隆上游仓库。
 

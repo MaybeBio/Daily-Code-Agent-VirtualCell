@@ -1,0 +1,18 @@
+id: single-cell-foundation-models-bringing-artificial
+kind: resource
+type: survey
+title: 'Single-cell foundation models: bringing artificial intelligence into cell biology'
+year: 2025
+venue: Experimental & Molecular Medicine
+tags:
+- scrna-seq
+- foundation-model
+links:
+  paper: https://doi.org/10.1038/s12276-025-01547-5
+citation: 'Baek, Seungbyn, Kyungwoo Song, and Insuk Lee. "Single-cell foundation models: bringing artificial
+  intelligence into cell biology." Experimental & Molecular Medicine (2025): 1-13.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s12276-025-01547-5
+review_basis: metadata
+reviewed: false

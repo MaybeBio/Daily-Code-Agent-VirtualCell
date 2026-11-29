@@ -1,0 +1,33 @@
+id: cell-graphcompass
+kind: model
+name: Cell-GraphCompass
+title: 'Cell-GraphCompass: Modeling Single Cells with Graph Structure Foundation Model'
+year: 2025
+venue: National Science Review
+category: grn
+tags:
+- gene-regulation
+- graph
+- scrna-seq
+modality: Single-cell Transcriptomics
+architecture: Graph Pre-training
+inputs:
+- expression
+- prior-network
+outputs:
+- cell-type-label
+- perturbation-response
+architecture_family: graph-neural-network
+key: Graph pre-training over genes and cells (50M+ cells); used for batch integration, cell-type annotation
+  and in-silico gene knockout.
+links:
+  paper: https://doi.org/10.1093/nsr/nwaf255
+  code: https://github.com/epang-ucas/Cell-Graph-Compass
+citation: 'Fang, Chen, Wentao Cui, Zhilong Hu, Wenhao Liu, Shubai Chen, Shaole Chang, Qingqing Long et
+  al. "Cell-GraphCompass: Modeling Single Cells with Graph Structure Foundation Model." National Science
+  Review (2025): nwaf255.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1093/nsr/nwaf255
+review_basis: abstract
+reviewed: false

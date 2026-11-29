@@ -1,0 +1,41 @@
+id: tgpt
+kind: model
+name: tGPT
+title: Generative pretraining from large-scale transcriptomes for single-cell deciphering
+year: 2023
+venue: iScience
+category: scrna
+tags:
+- scrna-seq
+- generative
+modality: Large-scale Transcriptomes (22.3 million cells)
+architecture: Generative Pretraining (Autoregressive)
+task: Single-cell analysis through gene-ranking prediction.
+inputs:
+- expression
+outputs:
+- cell-embedding
+architecture_family: transformer-decoder
+key: Generative pre-training that autoregressively models gene expression rankings, for single-cell analysis
+  tasks.
+links:
+  paper: https://doi.org/10.1016/j.isci.2023.106536
+  code: https://github.com/deeplearningplus/tGPT
+model_card:
+  params: 123.5M (counted from released weights)
+  pretraining_cells: 22.3M
+  tokenization: gene ranking (top-expressed genes)
+  objective: autoregressive
+  context_length: 62 or 126 top-expressed genes
+  weights: released
+  weights_url: https://huggingface.co/lixiangchun/transcriptome-gpt-1024-8-16-64
+  license: GPL-3.0
+citation: Shen, Hongru, Jilei Liu, Jiani Hu, Xilin Shen, Chao Zhang, Dan Wu, Mengyao Feng et al. "Generative
+  pretraining from large-scale transcriptomes for single-cell deciphering." Iscience 26, no. 5 (2023).
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1016/j.isci.2023.106536
+- https://github.com/deeplearningplus/tGPT
+- https://huggingface.co/lixiangchun/transcriptome-gpt-1024-8-16-64
+review_basis: repo
+reviewed: false

@@ -1,0 +1,12 @@
+id: 10x-genomics-spatial-datasets-visium-xenium
+kind: resource
+type: dataset
+title: '10x Genomics spatial datasets: Visium, Xenium, and related public spatial transcriptomics example
+  datasets'
+tags:
+- spatial
+- scrna-seq
+links:
+  dataset: https://www.10xgenomics.com/datasets
+added: '2026-06-02'
+reviewed: false

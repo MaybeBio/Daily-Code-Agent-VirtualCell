@@ -1,0 +1,22 @@
+id: evaluating-the-role-of-pre-training
+kind: resource
+type: benchmark
+title: Evaluating the role of pretraining dataset size and diversity on single-cell foundation model performance
+year: 2026
+venue: Nature Methods
+tags:
+- scrna-seq
+- foundation-model
+links:
+  paper: https://doi.org/10.1038/s41592-026-03120-y
+  preprint: https://www.biorxiv.org/content/10.1101/2024.12.13.628448v1
+findings: Performance plateaus with a fraction of current corpora; there are no clear data scaling laws.
+citation: 'DenAdel, Alan, Madeline Hughes, Akshaya Thoutam, Anay Gupta, Andrew W. Navia, Nicolo Fusi,
+  Srivatsan Raghavan et al. "Evaluating the role of pretraining dataset size and diversity on single-cell
+  foundation model performance." Nature Methods 23, no. 7 (2026): 1447-1457.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41592-026-03120-y
+- https://www.biorxiv.org/content/10.1101/2024.12.13.628448v1
+review_basis: abstract
+reviewed: false

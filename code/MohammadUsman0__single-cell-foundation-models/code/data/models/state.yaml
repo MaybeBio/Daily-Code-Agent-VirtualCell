@@ -1,0 +1,38 @@
+id: state
+kind: model
+name: STATE
+title: Predicting cellular responses to perturbation across diverse contexts with State
+year: 2026
+venue: Cell
+category: perturbation
+tags:
+- perturbation
+inputs:
+- expression
+- perturbation
+outputs:
+- perturbation-response
+- cell-embedding
+perturbation_type:
+- genetic
+- chemical
+generalization:
+- unseen-cell-context
+links:
+  paper: https://doi.org/10.1016/j.cell.2026.07.052
+  code: https://github.com/ArcInstitute/state
+model_card:
+  params: 715M, SE-600M checkpoint (counted from released weights)
+  pretraining_cells: 167M (State Embedding model)
+  weights: released
+  license: 'Code: CC BY-NC-SA 4.0; weights: Arc Research Institute State Model Non-Commercial License'
+citation: 'Adduri, Abhinav K., Dhruv Gautam, Beatrice Bevilacqua, Mohsen Naghipourfar, Alishba Imran,
+  Rohan Shah, Noam Teyssier et al. "Predicting cellular responses to perturbation across diverse contexts
+  with State." Cell 189, no. 19 (2026): 5914-5931.e20.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1016/j.cell.2026.07.052
+- https://github.com/ArcInstitute/state
+- https://huggingface.co/arcinstitute/SE-600M
+review_basis: repo
+reviewed: false

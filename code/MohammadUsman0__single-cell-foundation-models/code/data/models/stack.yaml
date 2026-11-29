@@ -1,0 +1,31 @@
+id: stack
+kind: model
+name: STACK
+title: 'Stack: In-Context Learning of Single-Cell Biology'
+year: 2026
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+inputs:
+- expression
+outputs:
+- cell-embedding
+- perturbation-response
+perturbation_type:
+- genetic
+- chemical
+- cytokine
+generalization:
+- zero-shot
+links:
+  paper: https://doi.org/10.64898/2026.01.09.698608
+  code: https://huggingface.co/arcinstitute/Stack-Large
+citation: 'Dong, Mingze, Abhinav Adduri, Dhruv Gautam, Christopher Carpenter, Rohan Shah, Chiara Ricci-Tam,
+  Yuval Kluger, Dave P. Burke, and Yusuf Husein Roohani. "Stack: In-Context Learning of Single-Cell Biology."
+  bioRxiv (2026): 2026-01.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.64898/2026.01.09.698608
+review_basis: abstract
+reviewed: false

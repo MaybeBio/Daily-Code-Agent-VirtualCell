@@ -1,0 +1,19 @@
+id: multimodal-cell-maps-as-a-foundation
+kind: resource
+type: dataset
+title: Multimodal cell maps as a foundation for structural and functional genomics
+year: 2025
+venue: Nature
+tags:
+- perturbation
+- multi-omics
+links:
+  paper: https://doi.org/10.1038/s41586-025-08878-3
+citation: 'Schaffer, Leah V., Mengzhou Hu, Gege Qian, Kyung-Mee Moon, Abantika Pal, Neelesh Soni, Andrew
+  P. Latham et al. "Multimodal cell maps as a foundation for structural and functional genomics." Nature
+  642, no. 8066 (2025): 222-231.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41586-025-08878-3
+review_basis: metadata
+reviewed: false

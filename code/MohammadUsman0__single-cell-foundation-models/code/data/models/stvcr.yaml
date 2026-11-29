@@ -1,0 +1,21 @@
+id: stvcr
+kind: model
+name: stVCR
+title: 'stVCR: spatiotemporal dynamics of single cells'
+year: 2026
+venue: Nature Methods
+category: spatial
+tags:
+- spatial
+inputs:
+- expression
+- spatial-coordinates
+architecture_family: flow-matching
+links:
+  paper: https://www.nature.com/articles/s41592-026-03010-3
+  code: https://github.com/QiangweiPeng/stVCR
+added: '2026-06-02'
+sources:
+- https://www.nature.com/articles/s41592-026-03010-3
+review_basis: abstract
+reviewed: false

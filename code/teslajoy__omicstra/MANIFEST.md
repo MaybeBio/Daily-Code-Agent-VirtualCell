@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/teslajoy/omicstra
-- 快照日期: 2026-11-22
-- 快照 commit: [`9ad574403033`](https://github.com/teslajoy/omicstra/commit/9ad574403033337423e62e65c99c941eb5e763c8)
+- 快照日期: 2026-11-29
+- 快照 commit: [`d5ef8aa0d0b7`](https://github.com/teslajoy/omicstra/commit/d5ef8aa0d0b76527fc7525287134184071912f17)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (275 个文件, 236.4 MB)
+## 保留 (276 个文件, 236.4 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 212 | 235.4 MB |
+| 源码 | 213 | 235.4 MB |
 | 文档 | 50 | 916.2 KB |
-| README | 6 | 50.2 KB |
+| README | 6 | 49.8 KB |
 | 构建/配置 | 7 | 41.7 KB |
 
-按后缀: `.ipynb` 19 (231.3 MB)、`.py` 185 (2.5 MB)、`.html` 6 (1.6 MB)、`.md` 55 (965.3 KB)、`.yaml` 5 (26.8 KB)、`.yml` 1 (8.6 KB)、`pyproject.toml` 1 (6.3 KB)、`.sh` 1 (3.5 KB)、`.r` 1 (1.9 KB)、`无后缀` 1 (1.0 KB)
+按后缀: `.ipynb` 19 (231.3 MB)、`.py` 186 (2.5 MB)、`.html` 6 (1.6 MB)、`.md` 55 (964.9 KB)、`.yaml` 5 (26.8 KB)、`.yml` 1 (8.6 KB)、`pyproject.toml` 1 (6.3 KB)、`.sh` 1 (3.5 KB)、`.r` 1 (1.9 KB)、`无后缀` 1 (1.0 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

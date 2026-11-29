@@ -1,0 +1,10 @@
+id: human-cell-atlas
+kind: resource
+type: dataset
+title: 'Human Cell Atlas: International atlas of human cells and tissues'
+tags:
+- scrna-seq
+links:
+  dataset: https://data.humancellatlas.org/
+added: '2026-06-02'
+reviewed: false

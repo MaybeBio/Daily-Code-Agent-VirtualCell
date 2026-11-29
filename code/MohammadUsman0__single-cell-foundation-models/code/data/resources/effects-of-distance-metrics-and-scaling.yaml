@@ -1,0 +1,22 @@
+id: effects-of-distance-metrics-and-scaling
+kind: resource
+type: benchmark
+title: Effects of Distance Metrics and Scaling on the Perturbation Discrimination Score
+year: 2025
+venue: arXiv
+tags:
+- perturbation
+- virtual-cell
+key: Shows that the Perturbation Discrimination Score depends strongly on the distance metric and the
+  scale of predicted effects.
+links:
+  paper: https://arxiv.org/abs/2511.16954
+findings: The perturbation discrimination score depends heavily on the distance measure and the effect
+  scale.
+citation: Liu, Qiyuan, Qirui Zhang, Jinhong Du, Siming Zhao, and Jingshu Wang. "Effects of Distance Metrics
+  and Scaling on the Perturbation Discrimination Score." arXiv preprint arXiv:2511.16954 (2025).
+added: '2026-06-02'
+sources:
+- https://arxiv.org/abs/2511.16954
+review_basis: abstract
+reviewed: false

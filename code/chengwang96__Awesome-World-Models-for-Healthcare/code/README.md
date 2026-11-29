@@ -154,6 +154,110 @@ The labels describe demonstrated method capabilities, not claims inferred from a
 
 ### 2026
 
+- (*arXiv'26*) **Beyond Pose Control: Anatomically Consistent Ultrasound Video Generation**
+  [[📝 Paper](https://arxiv.org/abs/2611.34622)]
+  **Metadata:** `State: Anatomy` · `Dynamics: Spatial/view + Action-conditioned` · `Capability: Simulate` · `Assets: Paper only`
+  <details>
+  <summary>Why it qualifies</summary>
+  <p>Given a first ultrasound frame and a probe trajectory, a video diffusion transformer generates successive B-mode chunks while a population anatomy prior fills unscanned regions and a 3D latent memory reslices previously observed anatomy. Thyroid, kidney, and lumbar-spine experiments improve fidelity, pose following, revisit consistency, and expert rating; the evaluation is generative and observational, so closed-loop probe-navigation planning and clinical outcomes remain untested.</p>
+  </details>
+
+- (*arXiv'26*) **TWICE: Toward a digital twin of ICU patients with a generative event model for forecasting trajectories and simulating treatment response**
+  [[📝 Paper](https://arxiv.org/abs/2611.27028)]
+  **Metadata:** `State: Patient` · `Dynamics: Temporal + Event sequence + Action-conditioned` · `Capability: Forecast + Simulate + Counterfactual` · `Assets: Paper only`
+  <details>
+  <summary>Why it qualifies</summary>
+  <p>A 79M-parameter decoder-only transformer continues tokenized ICU event streams, sampling 50 future records per patient to read 19 outcomes without task-specific training and to simulate writing treatments into the record. On held-out patients it matches the best of 144 supervised configurations (mean AUROC 0.836 vs. 0.834) and reproduces known drug side effects, but it comes from one health system, medications are orders rather than administrations, and opposite treatments moved target forecasts like the correct treatment; simulated treatment effects are not yet valid causal estimates.</p>
+  </details>
+
+- (*IEEE TBME'26*) **InterGenEHR+: An Interactive Framework for Natural Language-Conditioned Generation of Longitudinal Patient Trajectories**
+  [[📝 Paper](https://arxiv.org/abs/2611.33788)] [[🌐 Project](https://panxulab.github.io/InterGenEHR/)]
+  **Metadata:** `State: Patient` · `Dynamics: Temporal` · `Capability: Simulate` · `Assets: Project`
+  <details>
+  <summary>Why it qualifies</summary>
+  <p>Conditional VAE and diffusion backbones fill masked cells in single-time or 96-step VV-ECMO EHR trajectories, with an optional LLM parser converting clinician scenarios into constraints. Across 874 Duke–Emory patients, synthetic trajectories preserve distributional fidelity, imputation accuracy, clinician-rated plausibility, and mortality-model utility; the models learn observational associations, are not counterfactual treatment simulators, can produce internally inconsistent records, and have not been tested on an external hospital.</p>
+  </details>
+
+- (*arXiv'26*) **KineState-SWAM: A Surgical World Action Model with Explicit Kinematics and Causal Interaction Dynamics**
+  [[📝 Paper](https://arxiv.org/abs/2611.28871)]
+  **Metadata:** `State: Procedure/Robot` · `Dynamics: Temporal + Action-conditioned` · `Capability: Forecast + Simulate` · `Assets: Paper only`
+  <details>
+  <summary>Why it qualifies</summary>
+  <p>A flow-matching policy predicts joint trajectories from a persistent interaction state, robot configuration, and task instruction; URDF kinematics convert them into surface-motion tokens, while recurrent geometry-guided state transport and a state-geometry adapter generate future surgical video. On 5,255 dVRK cholecystectomy clips spanning 17 tasks, it improves action accuracy and video fidelity over matched baselines, with long-horizon ablations supporting state carry; evaluation remains open-loop on held-out clips and does not include closed-loop robot-policy or patient-outcome validation.</p>
+  </details>
+
+- (*arXiv'26*) **A world model for longitudinal health-trajectory prediction in older adults across multinational cohorts**
+  [[📝 Paper](https://arxiv.org/abs/2611.28175)] [[💻 Code](https://github.com/wujingyipku/Health-World-Model)]
+  **Metadata:** `State: Patient` · `Dynamics: Temporal + Action-conditioned` · `Capability: Forecast + Simulate + Counterfactual` · `Assets: Code`
+  <details>
+  <summary>Why it qualifies</summary>
+  <p>A JEPA state encoder and action- and context-conditioned latent predictor roll health states forward under specified lifestyle and medication regimes, with heads for mortality and ADL/IADL worsening. The model is trained on HRS and evaluated without refitting in ELSA and CHARLS across five horizons, and action-regime rollouts preserve clinically expected risk ordering; the action effects are learned from observational cohorts, two-year survey intervals limit temporal resolution, open-loop rollout can accumulate error, and causal or prospective clinical benefit is not established.</p>
+  </details>
+
+- (*arXiv'26*) **ReliFlow: Reliability-Calibrated Residual Transport for Combinatorial Single-Cell Perturbation Prediction**
+  [[📝 Paper](https://arxiv.org/abs/2611.23999)]
+  **Metadata:** `State: Cell` · `Dynamics: Action-conditioned` · `Capability: Simulate` · `Assets: Paper only`
+  <details>
+  <summary>Why it qualifies</summary>
+  <p>A conditional flow-matching model transports control-cell populations toward combined genetic or chemical perturbation states, using training-only reliability estimates to calibrate an additive source and a learned residual field for non-additive interactions. Condition-disjoint Norman and ComboSciPlex splits evaluate transcriptomic distributions for unseen perturbation combinations and improve response MAE over scDFM; this is a one-step intervention-conditioned state distribution rather than a time-resolved lineage or sequential-treatment rollout, and the evidence is computational without wet-lab validation.</p>
+  </details>
+
+- (*arXiv'26*) **Feature-Space Latent Forecasting for Endoscopic Surgical Video Understanding**
+  [[📝 Paper](https://arxiv.org/abs/2611.18750)]
+  **Metadata:** `State: Procedure/Robot` · `Dynamics: Temporal` · `Capability: Forecast` · `Assets: Paper only`
+  <details>
+  <summary>Why it qualifies</summary>
+  <p>A masked transformer predicts future multi-layer vision-foundation-model feature tokens for endoscopic clips from observed context alone, and lightweight heads consume these forecasts for phase anticipation, tool-presence prediction, and remaining-time estimation. On the held-out Cholec80 split, forecast features improve macro-F1 and timing error over feature persistence and RGB forecasting baselines at 1–5 s phase/tool horizons and 2–5 min remaining-time horizons; only short-term laparoscopic anticipation is tested, rare instruments remain weak, and no external-hospital or clinical-outcome validation is reported.</p>
+  </details>
+
+- (*arXiv'26*) **LIFT: Latent Flow Matching for Probabilistic Cell Fate Dynamics with Single Cell Snapshots**
+  [[📝 Paper](https://arxiv.org/abs/2611.25917)] [[💻 Code](https://github.com/van-genshin-wander/LIFT)]
+  **Metadata:** `State: Cell` · `Dynamics: Temporal` · `Capability: Forecast + Simulate` · `Assets: Code`
+  <details>
+  <summary>Why it qualifies</summary>
+  <p>A variational autoencoder encodes one-to-many outcomes into a latent state, a conditional prior samples from the initial cell state alone, and a Mean Flow decoder predicts the future molecular state directly. Synthetic branching and lineage-traced mouse hematopoiesis and fibroblast reprogramming evaluate population recovery and graded fate probabilities; the coupling and terminal states are observational, the method does not identify a unique intermediate trajectory, and the human evaluation is limited to publicly available lineage-tracing data.</p>
+  </details>
+
+- (*bioRxiv'26*) **Biologically Guided Deep Learning for Personalized PSA Forecasting in Intermittent Prostate Cancer Therapy**
+  [[📝 Paper](https://www.biorxiv.org/content/10.64898/2026.11.19.767900v1)]
+  **Metadata:** `State: Patient` · `Dynamics: Temporal + Action-conditioned` · `Capability: Forecast` · `Assets: Paper only`
+  <details>
+  <summary>Why it qualifies</summary>
+  <p>A physics-informed neural network combines a learned patient history representation with a Lotka-Volterra treatment response model to roll prostate-specific antigen trajectories forward under recorded intermittent androgen-deprivation schedules. Ten patients withheld from population pretraining are evaluated over recursive forecasts with patient-specific fine-tuning; the cohort is small, treatment inputs are observational, and the paper does not demonstrate learned treatment policies or causal schedule effects.</p>
+  </details>
+
+- (*arXiv'26*) **MitoWorld: A Stochastic World Model of the Single-Cell Cycle under Genetic Perturbation**
+  [[📝 Paper](https://arxiv.org/abs/2611.23953)]
+  **Metadata:** `State: Cell` · `Dynamics: Temporal` · `Capability: Forecast + Simulate` · `Assets: Paper only`
+  <details>
+  <summary>Why it qualifies</summary>
+  <p>A gene-conditioned Ornstein-Uhlenbeck transition advances a Gaussian latent cell state through stochastic rollouts, a learned hazard terminates each trajectory at division, and a diffusion renderer produces future images. On 325 held-out MitoCheck tracks spanning 17 knockdowns and a control, it evaluates long-horizon appearance, same-cell correspondence, latent uncertainty, and division timing; the screen is retrospective and single-source, and no code is linked.</p>
+  </details>
+
+- (*arXiv'26*) **Horizontal Flow Matching for Single-Cell Spatiotemporal Dynamics**
+  [[📝 Paper](https://arxiv.org/abs/2611.24764)]
+  **Metadata:** `State: Cell` · `Dynamics: Temporal + Spatial/view` · `Capability: Forecast + Simulate` · `Assets: Paper only`
+  <details>
+  <summary>Why it qualifies</summary>
+  <p>Jointly estimates snapshot alignment and unbalanced Wasserstein-Fisher-Rao bridges, then an equivariant transformer predicts velocity and growth to integrate tissue state continuously from a single initial snapshot. Four spatial transcriptomics time courses evaluate tissue geometry, gene expression, cell abundance, and held-out developmental stages; each series is fitted separately, shared rigid motion is quotiented out, and no intervention or clinical outcome is tested.</p>
+  </details>
+
+- (*arXiv'26*) **Elysium: Simulation-Free Unbalanced Schrödinger Bridges**
+  [[📝 Paper](https://arxiv.org/abs/2611.24763)]
+  **Metadata:** `State: Cell` · `Dynamics: Temporal` · `Capability: Forecast + Simulate` · `Assets: Paper only`
+  <details>
+  <summary>Why it qualifies</summary>
+  <p>A killed-diffusion unbalanced Schrödinger bridge learns drift, exit rate, and entry flow from snapshot pairs, producing continuous state and population trajectories. Simulated benchmarks with known ground truth and four real single-cell time courses evaluate population matching, omitted-time interpolation, and biphasic drug response; anonymous snapshots identify only net exchange under a chosen reference, so birth-death timing and parent-offspring relations are not resolved.</p>
+  </details>
+
+- (*bioRxiv'26*) **Counterfactual aging in individual digital twin brains uncovers a latent dimension of resilience to aging**
+  [[📝 Paper](https://www.biorxiv.org/content/10.64898/2026.11.18.767485v1)]
+  **Metadata:** `State: Physiology` · `Dynamics: Temporal` · `Capability: Forecast + Simulate + Counterfactual` · `Assets: Paper only`
+  <details>
+  <summary>Why it qualifies</summary>
+  <p>A connectome-constrained variational recurrent network advances 52 regional latent states through multitask fMRI, learns condition effects on BOLD, and regenerates unseen individuals. Individual-level two-fold validation on 295 Dallas Lifespan Brain Study adults supports signal and aging-marker reproduction, future cognition, and simulated aging and BMI counterfactuals; the cohort is healthy and observational, intervention responses are model-generated, and code will be released only after formal publication.</p>
+  </details>
+
 - (*arXiv'26*) **OICycle: Observe, Infer, and Intervene Cycle for Belief-State Learning in Longitudinal Clinical Decision Making**
   [[📝 Paper](https://arxiv.org/abs/2611.22826)]
   **Metadata:** `State: Patient` · `Dynamics: Temporal + Event sequence + Action-conditioned` · `Capability: Forecast` · `Assets: Paper only`
@@ -771,8 +875,8 @@ The labels describe demonstrated method capabilities, not claims inferred from a
   </details>
 
 - (*MICCAI'26 Workshop*) **Automatic Patient-Specific Microwave Ablation Planning Accelerated by a Physics-Guided Deep Learning Model**
-  [[📝 Paper](https://arxiv.org/abs/2608.03086)] [[💻 Code](https://github.com/SeonAengCho/MWA-Planning)]
-  **Metadata:** `State: Anatomy` · `Dynamics: Mechanistic + Action-conditioned` · `Capability: Simulate + Counterfactual + Plan` · `Assets: Code`
+  [[📝 Paper](https://arxiv.org/abs/2608.03086)]
+  **Metadata:** `State: Anatomy` · `Dynamics: Mechanistic + Action-conditioned` · `Capability: Simulate + Counterfactual + Plan` · `Assets: Paper only`
   <details>
   <summary>Why it qualifies</summary>
   <p>Learns an anatomy- and action-conditioned forward surrogate of post-ablation regions from multiphysics simulations, then repeatedly queries it to optimize antenna trajectory, power, and duration; evaluation includes 13 unseen planning cases. This predicts a single intervention outcome, not recursive temperature or tissue-damage dynamics, and does not establish prospective clinical benefit.</p>
@@ -1035,8 +1139,8 @@ The labels describe demonstrated method capabilities, not claims inferred from a
   </details>
 
 - (*arXiv'26*) **Open-H-Embodiment: A Large-Scale Dataset for Enabling Foundation Models in Medical Robotics**
-  [[📝 Paper](https://arxiv.org/abs/2604.21017)] [[💻 Code](https://huggingface.co/nvidia/Cosmos-H-Surgical-Simulator)] [[💻 Code](https://github.com/NVIDIA-Medtech/Cosmos-H-Surgical-Simulator)] [[🌐 Project](https://open-h.github.io/open-h-embodiment/)]
-  **Metadata:** `State: Procedure/Robot` · `Dynamics: Temporal + Action-conditioned` · `Capability: Simulate` · `Assets: Code + Project`
+  [[📝 Paper](https://arxiv.org/abs/2604.21017)] [[🌐 Weights](https://huggingface.co/nvidia/Cosmos-H-Surgical-Simulator)] [[💻 Code](https://github.com/NVIDIA-Medtech/Cosmos-H-Surgical-Simulator)] [[🌐 Project](https://open-h.github.io/open-h-embodiment/)]
+  **Metadata:** `State: Procedure/Robot` · `Dynamics: Temporal + Action-conditioned` · `Capability: Simulate` · `Assets: Code + Weights + Project`
   <details>
   <summary>Why it qualifies</summary>
   <p>Beyond releasing data, it trains an action-conditioned surgical simulator that predicts multi-embodiment procedure rollouts.</p>
@@ -1189,8 +1293,8 @@ The labels describe demonstrated method capabilities, not claims inferred from a
   </details>
 
 - (*arXiv'25*) **Cosmos-H-Surgical: Learning Surgical Robot Policies from Videos via World Modeling**
-  [[📝 Paper](https://arxiv.org/abs/2512.23162)] [[💻 Code](https://huggingface.co/nvidia/Cosmos-H-Surgical-Simulator)] [[💻 Code](https://github.com/nvidia-cosmos/cosmos-cookbook)]
-  **Metadata:** `State: Procedure/Robot` · `Dynamics: Temporal + Action-conditioned` · `Capability: Simulate + Control` · `Assets: Code`
+  [[📝 Paper](https://arxiv.org/abs/2512.23162)] [[🌐 Weights](https://huggingface.co/nvidia/Cosmos-H-Surgical-Simulator)] [[💻 Code](https://github.com/nvidia-cosmos/cosmos-cookbook)]
+  **Metadata:** `State: Procedure/Robot` · `Dynamics: Temporal + Action-conditioned` · `Capability: Simulate + Control` · `Assets: Code + Weights`
   <details>
   <summary>Why it qualifies</summary>
   <p>Generates action-conditioned surgical video rollouts and uses them to learn robot policies.</p>
@@ -1342,6 +1446,12 @@ The labels describe demonstrated method capabilities, not claims inferred from a
 
 ### Medical Imaging and Radiology
 
+- (*arXiv'26*) **Beyond Pose Control: Anatomically Consistent Ultrasound Video Generation**
+  [[📝 Paper](https://arxiv.org/abs/2611.34622)]
+
+- (*bioRxiv'26*) **Counterfactual aging in individual digital twin brains uncovers a latent dimension of resilience to aging**
+  [[📝 Paper](https://www.biorxiv.org/content/10.64898/2026.11.18.767485v1)]
+
 - (*arXiv'26*) **AG-JEPA: Anatomically Guided Joint Embedding Predictive Architecture for Neurodegenerative Representation Learning**
   [[📝 Paper](https://arxiv.org/abs/2611.18097)]
 
@@ -1440,6 +1550,21 @@ The labels describe demonstrated method capabilities, not claims inferred from a
 
 ### Computational Biology and Cellular Dynamics
 
+- (*arXiv'26*) **ReliFlow: Reliability-Calibrated Residual Transport for Combinatorial Single-Cell Perturbation Prediction**
+  [[📝 Paper](https://arxiv.org/abs/2611.23999)]
+
+- (*arXiv'26*) **LIFT: Latent Flow Matching for Probabilistic Cell Fate Dynamics with Single Cell Snapshots**
+  [[📝 Paper](https://arxiv.org/abs/2611.25917)] [[💻 Code](https://github.com/van-genshin-wander/LIFT)]
+
+- (*arXiv'26*) **MitoWorld: A Stochastic World Model of the Single-Cell Cycle under Genetic Perturbation**
+  [[📝 Paper](https://arxiv.org/abs/2611.23953)]
+
+- (*arXiv'26*) **Horizontal Flow Matching for Single-Cell Spatiotemporal Dynamics**
+  [[📝 Paper](https://arxiv.org/abs/2611.24764)]
+
+- (*arXiv'26*) **Elysium: Simulation-Free Unbalanced Schrödinger Bridges**
+  [[📝 Paper](https://arxiv.org/abs/2611.24763)]
+
 - (*arXiv'26*) **ProTEUS: A mutation-resolved world model for closed-loop protein evolution**
   [[📝 Paper](https://arxiv.org/abs/2611.13348)] [[💻 Code](https://github.com/yikunpku/ProTEUS)]
 
@@ -1525,6 +1650,15 @@ The labels describe demonstrated method capabilities, not claims inferred from a
   [[📝 Paper](https://arxiv.org/abs/2512.00306)]
 
 ### Longitudinal EHR and Clinical Trajectories
+
+- (*IEEE TBME'26*) **InterGenEHR+: An Interactive Framework for Natural Language-Conditioned Generation of Longitudinal Patient Trajectories**
+  [[📝 Paper](https://arxiv.org/abs/2611.33788)] [[🌐 Project](https://panxulab.github.io/InterGenEHR/)]
+
+- (*arXiv'26*) **TWICE: Toward a digital twin of ICU patients with a generative event model for forecasting trajectories and simulating treatment response**
+  [[📝 Paper](https://arxiv.org/abs/2611.27028)]
+
+- (*arXiv'26*) **A world model for longitudinal health-trajectory prediction in older adults across multinational cohorts**
+  [[📝 Paper](https://arxiv.org/abs/2611.28175)] [[💻 Code](https://github.com/wujingyipku/Health-World-Model)]
 
 - (*arXiv'26*) **OICycle: Observe, Infer, and Intervene Cycle for Belief-State Learning in Longitudinal Clinical Decision Making**
   [[📝 Paper](https://arxiv.org/abs/2611.22826)]
@@ -1642,6 +1776,15 @@ The labels describe demonstrated method capabilities, not claims inferred from a
 
 ### Treatment Planning and Clinical Decision Support
 
+- (*arXiv'26*) **TWICE: Toward a digital twin of ICU patients with a generative event model for forecasting trajectories and simulating treatment response**
+  [[📝 Paper](https://arxiv.org/abs/2611.27028)]
+
+- (*arXiv'26*) **A world model for longitudinal health-trajectory prediction in older adults across multinational cohorts**
+  [[📝 Paper](https://arxiv.org/abs/2611.28175)] [[💻 Code](https://github.com/wujingyipku/Health-World-Model)]
+
+- (*bioRxiv'26*) **Biologically Guided Deep Learning for Personalized PSA Forecasting in Intermittent Prostate Cancer Therapy**
+  [[📝 Paper](https://www.biorxiv.org/content/10.64898/2026.11.19.767900v1)]
+
 - (*Findings of EMNLP'26*) **EpiWorld: Grounding LLM Policy Agents in Epidemiological World Models**
   [[📝 Paper](https://arxiv.org/abs/2610.02744)]
 
@@ -1703,7 +1846,7 @@ The labels describe demonstrated method capabilities, not claims inferred from a
   [[📝 Paper](https://arxiv.org/abs/2607.24356)] [[💻 Code](https://github.com/cristianocapone/AD-reservoir-FC-stimulation)]
 
 - (*MICCAI'26 Workshop*) **Automatic Patient-Specific Microwave Ablation Planning Accelerated by a Physics-Guided Deep Learning Model**
-  [[📝 Paper](https://arxiv.org/abs/2608.03086)] [[💻 Code](https://github.com/SeonAengCho/MWA-Planning)]
+  [[📝 Paper](https://arxiv.org/abs/2608.03086)]
 
 - (*MICCAI'26 Workshop*) **Anticipatory Digital Twins for Online Head-and-Neck Adaptive Proton Therapy via Foundation-Model Registration**
   [[📝 Paper](https://arxiv.org/abs/2608.00831)]
@@ -1767,6 +1910,12 @@ The labels describe demonstrated method capabilities, not claims inferred from a
 
 ### Surgical Simulation and Embodied Healthcare
 
+- (*arXiv'26*) **KineState-SWAM: A Surgical World Action Model with Explicit Kinematics and Causal Interaction Dynamics**
+  [[📝 Paper](https://arxiv.org/abs/2611.28871)]
+
+- (*arXiv'26*) **Feature-Space Latent Forecasting for Endoscopic Surgical Video Understanding**
+  [[📝 Paper](https://arxiv.org/abs/2611.18750)]
+
 - (*arXiv'26*) **SurgCast: Action-Conditioned Future Skeletons for Controllable Surgical World Models**
   [[📝 Paper](https://arxiv.org/abs/2610.15645)] [[🌐 Project](https://surgcast.netlify.app/)]
 
@@ -1822,10 +1971,10 @@ The labels describe demonstrated method capabilities, not claims inferred from a
   [[📝 Paper](https://openreview.net/forum?id=aYQYOVm2AB)]
 
 - (*arXiv'26*) **Open-H-Embodiment: A Large-Scale Dataset for Enabling Foundation Models in Medical Robotics**
-  [[📝 Paper](https://arxiv.org/abs/2604.21017)] [[💻 Code](https://huggingface.co/nvidia/Cosmos-H-Surgical-Simulator)] [[💻 Code](https://github.com/NVIDIA-Medtech/Cosmos-H-Surgical-Simulator)] [[🌐 Project](https://open-h.github.io/open-h-embodiment/)]
+  [[📝 Paper](https://arxiv.org/abs/2604.21017)] [[🌐 Weights](https://huggingface.co/nvidia/Cosmos-H-Surgical-Simulator)] [[💻 Code](https://github.com/NVIDIA-Medtech/Cosmos-H-Surgical-Simulator)] [[🌐 Project](https://open-h.github.io/open-h-embodiment/)]
 
 - (*arXiv'25*) **Cosmos-H-Surgical: Learning Surgical Robot Policies from Videos via World Modeling**
-  [[📝 Paper](https://arxiv.org/abs/2512.23162)] [[💻 Code](https://huggingface.co/nvidia/Cosmos-H-Surgical-Simulator)] [[💻 Code](https://github.com/nvidia-cosmos/cosmos-cookbook)]
+  [[📝 Paper](https://arxiv.org/abs/2512.23162)] [[🌐 Weights](https://huggingface.co/nvidia/Cosmos-H-Surgical-Simulator)] [[💻 Code](https://github.com/nvidia-cosmos/cosmos-cookbook)]
 
 - (*arXiv'25*) **Cosmos-Surg-dVRK: World Foundation Model-based Automated Online Evaluation of Surgical Robot Policy Learning**
   [[📝 Paper](https://arxiv.org/abs/2510.16240)]

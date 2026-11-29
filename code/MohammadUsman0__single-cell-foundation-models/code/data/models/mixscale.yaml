@@ -1,0 +1,29 @@
+id: mixscale
+kind: model
+name: Mixscale
+title: Systematic Reconstruction of Molecular Pathway Signatures Using Scalable Single-Cell Perturbation
+  Screens
+year: 2025
+venue: Nature Cell Biology
+category: perturbation
+tags:
+- perturbation
+inputs:
+- expression
+- perturbation
+outputs:
+- perturbation-response
+architecture_family: other
+perturbation_type:
+- genetic
+links:
+  paper: https://doi.org/10.1038/s41556-025-01622-z
+  code: https://github.com/satijalab/Mixscale
+citation: 'Jiang, Longda, Carol Dalgarno, Efthymia Papalexi, Isabella Mascio, Hans-Hermann Wessels, Huiyoung
+  Yun, Nika Iremadze et al. "Systematic reconstruction of molecular pathway signatures using scalable
+  single-cell perturbation screens." Nature Cell Biology 27, no. 3 (2025): 505-517.'
+added: '2026-06-02'
+sources:
+- https://doi.org/10.1038/s41556-025-01622-z
+review_basis: abstract
+reviewed: false
