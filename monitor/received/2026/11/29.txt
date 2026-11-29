@@ -1,0 +1,58 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-11-29 09:45:07 | 💬 Mic92 created issue 'fetch: send netrc-file credentials, as libcurl does for Nix' in numtide/iets
+2026-11-29 09:45:06 | 💬 Mic92 created issue 'Fail eval-jobs when a retiring worker exits unsuccessfully' in numtide/iets
+2026-11-29 09:39:42 | ⭐️ Rafewm starred alibaba/rtp-llm
+2026-11-29 09:33:52 | ⭐️ dinamic starred alibaba/open-code-review
+2026-11-29 09:07:28 | 💬 codecov-commenter created issue 'Chore(deps): bump the pre-commit group with 4 updates' in scverse/PyDESeq2
+2026-11-29 09:06:06 | 💬 codecov-commenter created issue 'Chore(deps): bump astral-sh/setup-uv from 10.3.3 to 10.4.0 in the actions-deps group' in scverse/PyDESeq2
+2026-11-29 09:05:13 | 🔀 dependabot labeled PR in scverse/PyDESeq2
+2026-11-29 09:05:13 | 🔀 dependabot labeled PR in scverse/PyDESeq2
+2026-11-29 09:05:13 | 🔀 dependabot opened PR in scverse/PyDESeq2
+2026-11-29 09:04:20 | 🔀 dependabot labeled PR in scverse/PyDESeq2
+2026-11-29 09:04:20 | 🔀 dependabot labeled PR in scverse/PyDESeq2
+2026-11-29 09:04:19 | 🔀 dependabot opened PR in scverse/PyDESeq2
+2026-11-29 08:29:13 | 💬 read-the-docs-business created issue 'perf: avoid dense BasePlot aggregation' in scverse/scanpy
+2026-11-29 08:22:21 | 🔹 srikarjy performed PullRequestReviewEvent on scverse/scanpy
+2026-11-29 08:22:20 | 🔹 srikarjy performed PullRequestReviewCommentEvent on scverse/scanpy
+2026-11-29 06:04:25 | 💬 codecov-commenter created issue 'Report a non-negative lessAbs Wald statistic' in scverse/PyDESeq2
+2026-11-29 06:02:27 | 🔀 daa46 opened PR in scverse/PyDESeq2
+2026-11-29 05:47:26 | 🍴 daa46 forked scverse/PyDESeq2
+2026-11-29 05:42:32 | 💬 codecov-commenter created issue 'Allow opt-in splitting of oversized Scrublet captures' in scverse/rapids-singlecell
+2026-11-29 05:21:46 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-11-29 05:21:37 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-11-29 05:21:00 | 🔀 Intron7 merged PR in scverse/rapids-singlecell
+2026-11-29 05:03:13 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-11-29 05:03:13 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-11-29 04:56:23 | ⭐️ stef41 starred davidliwei/awesome-CRISPR
+2026-11-29 04:45:10 | 🔀 github-actions unlabeled PR in scverse/zarr-kvikio
+2026-11-29 04:43:38 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-11-29 04:43:38 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-11-29 04:38:11 | 🔀 Intron7 opened PR in scverse/rapids-singlecell
+2026-11-29 04:38:00 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-11-29 04:37:54 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-11-29 04:37:02 | 🔀 Intron7 labeled PR in scverse/zarr-kvikio
+2026-11-29 04:35:17 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-11-29 04:34:53 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-11-29 04:34:53 | 🔀 Intron7 opened PR in scverse/rapids-singlecell
+2026-11-29 04:32:33 | 🔀 Sizerta opened PR in scverse/squidpy
+2026-11-29 04:31:23 | 🔀 github-actions unlabeled PR in scverse/zarr-kvikio
+2026-11-28 23:48:29 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-11-28 23:08:09 | ⭐️ 2877992943 starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-11-28 21:03:57 | 🔹 claude performed GollumEvent on sparkycz1/honeypot-shelf
+2026-11-28 20:36:46 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-11-28 20:25:49 | 🔹 claude performed GollumEvent on sparkycz1/honeypot-shelf
+2026-11-28 19:57:04 | 🔹 claude performed GollumEvent on ch-bas/threejs-sims-house-builder
+2026-11-28 11:10:45 | 🚀 michaelliao pushed to michaelliao/serial-debugger
+    - [16669fd] (expanded) update README and app snapshot.
+2026-11-28 05:13:37 | 🍴 javi77pineda forked davidliwei/awesome-CRISPR
+2026-11-28 05:07:56 | 🚀 torvalds pushed to torvalds/linux
+    - [f458506] (expanded) Merge tag 'thermal-7.4-rc5' of git://git.kernel.org/pub/scm/linux/kernel/git/rafael/linux-pm
+2026-11-28 00:48:50 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-11-28 00:48:50 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-11-28 00:48:37 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-11-28 00:48:37 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-11-28 00:48:29 | ⭐️ DabinJeong starred Lotfollahi-lab/SIGMMA
+2026-11-28 00:48:29 | ⭐️ DabinJeong starred Lotfollahi-lab/SIGMMA
+2026-11-28 00:32:42 | 🚀 github-actions pushed to immcantation/alakazam
+    - [dff7913] (expanded)  Auto-render docs.

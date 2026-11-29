@@ -1,0 +1,299 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 256991,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "dinamic"
+    ],
+    "event": "star",
+    "stars": 57088,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM",
+    "who": [
+      "acghui",
+      "fightroad",
+      "laxswami"
+    ],
+    "event": "star",
+    "stars": 4461,
+    "language": "Jupyter Notebook",
+    "description": "Segment Anything in Medical Images",
+    "url": "https://github.com/bowang-lab/MedSAM"
+  },
+  {
+    "full_name": "scverse/scanpy",
+    "who": [
+      "read-the-docs-business",
+      "srikarjy"
+    ],
+    "event": "mixed",
+    "stars": 2625,
+    "language": "Python",
+    "description": "Single-cell analysis in Python. Scales to >100M cells.",
+    "url": "https://github.com/scverse/scanpy"
+  },
+  {
+    "full_name": "alibaba/rtp-llm",
+    "who": [
+      "Rafewm"
+    ],
+    "event": "star",
+    "stars": 1403,
+    "language": "Python",
+    "description": "RTP-LLM: Alibaba's high-performance LLM inference engine for diverse applications.",
+    "url": "https://github.com/alibaba/rtp-llm"
+  },
+  {
+    "full_name": "bowang-lab/MedRAX",
+    "who": [
+      "Albert3363733956",
+      "ITKAW75"
+    ],
+    "event": "star",
+    "stars": 1257,
+    "language": "Python",
+    "description": "MedRAX: Medical Reasoning Agent for Chest X-ray - ICML 2025",
+    "url": "https://github.com/bowang-lab/MedRAX"
+  },
+  {
+    "full_name": "scverse/PyDESeq2",
+    "who": [
+      "codecov-commenter",
+      "daa46",
+      "dependabot"
+    ],
+    "event": "mixed",
+    "stars": 770,
+    "language": "Python",
+    "description": "A Python implementation of the DESeq2 pipeline.",
+    "url": "https://github.com/scverse/PyDESeq2"
+  },
+  {
+    "full_name": "scverse/squidpy",
+    "who": [
+      "Sizerta"
+    ],
+    "event": "pr",
+    "stars": 618,
+    "language": "Python",
+    "description": "Spatial Single Cell Analysis in Python",
+    "url": "https://github.com/scverse/squidpy"
+  },
+  {
+    "full_name": "OmicsML/awesome-foundation-model-single-cell-papers",
+    "who": [
+      "2877992943"
+    ],
+    "event": "star",
+    "stars": 611,
+    "language": "",
+    "description": "",
+    "url": "https://github.com/OmicsML/awesome-foundation-model-single-cell-papers"
+  },
+  {
+    "full_name": "davidliwei/awesome-CRISPR",
+    "who": [
+      "javi77pineda",
+      "stef41"
+    ],
+    "event": "mixed",
+    "stars": 587,
+    "language": "",
+    "description": "List of software/websites/databases/other stuff for genome engineering",
+    "url": "https://github.com/davidliwei/awesome-CRISPR"
+  },
+  {
+    "full_name": "scverse/rapids-singlecell",
+    "who": [
+      "Intron7",
+      "codecov-commenter",
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 412,
+    "language": "Python",
+    "description": "rapids-singlecell: GPU-accelerated framework for scRNA analysis",
+    "url": "https://github.com/scverse/rapids-singlecell"
+  },
+  {
+    "full_name": "Genentech/gReLU",
+    "who": [
+      "kroy3"
+    ],
+    "event": "mixed",
+    "stars": 367,
+    "language": "Python",
+    "description": "gReLU is a python library to train, interpret, and apply deep learning models to DNA sequences.",
+    "url": "https://github.com/Genentech/gReLU"
+  },
+  {
+    "full_name": "bowang-lab/EchoJEPA",
+    "who": [
+      "DataXujing",
+      "vasymusprime"
+    ],
+    "event": "mixed",
+    "stars": 358,
+    "language": "Python",
+    "description": "EchoJEPA: A Latent Predictive Foundation Model for Echocardiography",
+    "url": "https://github.com/bowang-lab/EchoJEPA"
+  },
+  {
+    "full_name": "Genentech/SpatialAgent",
+    "who": [
+      "MedCAI"
+    ],
+    "event": "star",
+    "stars": 226,
+    "language": "Python",
+    "description": "A harness for spatial biology",
+    "url": "https://github.com/Genentech/SpatialAgent"
+  },
+  {
+    "full_name": "numtide/iets",
+    "who": [
+      "Mic92"
+    ],
+    "event": "issue",
+    "stars": 219,
+    "language": "Rust",
+    "description": "Fast Nix evaluator and remote-build client in Rust",
+    "url": "https://github.com/numtide/iets"
+  },
+  {
+    "full_name": "ch-bas/threejs-sims-house-builder",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 126,
+    "language": "TypeScript",
+    "description": "A browser-based 3D house builder inspired by The Sims. Design multi-floor homes with furniture, walls, roofs, and walkthrough mode. Built with Three.js + Next.js. ",
+    "url": "https://github.com/ch-bas/threejs-sims-house-builder"
+  },
+  {
+    "full_name": "Genentech/decima",
+    "who": [
+      "arashmparsa"
+    ],
+    "event": "issue",
+    "stars": 89,
+    "language": "Python",
+    "description": "Decima is a Python library to train sequence models on single-cell RNA-seq data.",
+    "url": "https://github.com/Genentech/decima"
+  },
+  {
+    "full_name": "Genentech/checked",
+    "who": [
+      "ddsjoberg"
+    ],
+    "event": "issue",
+    "stars": 9,
+    "language": "R",
+    "description": "batch R CMD check management",
+    "url": "https://github.com/Genentech/checked"
+  },
+  {
+    "full_name": "Lotfollahi-lab/terra-reproducibility",
+    "who": [
+      "sebastianbirk"
+    ],
+    "event": "push",
+    "stars": 8,
+    "language": "Jupyter Notebook",
+    "description": "Reproducible analyses for the TERRA manuscript",
+    "url": "https://github.com/Lotfollahi-lab/terra-reproducibility"
+  },
+  {
+    "full_name": "michaelliao/serial-debugger",
+    "who": [
+      "michaelliao"
+    ],
+    "event": "push",
+    "stars": 8,
+    "language": "C#",
+    "description": "A serial port debug tool.",
+    "url": "https://github.com/michaelliao/serial-debugger"
+  },
+  {
+    "full_name": "immcantation/alakazam",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 3,
+    "language": "R",
+    "description": "Alakazam is part of the Immcantation analysis framework for Adaptive Immune Receptor Repertoire sequencing (AIRR-seq) and provides a set of tools to investigate lymphocyte receptor clonal lineages, diversity, gene usage, and other repertoire level properties, with a focus on high-throughput immunoglobulin (Ig) sequencing.",
+    "url": "https://github.com/immcantation/alakazam"
+  },
+  {
+    "full_name": "scverse/zarr-kvikio",
+    "who": [
+      "Intron7",
+      "github-actions"
+    ],
+    "event": "pr",
+    "stars": 2,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/scverse/zarr-kvikio"
+  },
+  {
+    "full_name": "sparkycz1/debcontrol",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 2,
+    "language": "Python",
+    "description": "Self-hosted web app for your Debian, Ubuntu and Proxmox fleet over SSH, no agents: updates with rollback, monitoring, Docker, Lynis security audits, uptime checks and status page, browser terminal, full REST API.",
+    "url": "https://github.com/sparkycz1/debcontrol"
+  },
+  {
+    "full_name": "sparkycz1/honeypot-shelf",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 2,
+    "language": "Python",
+    "description": "Self-hosted fleet monitoring for OpenCanary honeypots across multiple companies — FastAPI, Celery, PostgreSQL, RBAC + LDAP/OIDC/TOTP/passkey auth.",
+    "url": "https://github.com/sparkycz1/honeypot-shelf"
+  },
+  {
+    "full_name": "Lotfollahi-lab/SIGMMA",
+    "who": [
+      "DabinJeong"
+    ],
+    "event": "mixed",
+    "stars": 2,
+    "language": "Python",
+    "description": "SIGMMA: Multi-scale multi-modal model to link H&E image and spatial transcriptome",
+    "url": "https://github.com/Lotfollahi-lab/SIGMMA"
+  },
+  {
+    "full_name": "Hebbe1234/HomeServer",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Hebbe1234/HomeServer"
+  }
+]
