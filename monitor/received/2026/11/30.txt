@@ -1,0 +1,47 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-11-30 10:20:08 | 💬 SisyphusSQ created issue '修复 Pebble spool 重启后停止回放及切换时漏同步的问题' in alibaba/MongoShake
+2026-11-30 10:19:58 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-11-30 10:19:45 | 🍴 Acerola-1 forked alibaba/spring-ai-alibaba
+2026-11-30 10:15:46 | 💬 zhongli-james created issue 'perf: precompile namespace filter rules' in alibaba/MongoShake
+2026-11-30 10:14:45 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-11-30 10:14:42 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-11-30 10:14:23 | 💬 rtp-llm-review-bot created issue 'feat(cache): give the MTP draft model independent KV cache pools' in alibaba/rtp-llm
+2026-11-30 10:14:00 | 🍴 Fudong-Sun forked alibaba/spring-ai-alibaba
+2026-11-30 10:13:58 | 💬 zhongli-james created issue 'Support MONGODB-X509 client certificate authentication for source, target (direct tunnel) and checkpoint connections' in alibaba/MongoShake
+2026-11-30 10:13:39 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-11-30 10:13:30 | ⭐️ Fudong-Sun starred alibaba/spring-ai-alibaba
+2026-11-30 10:13:29 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-11-30 10:13:29 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-11-30 10:13:14 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-11-30 10:13:09 | ⭐️ YOCdot starred alibaba/open-code-review
+2026-11-30 10:12:46 | ⭐️ junghunchoi starred alibaba/open-code-review
+2026-11-30 10:12:45 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-11-30 10:12:24 | ⭐️ hohq starred alibaba/open-code-review
+2026-11-30 10:12:05 | 💬 zhongli-james created issue '修复 Pebble spool 重启后停止回放及切换时漏同步的问题' in alibaba/MongoShake
+2026-11-30 10:09:35 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-11-30 10:09:33 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-11-30 10:09:27 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-11-30 10:08:26 | 🐛 ralf0131 labeled issue in alibaba/loongsuite-pilot: 'Windows installs collect no qodercli / qoderclicn token usage (no interception lifecycle in installer-opensource.ps1)'
+2026-11-30 10:08:26 | 🐛 ralf0131 labeled issue in alibaba/loongsuite-pilot: 'QwenWork/QoderWork 开发态继承 Pilot runtime override 后初始化超时'
+2026-11-30 10:08:26 | 🐛 ralf0131 labeled issue in alibaba/loongsuite-pilot: 'QwenWork/QoderWork 开发态继承 Pilot runtime override 后初始化超时'
+2026-11-30 10:07:43 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-11-30 10:07:30 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-11-30 10:07:24 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-11-30 10:07:04 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-11-30 10:07:04 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-11-30 09:24:31 | 🔹 claude performed GollumEvent on daqifi/daqifi-nyquist-firmware
+2026-11-30 09:24:31 | 🔹 claude performed GollumEvent on daqifi/daqifi-nyquist-firmware
+2026-11-30 09:03:53 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-11-30 09:03:53 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-11-30 08:13:07 | 💬 codecov created issue 'fix(gr): canonicalize connectivity matrix to CSR in interaction_matrix' in scverse/squidpy
+2026-11-29 22:22:54 | 🚀 knedlsepp pushed to knedlsepp/projekt8a
+    - [729210f] (expanded) Duel: head-to-head record per opponent, stored on the device (stable player id)
+2026-11-29 21:15:42 | ⭐️ opensourceaitech starred bowang-lab/scGPT
+2026-11-29 17:59:53 | 🐛 lhhunghimself labeled issue in macs3-project/MACS: 'Bug: `callpeak -f FRAG`: after a pile of more than 2^24 window weights, local lambda is lost for the rest of the chromosome (single-precision running sum)'
+2026-11-29 17:59:53 | 🐛 lhhunghimself opened issue in macs3-project/MACS: 'Bug: `callpeak -f FRAG`: after a pile of more than 2^24 window weights, local lambda is lost for the rest of the chromosome (single-precision running sum)'
+2026-11-29 16:43:02 | 🍴 truong128 forked bowang-lab/scGPT
+2026-11-29 12:59:41 | 🍴 truong128 forked macs3-project/MACS
+2026-11-29 11:25:17 | 🚀 sokrypton pushed to sokrypton/alphafold
+    - [b1ea6b2] (expanded) Triangle attention's ending node as row attention over a transposed projection (colabfold_kernels' transposed_slab)
+2026-11-29 04:56:23 | ⭐️ stef41 starred davidliwei/awesome-CRISPR

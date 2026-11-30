@@ -1,0 +1,240 @@
+[
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "YOCdot",
+      "hohq",
+      "junghunchoi"
+    ],
+    "event": "star",
+    "stars": 57265,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/spring-ai-alibaba",
+    "who": [
+      "Acerola-1",
+      "Fudong-Sun"
+    ],
+    "event": "mixed",
+    "stars": 11195,
+    "language": "Java",
+    "description": "Agentic AI Framework for Java Developers",
+    "url": "https://github.com/alibaba/spring-ai-alibaba"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM",
+    "who": [
+      "fightroad"
+    ],
+    "event": "star",
+    "stars": 4461,
+    "language": "Jupyter Notebook",
+    "description": "Segment Anything in Medical Images",
+    "url": "https://github.com/bowang-lab/MedSAM"
+  },
+  {
+    "full_name": "alibaba/MongoShake",
+    "who": [
+      "SisyphusSQ",
+      "zhongli-james"
+    ],
+    "event": "issue",
+    "stars": 1826,
+    "language": "Go",
+    "description": "MongoShake is a universal data replication platform based on MongoDB's oplog. Redundant replication and active-active replication are two most important functions. 基于mongodb oplog的集群复制工具，可以满足迁移和同步的需求，进一步实现灾备和多活功能。",
+    "url": "https://github.com/alibaba/MongoShake"
+  },
+  {
+    "full_name": "bowang-lab/scGPT",
+    "who": [
+      "opensourceaitech",
+      "truong128"
+    ],
+    "event": "mixed",
+    "stars": 1680,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/bowang-lab/scGPT"
+  },
+  {
+    "full_name": "alibaba/rtp-llm",
+    "who": [
+      "rtp-llm-review-bot"
+    ],
+    "event": "mixed",
+    "stars": 1403,
+    "language": "Python",
+    "description": "RTP-LLM: Alibaba's high-performance LLM inference engine for diverse applications.",
+    "url": "https://github.com/alibaba/rtp-llm"
+  },
+  {
+    "full_name": "bowang-lab/MedRAX",
+    "who": [
+      "ITKAW75",
+      "agentbehaviorbench"
+    ],
+    "event": "mixed",
+    "stars": 1256,
+    "language": "Python",
+    "description": "MedRAX: Medical Reasoning Agent for Chest X-ray - ICML 2025",
+    "url": "https://github.com/bowang-lab/MedRAX"
+  },
+  {
+    "full_name": "macs3-project/MACS",
+    "who": [
+      "lhhunghimself",
+      "truong128"
+    ],
+    "event": "mixed",
+    "stars": 791,
+    "language": "Python",
+    "description": "MACS -- Model-based Analysis of ChIP-Seq",
+    "url": "https://github.com/macs3-project/MACS"
+  },
+  {
+    "full_name": "scverse/squidpy",
+    "who": [
+      "codecov"
+    ],
+    "event": "issue",
+    "stars": 618,
+    "language": "Python",
+    "description": "Spatial Single Cell Analysis in Python",
+    "url": "https://github.com/scverse/squidpy"
+  },
+  {
+    "full_name": "davidliwei/awesome-CRISPR",
+    "who": [
+      "stef41"
+    ],
+    "event": "star",
+    "stars": 587,
+    "language": "",
+    "description": "List of software/websites/databases/other stuff for genome engineering",
+    "url": "https://github.com/davidliwei/awesome-CRISPR"
+  },
+  {
+    "full_name": "Genentech/gReLU",
+    "who": [
+      "kroy3"
+    ],
+    "event": "mixed",
+    "stars": 367,
+    "language": "Python",
+    "description": "gReLU is a python library to train, interpret, and apply deep learning models to DNA sequences.",
+    "url": "https://github.com/Genentech/gReLU"
+  },
+  {
+    "full_name": "alibaba/loongsuite-pilot",
+    "who": [
+      "ralf0131"
+    ],
+    "event": "issue",
+    "stars": 270,
+    "language": "TypeScript",
+    "description": "Local-first telemetry collector for AI coding agents — unified OpenTelemetry events for Claude Code, Codex, Cursor and more. Token usage, cost, traces and security audit, exported anywhere.",
+    "url": "https://github.com/alibaba/loongsuite-pilot"
+  },
+  {
+    "full_name": "Genentech/SpatialAgent",
+    "who": [
+      "MedCAI"
+    ],
+    "event": "star",
+    "stars": 226,
+    "language": "Python",
+    "description": "A harness for spatial biology",
+    "url": "https://github.com/Genentech/SpatialAgent"
+  },
+  {
+    "full_name": "bowang-lab/BioReason-Pro",
+    "who": [
+      "Adibvafa"
+    ],
+    "event": "issue",
+    "stars": 130,
+    "language": "Jupyter Notebook",
+    "description": "BioReason-Pro: Advancing Protein Function Prediction with Multimodal Biological Reasoning",
+    "url": "https://github.com/bowang-lab/BioReason-Pro"
+  },
+  {
+    "full_name": "Genentech/PRESAGE",
+    "who": [
+      "himoto"
+    ],
+    "event": "star",
+    "stars": 14,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Genentech/PRESAGE"
+  },
+  {
+    "full_name": "Genentech/phase1b",
+    "who": [
+      "kroy3"
+    ],
+    "event": "mixed",
+    "stars": 11,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/Genentech/phase1b"
+  },
+  {
+    "full_name": "daqifi/daqifi-nyquist-firmware",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 5,
+    "language": "C",
+    "description": "Firmware that runs on DAQiFi Devices",
+    "url": "https://github.com/daqifi/daqifi-nyquist-firmware"
+  },
+  {
+    "full_name": "sokrypton/alphafold",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "push",
+    "stars": 2,
+    "language": "Python",
+    "description": "Open source code for AlphaFold.",
+    "url": "https://github.com/sokrypton/alphafold"
+  },
+  {
+    "full_name": "QwenWork/QoderWork",
+    "who": [
+      "ralf0131"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "Hebbe1234/HomeServer",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Hebbe1234/HomeServer"
+  },
+  {
+    "full_name": "knedlsepp/projekt8a",
+    "who": [
+      "knedlsepp"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "TypeScript",
+    "description": "",
+    "url": "https://github.com/knedlsepp/projekt8a"
+  }
+]
