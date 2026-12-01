@@ -1,0 +1,65 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-01 17:30:56 | 💬 moinfar created issue 'Fix 0.2.1 to 0.2.2 gene_likelihood migration in port_to_scvi_tools' in theislab/DRVI
+2026-12-01 17:10:05 | ⭐️ Lihaoyu-cool starred theislab/ehrapy
+2026-12-01 15:32:28 | 🚀 eroell pushed to theislab/ehrapy
+    - [b4cf0f5] (expanded) Leave missing `groupby` values out of the `stratified_table_one` groups (#1229)
+2026-12-01 15:32:26 | 🔀 chenyangsu merged PR in theislab/ehrapy
+2026-12-01 15:32:18 | 🔹 eroell performed PullRequestReviewEvent on theislab/ehrapy
+2026-12-01 14:59:18 | 💬 github-actions created issue 'add PRIME analysis with NUTS NONMEM comparison' in Genentech/jmpost
+2026-12-01 14:59:14 | 💬 github-actions created issue 'add PRIME analysis with NUTS NONMEM comparison' in Genentech/jmpost
+2026-12-01 14:53:19 | ⭐️ mtsmxd starred bowang-lab/EchoJEPA
+2026-12-01 14:52:41 | ⭐️ mtsmxd starred bowang-lab/BioReason-Pro
+2026-12-01 14:52:30 | ⭐️ mtsmxd starred bowang-lab/CryoDINO
+2026-12-01 14:07:57 | 🔀 danielinteractive opened PR in Genentech/jmpost
+2026-12-01 13:53:14 | ⭐️ Taylor3691 starred bowang-lab/MedSAM
+2026-12-01 13:48:50 | ⭐️ CHENyiru3 starred bowang-lab/scGPT
+2026-12-01 12:21:02 | ⭐️ Pablo-Press-Zz starred bowang-lab/CryoDINO
+2026-12-01 10:55:11 | 🆕 sebastianbirk created branch 'review/gene-panel-training-genes' at Lotfollahi-lab/terra-reproducibility
+2026-12-01 10:44:46 | 🚀 aboyounp-gne pushed to Genentech/MultiAssaySpatialExperiment
+    - [3006b07] (expanded) Make the tests of the readers of components test them
+2026-12-01 09:41:39 | 🚀 aboyounp-gne pushed to Genentech/BiocDuckDB
+    - [0eb82ab] (expanded) Read a raster only from inside its own directory, or from a Zarr store
+2026-12-01 09:20:22 | ⭐️ HongkunSun starred Genentech/MMFM
+2026-12-01 06:37:24 | 🚀 pre-commit-ci pushed to theislab/interscale
+    - [7e28f13] (expanded)  auto fixes from pre-commit.com hooks
+2026-12-01 06:19:50 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-01 06:19:39 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-01 06:17:43 | 🔹 DabinJeong performed DeleteEvent on Lotfollahi-lab/SIGMMA
+2026-12-01 06:17:19 | 🔹 DabinJeong performed DeleteEvent on Lotfollahi-lab/SIGMMA
+2026-12-01 06:12:16 | 🚀 DabinJeong pushed to Lotfollahi-lab/SIGMMA
+    - [7ef14a3] (expanded) Merge pull request #73 from Lotfollahi-lab/refactor/remove-legacy-graph-layers
+2026-12-01 06:12:14 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-01 06:11:25 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-01 06:11:14 | 🆕 DabinJeong created branch 'refactor/remove-legacy-graph-layers' at Lotfollahi-lab/SIGMMA
+2026-12-01 06:09:33 | ⭐️ Wangyixinxin starred Genentech/MMFM
+2026-12-01 05:28:50 | 🔀 joshua-gould opened PR in Genentech/scallops
+2026-12-01 05:09:01 | ⭐️ kamilm starred Genentech/pysummaries
+2026-12-01 03:58:27 | 🚀 pre-commit-ci pushed to theislab/mapqc
+    - [e86fc73] (expanded)  auto fixes from pre-commit.com hooks
+2026-12-01 03:58:11 | 🚀 pre-commit-ci pushed to theislab/CellFlow
+    - [3b287a3] (expanded)  auto fixes from pre-commit.com hooks
+2026-12-01 03:58:00 | 🚀 pre-commit-ci pushed to theislab/mapqc
+    - [81051c3] (expanded)  pre-commit autoupdate
+2026-12-01 03:57:53 | 🚀 pre-commit-ci pushed to theislab/CellFlow
+    - [83a6ccf] (expanded)  pre-commit autoupdate
+2026-12-01 03:44:48 | 🚀 aboyounp-gne pushed to Genentech/DuckDBDataFrame
+    - [5b7285f] (expanded) Add resourceStamps(), write a per-row dimtbl for a lazy table, and bound sets of integer keys
+2026-12-01 03:43:31 | ⭐️ areatu starred bowang-lab/MedSAM
+2026-12-01 03:26:43 | 🚀 aboyounp-gne pushed to Genentech/DuckDBDataFrame
+    - [5c614fa] (expanded) Add resourceStamps(), write a per-row dimtbl for a lazy table, and bound sets of integer keys
+2026-12-01 03:17:32 | 🚀 inecik pushed to theislab/idtrack
+    - [8413d5a] (expanded) Add the vocabulary of every output and rename the conversion's interface
+2026-12-01 03:04:55 | 🚀 joshua-gould pushed to Genentech/scallops
+    - [724dc28] (expanded) Memory estimate
+2026-11-30 22:11:17 | 🚀 sebastianbirk pushed to Lotfollahi-lab/terra-reproducibility
+    - [9507434] (expanded) make_test_run_configs.py: --gpu_model pins the job to a GPU model
+2026-11-30 20:53:45 | ⭐️ kelvint0714-arch starred bowang-lab/EchoJEPA
+2026-11-30 15:39:34 | 🚀 eroell pushed to theislab/ehrapy
+    - [4a94216] (expanded) `Plot scores, events and markers in ep.pl.timeseries, and add the ICU labels tutorial (#1230)
+2026-11-30 13:28:55 | ⭐️ Paranjayy starred bowang-lab/BioReason-Pro
+2026-11-30 09:32:39 | 🚀 inecik pushed to theislab/idtrack
+    - [ac7fd58] (expanded) Update
+2026-11-30 08:51:08 | 💬 Adibvafa created issue 'Is it possible to also release the prompt used for each protein in protein_catalogue that used to generate the `generation`?' in bowang-lab/BioReason-Pro
+2026-11-30 08:51:08 | 🐛 Adibvafa closed issue in bowang-lab/BioReason-Pro: 'Is it possible to also release the prompt used for each protein in protein_catalogue that used to generate the `generation`?'
+2026-11-30 05:58:13 | 🍴 agentbehaviorbench forked bowang-lab/MedRAX

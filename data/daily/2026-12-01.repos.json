@@ -1,0 +1,609 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257367,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "CLAassistant",
+      "bannert1337",
+      "github-actions",
+      "hang333",
+      "leochoo",
+      "lizhengfeng101",
+      "luanluan1",
+      "xianshujun"
+    ],
+    "event": "mixed",
+    "stars": 57601,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/nacos",
+    "who": [
+      "linghengqian"
+    ],
+    "event": "issue",
+    "stars": 33551,
+    "language": "Java",
+    "description": "an easy-to-use dynamic service discovery, configuration and service management platform for building AI cloud native applications.",
+    "url": "https://github.com/alibaba/nacos"
+  },
+  {
+    "full_name": "alibaba/canal",
+    "who": [
+      "agapple",
+      "vasiliy-mikhailov"
+    ],
+    "event": "mixed",
+    "stars": 29755,
+    "language": "Java",
+    "description": "阿里巴巴 MySQL binlog 增量订阅&消费组件 ",
+    "url": "https://github.com/alibaba/canal"
+  },
+  {
+    "full_name": "alibaba/DataX",
+    "who": [
+      "dingxiaobo"
+    ],
+    "event": "issue",
+    "stars": 17400,
+    "language": "Java",
+    "description": "DataX是阿里云DataWorks数据集成的开源版本。",
+    "url": "https://github.com/alibaba/DataX"
+  },
+  {
+    "full_name": "HeyPuter/everything",
+    "who": [
+      "huangy10"
+    ],
+    "event": "star",
+    "stars": 10137,
+    "language": "JavaScript",
+    "description": "We're rebuilding and open-sourcing the world’s software from scratch.",
+    "url": "https://github.com/HeyPuter/everything"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM",
+    "who": [
+      "Taylor3691",
+      "areatu"
+    ],
+    "event": "star",
+    "stars": 4463,
+    "language": "Jupyter Notebook",
+    "description": "Segment Anything in Medical Images",
+    "url": "https://github.com/bowang-lab/MedSAM"
+  },
+  {
+    "full_name": "scverse/scanpy",
+    "who": [
+      "flying-sheep"
+    ],
+    "event": "mixed",
+    "stars": 2628,
+    "language": "Python",
+    "description": "Single-cell analysis in Python. Scales to >100M cells.",
+    "url": "https://github.com/scverse/scanpy"
+  },
+  {
+    "full_name": "bowang-lab/scGPT",
+    "who": [
+      "CHENyiru3"
+    ],
+    "event": "star",
+    "stars": 1681,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/bowang-lab/scGPT"
+  },
+  {
+    "full_name": "alibaba/rtp-llm",
+    "who": [
+      "rtp-llm-review-bot",
+      "wht21"
+    ],
+    "event": "mixed",
+    "stars": 1404,
+    "language": "Python",
+    "description": "RTP-LLM: Alibaba's high-performance LLM inference engine for diverse applications.",
+    "url": "https://github.com/alibaba/rtp-llm"
+  },
+  {
+    "full_name": "theislab/single-cell-best-practices",
+    "who": [
+      "felipeg210303"
+    ],
+    "event": "star",
+    "stars": 1308,
+    "language": "Jupyter Notebook",
+    "description": "https://www.sc-best-practices.org",
+    "url": "https://github.com/theislab/single-cell-best-practices"
+  },
+  {
+    "full_name": "bowang-lab/MedRAX",
+    "who": [
+      "agentbehaviorbench"
+    ],
+    "event": "fork",
+    "stars": 1256,
+    "language": "Python",
+    "description": "MedRAX: Medical Reasoning Agent for Chest X-ray - ICML 2025",
+    "url": "https://github.com/bowang-lab/MedRAX"
+  },
+  {
+    "full_name": "harbor-framework/terminal-bench-science",
+    "who": [
+      "EperLuo",
+      "HelloWorldLTY"
+    ],
+    "event": "issue",
+    "stars": 990,
+    "language": "Python",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/harbor-framework/terminal-bench-science"
+  },
+  {
+    "full_name": "scverse/anndata",
+    "who": [
+      "flying-sheep"
+    ],
+    "event": "mixed",
+    "stars": 787,
+    "language": "Python",
+    "description": "Annotated data.",
+    "url": "https://github.com/scverse/anndata"
+  },
+  {
+    "full_name": "scverse/PyDESeq2",
+    "who": [
+      "bennybuoy",
+      "chenyangsu",
+      "codecov-commenter"
+    ],
+    "event": "mixed",
+    "stars": 770,
+    "language": "Python",
+    "description": "A Python implementation of the DESeq2 pipeline.",
+    "url": "https://github.com/scverse/PyDESeq2"
+  },
+  {
+    "full_name": "OmicsML/awesome-foundation-model-single-cell-papers",
+    "who": [
+      "hrybiollm"
+    ],
+    "event": "star",
+    "stars": 612,
+    "language": "",
+    "description": "",
+    "url": "https://github.com/OmicsML/awesome-foundation-model-single-cell-papers"
+  },
+  {
+    "full_name": "davidliwei/awesome-CRISPR",
+    "who": [
+      "LPford71"
+    ],
+    "event": "mixed",
+    "stars": 587,
+    "language": "",
+    "description": "List of software/websites/databases/other stuff for genome engineering",
+    "url": "https://github.com/davidliwei/awesome-CRISPR"
+  },
+  {
+    "full_name": "scverse/rapids-singlecell",
+    "who": [
+      "Intron7",
+      "github-actions"
+    ],
+    "event": "pr",
+    "stars": 413,
+    "language": "Python",
+    "description": "rapids-singlecell: GPU-accelerated framework for scRNA analysis",
+    "url": "https://github.com/scverse/rapids-singlecell"
+  },
+  {
+    "full_name": "theislab/ehrapy",
+    "who": [
+      "Lihaoyu-cool",
+      "chenyangsu",
+      "eroell"
+    ],
+    "event": "mixed",
+    "stars": 376,
+    "language": "Python",
+    "description": "Electronic Health Record Analysis with Python.",
+    "url": "https://github.com/theislab/ehrapy"
+  },
+  {
+    "full_name": "scverse/pertpy",
+    "who": [
+      "Zethson",
+      "chenyangsu"
+    ],
+    "event": "mixed",
+    "stars": 362,
+    "language": "Python",
+    "description": "Single-cell perturbation analysis",
+    "url": "https://github.com/scverse/pertpy"
+  },
+  {
+    "full_name": "bowang-lab/EchoJEPA",
+    "who": [
+      "kelvint0714-arch",
+      "mtsmxd"
+    ],
+    "event": "star",
+    "stars": 359,
+    "language": "Python",
+    "description": "EchoJEPA: A Latent Predictive Foundation Model for Echocardiography",
+    "url": "https://github.com/bowang-lab/EchoJEPA"
+  },
+  {
+    "full_name": "theislab/CellFlow",
+    "who": [
+      "pre-commit-ci"
+    ],
+    "event": "push",
+    "stars": 172,
+    "language": "Python",
+    "description": "Modeling complex perturbations with CellFlow",
+    "url": "https://github.com/theislab/CellFlow"
+  },
+  {
+    "full_name": "bowang-lab/BioReason-Pro",
+    "who": [
+      "Adibvafa",
+      "Paranjayy",
+      "mtsmxd"
+    ],
+    "event": "mixed",
+    "stars": 132,
+    "language": "Jupyter Notebook",
+    "description": "BioReason-Pro: Advancing Protein Function Prediction with Multimodal Biological Reasoning",
+    "url": "https://github.com/bowang-lab/BioReason-Pro"
+  },
+  {
+    "full_name": "theislab/DRVI",
+    "who": [
+      "moinfar"
+    ],
+    "event": "issue",
+    "stars": 85,
+    "language": "Python",
+    "description": "Unsupervised Deep Disentangled Representation of Single-Cell Omics",
+    "url": "https://github.com/theislab/DRVI"
+  },
+  {
+    "full_name": "Genentech/pysummaries",
+    "who": [
+      "kamilm"
+    ],
+    "event": "star",
+    "stars": 40,
+    "language": "Python",
+    "description": "Generate beautiful summary tables from pandas, polars or pyarrow dataframes",
+    "url": "https://github.com/Genentech/pysummaries"
+  },
+  {
+    "full_name": "Genentech/MMFM",
+    "who": [
+      "HongkunSun",
+      "Wangyixinxin"
+    ],
+    "event": "star",
+    "stars": 32,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/Genentech/MMFM"
+  },
+  {
+    "full_name": "scverse/scverse-tutorials",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 24,
+    "language": "Python",
+    "description": "Tutorials for learning scverse",
+    "url": "https://github.com/scverse/scverse-tutorials"
+  },
+  {
+    "full_name": "scverse/acumen",
+    "who": [
+      "Zethson"
+    ],
+    "event": "pr",
+    "stars": 20,
+    "language": "Python",
+    "description": "A toolkit to test, validate, and improve agentic skills for python packages.",
+    "url": "https://github.com/scverse/acumen"
+  },
+  {
+    "full_name": "Genentech/jmpost",
+    "who": [
+      "danielinteractive",
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 17,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/Genentech/jmpost"
+  },
+  {
+    "full_name": "Genentech/scallops",
+    "who": [
+      "joshua-gould"
+    ],
+    "event": "mixed",
+    "stars": 16,
+    "language": "Python",
+    "description": "SCALLOPS (Scalable Library for Optical Pooled Screens) is a comprehensive Python package designed to streamline and scale the analysis of Optical Pooled Screens (OPS) for biological data. ",
+    "url": "https://github.com/Genentech/scallops"
+  },
+  {
+    "full_name": "scverse/fast-array-utils",
+    "who": [
+      "flying-sheep"
+    ],
+    "event": "issue",
+    "stars": 15,
+    "language": "Python",
+    "description": "Fast array utilities",
+    "url": "https://github.com/scverse/fast-array-utils"
+  },
+  {
+    "full_name": "theislab/interscale",
+    "who": [
+      "pre-commit-ci"
+    ],
+    "event": "push",
+    "stars": 14,
+    "language": "Python",
+    "description": "InterScale: multi-scale cellular interaction analysis model for spatial transcriptomics",
+    "url": "https://github.com/theislab/interscale"
+  },
+  {
+    "full_name": "theislab/idtrack",
+    "who": [
+      "inecik"
+    ],
+    "event": "push",
+    "stars": 13,
+    "language": "Python",
+    "description": "Cross-temporal and cross-database biological identifier mapping: converts gene identifiers across Ensembl releases, genome assemblies and databases, and shows the path behind every answer",
+    "url": "https://github.com/theislab/idtrack"
+  },
+  {
+    "full_name": "theislab/mapqc",
+    "who": [
+      "pre-commit-ci"
+    ],
+    "event": "push",
+    "stars": 12,
+    "language": "Python",
+    "description": "MapQC - a metric for the evaluation of single-cell query-to-reference mappings",
+    "url": "https://github.com/theislab/mapqc"
+  },
+  {
+    "full_name": "scverse/session-info2",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 10,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/scverse/session-info2"
+  },
+  {
+    "full_name": "Mic92/auto-merge",
+    "who": [
+      "Mic92"
+    ],
+    "event": "pr",
+    "stars": 9,
+    "language": "TypeScript",
+    "description": "A GitHub action that will automatically approve and merge pull requests based on configurable rules.",
+    "url": "https://github.com/Mic92/auto-merge"
+  },
+  {
+    "full_name": "Lotfollahi-lab/terra-reproducibility",
+    "who": [
+      "sebastianbirk"
+    ],
+    "event": "mixed",
+    "stars": 8,
+    "language": "Jupyter Notebook",
+    "description": "Reproducible analyses for the TERRA manuscript",
+    "url": "https://github.com/Lotfollahi-lab/terra-reproducibility"
+  },
+  {
+    "full_name": "Genentech/BiocDuckDB",
+    "who": [
+      "aboyounp-gne"
+    ],
+    "event": "push",
+    "stars": 5,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/Genentech/BiocDuckDB"
+  },
+  {
+    "full_name": "bowang-lab/CryoDINO",
+    "who": [
+      "Pablo-Press-Zz",
+      "mtsmxd"
+    ],
+    "event": "star",
+    "stars": 4,
+    "language": "Jupyter Notebook",
+    "description": "  3DINO pretraining on Cryo-electron tomograms with fine-tuning for particle and organelle identification using cutting-edge decoders.                                                                                          ",
+    "url": "https://github.com/bowang-lab/CryoDINO"
+  },
+  {
+    "full_name": "MoseleyBioinformaticsLab/recount3",
+    "who": [
+      "jkanche"
+    ],
+    "event": "issue",
+    "stars": 3,
+    "language": "Python",
+    "description": "Python package providing API and CLI access to recount3",
+    "url": "https://github.com/MoseleyBioinformaticsLab/recount3"
+  },
+  {
+    "full_name": "scverse/pandas-uuid",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 3,
+    "language": "Python",
+    "description": "Pandas ExtensionArray / ExtensionDType for UUID",
+    "url": "https://github.com/scverse/pandas-uuid"
+  },
+  {
+    "full_name": "immcantation/alakazam",
+    "who": [
+      "ssnn-airr"
+    ],
+    "event": "issue",
+    "stars": 3,
+    "language": "R",
+    "description": "Alakazam is part of the Immcantation analysis framework for Adaptive Immune Receptor Repertoire sequencing (AIRR-seq) and provides a set of tools to investigate lymphocyte receptor clonal lineages, diversity, gene usage, and other repertoire level properties, with a focus on high-throughput immunoglobulin (Ig) sequencing.",
+    "url": "https://github.com/immcantation/alakazam"
+  },
+  {
+    "full_name": "BiocPy/pybiocfilecache",
+    "who": [
+      "jkanche"
+    ],
+    "event": "mixed",
+    "stars": 2,
+    "language": "Python",
+    "description": "Python implementation of the BiocFileCache R package",
+    "url": "https://github.com/BiocPy/pybiocfilecache"
+  },
+  {
+    "full_name": "Lotfollahi-lab/SIGMMA",
+    "who": [
+      "DabinJeong"
+    ],
+    "event": "pr",
+    "stars": 2,
+    "language": "Python",
+    "description": "SIGMMA: Multi-scale multi-modal model to link H&E image and spatial transcriptome",
+    "url": "https://github.com/Lotfollahi-lab/SIGMMA"
+  },
+  {
+    "full_name": "Genentech/DuckDBDataFrame",
+    "who": [
+      "aboyounp-gne"
+    ],
+    "event": "push",
+    "stars": 2,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/Genentech/DuckDBDataFrame"
+  },
+  {
+    "full_name": "scverse/cookiecutter-scverse-presentation",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 2,
+    "language": "",
+    "description": "Introduction to our template",
+    "url": "https://github.com/scverse/cookiecutter-scverse-presentation"
+  },
+  {
+    "full_name": "Genentech/MultiAssaySpatialExperiment",
+    "who": [
+      "aboyounp-gne"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/Genentech/MultiAssaySpatialExperiment"
+  },
+  {
+    "full_name": "immcantation/users-meeting",
+    "who": [
+      "ssnn-airr"
+    ],
+    "event": "mixed",
+    "stars": 1,
+    "language": "HTML",
+    "description": "Immcantation Users Meeting",
+    "url": "https://github.com/immcantation/users-meeting"
+  },
+  {
+    "full_name": "scverse/repo-health",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 1,
+    "language": "Python",
+    "description": "Automated checks for security and consistency on scverse.org github repositories",
+    "url": "https://github.com/scverse/repo-health"
+  },
+  {
+    "full_name": "immcantation/enchantr",
+    "who": [
+      "Vivian0105",
+      "ggabernet"
+    ],
+    "event": "mixed",
+    "stars": 1,
+    "language": "R",
+    "description": "enchantR provides additional quality control and reporting functions for other R packages in the Immcantation framework and is part of the magic behind nf-co.re/airrflow, a start-to-finish Nextflow pipeline to analyze AIRR-seq data.",
+    "url": "https://github.com/immcantation/enchantr"
+  },
+  {
+    "full_name": "HelloWorldLTY/terminal-bench-science",
+    "who": [
+      "HelloWorldLTY"
+    ],
+    "event": "branch",
+    "stars": 0,
+    "language": "",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/HelloWorldLTY/terminal-bench-science"
+  },
+  {
+    "full_name": "immcantation/presto",
+    "who": [
+      "ggabernet"
+    ],
+    "event": "mixed",
+    "stars": 0,
+    "language": "Python",
+    "description": "pRESTO is part of the Immcantation analysis framework for Adaptive Immune Receptor Repertoire sequencing (AIRR-seq). pRESTO is a bioinformatics toolkit for processing high-throughput lymphocyte receptor sequencing data.",
+    "url": "https://github.com/immcantation/presto"
+  },
+  {
+    "full_name": "michaelliao/fpga-tools",
+    "who": [
+      "michaelliao"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/michaelliao/fpga-tools"
+  }
+]

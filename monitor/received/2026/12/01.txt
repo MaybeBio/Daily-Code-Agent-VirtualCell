@@ -1,0 +1,120 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-01 17:40:36 | ⭐️ xianshujun starred alibaba/open-code-review
+2026-12-01 17:40:14 | 💬 wht21 created issue 'Add GLM5 host-backed KV pooling and overlap' in alibaba/rtp-llm
+2026-12-01 17:40:06 | 🐛 linghengqian opened issue in alibaba/nacos: '[Native] Decide who maintains third-party reachability metadata: Nacos or upstream'
+2026-12-01 17:40:03 | 🐛 linghengqian opened issue in alibaba/nacos: '[Native] Automate reachability metadata maintenance and move Native support into dedicated modules'
+2026-12-01 17:39:19 | 💬 agapple created issue 'Use Long.compare in EntryPosition.compareTo to avoid int overflow' in alibaba/canal
+2026-12-01 17:39:14 | 🔀 vasiliy-mikhailov merged PR in alibaba/canal
+2026-12-01 17:38:18 | ⭐️ hang333 starred alibaba/open-code-review
+2026-12-01 17:38:08 | 🔀 vasiliy-mikhailov merged PR in alibaba/canal
+2026-12-01 17:37:30 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-01 17:37:25 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-01 17:36:59 | 💬 github-actions created issue 'feat(telemetry): propagate trace context to LLM HTTP requests' in alibaba/open-code-review
+2026-12-01 17:36:24 | 💬 CLAassistant created issue 'feat(telemetry): propagate trace context to LLM HTTP requests' in alibaba/open-code-review
+2026-12-01 17:36:16 | 🔀 bannert1337 opened PR in alibaba/open-code-review
+2026-12-01 17:36:13 | ⭐️ luanluan1 starred alibaba/open-code-review
+2026-12-01 17:35:28 | 🔀 Mic92 merged PR in Mic92/auto-merge
+2026-12-01 17:34:26 | ⭐️ leochoo starred alibaba/open-code-review
+2026-12-01 17:34:12 | 🐛 lizhengfeng101 opened issue in alibaba/open-code-review: 'feat(raw): include analysis HTTP attempts in the review capture and identify analysis tasks'
+2026-12-01 17:34:10 | 🐛 lizhengfeng101 labeled issue in alibaba/open-code-review: 'feat(raw): include analysis HTTP attempts in the review capture and identify analysis tasks'
+2026-12-01 17:33:48 | 🔀 Mic92 opened PR in Mic92/auto-merge
+2026-12-01 17:33:40 | 🐛 dingxiaobo closed issue in alibaba/DataX: 'Datax传入插件中的数据是数据库中对应字段的一整列数据还是单独一条数据'
+2026-12-01 17:33:37 | 💬 dingxiaobo created issue 'Datax传入插件中的数据是数据库中对应字段的一整列数据还是单独一条数据' in alibaba/DataX
+2026-12-01 17:33:33 | 💬 dingxiaobo created issue '作业json找不到完整教程' in alibaba/DataX
+2026-12-01 17:33:30 | 🐛 dingxiaobo closed issue in alibaba/DataX: '现在最新版本支持华为的gauss商业版本的吗？gauss100，gauss200这种'
+2026-12-01 17:33:27 | 💬 dingxiaobo created issue '现在最新版本支持华为的gauss商业版本的吗？gauss100，gauss200这种' in alibaba/DataX
+2026-12-01 17:33:27 | 🐛 dingxiaobo closed issue in alibaba/DataX: 'sqlver不支持字段类型 datetimeoffset'
+2026-12-01 17:33:21 | 💬 dingxiaobo created issue 'sqlver不支持字段类型 datetimeoffset' in alibaba/DataX
+2026-12-01 17:33:18 | 🐛 dingxiaobo closed issue in alibaba/DataX: 'MONGODB集群抽数为什么自动从从结点跳转到主结点？'
+2026-12-01 17:33:15 | 💬 dingxiaobo created issue 'MONGODB集群抽数为什么自动从从结点跳转到主结点？' in alibaba/DataX
+2026-12-01 17:33:12 | 🐛 dingxiaobo closed issue in alibaba/DataX: '请问支持不同编码数据库之间的数据同步吗'
+2026-12-01 17:33:09 | 💬 dingxiaobo created issue '请问支持不同编码数据库之间的数据同步吗' in alibaba/DataX
+2026-12-01 17:32:50 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-01 17:32:14 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-01 17:30:07 | 🔀 Mic92 merged PR in Mic92/auto-merge
+2026-12-01 17:29:36 | 🔀 Mic92 opened PR in Mic92/auto-merge
+2026-12-01 17:29:03 | 💬 flying-sheep created issue 'Fix diffmap plotting' in scverse/scanpy
+2026-12-01 17:26:59 | 🔀 Mic92 merged PR in Mic92/auto-merge
+2026-12-01 17:26:57 | 🔀 Mic92 merged PR in Mic92/auto-merge
+2026-12-01 17:26:31 | 🔀 Mic92 opened PR in Mic92/auto-merge
+2026-12-01 17:23:52 | 💬 flying-sheep created issue 'Any interest in a new, lightweight, Rust-based, parallel, deterministic Leiden library?' in scverse/scanpy
+2026-12-01 17:23:05 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-01 17:22:53 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-01 17:21:13 | 🐛 flying-sheep unlabeled issue in scverse/scanpy: 'Any interest in a new, lightweight, Rust-based, parallel, deterministic Leiden library?'
+2026-12-01 17:21:08 | 🔀 Mic92 reopened PR in Mic92/auto-merge
+2026-12-01 17:19:34 | 💬 flying-sheep created issue '`packbits` for boolean types' in scverse/anndata
+2026-12-01 17:14:22 | 🔀 ssnn-airr merged PR in immcantation/users-meeting
+2026-12-01 17:14:03 | 🔀 ssnn-airr opened PR in immcantation/users-meeting
+2026-12-01 17:11:46 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-01 17:11:30 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-01 16:41:58 | 💬 flying-sheep created issue 'feat: exact, deterministic numba k-means (fast_array_utils.cluster)' in scverse/fast-array-utils
+2026-12-01 16:39:27 | 💬 flying-sheep created issue 'perf: avoid redundant copies when reading backed sparse matrices' in scverse/anndata
+2026-12-01 16:38:39 | 🔀 flying-sheep reopened PR in scverse/anndata
+2026-12-01 16:30:24 | 💬 codecov-commenter created issue 'Use replace_cooks consistently for argmax in cooks_outlier()' in scverse/PyDESeq2
+2026-12-01 16:29:39 | 💬 codecov-commenter created issue 'Respect contrast_vector sign and validate contrast in lfc_shrink()' in scverse/PyDESeq2
+2026-12-01 16:28:27 | 🔀 bennybuoy opened PR in scverse/PyDESeq2
+2026-12-01 16:27:49 | 🔀 bennybuoy opened PR in scverse/PyDESeq2
+2026-12-01 16:17:41 | 💬 codecov-commenter created issue 'Apply alt_hypothesis and lfc_null after contrast projection in wald_test() (Fixes #483)' in scverse/PyDESeq2
+2026-12-01 16:15:29 | 🔀 bennybuoy opened PR in scverse/PyDESeq2
+2026-12-01 16:02:16 | 🍴 chenyangsu forked scverse/pertpy
+2026-12-01 16:02:12 | 🍴 chenyangsu forked scverse/PyDESeq2
+2026-12-01 16:02:10 | 🔀 ssnn-airr merged PR in immcantation/users-meeting
+2026-12-01 16:00:19 | 🔀 dependabot labeled PR in scverse/repo-health
+2026-12-01 16:00:19 | 🔀 dependabot labeled PR in scverse/repo-health
+2026-12-01 16:00:19 | 🔀 dependabot opened PR in scverse/repo-health
+2026-12-01 16:00:12 | 🔀 dependabot merged PR in scverse/cookiecutter-scverse-presentation
+2026-12-01 16:00:09 | 🔀 dependabot merged PR in scverse/scverse-tutorials
+2026-12-01 16:00:08 | 🔀 dependabot merged PR in scverse/pandas-uuid
+2026-12-01 16:00:08 | 🔀 dependabot merged PR in scverse/session-info2
+2026-12-01 16:00:08 | 🔀 dependabot merged PR in scverse/cookiecutter-scverse-presentation
+2026-12-01 15:59:21 | 🔀 dependabot labeled PR in scverse/repo-health
+2026-12-01 15:59:21 | 🔀 dependabot labeled PR in scverse/repo-health
+2026-12-01 15:16:49 | 🔀 flying-sheep closed PR in scverse/scanpy
+2026-12-01 15:03:48 | ⭐️ hrybiollm starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-01 13:48:50 | ⭐️ CHENyiru3 starred bowang-lab/scGPT
+2026-12-01 11:47:16 | 🔀 LPford71 opened PR in davidliwei/awesome-CRISPR
+2026-12-01 11:45:45 | 🍴 LPford71 forked davidliwei/awesome-CRISPR
+2026-12-01 11:16:17 | 🍴 ggabernet forked immcantation/presto
+2026-12-01 10:46:46 | 🚀 ggabernet pushed to immcantation/presto
+    - [a18ebee] (expanded) add sequence to log
+2026-12-01 06:19:50 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-01 06:19:50 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-01 06:19:39 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-01 06:19:39 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-01 06:12:14 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-01 06:12:14 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-01 06:11:25 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-01 06:11:25 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-01 05:51:20 | 🚀 torvalds pushed to torvalds/linux
+    - [19cc08c] (expanded) Merge tag 'clk-fixes-for-linus-v7.4' of git://git.kernel.org/pub/scm/linux/kernel/git/clk/linux
+2026-12-01 02:54:54 | 🔀 ssnn-airr opened PR in immcantation/users-meeting
+2026-12-01 02:25:22 | ⭐️ felipeg210303 starred theislab/single-cell-best-practices
+2026-11-30 23:42:39 | 🔀 Vivian0105 merged PR in immcantation/enchantr
+2026-11-30 23:42:19 | 🔹 ggabernet performed PullRequestReviewEvent on immcantation/enchantr
+2026-11-30 23:23:15 | 🔀 Zethson opened PR in scverse/pertpy
+2026-11-30 23:16:02 | 🔀 Zethson merged PR in scverse/acumen
+2026-11-30 23:03:48 | 🔀 Vivian0105 opened PR in immcantation/enchantr
+2026-11-30 23:02:08 | 🆕 Vivian0105 created branch 'split_light' at immcantation/enchantr
+2026-11-30 20:55:33 | 🔀 Zethson opened PR in scverse/acumen
+2026-11-30 20:21:46 | 🚀 ssnn-airr pushed to immcantation/users-meeting
+    - [60ef6f6] (expanded) Add 2027 program, abstracts and program cards
+2026-11-30 18:37:35 | 🔹 Zethson performed DeleteEvent on scverse/pertpy
+2026-11-30 18:37:35 | 🐛 Zethson closed issue in scverse/pertpy: 'Paired differential-expression tests silently drop samples with missing paired_by IDs'
+2026-11-30 18:37:31 | 🔀 Zethson merged PR in scverse/pertpy
+2026-11-30 18:31:45 | 🔀 Zethson opened PR in scverse/pertpy
+2026-11-30 18:19:26 | 🐛 ssnn-airr opened issue in immcantation/alakazam: 'Look for a better example for `groupLightGenes`'
+2026-11-30 18:19:21 | 🐛 ssnn-airr labeled issue in immcantation/alakazam: 'Look for a better example for `groupLightGenes`'
+2026-11-30 18:18:54 | 💬 Zethson created issue 'Paired differential-expression tests silently drop samples with missing paired_by IDs' in scverse/pertpy
+2026-11-30 17:35:57 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-11-30 17:35:57 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-11-30 17:35:45 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-11-30 17:35:45 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-11-30 17:33:14 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-11-30 17:33:14 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-11-30 17:33:03 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-11-30 17:33:03 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-11-30 13:40:59 | ⭐️ huangy10 starred HeyPuter/everything
+2026-11-30 12:07:08 | 💬 EperLuo created issue '[TASK: Biology] Budgeted discovery of erythroid RNA-program perturbations' in harbor-framework/terminal-bench-science
+2026-11-30 08:19:44 | 🚀 michaelliao pushed to michaelliao/fpga-tools
+    - [961e585] (expanded) add iic port
