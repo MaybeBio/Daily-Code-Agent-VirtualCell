@@ -1,0 +1,135 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-03 00:10:04 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-03 00:10:04 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-03 00:07:58 | ⭐️ shabur1205-jpg starred alibaba/open-code-review
+2026-12-03 00:05:01 | ⭐️ blendend starred alibaba/MNN
+2026-12-02 23:59:36 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-02 23:58:02 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-02 23:58:00 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-02 23:57:41 | ⭐️ enzozsantana starred alibaba/open-code-review
+2026-12-02 23:57:39 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-02 23:57:02 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-02 23:56:03 | 🐛 philcunliffe closed issue in hyparam/hypaware: 'Antigravity plugins never activate on 1.56.0: manifests require ai-gateway ^0.1.0 but the bundled gateway is 2.0.0'
+2026-12-02 23:55:56 | ⭐️ jj210tx starred alibaba/open-code-review
+2026-12-02 23:54:52 | 🔀 LucaMarconato opened PR in scverse/spatialdata-spec
+2026-12-02 23:54:22 | 🔀 Serial-ATA unlabeled PR in stjude-rust-labs/sprocket
+2026-12-02 23:54:12 | 🔀 Serial-ATA labeled PR in stjude-rust-labs/sprocket
+2026-12-02 23:53:56 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-02 23:53:47 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-02 23:53:21 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-02 23:52:38 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-02 23:51:22 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-02 23:50:49 | ⭐️ engelju starred github/copilot-cli
+2026-12-02 23:50:14 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-02 23:50:00 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-02 23:49:25 | 🏷️  github-actions published release 3.2.0 in alibaba/tengine
+2026-12-02 23:45:58 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-02 23:44:59 | 🔀 dependabot labeled PR in scverse/benchmark
+2026-12-02 23:44:59 | 🔀 dependabot labeled PR in scverse/benchmark
+2026-12-02 23:44:59 | 🔀 dependabot opened PR in scverse/benchmark
+2026-12-02 23:44:27 | 💬 codecov-commenter created issue 'fix: apply lfc_null and the alternative hypothesis to the contrast' in scverse/PyDESeq2
+2026-12-02 23:43:04 | 🔀 Zethson opened PR in scverse/pertpy
+2026-12-02 23:43:04 | 🔀 Zethson opened PR in scverse/pertpy
+2026-12-02 23:42:25 | 🔀 Zethson opened PR in scverse/PyDESeq2
+2026-12-02 23:42:25 | 🔀 Zethson opened PR in scverse/PyDESeq2
+2026-12-02 23:42:03 | ⭐️ bhagesh-h starred theislab/single-cell-best-practices
+2026-12-02 23:39:48 | 💬 ilan-gold created issue 'Declare supported types in the `use` type' in scverse/scanpy
+2026-12-02 23:39:03 | 🔀 mweinelt labeled PR in NixOS/nixpkgs
+2026-12-02 23:39:03 | 🔀 mweinelt labeled PR in NixOS/nixpkgs
+2026-12-02 23:39:03 | 🔀 mweinelt opened PR in NixOS/nixpkgs
+2026-12-02 23:39:03 | 🔀 mweinelt labeled PR in NixOS/nixpkgs
+2026-12-02 23:39:03 | ⭐️ afh starred alibaba/sentinel-golang
+2026-12-02 23:39:00 | 🐛 ennian001 labeled issue in alibaba/spring-ai-alibaba: '[Question] java老哥发力呀'
+2026-12-02 23:39:00 | 🐛 ennian001 labeled issue in alibaba/spring-ai-alibaba: '[Question] java老哥发力呀'
+2026-12-02 23:38:59 | 🐛 ilan-gold unlabeled issue in scverse/scanpy: 'Declare supported types in the `use` type'
+2026-12-02 23:36:53 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-02 23:35:00 | ⭐️ orenkole starred alibaba/open-code-review
+2026-12-02 23:32:02 | 🔹 vjcitn performed PullRequestReviewEvent on vjcitn/learnMNIST
+2026-12-02 23:31:42 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-02 23:25:46 | 🔀 vjcitn opened PR in vjcitn/learnMNIST
+2026-12-02 23:24:31 | 🍴 vjcitn forked vjcitn/learnMNIST
+2026-12-02 23:24:21 | 🔀 Zethson merged PR in scverse/PyDESeq2
+2026-12-02 23:24:21 | 🔀 Zethson merged PR in scverse/PyDESeq2
+2026-12-02 23:20:56 | 💬 grst created issue 'Feature/gpu inference' in scverse/PyDESeq2
+2026-12-02 23:19:55 | 🔀 Zethson opened PR in scverse/PyDESeq2
+2026-12-02 23:19:55 | 🔀 Zethson opened PR in scverse/PyDESeq2
+2026-12-02 23:19:33 | 🔹 vjcitn performed PullRequestReviewEvent on vjcitn/learnMNIST
+2026-12-02 23:14:08 | 🔀 Zethson merged PR in scverse/PyDESeq2
+2026-12-02 23:14:08 | 🔀 Zethson merged PR in scverse/PyDESeq2
+2026-12-02 23:13:52 | 🔀 Zethson merged PR in scverse/PyDESeq2
+2026-12-02 23:13:52 | 🔀 Zethson merged PR in scverse/PyDESeq2
+2026-12-02 23:12:51 | 💬 Serial-ATA created issue 'test: update TES backend tests with a mocking library like `mockito`' in stjude-rust-labs/sprocket
+2026-12-02 23:08:35 | 🔀 mweinelt labeled PR in NixOS/nixpkgs
+2026-12-02 23:01:19 | 🔀 mweinelt labeled PR in NixOS/nixpkgs
+2026-12-02 23:01:19 | 🔀 mweinelt opened PR in NixOS/nixpkgs
+2026-12-02 22:53:50 | 💬 mikelove created issue 'Louder warning/message about outlier rate and missing covariates' in thelovelab/DESeq2
+2026-12-02 22:52:27 | 🔀 mikelove merged PR in thelovelab/DESeq2
+2026-12-02 22:52:13 | 🔀 mikelove opened PR in thelovelab/DESeq2
+2026-12-02 22:50:25 | 💬 mikelove created issue 'Louder warning/message about outlier rate and missing covariates' in thelovelab/DESeq2
+2026-12-02 22:49:58 | 💬 mikelove created issue 'Louder warning/message about outlier rate and missing covariates' in thelovelab/DESeq2
+2026-12-02 22:47:31 | 🔹 mikelove performed CommitCommentEvent on thelovelab/DESeq2
+2026-12-02 22:46:40 | 💬 HypForge created issue 'capture_gap fires briefly after an idle stretch, before the first telemetry batch arrives' in hyparam/hypaware
+2026-12-02 22:23:23 | 💬 premxpagar created issue 'test: update TES backend tests with a mocking library like `mockito`' in stjude-rust-labs/sprocket
+2026-12-02 22:20:16 | 🔹 claude performed GollumEvent on nickberardi/familyfi
+2026-12-02 22:10:38 | 🔹 claude performed GollumEvent on Garados007/Werewolf
+2026-12-02 22:02:20 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 22:01:33 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 22:00:57 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 21:59:21 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 21:58:19 | 🆕 Zethson created branch 'fix/lfc-shrink-replaced-counts' at scverse/PyDESeq2
+2026-12-02 21:58:16 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 21:57:29 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 21:57:01 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 21:55:54 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 21:55:46 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 21:54:34 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 21:53:05 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 21:51:00 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 21:49:52 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 21:46:49 | 💬 review-notebook-app created issue 'Plot only credible scCODA effects in the Zhang use case' in scverse/pertpy-tutorials
+2026-12-02 21:46:06 | 💬 Mic92 created issue 'bench: add Brix to the eval comparison' in numtide/iets
+2026-12-02 21:43:50 | 🍴 ayeletperes forked immcantation/scoper
+2026-12-02 21:12:20 | 🔀 mweinelt merged PR in NixOS/nixpkgs
+2026-12-02 20:39:33 | 🔹 claude performed GollumEvent on Garados007/Werewolf
+2026-12-02 20:38:46 | 🔹 claude performed GollumEvent on Garados007/Werewolf
+2026-12-02 20:18:11 | 🔹 Mic92 performed PullRequestReviewEvent on numtide/iets
+2026-12-02 19:41:49 | 🔹 mweinelt performed PullRequestReviewEvent on NixOS/nixpkgs
+2026-12-02 19:31:03 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-02 19:31:03 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-02 19:30:45 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-02 19:30:45 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-02 19:15:29 | 🔹 rtp-llm-review-bot performed PullRequestReviewCommentEvent on alibaba/rtp-llm
+2026-12-02 19:14:53 | 🔹 rtp-llm-review-bot performed PullRequestReviewCommentEvent on alibaba/rtp-llm
+2026-12-02 19:14:41 | 🔹 rtp-llm-review-bot performed PullRequestReviewCommentEvent on alibaba/rtp-llm
+2026-12-02 19:14:20 | 🔹 rtp-llm-review-bot performed PullRequestReviewCommentEvent on alibaba/rtp-llm
+2026-12-02 19:14:12 | 🔹 rtp-llm-review-bot performed PullRequestReviewCommentEvent on alibaba/rtp-llm
+2026-12-02 19:14:02 | 🔹 rtp-llm-review-bot performed PullRequestReviewCommentEvent on alibaba/rtp-llm
+2026-12-02 18:29:25 | ⭐️ pablormier starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-02 18:05:37 | 💬 mweinelt created issue 'zigbee2mqtt: 2.14.3 -> 2.14.4' in NixOS/nixpkgs
+2026-12-02 17:35:39 | 💬 EperLuo created issue '[TASK: Biology] Budgeted discovery of erythroid RNA-program perturbations' in harbor-framework/terminal-bench-science
+2026-12-02 17:32:08 | 💬 EperLuo created issue 'Add RNA sister-cell pairing task' in harbor-framework/terminal-bench-science
+2026-12-02 16:49:38 | 🍴 271896 forked theislab/cpa
+2026-12-02 14:39:49 | ⭐️ bwcummings1 starred bowang-lab/scGPT
+2026-12-02 14:37:46 | ⭐️ bwcummings1 starred OmicsML/dance
+2026-12-02 14:37:38 | ⭐️ bwcummings1 starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-02 14:26:56 | 🍴 milbai forked bowang-lab/scGPT
+2026-12-02 14:26:49 | ⭐️ milbai starred bowang-lab/scGPT
+2026-12-02 10:37:10 | 🚀 mweinelt pushed to NixOS/infra
+    - [dd45077] (expanded) Merge pull request #1319 from NixOS/prune-stale-build-dirs
+2026-12-02 10:33:02 | 🚀 mweinelt pushed to NixOS/infra
+    - [9ac728c] (expanded) mac: prune stale build directories
+2026-12-02 10:17:54 | 🚀 mweinelt pushed to NixOS/infra
+    - [5515b3e] (expanded) mac: prune stale build directories
+2026-12-02 08:23:37 | 🚀 mjsteinbaugh pushed to acidgenomics/dotfiles
+    - [f1cf384] (expanded) Fix terminal name
+2026-12-02 07:55:08 | ⭐️ MarwaneBourdim starred timppa23/HR-VQVAE
+2026-12-02 06:11:21 | 🚀 vjcitn pushed to vjcitn/AnVILDRSCart
+    - [e1c9abf] (expanded) Pull live anvil_file catalog and surface gsutil fallback at checkout
+2026-12-02 01:47:11 | 🚀 vjcitn pushed to vjcitn/mlEvalTutorial
+    - [5437e40] (expanded) Add distance-concepts tutorial: Euclidean vs. Mahalanobis distance
+2026-12-02 01:36:10 | 🚀 nsheff pushed to databio/bedhost
+    - [d3f19e2] (expanded) Use plain language in 0.16.1 changelog
+2026-12-02 01:33:44 | 🚀 nsheff pushed to databio/bedhost
+    - [92a0d55] (expanded) Drop task definition note from changelog
+2026-12-02 00:36:22 | 🔹 Mic92 performed DeleteEvent on NixOS/nix-installer

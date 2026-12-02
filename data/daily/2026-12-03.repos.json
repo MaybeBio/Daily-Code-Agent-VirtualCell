@@ -1,0 +1,540 @@
+[
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "enzozsantana",
+      "jj210tx",
+      "orenkole",
+      "shabur1205-jpg"
+    ],
+    "event": "star",
+    "stars": 57863,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "NixOS/nixpkgs",
+    "who": [
+      "mweinelt"
+    ],
+    "event": "mixed",
+    "stars": 27034,
+    "language": "Nix",
+    "description": "Nix Packages collection & NixOS",
+    "url": "https://github.com/NixOS/nixpkgs"
+  },
+  {
+    "full_name": "alibaba/MNN",
+    "who": [
+      "blendend"
+    ],
+    "event": "star",
+    "stars": 16690,
+    "language": "C++",
+    "description": "MNN: A blazing-fast, lightweight inference engine battle-tested by Alibaba, powering high-performance on-device LLMs and Edge AI.",
+    "url": "https://github.com/alibaba/MNN"
+  },
+  {
+    "full_name": "alibaba/tengine",
+    "who": [
+      "github-actions"
+    ],
+    "event": "other",
+    "stars": 13441,
+    "language": "C",
+    "description": "A high-performance web server and reverse proxy, 100% compatible with nginx.",
+    "url": "https://github.com/alibaba/tengine"
+  },
+  {
+    "full_name": "github/copilot-cli",
+    "who": [
+      "engelju"
+    ],
+    "event": "star",
+    "stars": 11494,
+    "language": "Python",
+    "description": "GitHub Copilot CLI brings the power of Copilot coding agent directly to your terminal. ",
+    "url": "https://github.com/github/copilot-cli"
+  },
+  {
+    "full_name": "alibaba/spring-ai-alibaba",
+    "who": [
+      "ennian001"
+    ],
+    "event": "issue",
+    "stars": 11211,
+    "language": "Java",
+    "description": "Agentic AI Framework for Java Developers",
+    "url": "https://github.com/alibaba/spring-ai-alibaba"
+  },
+  {
+    "full_name": "alibaba/sentinel-golang",
+    "who": [
+      "afh"
+    ],
+    "event": "star",
+    "stars": 2964,
+    "language": "Go",
+    "description": "Sentinel Go enables reliability and resiliency for Go microservices",
+    "url": "https://github.com/alibaba/sentinel-golang"
+  },
+  {
+    "full_name": "scverse/scanpy",
+    "who": [
+      "ilan-gold"
+    ],
+    "event": "issue",
+    "stars": 2631,
+    "language": "Python",
+    "description": "Single-cell analysis in Python. Scales to >100M cells.",
+    "url": "https://github.com/scverse/scanpy"
+  },
+  {
+    "full_name": "bowang-lab/scGPT",
+    "who": [
+      "bwcummings1",
+      "milbai"
+    ],
+    "event": "mixed",
+    "stars": 1683,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/bowang-lab/scGPT"
+  },
+  {
+    "full_name": "alibaba/rtp-llm",
+    "who": [
+      "rtp-llm-review-bot"
+    ],
+    "event": "mixed",
+    "stars": 1406,
+    "language": "Python",
+    "description": "RTP-LLM: Alibaba's high-performance LLM inference engine for diverse applications.",
+    "url": "https://github.com/alibaba/rtp-llm"
+  },
+  {
+    "full_name": "theislab/single-cell-best-practices",
+    "who": [
+      "bhagesh-h"
+    ],
+    "event": "star",
+    "stars": 1309,
+    "language": "Jupyter Notebook",
+    "description": "https://www.sc-best-practices.org",
+    "url": "https://github.com/theislab/single-cell-best-practices"
+  },
+  {
+    "full_name": "bowang-lab/MedRAX",
+    "who": [
+      "hyzeng73",
+      "maliboo"
+    ],
+    "event": "mixed",
+    "stars": 1257,
+    "language": "Python",
+    "description": "MedRAX: Medical Reasoning Agent for Chest X-ray - ICML 2025",
+    "url": "https://github.com/bowang-lab/MedRAX"
+  },
+  {
+    "full_name": "bowang-lab/U-Mamba",
+    "who": [
+      "XiaoSha59"
+    ],
+    "event": "star",
+    "stars": 1037,
+    "language": "Python",
+    "description": "U-Mamba: Enhancing Long-range Dependency for Biomedical Image Segmentation",
+    "url": "https://github.com/bowang-lab/U-Mamba"
+  },
+  {
+    "full_name": "harbor-framework/terminal-bench-science",
+    "who": [
+      "EperLuo"
+    ],
+    "event": "issue",
+    "stars": 1003,
+    "language": "Python",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/harbor-framework/terminal-bench-science"
+  },
+  {
+    "full_name": "scverse/PyDESeq2",
+    "who": [
+      "Zethson",
+      "codecov-commenter",
+      "grst"
+    ],
+    "event": "mixed",
+    "stars": 770,
+    "language": "Python",
+    "description": "A Python implementation of the DESeq2 pipeline.",
+    "url": "https://github.com/scverse/PyDESeq2"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM2",
+    "who": [
+      "maliboo"
+    ],
+    "event": "fork",
+    "stars": 747,
+    "language": "Python",
+    "description": "MedSAM2: Segment Anything in 3D Medical Images and Videos",
+    "url": "https://github.com/bowang-lab/MedSAM2"
+  },
+  {
+    "full_name": "OmicsML/awesome-foundation-model-single-cell-papers",
+    "who": [
+      "bwcummings1",
+      "pablormier"
+    ],
+    "event": "star",
+    "stars": 614,
+    "language": "",
+    "description": "",
+    "url": "https://github.com/OmicsML/awesome-foundation-model-single-cell-papers"
+  },
+  {
+    "full_name": "thelovelab/DESeq2",
+    "who": [
+      "mikelove"
+    ],
+    "event": "mixed",
+    "stars": 492,
+    "language": "R",
+    "description": "Differential expression of RNA-seq data using the Negative Binomial",
+    "url": "https://github.com/thelovelab/DESeq2"
+  },
+  {
+    "full_name": "NixOS/nix-installer",
+    "who": [
+      "Mic92"
+    ],
+    "event": "other",
+    "stars": 399,
+    "language": "Rust",
+    "description": "NG installer for Nix, forked from DetSys/nix-installer",
+    "url": "https://github.com/NixOS/nix-installer"
+  },
+  {
+    "full_name": "OmicsML/dance",
+    "who": [
+      "bwcummings1"
+    ],
+    "event": "star",
+    "stars": 391,
+    "language": "Python",
+    "description": "DANCE: a deep learning library and benchmark platform for single-cell analysis",
+    "url": "https://github.com/OmicsML/dance"
+  },
+  {
+    "full_name": "NixOS/infra",
+    "who": [
+      "mweinelt"
+    ],
+    "event": "push",
+    "stars": 390,
+    "language": "Nix",
+    "description": "Infrastructure as Code for the NixOS.org ecosystem [maintainers=@mweinelt, @Mic92, @arianvp, @vcunat, @jfly]",
+    "url": "https://github.com/NixOS/infra"
+  },
+  {
+    "full_name": "scverse/pertpy",
+    "who": [
+      "Zethson"
+    ],
+    "event": "pr",
+    "stars": 362,
+    "language": "Python",
+    "description": "Single-cell perturbation analysis",
+    "url": "https://github.com/scverse/pertpy"
+  },
+  {
+    "full_name": "bowang-lab/ecg-fm",
+    "who": [
+      "bwcummings1"
+    ],
+    "event": "star",
+    "stars": 329,
+    "language": "Python",
+    "description": "An electrocardiogram analysis foundation model.",
+    "url": "https://github.com/bowang-lab/ecg-fm"
+  },
+  {
+    "full_name": "numtide/iets",
+    "who": [
+      "Mic92"
+    ],
+    "event": "mixed",
+    "stars": 232,
+    "language": "Rust",
+    "description": "Fast Nix evaluator and remote-build client in Rust",
+    "url": "https://github.com/numtide/iets"
+  },
+  {
+    "full_name": "stjude-rust-labs/sprocket",
+    "who": [
+      "Serial-ATA",
+      "premxpagar"
+    ],
+    "event": "mixed",
+    "stars": 222,
+    "language": "Rust",
+    "description": "A bioinformatics workflow engine built on top of the Workflow Description Language (WDL).",
+    "url": "https://github.com/stjude-rust-labs/sprocket"
+  },
+  {
+    "full_name": "theislab/cpa",
+    "who": [
+      "271896"
+    ],
+    "event": "fork",
+    "stars": 160,
+    "language": "Python",
+    "description": "The Compositional Perturbation Autoencoder (CPA) is a deep generative framework to learn effects of perturbations at the single-cell level. CPA performs OOD predictions of unseen combinations of drugs, learns interpretable embeddings, estimates dose-response curves, and provides uncertainty estimates.",
+    "url": "https://github.com/theislab/cpa"
+  },
+  {
+    "full_name": "Genentech/PerturbQA",
+    "who": [
+      "bwcummings1"
+    ],
+    "event": "star",
+    "stars": 57,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Genentech/PerturbQA"
+  },
+  {
+    "full_name": "nickberardi/familyfi",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 46,
+    "language": "TypeScript",
+    "description": "Family internet controls for a UniFi gateway",
+    "url": "https://github.com/nickberardi/familyfi"
+  },
+  {
+    "full_name": "theislab/LabCompass",
+    "who": [
+      "allepalma"
+    ],
+    "event": "branch",
+    "stars": 30,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/theislab/LabCompass"
+  },
+  {
+    "full_name": "biomap-research/xTrimoPGLM",
+    "who": [
+      "guodong075"
+    ],
+    "event": "star",
+    "stars": 28,
+    "language": "",
+    "description": "The first 100B protein language model from biomap",
+    "url": "https://github.com/biomap-research/xTrimoPGLM"
+  },
+  {
+    "full_name": "hyparam/hypaware",
+    "who": [
+      "HypForge",
+      "philcunliffe"
+    ],
+    "event": "issue",
+    "stars": 17,
+    "language": "JavaScript",
+    "description": "The improvement loop for all your agents",
+    "url": "https://github.com/hyparam/hypaware"
+  },
+  {
+    "full_name": "Genentech/scallops",
+    "who": [
+      "joshua-gould"
+    ],
+    "event": "mixed",
+    "stars": 16,
+    "language": "Python",
+    "description": "SCALLOPS (Scalable Library for Optical Pooled Screens) is a comprehensive Python package designed to streamline and scale the analysis of Optical Pooled Screens (OPS) for biological data. ",
+    "url": "https://github.com/Genentech/scallops"
+  },
+  {
+    "full_name": "theislab/idtrack",
+    "who": [
+      "inecik"
+    ],
+    "event": "push",
+    "stars": 13,
+    "language": "Python",
+    "description": "Cross-temporal and cross-database biological identifier mapping: converts gene identifiers across Ensembl releases, genome assemblies and databases, and shows the path behind every answer",
+    "url": "https://github.com/theislab/idtrack"
+  },
+  {
+    "full_name": "scverse/pertpy-tutorials",
+    "who": [
+      "review-notebook-app"
+    ],
+    "event": "issue",
+    "stars": 11,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/scverse/pertpy-tutorials"
+  },
+  {
+    "full_name": "scverse/spatialdata-spec",
+    "who": [
+      "LucaMarconato"
+    ],
+    "event": "pr",
+    "stars": 4,
+    "language": "",
+    "description": "Specification for the SpatialData format",
+    "url": "https://github.com/scverse/spatialdata-spec"
+  },
+  {
+    "full_name": "scverse/benchmark",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 4,
+    "language": "Rust",
+    "description": "Code for running benchmarks",
+    "url": "https://github.com/scverse/benchmark"
+  },
+  {
+    "full_name": "theislab/spatialdata-db-client",
+    "who": [
+      "timtreis"
+    ],
+    "event": "mixed",
+    "stars": 3,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/theislab/spatialdata-db-client"
+  },
+  {
+    "full_name": "EyevinnOSC/community",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 3,
+    "language": "",
+    "description": "Open Source Cloud User Documentation and Forum",
+    "url": "https://github.com/EyevinnOSC/community"
+  },
+  {
+    "full_name": "Lotfollahi-lab/SIGMMA",
+    "who": [
+      "DabinJeong"
+    ],
+    "event": "pr",
+    "stars": 2,
+    "language": "Python",
+    "description": "SIGMMA: Multi-scale multi-modal model to link H&E image and spatial transcriptome",
+    "url": "https://github.com/Lotfollahi-lab/SIGMMA"
+  },
+  {
+    "full_name": "Garados007/Werewolf",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 2,
+    "language": "C#",
+    "description": "An online implementation of the popular game werewolfes of millers hill. This uses a C# web server as a backend and elm as frontend.",
+    "url": "https://github.com/Garados007/Werewolf"
+  },
+  {
+    "full_name": "databio/bedhost",
+    "who": [
+      "nsheff"
+    ],
+    "event": "push",
+    "stars": 2,
+    "language": "TypeScript",
+    "description": "API and UI for BEDbase",
+    "url": "https://github.com/databio/bedhost"
+  },
+  {
+    "full_name": "Genentech/MultiAssaySpatialExperiment",
+    "who": [
+      "Bisaloo"
+    ],
+    "event": "fork",
+    "stars": 1,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/Genentech/MultiAssaySpatialExperiment"
+  },
+  {
+    "full_name": "acidgenomics/dotfiles",
+    "who": [
+      "mjsteinbaugh"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "Python",
+    "description": "Configuration files shared between machines.",
+    "url": "https://github.com/acidgenomics/dotfiles"
+  },
+  {
+    "full_name": "timppa23/HR-VQVAE",
+    "who": [
+      "MarwaneBourdim"
+    ],
+    "event": "star",
+    "stars": 1,
+    "language": "",
+    "description": "",
+    "url": "https://github.com/timppa23/HR-VQVAE"
+  },
+  {
+    "full_name": "vjcitn/learnMNIST",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "mixed",
+    "stars": 0,
+    "language": "",
+    "description": "collaborative package for MNIST data analysis",
+    "url": "https://github.com/vjcitn/learnMNIST"
+  },
+  {
+    "full_name": "immcantation/scoper",
+    "who": [
+      "ayeletperes"
+    ],
+    "event": "fork",
+    "stars": 0,
+    "language": "R",
+    "description": "SCOPer is part of the Immcantation analysis framework for Adaptive Immune Receptor Repertoire sequencing (AIRR-seq). SCOPer provides a computational framework for the identification of B cell clonal relationships from Adaptive Immune Receptor Repertoire sequencing (AIRR-Seq) data.",
+    "url": "https://github.com/immcantation/scoper"
+  },
+  {
+    "full_name": "vjcitn/AnVILDRSCart",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "Backend-agnostic R client + Shiny cart for GA4GH DRS (AnVIL and starter-kit)",
+    "url": "https://github.com/vjcitn/AnVILDRSCart"
+  },
+  {
+    "full_name": "vjcitn/mlEvalTutorial",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/vjcitn/mlEvalTutorial"
+  }
+]
