@@ -1,0 +1,395 @@
+[
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "Qiyuanqiii",
+      "chaojixinren",
+      "github-actions",
+      "sharap0vka"
+    ],
+    "event": "mixed",
+    "stars": 58030,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "NixOS/nixpkgs",
+    "who": [
+      "Mic92",
+      "mweinelt"
+    ],
+    "event": "mixed",
+    "stars": 27044,
+    "language": "Nix",
+    "description": "Nix Packages collection & NixOS",
+    "url": "https://github.com/NixOS/nixpkgs"
+  },
+  {
+    "full_name": "NixOS/nix",
+    "who": [
+      "Mic92"
+    ],
+    "event": "issue",
+    "stars": 18113,
+    "language": "C++",
+    "description": "Nix, the purely functional package manager",
+    "url": "https://github.com/NixOS/nix"
+  },
+  {
+    "full_name": "OHF-Voice/piper1-gpl",
+    "who": [
+      "mweinelt"
+    ],
+    "event": "pr",
+    "stars": 6511,
+    "language": "C++",
+    "description": "Fast and local neural text-to-speech engine",
+    "url": "https://github.com/OHF-Voice/piper1-gpl"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM",
+    "who": [
+      "cgurkan",
+      "yukbuley"
+    ],
+    "event": "star",
+    "stars": 4465,
+    "language": "Jupyter Notebook",
+    "description": "Segment Anything in Medical Images",
+    "url": "https://github.com/bowang-lab/MedSAM"
+  },
+  {
+    "full_name": "scverse/scanpy",
+    "who": [
+      "emilfunk",
+      "khanhcodes"
+    ],
+    "event": "star",
+    "stars": 2633,
+    "language": "Python",
+    "description": "Single-cell analysis in Python. Scales to >100M cells.",
+    "url": "https://github.com/scverse/scanpy"
+  },
+  {
+    "full_name": "scverse/scvi-tools",
+    "who": [
+      "MedCAI"
+    ],
+    "event": "star",
+    "stars": 1740,
+    "language": "Python",
+    "description": "Deep probabilistic analysis of single-cell and spatial omics data",
+    "url": "https://github.com/scverse/scvi-tools"
+  },
+  {
+    "full_name": "bowang-lab/scGPT",
+    "who": [
+      "Skrepy0",
+      "rakabari"
+    ],
+    "event": "mixed",
+    "stars": 1685,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/bowang-lab/scGPT"
+  },
+  {
+    "full_name": "alibaba/rtp-llm",
+    "who": [
+      "HaiyuZhou",
+      "rtp-llm-review-bot"
+    ],
+    "event": "mixed",
+    "stars": 1405,
+    "language": "Python",
+    "description": "RTP-LLM: Alibaba's high-performance LLM inference engine for diverse applications.",
+    "url": "https://github.com/alibaba/rtp-llm"
+  },
+  {
+    "full_name": "harbor-framework/terminal-bench-science",
+    "who": [
+      "EperLuo",
+      "yuchenwang3"
+    ],
+    "event": "issue",
+    "stars": 1009,
+    "language": "Python",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/harbor-framework/terminal-bench-science"
+  },
+  {
+    "full_name": "Mic92/nix-update",
+    "who": [
+      "Mic92"
+    ],
+    "event": "push",
+    "stars": 921,
+    "language": "Python",
+    "description": "Swiss-knife for updating nix packages.",
+    "url": "https://github.com/Mic92/nix-update"
+  },
+  {
+    "full_name": "OmicsML/awesome-deep-learning-single-cell-papers",
+    "who": [
+      "huangpq935"
+    ],
+    "event": "star",
+    "stars": 867,
+    "language": "",
+    "description": "",
+    "url": "https://github.com/OmicsML/awesome-deep-learning-single-cell-papers"
+  },
+  {
+    "full_name": "scverse/anndata",
+    "who": [
+      "khanhcodes"
+    ],
+    "event": "star",
+    "stars": 790,
+    "language": "Python",
+    "description": "Annotated data.",
+    "url": "https://github.com/scverse/anndata"
+  },
+  {
+    "full_name": "scverse/PyDESeq2",
+    "who": [
+      "codecov-commenter"
+    ],
+    "event": "issue",
+    "stars": 772,
+    "language": "Python",
+    "description": "A Python implementation of the DESeq2 pipeline.",
+    "url": "https://github.com/scverse/PyDESeq2"
+  },
+  {
+    "full_name": "bowang-lab/ecg-fm",
+    "who": [
+      "Mabdullah-07"
+    ],
+    "event": "star",
+    "stars": 330,
+    "language": "Python",
+    "description": "An electrocardiogram analysis foundation model.",
+    "url": "https://github.com/bowang-lab/ecg-fm"
+  },
+  {
+    "full_name": "stjude-rust-labs/sprocket",
+    "who": [
+      "a-frantz",
+      "adthrasher",
+      "claymcleod",
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 222,
+    "language": "Rust",
+    "description": "A bioinformatics workflow engine built on top of the Workflow Description Language (WDL).",
+    "url": "https://github.com/stjude-rust-labs/sprocket"
+  },
+  {
+    "full_name": "scverse/infercnvpy",
+    "who": [
+      "tnkling"
+    ],
+    "event": "star",
+    "stars": 209,
+    "language": "Python",
+    "description": "Infer copy number variation (CNV) from scRNA-seq data.",
+    "url": "https://github.com/scverse/infercnvpy"
+  },
+  {
+    "full_name": "scverse/scvi-tutorials",
+    "who": [
+      "chatgpt-codex-connector",
+      "github-actions",
+      "ori-kron-wis",
+      "review-notebook-app"
+    ],
+    "event": "mixed",
+    "stars": 65,
+    "language": "Jupyter Notebook",
+    "description": "Notebooks used in scvi-tools tutorials",
+    "url": "https://github.com/scverse/scvi-tutorials"
+  },
+  {
+    "full_name": "nickberardi/familyfi",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 46,
+    "language": "TypeScript",
+    "description": "Family internet controls for a UniFi gateway",
+    "url": "https://github.com/nickberardi/familyfi"
+  },
+  {
+    "full_name": "Lotfollahi-lab/tripso",
+    "who": [
+      "David-M-P"
+    ],
+    "event": "star",
+    "stars": 27,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Lotfollahi-lab/tripso"
+  },
+  {
+    "full_name": "Mic92/update-flake-inputs",
+    "who": [
+      "Mic92"
+    ],
+    "event": "branch",
+    "stars": 24,
+    "language": "TypeScript",
+    "description": "",
+    "url": "https://github.com/Mic92/update-flake-inputs"
+  },
+  {
+    "full_name": "scverse/fast-array-utils",
+    "who": [
+      "flying-sheep",
+      "timtreis"
+    ],
+    "event": "issue",
+    "stars": 15,
+    "language": "Python",
+    "description": "Fast array utilities",
+    "url": "https://github.com/scverse/fast-array-utils"
+  },
+  {
+    "full_name": "bowang-lab/dsh-medomni",
+    "who": [
+      "tommy2scripts"
+    ],
+    "event": "star",
+    "stars": 10,
+    "language": "Python",
+    "description": "deepseek harness plugin for medical image analysis",
+    "url": "https://github.com/bowang-lab/dsh-medomni"
+  },
+  {
+    "full_name": "theislab/sckitflow",
+    "who": [
+      "selmanozleyen"
+    ],
+    "event": "issue",
+    "stars": 9,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/theislab/sckitflow"
+  },
+  {
+    "full_name": "theislab/spatialdata-db-client",
+    "who": [
+      "codecov",
+      "read-the-docs-community",
+      "review-notebook-app",
+      "timtreis"
+    ],
+    "event": "mixed",
+    "stars": 3,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/theislab/spatialdata-db-client"
+  },
+  {
+    "full_name": "immcantation/alakazam",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 3,
+    "language": "R",
+    "description": "Alakazam is part of the Immcantation analysis framework for Adaptive Immune Receptor Repertoire sequencing (AIRR-seq) and provides a set of tools to investigate lymphocyte receptor clonal lineages, diversity, gene usage, and other repertoire level properties, with a focus on high-throughput immunoglobulin (Ig) sequencing.",
+    "url": "https://github.com/immcantation/alakazam"
+  },
+  {
+    "full_name": "EyevinnOSC/community",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 3,
+    "language": "",
+    "description": "Open Source Cloud User Documentation and Forum",
+    "url": "https://github.com/EyevinnOSC/community"
+  },
+  {
+    "full_name": "astartes-gaming/clanker-desktop-environment",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 2,
+    "language": "C",
+    "description": "Clanker Desktop Environment - a modern CDE fork made with heavy assistance of AI",
+    "url": "https://github.com/astartes-gaming/clanker-desktop-environment"
+  },
+  {
+    "full_name": "Garados007/Werewolf",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 2,
+    "language": "C#",
+    "description": "An online implementation of the popular game werewolfes of millers hill. This uses a C# web server as a backend and elm as frontend.",
+    "url": "https://github.com/Garados007/Werewolf"
+  },
+  {
+    "full_name": "YatsukiRenka/MoonlightTheater",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "JavaScript",
+    "description": "原创角色绘画提示词生成器：抽取角色设定、锁定细节，生成中英日三语提示词或直接生图。Original character art prompt generator: roll a character, lock details, get prompts in Chinese, English or Japanese, or generate images in the browser.",
+    "url": "https://github.com/YatsukiRenka/MoonlightTheater"
+  },
+  {
+    "full_name": "meryl-beep/wapa-box",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "JavaScript",
+    "description": "wapa-box: a home media server on Jellyfin for Arch Linux, with a USB installer for TV boxes",
+    "url": "https://github.com/meryl-beep/wapa-box"
+  },
+  {
+    "full_name": "EperLuo/terminal-bench-science",
+    "who": [
+      "EperLuo"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/EperLuo/terminal-bench-science"
+  },
+  {
+    "full_name": "snuhcs-course/swpp-2026-project-team-18",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Kotlin",
+    "description": "SNU SWPP Project Team 18",
+    "url": "https://github.com/snuhcs-course/swpp-2026-project-team-18"
+  },
+  {
+    "full_name": "gaelgael5/ossie-studio",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/gaelgael5/ossie-studio"
+  }
+]

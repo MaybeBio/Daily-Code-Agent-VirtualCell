@@ -1,0 +1,120 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-04 04:47:22 | 🔀 claymcleod merged PR in stjude-rust-labs/sprocket
+2026-12-04 04:46:16 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-04 04:45:53 | 🔹 a-frantz performed PullRequestReviewEvent on stjude-rust-labs/sprocket
+2026-12-04 04:44:46 | 🐛 claymcleod closed issue in stjude-rust-labs/sprocket: 'Concurrent runs sharing an output directory fail with `database is locked`'
+2026-12-04 04:44:41 | 🔀 claymcleod merged PR in stjude-rust-labs/sprocket
+2026-12-04 04:43:21 | 🔀 github-actions unlabeled PR in stjude-rust-labs/sprocket
+2026-12-04 04:42:51 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:42:47 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:42:44 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:42:42 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-04 04:42:09 | 🔀 github-actions unlabeled PR in stjude-rust-labs/sprocket
+2026-12-04 04:42:06 | ⭐️ emilfunk starred scverse/scanpy
+2026-12-04 04:39:33 | 🔹 adthrasher performed PullRequestReviewEvent on stjude-rust-labs/sprocket
+2026-12-04 04:37:48 | 🔹 claymcleod performed PullRequestReviewEvent on stjude-rust-labs/sprocket
+2026-12-04 04:35:49 | 💬 a-frantz created issue 'fix: don't allow blank lines inside fit or split blocks' in stjude-rust-labs/sprocket
+2026-12-04 04:32:03 | 🔀 github-actions labeled PR in stjude-rust-labs/sprocket
+2026-12-04 04:30:29 | 💬 yuchenwang3 created issue '[TASK: Geodesy] Secular GNSS station velocities with honest uncertainties and an event catalogue' in harbor-framework/terminal-bench-science
+2026-12-04 04:26:34 | ⭐️ sharap0vka starred alibaba/open-code-review
+2026-12-04 04:20:25 | ⭐️ tnkling starred scverse/infercnvpy
+2026-12-04 04:18:18 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:18:14 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:18:11 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:18:08 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:18:05 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:18:01 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:17:57 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:17:54 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:17:50 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:17:47 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:17:44 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:17:41 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:17:38 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:17:35 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:17:32 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-04 04:00:50 | ⭐️ khanhcodes starred scverse/anndata
+2026-12-04 04:00:33 | ⭐️ khanhcodes starred scverse/scanpy
+2026-12-04 03:40:01 | 🔹 claude performed GollumEvent on YatsukiRenka/MoonlightTheater
+2026-12-04 03:40:01 | 🔹 claude performed GollumEvent on YatsukiRenka/MoonlightTheater
+2026-12-04 03:10:40 | 💬 review-notebook-app created issue 'automated update for quick_start/data_loading.ipynb' in scverse/scvi-tutorials
+2026-12-04 03:10:34 | 🔀 github-actions opened PR in scverse/scvi-tutorials
+2026-12-04 03:06:58 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-04 03:06:58 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-04 02:56:42 | 💬 review-notebook-app created issue 'automated update for multimodal/MultiVI_tutorial.ipynb' in scverse/scvi-tutorials
+2026-12-04 02:56:35 | 🔀 github-actions opened PR in scverse/scvi-tutorials
+2026-12-04 02:49:57 | 💬 review-notebook-app created issue 'automated update for dev/module_user_guide.ipynb' in scverse/scvi-tutorials
+2026-12-04 02:49:50 | 🔀 github-actions opened PR in scverse/scvi-tutorials
+2026-12-04 02:37:29 | 🔀 ori-kron-wis merged PR in scverse/scvi-tutorials
+2026-12-04 02:36:04 | 💬 chatgpt-codex-connector created issue 'Fix pandas 3 breakages in cellassign and tabula_muris tutorials' in scverse/scvi-tutorials
+2026-12-04 02:35:59 | 💬 review-notebook-app created issue 'Fix pandas 3 breakages in cellassign and tabula_muris tutorials' in scverse/scvi-tutorials
+2026-12-04 02:35:52 | 🔀 ori-kron-wis opened PR in scverse/scvi-tutorials
+2026-12-04 02:33:41 | 💬 review-notebook-app created issue 'automated update for scrna/scVI_DE_worm.ipynb' in scverse/scvi-tutorials
+2026-12-04 02:33:34 | 🔀 github-actions opened PR in scverse/scvi-tutorials
+2026-12-04 02:31:39 | ⭐️ MedCAI starred scverse/scvi-tools
+2026-12-04 02:24:27 | 💬 timtreis created issue 'feat: exact, deterministic numba k-means (fast_array_utils.cluster)' in scverse/fast-array-utils
+2026-12-04 02:06:21 | 💬 review-notebook-app created issue 'automated update for use_cases/multiGPU.ipynb' in scverse/scvi-tutorials
+2026-12-04 02:06:13 | 🔀 github-actions opened PR in scverse/scvi-tutorials
+2026-12-04 02:02:13 | 💬 review-notebook-app created issue 'automated update for cytometry/CytoVI_advanced_tutorial.ipynb' in scverse/scvi-tutorials
+2026-12-04 02:02:05 | 🔀 github-actions opened PR in scverse/scvi-tutorials
+2026-12-04 02:00:38 | 🔹 mweinelt performed PullRequestReviewEvent on NixOS/nixpkgs
+2026-12-04 02:00:35 | 🔀 mweinelt labeled PR in NixOS/nixpkgs
+2026-12-04 01:57:20 | 💬 review-notebook-app created issue 'automated update for cytometry/CytoVI_batch_correction_tutorial.ipynb' in scverse/scvi-tutorials
+2026-12-04 01:57:12 | 🔀 github-actions opened PR in scverse/scvi-tutorials
+2026-12-04 01:51:30 | 💬 chatgpt-codex-connector created issue ' Fix tabula_muris gene-length alignment and contrastiveVI cell-cycle genes' in scverse/scvi-tutorials
+2026-12-04 01:32:59 | 🔹 mweinelt performed PullRequestReviewEvent on NixOS/nixpkgs
+2026-12-04 01:24:19 | 🔹 claude performed GollumEvent on YatsukiRenka/MoonlightTheater
+2026-12-04 01:18:03 | 💬 review-notebook-app created issue 'automated update for scbs/MethylVI_batch.ipynb' in scverse/scvi-tutorials
+2026-12-04 00:59:50 | 🔀 mweinelt merged PR in OHF-Voice/piper1-gpl
+2026-12-04 00:52:43 | 🔹 claude performed GollumEvent on YatsukiRenka/MoonlightTheater
+2026-12-04 00:52:00 | 💬 codecov-commenter created issue 'fix: reselect the genes of the parametric trend before each fit' in scverse/PyDESeq2
+2026-12-04 00:50:10 | 💬 flying-sheep created issue 'feat: exact, deterministic numba k-means (fast_array_utils.cluster)' in scverse/fast-array-utils
+2026-12-04 00:50:06 | 🔀 mweinelt labeled PR in NixOS/nixpkgs
+2026-12-04 00:50:06 | 🔀 mweinelt opened PR in NixOS/nixpkgs
+2026-12-04 00:35:56 | 💬 Mic92 created issue 'Publish the static nix binaries as release artifacts' in NixOS/nix
+2026-12-04 00:30:26 | 💬 EperLuo created issue '[TASK: Biology] Ovarian spatial deconvolution and joint CD4/CD8 niche mapping' in harbor-framework/terminal-bench-science
+2026-12-03 23:47:08 | 💬 EperLuo created issue '[TASK: Biology] Predict hematopoietic descendant compositions from RNA snapshots' in harbor-framework/terminal-bench-science
+2026-12-03 23:46:56 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [b3760dd] (expanded) Add prepared domain-review fixes and optional network profile
+2026-12-03 21:51:02 | ⭐️ Skrepy0 starred bowang-lab/scGPT
+2026-12-03 21:51:02 | ⭐️ Skrepy0 starred bowang-lab/scGPT
+2026-12-03 21:26:01 | 🔹 rtp-llm-review-bot performed PullRequestReviewCommentEvent on alibaba/rtp-llm
+2026-12-03 21:25:49 | 🔹 rtp-llm-review-bot performed PullRequestReviewCommentEvent on alibaba/rtp-llm
+2026-12-03 21:23:27 | 🔹 claude performed GollumEvent on snuhcs-course/swpp-2026-project-team-18
+2026-12-03 18:35:54 | 🔹 claude performed GollumEvent on gaelgael5/ossie-studio
+2026-12-03 18:17:26 | ⭐️ David-M-P starred Lotfollahi-lab/tripso
+2026-12-03 18:17:26 | ⭐️ David-M-P starred Lotfollahi-lab/tripso
+2026-12-03 17:55:23 | 🔹 Qiyuanqiii performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-03 17:45:49 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-03 17:29:22 | 🔹 HaiyuZhou performed PullRequestReviewCommentEvent on alibaba/rtp-llm
+2026-12-03 16:40:13 | 🔹 Mic92 performed PullRequestReviewCommentEvent on NixOS/nixpkgs
+2026-12-03 16:37:36 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-03 15:58:13 | 🔹 chaojixinren performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-03 15:52:38 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-03 15:52:37 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-03 15:25:56 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-03 15:09:41 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-03 15:06:41 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-03 14:59:07 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-03 14:42:01 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-03 14:27:31 | 🆕 Mic92 created branch 'archive-notice' at Mic92/update-flake-inputs
+2026-12-03 14:15:58 | 🚀 Mic92 pushed to Mic92/nix-update
+    - [ddde563] (expanded) build(deps): bump nixpkgs from `e21fec3` to `619c39f`
+2026-12-03 13:51:22 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-03 13:50:48 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-03 13:10:26 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-03 13:07:24 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-03 10:53:18 | ⭐️ huangpq935 starred OmicsML/awesome-deep-learning-single-cell-papers
+2026-12-03 08:26:53 | 🍴 rakabari forked bowang-lab/scGPT
+2026-12-03 08:26:53 | 🍴 rakabari forked bowang-lab/scGPT
+2026-12-03 08:26:45 | ⭐️ rakabari starred bowang-lab/scGPT
+2026-12-03 08:26:45 | ⭐️ rakabari starred bowang-lab/scGPT
+2026-12-03 08:04:32 | 🔹 claude performed GollumEvent on nickberardi/familyfi
+2026-12-03 06:22:35 | 🔹 claude performed GollumEvent on astartes-gaming/clanker-desktop-environment
+2026-12-03 05:53:25 | 🔹 claude performed GollumEvent on astartes-gaming/clanker-desktop-environment
+2026-12-03 05:48:41 | 🔹 claude performed GollumEvent on astartes-gaming/clanker-desktop-environment
+2026-12-03 01:59:38 | 🔹 claude performed GollumEvent on Garados007/Werewolf
+2026-12-03 01:11:14 | 🚀 github-actions pushed to immcantation/alakazam
+    - [f347285] (expanded)  Auto-render docs.
+2026-12-03 00:10:04 | 🔹 claude performed GollumEvent on EyevinnOSC/community
