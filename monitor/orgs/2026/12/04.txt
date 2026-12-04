@@ -1,18 +1,28 @@
 Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
 
-2026-12-04 04:09:06 | 💬 codecov created issue 'docs: bring back the brand's cyan' in theislab/spatialdata-db-client
-2026-12-04 04:05:38 | 🔀 timtreis opened PR in theislab/spatialdata-db-client
-2026-12-04 04:04:52 | 🐛 selmanozleyen opened issue in theislab/sckitflow: 'Save the training genes with a model and check them on load'
-2026-12-04 03:15:44 | 🔀 timtreis merged PR in theislab/spatialdata-db-client
-2026-12-04 02:44:45 | 💬 codecov created issue 'docs: the website's design system, and a plain-writing pass' in theislab/spatialdata-db-client
+2026-12-04 18:28:05 | 💬 review-notebook-app created issue 'Model.predict' in theislab/sckitflow
+2026-12-04 18:28:00 | 🔀 selmanozleyen opened PR in theislab/sckitflow
+2026-12-04 18:04:45 | 🐛 selmanozleyen opened issue in theislab/sckitflow: 'default for predict seed should not be 0 it should be None somehow'
+2026-12-04 17:55:44 | 🐛 selmanozleyen opened issue in theislab/sckitflow: 'reconsider how and where the logger should live'
+2026-12-04 17:43:59 | 🍴 Liiiii1234 forked bowang-lab/MedSAM
+2026-12-04 17:31:44 | 🔀 selmanozleyen merged PR in theislab/sckitflow
+2026-12-04 17:30:40 | 🔀 selmanozleyen opened PR in theislab/sckitflow
+2026-12-04 17:30:16 | 🐛 selmanozleyen opened issue in theislab/sckitflow: 'move from obsm.pca like notation to complete json lists like '
+2026-12-04 17:19:50 | 🔀 selmanozleyen merged PR in theislab/sckitflow
+2026-12-04 17:11:51 | 🔀 selmanozleyen opened PR in theislab/sckitflow
+2026-12-04 17:06:59 | 💬 codecov created issue 'Changelog 0.3.0' in theislab/modelbinder
+2026-12-04 17:05:15 | 🏷️  selmanozleyen published release v0.3.0 in theislab/modelbinder
+2026-12-04 17:05:07 | 🔀 selmanozleyen merged PR in theislab/modelbinder
+2026-12-04 17:04:20 | 🔀 selmanozleyen opened PR in theislab/modelbinder
+2026-12-04 17:04:03 | 🔀 selmanozleyen merged PR in theislab/modelbinder
+2026-12-04 06:00:01 | 🍴 roemercountry forked bowang-lab/MedSAM
+2026-12-04 05:59:53 | ⭐️ roemercountry starred bowang-lab/MedSAM
 2026-12-04 02:42:05 | ⭐️ cgurkan starred bowang-lab/MedSAM
-2026-12-04 02:39:48 | 💬 read-the-docs-community created issue 'docs: the website's design system, and a plain-writing pass' in theislab/spatialdata-db-client
-2026-12-04 02:37:45 | 💬 review-notebook-app created issue 'docs: the website's design system, and a plain-writing pass' in theislab/spatialdata-db-client
-2026-12-04 02:37:39 | 🔀 timtreis opened PR in theislab/spatialdata-db-client
 2026-12-03 22:02:49 | ⭐️ yukbuley starred bowang-lab/MedSAM
 2026-12-03 21:51:02 | ⭐️ Skrepy0 starred bowang-lab/scGPT
+2026-12-03 21:34:53 | 🚀 selmanozleyen pushed to theislab/modelbinder
+    - [1ad6f10] (expanded) spec version in validation context
 2026-12-03 18:21:59 | ⭐️ tommy2scripts starred bowang-lab/dsh-medomni
-2026-12-03 18:17:26 | ⭐️ David-M-P starred Lotfollahi-lab/tripso
 2026-12-03 08:26:53 | 🍴 rakabari forked bowang-lab/scGPT
 2026-12-03 08:26:45 | ⭐️ rakabari starred bowang-lab/scGPT
 2026-12-03 03:09:56 | ⭐️ Mabdullah-07 starred bowang-lab/ecg-fm

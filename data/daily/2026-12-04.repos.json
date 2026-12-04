@@ -1,14 +1,23 @@
 [
   {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257412,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
     "full_name": "alibaba/open-code-review",
     "who": [
-      "Qiyuanqiii",
-      "chaojixinren",
-      "github-actions",
-      "sharap0vka"
+      "kyle7788",
+      "qulingfeng"
     ],
-    "event": "mixed",
-    "stars": 58030,
+    "event": "star",
+    "stars": 58165,
     "language": "Go",
     "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
     "url": "https://github.com/alibaba/open-code-review"
@@ -16,71 +25,60 @@
   {
     "full_name": "NixOS/nixpkgs",
     "who": [
-      "Mic92",
       "mweinelt"
     ],
-    "event": "mixed",
-    "stars": 27044,
+    "event": "other",
+    "stars": 27049,
     "language": "Nix",
     "description": "Nix Packages collection & NixOS",
     "url": "https://github.com/NixOS/nixpkgs"
   },
   {
-    "full_name": "NixOS/nix",
+    "full_name": "alibaba/DataX",
     "who": [
-      "Mic92"
-    ],
-    "event": "issue",
-    "stars": 18113,
-    "language": "C++",
-    "description": "Nix, the purely functional package manager",
-    "url": "https://github.com/NixOS/nix"
-  },
-  {
-    "full_name": "OHF-Voice/piper1-gpl",
-    "who": [
-      "mweinelt"
+      "dingxiaobo"
     ],
     "event": "pr",
-    "stars": 6511,
-    "language": "C++",
-    "description": "Fast and local neural text-to-speech engine",
-    "url": "https://github.com/OHF-Voice/piper1-gpl"
+    "stars": 17400,
+    "language": "Java",
+    "description": "DataX是阿里云DataWorks数据集成的开源版本。",
+    "url": "https://github.com/alibaba/DataX"
   },
   {
     "full_name": "bowang-lab/MedSAM",
     "who": [
+      "Liiiii1234",
       "cgurkan",
+      "roemercountry",
       "yukbuley"
     ],
-    "event": "star",
-    "stars": 4465,
+    "event": "mixed",
+    "stars": 4466,
     "language": "Jupyter Notebook",
     "description": "Segment Anything in Medical Images",
     "url": "https://github.com/bowang-lab/MedSAM"
   },
   {
-    "full_name": "scverse/scanpy",
+    "full_name": "Mic92/sops-nix",
     "who": [
-      "emilfunk",
-      "khanhcodes"
+      "Mic92"
     ],
-    "event": "star",
-    "stars": 2633,
-    "language": "Python",
-    "description": "Single-cell analysis in Python. Scales to >100M cells.",
-    "url": "https://github.com/scverse/scanpy"
+    "event": "other",
+    "stars": 3317,
+    "language": "Nix",
+    "description": "Atomic secret provisioning for NixOS based on sops",
+    "url": "https://github.com/Mic92/sops-nix"
   },
   {
-    "full_name": "scverse/scvi-tools",
+    "full_name": "alibaba/havenask",
     "who": [
-      "MedCAI"
+      "XXXDChen"
     ],
     "event": "star",
-    "stars": 1740,
-    "language": "Python",
-    "description": "Deep probabilistic analysis of single-cell and spatial omics data",
-    "url": "https://github.com/scverse/scvi-tools"
+    "stars": 1850,
+    "language": "C++",
+    "description": "Havenask is a large-scale distributed information search system widely used within Alibaba Group",
+    "url": "https://github.com/alibaba/havenask"
   },
   {
     "full_name": "bowang-lab/scGPT",
@@ -95,39 +93,49 @@
     "url": "https://github.com/bowang-lab/scGPT"
   },
   {
+    "full_name": "alibaba/Pai-Megatron-Patch",
+    "who": [
+      "Crazy-Kitty"
+    ],
+    "event": "star",
+    "stars": 1601,
+    "language": "Python",
+    "description": "The official repo of Pai-Megatron-Patch for LLM & VLM large scale training developed by Alibaba Cloud.",
+    "url": "https://github.com/alibaba/Pai-Megatron-Patch"
+  },
+  {
     "full_name": "alibaba/rtp-llm",
     "who": [
-      "HaiyuZhou",
+      "HoniiTro19",
       "rtp-llm-review-bot"
     ],
     "event": "mixed",
-    "stars": 1405,
+    "stars": 1406,
     "language": "Python",
     "description": "RTP-LLM: Alibaba's high-performance LLM inference engine for diverse applications.",
     "url": "https://github.com/alibaba/rtp-llm"
   },
   {
+    "full_name": "THUDM/LongBench",
+    "who": [
+      "oracle5th"
+    ],
+    "event": "star",
+    "stars": 1255,
+    "language": "Python",
+    "description": "LongBench v2 and LongBench (ACL 25'&24')",
+    "url": "https://github.com/THUDM/LongBench"
+  },
+  {
     "full_name": "harbor-framework/terminal-bench-science",
     "who": [
-      "EperLuo",
-      "yuchenwang3"
+      "EperLuo"
     ],
     "event": "issue",
-    "stars": 1009,
+    "stars": 1013,
     "language": "Python",
     "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
     "url": "https://github.com/harbor-framework/terminal-bench-science"
-  },
-  {
-    "full_name": "Mic92/nix-update",
-    "who": [
-      "Mic92"
-    ],
-    "event": "push",
-    "stars": 921,
-    "language": "Python",
-    "description": "Swiss-knife for updating nix packages.",
-    "url": "https://github.com/Mic92/nix-update"
   },
   {
     "full_name": "OmicsML/awesome-deep-learning-single-cell-papers",
@@ -141,26 +149,37 @@
     "url": "https://github.com/OmicsML/awesome-deep-learning-single-cell-papers"
   },
   {
-    "full_name": "scverse/anndata",
+    "full_name": "macs3-project/MACS",
     "who": [
-      "khanhcodes"
+      "taoliu"
     ],
-    "event": "star",
-    "stars": 790,
+    "event": "pr",
+    "stars": 791,
     "language": "Python",
-    "description": "Annotated data.",
-    "url": "https://github.com/scverse/anndata"
+    "description": "MACS -- Model-based Analysis of ChIP-Seq",
+    "url": "https://github.com/macs3-project/MACS"
   },
   {
-    "full_name": "scverse/PyDESeq2",
+    "full_name": "OmicsML/awesome-foundation-model-single-cell-papers",
     "who": [
-      "codecov-commenter"
+      "RachelTeamo"
     ],
-    "event": "issue",
-    "stars": 772,
-    "language": "Python",
-    "description": "A Python implementation of the DESeq2 pipeline.",
-    "url": "https://github.com/scverse/PyDESeq2"
+    "event": "star",
+    "stars": 615,
+    "language": "",
+    "description": "",
+    "url": "https://github.com/OmicsML/awesome-foundation-model-single-cell-papers"
+  },
+  {
+    "full_name": "thelovelab/DESeq2",
+    "who": [
+      "mikelove"
+    ],
+    "event": "push",
+    "stars": 492,
+    "language": "R",
+    "description": "Differential expression of RNA-seq data using the Negative Binomial",
+    "url": "https://github.com/thelovelab/DESeq2"
   },
   {
     "full_name": "bowang-lab/ecg-fm",
@@ -174,12 +193,24 @@
     "url": "https://github.com/bowang-lab/ecg-fm"
   },
   {
+    "full_name": "alibaba/tair-kvcache",
+    "who": [
+      "qoderai"
+    ],
+    "event": "other",
+    "stars": 290,
+    "language": "C++",
+    "description": "Alibaba Cloud's high-performance KVCache system for LLM inference, with components for global cache management, inference simulation(HiSim), and more.",
+    "url": "https://github.com/alibaba/tair-kvcache"
+  },
+  {
     "full_name": "stjude-rust-labs/sprocket",
     "who": [
-      "a-frantz",
+      "Aryan1718",
+      "Serial-ATA",
       "adthrasher",
       "claymcleod",
-      "github-actions"
+      "itsanubhav009"
     ],
     "event": "mixed",
     "stars": 222,
@@ -188,40 +219,48 @@
     "url": "https://github.com/stjude-rust-labs/sprocket"
   },
   {
-    "full_name": "scverse/infercnvpy",
+    "full_name": "COMBINE-lab/oarfish",
     "who": [
-      "tnkling"
+      "rob-p"
     ],
-    "event": "star",
-    "stars": 209,
+    "event": "push",
+    "stars": 132,
+    "language": "Rust",
+    "description": "long read RNA-seq quantification",
+    "url": "https://github.com/COMBINE-lab/oarfish"
+  },
+  {
+    "full_name": "refgenie/refgenie",
+    "who": [
+      "nsheff"
+    ],
+    "event": "push",
+    "stars": 74,
     "language": "Python",
-    "description": "Infer copy number variation (CNV) from scRNA-seq data.",
-    "url": "https://github.com/scverse/infercnvpy"
+    "description": "Reference genome resource manager",
+    "url": "https://github.com/refgenie/refgenie"
   },
   {
-    "full_name": "scverse/scvi-tutorials",
+    "full_name": "sokrypton/localfold",
     "who": [
-      "chatgpt-codex-connector",
-      "github-actions",
-      "ori-kron-wis",
-      "review-notebook-app"
+      "sokrypton"
     ],
-    "event": "mixed",
-    "stars": 65,
-    "language": "Jupyter Notebook",
-    "description": "Notebooks used in scvi-tools tutorials",
-    "url": "https://github.com/scverse/scvi-tutorials"
+    "event": "push",
+    "stars": 62,
+    "language": "JavaScript",
+    "description": "",
+    "url": "https://github.com/sokrypton/localfold"
   },
   {
-    "full_name": "nickberardi/familyfi",
+    "full_name": "COMBINE-lab/spearfish",
     "who": [
-      "claude"
+      "rob-p"
     ],
-    "event": "other",
-    "stars": 46,
-    "language": "TypeScript",
-    "description": "Family internet controls for a UniFi gateway",
-    "url": "https://github.com/nickberardi/familyfi"
+    "event": "branch",
+    "stars": 32,
+    "language": "Rust",
+    "description": "Fast long-read RNA-seq mapping to a transcriptome with locally consistent parsing",
+    "url": "https://github.com/COMBINE-lab/spearfish"
   },
   {
     "full_name": "Lotfollahi-lab/tripso",
@@ -235,27 +274,26 @@
     "url": "https://github.com/Lotfollahi-lab/tripso"
   },
   {
-    "full_name": "Mic92/update-flake-inputs",
+    "full_name": "hyparam/hypaware",
     "who": [
-      "Mic92"
+      "HypForge"
     ],
-    "event": "branch",
-    "stars": 24,
-    "language": "TypeScript",
-    "description": "",
-    "url": "https://github.com/Mic92/update-flake-inputs"
+    "event": "mixed",
+    "stars": 17,
+    "language": "JavaScript",
+    "description": "The improvement loop for all your agents",
+    "url": "https://github.com/hyparam/hypaware"
   },
   {
-    "full_name": "scverse/fast-array-utils",
+    "full_name": "lucidrains/supermimic-pytorch",
     "who": [
-      "flying-sheep",
-      "timtreis"
+      "lucidrains"
     ],
-    "event": "issue",
-    "stars": 15,
+    "event": "push",
+    "stars": 17,
     "language": "Python",
-    "description": "Fast array utilities",
-    "url": "https://github.com/scverse/fast-array-utils"
+    "description": "Unofficial implementation of Supermimic, Scaling Humanoid Whole-Body Control with One Differentiable World Model, from Qiayuan Liao et al. of Berkeley",
+    "url": "https://github.com/lucidrains/supermimic-pytorch"
   },
   {
     "full_name": "bowang-lab/dsh-medomni",
@@ -271,38 +309,14 @@
   {
     "full_name": "theislab/sckitflow",
     "who": [
+      "review-notebook-app",
       "selmanozleyen"
     ],
-    "event": "issue",
+    "event": "mixed",
     "stars": 9,
     "language": "Python",
     "description": "",
     "url": "https://github.com/theislab/sckitflow"
-  },
-  {
-    "full_name": "theislab/spatialdata-db-client",
-    "who": [
-      "codecov",
-      "read-the-docs-community",
-      "review-notebook-app",
-      "timtreis"
-    ],
-    "event": "mixed",
-    "stars": 3,
-    "language": "Python",
-    "description": "",
-    "url": "https://github.com/theislab/spatialdata-db-client"
-  },
-  {
-    "full_name": "immcantation/alakazam",
-    "who": [
-      "github-actions"
-    ],
-    "event": "push",
-    "stars": 3,
-    "language": "R",
-    "description": "Alakazam is part of the Immcantation analysis framework for Adaptive Immune Receptor Repertoire sequencing (AIRR-seq) and provides a set of tools to investigate lymphocyte receptor clonal lineages, diversity, gene usage, and other repertoire level properties, with a focus on high-throughput immunoglobulin (Ig) sequencing.",
-    "url": "https://github.com/immcantation/alakazam"
   },
   {
     "full_name": "EyevinnOSC/community",
@@ -316,15 +330,27 @@
     "url": "https://github.com/EyevinnOSC/community"
   },
   {
-    "full_name": "astartes-gaming/clanker-desktop-environment",
+    "full_name": "theislab/modelbinder",
     "who": [
-      "claude"
+      "codecov",
+      "selmanozleyen"
+    ],
+    "event": "mixed",
+    "stars": 2,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/theislab/modelbinder"
+  },
+  {
+    "full_name": "chanzuckerberg/cellxgene-census2-prototype",
+    "who": [
+      "mlin"
     ],
     "event": "other",
     "stars": 2,
-    "language": "C",
-    "description": "Clanker Desktop Environment - a modern CDE fork made with heavy assistance of AI",
-    "url": "https://github.com/astartes-gaming/clanker-desktop-environment"
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/chanzuckerberg/cellxgene-census2-prototype"
   },
   {
     "full_name": "Garados007/Werewolf",
@@ -354,21 +380,21 @@
       "claude"
     ],
     "event": "other",
-    "stars": 0,
+    "stars": 1,
     "language": "JavaScript",
     "description": "wapa-box: a home media server on Jellyfin for Arch Linux, with a USB installer for TV boxes",
     "url": "https://github.com/meryl-beep/wapa-box"
   },
   {
-    "full_name": "EperLuo/terminal-bench-science",
+    "full_name": "tatami-inc/mattress",
     "who": [
-      "EperLuo"
+      "github-actions"
     ],
     "event": "push",
-    "stars": 0,
-    "language": "",
-    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
-    "url": "https://github.com/EperLuo/terminal-bench-science"
+    "stars": 1,
+    "language": "Python",
+    "description": "Python interface to tatami representations",
+    "url": "https://github.com/tatami-inc/mattress"
   },
   {
     "full_name": "snuhcs-course/swpp-2026-project-team-18",
@@ -382,6 +408,72 @@
     "url": "https://github.com/snuhcs-course/swpp-2026-project-team-18"
   },
   {
+    "full_name": "alibaba/gc-moe",
+    "who": [
+      "Bruce-Lee-LY"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/alibaba/gc-moe"
+  },
+  {
+    "full_name": "Alexge554/tpivt7_26.tp_ivt_team7_2026",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Java",
+    "description": "",
+    "url": "https://github.com/Alexge554/tpivt7_26.tp_ivt_team7_2026"
+  },
+  {
+    "full_name": "Hebbe1234/HomeServer",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Hebbe1234/HomeServer"
+  },
+  {
+    "full_name": "JR91387/Preen-AI-email-sorting",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "JavaScript",
+    "description": "Preen (to smooth or clean) uses the lightning-fast, cheap and efficient decision making power of Jev to evaluate emails and apply tags",
+    "url": "https://github.com/JR91387/Preen-AI-email-sorting"
+  },
+  {
+    "full_name": "JR91387/ai_equipment_locker",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "A supply locker for your AI gear: every skill, agent, MCP server and plugin across Claude, Codex, Cursor and the rest, shelved and labelled. ",
+    "url": "https://github.com/JR91387/ai_equipment_locker"
+  },
+  {
+    "full_name": "EperLuo/terminal-bench-science",
+    "who": [
+      "EperLuo"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/EperLuo/terminal-bench-science"
+  },
+  {
     "full_name": "gaelgael5/ossie-studio",
     "who": [
       "claude"
@@ -391,5 +483,27 @@
     "language": "Python",
     "description": "",
     "url": "https://github.com/gaelgael5/ossie-studio"
+  },
+  {
+    "full_name": "lynn1225/learnMNIST",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "collaborative package for MNIST data analysis",
+    "url": "https://github.com/lynn1225/learnMNIST"
+  },
+  {
+    "full_name": "databio/curation-workbench",
+    "who": [
+      "nsheff"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/databio/curation-workbench"
   }
 ]
