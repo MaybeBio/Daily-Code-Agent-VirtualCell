@@ -1,0 +1,84 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-05 10:44:11 | 🐛 sunrise-bx labeled issue in THUDM/slime: '[Bug] The health monitoring mechanism reports "503 Server Error: Service Unavailable"'
+2026-12-05 10:44:11 | 🐛 sunrise-bx opened issue in THUDM/slime: '[Bug] The health monitoring mechanism reports "503 Server Error: Service Unavailable"'
+2026-12-05 10:42:13 | ⭐️ hyanswork starred alibaba/lumenx
+2026-12-05 10:40:05 | ⭐️ Jenner4S starred alibaba/open-code-review
+2026-12-05 10:39:50 | ⭐️ miketud starred alibaba/open-code-review
+2026-12-05 10:38:37 | ⭐️ j-j-j-j-j-j-j-j starred alibaba/open-code-review
+2026-12-05 10:37:16 | ⭐️ Koloyaaa starred alibaba/open-guardrail
+2026-12-05 10:35:41 | ⭐️ Cherver starred alibaba/open-code-review
+2026-12-05 10:26:22 | ⭐️ si618 starred alibaba/open-code-review
+2026-12-05 10:25:05 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-05 10:23:18 | 🔹 zhaochenyang20 performed PullRequestReviewEvent on sgl-project/sglang-omni
+2026-12-05 10:23:14 | 🔹 zhaochenyang20 performed PullRequestReviewEvent on sgl-project/sglang-omni
+2026-12-05 10:21:57 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-05 10:12:39 | 🍴 Seren-hao forked THUDM/slime
+2026-12-05 10:12:39 | ⭐️ drag0n-app starred alibaba/open-code-review
+2026-12-05 10:11:00 | 🔹 ralf0131 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-05 10:08:58 | 🔹 ralf0131 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-05 10:08:56 | 🔹 ralf0131 performed PullRequestReviewCommentEvent on alibaba/loongsuite-pilot
+2026-12-05 10:08:16 | 🐛 ralf0131 labeled issue in alibaba/loongsuite-pilot: 'Qoder IDE：确认原生子运行标识并落实独立身份与 invocation 日志'
+2026-12-05 10:08:13 | 🐛 ralf0131 labeled issue in alibaba/loongsuite-pilot: 'Claude Code：迁移子事件身份融合，补齐工作级 invocation 与结果审计'
+2026-12-05 10:07:04 | 🔀 gowther-a opened PR in alibaba/open-guardrail
+2026-12-05 10:01:15 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-05 09:58:50 | 🍴 GpUzCV6t19960525 forked alibaba/open-guardrail
+2026-12-05 09:58:46 | ⭐️ GpUzCV6t19960525 starred alibaba/open-guardrail
+2026-12-05 09:57:40 | ⭐️ rapideclipse3250 starred alibaba/open-guardrail
+2026-12-05 09:57:03 | ⭐️ lunarsummit1955 starred alibaba/open-guardrail
+2026-12-05 09:56:28 | ⭐️ rapidbeacon7224 starred alibaba/open-guardrail
+2026-12-05 09:56:07 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-05 09:53:51 | ⭐️ arcticharbor1979 starred alibaba/open-guardrail
+2026-12-05 09:52:55 | ⭐️ braveglacier7760 starred alibaba/open-guardrail
+2026-12-05 09:29:12 | 🔀 mweinelt opened PR in NixOS/nixpkgs
+2026-12-05 07:12:59 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-05 07:12:52 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-05 06:06:42 | 💬 review-notebook-app created issue 'Match indices dtype to indptr in write_concat_sparse' in scverse/anndata
+2026-12-05 05:23:23 | 💬 github-actions created issue 'Benchmark backed HDF5 reads, getters, and subsets' in scverse/anndataR
+2026-12-05 04:54:16 | 💬 read-the-docs-community created issue 'ci: report coverage after all test uploads' in scverse/fast-array-utils
+2026-12-05 04:53:08 | 🔀 timtreis merged PR in scverse/mantispy
+2026-12-05 04:48:54 | 🔀 ZuolinCheng opened PR in scverse/anndataR
+2026-12-05 04:48:48 | 🍴 ZuolinCheng forked scverse/anndataR
+2026-12-05 04:42:30 | 💬 codecov-commenter created issue 'Keep only the components the controls span in tvn's rotation' in scverse/mantispy
+2026-12-05 04:32:45 | ⭐️ DannyH01 starred bowenli-lab/LUMI-lab
+2026-12-05 04:31:06 | 🔀 timtreis merged PR in scverse/mantispy
+2026-12-05 04:29:51 | 💬 codecov-commenter created issue 'Keep CI passing on anndata 0.14' in scverse/mantispy
+2026-12-05 04:23:08 | 💬 read-the-docs-community created issue 'Keep CI passing on anndata 0.14' in scverse/mantispy
+2026-12-05 04:20:49 | 🔀 timtreis opened PR in scverse/mantispy
+2026-12-05 04:14:17 | 💬 codecov-commenter created issue 'Allow selecting the MERSCOPE polygon z-layer' in scverse/spatialdata-io
+2026-12-05 04:12:09 | 🔀 ZuolinCheng opened PR in scverse/spatialdata-io
+2026-12-05 04:12:04 | 🍴 ZuolinCheng forked scverse/spatialdata-io
+2026-12-05 04:11:15 | 🔀 dependabot merged PR in scverse/gatac
+2026-12-05 04:10:48 | 🔀 LouisFaure merged PR in scverse/gatac
+2026-12-05 04:05:52 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-05 04:05:52 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-05 04:02:26 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/home-assistant-material
+2026-12-05 04:02:26 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/home-assistant-material
+2026-12-05 03:54:15 | 🐛 Zethson closed issue in scverse/pertpy: 'Remove anndata pin when 0.14.0 is released'
+2026-12-05 03:54:11 | 🔀 Zethson merged PR in scverse/pertpy
+2026-12-05 03:46:39 | ⭐️ yueren13 starred scverse/liana
+2026-12-05 03:41:14 | 💬 codspeed created issue 'feat: graph autocorrelation (Moran's I, Geary's C, permutation null, bivariate sum)' in scverse/fast-array-utils
+2026-12-05 03:02:21 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-05 02:54:05 | 🚀 torvalds pushed to torvalds/linux
+    - [5dff0c8] (expanded) Merge tag 'for-linus' of git://git.kernel.org/pub/scm/virt/kvm/kvm
+2026-12-05 02:25:55 | 🚀 torvalds pushed to torvalds/linux
+    - [1f9c740] (expanded) Merge tag 'sched_ext-for-7.4-rc5-fixes' of git://git.kernel.org/pub/scm/linux/kernel/git/tj/sched_ext
+2026-12-05 02:13:33 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-05 00:25:26 | 🔹 claude performed GollumEvent on speedyrulz/RulZ-AI-Tools-Suite
+2026-12-04 23:29:34 | 🔹 claude performed GollumEvent on speedyrulz/RulZ-AI-Tools-Suite
+2026-12-04 23:10:29 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-04 23:09:30 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-04 23:02:13 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-04 22:50:36 | 🔹 claude performed GollumEvent on speedyrulz/RulZ-AI-Tools-Suite
+2026-12-04 22:42:37 | ⭐️ ChristianLangridge starred Lotfollahi-lab/Perturbgen
+2026-12-04 22:42:37 | ⭐️ ChristianLangridge starred Lotfollahi-lab/Perturbgen
+2026-12-04 22:23:49 | 🔹 ajkswamy performed PullRequestReviewCommentEvent on scverse/spatialdata
+2026-12-04 10:31:53 | ⭐️ RachelTeamo starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-04 09:18:57 | 🔀 taoliu opened PR in macs3-project/MACS
+2026-12-04 07:51:43 | 🆕 sokrypton created branch 'colabfold-row-pairing' at sokrypton/colabfold-jax
+2026-12-04 07:46:50 | 🚀 sokrypton pushed to sokrypton/localfold
+    - [0cc24c4] (expanded) af3: the MSA pool is AlphaFold 3's row for row - its pairing rule, per-chain overlap removal, OpenBind-0's per-chain cap, exact profile - colabfold-cuda's 2bd8010, twin for twin
+2026-12-04 07:30:21 | 🚀 Mic92 pushed to JohannesKleine/nixpkgs
+    - [1652603] (expanded) nixos/tests/bittorrent: wait for transmission on the tracker
+2026-12-04 00:29:46 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [ff9544c] (expanded) Correct SMC reference ontology and add optional answer-isolation integration

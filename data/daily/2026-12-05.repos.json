@@ -1,0 +1,420 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257124,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "Cherver",
+      "Jenner4S",
+      "drag0n-app",
+      "j-j-j-j-j-j-j-j",
+      "miketud",
+      "si618"
+    ],
+    "event": "star",
+    "stars": 58263,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "NixOS/nixpkgs",
+    "who": [
+      "mweinelt"
+    ],
+    "event": "pr",
+    "stars": 27055,
+    "language": "Nix",
+    "description": "Nix Packages collection & NixOS",
+    "url": "https://github.com/NixOS/nixpkgs"
+  },
+  {
+    "full_name": "THUDM/slime",
+    "who": [
+      "Seren-hao",
+      "sunrise-bx"
+    ],
+    "event": "mixed",
+    "stars": 8911,
+    "language": "Python",
+    "description": "slime is an LLM training framework for RL Scaling.",
+    "url": "https://github.com/THUDM/slime"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM",
+    "who": [
+      "Liiiii1234",
+      "cgurkan",
+      "roemercountry"
+    ],
+    "event": "mixed",
+    "stars": 4466,
+    "language": "Jupyter Notebook",
+    "description": "Segment Anything in Medical Images",
+    "url": "https://github.com/bowang-lab/MedSAM"
+  },
+  {
+    "full_name": "sgl-project/sglang-omni",
+    "who": [
+      "zhaochenyang20"
+    ],
+    "event": "other",
+    "stars": 2009,
+    "language": "Python",
+    "description": "High Performance Serving Runtime For Interactive Super Intelligence System",
+    "url": "https://github.com/sgl-project/sglang-omni"
+  },
+  {
+    "full_name": "alibaba/lumenx",
+    "who": [
+      "hyanswork"
+    ],
+    "event": "star",
+    "stars": 1531,
+    "language": "TypeScript",
+    "description": "LumenX Studio，AI 短漫剧一站式生产平台。它能够将小说文本转化为动态视频，打通了从剧本分析、角色定制、分镜绘制到视频合成的完整创作链路。",
+    "url": "https://github.com/alibaba/lumenx"
+  },
+  {
+    "full_name": "alibaba/rtp-llm",
+    "who": [
+      "rtp-llm-review-bot"
+    ],
+    "event": "pr",
+    "stars": 1406,
+    "language": "Python",
+    "description": "RTP-LLM: Alibaba's high-performance LLM inference engine for diverse applications.",
+    "url": "https://github.com/alibaba/rtp-llm"
+  },
+  {
+    "full_name": "macs3-project/MACS",
+    "who": [
+      "taoliu"
+    ],
+    "event": "pr",
+    "stars": 791,
+    "language": "Python",
+    "description": "MACS -- Model-based Analysis of ChIP-Seq",
+    "url": "https://github.com/macs3-project/MACS"
+  },
+  {
+    "full_name": "scverse/anndata",
+    "who": [
+      "review-notebook-app"
+    ],
+    "event": "issue",
+    "stars": 790,
+    "language": "Python",
+    "description": "Annotated data.",
+    "url": "https://github.com/scverse/anndata"
+  },
+  {
+    "full_name": "OmicsML/awesome-foundation-model-single-cell-papers",
+    "who": [
+      "RachelTeamo"
+    ],
+    "event": "star",
+    "stars": 615,
+    "language": "",
+    "description": "",
+    "url": "https://github.com/OmicsML/awesome-foundation-model-single-cell-papers"
+  },
+  {
+    "full_name": "scverse/rapids-singlecell",
+    "who": [
+      "Intron7",
+      "github-actions"
+    ],
+    "event": "pr",
+    "stars": 413,
+    "language": "Python",
+    "description": "rapids-singlecell: GPU-accelerated framework for scRNA analysis",
+    "url": "https://github.com/scverse/rapids-singlecell"
+  },
+  {
+    "full_name": "scverse/spatialdata",
+    "who": [
+      "ajkswamy"
+    ],
+    "event": "other",
+    "stars": 412,
+    "language": "Python",
+    "description": "An open and interoperable data framework for spatial omics data",
+    "url": "https://github.com/scverse/spatialdata"
+  },
+  {
+    "full_name": "Genentech/gReLU",
+    "who": [
+      "buyan-kh"
+    ],
+    "event": "issue",
+    "stars": 367,
+    "language": "Python",
+    "description": "gReLU is a python library to train, interpret, and apply deep learning models to DNA sequences.",
+    "url": "https://github.com/Genentech/gReLU"
+  },
+  {
+    "full_name": "scverse/pertpy",
+    "who": [
+      "Zethson"
+    ],
+    "event": "mixed",
+    "stars": 362,
+    "language": "Python",
+    "description": "Single-cell perturbation analysis",
+    "url": "https://github.com/scverse/pertpy"
+  },
+  {
+    "full_name": "scverse/liana",
+    "who": [
+      "yueren13"
+    ],
+    "event": "star",
+    "stars": 333,
+    "language": "Python",
+    "description": "LIANA+: an all-in-one framework for cell-cell communication",
+    "url": "https://github.com/scverse/liana"
+  },
+  {
+    "full_name": "alibaba/loongsuite-pilot",
+    "who": [
+      "ralf0131"
+    ],
+    "event": "mixed",
+    "stars": 275,
+    "language": "TypeScript",
+    "description": "Local-first telemetry collector for AI coding agents — unified OpenTelemetry events for Claude Code, Codex, Cursor and more. Token usage, cost, traces and security audit, exported anywhere.",
+    "url": "https://github.com/alibaba/loongsuite-pilot"
+  },
+  {
+    "full_name": "scverse/anndataR",
+    "who": [
+      "ZuolinCheng",
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 201,
+    "language": "R",
+    "description": "AnnData interoperability in R",
+    "url": "https://github.com/scverse/anndataR"
+  },
+  {
+    "full_name": "alibaba/open-guardrail",
+    "who": [
+      "GpUzCV6t19960525",
+      "Koloyaaa",
+      "arcticharbor1979",
+      "braveglacier7760",
+      "gowther-a",
+      "lunarsummit1955",
+      "rapidbeacon7224",
+      "rapideclipse3250"
+    ],
+    "event": "mixed",
+    "stars": 146,
+    "language": "Go",
+    "description": "Don't just filter what AI agents say — gate what they do. Deterministic, evidence-based action guardrails for AI agents & production workflows.",
+    "url": "https://github.com/alibaba/open-guardrail"
+  },
+  {
+    "full_name": "scverse/spatialdata-io",
+    "who": [
+      "ZuolinCheng",
+      "codecov-commenter"
+    ],
+    "event": "mixed",
+    "stars": 108,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/scverse/spatialdata-io"
+  },
+  {
+    "full_name": "sokrypton/localfold",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "push",
+    "stars": 62,
+    "language": "JavaScript",
+    "description": "",
+    "url": "https://github.com/sokrypton/localfold"
+  },
+  {
+    "full_name": "Genentech/walk-jump",
+    "who": [
+      "hazemessamm"
+    ],
+    "event": "star",
+    "stars": 60,
+    "language": "Python",
+    "description": "Official repository for discrete Walk-Jump Sampling (dWJS)",
+    "url": "https://github.com/Genentech/walk-jump"
+  },
+  {
+    "full_name": "bowenli-lab/LUMI-lab",
+    "who": [
+      "DannyH01"
+    ],
+    "event": "star",
+    "stars": 38,
+    "language": "Jupyter Notebook",
+    "description": "Foundation model-driven lab",
+    "url": "https://github.com/bowenli-lab/LUMI-lab"
+  },
+  {
+    "full_name": "Lotfollahi-lab/Perturbgen",
+    "who": [
+      "ChristianLangridge"
+    ],
+    "event": "star",
+    "stars": 37,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Lotfollahi-lab/Perturbgen"
+  },
+  {
+    "full_name": "sokrypton/colabfold-jax",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "branch",
+    "stars": 22,
+    "language": "Python",
+    "description": "AlphaFold 3 inference pipeline.",
+    "url": "https://github.com/sokrypton/colabfold-jax"
+  },
+  {
+    "full_name": "scverse/mantispy",
+    "who": [
+      "codecov-commenter",
+      "read-the-docs-community",
+      "timtreis"
+    ],
+    "event": "mixed",
+    "stars": 18,
+    "language": "Python",
+    "description": "Analysis framework for morphological profiling data",
+    "url": "https://github.com/scverse/mantispy"
+  },
+  {
+    "full_name": "Genentech/scallops",
+    "who": [
+      "joshua-gould"
+    ],
+    "event": "pr",
+    "stars": 16,
+    "language": "Python",
+    "description": "SCALLOPS (Scalable Library for Optical Pooled Screens) is a comprehensive Python package designed to streamline and scale the analysis of Optical Pooled Screens (OPS) for biological data. ",
+    "url": "https://github.com/Genentech/scallops"
+  },
+  {
+    "full_name": "scverse/fast-array-utils",
+    "who": [
+      "codspeed",
+      "read-the-docs-community"
+    ],
+    "event": "issue",
+    "stars": 15,
+    "language": "Python",
+    "description": "Fast array utilities",
+    "url": "https://github.com/scverse/fast-array-utils"
+  },
+  {
+    "full_name": "theislab/sckitflow",
+    "who": [
+      "selmanozleyen"
+    ],
+    "event": "push",
+    "stars": 9,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/theislab/sckitflow"
+  },
+  {
+    "full_name": "scverse/gatac",
+    "who": [
+      "LouisFaure",
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 5,
+    "language": "Python",
+    "description": "GPU-accelerated scATACseq analysis",
+    "url": "https://github.com/scverse/gatac"
+  },
+  {
+    "full_name": "biomap-research/ProteinSage",
+    "who": [
+      "JasonYan-Bio"
+    ],
+    "event": "star",
+    "stars": 4,
+    "language": "Python",
+    "description": "ProteinSage Official Repository",
+    "url": "https://github.com/biomap-research/ProteinSage"
+  },
+  {
+    "full_name": "speedyrulz/RulZ-AI-Tools-Suite",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 4,
+    "language": "Python",
+    "description": "RulZ AI Tools Suite: one black-and-red launcher to browse, install, update and launch every RulZ app (LoRA trainer, LLM suite, image and video tools).",
+    "url": "https://github.com/speedyrulz/RulZ-AI-Tools-Suite"
+  },
+  {
+    "full_name": "Hebbe1234/HomeServer",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Hebbe1234/HomeServer"
+  },
+  {
+    "full_name": "Ding-Ding-Projects/home-assistant-material",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Ding-Ding-Projects/home-assistant-material"
+  },
+  {
+    "full_name": "JohannesKleine/nixpkgs",
+    "who": [
+      "Mic92"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "Nix Packages collection & NixOS",
+    "url": "https://github.com/JohannesKleine/nixpkgs"
+  },
+  {
+    "full_name": "EperLuo/terminal-bench-science",
+    "who": [
+      "EperLuo"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/EperLuo/terminal-bench-science"
+  }
+]
