@@ -7,9 +7,7 @@ Both models are frozen. Each wrapper exposes:
   - extract_cls_attention(x)   -> (B, H=16, 14, 14)  CLS->patch attention from last block
 
 The SIGMMA backbone is loaded via the same `load_model` path used elsewhere in
-the repo (config yaml + per-scale LoRA adapters). The active LoRA adapter is
-fixed at construction time — `--scale` defaults to 0 (micro), which is the
-scale most relevant to nucleus-level segmentation.
+the repo (config yaml + shared LoRA adapter).
 
 The HF identifier `AnonymousAuthor42/SIGMMA` is the anonymised release of the
 same checkpoint pointed to by the config's `model.checkpoint_path` field.
@@ -28,7 +26,7 @@ import yaml
 from ml_collections.config_dict import ConfigDict
 
 from sigmma.utils import load_model
-from sigmma.model.models_image_backbones import UNI, set_lora_adapter
+from sigmma.model.models_image_backbones import UNI
 
 
 # ============================================================
@@ -180,16 +178,11 @@ def load_uni(config_path: str, device: torch.device) -> _ViTBackbone:
     return _ViTBackbone(uni.model.to(device).eval(), name="uni")
 
 
-def load_sigmma(
-    config_path: str,
-    device: torch.device,
-    scale_idx: int = 0,
-) -> _ViTBackbone:
-    """SIGMMA-fine-tuned UNI with the given LoRA adapter active (scale_idx).
+def load_sigmma(config_path: str, device: torch.device) -> _ViTBackbone:
+    """SIGMMA-fine-tuned UNI (shared LoRA adapter).
 
     When the config sets ``lora.enabled: false`` (no-LoRA ablation), the
-    SIGMMA UNI weights are shared across scales; ``scale_idx`` is ignored
-    and the wrapper is named ``sigmma_no_lora``.
+    wrapper is named ``sigmma_no_lora``.
     """
     cfg = ConfigDict(yaml.safe_load(open(config_path, "r")))
     model = load_model(
@@ -202,32 +195,16 @@ def load_sigmma(
 
     lora_cfg = cfg.model.get("lora", None)
     lora_enabled = bool(lora_cfg.get("enabled", False)) if lora_cfg is not None else False
-    per_scale = bool(lora_cfg.get("per_scale", False)) if lora_cfg is not None else False
-
-    if lora_enabled and per_scale:
-        # Multi-adapter case: select the named scale_N adapter.
-        adapter = f"scale_{int(scale_idx)}"
-        set_lora_adapter(inner, adapter)
-        wrapper = _ViTBackbone(inner, name=f"sigmma_scale{scale_idx}")
-        wrapper.scale_idx = int(scale_idx)
-    elif lora_enabled:
-        # Single-adapter case (per_scale=false): peft uses the default name
-        # "default" — already active after load_model. No set_adapter needed.
-        wrapper = _ViTBackbone(inner, name="sigmma_shared_lora")
-        wrapper.scale_idx = -1
-    else:
-        wrapper = _ViTBackbone(inner, name="sigmma_no_lora")
-        wrapper.scale_idx = -1
-    return wrapper
+    # peft's single adapter ("default") is already active after load_model.
+    name = "sigmma_shared_lora" if lora_enabled else "sigmma_no_lora"
+    return _ViTBackbone(inner, name=name)
 
 
-def load_pair(
-    config_path: str, device: torch.device, scale_idx: int = 0
-) -> Dict[str, _ViTBackbone]:
+def load_pair(config_path: str, device: torch.device) -> Dict[str, _ViTBackbone]:
     """Load both backbones for paired comparison."""
     return {
         "uni": load_uni(config_path, device),
-        "sigmma": load_sigmma(config_path, device, scale_idx=scale_idx),
+        "sigmma": load_sigmma(config_path, device),
     }
 
 
@@ -309,72 +286,6 @@ def load_sigmma_scale_grid(
         train=False,
     ).to(device).eval()
     return _SIGMMAScaleGridBackbone(model, scale_idx=scale_idx, target_grid=target_grid)
-
-
-# ============================================================
-# Experiment A: SIGMMA multi-scale concat encoder
-# ============================================================
-class _MultiScaleSIGMMABackbone(nn.Module):
-    """Concatenate per-scale SIGMMA UNI feature grids along the channel axis.
-
-    Each SIGMMA LoRA adapter ("scale_0/1/2") gives its own (B, D, 14, 14)
-    feature map. We concatenate them to (B, 3D, 14, 14). The combined map
-    feeds into any decoder that accepts `in_features = 3 * D` (e.g. the
-    EVA `convdec_image` head).
-
-    Only `forward_features_grid` is implemented — pyramid skip / CLS attention
-    are not meaningful across mixed-LoRA forwards, so they raise.
-    """
-
-    def __init__(self, scale_wrappers: List[_ViTBackbone]):
-        super().__init__()
-        assert len(scale_wrappers) == 3, "MultiScaleSIGMMA expects 3 scales"
-        self.scales = nn.ModuleList(scale_wrappers)
-        self.name = "sigmma_multiscale"
-        self._feat_dim = sum(int(w.out_features) for w in scale_wrappers)
-        for w in self.scales:
-            for p in w.parameters():
-                p.requires_grad = False
-
-    @property
-    def out_features(self) -> int:
-        return self._feat_dim
-
-    @property
-    def model(self) -> nn.Module:
-        # Some downstream code accesses encoder.model.parameters() for the
-        # freeze sanity check; return the first scale's inner ViT as a stand-in.
-        return self.scales[0].model
-
-    @torch.no_grad()
-    def forward_features_grid(self, x: torch.Tensor) -> torch.Tensor:
-        from sigmma.model.models_image_backbones import set_lora_adapter
-        feats = []
-        # Each scale shares the same inner UNI ViT but with a different LoRA
-        # adapter active; route per-scale by toggling the adapter and running
-        # forward through that scale's wrapper.
-        for i, w in enumerate(self.scales):
-            adapter = getattr(w, "scale_idx", i)
-            set_lora_adapter(w.model, f"scale_{int(adapter)}")
-            feats.append(w.forward_features_grid(x))
-        return torch.cat(feats, dim=1)
-
-    def forward_features_pyramid(self, x, layers):
-        raise NotImplementedError("MultiScaleSIGMMA does not support pyramid layers")
-
-    def forward_cls_mean(self, x):
-        raise NotImplementedError
-
-    def extract_cls_attention(self, x):
-        raise NotImplementedError
-
-
-def load_sigmma_multiscale(
-    config_path: str, device: torch.device,
-) -> _MultiScaleSIGMMABackbone:
-    """Three SIGMMA scales (micro/meso/macro) wrapped + concatenated."""
-    scales = [load_sigmma(config_path, device, scale_idx=i) for i in range(3)]
-    return _MultiScaleSIGMMABackbone(scales)
 
 
 # ============================================================

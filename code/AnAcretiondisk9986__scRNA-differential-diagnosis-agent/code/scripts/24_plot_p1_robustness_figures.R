@@ -109,7 +109,7 @@ p_co <- ggplot(fl, aes(x = scenario_lbl, y = amb_cond_max, fill = mech_lbl)) +
     plot.title = element_text(face = "bold")
   ) +
   labs(
-    title = "Tool #5 Single-Cell Co-Expression Diagnostic: Physical Doublets vs Under-Clustered Mixtures",
+    title = "Exploratory Tool #5 Single-Cell Co-Expression Review Indicator: Physical Doublets vs Under-Clustered Mixtures",
     subtitle = "Ambient-robust conditional co-expression max P(HiA|HiB), P(HiB|HiA): AUROC = 0.985 | Accuracy = 97.9% (190/194) at 0.40 threshold",
     x = NULL,
     y = "Ambient-Robust Conditional Co-Expression Rate"

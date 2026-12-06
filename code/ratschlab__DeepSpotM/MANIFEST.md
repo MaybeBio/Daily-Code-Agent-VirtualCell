@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/ratschlab/DeepSpotM
-- 快照日期: 2026-11-29
-- 快照 commit: [`d57e6c3cfc34`](https://github.com/ratschlab/DeepSpotM/commit/d57e6c3cfc34f69335579d67b78b11516f353f60)
+- 快照日期: 2026-12-06
+- 快照 commit: [`c274541c4f8b`](https://github.com/ratschlab/DeepSpotM/commit/c274541c4f8ba209d35bf6811cd95d948aa3a5a1)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (26 个文件, 1.3 MB)
@@ -10,11 +10,11 @@
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 源码 | 17 | 1.3 MB |
-| README | 1 | 12.9 KB |
+| README | 1 | 13.5 KB |
 | 构建/配置 | 5 | 10.2 KB |
 | 文档 | 3 | 6.2 KB |
 
-按后缀: `.ipynb` 1 (1.2 MB)、`.py` 16 (122.8 KB)、`.md` 3 (14.6 KB)、`.yml` 4 (7.7 KB)、`无后缀` 1 (4.5 KB)、`pyproject.toml` 1 (2.5 KB)
+按后缀: `.ipynb` 1 (1.2 MB)、`.py` 16 (122.8 KB)、`.md` 3 (15.3 KB)、`.yml` 4 (7.7 KB)、`无后缀` 1 (4.5 KB)、`pyproject.toml` 1 (2.5 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
@@ -31,8 +31,8 @@
 | [`assets/model_overview.png`](https://github.com/ratschlab/DeepSpotM/raw/HEAD/assets/model_overview.png) | 556.0 KB |
 | [`src/deepspotm/assets/ensp_to_gene.csv`](https://github.com/ratschlab/DeepSpotM/raw/HEAD/src/deepspotm/assets/ensp_to_gene.csv) | 434.4 KB |
 | [`src/deepspotm/assets/tokens.csv`](https://github.com/ratschlab/DeepSpotM/raw/HEAD/src/deepspotm/assets/tokens.csv) | 338.5 KB |
+| [`scripts/citations.json`](https://github.com/ratschlab/DeepSpotM/raw/HEAD/scripts/citations.json) | 3.8 KB |
 | [`CITATION.cff`](https://github.com/ratschlab/DeepSpotM/raw/HEAD/CITATION.cff) | 3.4 KB |
-| [`scripts/citations.json`](https://github.com/ratschlab/DeepSpotM/raw/HEAD/scripts/citations.json) | 3.1 KB |
 | [`src/deepspotm/assets/midnight_config.json`](https://github.com/ratschlab/DeepSpotM/raw/HEAD/src/deepspotm/assets/midnight_config.json) | 879 B |
 | [`.gitignore`](https://github.com/ratschlab/DeepSpotM/raw/HEAD/.gitignore) | 167 B |
 

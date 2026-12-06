@@ -183,6 +183,51 @@ one.
 The dev smoke check uses the same isolation pattern under
 `tests/.artifacts/home-dev-smoke`.
 
+## Command line on Linux
+
+`npm run test:cli` (`scripts/run-command-line-e2e.mjs`, suite
+`command-line-e2e` of the `ui` profile, Linux only) runs every command and
+error case of `docs/command-line/` against the debug binary that
+`npm run test:tauri:prepare` builds, or the one `LIATIR_CLI_BINARY` names. Each
+command runs with no display and only `PATH` and an isolated `HOME`, as cron runs
+it, so the app must start its own Xvfb. After each, the suite checks the exit
+status and output the guide documents, that standard error holds only Liatir's
+own lines, and that no Xvfb or D-Bus daemon outlives it; it also kills a running
+command and expects its Xvfb gone, and runs FastQC twenty times in a row.
+
+`liatir models install` downloads, so the default run never calls it. Suite
+`command-line-models-e2e` (`npm run test:cli -- --models`, in the `heavy-ai`
+profile, gated by `LIATIR_RUN_HEAVY_AI=1` and `LIATIR_HEAVY_AI_INSTALL=1`)
+installs MHCflurry Class I Presentation, the smallest AI Model with a Linux box
+(about 0.8 GB, under a minute on a fast line), checks `list` and a second
+install, and runs MHC-I Epitope Prediction with it on a short protein.
+
+`.github/workflows/command-line.yml` runs the suite where no local machine can.
+One runner builds the unsigned packages and, from them, the
+[package archive](https://github.com/Liatir/liatir-app/blob/HEAD/.context/decisions/linux-package-archive.md) signed with a key
+made for the run. A clean Ubuntu runner, a real server with no display, serves it
+on localhost and installs Liatir as the install guide says (`apt install liatir`),
+then runs `--xvfb-install`, which removes the Xvfb package and lets Liatir install
+it at its question (answered through `script`, which gives the command a terminal)
+and with `--install-xvfb` (that mode refuses to start unless sudo needs no
+password), then the whole suite against `/usr/bin/liatir` and against the
+AppImage. Fedora and openSUSE containers install with `dnf install liatir` and
+`zypper install liatir` and make Liatir install Xvfb with their package manager.
+The `models` input adds `--models`. It runs by hand and on pushes to `main` that
+touch the command line or the packaging: an exception to the weekly CI batch,
+which exists to spare macOS runners, while this workflow uses only Linux runners,
+free for this public repository. The packages pass between runners as an
+artifact deleted when the tests end. Dispatched with `published` after a release,
+it builds nothing and installs the released Liatir from the real archive at
+`updates.liatir.com` in clean Ubuntu, Fedora and openSUSE containers instead.
+
+Under WSL2, WSLg mounts `/tmp/.X11-unix` read-only and Xvfb cannot create its
+socket, which no server does; the suite then reruns itself in a private mount
+namespace with a writable one. One case it cannot reach: the first command right
+after the distribution starts, when WSL2 connects to display 0 for a moment. With
+Xvfb's `-terminate` that ended the display before Liatir connected, every time;
+`wsl --terminate Ubuntu` before a single run reproduces it.
+
 ## Tooling Choice
 
 Tauri on macOS uses WKWebView, which Playwright cannot reliably drive as a
@@ -462,6 +507,18 @@ Two rules came out of that work and are worth keeping:
   and Rust spawns through `CreateProcess`, which will not run a `.cmd` shim
   either, so they are now one small compiled executable copied under each tool
   name — the approach the Runtime Box security fixture already used.
+
+**On Windows, close VS Code's hold on the frontend before `test:ui`.**
+`test:tauri:prepare` runs `npm ci --prefix frontend`, which first deletes
+`frontend/node_modules`. On 2026-12-04 VS Code's language tooling had
+`lightningcss.win32-x64-msvc.node` loaded. Windows refused to unlink it
+(`EPERM`), and `npm ci` stopped after deleting most of the other packages,
+`vite` and `svelte` among them. To recover, run `npm install --prefix frontend`,
+which fills the gaps around the locked file. Then restore
+`frontend/package-lock.json` with `git checkout`: that npm version adds only
+`"peer": true` markers to it. While the editor keeps the file open, run the
+prepare steps after `npm ci` by hand. Find the holder by listing processes whose
+modules include `lightningcss`.
 
 Five Quenta cases are skipped behind `LIATIR_E2E_QUENTA_UNIMPLEMENTED`. They
 specify structured reports, the `report` deep-link intent, restoring the selected

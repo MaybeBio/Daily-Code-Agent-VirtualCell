@@ -21,4 +21,3 @@ model:
     dropout: 0.05
     target_modules: ["qkv", "proj"]
     bias: "none"
-    per_scale: true

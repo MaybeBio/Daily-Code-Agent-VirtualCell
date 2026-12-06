@@ -1,0 +1,9 @@
+This project adapts code from the CellGemma model card by Google DeepMind
+(https://huggingface.co/google/cellgemma-e4b), licensed under the Apache License, Version 2.0.
+A copy of that license is in LICENSES/Apache-2.0.txt.
+
+Adapted in scripts/cg.py: the prompt preamble, ExpressionDecoder, decoder and control-cell loading,
+top_genes, build_prompt, output parsing and expression reconstruction.
+
+Changes: condensed into one file, text generation runs through MLX with 8-bit weights, and the sampler
+applies the model card settings plus the top_k and top_p values in the model's generation_config.json.

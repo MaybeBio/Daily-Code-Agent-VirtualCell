@@ -1,0 +1,32 @@
+# installed via pip inside the `vcc` conda env, on top of environment.yml
+# (kept separate from environment.yml because several of these lag on conda-forge
+# or need a specific torch/cuda wheel)
+
+# single-cell core
+anndata
+scanpy
+
+# GCS access for the Arc Virtual Cell Atlas bucket
+gcsfs
+google-cloud-storage
+
+# torch — CUDA 12.1 wheels (driver reports CUDA 13.2, backward compatible)
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch
+
+# topology / network propagation (Tier B)
+decoupler
+networkx
+
+# Arc's official baseline model + the official scorer
+# (git installs kept explicit since these are young/fast-moving packages,
+# not guaranteed to be the latest release on PyPI)
+git+https://github.com/ArcInstitute/state.git
+git+https://github.com/ArcInstitute/cell-eval.git
+
+# Official VCC submission CLI — download reference data, prep/validate a
+# prediction, submit, check status. Installs the `vcc` command + an agent
+# skill (`vcc skill install --agent claude`) that teaches Claude Code the
+# workflow. Needs an API token from https://virtualcellchallenge.org/app/credentials
+# (`vcc login --token-stdin`, run in your own terminal — not in chat).
+vcc-cli

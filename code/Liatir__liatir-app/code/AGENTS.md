@@ -104,7 +104,7 @@ For every run or process, verify:
 
 ## Layout
 
-- `src-tauri/` — the Rust/Tauri app. `src/bridge/*.rs` is one file per native capability (`jobs`, `files`, `deps`, `ai_runtime`, `lia_plugins`, …) and is the main IPC surface; `src/helpers/` holds shared Rust logic. `tauri.conf.json`, `capabilities/` and `permissions/` are generated from `conf-templates/` by the `*conf` scripts.
+- `src-tauri/` — the Rust/Tauri app. `src/bridge/*.rs` is one file per native capability (`jobs`, `files`, `deps`, `ai_runtime`, `lia_plugins`, …) and is the main IPC surface; `src/helpers/` holds shared Rust logic. `tauri.conf.json`, `Cargo.toml`, `capabilities/` and `permissions/` are generated from `conf-templates/` by the `*conf` scripts: a new Rust dependency goes in `conf-templates/Cargo.template.toml`, and `tests/unit/conf-template-drift.test.ts` fails if the two differ.
 - `packages/` — `liatir-core` (shared contracts: `runtime-box.ts`, `ai-catalog.ts`, `native-tools.ts`, `quenta.ts`), plus `liatir-api`, `liatir-cli`, `liatir-output-parser`. These are published npm packages.
 - `frontend/` — SvelteKit UI. `src/lib/` holds components, `stores/`, `pipeline/`, `ai/`, `tools/`, `quenta/`, `viewers/`.
 - `src-ts/` — the TypeScript side of the bridge and the plugin-facing runtime (`core/`, `liatir/`, `modules/`).
@@ -138,6 +138,13 @@ These are the current commands. If one no longer exists, read the `scripts` sect
 - `npm run test:fast` — unit and contract tests. Use this while working.
 - `npm run test:verify` — **the gate before declaring work done**: unit + SDK type generation + core build + frontend check/build + `src-ts` compile.
 - `npm run test:ui` — end-to-end against a real compiled binary. `npm run test:ui:visual` for visual snapshots.
+- `npm run test:cli` — the `liatir` command line (`docs/command-line/`) end to end, on Linux, against the
+  binary `test:tauri:prepare` builds. Run it after any change to `liatir run` or the commands beside it.
+  `npm run test:cli -- --models` also downloads and installs a real AI Model (0.8 GB); run it only
+  after a change to `liatir models install` or to how AI Models install. The `Command line (Linux)`
+  workflow installs Liatir from a test copy of the apt and rpm package archive on clean Ubuntu,
+  Fedora and openSUSE machines and runs the suite there, Xvfb's installation included; it starts on
+  pushes that touch the command line or the packaging, or by hand.
 - `npm run lint:ts`, plus `cargo clippy` / `cargo test` inside `src-tauri/` for Rust work.
 - `npm run desktop-release:build` — the signed release build for this host (macOS: signed and
   notarized; Linux: updater-signed packages). Add `-- --msix` on Windows for the Microsoft Store
@@ -190,6 +197,8 @@ Learned the hard way. These are not style preferences.
 - The canonical Runtime Box CI plan and gate status live in `.context/state/roadmap/runtime-box-ci-foundation.md`. Read it before starting a Runtime Box CI gate, and update it when a gate is completed or re-scoped.
 
 ## Working discipline
+
+- **Work directly on `main`; do not create branches.** The owner decided this on 2026-12-04. Pushing `main` publishes the public site, which Cloudflare Pages builds from GitHub, so never run `docs:deploy` by hand. Anything pushed to `main` is public, so unfinished work that must not be public yet, such as CellGemma, is not committed to `main` until it is ready.
 
 - For medium or complex tasks, keep a **living internal checklist**: prerequisites and current state, the exact file/command/target and its inputs, expected state change, success evidence, stop conditions, rollback or cleanup. Refresh it before each complex step. Keep it proportional — a working tool, not commentary.
 - **Mark an item done only from concrete evidence**: a test result, an artifact, a run ID, a diff, an observed state transition. Never infer completion from an adjacent step.

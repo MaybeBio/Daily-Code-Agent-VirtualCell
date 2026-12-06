@@ -1,0 +1,11 @@
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{8.6cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+Check & Inputs & Result \\
+\midrule
+UCE forward pass, 4 and 33 blocks, against reference \texttt{model.py} & 8 random token sequences & max.\ abs.\ difference 0 \\
+Geneformer rank tokens against released \texttt{rank\_genes} & 500 cells & identical for all cells \\
+scGPT forward pass against released \texttt{TransformerModel} (v0.2.4) & 500 cells & max.\ abs.\ difference $7\times10^{-6}$ \\
+scGPT input pipeline, ours against released order & 500 cells & mean centred cosine 0.923 \\
+scGPT input pipeline, two samplings in one order & 500 cells & mean centred cosine 0.923 and 0.924 \\
+\bottomrule
+\end{tabular}%

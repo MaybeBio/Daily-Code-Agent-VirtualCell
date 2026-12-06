@@ -1,0 +1,1 @@
+Noto Sans SC (Google Fonts), subset to the characters used by this report and instantiated at weight 400 for reproducible PDF generation. Upstream: https://github.com/google/fonts/tree/main/ofl/notosanssc . SIL Open Font License in OFL.txt. This is a subset, not a general-purpose CJK font.

@@ -1,0 +1,102 @@
+# Named experiment presets for MARF and component ablations.
+# Any key can be overridden via CLI flags in train.py / reproduce.py.
+
+presets:
+  marf_full:
+    description: "Full MARF (E2): Conditional morphology bridge + neighbor-only anisotropic manifold + global niche + structure loss"
+    flow:
+      mode: "conditional_bridge"
+      prediction_target: "x1"
+      time_schedule: "uniform"
+      sigma_mode: "ema"
+      sigma_scale: 0.3
+      fixed_sigma: 0.5
+      anchor_arch: "mlp"
+      anchor_hidden_dim: 256
+      anchor_dropout: 0.25
+      detach_anchor: true
+      sample_steps: 5
+      eval_solver: "euler"
+      eval_samples: 1
+    model:
+      hidden_dim: 128
+      num_layers: 4
+      num_heads: 4
+      num_neighbors: 16
+      num_rbf: 16
+      state_edge_dim: 32
+      num_niches: 16
+      use_niche_bridge: true
+      neighbor_only_state: true
+      dropout: 0.2
+      attn_dropout: 0.2
+      mlp_ratio: 2.5
+    loss:
+      anchor_weight: 1.0
+      anchor_pcc_weight: 0.2
+      pcc_weight: 0.2
+      spatial_grad_weight: 0.1
+    train:
+      epochs: 100
+      patience: 20
+      batch_size: 2
+      lr: 5.0e-4
+      weight_decay: 1.0e-4
+      clip_grad_norm: 1.0
+      use_cosine_lr: false
+      eval_interval: 1
+
+  marf_neighbor_only:
+    description: "MARF Neighbor-Only (E1): Neighbor-only anisotropic manifold + global niche + structure loss with ZINB prior"
+    inherits: "marf_full"
+    flow:
+      mode: "direct"
+      prior_kind: "zinb"
+
+  marf_strong_grad:
+    description: "MARF Full with stronger structure regularization (E3): pcc=0.35, spatial_grad=0.25"
+    inherits: "marf_full"
+    loss:
+      pcc_weight: 0.35
+      spatial_grad_weight: 0.25
+
+  marf_no_niche:
+    description: "Ablation (F1): Neighbor-only MARF without hierarchical global niche bridge"
+    inherits: "marf_neighbor_only"
+    model:
+      use_niche_bridge: false
+
+  marf_pure_mse:
+    description: "Ablation (F2): Neighbor-only MARF trained with pure flow-matching MSE (no PCC or spatial gradient loss)"
+    inherits: "marf_neighbor_only"
+    loss:
+      pcc_weight: 0.0
+      spatial_grad_weight: 0.0
+
+  marf_self_bridge:
+    description: "Ablation (D1): Conditional bridge with self-state token injection enabled"
+    inherits: "marf_full"
+    model:
+      neighbor_only_state: false
+    loss:
+      pcc_weight: 0.25
+      spatial_grad_weight: 0.1
+
+  marf_self_zinb:
+    description: "Ablation (D3): Direct ZINB prior with self-state token injection enabled"
+    inherits: "marf_self_bridge"
+    flow:
+      mode: "direct"
+      prior_kind: "zinb"
+
+  marf_residual:
+    description: "Additive residual flow variant: transports zero-centered r_1 = X_1 - sg(mu(I))"
+    inherits: "marf_full"
+    flow:
+      mode: "residual"
+      prediction_target: "x1"
+      time_schedule: "logit_normal"
+      eval_solver: "heun"
+    loss:
+      pcc_weight: 0.5
+      spatial_grad_weight: 0.2

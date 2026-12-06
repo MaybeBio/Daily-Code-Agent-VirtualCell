@@ -1,11 +1,17 @@
 # Current project status
 
-Last updated 2026-11-14. This page says where Liatir stands and what comes next. How each piece got
+Last updated 2026-12-05. This page says where Liatir stands and what comes next. How each piece got
 here is in the [status log, July to September 2026](https://github.com/Liatir/liatir-app/blob/HEAD/.context/history/status-log-2026-07-to-2026-09.md)
 and in the plans under `history/`; the readiness of each product area, with its evidence, is in
 [Beta 1 readiness](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/beta-readiness.md).
 
 ## Active implementation
+
+**Liatir 1.1.0** — authorized and **published for macOS and Linux on 2026-12-05** (GitHub release
+v1.1.0, the update feed, and the first [Linux package archive](https://github.com/Liatir/liatir-app/blob/HEAD/.context/decisions/linux-package-archive.md)
+for `apt`/`dnf`/`zypper install liatir`); the MSIX is handed to the owner for Partner Center. It
+ships the Linux command line and `.lia` files opened from the operating system. Evidence: the
+[1.1.0 release checkpoint](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/release-signed-distribution.md#110-release-checkpoint-2026-12-05).
 
 **Liatir 1.0.0 workbench** — authorized 2026-11-11, on `main` since 2026-11-13 and
 **published for macOS and Linux on 2026-11-14** (GitHub release v1.0.0 and the update feed);
@@ -128,7 +134,7 @@ with its dependency, executable and transport details moved into the existing
 setup, format and bridge guides. The shared contract remains unchanged.
 Compiled-language API examples now use `Native/WASM` with nested Rust/C++ tabs,
 a short compatibility notice and an explicit Native-only bridge distinction.
-C++ authoring now uses a CLI-managed SDK: `liatir init --native --cpp` and
+C++ authoring now uses a CLI-managed SDK: `lia init --native --cpp` and
 `--wasm --cpp` supply contract/validation headers and a CMake project. Builds
 refresh the library and reuse existing extraction, packaging, bridge and Results
 contracts. Documentation names only supplied languages (JavaScript/TypeScript,
@@ -210,6 +216,67 @@ publisher and tarball hashes. An initial account-permission failure was resolved
 when the owner requested retrying with `suffro` after updating access; npm's
 browser confirmation and subsequent asynchronous publication completed for both.
 See the [runtime plan](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/r-and-native-plugin-runtime-support.md).
+
+## Plugin files and commands, 2026-12-04
+
+- **Double-clicking a `.lia` file opens Liatir and imports it**, in every
+  package except the AppImage. Its file type is
+  `application/vnd.liatir.plugin+zip`; see the
+  [decision](https://github.com/Liatir/liatir-app/blob/HEAD/.context/decisions/lia-file-type.md). Not yet tried on packaged builds:
+  check it at the next `desktop-beta:package`.
+- **The IANA registration** of that type is drafted and waits for a maintainer
+  to submit it; see the [plan](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/lia-media-type-registration.md).
+- **The Plugin command is now `lia`**, so `liatir` stays the desktop app; see
+  the [decision](https://github.com/Liatir/liatir-app/blob/HEAD/.context/decisions/headless-cli-linux-only.md). `lia update` renames
+  `liatir` in old projects' scripts. **`@liatir/api` and `@liatir/cli` 2.0.1 are
+  on npm** as `latest`, published by `suffro` on 2026-12-04 from commit
+  `4120f717` (SHA-1 `423c22fd…` and `6c9859be…`); the `lia` launcher in the
+  tarball has an LF first line. The site guides that say `lia` went public
+  with the push of `main` on 2026-12-04; before it, they said `liatir init`,
+  which @liatir/cli 2.0 no longer has. Work now happens directly on `main`,
+  and pushing it publishes the site (see `AGENTS.md`).
+- **2.0.0 was published from the working tree** the same day and its API
+  carries the then-uncommitted CellGemma tool definition and catalog entry,
+  unused by Plugins. 2.0.1, the same code without it, replaced it as `latest`
+  hours later; its API bundle has no CellGemma mention.
+- **Publishing uses only the last commit.** The owner's rule (2026-12-04):
+  unfinished work, such as CellGemma, must neither block a release nor reach
+  npm. `liatir:publish` builds and publishes from a temporary checkout of
+  `HEAD` in `.liatir-publish/` (ignored, removed afterwards), so uncommitted
+  changes are left out and left in place. `.gitattributes` checks `packages/`
+  out with LF, because a CRLF first line stops `lia` from starting on Linux and
+  macOS. A real run writes the new version into the working tree's version
+  files, to be committed; a dry run changes nothing. A dry run from the main
+  folder with CellGemma uncommitted packed a 457.6 kB API, against 2.0.0's
+  462.6 kB (`tests/unit/npm-publish-guards.test.ts`).
+- **`liatir run` works on Linux, 2026-12-05**, with `help`, `list`,
+  `models install`, `plugins import` and `pipelines import`: Liatir runs a tool
+  or a saved pipeline from a terminal, its window hidden, starting Xvfb when the
+  machine has no display. See the [decision](https://github.com/Liatir/liatir-app/blob/HEAD/.context/decisions/headless-cli-linux-only.md)
+  and the public guide in `docs/command-line/`. `npm run test:cli` checks every
+  command and error case on Linux as cron runs it (see `truth/testing/overview.md`);
+  it passed 27 of 27 in WSL2 on 2026-12-05, Plugin import and run included. Its
+  opt-in `--models` run installs MHCflurry (0.8 GB, 45 s) with `models install`
+  and runs MHC-I Epitope Prediction with it from the terminal. Trying
+  the commands by hand found five faults, all fixed: Tauri's `exit` always ends
+  with status 0; Xvfb's `-terminate` let WSL2 end the display before the first
+  command after boot connected, and let cron's session bus keep every Xvfb alive
+  (the kernel now stops Xvfb with Liatir); Mesa's warnings filled the terminal; a
+  missing `.lia` file was not a usage error. The `Command line (Linux)` workflow
+  runs the suite on a clean Ubuntu runner against the packages:
+  [run 47518514797](https://github.com/Liatir/liatir-app/actions/runs/47518514797)
+  passed Xvfb's installation by Liatir (refused, Enter, `--install-xvfb`; 3 of 3),
+  the `.deb` (27 of 27) and the AppImage (27 of 27). Its first run found a sixth
+  fault, fixed in `1fa4e1e8`: from the AppImage, relative paths resolved inside
+  its mount, so the guide's own example failed. Tool runtimes such as OpenMM still
+  install only from the app. The [package archive](https://github.com/Liatir/liatir-app/blob/HEAD/.context/decisions/linux-package-archive.md)
+  for `apt`/`dnf`/`zypper install liatir` is implemented and its signing key is
+  in GitHub; it was first published with 1.1.0 on 2026-12-05.
+  [Run 47523260985](https://github.com/Liatir/liatir-app/actions/runs/47523260985)
+  installed from a test copy of it with `apt` on Ubuntu (then the suite, deb and
+  AppImage), `dnf` on Fedora and `zypper` on openSUSE, all passing. On a bare
+  server the AppImage cannot load `libEGL.so.1`; the guide sends servers to the
+  packages.
 
 ## Website sharing
 

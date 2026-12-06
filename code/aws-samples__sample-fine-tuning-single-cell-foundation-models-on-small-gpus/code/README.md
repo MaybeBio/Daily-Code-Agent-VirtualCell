@@ -10,6 +10,9 @@ one of those two: Geneformer V1-10M and scGPT on a T4, Geneformer V2-104M on an 
 Only the largest preset, Geneformer V2-316M, needs an A100 at full precision, and with
 4-bit QLoRA it fits on an A10G too (see
 [QLoRA batch-size sweep](#qlora-batch-size-sweep-a10g-24-gb); that path is experimental).
+Geneformer V1-10M also runs on **AWS Trainium**, with the same accuracy and about 3.4x the
+T4's training throughput (see [Fine-tuning on AWS Trainium](#fine-tuning-on-aws-trainium-experimental);
+also experimental).
 
 This project is a standalone system for fine-tuning on your own labeled scRNA-seq data, with **two
 backends**, selected by one config field:
@@ -555,7 +558,7 @@ The sections below document the underlying `launch.py` flags the wrapper forward
 
 > **SDK note:** `launch.py` targets the SageMaker **v2** Python SDK
 > (`from sagemaker.estimator import Estimator`). The v3 SDK restructured these modules;
-> install `sagemaker==2.219.0` (or any 2.x) in a clean environment. Run from a directory
+> install `sagemaker==2.257.7` (2.257.2 or later in the 2.x line) in a clean environment. Run from a directory
 > where the local `sagemaker/` folder does not shadow the installed SDK.
 >
 > **Credentials:** the SageMaker SDK's boto3 must resolve credentials directly. If a
@@ -600,7 +603,7 @@ checked against a pinned SHA-256. Threat status: [`docs/security/threat-mitigati
 |---|---|---|---|---|
 | V1-10M | 10M | 2048 | `ml.g4dn.xlarge` | T4 16 GB |
 | V2-104M | 104M | 4096 | `ml.g5.xlarge` | A10G 24 GB |
-| V2-316M | 316M | 4096 | `ml.p4d.24xlarge` | A100 80 GB |
+| V2-316M | 316M | 4096 | `ml.p4d.24xlarge` | 8 × A100 40 GB |
 
 Add `--use-spot` for managed spot instances (cheaper; the launcher sets `max_wait`).
 A V1-10M PBMC3k run on `ml.g4dn.xlarge` costs roughly **$0.20** (~16 billable minutes).
@@ -698,6 +701,225 @@ macro-F1 are on a held-out split from a disjoint **80/10/10** train/val/test spl
 
 See `docs/SAGEMAKER.md` for the full step-by-step, including the plain `docker`
 alternative to CodeBuild.
+
+## Fine-tuning on AWS Trainium (experimental)
+
+Geneformer V1-10M also fine-tunes on **AWS Trainium** (`ml.trn1.2xlarge`, one Trainium chip
+with two NeuronCores), using the repo's pinned `transformers` 5.x and no change to the model.
+This path is experimental: it runs through the scripts in [`spikes/trainium/`](https://github.com/aws-samples/sample-fine-tuning-single-cell-foundation-models-on-small-gpus/blob/HEAD/spikes/trainium),
+not through `scfm-ft` or `sagemaker/launch.py`. It covers Geneformer V1-10M and the scGPT
+`scgpt-human` classifier ([scGPT on Trainium](#scgpt-on-trainium)).
+[`docs/TRAINIUM-SPIKE.md`](https://github.com/aws-samples/sample-fine-tuning-single-cell-foundation-models-on-small-gpus/blob/HEAD/docs/TRAINIUM-SPIKE.md) and
+[`docs/SCGPT-TRAINIUM-SPIKE.md`](https://github.com/aws-samples/sample-fine-tuning-single-cell-foundation-models-on-small-gpus/blob/HEAD/docs/SCGPT-TRAINIUM-SPIKE.md) have the full designs,
+measurements and security notes.
+
+### Why use Trainium
+
+- **Faster training steps.** With both NeuronCores (data parallel), a `ml.trn1.2xlarge` trains
+  about **3.4x as many cells per second** as a T4 (`ml.g4dn.xlarge`).
+- **Lower cost per cell trained**, once a run is long enough: about **0.61x** the T4's cost per
+  cell at SageMaker on-demand training prices. See
+  [Cost compared with NVIDIA GPUs](#cost-compared-with-nvidia-gpus).
+- **The same accuracy.** On the same data, split and seed, the Trainium model matches the T4
+  model to within one validation cell, which is also how much two identical T4 runs differ.
+- **Another accelerator pool.** Trainium capacity is separate from GPU capacity, so it is a
+  second place to run when GPU instances are hard to get.
+
+The catch is a fixed start-up cost. Neuron compiles the model before the first step (about
+3.5 minutes) and compiles each new input shape, about 6 minutes per job in all, and its
+training image is about 15 GB. That fixed cost makes short runs dearer on Trainium; the
+break-even points are in [Cost compared with NVIDIA GPUs](#cost-compared-with-nvidia-gpus).
+
+**Measured on PBMC3k** (Geneformer V1-10M, 2,638 cells, 8 cell types, 80/10/10 split,
+inputs padded to 2048, fp32, batch 8 per device, learning rate 5e-5, seed 42; accuracy on the
+held-out validation split, n=263, disjoint from training; untrained accuracy 9.13% in every
+run):
+
+| Hardware | Optimizer steps × global batch | Cells trained | Validation accuracy | Cells/s |
+|---|---|---|---|---|
+| T4, `ml.g4dn.xlarge` (two runs) | 200 × 8 | 1,600 | 91.25% / 90.87% | 15.2 / 14.9 |
+| Trainium, 1 NeuronCore | 200 × 8 | 1,600 | 90.87% | 28.5 |
+| Trainium, 2 NeuronCores | 200 × 16 | 3,200 | 92.78% | 52.2 |
+
+The 2-core run trains twice as many cells in the same number of steps, which accounts for its
+higher accuracy. One validation cell is 0.38 percentage point.
+
+### Cost compared with NVIDIA GPUs
+
+Prices are SageMaker on-demand training prices in us-east-1, from the AWS price list published
+2026-11-30. They vary by Region and change over time, so check yours on
+[Amazon SageMaker pricing](https://aws.amazon.com/sagemaker/pricing/).
+
+| Instance | Accelerator | Price per hour | Ran Geneformer V1-10M here |
+|---|---|---|---|
+| `ml.g4dn.xlarge` | 1 × NVIDIA T4 (16 GB) | $0.736 | yes |
+| `ml.g5.xlarge` | 1 × NVIDIA A10G (24 GB) | $1.408 | no |
+| `ml.trn1.2xlarge` | 1 × Trainium (2 NeuronCores, 32 GB) | $1.540 | yes |
+| `ml.p4d.24xlarge` | 8 × NVIDIA A100 (40 GB each) | $25.25 | no |
+
+An hour of `ml.trn1.2xlarge` costs about twice an hour of the T4, but trains 3.4x as many cells.
+Per cell trained, at steady state:
+
+| Hardware | Cells/s | Cost per 1,000 cells | Relative to T4 |
+|---|---|---|---|
+| T4, `ml.g4dn.xlarge` | 15.2 | $0.0135 | 1.00x |
+| Trainium, 1 NeuronCore | 28.5 | $0.0150 | 1.12x |
+| Trainium, 2 NeuronCores | 52.2 | $0.0082 | **0.61x** |
+
+Each job also pays a fixed start-up cost before the per-cell rate applies: starting the
+instance, pulling the image and, on Trainium, compiling. From the billable time of the measured
+jobs, that is about 4 minutes on the T4 and about 15 minutes on Trainium with both cores. Total
+cost and time for a whole job, with the steady rates above added to those fixed costs:
+
+| Job | T4 time | T4 cost | Trainium (2 cores) time | Trainium (2 cores) cost |
+|---|---|---|---|---|
+| Measured: 200 steps (1,600 cells on T4, 3,200 on Trainium) | 6 min | $0.07 | 16 min | $0.40 |
+| Projected: 10 epochs of PBMC3k (21,100 cells) | 27 min | $0.33 | 21 min | $0.55 |
+| Projected: 1,000,000 cells | 18.3 h | $13.50 | 5.6 h | $8.57 |
+
+So Trainium finishes sooner once a job trains more than about **14,000 cells**, and costs less
+beyond about **62,000 cells**. For a small dataset like PBMC3k the T4 is the cheaper choice.
+Trainium pays off for large datasets, many epochs or many repeated runs.
+
+Limits of this comparison:
+
+- The projections assume the measured throughput holds for longer runs. They use Geneformer
+  V1-10M with inputs padded to 2048, fp32 and batch 8 per device; other presets, sequence
+  lengths and bf16 were not measured.
+- The A10G and A100 rows show price only. This README's GPU results use the A10G for V2-104M,
+  and V1-10M was not timed on it. At about 1.9x the T4's hourly price, an A10G needs about 1.9x
+  the T4's throughput to match its cost per cell.
+- The Trainium path needs a one-time tokenize job on a GPU image (about $0.07 on a T4 for
+  PBMC3k), not included above.
+- Spot pricing, Savings Plans and SageMaker's free tier are not included.
+
+### One-time account setup
+
+Two account changes, made by an account admin:
+
+1. **Allow the instance type.** Add `ml.trn1.2xlarge` to the `sagemaker:InstanceTypes` list in
+   the `DenyUnapprovedInstanceTypes` statement of the launcher policy
+   ([`docs/iam/sagemaker-launcher-policy.json`](https://github.com/aws-samples/sample-fine-tuning-single-cell-foundation-models-on-small-gpus/blob/HEAD/docs/iam/sagemaker-launcher-policy.json)).
+   Without it, `CreateTrainingJob` fails with an explicit deny.
+2. **Let the execution role pull the Neuron image.** Add this statement to the SageMaker
+   execution role. The image is an AWS Deep Learning Container in the AWS-owned registry
+   `763104351884` (the registry for most Regions; a few Regions use another account):
+
+   ```json
+   {
+     "Sid": "PullNeuronTrainingImage",
+     "Effect": "Allow",
+     "Action": ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"],
+     "Resource": "arn:aws:ecr:<region>:763104351884:repository/pytorch-training-neuronx"
+   }
+   ```
+
+Your account also needs a SageMaker quota of at least one `ml.trn1.2xlarge for training job
+usage`. Remove both changes when you stop using Trainium.
+
+### Run a fine-tune on Trainium
+
+The Neuron image has no Geneformer tokenizer, so the first run, on your existing GPU image,
+tokenizes the data. That run also gives you a T4 baseline to compare with. All commands run
+from the repository root; `<account>`, `<data bucket>`, `<prefix>` and `<execution role ARN>`
+are yours. The execution role must be able to read the source archive and the data, and to write
+the output location.
+
+1. **Tokenize (and get a T4 baseline).** Package the script, upload it, and run it on the
+   `geneformer-ft` image you built, pinned by digest. Point `--data-s3` at the S3 prefix that
+   holds your `.loom`:
+
+   ```bash
+   python spikes/trainium/launch_spike.py package --path ref --out spike-ref.tar.gz
+   aws s3 cp spike-ref.tar.gz s3://<data bucket>/<prefix>/spike-ref.tar.gz
+   python spikes/trainium/launch_spike.py run --path ref --instance-type ml.g4dn.xlarge \
+     --job-name gf-ref-01 --role <execution role ARN> \
+     --image-uri <account>.dkr.ecr.<region>.amazonaws.com/geneformer-ft@sha256:<digest> \
+     --model-dir /Geneformer/Geneformer-V1-10M \
+     --source-s3 s3://<data bucket>/<prefix>/spike-ref.tar.gz \
+     --data-s3 s3://<data bucket>/<prefix>/<loom folder>/ \
+     --output-s3 s3://<output bucket>/<output prefix>/ \
+     --label-column cell_type --max-steps 200 --batch-size 8 --submit
+   ```
+
+   Every `run` prints the full job request first. Drop `--submit` to print it without creating
+   a job.
+
+2. **Stage the tokenized data.** The job writes it into its model archive:
+
+   ```bash
+   aws s3 cp s3://<output bucket>/<output prefix>/gf-ref-01/output/model.tar.gz .
+   tar xzf model.tar.gz
+   aws s3 cp --recursive tokenized/spike.dataset s3://<data bucket>/<prefix>/tokenized/spike.dataset/
+   ```
+
+3. **Fine-tune on Trainium.** Package the Neuron variant and run it on both NeuronCores:
+
+   ```bash
+   python spikes/trainium/launch_spike.py package --path b --out spike-b.tar.gz
+   aws s3 cp spike-b.tar.gz s3://<data bucket>/<prefix>/spike-b.tar.gz
+   python spikes/trainium/launch_spike.py run --path b --cores 2 --attn eager \
+     --job-name gf-trn-01 --role <execution role ARN> \
+     --image-uri 763104351884.dkr.ecr.<region>.amazonaws.com/pytorch-training-neuronx@sha256:<digest> \
+     --source-s3 s3://<data bucket>/<prefix>/spike-b.tar.gz \
+     --data-s3 s3://<data bucket>/<prefix>/tokenized/ \
+     --output-s3 s3://<output bucket>/<output prefix>/ \
+     --label-column cell_type --max-steps 200 --epochs 2 --batch-size 8 --submit
+   ```
+
+   Use the `pytorch-training-neuronx:2.9.0-neuronx-py312-sdk2.30.0-ubuntu24.04` image (Neuron
+   SDK 2.30.0), pinned by digest; [`spikes/trainium/README.md`](https://github.com/aws-samples/sample-fine-tuning-single-cell-foundation-models-on-small-gpus/blob/HEAD/spikes/trainium/README.md)
+   lists it. `--epochs 2` lets 200 steps at global batch 16 run past the first epoch.
+
+4. **Read the result.** The log ends with a `SPIKE_RESULT {...}` line, also saved as
+   `spike_result.json` in the job's model archive: untrained and trained validation accuracy,
+   loss, first-step and steady-state step times, and cells per second.
+
+`launch_spike.py` caps each job at one hour, accepts only `ml.trn1.2xlarge` and
+`ml.g4dn.xlarge`, and refuses an image that is not pinned by digest. Its jobs run **with
+network access**, because they install Python packages and download the pinned Geneformer
+weights from Hugging Face at start. Use public or synthetic data only. The repo's main launcher
+does not have this exception; see the design doc's security gate before using this path with
+anything else.
+
+### scGPT on Trainium
+
+The `scgpt` package cannot be installed on the Neuron image (it requires torch below 2.2 and
+Python below 3.11), so [`spikes/trainium/spike_scgpt.py`](https://github.com/aws-samples/sample-fine-tuning-single-cell-foundation-models-on-small-gpus/blob/HEAD/spikes/trainium/spike_scgpt.py) runs
+scGPT's model code copied unchanged from the scgpt 0.2.1 wheel, with the GPU backend's folds,
+gene selection and checkpoint loading. Tokenizing still happens on the GPU image.
+
+On PBMC3k with 5-fold cross-validation (same folds, seed 42, 10 epochs, 12 cells per optimizer
+step), scGPT on Trainium matches the T4, but the T4's FlashAttention path is about three times
+cheaper:
+
+| Hardware | Accuracy | Macro-F1 | 5-fold billable | Cost |
+|---|---|---|---|---|
+| T4 `ml.g4dn.xlarge`, FlashAttention fp16 | 0.933 ± 0.010 | 0.880 ± 0.034 | 2,769 s | $0.57 |
+| T4, standard attention fp32 | 0.934 ± 0.011 | 0.894 ± 0.036 | 15,753 s | $3.22 |
+| Trainium `ml.trn1.2xlarge`, bf16, 2 cores | 0.934 ± 0.012 | 0.892 ± 0.030 | 3,933 s | $1.68 |
+
+Prices are SageMaker on-demand training prices in us-east-1 (AWS price list of 2026-11-30). Use
+the T4 for scGPT; Trainium is the cheaper option only where FlashAttention is not available. The
+run steps are in [`spikes/trainium/README.md`](https://github.com/aws-samples/sample-fine-tuning-single-cell-foundation-models-on-small-gpus/blob/HEAD/spikes/trainium/README.md#scgpt---path-scgpt).
+
+### Trainium troubleshooting
+
+- **Accuracy 0.0 and every loss `NaN`, from the first step.** Attention ran as SDPA
+  (`transformers` 5's default), which returns NaN on Neuron. Pass `--attn eager`.
+  `--debug-forward` compares one batch's logits on CPU and on the NeuronCore and names the first
+  module that outputs NaN.
+- **The job restarts with "Repairing training cluster due to hardware failure".** SageMaker
+  reports some script crashes this way and restarts the job until it hits the one-hour cap.
+  Stop the job (`aws sagemaker stop-training-job --training-job-name <name>`) and read the
+  first log stream, which holds the real traceback.
+- **`AccessDeniedException ... explicit deny` from `CreateTrainingJob`.** The launcher policy
+  does not allow `ml.trn1.2xlarge` (setup step 1).
+- **The job fails while downloading the training image.** The execution role cannot pull from
+  the Neuron registry (setup step 2).
+- **The first training step takes several minutes, then steps take about 0.3 s.** That is the
+  Neuron compile, not a hang. A step that stays slow means the input shape changes between
+  steps; the script pads every batch to 2048 to prevent this.
 
 ## scGPT backend — remote training
 
@@ -840,14 +1062,15 @@ scGPT_human/
   vocab.json      # gene vocabulary
 ```
 
-Download them (Google Drive → local), normalize the weight filename, and upload under
-a prefix in your training account. The launcher mounts that prefix as a channel and
-looks for a per-preset subdir under it (`scGPT_human/` for `scgpt-human`):
+Download them (Google Drive → local), normalize the weight filename, and upload them to
+the root of a bucket in your training account that holds nothing else. The launcher mounts
+that location as a channel and looks for a per-preset subdir under it (`scGPT_human/` for
+`scgpt-human`), so the bucket ends up with `SHA256SUMS` and `scGPT_human/` at its root:
 
 ```bash
 ACCT=123456789012; REGION=us-east-1             # your training account
 PROFILE=my-training-profile                       # AWS CLI profile for that account
-WEIGHTS_PREFIX=s3://scgpt-weights-$ACCT/scgpt     # will contain scGPT_human/...
+WEIGHTS_PREFIX=s3://scgpt-weights-$ACCT           # bucket root: SHA256SUMS + scGPT_human/...
 
 pip install gdown
 gdown --folder "<scGPT_human Google Drive folder URL>" -O weights/scGPT_human
@@ -891,7 +1114,9 @@ the checkpoint resolves to `/opt/ml/input/data/weights/scGPT_human`. Change weig
 later by re-uploading to S3 — **no image rebuild**.
 
 ```bash
-IMAGE_URI=$ACCT.dkr.ecr.$REGION.amazonaws.com/scgpt-ft:latest
+# The newest b<N> tag (the build that passed the scan gate); `latest` no longer moves.
+source scripts/image_tag.sh
+IMAGE_URI=$ACCT.dkr.ecr.$REGION.amazonaws.com/scgpt-ft:$(newest_build_tag scgpt-ft $REGION $PROFILE)
 ROLE=arn:aws:iam::$ACCT:role/GeneformerSageMakerExecution
 
 python sagemaker/launch.py \
@@ -1037,7 +1262,8 @@ sagemaker/          remote training pipeline
   buildspec.yml     AWS CodeBuild spec (BACKEND selects the Dockerfile) -> ECR
   sm_entry.py       SageMaker training entry point (backend dispatch)
   launch.py         SageMaker Estimator submitter (--backend)
-docs/               DATA.md, SAGEMAKER.md
+docs/               DATA.md, SAGEMAKER.md, TRAINIUM-SPIKE.md
+spikes/trainium/    experimental Trainium fine-tuning script and job launcher
 tests/              unit tests (config, data, SM entry, pipeline wiring, backends, dispatch)
 scripts/            setup.sh, fetch_weights.py
 .dockerignore       keeps the build context small (excludes .venv, vendor, data)
@@ -1051,6 +1277,20 @@ uv run pytest        # config, data, SageMaker entry, and pipeline-wiring tests
 
 The tests don't need a GPU or the model weights — they cover config validation,
 synthetic data generation, and the SageMaker entry-point/launcher wiring.
+
+Before you publish a copy of the repository (for example a fork that records your own runs),
+check it for account-specific details:
+
+```bash
+python scripts/check_public_tree.py --ref <branch> --extra-patterns <your private terms file>
+```
+
+It flags AWS account IDs other than the documentation examples, email addresses, paths in
+named home directories, access keys, private keys and `.threatmodel/` exports, and exits 1 if
+it finds any. Names private to your organisation go in the patterns file, one regular expression
+per line, kept outside the repository. `SCFM_PUBLIC_TREE=1 uv run pytest
+tests/test_check_public_tree.py` runs the same check on the current tree as a test
+(`SCFM_PRIVATE_PATTERNS=<file>` adds your patterns).
 
 ---
 
@@ -1096,7 +1336,13 @@ synthetic data generation, and the SageMaker entry-point/launcher wiring.
   (`'eval_loss': '0.6338'`), so any script that parses training logs needs to accept
   both forms.
 - **Single-instance training only.** No distributed/multi-GPU data parallelism is wired
-  up; large presets rely on a single big instance.
+  up for the GPU path; large presets rely on a single big instance. The experimental
+  Trainium path runs data parallel across the two NeuronCores of one instance.
+- **Trainium is experimental.** It runs through `spikes/trainium/`, not `scfm-ft`, for
+  Geneformer V1-10M and the `scgpt-human` classifier only: no Geneformer `Classifier` (its
+  evaluation hardcodes CUDA), no QLoRA (bitsandbytes is CUDA-only), Geneformer V2 presets
+  untried, and scGPT limited to 3 cells per NeuronCore per micro-batch by memory. Its jobs need
+  network access. See [Fine-tuning on AWS Trainium](#fine-tuning-on-aws-trainium-experimental).
 - **PBMC3k labels are Louvain-derived**, not gold-standard annotations — fine for a
   benchmark, not a reference for biological conclusions.
 

@@ -1,0 +1,40 @@
+model:
+  name: CC-VAE
+  version: 2.0.0
+  architecture: custom_hierarchical_disentangled_vae
+  latent:
+    shared_dim: 14
+    cancer_dim: 3
+    sample_dim: 3
+    total_dim: 20
+  encoder:
+    n_hidden: 128
+    n_layers: 2
+    dropout_rate: 0.1
+    use_batch_norm: true
+  likelihood: zinb
+  observed_library_size: true
+  dispersion: gene
+  hierarchical_prior: true
+  residual_scale: 0.2
+  residual_l2_weight: 0.0001
+  residual_warmup_epochs: 20
+  kl_warmup_epochs: 400
+objectives:
+  adv_weight: 1.0
+  cross_adv_weight: 1.0
+  cancer_adv_weight: 1.0
+  retention_weight: 5.0
+  struct_weight: 0.1
+  orth_weight: 0.01
+training:
+  epochs: 100
+  batch_size: 128
+  optimizer: adam
+  learning_rate: 0.001
+  weight_decay: 0.00001
+  patience: 20
+  selection: validation_elbo
+  seed: 0
+  adv_warmup_epochs: 5
+  struct_warmup_epochs: 10

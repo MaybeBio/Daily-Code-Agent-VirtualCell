@@ -11,9 +11,9 @@ Two rules hold everywhere:
 * Every string that comes from the registry or from a submission goes through
   ``html.escape`` -- board names, blurbs, disease names and, above all, the
   user-chosen model names that become table cells and column headers.
-* New submissions can carry a public institution, author-submission check and paper
-  link. Private legacy ``hf_username`` values stay hidden. Public strings and
-  links are validated and escaped before rendering.
+* New submissions carry a public institution, and can carry an author-submission
+  check and a paper link. Private legacy ``hf_username`` values stay hidden.
+  Public strings and links are validated and escaped before rendering.
 
 Pages are ``<a href="?tab=name">`` links in the top bar; the page script in
 ``app.py`` switches the page without a reload when the link stays on the same board
@@ -25,8 +25,10 @@ except Submit: a submission always goes to the current version.
 import math
 import numbers
 import re
+from base64 import b64encode
 from html import escape
 from itertools import pairwise
+from pathlib import Path
 from urllib.parse import urlparse
 
 import pandas as pd
@@ -80,13 +82,34 @@ SPINNER = (
     '<circle cx="12" cy="12" r="9"></circle>'
     '<path d="M12 3a9 9 0 0 1 9 9"></path></svg>'
 )
+MARK_PATH = Path(__file__).parent / "assets" / "primo-mark.webp"
+MARK_DATA_URI = f"data:image/webp;base64,{b64encode(MARK_PATH.read_bytes()).decode()}"
+PAGE_LOADER_HEAD = (
+    f'<link rel="preload" href="{MARK_SRC}" as="image">'
+    "<style>"
+    "html:not(.pm-ready) gradio-app { opacity: 0; }"
+    "html.pm-ready #pm-loader { display: none; }"
+    "#pm-loader { position: absolute; top: 186px; left: 0; right: 0; display: flex;"
+    " flex-direction: column; align-items: center; gap: 18px; }"
+    "#pm-loader img { display: block; width: 56px; height: 56px; }"
+    "#pm-loader .pm-spinner { width: 28px; height: 28px;"
+    " animation: pm-loader-spin .8s linear infinite; }"
+    "#pm-loader circle, #pm-loader path { fill: none; stroke-width: 3; }"
+    "#pm-loader circle { stroke: #CDD3EA; }"
+    "#pm-loader path { stroke: #FD7E56; stroke-linecap: round; }"
+    "@keyframes pm-loader-spin { to { transform: rotate(360deg); } }"
+    "@media (prefers-color-scheme: dark) { #pm-loader circle { stroke: #28336B; } }"
+    "@media (prefers-reduced-motion: reduce) {"
+    " #pm-loader .pm-spinner { animation-duration: 1.6s; } }"
+    "</style>"
+)
 
 
 def page_loader() -> str:
-    """Render the one loader shown until the first page load fills the pages."""
+    """Render the one loader the page shows until the first page load fills it."""
     return (
-        '<div class="pm-loader" role="status" aria-label="Loading the leaderboard">'
-        f'<img src="{MARK_SRC}" alt="">{SPINNER}</div>'
+        '<div id="pm-loader" role="status" aria-label="Loading the leaderboard">'
+        f'<img src="{MARK_DATA_URI}" alt="">{SPINNER}</div>'
     )
 
 

@@ -17,10 +17,7 @@ The downstream probe (probe_niche_cross_slide.py) joins the three HDF5s
 per slide on ``cell_id`` (order is guaranteed identical because each stage
 iterates the same sorted set of valid cells).
 
-Projection head selection (SIGMMA only):
-  * dense-attnpool (post-2026-05-14): ``sigmma_model.scale_mlps[scale_idx]``
-  * legacy per-scale-LoRA: ``image_projection_heads[scale_idx]`` with
-    per-scale LoRA adapter ``scale_{scale_idx}`` routed in.
+Projection head (SIGMMA only): ``sigmma_model.scale_mlps[scale_idx]``.
 """
 from __future__ import annotations
 from pathlib import Path
@@ -33,7 +30,6 @@ import torch
 import torch.nn.functional as F
 import zarr
 
-from sigmma.model.models_image_backbones import set_lora_adapter
 from .crops import extract_centered_crop, rasterize_polygon
 
 
@@ -498,11 +494,8 @@ def process_slide_features(
 
     When ``kind == 'sigmma'``: ``backbone_model`` is the SIGMMA wrapper
     (its ``.image_encoder`` is the LoRA-adapted UNI). ``sigmma_model`` may
-    be passed explicitly or default to ``backbone_model``; the routine
-    derives the per-scale projection head:
-
-    * dense-attnpool: ``sigmma_model.scale_mlps[scale_idx]``
-    * legacy per-scale-LoRA: ``image_projection_heads[scale_idx]``
+    be passed explicitly or default to ``backbone_model``; each scale uses
+    the projection head ``sigmma_model.scale_mlps[scale_idx]``.
 
     When ``kind == 'uni'``: ``backbone_model`` is a raw UNI module (no LoRA,
     no projection). Writes ``z_uni_<scale>`` + ``z_uni_<scale>_cls``.
@@ -520,14 +513,6 @@ def process_slide_features(
 
     if kind == "sigmma":
         sm = sigmma_model if sigmma_model is not None else backbone_model
-        # Dense-attnpool: single shared LoRA adapter — set once.
-        adapter_names = getattr(backbone_model.image_encoder, "lora_adapter_names", None) \
-            if hasattr(backbone_model, "image_encoder") \
-            else getattr(backbone_model, "lora_adapter_names", None)
-        if adapter_names and len(adapter_names) == 1:
-            inner = backbone_model.image_encoder \
-                if hasattr(backbone_model, "image_encoder") else backbone_model
-            set_lora_adapter(inner, adapter_names[0])
         sigmma_image_encoder = sm.image_encoder if hasattr(sm, "image_encoder") else sm
     else:
         sigmma_image_encoder = None
@@ -558,11 +543,7 @@ def process_slide_features(
             masks_t = torch.from_numpy(masks_np)
 
             if kind == "sigmma":
-                if hasattr(sm, "scale_mlps"):
-                    proj_head = sm.scale_mlps[scale_idx]
-                else:
-                    set_lora_adapter(sigmma_image_encoder, f"scale_{scale_idx}")
-                    proj_head = sm.image_projection_heads[scale_idx]
+                proj_head = sm.scale_mlps[scale_idx]
                 z, z_raw, z_cls = encode_with_mask_pool(
                     sigmma_image_encoder, crops_t, masks_t,
                     encoder_input=encoder_input, patch_size=patch_size,

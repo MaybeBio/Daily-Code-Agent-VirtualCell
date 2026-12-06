@@ -1,28 +1,28 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/Liatir/liatir-app
-- 快照日期: 2026-11-19
-- 快照 commit: [`247cf330b51c`](https://github.com/Liatir/liatir-app/commit/247cf330b51c964f716dbd887434ce244e3398eb)
+- 快照日期: 2026-12-06
+- 快照 commit: [`86d0a3ec3c6e`](https://github.com/Liatir/liatir-app/commit/86d0a3ec3c6ef21d9c11b76fa98818c70f532548)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (1755 个文件, 14.8 MB)
+## 保留 (1776 个文件, 15.0 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 1363 | 9.6 MB |
-| 构建/配置 | 140 | 2.9 MB |
-| 文档 | 234 | 2.3 MB |
-| README | 18 | 48.5 KB |
+| 源码 | 1377 | 9.7 MB |
+| 构建/配置 | 141 | 2.9 MB |
+| 文档 | 240 | 2.4 MB |
+| README | 18 | 49.0 KB |
 
-按后缀: `.ts` 753 (4.5 MB)、`.md` 249 (2.3 MB)、`.lock` 30 (1.8 MB)、`.mjs` 138 (1.4 MB)、`.svelte` 144 (1.3 MB)、`.rs` 62 (1.1 MB)、`.py` 94 (800.8 KB)、`package-lock.json` 6 (589.3 KB)、`.js` 106 (253.3 KB)、`Cargo.lock` 3 (230.3 KB)、`.yml` 34 (144.8 KB)、`.tsx` 27 (106.2 KB)、`.vue` 10 (48.1 KB)、`.sh` 9 (44.1 KB)、`无后缀` 2 (44.1 KB)、`.txt` 5 (39.0 KB)、`.toml` 33 (26.9 KB)、`.css` 4 (22.7 KB)、`package.json` 12 (19.1 KB)、`.r` 4 (15.7 KB)、`.hpp` 2 (14.8 KB)、`manifest.json` 5 (14.7 KB)、`.ps1` 2 (11.9 KB)、`.html` 4 (9.1 KB)、`Cargo.toml` 4 (4.4 KB)、`tsconfig.json` 8 (3.2 KB)、`.cpp` 2 (1.5 KB)、`CMakeLists.txt` 1 (1.2 KB)、`.nf` 1 (833 B)、`.sql` 1 (265 B)
+按后缀: `.ts` 761 (4.5 MB)、`.md` 255 (2.4 MB)、`.lock` 30 (1.8 MB)、`.mjs` 141 (1.4 MB)、`.svelte` 144 (1.3 MB)、`.rs` 65 (1.2 MB)、`.py` 94 (800.7 KB)、`package-lock.json` 6 (589.3 KB)、`.js` 106 (253.3 KB)、`Cargo.lock` 3 (230.3 KB)、`.yml` 35 (156.3 KB)、`.tsx` 27 (106.2 KB)、`.vue` 10 (48.1 KB)、`.sh` 9 (44.1 KB)、`无后缀` 2 (44.1 KB)、`.txt` 5 (39.0 KB)、`.toml` 33 (27.0 KB)、`.css` 4 (22.7 KB)、`package.json` 12 (19.1 KB)、`.r` 4 (15.7 KB)、`.hpp` 2 (14.8 KB)、`manifest.json` 5 (14.7 KB)、`.ps1` 2 (11.9 KB)、`.html` 4 (9.1 KB)、`Cargo.toml` 4 (4.4 KB)、`tsconfig.json` 8 (3.2 KB)、`.cpp` 2 (1.5 KB)、`CMakeLists.txt` 1 (1.2 KB)、`.nf` 1 (833 B)、`.sql` 1 (265 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (1231 个文件, 55.1 MB)
+## 省略 (1232 个文件, 55.1 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 1231 | 55.1 MB |
+| 后缀不在白名单 | 1232 | 55.1 MB |
 
 体积最大的省略文件:
 

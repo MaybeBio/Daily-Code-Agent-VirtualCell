@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/YaojieZhang/Lung_stack
-- 快照日期: 2026-11-29
-- 快照 commit: [`7a49734b9d1d`](https://github.com/YaojieZhang/Lung_stack/commit/7a49734b9d1da05d850a428f1187f9523431c4c8)
+- 快照日期: 2026-12-06
+- 快照 commit: [`347d11c32cb8`](https://github.com/YaojieZhang/Lung_stack/commit/347d11c32cb83bea8b31e4dcea7c555e0edbb753)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (121 个文件, 2.4 MB)
+## 保留 (152 个文件, 3.0 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 74 | 1.6 MB |
-| 构建/配置 | 35 | 591.4 KB |
-| 文档 | 11 | 299.6 KB |
+| 源码 | 90 | 2.1 MB |
+| 构建/配置 | 48 | 607.0 KB |
+| 文档 | 13 | 339.9 KB |
 | README | 1 | 136 B |
 
-按后缀: `.ipynb` 3 (935.3 KB)、`.py` 71 (672.1 KB)、`.lock` 1 (574.8 KB)、`.md` 11 (279.3 KB)、`无后缀` 1 (20.4 KB)、`.yaml` 30 (12.8 KB)、`.yml` 1 (1.7 KB)、`pyproject.toml` 1 (1.2 KB)、`setup.cfg` 1 (873 B)、`setup.py` 1 (69 B)
+按后缀: `.ipynb` 3 (1.3 MB)、`.py` 85 (795.1 KB)、`.lock` 1 (574.8 KB)、`.md` 13 (319.6 KB)、`.yaml` 43 (28.4 KB)、`无后缀` 1 (20.4 KB)、`.sh` 2 (2.6 KB)、`.yml` 1 (1.7 KB)、`pyproject.toml` 1 (1.2 KB)、`setup.cfg` 1 (873 B)、`setup.py` 1 (69 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

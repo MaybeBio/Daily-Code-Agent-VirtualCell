@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OSpaedia</title>
+  <link rel="icon" href="logo.yellow.png" type="image/png">
+
+  <style>
+    /* =========================
+       Reset and base styles
+       ========================= */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      color: #000000;
+      background: #ffffff;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* =========================
+       Hero section
+       ========================= */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(180deg, #0a0a23, #1c2526); /* Dark starry-night gradient */
+      overflow: hidden;
+    }
+
+    /* Animated SVG background dots */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="transparent"/>' +
+        Array.from({ length: 30 }, () =>
+          `<circle cx="${Math.random() * 300}" cy="${Math.random() * 300}"
+            r="${Math.random() * 2 + 1}"
+            fill="${['%2355aaff','%23ff6699','%2366cc99','%2377dd77','%23ff99cc'][Math.floor(Math.random() * 5)]}"
+            opacity="${Math.random() * 0.3 + 0.2}"/>`
+        ).join('') +
+        '</svg>');
+      background-size: 300px 300px;
+      animation: moveDots 30s linear infinite;
+    }
+
+    @keyframes moveDots {
+      from { transform: translate(0, 0); }
+      to   { transform: translate(-300px, -300px); }
+    }
+
+    /* Canvas layer for animated network dots */
+    #dotCanvas {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-content {
+      display: flex;
+      align-items: center;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .hero-content img {
+      width: 200px;
+      margin-right: 2rem;
+    }
+
+    .hero-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-content h1 {
+      font-size: 5.5rem;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 10px rgba(255,255,255,0.3);
+    }
+
+    .hero-content h3 {
+      font-size: 1.8rem;
+      color: #ffffff;
+      opacity: 0.8;
+      max-width: 600px;
+      text-shadow: 0 0 5px rgba(255,255,255,0.2);
+    }
+
+    /* =========================
+       General section styling
+       ========================= */
+    .section {
+      padding: 4rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #ffffff;
+    }
+
+    .section h2 {
+      font-size: 2.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+      text-transform: uppercase;
+      color: #000000;
+    }
+
+    .section p {
+      font-size: 1.2rem;
+      color: #000000;
+      max-width: 1000px;
+      margin: 0 auto 1rem;
+    }
+
+    .section img {
+      display: block;
+      max-width: 100%;
+      margin: 1rem auto;
+    }
+
+    /* =========================
+       Card grid (default)
+       ========================= */
+    .card-grid {
+      display: grid;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    /* Team section: fixed 4-column layout */
+    #team .card-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    /* Responsive adjustments for team section */
+    @media (max-width: 1200px) {
+      #team .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      #team .card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* =========================
+       Card styling
+       ========================= */
+    .card {
+      background: #f5f5f5;
+      padding: 1.5rem;
+      border-radius: 8px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    #team .card {
+      background: transparent;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .card p {
+      font-size: 1rem;
+      margin-bottom: 0;
+    }
+
+    .card a {
+      color: #4a90e2;
+      font-weight: bold;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 1rem;
+      margin-right: 1rem;
+    }
+
+    .card a:hover {
+      text-decoration: underline;
+    }
+
+    /* =========================
+       Section divider
+       ========================= */
+    .section-divider {
+      border: 0;
+      border-top: 1px solid #d3d3d3;
+      margin: 2rem auto;
+      max-width: 1200px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* ============================================================
+       Functional Modules (datasets section)
+       ============================================================ */
+
+    /* CSS variables for module cards */
+    :root {
+      --module-card-height: 230px;   /* Fixed card height */
+      --module-img-maxw: 520px;      /* Max width for right-side image */
+    }
+
+    /* Dataset cards use a two-column grid layout */
+    #datasets .card {
+      display: grid;
+      grid-template-columns: 1.5fr 0.5fr;
+      gap: 1.5rem;
+      align-items: center;
+      height: var(--module-card-height);
+      overflow: hidden;
+      background: #f5f5f5;
+      padding: 0 1.5rem;
+      border-radius: 8px;
+    }
+
+    /* Left side: vertically centered text block */
+    #datasets .module-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: left;
+    }
+
+    /* Remove max-width and centering inherited from .section p */
+    #datasets .card p {
+      max-width: none;
+      margin: 0.4rem 0;
+    }
+
+    /* Right side: center image horizontally and vertically */
+    #datasets .module-right {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+    }
+
+    /* Module image: scale proportionally without distortion */
+    #datasets .module-img {
+      width: 100%;
+      max-width: var(--module-img-maxw);
+      height: calc(var(--module-card-height) - 40px);
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+    }
+
+    /* Responsive layout for small screens */
+    @media (max-width: 900px) {
+      #datasets .card {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      #datasets .module-img {
+        height: auto;
+        max-height: 320px;
+      }
+    }
+
+    /* =========================
+       Floating Scroll Buttons
+       ========================= */
+    .scroll-btns{
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 9999;
+    }
+
+    .scroll-btns button{
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 10px;
+      background: rgba(240,240,240,0.92);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      color: #333;
+    }
+
+    .scroll-btns button:hover{
+      background: rgba(230,230,230,0.96);
+    }
+
+    .scroll-btns button:active{
+      transform: translateY(1px);
+    }
+
+    /* =========================
+   HERO (First page) mobile fix only
+   ========================= */
+
+/* 1) Fix mobile 100vh jump/cut */
+.hero{
+  height: 100svh;      /* mobile-safe viewport */
+  min-height: 520px;   /* fallback */
+  padding: 0 1rem;
+}
+
+/* 2) Make hero layout responsive */
+.hero-content{
+  gap: 1rem;
+}
+
+/* Logo responsive */
+.hero-content img{
+  width: clamp(110px, 28vw, 180px);
+  margin-right: 0; /* remove fixed desktop spacing */
+}
+
+/* Responsive typography */
+.hero-content h1{
+  font-size: clamp(2.4rem, 9vw, 5.5rem);
+  line-height: 1.05;
+}
+
+.hero-content h3{
+  font-size: clamp(1.05rem, 4.6vw, 1.8rem);
+  max-width: 34rem;
+  padding: 0 0.25rem;
+}
+
+/* Stack logo on top for narrow screens */
+@media (max-width: 720px){
+  .hero-content{
+    flex-direction: column;
+    text-align: center;
+  }
+  .hero-text{
+    align-items: center;
+  }
+}
+
+/* Optional: reduce canvas cost on mobile (keeps first page smoother) */
+@media (max-width: 720px){
+  #dotCanvas{
+    opacity: 0.85;
+  }
+}
+
+  </style>
+</head>
+
+<body>
+
+  <!-- =========================
+       Hero
+       ========================= -->
+  <section class="hero">
+    <canvas id="dotCanvas"></canvas>
+    <div class="hero-content">
+      <img src="logo.yellow.png" alt="OSpaedia Logo">
+      <div class="hero-text">
+        <h1>OSpaedia.org</h1>
+        <h3>A Comprehensive Molecular Database & Analysis Platform for Osteosarcoma</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================
+       Introduction
+       ========================= -->
+  <section id="introduction" class="section">
+    <h2>Introduction</h2>
+    <p>
+      Osteosarcoma is the most common primary malignant bone cancer affecting children
+      and adolescents. Patient survival remains poor due to limited molecular understanding.
+      To address this gap, we integrated single-cell and spatial omics data from &gt;1,000,000 cells/spots
+      and bulk omics data from &gt;700 patients (<strong>manuscript submitted</strong>). Built on these rich data
+      resources, we developed OSpaedia.org, a molecular database and analysis platform designed
+      to advance osteosarcoma research through open science.
+    </p>
+
+    <div style="padding: 20px 0 40px;">
+      <img src="introduction.png" alt="Introduction Image">
+    </div>
+
+    <p>
+      Associated manuscript:<br>
+      Chen R, Liang H, Ren T, Wang J, Li Y, <em>et al.</em>, Conserved malignant transcriptional programs and spatial organization in osteosarcoma. 2026, Submitted. <br>
+      <br><em>OSpaedia.org is actively growing. Please stay tuned for new datasets and tools.</em>
+    </p>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- =========================
+       Functional Modules
+       ========================= -->
+  <section id="datasets" class="section">
+    <h2>Functional Modules</h2>
+
+    <div class="card-grid">
+
+     <div class="card">
+        <div class="module-left">
+          <h3>OSpaedia-Single Cell</h3>
+          <p>An integrated single-cell atlas of osteosarcoma for exploring gene expression across cell types and malignant states.</p>
+          <a href="#" onclick="document.getElementById('cohortModal').showModal(); return false;">Explore</a>
+          <a href="#" onclick="alert('Coming soon!'); return false;">Download Data</a>
+        </div>
+        <div class="module-right">
+          <img class="module-img" src="module1.png" alt="Single-cell module image">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="module-left">
+          <h3>OSpaedia-Spatial</h3>
+          <p>Spatial transcriptomics visualization of tumor, stromal, and immune cell organization.</p>
+          <a href="./spatial/" target="_blank">Explore</a>
+          <a href="#" onclick="alert('Coming soon!'); return false;">Download Data</a>
+        </div>
+        <div class="module-right">
+          <img class="module-img" src="module2.png" alt="Spatial module image">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="module-left">
+          <h3>OSpaedia-Bulk</h3>
+          <p>A curated bulk transcriptomic resource with interactive visualization.</p>
+          <a href="/bulk/" target="_blank">Explore</a>
+          <a href="#" onclick="alert('Coming soon!'); return false;">Download Data</a>
+        </div>
+        <div class="module-right">
+          <img class="module-img" src="module3.png" alt="Bulk module image">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="module-left">
+          <h3>OSpaedia-OSclassifier</h3>
+          <p>A bulk RNA-seq–based molecular subtype classifier for osteosarcoma.</p>
+          <a href="https://github.com/QMuLab/OSclassifier" target="_blank">Explore on GitHub</a>
+        </div>
+        <div class="module-right">
+          <img class="module-img" src="module4.png" alt="OSclassifier image">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="module-left">
+          <h3>OSpaedia-Deconvolution</h3>
+          <p>A framework for inferring cell-type composition from bulk RNA-seq data.</p>
+          <a href="https://github.com/QMuLab/OS-Deconvolution" target="_blank">Explore on GitHub</a>
+        </div>
+        <div class="module-right">
+          <img class="module-img" src="module5.png" alt="Deconvolution image">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="module-left">
+          <h3>OSpaedia-Foundation Model</h3>
+          <p>A fine-tuned single-cell foundation model for automated annotation and batch correction.</p>
+          <a href="https://github.com/QMulab/Opedia" target="_blank">Explore on GitHub</a>
+        </div>
+        <div class="module-right">
+          <img class="module-img" src="module6.png" alt="Foundation model image">
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- =========================
+       Acknowledgements
+       ========================= -->
+  <section id="acknowledgements" class="section">
+    <h2>Acknowledgements</h2>
+    <p style="text-align:center; max-width:1000px; margin:0 auto;">
+      We gratefully acknowledge financial support from government funding agencies.
+      We thank the patients and their families for their invaluable contributions.
+      For comments or suggestions, please contact Dr. Quanhua Mu (quanhua.muATpolyu.edu.hk).
+    </p>
+    <p style="text-align:center;">
+      Spatial transcriptomic data were retrieved from
+      <a href="https://codeocean.com/capsule/7400482/tree">Code Ocean</a> and
+      <a href="https://doi.org/10.5281/zenodo.14594702">Zenodo</a>.
+    </p>
+  </section>
+
+  <!-- Floating scroll buttons -->
+  <div class="scroll-btns">
+    <button id="scrollUp" aria-label="Scroll up">▲</button>
+    <button id="scrollDown" aria-label="Scroll down">▼</button>
+  </div>
+
+  <!-- =========================
+       Animated background script
+       ========================= -->
+  <script>
+    /* Canvas-based animated dot network */
+    const canvas = document.getElementById('dotCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+
+    const dots = [];
+    const numDots = 200;
+
+    const hueRanges = [
+      { min: 170, max: 190 }, // Teal
+      { min: 255, max: 275 }, // Lavender
+      { min: 5,   max: 25  }, // Coral
+      { min: 50,  max: 70  }  // Pale yellow
+    ];
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+      dots.length = 0;
+
+      for (let i = 0; i < numDots; i++) {
+        const group = Math.floor(Math.random() * hueRanges.length);
+        const h = hueRanges[group];
+        dots.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          r: Math.random() * 2 + 2,
+          hue: h.min + Math.random() * (h.max - h.min),
+          opacity: Math.random() * 0.3 + 0.4,
+          group
+        });
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      dots.forEach(d => {
+        d.x += d.vx;
+        d.y += d.vy;
+
+        if (d.x < 0 || d.x > width) d.vx *= -1;
+        if (d.y < 0 || d.y > height) d.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${d.hue},70%,60%,${d.opacity})`;
+        ctx.fill();
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    // =========================
+    // Floating scroll buttons (smart show/hide)
+    // =========================
+    const upBtn = document.getElementById('scrollUp');
+    const downBtn = document.getElementById('scrollDown');
+
+    function updateScrollButtons() {
+      const y = window.scrollY || document.documentElement.scrollTop;
+      const maxY = document.documentElement.scrollHeight - window.innerHeight;
+
+      upBtn.style.display = (y > 50) ? 'block' : 'none';
+      downBtn.style.display = (y < maxY - 50) ? 'block' : 'none';
+    }
+
+    upBtn.addEventListener('click', () => {
+      window.scrollBy({ top: -500, left: 0, behavior: 'smooth' });
+    });
+
+    downBtn.addEventListener('click', () => {
+      window.scrollBy({ top: 500, left: 0, behavior: 'smooth' });
+    });
+
+    window.addEventListener('scroll', updateScrollButtons);
+    window.addEventListener('resize', updateScrollButtons);
+    updateScrollButtons();
+  </script>
+
+
+<!-- Single Cell Cohort Selection Modal -->
+<style>
+  #cohortModal {
+    width: min(1000px, 94vw);
+    max-height: 85vh;
+    padding: 28px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    background: white;
+    color: #222;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+  }
+
+  #cohortModal::backdrop {
+    background: rgba(0,0,0,0.55);
+  }
+
+  .cohort-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+
+  .cohort-header h2 {
+    margin: 0;
+    font-size: 24px;
+    color: #222;
+  }
+
+  .cohort-close {
+    background: transparent;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #555;
+  }
+
+  .cohort-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .cohort-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: white;
+    color: #222;
+  }
+
+  .cohort-table th,
+  .cohort-table td {
+    border: 1px solid #bbb;
+    padding: 12px;
+    text-align: left;
+  }
+
+  .cohort-table th {
+    background: #f2f4f7;
+    font-weight: 600;
+  }
+
+  .cohort-table tbody tr:hover {
+    background: #f5f9ff;
+  }
+
+  .cohort-table th:first-child,
+  .cohort-table td:first-child {
+    width: 38px;
+    text-align: center;
+  }
+
+  .cohort-table th:nth-child(3),
+  .cohort-table td:nth-child(3) {
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .cohort-table a {
+    color: #1769aa;
+    text-decoration: none;
+  }
+
+  .cohort-table a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<dialog id="cohortModal">
+  <div class="cohort-header">
+    <h2>Select a Single Cell RNA-seq Dataset</h2>
+    <form method="dialog">
+      <button class="cohort-close"
+              aria-label="Close">&times;</button>
+    </form>
+  </div>
+
+  <div class="cohort-table-wrapper">
+    <table class="cohort-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Cohort</th>
+          <th>Sample number</th>
+          <th>Accession number</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><a href="/PKUPH/" target="_blank"
+                 rel="noopener noreferrer">PKUPH</a></td>
+          <td>34</td>
+          <td>PRJCA039890</td>
+        </tr>
+
+        <tr>
+          <td>2</td>
+          <td><a href="https://nc2020.ospaedia.org/" target="_blank" rel="noopener noreferrer">Nature Communications 2020</a></td>
+          <td>10</td>
+          <td>GSE152048</td>
+        </tr>
+
+        <tr>
+          <td>3</td>
+          <td><a href="https://frontiers2021.ospaedia.org/" target="_blank" rel="noopener noreferrer">Frontiers in Oncology 2021</a></td>
+          <td>6</td>
+          <td>GSE162454</td>
+        </tr>
+
+        <tr>
+          <td>4</td>
+          <td><a href="https://jho2024.ospaedia.org/" target="_blank" rel="noopener noreferrer">Journal of Hematology &amp; Oncology 2024</a></td>
+          <td>10</td>
+          <td>
+            <a href="https://codeocean.com/capsule/7400482/tree"
+               target="_blank" rel="noopener noreferrer">
+              Code Ocean
+            </a>
+          </td>
+        </tr>
+
+        <tr>
+          <td>5</td>
+          <td><a href="https://cancers2025.ospaedia.org/" target="_blank" rel="noopener noreferrer">Cancers 2025</a></td>
+          <td>6</td>
+          <td>GSE299023</td>
+        </tr>
+
+        <tr>
+          <td>6</td>
+          <td><a href="https://bmc2023.ospaedia.org/" target="_blank" rel="noopener noreferrer">BMC Biology 2023</a></td>
+          <td>11</td>
+          <td>GSE179681</td>
+        </tr>
+
+        <tr>
+          <td>7</td>
+          <td><a href="https://crc2026.ospaedia.org/" target="_blank" rel="noopener noreferrer">Cancer Research Communications 2026</a></td>
+          <td>6</td>
+          <td>GSE262743</td>
+        </tr>
+
+        <tr>
+          <td>8</td>
+          <td><a href="https://cb2024.ospaedia.org/" target="_blank" rel="noopener noreferrer">Communications Biology 2024</a></td>
+          <td>6</td>
+          <td>GSE252470</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</dialog>
+<!-- End Cohort Modal -->
+
+</body>
+</html>

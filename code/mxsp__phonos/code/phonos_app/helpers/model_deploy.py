@@ -1,0 +1,1081 @@
+"""Download, build, deploy and auto-detect self-hosted models (Server Settings → Model Library).
+
+* Deploy targets: "This server" (local Docker) or any Docker host on the LAN
+  (``ssh://user@192.168.1.20`` — uses the SSH keys of the account running Phonos —
+  or ``tcp://192.168.1.20:2375``).
+* Deploying = ``docker build`` of the Phonos recipe in ``deploy/models/<id>`` (the build
+  context is streamed to the target, so remote hosts need nothing pre-installed except
+  Docker) + ``docker run`` with a persistent weights cache volume. Weights download on
+  the container's first start.
+* Each deployment has an "expose to LAN" flag: off binds the container to 127.0.0.1 on
+  its host (only usable for the local target), on binds 0.0.0.0.
+* When healthy, the built-in Phonos model is pointed at the container
+  (``phonos_model_endpoint_overrides``) — applies to the next job or direct run; only separate GPU worker
+  processes (which read it once at start) need a restart.
+* Auto-detection probes every known host for running model servers (Phonos containers or
+  NVIDIA NIM containers expose the same ``/v1/health/ready``).
+"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import re
+import shutil
+import subprocess
+import threading
+import time
+import urllib.request
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+from .model_catalog import (
+    CATALOG,
+    CATALOG_BY_ID,
+    CONTAINER_PORT,
+    HEALTH_PATH,
+    RUN_SPECS,
+    docker_info,
+    recipe_dockerfile,
+    recipes_root,
+)
+
+logger = logging.getLogger(__name__)
+
+# tcp://host:port also takes a bracketed IPv6 literal (tcp://[fd00::5]:2375): its colons used to fail the match.
+_DOCKER_HOST_RE = re.compile(
+    r"^(ssh://[A-Za-z0-9._-]+@[A-Za-z0-9.\-:\[\]]+|tcp://(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9.\-]+):\d{2,5})$")
+_ADDR_RE = re.compile(r"^[A-Za-z0-9.\-:\[\]]{1,253}$")
+LOCAL_TARGET = {"id": "local", "name": "This server", "docker_host": "", "address": "127.0.0.1"}
+
+_JOBS: Dict[str, Dict[str, Any]] = {}
+_JOBS_LOCK = threading.Lock()
+# Deployment records live in one JSON setting. Every read-modify-write of it takes this lock, so two
+# deploys finishing together (or the Model Library page reconciling while one finishes) cannot
+# overwrite each other's record.
+_STORE_LOCK = threading.RLock()
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+# --------------------------------------------------------------------------- settings storage
+def _get_json(db, key: str, default):
+    from .lab_accounts import get_lab_setting
+
+    try:
+        raw = get_lab_setting(db, key, "")
+        return json.loads(raw) if raw else default
+    except (ValueError, TypeError):
+        return default
+
+
+def _set_json(db, key: str, value) -> None:
+    from .lab_accounts import set_lab_setting
+
+    set_lab_setting(db, key, json.dumps(value))
+    db.commit()
+
+
+def list_targets(db) -> List[Dict[str, Any]]:
+    extra = [t for t in _get_json(db, "model_targets", []) if isinstance(t, dict) and t.get("id") != "local"]
+    return [dict(LOCAL_TARGET)] + extra
+
+
+def get_target(db, target_id: str) -> Optional[Dict[str, Any]]:
+    return next((t for t in list_targets(db) if t["id"] == target_id), None)
+
+
+def _address_of(docker_host: str) -> str:
+    """Machine address inside ``ssh://user@host[:port]`` or ``tcp://host:port`` (IPv6 literals are bracketed)."""
+    hostport = docker_host.split("://", 1)[1]
+    if "@" in hostport:
+        hostport = hostport.split("@", 1)[1]
+    if hostport.startswith("["):
+        return hostport[1:].split("]", 1)[0]
+    return hostport.split(":")[0]
+
+
+def _url_host(address: str) -> str:
+    """``address`` as it has to be written in a URL: IPv6 literals need brackets."""
+    return f"[{address}]" if ":" in address and not address.startswith("[") else address
+
+
+def save_target(db, name: str, docker_host: str, address: str = "") -> Dict[str, Any]:
+    docker_host = (docker_host or "").strip()
+    if not _DOCKER_HOST_RE.match(docker_host):
+        raise ValueError("Docker host must look like ssh://user@192.168.1.20 or tcp://192.168.1.20:2375.")
+    address = (address or "").strip() or _address_of(docker_host)
+    address = address.strip("[]")
+    if not _ADDR_RE.match(address):
+        raise ValueError("Invalid machine address.")
+    with _STORE_LOCK:
+        targets = [t for t in _get_json(db, "model_targets", []) if isinstance(t, dict)]
+        tid = "t-" + uuid.uuid4().hex[:8]
+        t = {"id": tid, "name": (name or address).strip()[:80], "docker_host": docker_host, "address": address}
+        targets.append(t)
+        _set_json(db, "model_targets", targets)
+    return t
+
+
+def delete_target(db, target_id: str) -> None:
+    if target_id == "local":
+        raise ValueError("The local server cannot be removed.")
+    deps = list_deployments(db)
+    if any(d.get("target") == target_id for d in deps.values()):
+        raise ValueError("Remove the models deployed on this machine first.")
+    _set_json(db, "model_targets", [t for t in _get_json(db, "model_targets", []) if t.get("id") != target_id])
+
+
+def list_deployments(db) -> Dict[str, Dict[str, Any]]:
+    d = _get_json(db, "model_deployments", {})
+    return d if isinstance(d, dict) else {}
+
+
+def _save_deployment(db, model_id: str, data: Optional[Dict[str, Any]]) -> None:
+    with _STORE_LOCK:
+        deps = list_deployments(db)
+        if data is None:
+            deps.pop(model_id, None)
+        else:
+            deps[model_id] = dict(deps.get(model_id, {}), **{k: v for k, v in data.items() if k != "updated_at"},
+                                  updated_at=_now())
+        _set_json(db, "model_deployments", deps)
+
+
+def _write_reconciled(db, snapshot: Dict[str, Dict[str, Any]], merged: Dict[str, Dict[str, Any]]) -> None:
+    """Persist reconciled records without clobbering what changed while Docker was being queried.
+
+    ``reconcile_deployments`` reads the records, then waits on slow ``docker`` calls. A record saved
+    or removed in the meantime (a deploy finishing, "remove") must win, so only records that are
+    still exactly as they were in ``snapshot`` are replaced.
+    """
+    with _STORE_LOCK:
+        current = list_deployments(db)
+        out = dict(current)
+        for mid, rec in merged.items():
+            cur = current.get(mid)
+            if cur is None or cur.get("updated_at") != (snapshot.get(mid) or {}).get("updated_at"):
+                continue
+            out[mid] = rec
+        _set_json(db, "model_deployments", out)
+
+
+def get_scan_hosts(db) -> List[str]:
+    hosts = _get_json(db, "model_scan_hosts", [])
+    return [h for h in hosts if isinstance(h, str) and _ADDR_RE.match(h)]
+
+
+def set_scan_hosts(db, hosts: List[str]) -> List[str]:
+    clean = []
+    for h in hosts or []:
+        h = str(h).strip()
+        if h and _ADDR_RE.match(h) and h not in clean:
+            clean.append(h)
+    _set_json(db, "model_scan_hosts", clean[:50])
+    return clean
+
+
+# --------------------------------------------------------------------------- endpoint overrides
+def _set_override(db, model: Dict[str, Any], url: Optional[str], actor_id: Optional[int]) -> None:
+    from .model_providers import ensure_provider_schema
+
+    ensure_provider_schema(db)
+    for mid in model["builtin_ids"]:
+        db.execute("DELETE FROM phonos_model_endpoint_overrides WHERE model_id = %s", (mid,))
+        if url:
+            db.execute(
+                "INSERT INTO phonos_model_endpoint_overrides (model_id, endpoint_url, provider_id, updated_by) VALUES (%s, %s, %s, %s)",
+                (mid, url, "self-hosted", actor_id),
+            )
+    db.commit()
+    try:
+        from .nim_endpoints import reset_cache
+
+        reset_cache()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def has_live_builtin(model: Dict[str, Any]) -> bool:
+    """True when a built-in card already runs this model, so a custom card would be a duplicate.
+
+    A built-in counts as live when it is active, not retired and not hidden from the UI. The
+    built-in cards run through the in-process runner even with no worker, so for these models the
+    extra "(self-hosted)" custom card the Model Library used to create is redundant. Models whose
+    built-ins are all retired (ESMFold, AlphaFold2) or that have none (AlphaFold3) keep their card.
+    """
+    from production.config import Config
+
+    for mid in model.get("builtin_ids") or []:
+        definition = Config.get_model_definition(mid)
+        if not definition:
+            continue
+        if (definition.get("is_active", True)
+                and not definition.get("retired", False)
+                and mid not in Config.UI_HIDDEN_MODEL_IDS):
+            return True
+    return False
+
+
+def _register_custom_model(db, model: Dict[str, Any], url: str, actor_id: Optional[int]) -> Optional[int]:
+    """Create or refresh the shared custom model that runs this endpoint. Never fails the caller."""
+    spec = RUN_SPECS.get(model["id"])
+    if not spec or not actor_id:
+        return None
+    if has_live_builtin(model):
+        # The built-in card already runs this endpoint (helpers/inprocess_runner.py); a second
+        # "(self-hosted)" card would be the duplicate users saw. Make sure no stale one lingers.
+        _deactivate_custom_model(db, model["id"])
+        return None
+    from .user_models import create_user_model, update_user_model
+
+    fields = {
+        "worker_endpoint_url": url,
+        "input_schema": spec["schema"],
+        "output_format": spec["output"],
+        "response_output_path": spec["result_path"],
+        "estimated_runtime_seconds": spec["runtime_s"],
+        "endpoint_mode": "direct_http",
+        "auth_type": "none",
+        "is_public": True,
+    }
+    try:
+        registry = _get_json(db, "model_custom_ids", {})
+        known = registry.get(model["id"])
+        if known and update_user_model(int(known["id"]), int(known["owner"]), is_active=True, **fields):
+            db.commit()
+            return int(known["id"])
+        created = create_user_model(
+            user_id=int(actor_id),
+            model_name=f"{model['name']} (self-hosted)",
+            model_description=f"{model['task']}. Managed by Server Settings -> Model Library.",
+            **fields,
+        )
+        registry[model["id"]] = {"id": created["id"], "owner": int(actor_id)}
+        _set_json(db, "model_custom_ids", registry)
+        return int(created["id"])
+    except Exception as exc:  # noqa: BLE001 - the endpoint override still works without it
+        logger.warning("Could not register %s as a custom model: %s", model["id"], exc, exc_info=True)
+        return None
+
+
+def _deactivate_custom_model(db, model_id: str) -> None:
+    known = _get_json(db, "model_custom_ids", {}).get(model_id)
+    if not known:
+        return
+    try:
+        from .user_models import update_user_model
+
+        update_user_model(int(known["id"]), int(known["owner"]), is_active=False, is_public=False)
+        db.commit()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Could not deactivate the custom model for %s: %s", model_id, exc)
+
+
+def use_endpoint(db, model_id: str, base_url: str, actor_id: Optional[int]) -> str:
+    """Point the built-in model at an already running server (e.g. found by the scan)."""
+    from .model_providers import validate_endpoint_url
+
+    model = CATALOG_BY_ID[model_id]
+    url = validate_endpoint_url(base_url.rstrip("/") + model["api_path"])
+    _set_override(db, model, url, actor_id)
+    _register_custom_model(db, model, url, actor_id)
+    return url
+
+
+def stop_using(db, model_id: str) -> None:
+    _set_override(db, CATALOG_BY_ID[model_id], None, None)
+    _deactivate_custom_model(db, model_id)
+
+
+def active_custom_urls(db) -> Dict[str, str]:
+    """Return ``{model_id: endpoint_url}`` for active custom models managed by Model Library."""
+    registry = _get_json(db, "model_custom_ids", {})
+    if not isinstance(registry, dict) or not registry:
+        return {}
+    out: Dict[str, str] = {}
+    for mid, info in registry.items():
+        if not isinstance(info, dict) or not info.get("id"):
+            continue
+        try:
+            row = db.execute(
+                "SELECT worker_endpoint_url, is_active FROM user_models WHERE id = %s",
+                (int(info["id"]),),
+            ).fetchone()
+            if row:
+                d = dict(row) if hasattr(row, "keys") else {"worker_endpoint_url": row[0], "is_active": row[1]}
+                url = str(d.get("worker_endpoint_url") or "").strip()
+                if url and bool(d.get("is_active")):
+                    out[str(mid)] = url
+        except Exception:  # noqa: BLE001
+            continue
+    return out
+
+
+def sync_managed_custom_model_schemas(db) -> None:
+    """Refresh ``input_schema`` on Model-Library-managed custom models when catalog schemas expand."""
+    registry = _get_json(db, "model_custom_ids", {})
+    if not isinstance(registry, dict) or not registry:
+        return
+    updated = False
+    for mid, info in registry.items():
+        spec = RUN_SPECS.get(mid)
+        if not spec or not isinstance(info, dict) or not info.get("id"):
+            continue
+        model = CATALOG_BY_ID.get(mid)
+        if model and has_live_builtin(model):
+            # A built-in card now runs this model; retire the duplicate custom card (keep the row).
+            try:
+                from .user_models import update_user_model
+
+                update_user_model(int(info["id"]), int(info["owner"]), is_active=False, is_public=False)
+                updated = True
+            except Exception:  # noqa: BLE001
+                pass
+            continue
+        try:
+            row = db.execute("SELECT input_schema FROM user_models WHERE id = %s", (int(info["id"]),)).fetchone()
+            if not row:
+                continue
+            raw_cur = row["input_schema"] if hasattr(row, "keys") else row[0]
+            expected = json.dumps(spec["schema"])
+            if raw_cur != expected:
+                db.execute(
+                    "UPDATE user_models SET input_schema = %s, output_format = %s, response_output_path = %s, estimated_runtime_seconds = %s WHERE id = %s",
+                    (expected, spec["output"], spec["result_path"], spec["runtime_s"], int(info["id"])),
+                )
+                updated = True
+        except Exception:  # noqa: BLE001
+            continue
+    if updated:
+        try:
+            db.commit()
+        except Exception:
+            pass
+
+
+# --------------------------------------------------------------------------- health / detection
+def probe_status(url_base: str, timeout: float = 1.5) -> tuple[Optional[int], Dict[str, Any]]:
+    """Probe ``/v1/health/ready`` returning ``(http_status, json_body)`` (including 503 JSON)."""
+    url = url_base.rstrip("/") + HEALTH_PATH
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "phonos-model-scan/1.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310 - admin-configured LAN hosts
+            try:
+                body = json.loads(resp.read(4096).decode("utf-8", "replace"))
+            except ValueError:
+                body = {}
+            return resp.status, (body if isinstance(body, dict) else {})
+    except urllib.error.HTTPError as exc:
+        try:
+            body = json.loads(exc.read(4096).decode("utf-8", "replace"))
+        except Exception:
+            body = {}
+        return exc.code, (body if isinstance(body, dict) else {})
+    except Exception:  # noqa: BLE001
+        return None, {}
+
+
+def probe_info(url_base: str, timeout: float = 1.5) -> Optional[Dict[str, Any]]:
+    """Health payload of a ready model server (``{}`` if it has no JSON body), else ``None``."""
+    status, body = probe_status(url_base, timeout=timeout)
+    if status is not None and 200 <= status < 300:
+        return body
+    return None
+
+
+def probe(url_base: str, timeout: float = 1.5) -> bool:
+    return probe_info(url_base, timeout) is not None
+
+
+def identify(info: Dict[str, Any]) -> Optional[str]:
+    """Catalog id for a Phonos container, which names its model in the health payload."""
+    name = str(info.get("model") or "").strip().lower()
+    if not name:
+        return None
+    for m in CATALOG:
+        if name in (m["id"], m["name"].lower()) or m["name"].lower().startswith(name):
+            return m["id"]
+    return None
+
+
+def scan(db) -> List[Dict[str, Any]]:
+    """Find running model servers on all known hosts.
+
+    Returns ``[{model_id, base_url, source, running, state, error?}]``. ``model_id`` is
+    ``None`` for a server on the shared port 8000 that does not name its model (e.g. NVIDIA NIM).
+    """
+    hosts = ["127.0.0.1"] + [t["address"] for t in list_targets(db) if t["id"] != "local"] + get_scan_hosts(db)
+    hosts = list(dict.fromkeys(hosts))
+    default_ports = {m["default_port"]: m["id"] for m in CATALOG}
+    candidates = []
+    for h in hosts:
+        host = f"[{h}]" if ":" in h and not h.startswith("[") else h
+        candidates.extend((f"http://{host}:{port}", port) for port in [*default_ports, CONTAINER_PORT])
+    with ThreadPoolExecutor(max_workers=32) as pool:
+        results = list(pool.map(lambda c: (c, probe_status(c[0])), candidates))
+
+    found: List[Dict[str, Any]] = []
+    for (base, port), (status, info) in results:
+        if status is None:
+            continue
+        ready = 200 <= status < 300
+        load_err = str(info.get("error") or "").strip() if not ready else ""
+        is_loading = (not ready and status == 503 and (info.get("status") == "loading" or load_err))
+        if not ready and not is_loading:
+            continue
+        state = "ready" if ready else ("error" if load_err else "loading")
+        model_id = identify(info)
+        entry = {
+            "model_id": model_id,
+            "base_url": base,
+            "running": True,
+            "state": state,
+        }
+        if load_err:
+            entry["error"] = load_err[:300]
+        if model_id:
+            entry["source"] = "reported by the server"
+            found.append(entry)
+        elif port in default_ports:
+            entry["model_id"] = default_ports[port]
+            entry["source"] = "assumed from the port number"
+            found.append(entry)
+        else:
+            entry["source"] = "unidentified model server"
+            found.append(entry)
+
+    for t in list_targets(db):
+        for c in docker_ps(t):
+            mid = c.get("model_id")
+            if mid in CATALOG_BY_ID and c.get("host_port"):
+                base = f"http://{_url_host(t['address'])}:{c['host_port']}"
+                if not any(f["model_id"] == mid and f["base_url"] == base for f in found):
+                    running = c.get("state") == "running"
+                    found.append({"model_id": mid, "base_url": base, "source": f"docker on {t['name']}",
+                                  "running": running, "state": "running" if running else (c.get("state") or "stopped")})
+    return found
+
+
+# --------------------------------------------------------------------------- docker helpers
+def _docker(target: Dict[str, Any], *args: str) -> List[str]:
+    exe = shutil.which("docker") or "docker"
+    return [exe] + (["-H", target["docker_host"]] if target.get("docker_host") else []) + list(args)
+
+
+def docker_ps(target: Dict[str, Any]) -> List[Dict[str, Any]]:
+    if not shutil.which("docker"):
+        return []
+    try:
+        out = subprocess.run(
+            _docker(target, "ps", "-a", "--filter", "label=phonos.model", "--format", "{{json .}}"),
+            capture_output=True, text=True, timeout=15, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return []
+    if out.returncode != 0:
+        return []
+    rows = []
+    for line in out.stdout.splitlines():
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        labels = dict(kv.split("=", 1) for kv in (d.get("Labels") or "").split(",") if "=" in kv)
+        ports = d.get("Ports") or ""
+        m = re.search(r":(\d+)->%d/tcp" % CONTAINER_PORT, ports)
+        rows.append({"name": d.get("Names"), "model_id": labels.get("phonos.model"), "state": d.get("State"),
+                     "status": d.get("Status"), "host_port": int(m.group(1)) if m else None,
+                     # published on all interfaces (0.0.0.0 / [::]) rather than only 127.0.0.1
+                     "lan": "0.0.0.0:" in ports or "[::]:" in ports})
+    return rows
+
+
+def _docker_inspect(target: Dict[str, Any], name: str) -> Optional[Dict[str, Any]]:
+    if not shutil.which("docker"):
+        return None
+    try:
+        out = subprocess.run(
+            _docker(target, "inspect", "--format", "{{.State.Status}}|{{.RestartCount}}|{{.State.ExitCode}}|{{.State.OOMKilled}}", name),
+            capture_output=True, text=True, timeout=10, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if out.returncode != 0:
+        return None
+    parts = (out.stdout or "").strip().split("|")
+    if len(parts) < 4:
+        return None
+    try:
+        restarts = int(parts[1] or 0)
+    except ValueError:
+        restarts = 0
+    try:
+        exit_code = int(parts[2] or 0)
+    except ValueError:
+        exit_code = 0
+    return {
+        "state": parts[0].strip().lower(),
+        "restarts": restarts,
+        "exit_code": exit_code,
+        "oom_killed": parts[3].strip().lower() == "true",
+    }
+
+
+def _adopt_containers(db, deps: Dict[str, Dict[str, Any]]) -> bool:
+    """Record Model Library containers found on this server that have no deployment record
+    (deployed by another Phonos copy, or the record was lost). Returns True when one was added."""
+    if not docker_info("").get("available"):
+        return False
+    added = False
+    for c in docker_ps(LOCAL_TARGET):
+        mid = c.get("model_id")
+        if mid in CATALOG_BY_ID and mid not in deps and c.get("host_port"):
+            model = CATALOG_BY_ID[mid]
+            deps[mid] = {"target": "local", "port": c["host_port"], "expose_lan": bool(c.get("lan")), "device": "",
+                         "status": "running" if c.get("state") == "running" else "stopped",
+                         "live_state": c.get("state") or "", "container": c.get("name") or f"phonos-model-{mid}",
+                         "url": f"http://127.0.0.1:{c['host_port']}{model['api_path']}", "error": "",
+                         "adopted": True, "updated_at": _now()}
+            added = True
+    if added:
+        _set_json(db, "model_deployments", deps)
+    return added
+
+
+def reconcile_deployments(db) -> Dict[str, Dict[str, Any]]:
+    """Merge live Docker container states into saved deployment records."""
+    deps = list_deployments(db)
+    if not shutil.which("docker"):
+        return deps
+    _adopt_containers(db, deps)
+    if not deps:
+        return deps
+    targets = {t["id"]: t for t in list_targets(db)}
+    by_target: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    reachable_targets: set[str] = set()
+    for tid in {d.get("target") for d in deps.values() if d.get("target")}:
+        t = targets.get(tid)
+        if not t:
+            continue
+        if tid == "local" and not docker_info("").get("available"):
+            continue
+        if tid != "local" and not docker_info(t.get("docker_host", "")).get("available"):
+            continue
+        reachable_targets.add(tid)
+        ps_rows = docker_ps(t)
+        by_target[tid] = {
+            row["name"]: row for row in ps_rows if row.get("name")
+        }
+
+    if not reachable_targets:
+        return deps
+
+    updated = False
+    merged: Dict[str, Dict[str, Any]] = {}
+    for mid, raw_dep in deps.items():
+        d = dict(raw_dep)
+        tid = d.get("target")
+        if tid in reachable_targets:
+            cname = d.get("container") or f"phonos-model-{mid}"
+            live = by_target.get(tid, {}).get(cname)
+            if d.get("status") == "failed":
+                if live and (live.get("state") or "").lower() == "running":
+                    d["status"] = "running"
+                    d["live_state"] = "running"
+                    d["live_status"] = live.get("status") or ""
+                    d["error"] = ""
+                    if live.get("host_port"):
+                        d["port"] = live["host_port"]
+                        model = CATALOG_BY_ID.get(mid)
+                        if model and tid == "local":
+                            d["url"] = f"http://127.0.0.1:{live['host_port']}{model['api_path']}"
+                    updated = True
+            elif not live:
+                if d.get("status") != "missing":
+                    d["status"] = "missing"
+                    d["live_state"] = "missing"
+                    d["error"] = "Container not found on target Docker host."
+                    updated = True
+            else:
+                state = (live.get("state") or "").lower()
+                new_status = "running" if state == "running" else "stopped"
+                if d.get("status") != new_status or d.get("live_state") != state:
+                    d["status"] = new_status
+                    d["live_state"] = state
+                    d["live_status"] = live.get("status") or ""
+                    if new_status == "running":
+                        d["error"] = ""
+                    updated = True
+        merged[mid] = d
+    if updated:
+        _write_reconciled(db, deps, merged)
+    return merged
+
+
+def _port_listening_local(port: int) -> bool:
+    import socket
+
+    for family, addr in ((socket.AF_INET, ("127.0.0.1", port)), (socket.AF_INET6, ("::1", port))):
+        try:
+            with socket.socket(family, socket.SOCK_STREAM) as s:
+                s.settimeout(0.3)
+                if s.connect_ex(addr) == 0:
+                    return True
+        except OSError:
+            continue
+    return False
+
+
+def cache_volume(model_id: str) -> str:
+    """Docker volume that holds a model's downloaded weights (created by the deploy step)."""
+    return f"phonos-model-{model_id}-cache"
+
+
+def _delete_cache_volume(target: Dict[str, Any], model_id: str) -> str:
+    """Delete the weights volume after the container is gone. Never fails the removal: says what happened."""
+    vol = cache_volume(model_id)
+    try:
+        out = subprocess.run(_docker(target, "volume", "rm", vol), capture_output=True, text=True, timeout=120, check=False)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return f"The weights cache {vol} could not be deleted ({str(exc)[:120]})."
+    err = (out.stderr or out.stdout or "").strip()
+    if out.returncode == 0:
+        return "Downloaded weights deleted; a redeploy downloads them again."
+    if "no such volume" in err.lower():
+        return "No weights cache was left."
+    return f"The weights cache {vol} could not be deleted: {err[:160]}"
+
+
+def container_action(db, model_id: str, action: str, keep_cache: bool = False) -> str:
+    dep = list_deployments(db).get(model_id)
+    if not dep:
+        raise ValueError("This model is not deployed.")
+    target = get_target(db, dep["target"])
+    if not target:
+        raise ValueError("Deploy target no longer exists.")
+    name = dep.get("container") or f"phonos-model-{model_id}"
+    if action == "logs":
+        out = subprocess.run(_docker(target, "logs", "--tail", "200", name), capture_output=True, text=True, timeout=30, check=False)
+        if out.returncode != 0 and "no such container" in (out.stderr or "").lower():
+            _save_deployment(db, model_id, {"status": "missing", "error": "Container not found on Docker host."})
+            raise RuntimeError("Container no longer exists. Remove or redeploy it.")
+        return (out.stdout + out.stderr)[-20000:]
+    if action not in ("start", "stop", "restart", "remove"):
+        raise ValueError("Unknown action.")
+    cmd = _docker(target, "rm", "-f", name) if action == "remove" else _docker(target, action, name)
+    out = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
+    if action == "remove" and out.returncode != 0:
+        err_msg = (out.stderr or out.stdout or "docker rm failed").strip()[:400]
+        # Already gone is fine; anything else would leave a container that shows up again as "found running".
+        if "no such container" not in err_msg.lower():
+            raise RuntimeError(f"Could not remove the container: {err_msg}")
+    if out.returncode != 0 and action != "remove":
+        err_msg = (out.stderr or out.stdout or "docker failed").strip()[:400]
+        if "no such container" in err_msg.lower():
+            _save_deployment(db, model_id, {"status": "missing", "error": "Container not found on Docker host."})
+        raise RuntimeError(err_msg)
+    if action == "remove":
+        stop_using(db, model_id)
+        _save_deployment(db, model_id, None)
+        note = "" if keep_cache else " " + _delete_cache_volume(target, model_id)
+        return ("Removed. The built-in model uses its default endpoint again; separate GPU worker processes "
+                "pick that up when they restart." + note)
+    _save_deployment(db, model_id, {"status": "running" if action in ("start", "restart") else "stopped", "error": ""})
+    return "Done."
+
+
+# Approximate weight sizes in bytes for models that download weights into /cache on first start,
+# used to compute a live progress bar even when the model binary doesn't report structured progress.
+EXPECTED_WEIGHT_BYTES: Dict[str, int] = {
+    "omegafold": 3_180_000_000,
+    "esmfold": 2_700_000_000,
+    "boltz2": 6_000_000_000,
+    "chai1": 5_000_000_000,
+    "diffdock": 1_000_000_000,
+    "evo2": 15_000_000_000,
+    "rfdiffusion": 3_000_000_000,
+    "openfold3": 5_000_000_000,
+    "alphafold2": 5_000_000_000,
+    "esm2": 2_500_000_000,
+    "prott5": 5_000_000_000,
+    "chemberta": 350_000_000,
+    "dnabert2": 470_000_000,
+    "nucleotide-transformer": 400_000_000,
+}
+
+_DEPLOY_STEP_PCT = (
+    ("queued", 3),
+    ("checking docker", 8),
+    ("building container", 35),
+    ("starting container", 68),
+    ("downloading weights", 75),
+    ("ready", 100),
+)
+
+
+def _estimate_deploy_percent(step: str, log_lines: List[str]) -> int:
+    s = (step or "").lower()
+    base = 10
+    for prefix, pct in _DEPLOY_STEP_PCT:
+        if prefix in s:
+            base = pct
+            break
+    if "building container" in s and log_lines:
+        # Docker classic / BuildKit step hints like "Step 4/9" or "[4/9]"
+        for ln in reversed(log_lines[-30:]):
+            m = re.search(r"(?:Step\s+|\[)(\d+)/(\d+)", ln)
+            if m:
+                cur, tot = int(m.group(1)), int(m.group(2))
+                if tot > 0:
+                    return min(65, 12 + int(53 * min(cur, tot) / tot))
+    return base
+
+
+def cache_download_progress(target: Dict[str, Any], model_id: str) -> Optional[Dict[str, Any]]:
+    """Inspect a running model's Docker cache volume for live weight download progress.
+
+    Fast (~10-50 ms) on the local Docker host via the volume mountpoint, with no impact on the
+    running container. Returns None if the volume cannot be inspected.
+    """
+    vol_name = f"phonos-model-{model_id}-cache"
+    total_expected = EXPECTED_WEIGHT_BYTES.get(model_id, 0)
+    used_bytes = 0
+    has_partial = False
+    try:
+        if (target or {}).get("id", "local") == "local":
+            out = subprocess.run(
+                _docker(target, "volume", "inspect", "--format", "{{.Mountpoint}}", vol_name),
+                capture_output=True, text=True, timeout=3, check=False,
+            )
+            mount = (out.stdout or "").strip()
+            if out.returncode == 0 and mount and os.path.isdir(mount):
+                for root, _dirs, files in os.walk(mount):
+                    for fn in files:
+                        if fn.endswith((".partial", ".tmp", ".incomplete", ".part")):
+                            has_partial = True
+                        try:
+                            used_bytes += os.path.getsize(os.path.join(root, fn))
+                        except OSError:
+                            pass
+            else:
+                return None
+        else:
+            return None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+    if used_bytes <= 0 and not total_expected:
+        return None
+
+    pct = None
+    if total_expected > 0:
+        pct = min(99.0 if has_partial else 98.0, round(used_bytes * 100.0 / total_expected, 1))
+        if used_bytes > total_expected:
+            total_expected = used_bytes
+    phase = "Downloading weights" if (has_partial or (total_expected and used_bytes < total_expected * 0.95)) else "Warming up model…"
+    return {
+        "phase": phase,
+        "downloaded_bytes": used_bytes,
+        "total_bytes": total_expected,
+        "percent": pct,
+        "downloading": has_partial or (total_expected > 0 and used_bytes < total_expected),
+    }
+
+
+def list_active_jobs() -> List[Dict[str, Any]]:
+    """Summaries of all currently queued/running model deploy jobs (for the top progress bar)."""
+    out: List[Dict[str, Any]] = []
+    with _JOBS_LOCK:
+        for jid, j in _JOBS.items():
+            if j.get("state") not in ("queued", "running"):
+                continue
+            logs = j.get("log") or []
+            last_line = next((ln for ln in reversed(logs) if ln.strip()), "")
+            out.append({
+                "id": jid,
+                "model_id": j.get("model_id"),
+                "target": j.get("target"),
+                "port": j.get("port"),
+                "state": j.get("state"),
+                "step": j.get("step") or "Working…",
+                "percent": _estimate_deploy_percent(j.get("step") or "", logs),
+                "last_line": last_line[:220],
+                "started_at": j.get("started_at"),
+            })
+    return out
+
+
+# --------------------------------------------------------------------------- deploy jobs
+def get_job(job_id: str) -> Optional[Dict[str, Any]]:
+    with _JOBS_LOCK:
+        j = _JOBS.get(job_id)
+        if not j:
+            return None
+        log = list(j["log"][-400:])
+        # log_total counts every line ever logged, so a follower (the shell CLI) can tell which
+        # lines are new even after the in-memory log has been trimmed.
+        total = j.get("log_total", len(j["log"]))
+        return dict(j, log=log, log_total=total, log_start=total - len(log))
+
+
+def active_job_for(model_id: str) -> Optional[str]:
+    with _JOBS_LOCK:
+        for jid, j in _JOBS.items():
+            if j["model_id"] == model_id and j["state"] in ("queued", "running"):
+                return jid
+    return None
+
+
+def start_deploy(app, db, model_id: str, target_id: str, *, expose_lan: bool, use_gpu: Optional[bool],
+                 port: Optional[int], actor_id: Optional[int], options: Optional[Dict[str, Any]] = None) -> str:
+    model = CATALOG_BY_ID.get(model_id)
+    if not model or not model.get("deployable"):
+        raise ValueError("This model cannot be deployed automatically yet.")
+    from .model_catalog import validate_options
+
+    env_options = validate_options(model_id, options)
+    hf_token = ""
+    if (model.get("hf_gated") or {}).get("repo"):
+        from . import hf_access
+
+        hf_token = hf_access.token(db)
+        if not hf_token:
+            raise ValueError("This model's weights are gated on Hugging Face. Add a Hugging Face token in Server Settings → API Keys first.")
+        access = hf_access.repo_access(model["hf_gated"]["repo"], hf_token, fresh=True)
+        if access.get("state") != "granted":
+            raise ValueError(f"Hugging Face access to {model['hf_gated']['repo']} is not granted yet: "
+                             f"{access.get('detail') or access.get('state')}")
+    if not os.path.isfile(recipe_dockerfile(model_id)):
+        raise ValueError("Container recipe missing for this model.")
+    target = get_target(db, target_id)
+    if not target:
+        raise ValueError("Unknown deploy target.")
+    if target["id"] != "local" and not expose_lan:
+        raise ValueError("Models on another machine must be exposed to the LAN so Phonos can reach them.")
+    if active_job_for(model_id):
+        raise ValueError("A deployment for this model is already running.")
+    port = int(port or model["default_port"])
+    if not 1024 <= port <= 65535:
+        raise ValueError("Port must be between 1024 and 65535.")
+    existing_deps = list_deployments(db)
+    for other_id, other in existing_deps.items():
+        if (
+            other_id != model_id
+            and other.get("target") == target_id
+            and int(other.get("port") or 0) == port
+            and other.get("status") not in ("failed", "missing")
+        ):
+            raise ValueError(f"Port {port} is already assigned to '{other_id}' on {target['name']}.")
+    with _JOBS_LOCK:
+        for j in _JOBS.values():
+            if j["state"] in ("queued", "running") and j.get("target") == target_id and j.get("port") == port:
+                raise ValueError(f"Port {port} is already reserved by an active deployment of '{j['model_id']}'.")
+    same_model_dep = existing_deps.get(model_id) or {}
+    reusing_same_port = (
+        same_model_dep.get("target") == target_id
+        and int(same_model_dep.get("port") or 0) == port
+        and same_model_dep.get("status") == "running"
+    )
+    if target_id == "local" and not reusing_same_port and _port_listening_local(port):
+        raise ValueError(f"Port {port} is already in use on this server.")
+    job_id = uuid.uuid4().hex[:12]
+    with _JOBS_LOCK:
+        _JOBS[job_id] = {"id": job_id, "model_id": model_id, "target": target_id, "port": port, "state": "queued",
+                         "step": "Queued", "log": [], "started_at": _now(), "url": None}
+    th = threading.Thread(
+        target=_run_deploy, name=f"deploy-{model_id}",
+        args=(app, job_id, model, target, expose_lan, use_gpu, port, actor_id, env_options, hf_token, options or {}),
+        daemon=True,
+    )
+    th.start()
+    return job_id
+
+
+def _log(job_id: str, line: str, *, step: Optional[str] = None, state: Optional[str] = None) -> None:
+    with _JOBS_LOCK:
+        j = _JOBS[job_id]
+        if line:
+            j["log"].append(line.rstrip()[:500])
+            j["log_total"] = j.get("log_total", 0) + 1
+            if len(j["log"]) > 2000:
+                del j["log"][:500]
+        if step:
+            j["step"] = step
+        if state:
+            j["state"] = state
+
+
+def _stream(job_id: str, cmd: List[str], timeout: float, env: Optional[Dict[str, str]] = None) -> int:
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, env=env)
+    assert proc.stdout is not None
+    timed_out = threading.Event()
+
+    def _expire() -> None:
+        # A watchdog, not a check inside the read loop: a stuck ``docker build`` / ``docker pull`` prints
+        # nothing, so a loop that only looks at the clock when a line arrives would wait forever.
+        timed_out.set()
+        try:
+            proc.kill()
+        except OSError:
+            pass
+
+    watchdog = threading.Timer(timeout, _expire)
+    watchdog.daemon = True
+    watchdog.start()
+    try:
+        for line in proc.stdout:
+            _log(job_id, line)
+        code = proc.wait()
+    finally:
+        watchdog.cancel()
+    if timed_out.is_set():
+        _log(job_id, f"Timed out after {int(timeout)} s.")
+        return 124
+    return code
+
+
+def _tail_container_logs(target: Dict[str, Any], name: str, tail: int = 30) -> str:
+    try:
+        out = subprocess.run(
+            _docker(target, "logs", "--tail", str(tail), name),
+            capture_output=True, text=True, timeout=15, check=False,
+        )
+        return (out.stdout + out.stderr).strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def _run_deploy(app, job_id, model, target, expose_lan, use_gpu, port, actor_id,
+                env_options=None, hf_token="", options=None) -> None:  # pragma: no cover - needs Docker
+    from .database import get_db
+    from .model_catalog import detect_gpus
+
+    mid = model["id"]
+    name = f"phonos-model-{mid}"
+    image = f"phonos/model-{mid}:latest"
+    try:
+        _log(job_id, f"Target: {target['name']} {target.get('docker_host') or '(local Docker)'}", step="Checking Docker", state="running")
+        info = docker_info(target.get("docker_host", ""))
+        if not info.get("available"):
+            raise RuntimeError(info.get("detail") or "Docker not available.")
+        gpu = info.get("gpu_runtime") if use_gpu is None else bool(use_gpu)
+        if gpu and not info.get("gpu_runtime"):
+            raise RuntimeError("GPU requested but the NVIDIA container runtime is not installed on the target.")
+        if model["gpu"] == "required" and not gpu:
+            if target.get("id") == "local" and detect_gpus():
+                raise RuntimeError(
+                    f"{model['name']} needs GPU passthrough, and this host has an NVIDIA GPU, "
+                    "but Docker does not have the NVIDIA Container Toolkit runtime enabled."
+                )
+            raise RuntimeError(f"{model['name']} needs an NVIDIA GPU, but none is available on {target['name']}.")
+        device = "cuda" if gpu else "cpu"
+        _log(job_id, f"Docker {info.get('server_version')} · {info.get('cpus')} CPUs · {info.get('ram_gb')} GB RAM · device={device}")
+
+        _log(job_id, "", step="Building container (downloads code and libraries)")
+        rc = _stream(job_id, _docker(target, "build", "--pull", "-t", image, "--build-arg", f"DEVICE={device}",
+                                     "-f", recipe_dockerfile(mid), recipes_root()), 3 * 3600)
+        if rc != 0:
+            raise RuntimeError(f"docker build failed (exit {rc}).")
+
+        _log(job_id, "", step="Starting container")
+        subprocess.run(_docker(target, "rm", "-f", name), capture_output=True, timeout=60, check=False)
+        bind = "0.0.0.0" if expose_lan else "127.0.0.1"
+        run = ["run", "-d", "--name", name, "--restart", "unless-stopped", "-p", f"{bind}:{port}:{CONTAINER_PORT}",
+               "-v", f"phonos-model-{mid}-cache:/cache", "--label", f"phonos.model={mid}", "-e", f"PHONOS_DEVICE={device}",
+               "--add-host", "host.docker.internal:host-gateway"]
+        for k, v in sorted((env_options or {}).items()):
+            run += ["-e", f"{k}={v}"]
+        run_env = None
+        if hf_token:
+            # "-e HF_TOKEN" (no value) copies it from this process, so it stays out of the command line.
+            run += ["-e", "HF_TOKEN"]
+            run_env = dict(os.environ, HF_TOKEN=hf_token)
+        if gpu:
+            run += ["--gpus", "all"]
+        rc = _stream(job_id, _docker(target, *run, image), 600, env=run_env)
+        if rc != 0:
+            raise RuntimeError(f"docker run failed (exit {rc}).")
+
+        base = f"http://{_url_host(target['address'])}:{port}"
+        _log(job_id, f"Waiting for {base}{HEALTH_PATH} (first start downloads the model weights — can take a while)",
+             step="Downloading weights / warming up")
+        deadline = time.monotonic() + 3 * 3600
+        seen_log_lines: set[str] = set()
+        last_log_poll = 0.0
+        while time.monotonic() < deadline:
+            http_code, health_body = probe_status(base, timeout=3)
+            if http_code is not None and 200 <= http_code < 300:
+                break
+            if http_code == 503 and health_body.get("error"):
+                tail = _tail_container_logs(target, name, tail=40)
+                if tail:
+                    for ln in tail.splitlines():
+                        _log(job_id, ln)
+                raise RuntimeError(f"Model initialization failed: {health_body['error']}")
+
+            inspected = _docker_inspect(target, name)
+            if inspected:
+                if inspected["oom_killed"]:
+                    tail = _tail_container_logs(target, name, tail=30)
+                    for ln in tail.splitlines():
+                        _log(job_id, ln)
+                    raise RuntimeError("Container was killed out of memory (OOM) during model loading.")
+                if inspected["state"] in ("exited", "dead"):
+                    tail = _tail_container_logs(target, name, tail=40)
+                    for ln in tail.splitlines():
+                        _log(job_id, ln)
+                    raise RuntimeError(f"Container {inspected['state']} during startup (exit code {inspected['exit_code']}).")
+                if inspected["restarts"] >= 2:
+                    tail = _tail_container_logs(target, name, tail=40)
+                    for ln in tail.splitlines():
+                        _log(job_id, ln)
+                    raise RuntimeError(f"Container is crash-looping ({inspected['restarts']} restarts).")
+
+            if time.monotonic() - last_log_poll >= 20.0:
+                last_log_poll = time.monotonic()
+                tail = _tail_container_logs(target, name, tail=15)
+                for ln in tail.splitlines():
+                    stripped = ln.strip()
+                    if stripped and stripped not in seen_log_lines:
+                        seen_log_lines.add(stripped)
+                        _log(job_id, stripped)
+            time.sleep(8)
+        else:
+            tail = _tail_container_logs(target, name, tail=40)
+            for ln in tail.splitlines():
+                _log(job_id, ln)
+            raise RuntimeError("Container did not become healthy in time. Check the logs.")
+
+        url = base + model["api_path"]
+        with app.app_context():
+            db = get_db()
+            _set_override(db, model, url, actor_id)
+            runnable = _register_custom_model(db, model, url, actor_id)
+            _save_deployment(db, mid, {"target": target["id"], "port": port, "expose_lan": expose_lan, "device": device, "options": options or {},
+                                       "status": "running", "live_state": "running", "container": name, "image": image,
+                                       "url": url, "error": ""})
+        with _JOBS_LOCK:
+            _JOBS[job_id]["url"] = url
+        if runnable:
+            _log(job_id, f"Registered '{model['name']} (self-hosted)' under Custom Models - you can run it right away.")
+        if model.get("builtin_ids"):
+            # Jobs reload the endpoint for every run and the direct-run routes look it up per request. Only a
+            # standalone GPU worker process reads it once at start, so restarting is needed for those alone.
+            _log(job_id, f"Ready: {url}. New {model['name']} jobs and the built-in card use it right away; "
+                         "separate GPU worker processes pick it up when they restart.", step="Ready", state="done")
+        else:
+            _log(job_id, f"Ready: {url}.", step="Ready", state="done")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Deploy of %s failed: %s", mid, exc)
+        try:
+            with app.app_context():
+                _save_deployment(get_db(), mid, {"target": target["id"], "port": port, "expose_lan": expose_lan,
+                                                 "status": "failed", "error": str(exc)[:400], "container": name})
+        except Exception:  # noqa: BLE001
+            pass
+        _log(job_id, f"Failed: {exc}", step="Failed", state="failed")

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="{{ user_language|default('en') }}" data-theme="dark">
+<head>
+    <script>(function(){document.documentElement.setAttribute("data-theme","dark");})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="index.pageTitle">Phonos: AI-Powered Molecular Discovery &amp; 3D Bio-AI Workbench</title>
+    <meta name="description" content="Self-hosted computational biology workbench unifying Boltz-2, OpenFold3, DiffDock, RFdiffusion, ProteinMPNN, Evo 2, custom BYOM endpoints, Mol* 3D analysis, and local Python notebooks.">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='fonts/inter.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css') }}">
+    {% include '_i18n_scripts.html' %}
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            min-height: 100%;
+            background: #09090b;
+            color: #fafafa;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+        }
+        .split-layout {
+            display: grid;
+            grid-template-columns: minmax(420px, 1fr) minmax(440px, 1.15fr);
+            width: 100%;
+        }
+        .content-side {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(1.5rem, 3.2vh, 2.75rem) clamp(1.75rem, 3.8vw, 3.5rem);
+            position: relative;
+            z-index: 5;
+        }
+        .top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid rgba(250, 250, 250, 0.16);
+        }
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+        .top-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sys-tag {
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #a1a1aa;
+            border: 1px solid rgba(250, 250, 250, 0.22);
+            padding: 4px 8px;
+        }
+        .lang-toggle {
+            background: transparent;
+            border: 1px solid rgba(250, 250, 250, 0.35);
+            color: #fafafa;
+            padding: 4px 8px;
+            font-size: 10px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .lang-toggle:hover {
+            border-color: #10B981;
+            color: #10B981;
+        }
+        .hero-copy {
+            margin: auto 0;
+            padding: 1.75rem 0;
+            max-width: 580px;
+        }
+        .eyebrow {
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
+            font-size: 11px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #a1a1aa;
+            margin-bottom: 0.9rem;
+        }
+        h1.headline {
+            font-size: clamp(2.1rem, 3.8vw, 3.15rem);
+            font-weight: 700;
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.15rem;
+            color: #fafafa;
+        }
+        p.subheadline {
+            line-height: 1.55;
+            margin-bottom: 1.6rem;
+        }
+        .cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 1.75rem;
+        }
+        .cta-row .btn, .cta-row .btn-primary, .cta-row .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 18px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            border-top: 1px solid rgba(250, 250, 250, 0.22);
+            border-left: 1px solid rgba(250, 250, 250, 0.22);
+        }
+        .spec-cell {
+            padding: 12px 14px;
+            border-right: 1px solid rgba(250, 250, 250, 0.22);
+            border-bottom: 1px solid rgba(250, 250, 250, 0.22);
+            background: rgba(9, 9, 11, 0.72);
+        }
+        .spec-idx {
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            color: #10B981;
+            margin-bottom: 4px;
+        }
+        .spec-cell strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #fafafa;
+            margin-bottom: 3px;
+        }
+        .spec-cell span {
+            display: block;
+            font-size: 12px;
+            color: #a1a1aa;
+            line-height: 1.4;
+        }
+        .footer-nav {
+            padding-top: 1rem;
+            border-top: 1px solid rgba(250, 250, 250, 0.16);
+            color: #a1a1aa;
+        }
+        .legal-footer__nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 6px;
+        }
+        .legal-footer__nav a {
+            color: #a1a1aa;
+            text-decoration: none;
+        }
+        .legal-footer__nav a:hover { color: #fafafa; }
+        .legal-footer__line {
+            font-size: 10px;
+            color: #71717a;
+            text-transform: none;
+            letter-spacing: 0.02em;
+        }
+
+        /* Visual Side */
+        .visual-side {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.5rem 1.75rem 3.25rem;
+            overflow: hidden;
+        }
+        .hud-bar {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(250, 250, 250, 0.22);
+        }
+        .hud-title {
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #d4d4d8;
+        }
+        .hud-controls {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .hud-btn {
+            background: #09090b;
+            border: 1px solid rgba(250, 250, 250, 0.35);
+            color: #fafafa;
+            padding: 5px 10px;
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .hud-btn:hover {
+            border-color: #10B981;
+            color: #10B981;
+        }
+        .viewport-frame {
+            position: relative;
+            flex: 1;
+            min-height: 330px;
+            margin: 14px 0;
+            border: 1px solid rgba(250, 250, 250, 0.35);
+            background: rgba(9, 9, 11, 0.85);
+            display: flex;
+            flex-direction: column;
+            cursor: grab;
+        }
+        .viewport-frame:active { cursor: grabbing; }
+        .viewport-legend {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 7px 10px;
+            border-bottom: 1px solid rgba(250, 250, 250, 0.18);
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            color: #a1a1aa;
+            text-transform: uppercase;
+        }
+        .legend-items {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .plddt-dot {
+            width: 8px;
+            height: 8px;
+            display: inline-block;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+        #mol-hero-canvas {
+            width: 100%;
+            flex: 1;
+            min-height: 290px;
+            max-height: 56vh;
+            display: block;
+        }
+        .model-dock {
+            position: relative;
+            z-index: 3;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border-top: 1px solid rgba(250, 250, 250, 0.22);
+            border-left: 1px solid rgba(250, 250, 250, 0.22);
+            background: rgba(9, 9, 11, 0.9);
+        }
+        .m-item {
+            padding: 10px 12px;
+            border-right: 1px solid rgba(250, 250, 250, 0.22);
+            border-bottom: 1px solid rgba(250, 250, 250, 0.22);
+            font-size: 12px;
+        }
+        .m-item b {
+            display: block;
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
+            font-size: 10px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #fafafa;
+            margin-bottom: 3px;
+        }
+        .m-item span {
+            display: block;
+            color: #d4d4d8;
+            font-size: 12px;
+        }
+        .m-item em {
+            display: block;
+            font-style: normal;
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
+            font-size: 10px;
+            color: #10B981;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 1024px) {
+            .split-layout { grid-template-columns: 1fr; }
+            .visual-side { min-height: 460px; }
+            .model-dock { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 560px) {
+            .spec-grid { grid-template-columns: 1fr; }
+        }
+        .landing-hint { margin-top: 18px; font-size: 13px; color: #a1a1aa; }
+        .hero-copy .cta-row .btn { min-width: 180px; justify-content: center; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/brutalist.css') }}">
+</head>
+<body>
+    {% include '_beta_banner.html' %}
+    <main class="split-layout">
+        <!-- Left Column: Brand, Overview & Specs -->
+        <section class="content-side">
+            <div class="top-row">
+                <a href="/" class="brand-header">
+                    <span class="brand-name" data-i18n="common.phonos">Phonos</span>
+                </a>
+                <div class="top-meta">
+                                        <button class="lang-toggle" id="lang-toggle" onclick="window.i18n && window.i18n.toggleLanguage()" title="Switch language">DE</button>
+                </div>
+            </div>
+
+            <div class="hero-copy">
+                <div class="eyebrow">{{ instance_name }}</div>
+                <h1 class="headline">
+                    <span data-i18n="landing.streamTitle">Molecular discovery workbench</span>
+                </h1>
+                <p class="subheadline" data-i18n="landing.streamSubtitle">
+                    Predict structures, dock ligands, design proteins and analyse results in 3D — on your lab's own server.
+                </p>
+
+                <div class="cta-row">
+{% if needs_setup %}
+                    <a href="/setup" class="btn btn-primary" data-i18n="landing.setupCta">Set up this server</a>
+{% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-primary" data-i18n="landing.signIn">Sign in</a>
+{% endif %}
+                </div>
+                <p class="landing-hint" data-i18n="landing.accountHint">No account yet? Ask your lab administrator to create one for you.</p>
+            </div>
+
+            <div class="footer-nav">
+                {% include 'partials/_legal_footer.html' %}
+            </div>
+        </section>
+
+        <!-- Right Column: Interactive 3D Preview Viewport -->
+        <section class="visual-side" aria-label="Interactive 3D Molecular Preview">
+
+            <div class="viewport-frame" id="canvas-stage">
+                <canvas id="mol-hero-canvas" role="img" aria-label="Interactive 3D molecular structure preview">Interactive 3D molecular structure preview</canvas>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            var updateLangToggle = function () {
+                var btn = document.getElementById('lang-toggle');
+                if (!btn || !window.i18n) return;
+                btn.textContent = window.i18n.getLanguage() === 'en' ? 'DE' : 'EN';
+            };
+            document.addEventListener('DOMContentLoaded', function () {
+                updateLangToggle();
+                window.addEventListener('i18n:change', updateLangToggle);
+            });
+
+            var canvas = document.getElementById('mol-hero-canvas');
+            if (!canvas) return;
+            var ctx = canvas.getContext('2d');
+            var nodes = [];
+            var bonds = [];
+            for (var i = 0; i < 68; i++) {
+                var x, y, z, col, rad;
+                if (i < 28) {
+                    var a1 = i * 1.02;
+                    x = -58 + i * 2.1;
+                    y = Math.cos(a1) * 34 - 22;
+                    z = Math.sin(a1) * 34;
+                    col = i > 4 && i < 25 ? '#0053d6' : '#65cbf3';
+                    rad = 5.4;
+                } else if (i < 40) {
+                    var lt = (i - 28) / 12;
+                    x = 2 + Math.sin(lt * Math.PI) * 42;
+                    y = -22 + lt * 52;
+                    z = Math.cos(lt * Math.PI) * 28;
+                    col = (i >= 32 && i <= 36) ? '#ffdb13' : '#65cbf3';
+                    rad = 4.6;
+                } else {
+                    var j = i - 40;
+                    var a2 = j * 1.02;
+                    x = 18 - j * 2.4;
+                    y = Math.sin(a2) * 32 + 28;
+                    z = Math.cos(a2) * 32;
+                    col = j < 22 ? '#0053d6' : '#65cbf3';
+                    rad = 5.4;
+                }
+                nodes.push({ x: x, y: y, z: z, color: col, r: rad, kind: 'ca' });
+                if (i > 0) bonds.push([i - 1, i, 'backbone']);
+                if (i >= 4 && i < 28) bonds.push([i - 4, i, 'hbond']);
+                if (i >= 44) bonds.push([i - 4, i, 'hbond']);
+            }
+            var ligBase = nodes.length;
+            for (var k = 0; k < 8; k++) {
+                var la = (k / 8) * Math.PI * 2;
+                var lr = k < 6 ? 15 : 26;
+                nodes.push({
+                    x: -8 + Math.cos(la) * lr,
+                    y: 4 + Math.sin(la) * (k < 6 ? 13 : 6),
+                    z: Math.sin(la * 2) * 8,
+                    color: k === 6 ? '#f43f5e' : (k === 7 ? '#38bdf8' : '#10b981'),
+                    r: 6.4,
+                    kind: 'lig'
+                });
+                if (k > 0 && k < 6) bonds.push([ligBase + k - 1, ligBase + k, 'lig']);
+            }
+            bonds.push([ligBase + 5, ligBase, 'lig']);
+            bonds.push([ligBase + 2, ligBase + 6, 'lig']);
+            bonds.push([ligBase + 5, ligBase + 7, 'lig']);
+            bonds.push([14, ligBase + 6, 'pocket']);
+            bonds.push([51, ligBase + 7, 'pocket']);
+
+            var rotY = 0.4, rotX = 0.22, zoomMul = 1.0, autoSpin = true, dragging = false, lx = 0, ly = 0;
+            var spinBtn = document.getElementById('btn-hero-spin');
+            var pocketBtn = document.getElementById('btn-hero-pocket');
+            var resetBtn = document.getElementById('btn-hero-reset');
+            if (spinBtn) spinBtn.addEventListener('click', function () {
+                autoSpin = !autoSpin;
+                spinBtn.textContent = autoSpin ? 'PAUSE SPIN' : 'AUTO SPIN';
+            });
+            if (pocketBtn) pocketBtn.addEventListener('click', function () {
+                zoomMul = zoomMul > 1.2 ? 1.0 : 1.55;
+                rotX = 0.12;
+                pocketBtn.textContent = zoomMul > 1.2 ? 'FULL COMPLEX' : 'POCKET ZOOM';
+            });
+            if (resetBtn) resetBtn.addEventListener('click', function () {
+                rotY = 0.4; rotX = 0.22; zoomMul = 1.0; autoSpin = true;
+                if (spinBtn) spinBtn.textContent = 'PAUSE SPIN';
+                if (pocketBtn) pocketBtn.textContent = 'POCKET ZOOM';
+            });
+            function resize() {
+                var rect = canvas.getBoundingClientRect();
+                var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.max(300, rect.width) * dpr;
+                canvas.height = Math.max(280, rect.height) * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            canvas.addEventListener('pointerdown', function (e) { dragging = true; lx = e.clientX; ly = e.clientY; });
+            window.addEventListener('pointerup', function () { dragging = false; });
+            window.addEventListener('pointermove', function (e) {
+                if (!dragging) return;
+                rotY += (e.clientX - lx) * 0.008;
+                rotX = Math.max(-1.1, Math.min(1.1, rotX + (e.clientY - ly) * 0.008));
+                lx = e.clientX; ly = e.clientY;
+            });
+
+            function project(n, w, h, cy, sy, cx, sx) {
+                var x1 = n.x * cy - n.z * sy;
+                var z1 = n.x * sy + n.z * cy;
+                var y2 = n.y * cx - z1 * sx;
+                var z2 = n.y * sx + z1 * cx;
+                var scale = 290 / (290 + z2 + 120);
+                var zoom = (Math.min(w, h) / 215) * zoomMul;
+                return { sx: w / 2 + x1 * scale * zoom, sy: h / 2 + y2 * scale * zoom, z: z2, s: scale * zoom };
+            }
+
+            function draw() {
+                if (!dragging && autoSpin) rotY += 0.0045;
+                var w = canvas.clientWidth || 500, h = canvas.clientHeight || 360;
+                ctx.clearRect(0, 0, w, h);
+                var cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+                var pts = nodes.map(function (n) { return project(n, w, h, cy, sy, cx, sx); });
+
+                bonds.forEach(function (b) {
+                    var p1 = pts[b[0]], p2 = pts[b[1]], kind = b[2];
+                    ctx.beginPath();
+                    ctx.moveTo(p1.sx, p1.sy);
+                    ctx.lineTo(p2.sx, p2.sy);
+                    if (kind === 'backbone') {
+                        ctx.strokeStyle = 'rgba(148, 197, 255, 0.55)';
+                        ctx.lineWidth = 3.0 * ((p1.s + p2.s) * 0.35);
+                        ctx.setLineDash([]);
+                    } else if (kind === 'lig') {
+                        ctx.strokeStyle = 'rgba(52, 211, 153, 0.92)';
+                        ctx.lineWidth = 3.2;
+                        ctx.setLineDash([]);
+                    } else {
+                        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+                        ctx.lineWidth = 1.25;
+                        ctx.setLineDash([4, 4]);
+                    }
+                    ctx.stroke();
+                });
+                ctx.setLineDash([]);
+
+                var order = nodes.map(function (_, idx) { return idx; }).sort(function (a, b) { return pts[b].z - pts[a].z; });
+                order.forEach(function (idx) {
+                    var n = nodes[idx], p = pts[idx];
+                    var r = Math.max(2.5, n.r * p.s * 0.72);
+                    ctx.beginPath();
+                    ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+                    ctx.fillStyle = n.color;
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(9,9,11,0.75)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                });
+                requestAnimationFrame(draw);
+            }
+            requestAnimationFrame(draw);
+        })();
+    </script>
+</body>
+</html>

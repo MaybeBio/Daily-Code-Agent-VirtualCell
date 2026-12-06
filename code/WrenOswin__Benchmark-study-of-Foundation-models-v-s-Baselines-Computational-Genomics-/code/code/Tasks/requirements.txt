@@ -1,0 +1,18 @@
+# Shared env for every evaluation task in code/Tasks/ (Python 3.11).
+# Pinned to the versions the reported results were produced with.
+anndata==0.12.19
+scanpy==1.11.5
+numpy==2.4.6
+scipy==1.17.1
+pandas==2.3.3
+scikit-learn==1.9.1
+h5py==3.16.0
+pyarrow==26.0.1
+matplotlib==3.11.2
+seaborn==0.13.2
+scib-metrics==0.5.10     # kBET, LISI, graph connectivity
+jax[cpu]==0.10.2
+faiss-cpu==1.16.0        # fast exact kNN graphs
+harmonypy==0.2.0         # same version as the hvg_pca_harmony baseline env
+nbclient==0.11.0         # code/run_queue.py runs notebooks headless
+nbformat==5.11.1

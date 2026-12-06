@@ -1,0 +1,17 @@
+\begin{tabular}{llccccc}
+\toprule
+Model & & \multicolumn{5}{c}{Blocks with attention} \\
+\midrule
+scGPT & $K$ & 0 & 2 & 4 & 8 & 12 \\
+ & F1 & .461 & .617 & .721 & .751 & .756 \\
+ & $r$ & .059 & .088 & .103 & .125 & .120 \\
+\midrule
+Geneformer & $K$ & 0 & 2 & 4 & 8 & 12 \\
+ & F1 & .676 & .751 & .782 & .815 & .831 \\
+ & $r$ & .098 & .123 & .138 & .147 & .162 \\
+\midrule
+UCE & $K$ & 0 & 4 & 11 & 22 & 33 \\
+ & F1 & .459 & .604 & .760 & .797 & .797 \\
+ & $r$ & .046 & .083 & .110 & .142 & .152 \\
+\bottomrule
+\end{tabular}%

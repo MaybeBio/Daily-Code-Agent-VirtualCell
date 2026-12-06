@@ -1,0 +1,28 @@
+# Env for eval/, scripts/ and sceptre_de/:  conda env create -f environment.yml
+name: py39
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.9
+  - ipykernel
+  - numpy>=1.24
+  - pandas>=2.0
+  - scipy>=1.11
+  - scikit-learn>=1.3
+  - matplotlib>=3.7
+  - networkx>=3.0
+  - statsmodels>=0.14
+  - scanpy>=1.10
+  - anndata>=0.10
+  - h5py>=3.0
+  - cython              # build dep for skggm
+  - pip
+  - pip:
+      # graphical lasso; if the build fails: pip install --no-build-isolation skggm
+      # then patch sklearn.utils.testing -> sklearn.utils._testing,
+      # sklearn.externals.joblib -> joblib inside the package
+      - skggm
+      # CS-CORE (not on PyPI)
+      - git+https://github.com/ChangSuBiostats/CS-CORE_python.git@a0ff49d46c031a77da1a8b76942155d24c7b808e

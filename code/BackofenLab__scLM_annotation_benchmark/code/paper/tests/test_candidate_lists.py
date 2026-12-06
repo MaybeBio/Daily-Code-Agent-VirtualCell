@@ -1,7 +1,9 @@
-"""Checks for the imperfect-list study (context_ablation/src/lists.py): the lists follow their
+"""Checks for the imperfect-list study (paper/experiments/src/lists.py): the lists follow their
 rules on the real datasets, a runner stops, caching nothing, when the account cannot pay, and
 balanced accuracy over the listed types averages over the listed types only (the label
-constraint of the reference methods is tested in test_label_constraint.py).
+constraint of the reference methods is tested in test_label_constraint.py). The list check runs
+only when the pinned Cell Ontology release, the mapping table and the test sets are in place, as
+paper/experiments/README.md describes.
 
 Run with pytest, or directly in the evaluation environment: python tests/test_candidate_lists.py
 """
@@ -29,9 +31,15 @@ TREE = EXPERIMENTS / CFG["studies"]["lists"]
 
 @functools.lru_cache(maxsize=None)
 def study():
-    """Ontology, reviewed mappings and the true types of every dataset, loaded once."""
+    """Ontology, reviewed mappings and the true types of every dataset, loaded once, or None while
+    one of their files is missing."""
+    from util.cell_ontology_similarity import CL_FILE
     from util.ontology_mapping import load_review_status
     cache_dir = EXPERIMENTS / CFG["scoring"]["cache_dir"]
+    files = [cache_dir / CL_FILE, cache_dir / lists.MAPPINGS,
+             *(lists.eval_subset(ds, CFG) for ds in CFG["datasets"])]
+    if not all(f.exists() for f in files):
+        return None
     label_index, taxonomy, addable = lists.ontology(cache_dir)
     _reviewed, review_map = load_review_status(cache_dir / lists.MAPPINGS)
     true = {ds: lists.true_types(ds, CFG, label_index, review_map) for ds in CFG["datasets"]}
@@ -45,7 +53,10 @@ def _round_half_up(x):
 def test_lists_follow_their_rules():
     from util.ontology_mapping import canonical_names
     from util.cell_ontology_similarity import map_string_to_term
-    label_index, review_map, taxonomy, addable, true = study()
+    loaded = study()
+    if loaded is None:
+        return
+    label_index, review_map, taxonomy, addable, true = loaded
     conditions = CFG["lists"]["conditions"]
     for dataset, (labels, ids) in true.items():
         k, seen = len(labels), set()

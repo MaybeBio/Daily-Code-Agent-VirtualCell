@@ -1,0 +1,340 @@
+#!/usr/bin/env node
+
+/**
+ * The `liatir` command line, end to end, on Linux: every command and error case of
+ * `docs/command-line/`, against the compiled debug binary, as cron runs it.
+ *
+ * Each command runs with no display, so the app must start its own Xvfb, and with only `PATH` and an
+ * isolated `HOME` in its environment: no session bus, no runtime directory. After each one the suite
+ * checks the exit status and output the guide documents, that standard error holds nothing but
+ * Liatir's own messages, and that no Xvfb or D-Bus daemon outlives it. Faults this caught before it
+ * existed: every status was 0, every run under cron left Xvfb and a dbus-daemon running, Mesa's
+ * warnings filled the terminal, and the first command after boot lost its display.
+ *
+ * Under WSL2, WSLg mounts `/tmp/.X11-unix` read-only and Xvfb cannot create its socket, which no
+ * server does. The suite then reruns itself in a private mount namespace with a writable one.
+ *
+ * Two runs do what the default one never does:
+ * - `--models` runs `liatir models install`, which downloads: it installs the smallest Linux AI
+ *   Model, about 0.8 GB, and runs an AI Tool with it.
+ * - `--xvfb-install` removes the system's Xvfb package and lets Liatir install it again, at its
+ *   question and with `--install-xvfb`. It is for a disposable machine where sudo needs no password,
+ *   such as a GitHub runner (`.github/workflows/command-line.yml`), and refuses to start elsewhere.
+ *
+ *   node scripts/run-command-line-e2e.mjs            (after `npm run test:tauri:prepare`)
+ *   node scripts/run-command-line-e2e.mjs --models
+ *   LIATIR_CLI_BINARY=/usr/bin/liatir node scripts/run-command-line-e2e.mjs
+ */
+
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+// Resolved now: the commands run from the fixtures folder.
+const BINARY = path.resolve(process.env.LIATIR_CLI_BINARY ?? path.join(ROOT, 'src-tauri', 'target', 'debug', 'liatir'));
+const MODE = ['--models', '--xvfb-install'].find((flag) => process.argv.includes(flag)) ?? 'commands';
+
+if (process.platform !== 'linux') {
+  throw new Error('The command line runs on Linux only; this suite needs Linux.');
+}
+if (!fs.existsSync(BINARY)) {
+  throw new Error(`No binary at ${BINARY}. Build it with \`npm run test:tauri:prepare\`.`);
+}
+if (MODE === '--xvfb-install' && spawnSync('sudo', ['-n', 'apt-get', '--version'], { stdio: 'ignore' }).status !== 0) {
+  throw new Error('--xvfb-install removes and installs Xvfb with apt-get, and needs sudo without a password.');
+}
+
+if (!x11DirectoryWritable() && !process.env.LIATIR_CLI_E2E_PRIVATE_X11) {
+  // The mount needs root inside a user namespace; the suite then runs as the ordinary user again.
+  const { uid, gid } = os.userInfo();
+  const result = spawnSync('unshare', [
+    '--map-root-user', '--mount', 'sh', '-c',
+    'mount -t tmpfs -o mode=1777 tmpfs /tmp/.X11-unix && exec unshare --user '
+      + `--map-user=${uid} --map-group=${gid} "$0" "$@"`,
+    process.execPath, ...process.argv.slice(1),
+  ], { stdio: 'inherit', env: { ...process.env, LIATIR_CLI_E2E_PRIVATE_X11: '1' } });
+  process.exit(result.status ?? 1);
+}
+
+function x11DirectoryWritable() {
+  try {
+    fs.accessSync('/tmp/.X11-unix', fs.constants.W_OK);
+    return true;
+  } catch (error) {
+    return error.code === 'ENOENT';
+  }
+}
+
+// ── Fixtures ────────────────────────────────────────────────────────────────
+
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'liatir-cli-e2e-'));
+const home = path.join(work, 'home');
+const data = path.join(work, 'data');
+fs.mkdirSync(home);
+fs.mkdirSync(data);
+fs.writeFileSync(path.join(data, 'sample.fastq'), Array.from({ length: 200 }, (_, i) =>
+  `@read${i}\n${'ACGT'.repeat(25)}\n+\n${'I'.repeat(100)}\n`).join(''));
+fs.writeFileSync(path.join(data, 'broken.fastq'), 'this is not a FASTQ file\n');
+fs.writeFileSync(path.join(data, 'fake.lia'), 'not a plugin\n');
+fs.writeFileSync(path.join(data, 'qc.json'), JSON.stringify({
+  name: 'Nightly QC',
+  nodes: [{ id: 'n1', type: 'tool', position: { x: 0, y: 0 }, data: { stepId: 'fastqc', inputs: {} } }],
+  edges: [],
+}));
+fs.writeFileSync(path.join(data, 'protein.fasta'), '>kras-fragment\nMTEYKLVVVGAGGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETCLLDILDTAGQEEY\n');
+const plugin = buildPlugin();
+
+/** The Node Plugin the pipeline settlement tests use, built the way `lia build` builds any. */
+function buildPlugin() {
+  const source = path.join(work, 'plugin');
+  fs.cpSync(path.join(ROOT, 'tests', 'fixtures', 'pipeline-settlement-plugin'), source, { recursive: true });
+  execFileSync('node', [path.join(ROOT, 'packages', 'liatir-cli', 'dist', 'cli.js'), 'build'], { cwd: source, stdio: 'pipe' });
+  return path.join(source, '.liatir', 'pipeline-settlement-plugin.lia');
+}
+
+// ── Running a command ───────────────────────────────────────────────────────
+
+/** As cron runs it: no display, no session bus, nothing but a PATH and a HOME. */
+const cronEnvironment = { PATH: process.env.PATH, HOME: home };
+
+function liatir(args, { cwd = data, env = cronEnvironment, timeoutMs = 300_000 } = {}) {
+  const result = spawnSync(BINARY, args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: timeoutMs });
+  return { status: result.status, signal: result.signal, stdout: result.stdout, stderr: result.stderr };
+}
+
+/** Lines on standard error that are not Liatir's own: library warnings, panics, crash reports. */
+function strayErrors(stderr) {
+  return stderr.split('\n').filter((line) => line.trim() && !/^(liatir: |Run )/.test(line));
+}
+
+/** Xvfb and session-bus processes this suite's commands start; none may outlive its command. */
+function helperProcesses() {
+  const helpers = [];
+  for (const pid of fs.readdirSync('/proc').filter((name) => /^\d+$/.test(name))) {
+    let cmdline;
+    try {
+      cmdline = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0').join(' ');
+    } catch {
+      continue;
+    }
+    if (/Xvfb -displayfd 1 -screen 0 1280x1024x24/.test(cmdline) || /dbus-(daemon|launch) .*(--fork|--autolaunch)/.test(cmdline)) {
+      helpers.push(`${pid} ${cmdline.trim()}`);
+    }
+  }
+  return helpers;
+}
+
+/** Helpers that appeared since `before` and are still there after a moment to exit. */
+async function leftovers(before) {
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    const extra = helperProcesses().filter((helper) => !before.includes(helper));
+    if (extra.length === 0) return [];
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return helperProcesses().filter((helper) => !before.includes(helper));
+}
+
+// ── Cases ───────────────────────────────────────────────────────────────────
+
+const runId = /The Result is in Liatir's Results, run [0-9a-f-]{36}\./;
+
+/** Every case: the command, the status the guide gives it, and what it must print. */
+const cases = [
+  { name: '--help lists the commands', args: ['--help'], status: 0, stdout: [/liatir run <name>/, /liatir pipelines import <file>/] },
+  { name: 'an unknown flag is a usage error', args: ['run', 'fastqc', '--bogus'], status: 2, stderr: [/does not accept `--bogus`/] },
+  { name: 'with no workspace opened yet, it asks for one', args: ['list'], status: 2, stderr: [/No workspace has been opened in Liatir yet/] },
+  { name: 'list creates the workspace it names', args: ['list', '--workspace', 'Demo'], status: 0, stdout: [/Created the workspace "Demo"\./, /Tools:\n {2}fastqc +FastQC/, /AI Models:/] },
+  { name: 'help lists a tool\'s inputs', args: ['help', 'fastqc'], status: 0, stdout: [/FastQC \(Tool\)/, /input +FASTQ file \(FastQC\): file, required/] },
+  { name: 'an unknown name is a usage error', args: ['run', 'nope'], status: 2, stderr: [/Nothing is named "nope"\./] },
+  { name: 'an unknown input is a usage error', args: ['run', 'fastqc', '--input', 'reads=sample.fastq'], status: 2, stderr: [/There is no input named "reads"\. The inputs are: input\./] },
+  { name: 'a missing input file is a usage error', args: ['run', 'fastqc', '--input', 'input=missing.fastq'], status: 2, stderr: [/File not found: .*\/missing\.fastq/] },
+  { name: 'a failing run exits 1', args: ['run', 'fastqc', '--input', 'input=broken.fastq'], status: 1, stdout: [/FastQC: error/], stderr: [/the run ended error/] },
+  { name: 'run makes a Result', args: ['run', 'fastqc', '--input', 'input=sample.fastq'], status: 0, stdout: [/Running FastQC in the workspace "Demo"\./, /FastQC: done/, runId] },
+  { name: 'a relative path is read from the current directory', args: ['run', 'fastqc', '--input', `input=${path.join('data', 'sample.fastq')}`], cwd: work, status: 0, stdout: [runId] },
+  { name: 'pipelines import adds a pipeline', args: ['pipelines', 'import', 'qc.json'], status: 0, stdout: [/Imported the pipeline "Nightly QC" into the workspace "Demo"\./] },
+  { name: 'help describes a pipeline, its name in any case', args: ['help', 'nightly qc'], status: 0, stdout: [/Nightly QC \(Pipeline\)/, /Run it with: liatir run "Nightly QC"/] },
+  { name: 'run runs a saved pipeline', args: ['run', 'Nightly QC', '--input', 'input=sample.fastq'], status: 0, stdout: [/Running Nightly QC/, runId] },
+  { name: 'a file that is not a pipeline is a usage error', args: ['pipelines', 'import', 'sample.fastq'], status: 2, stderr: [/is not a pipeline exported from Liatir/] },
+  { name: 'plugins import adds a Plugin', args: ['plugins', 'import', plugin], status: 0, stdout: [/Imported the Plugin Pipeline Settlement Plugin\./] },
+  { name: 'importing the same file again updates it', args: ['plugins', 'import', plugin], status: 0, stdout: [/Imported the Plugin/] },
+  { name: 'list shows the Plugin once', args: ['list'], status: 0, stdout: [/Plugins:\n {2}"Pipeline Settlement Plugin" +Pipeline Settlement Plugin\n\n/] },
+  { name: 'run runs a Plugin and prints its file', args: ['run', 'Pipeline Settlement Plugin', '--input', 'value=hello', '--input', 'delayMs=100'], status: 0, stdout: [/Settlement report: \/.*\.json/, runId] },
+  { name: 'a missing required input is a usage error', args: ['run', 'Pipeline Settlement Plugin'], status: 2, stderr: [/Missing required pipeline input/] },
+  { name: 'a missing Plugin file is a usage error', args: ['plugins', 'import', 'missing.lia'], status: 2, stderr: [/File not found: .*\/missing\.lia/] },
+  { name: 'a file that is not a Plugin fails', args: ['plugins', 'import', 'fake.lia'], status: 1, stderr: [/Not a valid \.lia plugin/] },
+  { name: 'an unknown AI Model is a usage error', args: ['models', 'install', 'no-such-model'], status: 2, stderr: [/Nothing is named "no-such-model"\./] },
+];
+
+/** The smallest AI Model with a Linux box: installed, then used, as a server would. */
+const MODEL = 'openvax-mhcflurry-class1-presentation';
+const modelCases = [
+  { name: 'list shows the AI Model, not installed', args: ['list', '--workspace', 'Demo'], status: 0, stdout: [/ MHCflurry Class I Presentation$/m] },
+  { name: 'models install downloads and installs it', args: ['models', 'install', MODEL], timeoutMs: 1_800_000, status: 0, stdout: [/Installing MHCflurry Class I Presentation\./, /\d+% of [\d.]+ GB/, /Installed MHCflurry Class I Presentation\./] },
+  { name: 'list marks it installed', args: ['list'], status: 0, stdout: [/MHCflurry Class I Presentation \(installed\)/] },
+  { name: 'installing it again does nothing', args: ['models', 'install', MODEL], status: 0, stdout: [/MHCflurry Class I Presentation is already installed\./] },
+  {
+    name: 'run uses it through its AI Tool',
+    args: ['run', 'ai-mhc-class-i-epitope-prediction', '--input', `modelId=${MODEL}`, '--input', 'inputFile=protein.fasta', '--input', 'alleles=HLA-A*02:01', '--input', 'topCount=5'],
+    status: 0,
+    stdout: [/MHC-I Epitope Prediction: done/, /Top peptide candidates: \/.*\.fasta/, runId],
+  },
+];
+
+const results = [];
+
+async function check(name, run) {
+  const before = helperProcesses();
+  const problems = [];
+  try {
+    await run(problems);
+  } catch (error) {
+    problems.push(error instanceof Error ? error.message : String(error));
+  }
+  for (const helper of await leftovers(before)) problems.push(`left running: ${helper}`);
+  results.push({ name, problems });
+  console.log(`  - ${name} ... ${problems.length ? 'FAILED' : 'ok'}`);
+  for (const problem of problems) console.log(`      ${problem.split('\n').join('\n      ')}`);
+}
+
+/**
+ * The documented status and output, and nothing stray on standard error unless another program the
+ * command runs, such as the package manager, may write there.
+ */
+function expectOutput(problems, result, { status, stdout = [], stderr = [], allowStray = false }) {
+  if (result.status !== status) problems.push(`status ${result.status ?? result.signal}, expected ${status}\n${result.stderr.trim()}`);
+  for (const pattern of stdout) if (!pattern.test(result.stdout)) problems.push(`stdout does not match ${pattern}:\n${result.stdout.trim()}`);
+  for (const pattern of stderr) if (!pattern.test(result.stderr)) problems.push(`stderr does not match ${pattern}:\n${result.stderr.trim()}`);
+  const stray = allowStray ? [] : strayErrors(result.stderr);
+  if (stray.length) problems.push(`stray lines on standard error:\n${stray.slice(0, 5).join('\n')}`);
+}
+
+console.log(`Command line, against ${BINARY}`);
+
+if (MODE === '--xvfb-install') {
+  await xvfbInstallChecks();
+} else {
+  for (const testCase of MODE === '--models' ? modelCases : cases) {
+    await check(testCase.name, (problems) => expectOutput(problems, liatir(testCase.args, testCase), testCase));
+  }
+  if (MODE === 'commands') await processChecks();
+}
+
+/** What only a process can show: the lock, a missing Xvfb, a killed Liatir, and many runs in a row. */
+async function processChecks() {
+  await check('another Liatir using the data stops the command with status 3', async (problems) => {
+    const lock = path.join(home, '.local', 'share', 'app.liatir.app', 'liatir.lock');
+    // `flock` holds the lock exactly as the app does, for as long as its `sleep` runs.
+    const holder = spawn('flock', ['--nonblock', lock, 'sleep', '4'], { stdio: 'ignore' });
+    const released = once(holder, 'exit');
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expectOutput(problems, liatir(['list']), { status: 3, stderr: [/Liatir is already open on this computer/] });
+    await released;
+  });
+
+  await check('without Xvfb and without a terminal, it says how to install it', async (problems) => {
+    // A PATH with every system program but Xvfb.
+    const bin = path.join(work, 'bin-without-xvfb');
+    fs.mkdirSync(bin);
+    for (const dir of ['/usr/local/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin'].filter((d) => fs.existsSync(d))) {
+      for (const name of fs.readdirSync(dir)) {
+        if (name !== 'Xvfb' && !fs.existsSync(path.join(bin, name))) fs.symlinkSync(path.join(dir, name), path.join(bin, name));
+      }
+    }
+    expectOutput(problems, liatir(['list'], { env: { ...cronEnvironment, PATH: bin } }), {
+      status: 3,
+      stderr: [/Xvfb is not installed/, /Run the command again with --install-xvfb/],
+    });
+  });
+
+  await check('Xvfb ends with Liatir, even when Liatir is killed', async (problems) => {
+    const child = spawn(BINARY, ['run', 'Pipeline Settlement Plugin', '--input', 'value=x', '--input', 'delayMs=30000'], {
+      cwd: data, env: cronEnvironment, stdio: 'ignore',
+    });
+    // Listened for from the start: a Liatir that cannot start exits before anything else is awaited.
+    const exited = once(child, 'exit');
+    let xvfb = null;
+    for (let attempt = 0; attempt < 100 && !xvfb; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      xvfb = helperProcesses().find((helper) => {
+        try {
+          return /Xvfb/.test(helper) && fs.readFileSync(`/proc/${helper.split(' ')[0]}/stat`, 'utf8').split(') ')[1].split(' ')[1] === String(child.pid);
+        } catch {
+          return false;
+        }
+      });
+    }
+    if (!xvfb) problems.push('Liatir never started Xvfb');
+    child.kill('SIGKILL');
+    await exited;
+  });
+
+  await check('twenty runs in a row: none fails, none is noisy', async (problems) => {
+    for (let run = 1; run <= 20; run += 1) {
+      const env = run % 2 ? cronEnvironment : { ...withoutDisplay(process.env), HOME: home };
+      const result = liatir(['run', 'fastqc', '--input', 'input=sample.fastq'], { env });
+      const before = problems.length;
+      expectOutput(problems, result, { status: 0, stdout: [runId] });
+      if (problems.length > before) {
+        problems.splice(before, 0, `run ${run}${run % 2 ? '' : ' (with the caller\'s environment)'}:`);
+        break;
+      }
+    }
+  });
+}
+
+/** Removes the system's Xvfb, then lets Liatir install it: refused at its question, accepted, and with the flag. */
+async function xvfbInstallChecks() {
+  const xvfbInstalled = () => fs.existsSync('/usr/bin/Xvfb');
+  const removeXvfb = () => {
+    const result = spawnSync('sudo', ['-n', 'apt-get', 'remove', '-y', 'xvfb'], { encoding: 'utf8' });
+    if (result.status !== 0 || xvfbInstalled()) throw new Error(`Could not remove Xvfb:\n${result.stderr}`);
+  };
+  /** As a person runs it: on a terminal, which `script` provides, typing `answer` at the question. */
+  const atTerminal = (args, answer) => {
+    const quote = (word) => `'${word.replaceAll("'", "'\\''")}'`;
+    const result = spawnSync('script', ['--quiet', '--return', '--command', [BINARY, ...args].map(quote).join(' '), '/dev/null'], {
+      cwd: data, env: cronEnvironment, input: `${answer}\n`, encoding: 'utf8', timeout: 600_000,
+    });
+    return { status: result.status, signal: result.signal, stdout: result.stdout, stderr: result.stderr };
+  };
+
+  await check('answering "n" at the question installs nothing and says how to', (problems) => {
+    removeXvfb();
+    expectOutput(problems, atTerminal(['list', '--workspace', 'Demo'], 'n'), {
+      status: 3,
+      stdout: [/Install Xvfb\? \[Y\/n\]/, /Xvfb is needed to run Liatir without a display\. Install it with `sudo apt-get install -y xvfb`\./],
+    });
+    if (xvfbInstalled()) problems.push('Xvfb was installed after the answer "n"');
+  });
+
+  await check('pressing Enter at the question installs Xvfb, and the command goes on', (problems) => {
+    expectOutput(problems, atTerminal(['list', '--workspace', 'Demo'], ''), {
+      status: 0,
+      stdout: [/Install Xvfb\? \[Y\/n\]/, /Created the workspace "Demo"\./],
+    });
+    if (!xvfbInstalled()) problems.push('Xvfb is not installed');
+  });
+
+  await check('--install-xvfb installs it without asking, as cron runs it', (problems) => {
+    removeXvfb();
+    expectOutput(problems, liatir(['list', '--install-xvfb'], { timeoutMs: 600_000 }), {
+      status: 0,
+      stdout: [/Workspace: Demo/],
+      allowStray: true,
+    });
+    if (!xvfbInstalled()) problems.push('Xvfb is not installed');
+  });
+}
+
+function withoutDisplay(env) {
+  const { DISPLAY: _display, WAYLAND_DISPLAY: _wayland, ...rest } = env;
+  return rest;
+}
+
+fs.rmSync(work, { recursive: true, force: true });
+const failed = results.filter((result) => result.problems.length);
+console.log(`\nCommand line: ${results.length - failed.length} passed, ${failed.length} failed.`);
+process.exit(failed.length ? 1 : 0);

@@ -206,6 +206,44 @@ const manifest = await api.invoke('lia_liatir_read_manifest', { path: liaPath })
 
 ---
 
+### lia_open_files_take
+
+```typescript
+api.invoke('lia_open_files_take') → string[]
+```
+
+Returns and empties the queue of `.lia` paths the operating system handed to
+Liatir: a double-click, "Open with", or a command-line path. Windows and Linux
+pass them as launch arguments (a second launch forwards them through
+single-instance), macOS as a `RunEvent::Opened`. Each arrival also emits
+`app:open-files` to the main window. Only the main window drains the queue
+(`frontend/src/lib/stores/opened-plugin-files.ts`), at startup and on each
+event, and imports every path through `liaPluginsStore.importFromPath`.
+
+---
+
+### lia_headless_take, lia_headless_print, lia_headless_exit
+
+```typescript
+api.invoke('lia_headless_take') → LiatirHeadlessCommand | null
+api.invoke('lia_headless_print', { text: string, error: boolean }) → void
+api.invoke('lia_headless_exit', { status: LiatirHeadlessExitStatus }) → void
+```
+
+The `liatir run` family of commands (`docs/command-line/`). Rust reads the
+command line before the app starts (`src-tauri/src/bridge/headless.rs`), keeps
+the window hidden and, on Linux without a display, starts Xvfb
+(`src-tauri/src/helpers/xvfb.rs`). `lia_headless_take` hands the command to the
+frontend once, with the directory it was typed in; it returns `null` when the
+process is the app. The frontend runs it (`frontend/src/lib/headless/runner.ts`),
+writes to the terminal with `lia_headless_print` — standard output, or standard
+error when `error` is set — and ends the process with `lia_headless_exit`. The
+last two fail when the process is not a command, so the app can never print to
+a terminal or exit with a command's status. Types and exit statuses are in
+`packages/liatir-core/src/headless.ts`.
+
+---
+
 ### lia_liatir_run
 
 ```typescript

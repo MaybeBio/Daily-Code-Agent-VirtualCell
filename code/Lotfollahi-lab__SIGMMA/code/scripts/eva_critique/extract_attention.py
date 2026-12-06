@@ -23,7 +23,6 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sigmma_config", required=True)
     ap.add_argument("--model", choices=["uni", "sigmma"], required=True)
-    ap.add_argument("--scale", type=int, default=0)
     ap.add_argument("--data_root", required=True)
     ap.add_argument("--out_dir", required=True)
     ap.add_argument("--batch_size", type=int, default=16)
@@ -33,7 +32,7 @@ def main():
     encoder = (
         load_uni(args.sigmma_config, device)
         if args.model == "uni"
-        else load_sigmma(args.sigmma_config, device, scale_idx=args.scale)
+        else load_sigmma(args.sigmma_config, device)
     )
 
     ds = _MoNuSACTransformed(os.path.join(args.data_root, "monusac"),

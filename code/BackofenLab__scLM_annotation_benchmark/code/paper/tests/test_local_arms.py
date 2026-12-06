@@ -1,4 +1,4 @@
-"""Checks for the local-weight arms of the context ablation (context_ablation/src/run_local.py):
+"""Checks for the local-weight arms of the context ablation (paper/experiments/src/run_local.py):
 the C2S template keeps the benchmark wrapper's sorted candidate list, and greedy arms generate a
 prompt once whatever the seed, in a cache of their own.
 

@@ -1,0 +1,243 @@
+\documentclass[preprint,a4paper,12pt,number,sort&compress]{elsarticle}
+
+\usepackage{amsmath,booktabs,array,xurl,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage{iftex}
+\ifPDFTeX\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.86]
+\fi
+\usepackage[hidelinks]{hyperref}
+\usepackage{lineno}
+\emergencystretch=2em
+\makeatletter
+\let\ps@pprintTitle\ps@plain
+\makeatother
+
+\journal{Computer Methods and Programs in Biomedicine}
+
+\begin{document}
+\begin{frontmatter}
+
+\title{A Deterministic Cluster-Level Abstention Layer for LLM-Based Single-Cell RNA-seq Annotation}
+\author[1]{Yingkun Huang\corref{cor1}}
+\ead{HuangYingkun0822@wmu.edu.cn}
+\cortext[cor1]{Corresponding author}
+\affiliation[1]{organization={Wenzhou Medical University}, city={Wenzhou}, country={China}}
+
+\begin{abstract}
+\setlength{\parindent}{0pt}
+\textbf{Background and Objective:} Large language models (LLMs) can assign single-lineage labels despite warnings of conflicting lineage signals. We developed a deterministic gate that withholds automated annotation from flagged single-cell RNA-sequencing clusters.
+
+\textbf{Methods:} The gate screens tissue-specific marker panels mined from CellMarker 2.0 and PanglaoDB. We evaluated six LLM endpoints on 91 blinded cases, separated gate effects from LLM reinvocation, and compared gates with annotator outputs held fixed. We audited two clustering resolutions in two blood cohorts with experimental multiplet labels and assessed single-donor performance.
+
+\textbf{Results:} Three endpoints overrode warnings on 5--14 of 22 simulated doublet clusters. Enforcing abstention increased fixed-output concordance by 0.044--0.137 for these endpoints and reduced it by 0.011 for the other three. With LLM reinvocation, Arm 4 improved over Arm 3 in two of six endpoints after multiplicity adjustment. With advisory predictions fixed, mean concordance was 0.945 for the gate and 0.950 for cluster-aggregated scDblFinder at a 0.50 cutoff (all adjusted $p=1.000$). At resolution 0.80, the gate and scDblFinder (0.30) each flagged 3/3 highly enriched and 0/4 moderately enriched doublet clusters. Adding the gate to three-median-absolute-deviation quality control plus scDblFinder (0.30) increased review from 721 to 4,463 expression profiles without adding flags in either stratum. In single-donor solid-organ analyses, the gate passed 50/69 valid cases (72.5\%).
+
+\textbf{Conclusions:} Pre-annotation routing prevents overrides on flagged inputs. The PBMC review volume and the solid-organ pass rate indicate costs that should be assessed before use. A standalone Python tool implements the gate.
+\end{abstract}
+
+\begin{keyword}
+Single-cell RNA sequencing \sep Cell type annotation \sep Large language models \sep Abstention \sep Cluster quality control
+\end{keyword}
+
+\end{frontmatter}
+\linenumbers
+
+\section*{Highlights}
+\begin{itemize}
+\item A deterministic gate routes flagged clusters to review before LLM annotation.
+\item Three of six endpoints overrode warnings on simulated doublet clusters.
+\item Two of six endpoints improved in paired tests after multiplicity adjustment.
+\item The gate added PBMC review without detecting more doublet-enriched clusters.
+\item The standalone Python CLI distinguishes missing gene measurements.
+\end{itemize}
+
+\section{Introduction}
+
+Cell-type annotation is a prerequisite for many analyses of single-cell RNA sequencing (scRNA-seq) data \cite{luecken2019,pasquini2021,abdelaal2019}. Common approaches include marker enrichment \cite{hu2023,franzen2019,ianevski2022}, reference mapping \cite{aran2019,hao2024}, and learned models \cite{cui2024,theodoris2023,wong2026}. Large language models (LLMs) can annotate clusters from marker lists, either directly or with tools that retrieve expression and marker evidence \cite{hou2024,yang2026,you2025}. Cluster-average markers can also represent mixtures of cells, populations enriched for heterotypic doublets, or artifacts. An annotation workflow must decide whether a cluster merits a subtype label before choosing one.
+
+Droplet-level methods such as scDblFinder, DoubletFinder, Scrublet, and scds flag putative doublets at the profile level \cite{germain2022,mcginnis2019,wolock2019,bais2020,xi2021}. Ambient RNA correction addresses a different source of discordant markers \cite{young2020,fleming2023,yang2020}. Neither operation determines how an LLM acts when the cluster it is given contains unresolved or conflicting signals. An agent can receive a rule-based warning and still return a single-lineage label. We call this outcome an \textit{advisory override}. The design question is whether the warning should be evidence the model can disregard or a condition that prevents automated annotation.
+
+We developed \texttt{scddx-guardrail}, a deterministic pre-annotation gate that routes a cluster to review or to LLM subtyping. We asked three questions: how much of the change in concordance comes from enforcing the gate rather than invoking the annotator again; how does routing compare with conventional quality control (QC) and aggregated droplet doublet calls when annotation is held fixed; and how much review do the alternative gates trigger in routine partitions of experimentally labelled datasets? We also assessed the gate within individual donors and verified the standalone implementation.
+
+\section{Materials and Methods}
+
+\subsection{Blinded stress test and rule development}
+
+The source cohorts were 10x Genomics PBMC 3k (Blood; 2,638 cells, one donor \cite{zheng2017,hao2021}), Baron et al. (Pancreas; GSE84133, 8,569 cells, four donors \cite{baron2016}), and MacParland et al. (Liver; E-HCAD-9, 10,594 cells, five donors \cite{macparland2018}). The 91-case benchmark included 30 clean clusters, 30 paired cases with five leading markers masked from the prompt and expression queries, 22 simulated heterotypic doublet clusters, and nine noise or artifact controls (Supplementary Table S1A). Each doublet cluster comprised 80 profiles formed by summing raw UMI counts from different lineages before applying the same log-normalization. Controls included QC-rejected cells, multi-lineage mixtures, and low-signal cases. All cases were shuffled under opaque identifiers; the annotators received the tissue context, not the case type or target label.
+
+The v2.2 rules were developed on Blood, checked on Pancreas, and frozen before the Liver benchmark was generated or the LLM evaluations were run. Humans specified the compartment-to-database mappings, an eight-gene mitochondrial panel, and an exemption for expected T/NK marker overlap in Blood. No lineage anchor list was hand curated. The Liver panel used Liver records in the marker databases through a predefined compartment schema. Thus, the Liver evaluation tests transfer of frozen rules without tuning to Liver expression data; it does not test transfer without target-organ marker knowledge (Supplementary Methods S1 and Table S6).
+
+\subsection{Deterministic gate and LLM arms}
+
+Panel construction combines publication-weighted CellMarker 2.0 normal-cell records with PanglaoDB marker evidence \cite{hu2023,franzen2019}. It excludes specified gene prefixes (MT-, RPS, RPL, and HLA-) and genes whose maximum PanglaoDB ubiquitousness exceeds 0.10. An anchor must have an evidence score of at least 2 and at least three times the score of any other compartment in the same tissue. The ten highest-ranked qualifying anchors are retained per compartment, or fewer if fewer qualify (Supplementary Methods S1 and Table S2).
+
+Let $p_{\mathrm{in}}$ and $p_{\mathrm{out}}$ be the fractions of expressing profiles within and outside the cluster, respectively, with $\Delta p=p_{\mathrm{in}}-p_{\mathrm{out}}$. A measured anchor is high-specific if $p_{\mathrm{in}}\ge 0.40$ and $\Delta p\ge 0.25$, and moderate-specific if it does not meet the high-specific criterion but has $p_{\mathrm{in}}\ge 0.20$ and $\Delta p\ge 0.12$. Stage 1 calls a compartment strongly active if it has at least two specific anchors and a maximum observed $\Delta p$ of at least 0.25, or one specific anchor with $p_{\mathrm{in}}\ge 0.70$ and $\Delta p\ge 0.55$. After the Blood T/NK exemption, two or more active compartments trigger a conflict alert; zero trigger a no-lineage alert. If at least three mitochondrial anchors are specific and no lineage is active, the latter also carries a mitochondrial stress alert. These are review signals, not diagnoses of individual profiles. One active compartment permits Stage 2, an LLM agent that proposes a subtype.
+
+The study crossed six gateway endpoints with four arms. Arm 1 is a single prompt showing 20 markers and instructing the model when to abstain. Arm 2 is an agent with three read-only database tools. Arm 3 adds the advisory lineage screen and prompts the agent to call it first and check its findings against expression. Arm 4 applies the Stage 1 gate and sends passing cases to the Arm 3 agent. Agents ran in isolated Pi Agent sessions. Endpoint names identify the configurations recorded by the gateway. Evaluation comprised 1,986 live calls and 198 rule-generated outputs. Eighteen baselines (marker enrichment, reference mapping, static consensus, and scDblFinder followed by passive annotation) brought the total to 42 methods and 3,822 scored predictions (Supplementary Methods S2 and Table S3).
+
+\subsection{Counterfactual decomposition and fixed-annotator comparisons}
+
+We scored concordance per case on a 0, 0.5, or 1 scale. On valid cases, exact subtypes scored 1, parent-lineage labels scored 0.5, and wrong labels or abstentions scored 0. On doublet and noise controls, abstention scored 1 and a single-lineage label scored 0; the rubric does not require correctly differentiating the control types. We replaced only the Arm 3 predictions for the 33 flagged cases with the corresponding rule outputs, holding predictions for the 58 passing cases fixed. The difference between this counterfactual and Arm 3 measures the contribution of enforcing the gate within these runs. The difference between actual Arm 4 and the counterfactual reflects changed outputs after one reinvocation on the passing subset; there were no replicate runs to estimate its variability.
+
+In a separate retrospective gate-swap analysis, we reused each endpoint's Arm 1, 2, or 3 predictions on passing cases. A gate flag received 1 if abstention was expected and 0 otherwise, regardless of artifact type. Arm 3 predictions already had access to the proposed screen. Comparators included fixed QC, adaptive QC using three median absolute deviations (3-MAD), cluster-aware scDblFinder (C), and unions of gates. A cluster met the scDblFinder cutoff when at least the specified fraction of its profiles were called doublets by the detector. In this stress test the adaptive QC variants used high mitochondrial fraction, low feature count, or low total UMI count, with or without a high ribosomal fraction criterion (Supplementary Table S11A).
+
+Paired sign-flip tests used 10,000 permutations over 61 blocks. Each clean case shared a block with its masked counterpart. Each doublet or noise case formed one block. Benjamini--Hochberg adjustment for the observed Arm 3--4 comparison used the 54 comparisons in the primary audit. The gate-swap analysis adjusted over six endpoints separately for each annotator and gate pair \cite{benjamini1995}. We report exact Clopper--Pearson intervals for proportions \cite{clopper1934}. The blocks account for within-benchmark pairing. Dependence from shared source material can remain. Supplementary Methods S4 and Tables S4--S5 document scoring changes and synonym sensitivity.
+
+\subsection{Experimental multiplet cohorts and single-donor evaluation}
+
+We evaluated the frozen gate on Seurat partitions at resolutions 0.50 and 0.80 of the same 28,814 expression profiles from GSE96583 (Demuxlet; 14,619 profiles) and GSE108313 (Cell Hashing; 14,195 human profiles) \cite{kang2018,stoeckius2018}. For each cohort, we ran cluster-aware scDblFinder using the 0.80 partition and reaggregated its profile-level calls for each partition. Demuxlet and hashtag oligonucleotide (HTO) tags identify cross-donor or cross-tag multiplets; pairs of lineages in diagnostic subsets were inferred from expression. Experimental doublet fractions used only profiles called as singlets or doublets. We report alerts for clusters with $\ge 50\%$ and 25 to $<50\%$ experimentally called doublets, and for a singlet-dominated stratum ($<15\%$ doublets and one lineage accounting for at least 85\% of singlet profiles). We quantify review volume by summing flagged clusters and their constituent profiles.
+
+For resolution 0.80, a separate QC audit calculated mitochondrial fraction, expressed-feature count, total unique molecular identifiers (UMIs), and, where available, HTO counts and human transcript fraction. The 3-MAD gate flagged a cluster when at least half of its profiles had high mitochondrial fraction, low feature count, or low UMI count relative to cohort-level bounds. QC summaries were matched by cluster identifier and size. We also assessed Stage 1 in the source cohorts separately for each donor, without batch integration (141 cases across ten donors; Supplementary Table S7).
+
+\subsection{Standalone implementation}
+
+The standard-library Python CLI v2.4.1 exposes panel mining and screening of cluster-expression CSVs using the portable v2.2.1 gate. The optional \texttt{--features} input lists features in the assay matrix used for export. The legacy status \texttt{NOT\_IN\_DATASET\_GENOME} records a symbol absent from that list. For filtered differential-expression inputs, explicitly select \texttt{--input-mode filtered\_de}. This preserves the distinction between \texttt{UNEXPORTED\_IN\_CSV\_TABLE}, a feature absent from the assay list, and a measured value below the expression floor. Full-matrix mode interprets omitted assayed features as zero; the default auto mode can select this interpretation for large CSVs (Supplementary Table S12). Complete panel statistics from the assayed matrix preserve the evidence needed for routing.
+
+\section{Results}
+
+\subsection{Warnings were overridden in three of six endpoints}
+
+In the passive arm, only 2--4 of 22 simulated doublet cases per endpoint received the expected abstention. In the advisory arm, all six endpoints retrieved a conflict warning for each of the 22 cases, but DeepSeek, Haiku, and Opus returned single-lineage labels for 14, nine, and five, respectively (Table~\ref{tab:attribution}). The remaining endpoints returned no single-lineage labels on those cases. In selected pilot traces, agents cited missing \textit{TRAC} as evidence against a T-cell component; \textit{TRAC} is not in the 10x PBMC 3k feature file used here. A missingness-label ablation did not reduce the number of overrides. The traces illustrate a possible error in interpretation, not an established cause of overrides.
+
+The gate intercepted all 22 simulated doublet cases, all nine noise controls, and two of 60 valid cases. Because intercepted cases were not sent to Stage 2, none could receive an LLM override in Arm 4. The fixed-output gate contribution was positive for the three endpoints with observed overrides (+0.044 to +0.137) and negative for the other three ($-0.011$ for each). In actual Arm 4, concordance improvements remained significant after adjustment for DeepSeek and Haiku only ($q=0.0019$ and $q=0.0231$). Arm 4 exact match on valid cases ranged from 78.3\% to 93.3\% (Supplementary Table S8). Compared with Arm 3, observed mean per-case latency fell by 32.7\%--39.1\% and token use by 37.0\%--43.9\%, with no LLM call on the 33 gated cases for each endpoint.
+
+\begin{table}[tbp]
+\centering
+\caption{Advisory overrides on 22 simulated doublet cases and decomposition of the Arm 3 to Arm 4 concordance change across the 91-case suite.}
+\label{tab:attribution}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.28\linewidth}rrrrr@{}}
+\toprule
+Endpoint & \shortstack{Overrides\\(/22)} & \shortstack{Arm 3\\score} & \shortstack{Gate\\change (pp)} & \shortstack{Reinvocation\\change (pp)} & \shortstack{Observed\\change (pp)} \\
+\midrule
+DeepSeek V4.1 Flash & 14 & 0.808 & +13.74 & +0.55 & +14.29 \\
+Claude Haiku 5.5    & 9  & 0.868 & +8.79  & 0.00  & +8.79 \\
+GLM 5.3 Flash       & 0  & 0.940 & $-1.10$ & +3.30 & +2.20 \\
+GPT-6.2 Sol         & 0  & 0.956 & $-1.10$ & +1.65 & +0.55 \\
+GPT-6.2 Astra       & 0  & 0.978 & $-1.10$ & 0.00  & $-1.10$ \\
+Claude Opus 5.5     & 5  & 0.885 & +4.40  & $-1.65$ & +2.75 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize\raggedright
+Override is a single-lineage label following a retrieved conflict warning. Exact 95\% intervals for 14/22, 9/22, 5/22, and 0/22 are 40.7--82.8\%, 20.7--63.7\%, 7.8--45.4\%, and 0--15.4\%, respectively. Changes are percentage points (pp) of mean concordance, rounded independently. Gate change holds the 58 passing outputs fixed; reinvocation change compares those fixed outputs with the actual Arm 4 outputs.
+\end{minipage}
+\end{table}
+
+\subsection{Gate comparisons depended on the fixed annotator}
+
+With the advisory annotator fixed, Stage 1 scored 0.945 on average versus 0.950 for scDblFinder(C, 0.50), with per-endpoint differences of $-1.10$ to +1.10 percentage points (all $q=1.000$; Table~\ref{tab:swap}). Stage 1 had higher mean scores than scDblFinder(C, 0.30) and its union with 3-MAD QC, but neither contrast was statistically significant (respectively $q=0.5666$ and $q=0.3062$--0.3210). These tests were not designed to establish equivalence. Adding Stage 1 to the 3-MAD plus scDblFinder(C, 0.30) gate increased false abstentions from six to eight among 60 valid cases and lowered mean concordance with the advisory annotator from 0.891 to 0.879.
+
+With passive predictions fixed, the proposed gate scored 0.915, compared with 0.710 without a gate (all six $q\le 0.0006$) and 0.871 for scDblFinder(C, 0.50) ($q=0.4221$--0.4540). The proposed gate intercepted all nine noise controls before annotation, whereas scDblFinder(C, 0.50) flagged none. These results describe downstream scoring of different routing rules; noise interception is not a benchmark of droplet doublet classification.
+
+Restoring the builder's parent cells for the 22 simulated-doublet cases changes two cluster-aware calls at the 0.30 cut-off: the cluster-aware doublet fraction of MT\_068 falls from 0.3250 to 0.1875 and that of MT\_091 from 0.3000 to 0.2625, so both now lie below 0.30 and are no longer intercepted by that cut-off. Cluster-aware scDblFinder at 0.30 therefore flags 20 of 22 simulated doublets (90.9\%, exact 95\% CI 70.8--98.9\%) rather than 22 of 22, while valid-cluster specificity stays 56/60. The detector, its cut-off, its seed and its 2,500-cell background are unchanged, and the difference comes entirely from synthesising each droplet from the same parent cells as the archived expression statistics. At the 0.50 cut-off the same repair moves 16/22 to 18/22, narrowing the gap between the two cut-offs from six cases to two; scds-hybrid at the estNdbl 0.30 cut-off reaches 21/22 (95.5\%, 77.2--99.9\%), ahead of cluster-aware scDblFinder at 0.30 (20/22, 90.9\%). Every statistical detector still flags none of the nine negative controls (0/9), and Stage~1 alone reaches 22/22 doublets and 9/9 controls on the same cells. The 22/22 figure reported in earlier versions is superseded by the 20/22 value above, which follows from restoring the original parent cells.
+
+\begin{table}[tbp]
+\centering
+\caption{Retrospective gate comparison with the annotator outputs held fixed.}
+\label{tab:swap}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.37\linewidth}rrrrr@{}}
+\toprule
+Gate & \shortstack{Simulated\\doublets\\(/22)} & \shortstack{Noise\\controls\\(/9)} & \shortstack{Valid\\flags\\(/60)} & \shortstack{Fixed\\passive\\mean} & \shortstack{Fixed\\advisory\\mean} \\
+\midrule
+No gate                             & 0  & 0 & 0  & 0.710 & 0.906 \\
+Fixed QC                            & 7  & 3 & 14 & 0.617 & 0.770 \\
+Adaptive 3-MAD QC                   & 0  & 2 & 2  & 0.694 & 0.884 \\
+scDblFinder(C, 0.50)                & 18 & 0 & 0  & 0.871 & 0.950 \\
+scDblFinder(C, 0.30)                & 20 & 0 & 4  & 0.851 & 0.913 \\
+3-MAD QC + scDblFinder(C, 0.30)     & 20 & 2 & 6  & 0.835 & 0.891 \\
+Stage 1                            & 22 & 9 & 2  & 0.915 & 0.945 \\
+3-MAD QC + scDblFinder(C, 0.30) + Stage 1 & 22 & 9 & 8 & 0.852 & 0.879 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize\raggedright
+Counts are gate flags alone; means are composite concordance across six endpoints after applying each gate to fixed Arm 1 or 3 outputs. Unions flag cases intercepted by any component. Fixed QC is median mitochondrial fraction $\ge 10\%$ or median feature count $<300$. Supplementary Table S11 reports individual comparisons and additional cutoffs.
+\end{minipage}
+\end{table}
+
+\subsection{Review volume increased in the experimental PBMC cohorts}
+
+At resolution 0.80, Stage 1 and scDblFinder(C, 0.30) flagged the same three of three highly enriched clusters (exact 95\% CI 29.2\%--100\% for either gate) and none of four moderately enriched clusters (0\%--60.2\%). Adding Stage 1 to the 3-MAD plus scDblFinder(C, 0.30) baseline raised review from 6/30 to 13/30 clusters and from 721 to 4,463 profiles (Table~\ref{tab:review}). The seven additional clusters comprised two HTO-negative-enriched clusters, one mixed cluster, two intermediate clusters, and two singlet-dominated clusters. Relative to scDblFinder alone, there was one additional mixed cluster, for eight additional clusters overall. Stage 1 passed 8/11 singlet-dominated clusters (95\% CI 39.0\%--94.0\%), versus 10/11 for either scDblFinder(C, 0.30) baseline, with or without 3-MAD QC.
+
+The two HTO-negative-enriched clusters, GSE108313 C3 and C5, had 68.8\% and 70.6\% HTO-negative profiles, median UMI counts of 19,905 and 24,109, and median mitochondrial fractions of 2.26\% and 2.34\%, respectively. Both triggered the no-lineage and relative mitochondrial-marker rules. Their profiles are compatible with the unlabelled spike-ins described for that experiment \cite{stoeckius2018}, but the QC summaries do not establish cell-line identity. A sensitivity analysis excluding C3 and C5 yielded review rates of 6/28 for the 3-MAD plus scDblFinder baseline and 11/28 after adding Stage 1. The GSE96583 input had zero observed mitochondrial counts, limiting interpretation of mitochondrial QC for that cohort (Supplementary Tables S10A--S10C).
+
+At resolution 0.50, Stage 1 and scDblFinder(C, 0.30) both flagged the sole highly enriched cluster and none of three moderately enriched clusters, while routing 11/25 (4,535 profiles) and 3/25 (463 profiles) to review, respectively. At both resolutions, the union of Stage 1 and scDblFinder(C, 0.30) yielded the same flagged set as Stage 1 alone. These are different partitions of the same profiles, not independent replications (Supplementary Table S10D).
+
+\begin{table}[tbp]
+\centering
+\caption{Alerts and review volume in the experimental multiplet cohorts at Seurat resolution 0.80 (30 clusters, 28,814 profiles).}
+\label{tab:review}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.37\linewidth}rrrrr@{}}
+\toprule
+Gate & \shortstack{Doublet\\$\ge 50\%$} & \shortstack{Doublet\\25 to $<50\%$} & \shortstack{Singlet-\\dominated} & \shortstack{Review\\clusters} & \shortstack{Review\\profiles} \\
+\midrule
+3-MAD QC                             & 0/3 & 0/4 & 0/11 & 1/30  & 122 \\
+scDblFinder(C, 0.50)                  & 1/3 & 0/4 & 0/11 & 2/30  & 94 \\
+scDblFinder(C, 0.30)                  & 3/3 & 0/4 & 1/11 & 5/30  & 599 \\
+3-MAD QC + scDblFinder(C, 0.30)       & 3/3 & 0/4 & 1/11 & 6/30  & 721 \\
+Stage 1                              & 3/3 & 0/4 & 3/11 & 13/30 & 4,463 \\
+3-MAD QC + scDblFinder(C, 0.30) + Stage 1 & 3/3 & 0/4 & 3/11 & 13/30 & 4,463 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize\raggedright
+Review profiles are the sum of all profiles in flagged clusters, including those not called as singlets or doublets; they do not measure review time. Cluster totals include strata not listed individually here (Supplementary Table S10).
+\end{minipage}
+\end{table}
+
+\subsection{Single-donor evaluation and software verification}
+
+Stage 1 detected 53/54 simulated doublet cases across ten individual donors. For the nine solid-organ donors it passed 50/69 valid cases: 22/33 in Pancreas and 28/36 in Liver (Supplementary Table S7). Pooled with Blood, 58/77 valid cases passed. Compositional skew or ambient transcripts are plausible contributors to the solid-organ alerts, but were not isolated experimentally.
+
+The CLI passed all five automated tests. On the 91 full-statistics cases, the CLI matched the portable core on three alert fields and the active exclusive compartment list. Four cases exported in both Seurat- and Scanpy-style tables tested expected routing, and filtered-table fixtures tested missingness status. On the local 117.47 MB database, screening averaged 184.9 ms per cluster (median 176.3 ms; peak Python heap 2.97 MB; Supplementary Methods S2).
+
+\section{Discussion}
+
+The deterministic gate makes a warning actionable by withholding the corresponding case from the LLM. The fixed-output analysis shows that this decision was most valuable for the endpoints that overrode warnings. It also exposes the cost of false abstentions when the model already handles the alerts. Confidence in the routing rule therefore matters even when omitting an LLM call saves time and tokens.
+
+The fixed-output comparisons separate routing from changes in annotation, but the value of a routing decision depends on the annotator that follows it. The advisory annotator had already seen the proposed panel; replacement with a different gate does not erase that information from its saved predictions. Further, the composite score reflects the benchmark mix of clean clusters, masked cases, simulated doublets, and artifacts. Near-equal means with one comparator do not imply equivalent gates or equivalent performance in a new cohort.
+
+In the two experimental PBMC datasets, adding Stage 1 to droplet-based screening sent more profiles to review without adding any highly or moderately enriched doublet clusters at either resolution. At resolution 0.80, 3-MAD QC and scDblFinder did not flag two HTO-negative-enriched clusters that Stage 1 did, but Stage 1 also flagged additional singlet-dominated clusters. The number of profiles involved shows why cluster counts alone can understate operational burden. These comparisons use unions of alerts on the same profiles; we did not measure performance after removing flagged droplets and reclustering. An alert should prompt inspection of per-profile scores, expression, and available experimental labels rather than automatic deletion. The exploratory co-expression tool produced false doublet flags on 4/10 deduplicated coarse mixtures before any Stage 1 preselection (Supplementary Table S9B).
+
+The three source cohorts and two experimental cohorts constrain generalization. Simulation uses selected lineage pairs and experimental tags cover only cross-donor or cross-tag events. External validation was limited to PBMC routing. The single-donor results suggest caution when the background is compositionally skewed. Other limitations include post-inspection synonym corrections, unknown gateway checkpoint identities, and single-run LLM sampling. A prospective evaluation should preregister scoring and routing thresholds, compare several gates within the same annotation workflow, and measure review time and outcomes against independent adjudication.
+
+\section{Conclusions}
+
+Deterministic routing prevents LLM overrides of flagged cluster warnings and improved concordance in two of six endpoints after multiplicity adjustment in the blinded stress test. It did not add doublet-enriched cluster detections over the 0.30 scDblFinder gate at either evaluated resolution and increased the amount of material routed to review. It is a cluster-level abstention option to be evaluated alongside droplet QC, not a replacement for it.
+
+\section*{Data and code availability}
+
+Source data are available from 10x Genomics (PBMC 3k), GEO (GSE84133, GSE96583, GSE108313), and the EMBL-EBI Single Cell Expression Atlas (E-HCAD-9). Marker data come from CellMarker 2.0 (\url{https://bio-bigdata.hrbmu.edu.cn/CellMarker2.0/}) and PanglaoDB (\url{https://panglaodb.se/}). Source code, analysis scripts, benchmark summaries and traces, and CLI examples are available at the public v2.4.5 source tag (\url{https://github.com/AnAcretiondisk9986/scRNA-differential-diagnosis-agent/tree/v2.4.5}). The compiled SQLite database and full per-cluster gene-statistics exports require local preparation from source inputs. Cohort-processing scripts and database builders are provided. The full-statistics tests require those local assets.
+
+\section*{CRediT authorship contribution statement}
+
+\textbf{Yingkun Huang:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization.
+
+\section*{Declaration of competing interest}
+
+The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+
+OpenAI Codex was used to assist manuscript review, language editing, and presentation of results. The author is responsible for the final manuscript. This assistance was separate from the LLM evaluations described in the Methods.
+
+\section*{Ethics statement}
+
+This study is a secondary analysis of publicly available, de-identified datasets. No participants were recruited, and no new specimens or identifying information were collected for this work.
+
+\section*{Funding}
+
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,230 @@
+project:
+  name: "CisProtect"
+  subtitle: "Dual-Compartment CellGemma Pareto Screening for Cisplatin AKI Cytoprotection"
+  model_id: "google/cellgemma-e4b"
+  random_seed: 42
+
+paths:
+  data_raw: "data/raw"
+  data_processed: "data/processed"
+  prompts_dir: "data/prompts"
+  predictions_dir: "data/predictions"
+  results_dir: "results"
+
+cisplatin:
+  drug_name: "Cisplatin"
+  # Canonical SMILES for cis-diamminedichloroplatinum(II)
+  smiles: "N.N.[Cl-].[Cl-].[Pt+2]"
+  # Primary screening concentrations (uM): clinically relevant peak plasma/tubular exposure
+  benchmark_concentration_um: 5.0
+  screen_concentration_um: 10.0
+  candidate_concentration_um: 1.0
+
+datasets:
+  geo_cisplatin_organoid_rnaseq:
+    accession: "GSE145085"
+    url: "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE145nnn/GSE145085/suppl/GSE145085_CountMatrix.txt.gz"
+    filename: "GSE145085_CountMatrix.txt.gz"
+    control_cols: ["Control-1", "Control-2", "Control-3", "Control-4"]
+    cisplatin_cols: ["Cisplatin-1", "Cisplatin-2", "Cisplatin-3", "Cisplatin-4"]
+  geo_gupta_organoid_bulk:
+    accession: "GSE164648"
+    url: "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE164nnn/GSE164648/suppl/GSE164648_Bulk-RNA-seq_processed_data.xlsx"
+    filename: "GSE164648_Bulk-RNA-seq_processed_data.xlsx"
+  kpmp_census:
+    census_version: "stable"
+    organism: "Homo sapiens"
+    tissue_general: "kidney"
+    target_cell_types:
+      - "epithelial cell of proximal tubule"
+      - "kidney proximal convoluted tubule epithelial cell"
+      - "kidney proximal straight tubule epithelial cell"
+      - "podocyte"
+      - "glomerular capillary endothelial cell"
+      - "kidney loop of Henle thick ascending limb epithelial cell"
+  cellgemma_tumor_controls:
+    # Extracted from google/cellgemma-e4b controls_sample.json
+    datasets: ["tahoe", "emeraldbay", "tisch"]
+    max_cells_per_dataset: 5
+  chembl:
+    api_base: "https://www.ebi.ac.uk/chembl/api/data"
+    max_phase: 4
+    molecule_type: "Small molecule"
+    pilot_limit: 150
+    full_limit: 2500
+    # Exclude platinum agents, heavy metals, contrast media, diagnostics, and known high-toxicity cytotoxics
+    exclude_substrings:
+      - "PLATIN"
+      - "GADOLINIUM"
+      - "IOHEXOL"
+      - "IOPAMIDOL"
+      - "IODIXANOL"
+      - "TECHNETIUM"
+      - "FLUORODEOXYGLUCOSE"
+  drugcomb:
+    zenodo_record_url: "https://zenodo.org/records/15235991"
+    direct_csv_url: "https://drugcomb.fimm.fi/jing/summary_v_1_5.csv"
+    local_filename: "drugcomb_summary_v_1_5.csv"
+
+cellgemma_inference:
+  top_k_genes: 1000
+  temperature: 0.7
+  do_sample: true
+  max_new_tokens: 4096
+  n_replicates: 3
+  # Default mean_delta_global source for small-molecule single-cell shifts
+  default_decoder_for_mean_shift: "tahoe"
+
+# Curated mechanistically grounded signatures for 3-Axis Kidney + Oncology Pareto scoring
+# (All uppercase HGNC protein-coding gene symbols)
+signatures:
+  pt_cisplatin_injury_up:
+    # Core tubular injury, DNA damage, ferroptosis, ER stress, maladaptive inflammation
+    - "HAVCR1"
+    - "LCN2"
+    - "VCAM1"
+    - "CDKN1A"
+    - "GDF15"
+    - "ATF3"
+    - "CCL2"
+    - "CXCL8"
+    - "IL6"
+    - "ICAM1"
+    - "PTGS2"
+    - "ACSL4"
+    - "CHAC1"
+    - "SLC7A11"
+    - "HMOX1"
+    - "DDIT3"
+    - "GADD45A"
+    - "MDM2"
+    - "BTG2"
+    - "SPP1"
+    - "MMP7"
+    - "CLU"
+    - "SOX9"
+    - "KRT19"
+    - "TPM1"
+  pt_healthy_identity_up:
+    # Mature proximal tubule metabolic, OXPHOS, fatty-acid oxidation & apical transport identity
+    - "HNF4A"
+    - "PPARA"
+    - "PPARGC1A"
+    - "LRP2"
+    - "CUBN"
+    - "SLC5A2"
+    - "SLC5A12"
+    - "SLC34A1"
+    - "SLC13A3"
+    - "SLC22A6"
+    - "SLC22A8"
+    - "ALDOB"
+    - "PCK1"
+    - "FBP1"
+    - "G6PC1"
+    - "ACSM2A"
+    - "ACSM2B"
+    - "CPT1A"
+    - "ACOX1"
+    - "EHHADH"
+    - "MIOX"
+    - "AQP1"
+    - "GPX3"
+    - "GPX4"
+    - "SOD2"
+  pt_cisplatin_uptake_transporters:
+    # Downregulating OCT2/CTR1 or upregulating MATE1 reduces intracellular cisplatin accumulation
+    uptake_reduce: ["SLC22A2", "SLC31A1"]
+    efflux_increase: ["SLC47A1", "ABCC2"]
+  bystander_nephron_toxicity_up:
+    # Off-target stress/apoptosis/injury markers penalized across POD, GEC, and TAL
+    - "DDIT3"
+    - "ATF4"
+    - "BBC3"
+    - "PMAIP1"
+    - "BAX"
+    - "CASP3"
+    - "GDF15"
+    - "VCAM1"
+    - "ICAM1"
+    - "CCL2"
+    - "SELE"
+    - "ANGPT2"
+    - "UMOD"
+  tumor_cisplatin_killing_up:
+    # Pro-apoptotic / DNA-damage response programs that MUST remain intact in tumor cells
+    - "CDKN1A"
+    - "BBC3"
+    - "PMAIP1"
+    - "BAX"
+    - "MDM2"
+    - "GADD45A"
+    - "GADD45B"
+    - "FAS"
+    - "TNFRSF10B"
+    - "BTG2"
+    - "SESN1"
+    - "SESN2"
+    - "FDXR"
+    - "DDB2"
+    - "POLH"
+    - "TP53I3"
+  tumor_proliferation_survival_down:
+    # Tumor proliferation / survival genes expected to remain suppressed under cisplatin
+    - "MKI67"
+    - "TOP2A"
+    - "CDK1"
+    - "CCNB1"
+    - "CCNA2"
+    - "BIRC5"
+    - "AURKA"
+    - "AURKB"
+    - "PCNA"
+    - "MYC"
+    - "BCL2"
+    - "BCL2L1"
+    - "MCL1"
+    - "E2F1"
+
+pareto_weights:
+  kidney_injury_suppression: 0.45
+  kidney_identity_preservation: 0.35
+  bystander_nephron_safety: 0.20
+  # Maximum allowable drop in tumor cisplatin killing score (normalized units)
+  max_tumor_antagonism_tolerance: 0.05
+
+faers:
+  api_url: "https://api.fda.gov/drug/event.json"
+  index_drug: "CISPLATIN"
+  aki_smq_terms:
+    - "ACUTE KIDNEY INJURY"
+    - "RENAL FAILURE"
+    - "RENAL IMPAIRMENT"
+    - "NEPHROTOXICITY"
+    - "RENAL TUBULAR NECROSIS"
+    - "BLOOD CREATININE INCREASED"
+    - "OLIGURIA"
+    - "ANURIA"
+  min_coexposure_reports: 50
+  # Calibration controls: positive nephrotoxins (expected ROR > 1.3) & neutral/protective benchmarks
+  positive_nephrotoxin_controls:
+    - "VANCOMYCIN"
+    - "IBUPROFEN"
+    - "GENTAMICIN"
+    - "FUROSEMIDE"
+    - "ACICLOVIR"
+  exploratory_protective_benchmarks:
+    - "MAGNESIUM SULFATE"
+    - "MANNITOL"
+    - "ALLOPURINOL"
+    - "STATIN_PROXY_ATORVASTATIN"
+    - "ATORVASTATIN"
+    - "METFORMIN"
+    - "CIMETIDINE"
+    - "ONDANSETRON"
+    - "DEXAMETHASONE"
+    - "PANTOPRAZOLE"
+    - "EMPAGLIFLOZIN"
+    - "DAPAGLIFLOZIN"
+    - "LOSARTAN"
+    - "CILASTATIN"

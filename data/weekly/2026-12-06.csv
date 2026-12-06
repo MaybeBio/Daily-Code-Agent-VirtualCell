@@ -1,0 +1,576 @@
+repo,url,language,stars,last_commit,score,one_liner
+torvalds/linux,https://github.com/torvalds/linux,C,257285,2026-12-06T02:33:47Z,,Linux kernel source tree
+K-Dense-AI/scientific-agent-skills,https://github.com/K-Dense-AI/scientific-agent-skills,Python,59692,2026-11-30T09:18:39Z,4,这是一个面向通用科学研究的177个Agent技能库，涵盖生物信息学与单细胞RNA-seq分析，但并非针对虚拟细胞/器官或生物基座模型构建，属于可迁移的通用Agent工具集。
+alibaba/open-code-review,https://github.com/alibaba/open-code-review,Go,58396,2026-12-04T15:08:47Z,,"Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible."
+alibaba/nacos,https://github.com/alibaba/nacos,Java,33559,2026-12-06T01:34:07Z,,"an easy-to-use dynamic service discovery, configuration and service management platform for building AI cloud native applications."
+alibaba/canal,https://github.com/alibaba/canal,Java,29749,2026-12-03T02:14:46Z,,阿里巴巴 MySQL binlog 增量订阅&消费组件
+NixOS/nixpkgs,https://github.com/NixOS/nixpkgs,Nix,27067,2026-12-06T06:23:02Z,,Nix Packages collection & NixOS
+alibaba/DataX,https://github.com/alibaba/DataX,Java,17402,2026-12-04T12:42:12Z,,DataX是阿里云DataWorks数据集成的开源版本。
+alibaba/MNN,https://github.com/alibaba/MNN,C++,16724,2026-12-03T01:40:33Z,,"MNN: A blazing-fast, lightweight inference engine battle-tested by Alibaba, powering high-performance on-device LLMs and Edge AI."
+alibaba/tengine,https://github.com/alibaba/tengine,C,13448,2026-12-04T17:09:42Z,,"A high-performance web server and reverse proxy, 100% compatible with nginx."
+github/copilot-cli,https://github.com/github/copilot-cli,Python,11512,2026-12-04T23:05:17Z,,GitHub Copilot CLI brings the power of Copilot coding agent directly to your terminal.
+alibaba/spring-ai-alibaba,https://github.com/alibaba/spring-ai-alibaba,Java,11222,2026-12-04T10:35:32Z,,Agentic AI Framework for Java Developers
+HeyPuter/everything,https://github.com/HeyPuter/everything,JavaScript,10528,2026-12-06T06:53:47Z,,We're rebuilding and open-sourcing the world’s software from scratch.
+ai-boost/awesome-prompts,https://github.com/ai-boost/awesome-prompts,Python,9395,2026-12-05T08:31:47Z,0,该仓库是面向通用LLM的提示词、框架和论文的精选列表，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+THUDM/slime,https://github.com/THUDM/slime,Python,8915,2026-12-04T06:21:25Z,,slime is an LLM training framework for RL Scaling.
+HenryNdubuaku/intelligent-systems-compendium,https://github.com/HenryNdubuaku/intelligent-systems-compendium,Cuda,7829,2026-11-30T05:19:18Z,1,这是一个涵盖数学、AI、计算等广泛领域的开源教科书仓库，仅在第24章提及单细胞与虚拟细胞，但无任何模型或代码实现，与课题核心方向基本无关。
+speedyapply/2027-AI-College-Jobs,https://github.com/speedyapply/2027-AI-College-Jobs,,6697,2026-12-05T20:10:34Z,0,该仓库是AI/ML与数据科学实习及新毕业生职位汇总列表，与虚拟细胞、单细胞组学或生物基座模型完全无关。
+bowang-lab/MedSAM,https://github.com/bowang-lab/MedSAM,Jupyter Notebook,4467,2025-05-07T13:36:16Z,,Segment Anything in Medical Images
+snap-stanford/Biomni,https://github.com/snap-stanford/Biomni,Python,4124,2026-11-30T18:59:36Z,7,Biomni 是一个通用生物医学 AI Agent，集成 LLM 推理与代码执行，支持 scRNA-seq 注释等任务，但非专用于单细胞基座模型或虚拟细胞建模。
+seandavi/awesome-single-cell,https://github.com/seandavi/awesome-single-cell,,3900,2026-12-01T23:20:15Z,3,这是一个单细胞数据分析软件包的资源清单，涵盖常规分析工具，但缺乏生物基座模型、细胞大模型或Agent的实现，与课题核心方向关联较弱。
+taishi-i/awesome-ChatGPT-repositories,https://github.com/taishi-i/awesome-ChatGPT-repositories,Python,3417,2026-12-03T16:56:33Z,0,这是一个ChatGPT相关开源仓库的通用资源清单，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+Mic92/sops-nix,https://github.com/Mic92/sops-nix,Nix,3323,2026-12-04T08:07:34Z,,Atomic secret provisioning for NixOS based on sops
+alibaba/sentinel-golang,https://github.com/alibaba/sentinel-golang,Go,2963,2026-07-02T14:34:50Z,,Sentinel Go enables reliability and resiliency for Go microservices
+scverse/scanpy,https://github.com/scverse/scanpy,Python,2634,2026-12-04T14:48:53Z,,Single-cell analysis in Python. Scales to >100M cells.
+LMD0311/Awesome-World-Model,https://github.com/LMD0311/Awesome-World-Model,,2305,2026-12-04T11:23:14Z,0,该仓库是自动驾驶世界模型的论文与资源汇总，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+ai4s-research/awesome-ai-for-science,https://github.com/ai4s-research/awesome-ai-for-science,,2137,2026-12-05T08:32:08Z,2,这是一个跨学科的AI for Science资源汇总清单，涵盖文献管理、数据分析和科研工具，但未聚焦单细胞/空间组学、虚拟细胞或生物基座模型，与课题方向关联度低。
+sgl-project/sglang-omni,https://github.com/sgl-project/sglang-omni,Python,2014,2026-12-06T06:51:34Z,,High Performance Serving Runtime For Interactive Super Intelligence System
+alibaba/havenask,https://github.com/alibaba/havenask,C++,1850,2026-04-09T02:46:59Z,,Havenask is a large-scale distributed information search system widely used within Alibaba Group
+alibaba/MongoShake,https://github.com/alibaba/MongoShake,Go,1827,2026-12-04T08:47:44Z,,MongoShake is a universal data replication platform based on MongoDB's oplog. Redundant replication and active-active replication are two most important functions. 基于mongodb oplog的集群复制工具，可以满足迁移和同步的需求，进一步实现灾备和多活功能。
+bowang-lab/scGPT,https://github.com/bowang-lab/scGPT,Jupyter Notebook,1685,2026-04-29T17:41:42Z,,
+alibaba/Pai-Megatron-Patch,https://github.com/alibaba/Pai-Megatron-Patch,Python,1600,2025-12-15T14:13:03Z,,The official repo of Pai-Megatron-Patch for LLM & VLM large scale training developed by Alibaba Cloud.
+alibaba/lumenx,https://github.com/alibaba/lumenx,TypeScript,1534,2026-10-29T20:28:59Z,,LumenX Studio，AI 短漫剧一站式生产平台。它能够将小说文本转化为动态视频，打通了从剧本分析、角色定制、分镜绘制到视频合成的完整创作链路。
+alibaba/rtp-llm,https://github.com/alibaba/rtp-llm,Python,1407,2026-12-06T07:02:57Z,,RTP-LLM: Alibaba's high-performance LLM inference engine for diverse applications.
+valeman/awesome-conformal-prediction,https://github.com/valeman/awesome-conformal-prediction,,1351,2026-12-05T09:43:34Z,0,该仓库是共形预测（conformal prediction）的资源清单，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+theislab/single-cell-best-practices,https://github.com/theislab/single-cell-best-practices,Jupyter Notebook,1310,2026-11-15T17:16:58Z,,https://www.sc-best-practices.org
+bowang-lab/MedRAX,https://github.com/bowang-lab/MedRAX,Python,1257,2026-11-05T04:54:20Z,,MedRAX: Medical Reasoning Agent for Chest X-ray - ICML 2025
+THUDM/LongBench,https://github.com/THUDM/LongBench,Python,1255,2025-01-15T02:04:04Z,,LongBench v2 and LongBench (ACL 25'&24')
+bowang-lab/U-Mamba,https://github.com/bowang-lab/U-Mamba,Python,1037,2024-04-04T22:14:54Z,,U-Mamba: Enhancing Long-range Dependency for Biomedical Image Segmentation
+harbor-framework/terminal-bench-science,https://github.com/harbor-framework/terminal-bench-science,Python,1016,2026-12-06T07:00:15Z,,Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains
+AspirinCode/papers-for-molecular-design-using-DL,https://github.com/AspirinCode/papers-for-molecular-design-using-DL,,954,2026-12-04T08:53:41Z,2,该仓库是分子/药物设计生成式AI论文列表，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+OmicsML/awesome-deep-learning-single-cell-papers,https://github.com/OmicsML/awesome-deep-learning-single-cell-papers,,867,2025-04-20T20:33:13Z,,
+yibie/awesome-autoresearch,https://github.com/yibie/awesome-autoresearch,Python,798,2026-12-01T05:52:56Z,0,该仓库是跨行业autoresearch用例的精选列表，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+macs3-project/MACS,https://github.com/macs3-project/MACS,Python,791,2026-12-04T01:18:48Z,,MACS -- Model-based Analysis of ChIP-Seq
+scverse/anndata,https://github.com/scverse/anndata,Python,790,2026-12-04T17:19:31Z,2,anndata 是单细胞数据存储与处理的基础数据结构库，不涉及细胞基座模型、大语言模型或Agent建模，仅作为底层工具，与课题核心方向关联度低。
+scverse/PyDESeq2,https://github.com/scverse/PyDESeq2,Python,774,2026-12-06T01:04:30Z,,A Python implementation of the DESeq2 pipeline.
+bowang-lab/MedSAM2,https://github.com/bowang-lab/MedSAM2,Python,748,2025-07-11T22:49:02Z,,MedSAM2: Segment Anything in 3D Medical Images and Videos
+cafferychen777/mLLMCelltype,https://github.com/cafferychen777/mLLMCelltype,Python,663,2026-12-03T12:14:29Z,7,mLLMCelltype 是一个基于多LLM共识的scRNA-seq细胞类型自动注释框架，面向单细胞数据并利用大语言模型进行细胞状态注释，但主要聚焦注释而非基座模型或虚拟细胞建模。
+marlin-codes/Awesome-Hyperbolic-Representation-and-Deep-Learning,https://github.com/marlin-codes/Awesome-Hyperbolic-Representation-and-Deep-Learning,,637,2026-11-29T22:37:22Z,1,该仓库是双曲图表示学习的论文清单，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+scverse/squidpy,https://github.com/scverse/squidpy,Python,621,2026-11-30T14:57:24Z,,Spatial Single Cell Analysis in Python
+OmicsML/awesome-foundation-model-single-cell-papers,https://github.com/OmicsML/awesome-foundation-model-single-cell-papers,,615,2026-11-23T01:50:03Z,,
+davidliwei/awesome-CRISPR,https://github.com/davidliwei/awesome-CRISPR,,587,2026-07-29T19:25:37Z,,List of software/websites/databases/other stuff for genome engineering
+thelovelab/DESeq2,https://github.com/thelovelab/DESeq2,R,493,2026-12-02T17:21:37Z,,Differential expression of RNA-seq data using the Negative Binomial
+toolsdk-ai/toolsdk-mcp-registry,https://github.com/toolsdk-ai/toolsdk-mcp-registry,TypeScript,487,2026-12-04T03:15:45Z,0,这是一个通用的MCP服务器注册表与网关项目，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+AXYZdong/awesome-snn-conference-paper,https://github.com/AXYZdong/awesome-snn-conference-paper,HTML,476,2026-11-30T03:25:46Z,0,该仓库是脉冲神经网络（SNN）会议论文的汇总清单，与单细胞/空间组学、虚拟细胞或生物基座模型等课题方向完全无关。
+imteekay/machine-learning-research,https://github.com/imteekay/machine-learning-research,Jupyter Notebook,457,2026-12-04T23:24:42Z,0,这是一个机器学习与AI学习资源汇总仓库，仅含学习路线和链接，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+agitter/single-cell-pseudotime,https://github.com/agitter/single-cell-pseudotime,,446,2026-12-01T14:54:28Z,3,这是一个单细胞RNA-seq拟时间/轨迹推断算法的资源清单，仅汇总方法名称和链接，不涉及生物基座模型、大语言模型或Agent实现，与课题核心方向关联较弱。
+fregu856/papers,https://github.com/fregu856/papers,,415,2026-11-29T16:25:51Z,2,这是一个个人论文阅读笔记仓库，虽包含少量计算病理学论文，但本质是文献列表，不涉及单细胞/空间组学基座模型或虚拟细胞建模。
+scverse/rapids-singlecell,https://github.com/scverse/rapids-singlecell,Python,412,2026-12-06T01:11:06Z,,rapids-singlecell: GPU-accelerated framework for scRNA analysis
+scverse/spatialdata,https://github.com/scverse/spatialdata,Python,412,2026-12-02T16:45:32Z,,An open and interoperable data framework for spatial omics data
+NixOS/nix-installer,https://github.com/NixOS/nix-installer,Rust,399,2026-12-03T07:54:52Z,,"NG installer for Nix, forked from DetSys/nix-installer"
+OmicsML/dance,https://github.com/OmicsML/dance,Python,391,2026-11-20T17:36:16Z,,DANCE: a deep learning library and benchmark platform for single-cell analysis
+NixOS/infra,https://github.com/NixOS/infra,Nix,390,2026-12-04T16:17:42Z,,"Infrastructure as Code for the NixOS.org ecosystem [maintainers=@mweinelt, @Mic92, @arianvp, @vcunat, @jfly]"
+theislab/ehrapy,https://github.com/theislab/ehrapy,Python,376,2026-12-01T12:57:46Z,,Electronic Health Record Analysis with Python.
+Genentech/gReLU,https://github.com/Genentech/gReLU,Python,367,2026-12-01T21:39:37Z,,"gReLU is a python library to train, interpret, and apply deep learning models to DNA sequences."
+scverse/pertpy,https://github.com/scverse/pertpy,Python,362,2026-12-04T19:54:13Z,,Single-cell perturbation analysis
+bowang-lab/EchoJEPA,https://github.com/bowang-lab/EchoJEPA,Python,359,2026-06-18T20:06:15Z,,EchoJEPA: A Latent Predictive Foundation Model for Echocardiography
+Boom5426/Awesome-Virtual-Cell,https://github.com/Boom5426/Awesome-Virtual-Cell,HTML,345,2026-12-01T12:26:06Z,8,这是一个虚拟细胞研究方向的精选资源清单，系统收录了细胞基座模型、扰动预测、世界模型等论文、数据集与基准，与课题高度相关但本身不提供模型代码。
+scverse/liana,https://github.com/scverse/liana,Python,333,2026-12-03T23:05:34Z,,LIANA+: an all-in-one framework for cell-cell communication
+bowang-lab/ecg-fm,https://github.com/bowang-lab/ecg-fm,Python,330,2026-01-14T23:25:07Z,,An electrocardiogram analysis foundation model.
+Tencent-Hunyuan/Hyra-results,https://github.com/Tencent-Hunyuan/Hyra-results,Python,298,2026-12-04T08:17:11Z,2,该仓库是腾讯混元自主研究智能体Hyra的成果汇总，涵盖数学、科学、AI工程等领域，虽包含单细胞嵌入模型HyCell，但整体与虚拟细胞/器官、生物基座模型等课题核心方向关联极弱。
+numtide/iets,https://github.com/numtide/iets,Rust,294,2026-12-06T05:04:01Z,,Fast Nix evaluator and remote-build client in Rust
+alibaba/tair-kvcache,https://github.com/alibaba/tair-kvcache,C++,290,2026-12-06T06:07:16Z,,"Alibaba Cloud's high-performance KVCache system for LLM inference, with components for global cache management, inference simulation(HiSim), and more."
+alibaba/loongsuite-pilot,https://github.com/alibaba/loongsuite-pilot,TypeScript,275,2026-12-05T11:51:36Z,,"Local-first telemetry collector for AI coding agents — unified OpenTelemetry events for Claude Code, Codex, Cursor and more. Token usage, cost, traces and security audit, exported anywhere."
+KalarisLabs/research-agent-skills,https://github.com/KalarisLabs/research-agent-skills,Python,239,2026-12-03T15:45:59Z,3,这是一个通用的科研Agent技能库，涵盖文献、实验设计、写作等，虽包含scanpy等单细胞分析技能，但并非面向虚拟细胞/基座模型/单细胞组学建模的核心工具。
+helicalAI/helical,https://github.com/helicalAI/helical,Python,237,2026-12-01T21:04:33Z,9,Helical 是一个面向单细胞与转录组学的生物基座模型统一框架，集成 Geneformer、scGPT、UCE、Tahoe-x1 等细胞大模型，支持微调与虚拟实验，与虚拟细胞/基座建模高度契合。
+Genentech/SpatialAgent,https://github.com/Genentech/SpatialAgent,Python,228,2026-09-22T22:51:31Z,,A harness for spatial biology
+stjude-rust-labs/sprocket,https://github.com/stjude-rust-labs/sprocket,Rust,223,2026-12-04T17:26:21Z,,A bioinformatics workflow engine built on top of the Workflow Description Language (WDL).
+p-gueguen/Spatial_transcriptomics_tools,https://github.com/p-gueguen/Spatial_transcriptomics_tools,,217,2026-12-04T09:29:05Z,4,这是一个空间转录组学工具和资源汇总仓库，涵盖分析流水线、可视化和基础模型，但主要是资源列表而非模型实现，与虚拟细胞/基座模型方向关联较弱。
+scverse/anndataR,https://github.com/scverse/anndataR,R,200,2026-12-03T22:35:11Z,,AnnData interoperability in R
+openags/Awesome-AI-Scientist-Papers,https://github.com/openags/Awesome-AI-Scientist-Papers,,182,2026-11-30T08:38:06Z,2,这是一个AI科学家论文的精选列表，涵盖文献综述、想法生成和虚拟实验等主题，但与单细胞/空间组学、虚拟细胞或生物基座模型无直接关联。
+theislab/CellFlow,https://github.com/theislab/CellFlow,Python,172,2026-12-01T12:31:09Z,,Modeling complex perturbations with CellFlow
+theislab/cpa,https://github.com/theislab/cpa,Python,160,2024-08-14T11:16:25Z,,"The Compositional Perturbation Autoencoder (CPA) is a deep generative framework to learn effects of perturbations at the single-cell level. CPA performs OOD predictions of unseen combinations of drugs, learns interpretable embeddings, estimates dose-response curves, and provides uncertainty estimates."
+alibaba/open-guardrail,https://github.com/alibaba/open-guardrail,Go,147,2026-12-05T09:59:17Z,,"Don't just filter what AI agents say — gate what they do. Deterministic, evidence-based action guardrails for AI agents & production workflows."
+Xuchen-Li/llm-arxiv-daily,https://github.com/Xuchen-Li/llm-arxiv-daily,Python,146,2026-11-30T21:19:35Z,0,该仓库是LLM推理与评估论文的通用汇总列表，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+smiles724/Awesome-LLM-RLVR,https://github.com/smiles724/Awesome-LLM-RLVR,Python,143,2026-12-01T01:23:56Z,0,该仓库是LLM强化学习（RLVR）方向的论文与工具资源清单，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+bowang-lab/BioReason-Pro,https://github.com/bowang-lab/BioReason-Pro,Jupyter Notebook,132,2026-12-02T20:09:40Z,,BioReason-Pro: Advancing Protein Function Prediction with Multimodal Biological Reasoning
+COMBINE-lab/oarfish,https://github.com/COMBINE-lab/oarfish,Rust,132,2026-12-04T18:18:56Z,,long read RNA-seq quantification
+ch-bas/threejs-sims-house-builder,https://github.com/ch-bas/threejs-sims-house-builder,TypeScript,130,2026-12-05T13:15:49Z,,"A browser-based 3D house builder inspired by The Sims. Design multi-floor homes with furniture, walls, roofs, and walkthrough mode. Built with Three.js + Next.js."
+ratschlab/DeepSpot,https://github.com/ratschlab/DeepSpot,Python,109,2026-11-30T06:11:54Z,6,DeepSpot 从 H&E 图像预测空间转录组，属于虚拟空间转录组学，但核心是图像到表达预测，而非单细胞基座模型或生物大语言模型。
+scverse/spatialdata-io,https://github.com/scverse/spatialdata-io,Python,108,2026-12-01T02:28:05Z,,
+shandley/awesome-virome,https://github.com/shandley/awesome-virome,Python,96,2026-12-02T05:48:19Z,0,这是一个病毒组学分析工具的资源清单，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+Genentech/decima,https://github.com/Genentech/decima,Python,89,2026-06-04T18:42:30Z,,Decima is a Python library to train sequence models on single-cell RNA-seq data.
+theislab/DRVI,https://github.com/theislab/DRVI,Python,85,2026-11-30T19:57:51Z,,Unsupervised Deep Disentangled Representation of Single-Cell Omics
+databio/awesome-atac-analysis,https://github.com/databio/awesome-atac-analysis,Python,78,2026-12-01T10:16:42Z,3,这是一个ATAC-seq分析工具列表，主要面向染色质可及性数据，虽包含少量单细胞基座模型（如ChromFound、CLM-Access），但整体为资源清单，缺乏虚拟细胞/器官建模或生物基座模型的核心实现。
+camlab-bioml/rakaia,https://github.com/camlab-bioml/rakaia,Python,75,2026-12-05T12:37:32Z,2,rakaia 是一个浏览器端的空间生物学可视化分析工具，侧重图像浏览与常规分析，不涉及细胞基座模型、大语言模型或虚拟细胞建模。
+refgenie/refgenie,https://github.com/refgenie/refgenie,Python,74,2026-12-03T13:03:39Z,,Reference genome resource manager
+ratschlab/DeepSpotM,https://github.com/ratschlab/DeepSpotM,Python,68,2026-11-30T19:35:21Z,8,DeepSpot-M 是一个多模态基础模型，从组织学图像预测全转录组空间基因表达，利用单细胞基础模型（如 scGPT）的基因嵌入，面向空间转录组虚拟生成，与虚拟细胞/器官建模高度相关。
+sokrypton/localfold,https://github.com/sokrypton/localfold,JavaScript,62,2026-12-05T20:22:45Z,,
+Genentech/walk-jump,https://github.com/Genentech/walk-jump,Python,60,2023-12-17T18:15:08Z,,Official repository for discrete Walk-Jump Sampling (dWJS)
+Genentech/PerturbQA,https://github.com/Genentech/PerturbQA,Python,57,2025-09-23T17:34:01Z,,
+Imbernoulli/fantastic-ml,https://github.com/Imbernoulli/fantastic-ml,Python,56,2026-12-02T22:35:18Z,0,该仓库是通用机器学习研究基准测试平台，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+TaoJinkai/Awesome-RSI4Science,https://github.com/TaoJinkai/Awesome-RSI4Science,Python,55,2026-12-04T15:45:45Z,0,该仓库是AI系统递归自我改进的论文与资源清单，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+tmlr-group/AlphaApollo,https://github.com/tmlr-group/AlphaApollo,Python,54,2026-12-05T12:39:34Z,6,AlphaApollo 是一个跨领域深度智能体推理系统，其中生物学模块涉及虚拟细胞扰动建模，但并非专门面向单细胞/空间组学的基座模型或细胞大语言模型，方法可迁移但对象匹配度有限。
+Xuchen-Li/cv-arxiv-daily,https://github.com/Xuchen-Li/cv-arxiv-daily,Python,48,2026-11-30T21:11:48Z,0,该仓库是计算机视觉目标跟踪方向的论文列表，与单细胞/空间组学、生物基座模型或虚拟细胞完全无关。
+nickberardi/familyfi,https://github.com/nickberardi/familyfi,TypeScript,46,2026-12-06T03:59:17Z,,Family internet controls for a UniFi gateway
+subinium/Awesome-Scientific-LLM-Benchmarks,https://github.com/subinium/Awesome-Scientific-LLM-Benchmarks,TypeScript,45,2026-11-30T18:56:00Z,2,这是一个科学LLM基准测试的awesome清单，涵盖多学科，但未聚焦单细胞/空间组学或虚拟细胞/器官建模，与课题核心方向关联极弱。
+brianpenghe/Bio-Jobs,https://github.com/brianpenghe/Bio-Jobs,,44,2026-12-04T03:30:23Z,0,该仓库是生物医学领域招聘信息汇总列表，与虚拟细胞、单细胞基座模型或生物Agent等课题方向完全无关。
+Genentech/pysummaries,https://github.com/Genentech/pysummaries,Python,40,2026-05-13T10:03:46Z,,"Generate beautiful summary tables from pandas, polars or pyarrow dataframes"
+bowenli-lab/LUMI-lab,https://github.com/bowenli-lab/LUMI-lab,Jupyter Notebook,38,2026-10-07T16:18:14Z,,Foundation model-driven lab
+JuneYaooo/awesome-medical-ai,https://github.com/JuneYaooo/awesome-medical-ai,,38,2026-12-05T03:19:16Z,2,这是一个医疗AI项目汇总清单，涵盖医学大语言模型、影像、多智能体等，但未涉及单细胞/空间组学、虚拟细胞或生物基座模型，与课题方向无关。
+Lotfollahi-lab/Perturbgen,https://github.com/Lotfollahi-lab/Perturbgen,Python,37,2026-11-23T15:26:03Z,,
+mdbabumiamssm/LLMs-Universal-Life-Science-and-Clinical-Skills-,https://github.com/mdbabumiamssm/LLMs-Universal-Life-Science-and-Clinical-Skills-,Jupyter Notebook,36,2026-12-05T15:34:02Z,6,这是一个面向生物医学的Agent技能库与运行时平台，涵盖单细胞/空间组学技能及单细胞基座模型（如TranscriptFormer）的封装，但核心是通用生物医学Agent编排而非虚拟细胞/器官建模。
+daydayup-xq/cns-paper-figure-gallery,https://github.com/daydayup-xq/cns-paper-figure-gallery,Python,36,2026-12-03T05:01:59Z,0,这是一个CNS顶刊论文主图灵感画廊，提供论文配图排版与配色参考，与虚拟细胞/单细胞基座模型等课题方向无关。
+XuzhaoLi/ro-arxiv-daily,https://github.com/XuzhaoLi/ro-arxiv-daily,Python,36,2026-11-30T21:20:52Z,0,该仓库是路径规划、自动驾驶、动态规划等领域的论文列表，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+COMBINE-lab/spearfish,https://github.com/COMBINE-lab/spearfish,Rust,35,2026-12-04T21:51:51Z,,Fast long-read RNA-seq mapping to a transcriptome with locally consistent parsing
+HERRY423/BioNexus,https://github.com/HERRY423/BioNexus,Python,33,2026-12-04T15:15:26Z,3,BioNexus 是一个面向单细胞差异表达分析的科学声明可靠性审计工具，聚焦证据评估与声明限制，不涉及生物基座模型、细胞大语言模型或虚拟细胞建模。
+Genentech/MMFM,https://github.com/Genentech/MMFM,Jupyter Notebook,32,2024-11-25T00:14:06Z,,
+YuzeHao2023/daily-arxiv-ai4chem,https://github.com/YuzeHao2023/daily-arxiv-ai4chem,Python,32,2026-11-30T20:51:29Z,0,该仓库是分子表示学习与图神经网络论文的汇总清单，不涉及单细胞/空间组学、虚拟细胞或生物基座模型，与课题方向无关。
+InternLM/Sage-SciPerception,https://github.com/InternLM/Sage-SciPerception,Python,31,2026-12-03T05:34:08Z,4,Sage-SciPerception 是一个将晶体、光谱、生物序列和生物信号与语言模型连接的多模态科学感知框架，虽包含一个单细胞RNA任务（sc-rna/hpancreas），但核心并非面向虚拟细胞/器官或单细胞基座模型，属于边缘相关。
+theislab/LabCompass,https://github.com/theislab/LabCompass,Python,30,2026-12-01T16:52:34Z,,
+yuanzhang7/Awesome-Generative-Models-in-Pathology,https://github.com/yuanzhang7/Awesome-Generative-Models-in-Pathology,,30,2026-11-30T02:57:43Z,2,该仓库是计算病理学中内容生成模型的综述与论文列表，聚焦图像/文本/分子形态生成，不涉及单细胞/空间组学、虚拟细胞或生物基座模型，与课题方向无关。
+biomap-research/xTrimoPGLM,https://github.com/biomap-research/xTrimoPGLM,,28,2025-03-17T05:49:43Z,,The first 100B protein language model from biomap
+ratschlab/aestetik,https://github.com/ratschlab/aestetik,Jupyter Notebook,28,2026-11-30T06:11:36Z,7,AESTETIK 是一个面向空间转录组的多模态自编码器表征学习模型，整合转录组、形态和拓扑信息，虽非基座模型或大语言模型，但为虚拟空间转录组和细胞表征提供了可迁移的建模方法。
+paulstothard/helpful_links,https://github.com/paulstothard/helpful_links,,28,2026-12-01T01:56:11Z,0,这是一个生物信息学与数据分析资源的链接汇总仓库，仅包含各类工具和博客的链接列表，不涉及单细胞/空间组学建模、生物基座模型或Agent实现。
+Lotfollahi-lab/tripso,https://github.com/Lotfollahi-lab/tripso,Python,27,2026-11-10T14:57:11Z,,
+JuneYaooo/awesome-medical-ai-skills,https://github.com/JuneYaooo/awesome-medical-ai-skills,,27,2026-12-05T02:35:04Z,1,这是一个医疗AI技能和MCP服务器的精选列表，主要面向临床决策、指南检索和健康管理，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+liuzhenqi77/awesome-stars,https://github.com/liuzhenqi77/awesome-stars,,27,2026-11-29T07:52:23Z,0,这是一个个人GitHub星标汇总列表，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+ZexiChen502/UniCure,https://github.com/ZexiChen502/UniCure,Python,26,2026-12-05T08:13:54Z,8,UniCure 是一个整合 UCE 细胞基座模型与 Uni-Mol 化学基座模型的多模态模型，用于预测个性化癌症治疗反应，核心面向单细胞转录组药物响应建模，与虚拟细胞/细胞基座建模高度相关。
+jxucoder/Awesome-Tabular-Foundation-Models,https://github.com/jxucoder/Awesome-Tabular-Foundation-Models,,25,2026-11-30T18:30:59Z,0,该仓库是表格基础模型的资源清单，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+CellProfiling/subcell-embed,https://github.com/CellProfiling/subcell-embed,Python,25,2026-11-30T00:03:21Z,4,SubCell 是基于荧光显微图像的蛋白质定位与细胞形态自监督视觉基座模型，不涉及单细胞/空间组学数据或生物大语言模型/Agent，与课题核心方向关联较弱。
+scverse/scverse-tutorials,https://github.com/scverse/scverse-tutorials,Python,24,2026-12-05T18:54:36Z,,Tutorials for learning scverse
+saforem2/awesome-stars,https://github.com/saforem2/awesome-stars,,24,2026-12-05T08:19:15Z,0,这是一个个人GitHub星标收藏列表，内容涵盖系统工具、终端应用、游戏等，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+habitoai/awesome-mcp-servers,https://github.com/habitoai/awesome-mcp-servers,,24,2026-12-05T04:07:10Z,0,这是一个MCP服务器资源目录，涵盖各种AI工具集成，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+ratschlab/DeepSpot2Cell,https://github.com/ratschlab/DeepSpot2Cell,Python,23,2026-11-30T06:06:34Z,8,DeepSpot2Cell 从 H&E 图像预测虚拟单细胞空间转录组，利用病理基础模型和 spot 级监督，直接服务于虚拟细胞/空间组学建模。
+sokrypton/colabfold-jax,https://github.com/sokrypton/colabfold-jax,Python,22,2026-12-05T20:12:11Z,,AlphaFold 3 inference pipeline.
+yenanjing/awesome-ai-for-science,https://github.com/yenanjing/awesome-ai-for-science,Python,22,2026-12-05T11:51:08Z,2,这是一个AI科研自动化工具与智能体的精选列表，涵盖AI科学家框架、深度研究代理等，但未聚焦单细胞/空间组学、虚拟细胞或生物基座模型，与课题方向关联微弱。
+theislab/ReconEval,https://github.com/theislab/ReconEval,Jupyter Notebook,22,2026-12-04T21:37:55Z,7,ReconEval 是一个从单细胞潜在表征重建基因表达的基准，评估多种基座模型（如 scGPT、scConcept）的细胞表征质量，与细胞基座模型评估高度相关，但非直接建模虚拟细胞或Agent。
+Yixf-Education/killer_tools,https://github.com/Yixf-Education/killer_tools,,21,2026-12-02T01:11:21Z,0,这是一个R语言工具和配色方案的资源列表，与虚拟细胞、单细胞基座模型或生物大语言模型无关。
+YuzeHao2023/daily-arxiv-ai4bio,https://github.com/YuzeHao2023/daily-arxiv-ai4bio,Python,21,2026-11-30T20:58:01Z,2,这是一个按主题分类的arXiv论文列表仓库，涵盖蛋白质结构、基因组学、单细胞与空间多组学等广泛领域，但仅提供论文链接和摘要，无模型实现或代码，且核心方向偏向蛋白质与药物发现，与虚拟细胞/器官、生物基座模型等课题关联度低。
+natnew/awesome-ai-scientists,https://github.com/natnew/awesome-ai-scientists,TypeScript,21,2026-11-30T11:07:09Z,2,这是一个关于AI科学家系统的资源清单，涵盖文献智能、假设生成、实验规划等通用科学AI主题，与单细胞/空间组学、虚拟细胞或生物基座模型无直接关联。
+scverse/acumen,https://github.com/scverse/acumen,Python,20,2026-12-01T18:33:17Z,,"A toolkit to test, validate, and improve agentic skills for python packages."
+Lyz103/LLM-Agent-Paper-daily,https://github.com/Lyz103/LLM-Agent-Paper-daily,Python,20,2026-11-30T21:02:31Z,0,该仓库是通用AI Agent论文列表，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+ZZhangsm/Awesome-Virtual-Spatial-Omics-Generation,https://github.com/ZZhangsm/Awesome-Virtual-Spatial-Omics-Generation,,20,2026-12-01T07:05:42Z,4,该仓库是H&E病理图像到虚拟空间组学（如空间转录组）的论文、代码和数据集资源清单，虽涉及空间组学预测，但核心是图像到组学的生成翻译，而非单细胞/空间组学基座模型、细胞大语言模型或生物Agent，且为资源汇总，无模型实现。
+zeleny-ondrej/STNN-Weekly-Arxiv,https://github.com/zeleny-ondrej/STNN-Weekly-Arxiv,Python,20,2026-12-01T10:17:42Z,0,该仓库是一个跨领域论文列表，内容涵盖天文、机器人、量子物理等，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+Nicolas99-9/llm-agent-simulation-papers,https://github.com/Nicolas99-9/llm-agent-simulation-papers,,20,2026-12-02T00:14:21Z,0,该仓库是LLM智能体模拟人类社会/城市行为的论文清单，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+yenanjing/awesome-harness-engineering,https://github.com/yenanjing/awesome-harness-engineering,Python,19,2026-12-05T11:53:35Z,0,该仓库是AI Agent harness工程领域的资源清单，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+scverse/mantispy,https://github.com/scverse/mantispy,Python,18,2026-12-06T06:26:31Z,,Analysis framework for morphological profiling data
+FridrichMethod/awesome-skills,https://github.com/FridrichMethod/awesome-skills,Python,18,2026-11-29T11:26:11Z,2,这是一个聚合Claude Code/Codex Agent技能的通用资源库，虽含AI4Protein等生物信息学技能，但非面向单细胞/空间组学的基座模型或虚拟细胞建模，与课题核心无关。
+Genentech/jmpost,https://github.com/Genentech/jmpost,R,17,2026-12-01T08:00:34Z,,
+hyparam/hypaware,https://github.com/hyparam/hypaware,JavaScript,17,2026-12-06T07:07:39Z,,The improvement loop for all your agents
+lucidrains/supermimic-pytorch,https://github.com/lucidrains/supermimic-pytorch,Python,17,2026-12-05T01:13:04Z,,"Unofficial implementation of Supermimic, Scaling Humanoid Whole-Body Control with One Differentiable World Model, from Qiayuan Liao et al. of Berkeley"
+xulabs/edu,https://github.com/xulabs/edu,Jupyter Notebook,17,2026-12-02T08:19:09Z,3,这是一个计算生物学教育门户，包含数学、生物图像分析、冷冻电镜和机器学习教程，虽涉及单细胞和空间组学，但仅为教学材料，无模型或Agent实现。
+Genentech/scallops,https://github.com/Genentech/scallops,Python,16,2026-12-04T20:26:06Z,,SCALLOPS (Scalable Library for Optical Pooled Screens) is a comprehensive Python package designed to streamline and scale the analysis of Optical Pooled Screens (OPS) for biological data.
+databricks-industry-solutions/genesis-workbench,https://github.com/databricks-industry-solutions/genesis-workbench,Python,16,2026-12-05T18:11:43Z,7,Genesis Workbench 是一个 Databricks 原生的生命科学应用蓝图，封装了 scGPT、SCimilarity 等单细胞基座模型和多种生物模型，提供可视化工作流生成和 MCP 支持，但主要聚焦于基础设施和模型部署，而非虚拟细胞/器官的深度建模。
+liranmao/MeowCat,https://github.com/liranmao/MeowCat,Python,16,2026-12-02T16:12:48Z,2,MeowCat 是基于H&E组织图像进行细胞类型注释的深度学习框架，利用空间组学数据作为监督，但主要面向病理图像而非单细胞/空间组学基座模型或虚拟细胞建模。
+YuzeHao2023/daily-arxiv-ai4physics,https://github.com/YuzeHao2023/daily-arxiv-ai4physics,Python,16,2026-11-30T20:33:35Z,0,该仓库是科学机器学习与物理信息神经网络论文列表，聚焦物理、PDE、量子、材料等领域，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+hugefiver/mystars,https://github.com/hugefiver/mystars,,16,2026-12-05T23:50:22Z,0,这是一个个人GitHub星标收藏的awesome列表，涵盖各种编程语言和项目，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+Genentech/PRESAGE,https://github.com/Genentech/PRESAGE,Python,15,2025-06-09T12:46:01Z,,
+scverse/fast-array-utils,https://github.com/scverse/fast-array-utils,Python,15,2026-12-04T08:21:07Z,,Fast array utilities
+FengxianJi/The-Library-of-AI-Scientist,https://github.com/FengxianJi/The-Library-of-AI-Scientist,Python,15,2026-12-04T16:29:57Z,2,这是一个AI科学家论文的汇总清单，不涉及单细胞/空间组学、虚拟细胞或生物基座模型，与课题方向无关。
+YuzeHao2023/daily-arxiv-ai4math,https://github.com/YuzeHao2023/daily-arxiv-ai4math,Python,15,2026-11-30T20:45:28Z,0,该仓库是形式化方法与自动推理方向的论文列表，与单细胞/空间组学、生物基座模型或虚拟细胞建模完全无关。
+fengmo11/awesome-paper-research-skills,https://github.com/fengmo11/awesome-paper-research-skills,Python,15,2026-11-30T13:17:02Z,0,该仓库是论文写作与科研流程的AI技能清单，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+theislab/interscale,https://github.com/theislab/interscale,Python,14,2026-11-30T22:37:23Z,,InterScale: multi-scale cellular interaction analysis model for spatial transcriptomics
+YuzeHao2023/daily-arxiv-ai4cheme,https://github.com/YuzeHao2023/daily-arxiv-ai4cheme,Python,14,2026-11-30T21:00:28Z,0,该仓库是化学工程/过程建模领域的论文与代码汇总清单，与单细胞、空间组学、虚拟细胞或生物基座模型完全无关。
+bgizdov/awesome-mcp-servers,https://github.com/bgizdov/awesome-mcp-servers,,14,2026-12-04T19:25:21Z,0,这是一个MCP服务器资源汇总列表，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+theislab/idtrack,https://github.com/theislab/idtrack,Python,13,2026-12-05T19:34:32Z,,"Cross-temporal and cross-database biological identifier mapping: converts gene identifiers across Ensembl releases, genome assemblies and databases, and shows the path behind every answer"
+theislab/mapqc,https://github.com/theislab/mapqc,Python,12,2026-11-30T19:58:26Z,,MapQC - a metric for the evaluation of single-cell query-to-reference mappings
+Genentech/phase1b,https://github.com/Genentech/phase1b,R,11,2026-10-19T09:23:02Z,,
+scverse/pertpy-tutorials,https://github.com/scverse/pertpy-tutorials,Jupyter Notebook,11,2026-12-04T12:08:54Z,,
+bowang-lab/dsh-medomni,https://github.com/bowang-lab/dsh-medomni,Python,11,2026-08-28T21:17:19Z,,deepseek harness plugin for medical image analysis
+scverse/session-info2,https://github.com/scverse/session-info2,Python,10,2026-12-01T08:00:11Z,,
+AIML-SIG/awesome-ai-ml-pharmacometrics,https://github.com/AIML-SIG/awesome-ai-ml-pharmacometrics,Jupyter Notebook,10,2026-11-29T11:02:50Z,2,这是一个药理学/临床药代动力学领域的AI/ML论文资源清单，聚焦PK/PD建模与药物剂量优化，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+sukoji/awesome-self-evolving-agents,https://github.com/sukoji/awesome-self-evolving-agents,Python,10,2026-12-02T04:46:04Z,0,该仓库是自进化/自改进LLM智能体的论文与资源清单，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+dr-jun/awesome-showreels,https://github.com/dr-jun/awesome-showreels,JavaScript,10,2026-12-02T19:01:56Z,0,这是一个用于生成动态图形展示视频的Agent技能仓库，与单细胞/空间组学、生物基座模型或虚拟细胞建模完全无关。
+QSong-github/MVCBench,https://github.com/QSong-github/MVCBench,Python,10,2026-12-01T12:14:32Z,8,MVCBench 是一个面向药物诱导虚拟细胞表型的多模态基准，系统评估分子与基因表征在转录组和形态学预测中的表现，并支持多模态虚拟细胞建模，与课题高度相关。
+Genentech/checked,https://github.com/Genentech/checked,R,9,2026-11-04T17:04:27Z,,batch R CMD check management
+Mic92/auto-merge,https://github.com/Mic92/auto-merge,TypeScript,9,2026-12-03T06:58:09Z,,A GitHub action that will automatically approve and merge pull requests based on configurable rules.
+theislab/sckitflow,https://github.com/theislab/sckitflow,Python,9,2026-12-05T14:45:12Z,,
+HelmholtzAI-Consultants-Munich/helmholtz-agent-skills,https://github.com/HelmholtzAI-Consultants-Munich/helmholtz-agent-skills,Python,9,2026-12-02T08:27:42Z,3,这是一个面向科学工作的Agent技能集合仓库，包含单细胞分析技能，但核心是通用科研Agent技能，不聚焦虚拟细胞/器官或生物基座模型建模。
+maheshndev/awesome-repos,https://github.com/maheshndev/awesome-repos,HTML,9,2026-12-01T14:00:02Z,0,这是一个通用的awesome资源列表仓库，涵盖各类主题，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+swu-graph-lab/Awesome-Clustering-Research,https://github.com/swu-graph-lab/Awesome-Clustering-Research,Python,9,2026-12-02T13:55:50Z,5,这是一个跨学科的聚类研究论文清单，涵盖生物聚类、超图聚类和LLM增强聚类，其中部分论文涉及单细胞RNA-seq聚类，但整体以资源汇总为主，缺乏模型训练或Agent实现。
+getwilds/wilds-docker-library,https://github.com/getwilds/wilds-docker-library,Dockerfile,9,2026-12-04T15:54:31Z,2,该仓库是生物信息学工具的Docker镜像集合，虽包含单细胞分析工具，但本质是容器化基础设施，不涉及虚拟细胞、基座模型或生物Agent建模。
+Lotfollahi-lab/terra-reproducibility,https://github.com/Lotfollahi-lab/terra-reproducibility,Jupyter Notebook,8,2026-12-05T22:17:38Z,,Reproducible analyses for the TERRA manuscript
+michaelliao/serial-debugger,https://github.com/michaelliao/serial-debugger,C#,8,2026-11-28T03:10:45Z,,A serial port debug tool.
+House-yuyu/Awesome-World-Models,https://github.com/House-yuyu/Awesome-World-Models,Python,8,2026-12-02T02:15:03Z,2,这是一个跨领域世界模型论文汇总仓库，虽包含医学与生物学条目，但并非面向单细胞/空间组学的生物基座模型或细胞大模型，与课题核心方向关联极弱。
+JiwenJ/Awesome-Optimizers,https://github.com/JiwenJ/Awesome-Optimizers,,8,2026-12-01T11:07:45Z,0,该仓库是深度学习优化器论文的精选列表，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+Marigoldwu/Awesome-Histopathology-to-Omics,https://github.com/Marigoldwu/Awesome-Histopathology-to-Omics,,8,2026-11-30T08:15:35Z,3,这是一个病理图像与组学跨模态翻译/预测的论文与资源清单，虽涉及空间转录组预测，但核心是病理图像而非单细胞/空间组学基座模型或生物大模型，且无模型训练/Agent实现。
+Zenteomics/awesome-proteomics,https://github.com/Zenteomics/awesome-proteomics,Astro,8,2026-12-02T13:32:23Z,0,该仓库是质谱蛋白质组学工具与资源的精选清单，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+mdbabumiamssm/AI-Agentic-Skills-by-Dr.-Mia,https://github.com/mdbabumiamssm/AI-Agentic-Skills-by-Dr.-Mia,Jupyter Notebook,7,2026-12-05T15:33:52Z,2,这是一个多领域AI Agent技能与工作流的综合资源库，虽包含基因组学等生物医学技能，但核心是通用Agent框架与工具整理，不聚焦单细胞/空间组学的基座模型或虚拟细胞建模。
+bixverse/ann-search-rs,https://github.com/bixverse/ann-search-rs,Rust,7,2026-12-05T11:09:10Z,2,这是一个面向计算生物学的近似最近邻搜索库，提供kNN图构建和索引，但仅作为单细胞分析的基础工具，不涉及基座模型、大语言模型或Agent建模。
+hrlblab/journal_club,https://github.com/hrlblab/journal_club,,7,2026-12-04T03:42:29Z,0,这是一个论文阅读小组的日程安排仓库，与虚拟细胞、单细胞组学或生物基座模型完全无关。
+rootstudioyaml/sprag,https://github.com/rootstudioyaml/sprag,JavaScript,7,2026-12-04T05:15:35Z,0,该仓库是面向Claude Code/Codex的模型路由与成本优化工具，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+alibaba/gc-moe,https://github.com/alibaba/gc-moe,Python,6,2026-12-06T02:59:17Z,,GC MoE accelerates mixture-of-experts inference with low-precision decode and real-time load balance for NVIDIA GPUs and Sail PPUs.
+atultiwari/awesome-ai-pathology,https://github.com/atultiwari/awesome-ai-pathology,Python,6,2026-12-05T12:38:29Z,2,这是一个病理学AI资源清单，涵盖病理图像基础模型和视觉语言模型，但核心是组织病理图像而非单细胞/空间组学，与虚拟细胞/基座模型方向无关。
+cYoren/awesome-hands-on-neuroscience,https://github.com/cYoren/awesome-hands-on-neuroscience,Jupyter Notebook,6,2026-12-01T18:52:55Z,2,该仓库是神经科学领域的学习资源与教程清单，涵盖脑成像、电生理等，与单细胞/空间组学及生物基座模型方向无关。
+zeaoji/MyDailyArXiv,https://github.com/zeaoji/MyDailyArXiv,Python,6,2026-12-05T22:44:49Z,0,该仓库是自动抓取arXiv论文的每日论文列表，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+alanaolivieri/Proyectos-Estudiantes-ITA,https://github.com/alanaolivieri/Proyectos-Estudiantes-ITA,,6,2026-12-03T12:29:24Z,0,该仓库是西班牙IT学院学生数据分析项目的列表，内容涉及芯片进口、船舶设计、音乐歌词、臭氧污染等，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+daqifi/daqifi-nyquist-firmware,https://github.com/daqifi/daqifi-nyquist-firmware,C,5,2026-12-06T06:31:36Z,,Firmware that runs on DAQiFi Devices
+Genentech/BiocDuckDB,https://github.com/Genentech/BiocDuckDB,R,5,2026-12-04T01:46:01Z,,
+scverse/gatac,https://github.com/scverse/gatac,Python,5,2026-12-04T20:11:24Z,,GPU-accelerated scATACseq analysis
+tamnd/hn-daily-index,https://github.com/tamnd/hn-daily-index,Python,5,2026-12-05T23:59:26Z,0,该仓库是Hacker News每日热门故事存档，与单细胞/空间组学、生物基座模型等课题完全无关。
+pritampanda15/pritampanda15,https://github.com/pritampanda15/pritampanda15,Python,5,2026-12-05T23:55:22Z,2,这是一个个人学术主页/简历仓库，展示作者在AI药物发现、蛋白基座模型和Bio-Agent方面的工作，但无具体代码或模型实现，与虚拟细胞/单细胞基座模型课题关联微弱。
+YuzeHao2023/daily-arxiv-ai4polymer,https://github.com/YuzeHao2023/daily-arxiv-ai4polymer,Python,5,2026-11-30T20:53:49Z,0,该仓库是自监督学习论文的通用汇总清单，涵盖语音、图像、信号等广泛领域，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+YuzeHao2023/daily-arxiv-ai4economy,https://github.com/YuzeHao2023/daily-arxiv-ai4economy,Python,5,2026-11-30T20:49:07Z,0,该仓库是经济学与金融NLP方向的论文清单，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+YuzeHao2023/daily-arxiv-ai4geo,https://github.com/YuzeHao2023/daily-arxiv-ai4geo,Python,5,2026-11-30T20:39:07Z,0,该仓库是地震学与地球物理AI论文列表，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+Kaike-Zhang/Robust_arXiv_daily,https://github.com/Kaike-Zhang/Robust_arXiv_daily,Python,5,2026-11-30T21:02:04Z,0,该仓库是推荐系统鲁棒性与安全方向的论文列表，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+bowang-lab/CryoDINO,https://github.com/bowang-lab/CryoDINO,Jupyter Notebook,4,2026-12-01T00:03:38Z,,3DINO pretraining on Cryo-electron tomograms with fine-tuning for particle and organelle identification using cutting-edge decoders.
+scverse/spatialdata-spec,https://github.com/scverse/spatialdata-spec,,4,2026-12-02T19:31:20Z,,Specification for the SpatialData format
+scverse/benchmark,https://github.com/scverse/benchmark,Rust,4,2026-12-02T18:49:01Z,,Code for running benchmarks
+biomap-research/ProteinSage,https://github.com/biomap-research/ProteinSage,Python,4,2026-12-06T06:51:04Z,,ProteinSage Official Repository
+speedyrulz/RulZ-AI-Tools-Suite,https://github.com/speedyrulz/RulZ-AI-Tools-Suite,Python,4,2026-12-06T05:32:11Z,,"RulZ AI Tools Suite: one black-and-red launcher to browse, install, update and launch every RulZ app (LoRA trainer, LLM suite, image and video tools)."
+LironZa/MBEmbed,https://github.com/LironZa/MBEmbed,Python,4,2026-11-29T16:40:30Z,3,MBEmbed是面向肠道宏基因组数据的预训练表征模型，虽借鉴scVI/scGPT架构，但对象为微生物组而非单细胞/空间组学，与虚拟细胞/器官及生物基座模型方向关联弱。
+Liatir/liatir-app,https://github.com/Liatir/liatir-app,TypeScript,4,2026-12-05T15:42:40Z,5,Liatir 是一个本地优先的生物信息学桌面环境，包含单细胞基座模型（Geneformer、scGPT）与基线方法的基准对比，但核心是通用分析平台而非细胞基座模型或虚拟细胞建模工具。
+likeyi19/EpiZoo,https://github.com/likeyi19/EpiZoo,Python,4,2026-12-04T13:36:13Z,8,EpiZoo 是一个面向跨物种单细胞表观基因组学的 DNA 序列感知基础模型，提供细胞嵌入、注释、轨迹分析及跨物种对齐能力，与虚拟细胞建模方向高度相关。
+databio/awesome-sequence-to-function,https://github.com/databio/awesome-sequence-to-function,Python,4,2026-12-03T10:16:59Z,2,该仓库是DNA序列到功能基因组读段预测模型的资源列表，不涉及单细胞/空间组学、细胞基座模型或生物Agent，与课题方向无关。
+PRIMOmics/primo-eval,https://github.com/PRIMOmics/primo-eval,Python,4,2026-12-02T09:50:15Z,6,PRIMO是一个评估组学基础模型表征的基准测试平台，涵盖单细胞RNA数据，但聚焦于药物开发任务而非虚拟细胞/器官建模。
+kaikatsumata/awesome-awesome,https://github.com/kaikatsumata/awesome-awesome,Python,4,2026-11-30T06:11:48Z,0,这是一个跨AI领域的awesome列表汇总仓库，不涉及单细胞/空间组学、虚拟细胞或生物基座模型，与课题完全无关。
+theneao/CV-SAR-Seg-arxiv-daily,https://github.com/theneao/CV-SAR-Seg-arxiv-daily,Python,4,2026-11-30T21:35:08Z,0,该仓库是CV-SAR图像分割论文的arXiv每日更新列表，与单细胞/空间组学、生物基座模型等课题完全无关。
+sneed-and-feed/projectdarksnail,https://github.com/sneed-and-feed/projectdarksnail,Python,4,2026-12-04T00:14:41Z,0,该仓库是关于ARC-AGI抽象推理任务的稀疏注意力与双半球架构的AI研究项目，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+OpenSourcePharmaFoundation/ospf-ayurveda-kg,https://github.com/OpenSourcePharmaFoundation/ospf-ayurveda-kg,Python,4,2026-12-03T03:43:15Z,1,该仓库构建阿育吠陀与西药治疗口腔黏膜炎的知识图谱，用于药物重定位，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+microsoft/Vermeer,https://github.com/microsoft/Vermeer,Jupyter Notebook,4,2026-11-30T21:11:07Z,4,Vermeer 是基于蛋白质语言模型条件生成显微镜图像的生成模型，虽涉及蛋白质表征和生成建模，但面向显微镜图像而非单细胞/空间组学，与虚拟细胞/器官基座模型方向关联较弱。
+immcantation/alakazam,https://github.com/immcantation/alakazam,R,3,2026-12-02T17:11:13Z,,"Alakazam is part of the Immcantation analysis framework for Adaptive Immune Receptor Repertoire sequencing (AIRR-seq) and provides a set of tools to investigate lymphocyte receptor clonal lineages, diversity, gene usage, and other repertoire level properties, with a focus on high-throughput immunoglobulin (Ig) sequencing."
+MoseleyBioinformaticsLab/recount3,https://github.com/MoseleyBioinformaticsLab/recount3,Python,3,2026-12-04T21:36:15Z,,Python package providing API and CLI access to recount3
+scverse/pandas-uuid,https://github.com/scverse/pandas-uuid,Python,3,2026-12-03T10:39:49Z,,Pandas ExtensionArray / ExtensionDType for UUID
+BiocPy/pybiocfilecache,https://github.com/BiocPy/pybiocfilecache,Python,3,2026-12-01T10:11:18Z,,Python implementation of the BiocFileCache R package
+theislab/spatialdata-db-client,https://github.com/theislab/spatialdata-db-client,Python,3,2026-12-03T21:24:55Z,,
+EyevinnOSC/community,https://github.com/EyevinnOSC/community,,3,2025-09-21T07:40:29Z,,Open Source Cloud User Documentation and Forum
+gigcell/scpfn,https://github.com/gigcell/scpfn,Python,3,2026-11-30T17:25:10Z,8,该仓库提供基于单细胞RNA-seq模拟器生成的少样本任务训练的细胞分类基础模型CellPFN，支持跨研究、跨物种的细胞类型注释，属于面向单细胞数据的预训练细胞表征模型，与课题高度相关。
+EEthanShi/awesome-superposition,https://github.com/EEthanShi/awesome-superposition,JavaScript,3,2026-12-05T09:39:50Z,0,该仓库是神经网络特征叠加（superposition）的论文阅读清单，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+marakeby/scfm-benchscope,https://github.com/marakeby/scfm-benchscope,Jupyter Notebook,3,2026-12-04T16:38:41Z,7,这是一个单细胞基础模型评估框架，用于评测scGPT、Geneformer等模型的嵌入与下游分类性能，虽不直接构建基座模型，但为细胞表征模型提供标准化评测，与课题高度相关。
+Fundacion-de-Neurociencias/GeneForgeLang,https://github.com/Fundacion-de-Neurociencias/GeneForgeLang,Python,3,2026-12-03T06:05:53Z,2,GeneForgeLang 是一个面向生物设计工作流的领域特定语言（YAML 块解析与验证），涉及多组学、空间基因组推理和CRISPR设计，但未实现单细胞/空间组学基座模型、细胞大语言模型或生物Agent，与虚拟细胞/器官建模方向关联微弱。
+jonatas/pg_bio,https://github.com/jonatas/pg_bio,Rust,3,2026-12-02T19:23:08Z,3,pg_bio 是一个将多组学计算（基因组、蛋白质组、转录组）嵌入 PostgreSQL 的数据库扩展，虽涉及单细胞转录组数据存储，但核心是数据库加速而非细胞基座模型或虚拟细胞建模。
+wevanjohnson/2026_Fall_MLBD,https://github.com/wevanjohnson/2026_Fall_MLBD,HTML,3,2026-12-02T16:58:41Z,0,这是一个机器学习课程仓库，内容为通用生物医学数据教学，不涉及单细胞/空间组学、虚拟细胞或生物基座模型等课题核心方向。
+mims-harvard/CASCADE,https://github.com/mims-harvard/CASCADE,Python,3,2026-12-01T03:41:10Z,8,CASCADE 是一个上下文感知的单细胞基座模型，通过跨注意力聚合细胞预测患者表型，并提供细胞/基因级可解释性，直接面向单细胞组学与疾病表型建模。
+Eastmanmd/scFM-tracker,https://github.com/Eastmanmd/scFM-tracker,Python,3,2026-11-30T18:58:20Z,3,这是一个追踪单细胞RNA-seq基础模型引用、下载和代码活跃度的仪表盘，属于资源追踪工具而非模型或建模方法本身，与课题核心方向关联较弱。
+Amrithasuresh/awesome-index,https://github.com/Amrithasuresh/awesome-index,Python,3,2026-11-29T12:00:03Z,0,这是一个通用 awesome 列表索引仓库，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+davetang/daily_tips,https://github.com/davetang/daily_tips,Python,3,2026-12-05T09:06:53Z,0,这是一个每日编程技巧和命令行小贴士的仓库，与单细胞组学、生物基座模型或虚拟细胞方向完全无关。
+zhuyansen/awesome-claude-code-skills-collections,https://github.com/zhuyansen/awesome-claude-code-skills-collections,,3,2026-12-05T16:51:16Z,0,该仓库是Claude Code技能集合的汇总列表，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+Fazmin/cellgemma-workbench,https://github.com/Fazmin/cellgemma-workbench,Rust,3,2026-12-02T05:49:41Z,7,CellGemma Workbench 是 Google CellGemma 生物基座模型的本地桌面推理应用，预测药物/基因敲低/细胞因子扰动下的基因表达变化，面向细胞响应建模，但非单细胞/空间组学数据，且为推理工具而非训练框架。
+scverse/zarr-kvikio,https://github.com/scverse/zarr-kvikio,Python,2,2026-12-03T04:10:51Z,,
+sparkycz1/debcontrol,https://github.com/sparkycz1/debcontrol,Python,2,2026-11-28T15:48:59Z,,"Self-hosted web app for your Debian, Ubuntu and Proxmox fleet over SSH, no agents: updates with rollback, monitoring, Docker, Lynis security audits, uptime checks and status page, browser terminal, full REST API."
+sparkycz1/honeypot-shelf,https://github.com/sparkycz1/honeypot-shelf,Python,2,2026-11-28T13:01:25Z,,"Self-hosted fleet monitoring for OpenCanary honeypots across multiple companies — FastAPI, Celery, PostgreSQL, RBAC + LDAP/OIDC/TOTP/passkey auth."
+Lotfollahi-lab/SIGMMA,https://github.com/Lotfollahi-lab/SIGMMA,Python,2,2026-12-02T11:31:03Z,6,SIGMMA 是一个空间转录组与H&E组织学图像的多模态对齐表示学习工具，通过层次图结构对齐细胞邻域到组织区域，可迁移用于虚拟细胞/器官的细胞表征建模，但非基座模型或Agent。
+sokrypton/alphafold,https://github.com/sokrypton/alphafold,Python,2,2026-11-30T06:16:56Z,,Open source code for AlphaFold.
+Genentech/DuckDBDataFrame,https://github.com/Genentech/DuckDBDataFrame,R,2,2026-12-05T21:17:59Z,,
+scverse/cookiecutter-scverse-presentation,https://github.com/scverse/cookiecutter-scverse-presentation,,2,2026-12-01T08:01:59Z,,Introduction to our template
+Garados007/Werewolf,https://github.com/Garados007/Werewolf,C#,2,2026-12-06T00:10:04Z,,An online implementation of the popular game werewolfes of millers hill. This uses a C# web server as a backend and elm as frontend.
+databio/bedhost,https://github.com/databio/bedhost,TypeScript,2,2026-12-01T22:17:53Z,,API and UI for BEDbase
+theislab/modelbinder,https://github.com/theislab/modelbinder,Python,2,2026-12-04T11:04:01Z,,
+chanzuckerberg/cellxgene-census2-prototype,https://github.com/chanzuckerberg/cellxgene-census2-prototype,Python,2,2026-12-04T16:46:22Z,,
+aws-samples/sample-fine-tuning-single-cell-foundation-models-on-small-gpus,https://github.com/aws-samples/sample-fine-tuning-single-cell-foundation-models-on-small-gpus,Python,2,2026-12-02T20:28:47Z,7,该仓库提供在低成本GPU上微调Geneformer和scGPT单细胞基座模型的工具，聚焦细胞状态分类，但未涉及虚拟细胞/器官建模或Bio Agent。
+waldronlab/imageFeatureTCGA,https://github.com/waldronlab/imageFeatureTCGA,R,2,2026-12-05T21:58:58Z,2,该仓库提供TCGA组织病理图像的细胞分割和嵌入数据访问，与单细胞/空间组学及生物基座模型方向无关。
+mjmirza/awesome-trending,https://github.com/mjmirza/awesome-trending,Python,2,2026-12-05T07:07:39Z,0,该仓库是科技与市场新闻聚合的每日趋势报告，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+wyh196646/Awesome-AI-Pathology,https://github.com/wyh196646/Awesome-AI-Pathology,Python,2,2026-12-04T19:15:41Z,3,这是一个AI病理学论文清单仓库，虽涉及单细胞和空间组学，但仅为资源汇总，无模型或Agent实现，与虚拟细胞/基座模型方向关联弱。
+DZRRRRRR/my_arxiv_daily,https://github.com/DZRRRRRR/my_arxiv_daily,Python,2,2026-11-30T21:26:48Z,0,该仓库是扩散模型论文的汇总列表，主要面向图像生成、视频、医学影像等，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+liu-yi-xuan/arxiv-agent-science-of-science,https://github.com/liu-yi-xuan/arxiv-agent-science-of-science,Python,2,2026-12-05T16:45:39Z,2,该仓库是AI Agent与科学学交叉领域的arXiv论文自动更新列表，不涉及单细胞/空间组学、虚拟细胞或生物基座模型，与课题方向无关。
+TheJacksonLaboratory/DIANNE,https://github.com/TheJacksonLaboratory/DIANNE,Python,2,2026-12-03T21:52:26Z,2,DIANNE是面向组织病理学全切片图像和空间转录组数据的弱监督空间分类器训练工具，不涉及虚拟细胞/器官或生物基座模型/大语言模型/Agent建模。
+samyama-ai/biomedqa,https://github.com/samyama-ai/biomedqa,Python,2,2026-12-05T23:17:54Z,2,该仓库是面向药物知识图谱的AI Agent问答基准测试，不涉及单细胞/空间组学、虚拟细胞或生物基座模型，与课题方向无关。
+SID-6921/SID-6921,https://github.com/SID-6921/SID-6921,Shell,2,2026-12-05T20:59:13Z,0,这是一个个人GitHub主页/简历仓库，展示作者在生物医学工程、信号处理和开源贡献方面的经历，与虚拟细胞、单细胞组学或生物基座模型完全无关。
+enuminous/papers,https://github.com/enuminous/papers,HTML,2,2026-12-05T17:27:01Z,0,该仓库是eNuminous项目的论文与交互实验室目录，涉及认知物理、元认知等概念，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+febinrenu/ScopeCompose,https://github.com/febinrenu/ScopeCompose,Python,2,2026-12-04T12:31:20Z,0,该仓库研究检索增强生成中条件答案的保真度，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+ahb-sjsu/observation-theory-campaigns,https://github.com/ahb-sjsu/observation-theory-campaigns,HTML,2,2026-12-04T02:33:36Z,0,该仓库是关于观测理论、投影、量子观测等物理学与信息论主题的抽象研究项目，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+shreeharsh-patil/Seeed-studio-XIAO-ESP32--S3-Pocket-Mini,https://github.com/shreeharsh-patil/Seeed-studio-XIAO-ESP32--S3-Pocket-Mini,C++,2,2026-12-03T18:14:59Z,0,这是一个基于ESP32-S3的迷你语音助手硬件固件项目，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+DUT-lujunyu/rebuttal_attack,https://github.com/DUT-lujunyu/rebuttal_attack,Python,2,2026-11-30T03:46:16Z,0,该仓库研究LLM内容审核中的对抗性反驳攻击，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+Duke-I3T-Lab/RateAR,https://github.com/Duke-I3T-Lab/RateAR,,2,2026-12-01T14:00:27Z,0,该仓库是增强现实图像/视频质量评估数据集，与单细胞、空间组学、虚拟细胞或生物基座模型完全无关。
+rpinho/ai-biology,https://github.com/rpinho/ai-biology,Python,2,2026-12-05T13:36:01Z,2,该仓库是个人用AI代理参与生物学挑战和修复他人软件bug的汇总，虽涉及虚拟细胞挑战但无模型实现，与课题核心方向关联微弱。
+Genentech/MultiAssaySpatialExperiment,https://github.com/Genentech/MultiAssaySpatialExperiment,R,1,2026-12-02T23:25:26Z,,
+immcantation/users-meeting,https://github.com/immcantation/users-meeting,HTML,1,2026-12-02T16:34:52Z,,Immcantation Users Meeting
+scverse/repo-health,https://github.com/scverse/repo-health,Python,1,2026-12-01T08:00:17Z,,Automated checks for security and consistency on scverse.org github repositories
+immcantation/enchantr,https://github.com/immcantation/enchantr,R,1,2026-12-02T19:02:35Z,,"enchantR provides additional quality control and reporting functions for other R packages in the Immcantation framework and is part of the magic behind nf-co.re/airrflow, a start-to-finish Nextflow pipeline to analyze AIRR-seq data."
+acidgenomics/dotfiles,https://github.com/acidgenomics/dotfiles,Python,1,2026-12-02T00:23:37Z,,Configuration files shared between machines.
+timppa23/HR-VQVAE,https://github.com/timppa23/HR-VQVAE,,1,2023-10-13T13:09:32Z,,
+YatsukiRenka/MoonlightTheater,https://github.com/YatsukiRenka/MoonlightTheater,JavaScript,1,2026-12-04T19:28:57Z,,"原创角色绘画提示词生成器：抽取角色设定、锁定细节，生成中英日三语提示词或直接生图。Original character art prompt generator: roll a character, lock details, get prompts in Chinese, English or Japanese, or generate images in the browser."
+meryl-beep/wapa-box,https://github.com/meryl-beep/wapa-box,JavaScript,1,2026-12-03T19:32:01Z,,"wapa-box: a home media server on Jellyfin for Arch Linux, with a USB installer for TV boxes"
+tatami-inc/mattress,https://github.com/tatami-inc/mattress,Python,1,2026-12-03T05:35:51Z,,Python interface to tatami representations
+Alexge554/tpivt7_26.tp_ivt_team7_2026,https://github.com/Alexge554/tpivt7_26.tp_ivt_team7_2026,Java,1,2026-12-06T07:04:49Z,,
+alfonsosaera/bioinformatics_tools,https://github.com/alfonsosaera/bioinformatics_tools,,1,2026-12-05T23:07:30Z,2,这是一个单细胞与空间组学生物信息学工具的策展目录，涵盖分析流程与文献链接，但缺乏基座模型、大语言模型或Agent的实现，与课题核心方向关联微弱。
+zhanxw/Literature,https://github.com/zhanxw/Literature,Python,1,2026-12-03T00:23:54Z,0,该仓库是文献摘要的自动生成列表，内容多为微生物组、抗生素耐药等主题，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+cogitomancer/break-into-biotech-computational-biology,https://github.com/cogitomancer/break-into-biotech-computational-biology,Jupyter Notebook,1,2026-12-01T20:18:35Z,5,这是一个生物信息学教学仓库，包含单细胞转录组与Geneformer基座模型的应用示例，但以教学为主，缺乏原创建模或Agent实现。
+Pavel-Kravchenko/Bioinformatics,https://github.com/Pavel-Kravchenko/Bioinformatics,Jupyter Notebook,1,2026-12-05T23:05:16Z,2,这是一个面向初学者的生物信息学课程仓库，包含大量教学笔记本和教程，但并非针对虚拟细胞/器官或单细胞基座模型/Agent的建模工具。
+tianping/ai-news-kb,https://github.com/tianping/ai-news-kb,HTML,1,2026-12-05T22:14:35Z,0,该仓库是AI领域进展知识库，主要追踪通用AI模型、工具与产品动态，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+Gabriel-QIN/Awesome_AI4Plant,https://github.com/Gabriel-QIN/Awesome_AI4Plant,TeX,1,2026-12-02T06:14:51Z,2,该仓库是植物科学AI研究的论文资源清单，虽涉及单细胞和空间组学，但核心是植物育种、蛋白设计等，与虚拟细胞/器官及生物基座模型方向关联弱。
+nobusama/CDT2,https://github.com/nobusama/CDT2,Jupyter Notebook,1,2026-12-01T22:07:40Z,7,CDT-II 是一个基于Transformer的AI显微镜，通过DNA与RNA的交叉注意力建模转录调控，虽非直接面向单细胞基座模型，但其细胞状态表征与调控网络建模方法可迁移至虚拟细胞方向。
+manoloFer10/scAraFM,https://github.com/manoloFer10/scAraFM,Python,1,2026-12-01T18:50:17Z,7,scAraFM 是一个面向植物单细胞转录组的基座模型，提供预训练与跨实验扰动响应评估代码，虽非虚拟细胞/器官或生物大模型，但细胞表征与基座建模思路可迁移。
+Mayorcool-lab/Mayorcool-lab,https://github.com/Mayorcool-lab/Mayorcool-lab,,1,2026-11-30T10:15:49Z,2,该仓库是个人学术简历，展示多组学分析项目，但核心是常规单细胞/宏基因组分析流程，不涉及生物基座模型、细胞大模型或虚拟细胞建模。
+tobias-weiss-ai-xr/riemann-research,https://github.com/tobias-weiss-ai-xr/riemann-research,Python,1,2026-12-05T18:02:25Z,0,该仓库是黎曼猜想研究语料库，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+creatorrr/awesome-stars,https://github.com/creatorrr/awesome-stars,,1,2026-12-05T08:16:30Z,0,这是一个个人GitHub星标收藏列表仓库，与虚拟细胞、单细胞组学或生物基座模型完全无关。
+chunqing403/protein-design-radar,https://github.com/chunqing403/protein-design-radar,HTML,1,2026-12-05T08:00:21Z,2,该仓库是蛋白质设计前沿论文的自动汇总雷达，与单细胞/空间组学、虚拟细胞或生物基座模型方向无关。
+bradleylab/ml-containers,https://github.com/bradleylab/ml-containers,Dockerfile,1,2026-12-05T06:53:27Z,0,该仓库是实验室的ML Docker镜像管理仓库，涉及遥感、蛋白质、DNA等模型容器，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+pranay7863/oncobench-v2r,https://github.com/pranay7863/oncobench-v2r,Python,1,2026-12-05T04:39:18Z,2,该仓库是对CellGemma虚拟细胞模型在肺腺癌中的湿实验与临床验证，但核心是药物反应与生存分析，而非单细胞/空间组学基座模型或Agent开发。
+Oookla28/PV-MFAPS-Plugin,https://github.com/Oookla28/PV-MFAPS-Plugin,Python,1,2026-12-04T16:45:07Z,0,这是一个面向长尾分类训练的深度学习插件，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+greasebig/awesome-agent-everything,https://github.com/greasebig/awesome-agent-everything,HTML,1,2026-12-04T15:50:15Z,0,这是一个AI Agent仓库的元索引/资源汇总清单，与单细胞、空间组学、虚拟细胞或生物基座模型完全无关。
+amani-td/World-models,https://github.com/amani-td/World-models,,1,2026-12-04T14:09:38Z,0,该仓库是JEPA与世界模型论文的汇总清单，聚焦计算机视觉、机器人与物理AI，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+ZSoumia/Backdoor-through-generation-fine-tuning,https://github.com/ZSoumia/Backdoor-through-generation-fine-tuning,Python,1,2026-12-04T04:14:19Z,0,该仓库研究基础模型中后门在良性微调下的持久性，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+samsgates/awesome-dslm-verticalLLM,https://github.com/samsgates/awesome-dslm-verticalLLM,,1,2026-12-04T02:06:27Z,2,这是一个跨领域的垂直领域大语言模型资源索引，虽包含生物/基因组学类别，但非单细胞/空间组学基座模型或虚拟细胞方向，与课题核心匹配度低。
+ZheShuai0052/world-model-survey,https://github.com/ZheShuai0052/world-model-survey,Python,1,2026-12-03T19:48:32Z,0,该仓库是世界模型用于决策的跨领域综述数据库，聚焦机器人、自动驾驶等通用决策领域，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+ismi-ops/literature-rg,https://github.com/ismi-ops/literature-rg,Python,1,2026-12-03T09:34:54Z,2,这是一个文献检索与筛选Agent，用于发现和评分相关论文，并非面向单细胞/空间组学的生物基座模型或虚拟细胞建模工具。
+LinXi-grace/HorizonRSI,https://github.com/LinXi-grace/HorizonRSI,Python,1,2026-12-03T02:42:41Z,4,该仓库研究科学Agent跨任务经验迁移，虽提及虚拟细胞领域背景，但核心是通用科学Agent实验，不涉及单细胞/空间组学数据或细胞基座模型。
+chansigit/eca-feature-sel,https://github.com/chansigit/eca-feature-sel,Python,1,2026-12-03T01:45:28Z,7,该仓库为单细胞基座模型挑选基因词汇表，通过跨数据集投票选择高变基因，直接服务于细胞基座模型的输入构建，但本身不实现模型训练或推理。
+helicalAI/heli-plugin,https://github.com/helicalAI/heli-plugin,Python,1,2026-12-02T12:00:24Z,7,这是一个为Claude Code/Codex提供Helical平台接口的插件，支持用基座模型计算单细胞嵌入、微调模型和虚拟扰动，属于面向单细胞基座模型的Agent工具，但本身不包含模型训练代码。
+databio/awesome-bio-foundation-models,https://github.com/databio/awesome-bio-foundation-models,Python,1,2026-12-02T10:16:17Z,7,该仓库是生物基础模型资源清单，涵盖单细胞转录组基座模型（如scGPT、Geneformer等），但缺少模型实现代码，属于综述汇总，与课题方向高度相关但深度不足。
+enhansome/enhansome-snn-conference-paper,https://github.com/enhansome/enhansome-snn-conference-paper,,1,2026-12-02T07:02:09Z,0,该仓库是脉冲神经网络（SNN）会议论文的汇总清单，与单细胞/空间组学、虚拟细胞或生物基座模型等课题方向无关。
+sivatej800-oss/T-cell-representations,https://github.com/sivatej800-oss/T-cell-representations,Jupyter Notebook,1,2026-12-02T04:15:40Z,5,该仓库对比冻结scGPT基座模型与Seurat流水线在脑脊液免疫细胞聚类上的表现，涉及单细胞基座模型评估，但非模型开发或虚拟细胞建模，偏向基准测试。
+cogitomancer/cogitomancer,https://github.com/cogitomancer/cogitomancer,,1,2026-12-01T20:23:20Z,2,这是一个个人简历/主页仓库，仅提及对单细胞转录组和生物基座模型的兴趣，无任何模型、代码或数据实现，与课题核心方向关联极弱。
+Dar-kSun/baseline-first,https://github.com/Dar-kSun/baseline-first,Python,1,2026-12-01T06:52:59Z,3,该仓库是扰动组学数据集的基线评估与实验设计工具，不涉及单细胞基座模型、大语言模型或Agent，仅提供简单基线与数据质量检查，与课题核心方向关联较弱。
+xqiu625/scfm-benchmark,https://github.com/xqiu625/scfm-benchmark,Python,1,2026-12-01T06:46:06Z,6,这是一个用于评估冷冻单细胞基础模型表征的基准测试工具，通过供体感知的评估流程比较不同scFM在疾病预测任务上的表现，虽不直接构建基座模型，但为细胞表征模型提供了重要的评估框架。
+kaikatsumata/awesome-ai-survey-papers,https://github.com/kaikatsumata/awesome-ai-survey-papers,Python,1,2026-11-29T23:23:02Z,0,这是一个AI领域综述论文的精选清单，涵盖LLM、CV、NLP等广泛方向，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+wenwenmin/DeepHEx,https://github.com/wenwenmin/DeepHEx,Jupyter Notebook,1,2026-12-04T15:54:19Z,4,DeepHEx 是一个基于组织学图像与空间转录组数据融合的超分辨率空间转录组重建工具，虽涉及空间组学但聚焦于表达重建而非细胞基座模型或虚拟细胞建模。
+alexandre-darmon/awesome-french-ai,https://github.com/alexandre-darmon/awesome-french-ai,,1,2026-12-03T18:23:13Z,0,该仓库是法国AI生态系统的资源清单，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+yzhong36/spaGFM,https://github.com/yzhong36/spaGFM,Jupyter Notebook,1,2026-12-02T00:49:55Z,9,spaGFM 是一个面向空间转录组的图基座模型，通过随机游走序列化细胞邻域并预训练于4390万细胞，可跨组织、疾病和技术迁移，直接支持虚拟细胞/器官的细胞组织建模。
+cmivqa/ro-arxiv-daily,https://github.com/cmivqa/ro-arxiv-daily,Python,1,2026-11-30T22:35:05Z,0,该仓库是通用大语言模型论文与代码的每日汇总清单，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+AnAcretiondisk9986/scRNA-differential-diagnosis-agent,https://github.com/AnAcretiondisk9986/scRNA-differential-diagnosis-agent,Python,1,2026-12-01T09:18:52Z,6,该仓库实现了一个基于LLM的单细胞RNA-seq注释的确定性弃权层，用于防止LLM工具告警覆盖，属于单细胞组学与LLM结合方向，但聚焦于注释质量控制而非基座模型或虚拟细胞建模。
+AbdullahAfifyKhalil/ModelDive,https://github.com/AbdullahAfifyKhalil/ModelDive,Rust,1,2026-12-05T17:37:16Z,2,ModelDive 是一个零依赖的 Rust 本地 AI 模型与生物信息学文件查看/可视化工具，虽包含 CellGemma 单细胞扰动可视化，但核心是通用模型浏览器，不涉及细胞基座模型、大语言模型或 Agent 的构建与训练。
+jackyko1991/tensorizer,https://github.com/jackyko1991/tensorizer,Jupyter Notebook,1,2026-12-05T13:36:52Z,0,这是一个将物理方程转换为张量形式并用PyTorch求解可视化的教育工具，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+ulises-c/csen-346,https://github.com/ulises-c/csen-346,Python,1,2026-12-05T13:42:03Z,0,该仓库是面向LLM苏格拉底式数学辅导的多智能体教学系统，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+dhairyab0069/biot6900,https://github.com/dhairyab0069/biot6900,Jupyter Notebook,1,2026-12-03T21:00:55Z,2,这是一个生物信息学课程作业仓库，涵盖多组学分析、单细胞/空间转录组和临床模型，但主要是常规分析流程，不涉及生物基座模型、细胞大语言模型或Bio Agent等核心课题方向。
+gnrsbassoutlook/ComfyUI-TrucyNodes,https://github.com/gnrsbassoutlook/ComfyUI-TrucyNodes,Python,1,2026-12-03T13:41:52Z,0,该仓库是面向AI电影制作和视频生成的ComfyUI节点工具包，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+luuloi/Biomedical_Data_Analysis,https://github.com/luuloi/Biomedical_Data_Analysis,Jupyter Notebook,1,2026-12-03T08:17:21Z,2,这是一个生物医学数据分析课程仓库，包含单细胞和空间转录组学讲座，但主要是教学材料，不涉及虚拟细胞或生物基座模型。
+vvj0507/HoloFormer-3D,https://github.com/vvj0507/HoloFormer-3D,Python,1,2026-12-03T02:55:32Z,0,该仓库是面向光学/全息硬件的3D大语言模型预训练项目，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+arashVsh/arash-portfolio,https://github.com/arashVsh/arash-portfolio,TypeScript,1,2026-12-02T22:21:14Z,0,这是一个个人作品集网站，展示AI安全、医疗AI等个人项目，与虚拟细胞/单细胞基座模型方向无关。
+enhansome/enhansome-prompts,https://github.com/enhansome/enhansome-prompts,,1,2026-12-02T11:54:32Z,0,该仓库是通用LLM提示词与Agent生态的精选资源清单，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+Einstellung/epub-translator,https://github.com/Einstellung/epub-translator,Python,1,2026-12-02T03:57:58Z,0,这是一个 EPUB 双语翻译工具，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+JoaoPedroFPK/inside-neural-astar,https://github.com/JoaoPedroFPK/inside-neural-astar,Python,1,2026-12-01T21:42:28Z,0,该仓库研究Neural A*路径规划器对地图扰动的鲁棒性，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+thebasedcapital/halo,https://github.com/thebasedcapital/halo,C++,1,2026-12-01T19:47:23Z,2,HALO 是一个面向 AI 模型权重和基因组数据的无损压缩与归档工具，虽涉及单细胞 .mtx 压缩，但核心是存储压缩而非细胞表征、基座模型或虚拟细胞建模，与课题方向无关。
+JMittelbach/OriginRAG,https://github.com/JMittelbach/OriginRAG,Python,1,2026-12-01T13:46:33Z,0,这是一个面向文献检索与问答的RAG工具，与单细胞/空间组学、生物基座模型或虚拟细胞建模无关。
+Cyto-System/Cyto.Perturbation,https://github.com/Cyto-System/Cyto.Perturbation,Python,1,2026-11-30T10:30:36Z,8,Cyto.Perturbation (RELAY) 是 Cyto 时空细胞模型家族的扰动预测模块，基于单细胞转录组数据预测未见过基因敲低和化合物的差异表达与全转录组响应，属于面向细胞系统建模的基座模型，与虚拟细胞方向高度相关。
+AnSiyu2026/stPathAgent,https://github.com/AnSiyu2026/stPathAgent,Python,1,2026-12-04T02:27:48Z,6,stPathAgent 是一个面向空间转录组病理诊断的多智能体框架，利用大语言模型进行基因签名设计和诊断推理，但核心是病理诊断而非虚拟细胞/器官建模。
+OWD-AI/awesome-open-world-discovery,https://github.com/OWD-AI/awesome-open-world-discovery,TeX,1,2026-12-05T16:32:54Z,2,这是一个关于开放世界发现（Open World Discovery）的通用研究指南/论文清单，聚焦通用AI智能体与科学发现，与单细胞/空间组学、虚拟细胞、生物基座模型等课题方向无关。
+will-rice/autoresearch-papers,https://github.com/will-rice/autoresearch-papers,Python,1,2026-12-04T02:27:42Z,0,该仓库是AI科研自动化论文的索引清单，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+ZhaojieC/cellgemma-bench,https://github.com/ZhaojieC/cellgemma-bench,Python,1,2026-12-04T17:37:58Z,8,该仓库是CellGemma细胞响应语言模型的独立评测基准与读取工具，聚焦单细胞转录组扰动响应预测，与生物大语言模型方向高度相关。
+LWANNNNN/LatentDelta,https://github.com/LWANNNNN/LatentDelta,Python,1,2026-12-03T16:05:57Z,8,LatentDelta 是一个基于VAE和条件网络的细胞扰动响应预测模型，面向虚拟细胞挑战，通过单细胞计数数据预测新细胞背景下的扰动响应，与虚拟细胞建模和细胞状态表征高度相关。
+meyer-lab/vsparse,https://github.com/meyer-lab/vsparse,Python,1,2026-12-02T15:05:02Z,2,vsparse 是面向单细胞稀疏矩阵的高效压缩存储与计算库，属于底层基础设施，不涉及基座模型、大语言模型或生物Agent建模。
+raphaelhauser/cellgemma-microglia-eval,https://github.com/raphaelhauser/cellgemma-microglia-eval,Python,1,2026-12-02T09:56:09Z,8,该仓库对CellGemma基座模型进行零样本微胶质细胞衰老逆转筛选与失败模式审计，直接面向单细胞数据与细胞状态建模，但缺乏模型训练或Agent实现。
+Hebbe1234/HomeServer,https://github.com/Hebbe1234/HomeServer,Python,0,2026-12-06T01:22:56Z,,
+QwenWork/QoderWork,,,0,,,
+knedlsepp/projekt8a,https://github.com/knedlsepp/projekt8a,TypeScript,0,2026-11-29T19:19:46Z,,
+HelloWorldLTY/terminal-bench-science,https://github.com/HelloWorldLTY/terminal-bench-science,,0,2026-12-01T02:18:06Z,,Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains
+immcantation/presto,https://github.com/immcantation/presto,Python,0,2026-12-01T02:46:45Z,,pRESTO is part of the Immcantation analysis framework for Adaptive Immune Receptor Repertoire sequencing (AIRR-seq). pRESTO is a bioinformatics toolkit for processing high-throughput lymphocyte receptor sequencing data.
+michaelliao/fpga-tools,https://github.com/michaelliao/fpga-tools,Python,0,2026-11-30T00:19:43Z,,
+vjcitn/learnMNIST,https://github.com/vjcitn/learnMNIST,,0,2026-12-03T10:37:04Z,,collaborative package for MNIST data analysis
+immcantation/scoper,https://github.com/immcantation/scoper,R,0,2026-12-04T21:27:13Z,,SCOPer is part of the Immcantation analysis framework for Adaptive Immune Receptor Repertoire sequencing (AIRR-seq). SCOPer provides a computational framework for the identification of B cell clonal relationships from Adaptive Immune Receptor Repertoire sequencing (AIRR-Seq) data.
+vjcitn/AnVILDRSCart,https://github.com/vjcitn/AnVILDRSCart,R,0,2026-12-01T22:11:21Z,,Backend-agnostic R client + Shiny cart for GA4GH DRS (AnVIL and starter-kit)
+vjcitn/mlEvalTutorial,https://github.com/vjcitn/mlEvalTutorial,R,0,2026-12-01T20:51:12Z,,
+snuhcs-course/swpp-2026-project-team-18,https://github.com/snuhcs-course/swpp-2026-project-team-18,Kotlin,0,2026-12-05T15:20:28Z,,SNU SWPP Project Team 18
+JR91387/Preen-AI-email-sorting,https://github.com/JR91387/Preen-AI-email-sorting,JavaScript,0,2026-11-18T03:45:58Z,,"Preen (to smooth or clean) uses the lightning-fast, cheap and efficient decision making power of Jev to evaluate emails and apply tags"
+JR91387/ai_equipment_locker,https://github.com/JR91387/ai_equipment_locker,Python,0,2026-12-04T03:23:12Z,,"A supply locker for your AI gear: every skill, agent, MCP server and plugin across Claude, Codex, Cursor and the rest, shelved and labelled."
+EperLuo/terminal-bench-science,https://github.com/EperLuo/terminal-bench-science,,0,2026-12-05T04:31:11Z,,Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains
+gaelgael5/ossie-studio,https://github.com/gaelgael5/ossie-studio,Python,0,2026-12-06T06:57:54Z,,
+lynn1225/learnMNIST,https://github.com/lynn1225/learnMNIST,,0,2026-12-02T17:56:46Z,,collaborative package for MNIST data analysis
+databio/curation-workbench,https://github.com/databio/curation-workbench,Python,0,2026-12-02T16:19:57Z,,
+Ding-Ding-Projects/home-assistant-material,https://github.com/Ding-Ding-Projects/home-assistant-material,Python,0,2026-12-04T23:34:12Z,,
+JohannesKleine/nixpkgs,https://github.com/JohannesKleine/nixpkgs,Nix,0,2026-12-05T22:16:30Z,,Nix Packages collection & NixOS
+aliquome/aliquome.github.io,https://github.com/aliquome/aliquome.github.io,JavaScript,0,2026-12-05T12:20:30Z,2,这是一个生物信息学数据库和数据集版本化目录，提供下载链接和基准表，与虚拟细胞/单细胞基座模型或Agent建模无直接关系。
+DoraemonXia/ai-research-papers,https://github.com/DoraemonXia/ai-research-papers,Python,0,2026-12-05T07:52:12Z,0,这是一个按主题整理的AI研究论文列表仓库，不涉及单细胞/空间组学、生物基座模型或虚拟细胞建模，与课题无关。
+patxrick/Bio_sia,https://github.com/patxrick/Bio_sia,Python,0,2026-12-03T04:27:13Z,8,Bio-SIA 是一个面向单细胞RNA测序数据填补的自改进AI系统，集成基因基座模型（Geneformer/scGPT）与强化学习优化，核心聚焦单细胞表征与建模，但主要任务为数据填补而非虚拟细胞/器官建模。
+Corollary-Labs-bio/awesome-ai-for-science,https://github.com/Corollary-Labs-bio/awesome-ai-for-science,Python,0,2026-12-02T23:26:51Z,3,这是一个AI科学模型目录清单，虽包含单细胞基座模型条目，但本质是资源列表，无模型训练或Agent实现代码。
+enhansome/enhansome-single-cell,https://github.com/enhansome/enhansome-single-cell,,0,2026-12-02T23:25:14Z,2,这是一个单细胞分析软件包的资源清单，涵盖常规分析工具，但缺乏生物基座模型、细胞大语言模型或Agent实现，与课题核心方向关联度低。
+YarinGaida/tabular-data-benchmarks,https://github.com/YarinGaida/tabular-data-benchmarks,Jupyter Notebook,0,2026-11-30T15:05:10Z,2,该仓库是表格数据机器学习基准与教程的汇总，虽涉及少量单细胞数据集，但核心是通用表格建模，与虚拟细胞/生物基座模型方向无关。
+Shajo777/awesome-spatial-transcriptomics,https://github.com/Shajo777/awesome-spatial-transcriptomics,,0,2026-11-30T00:26:16Z,3,这是一个面向空间转录组和单细胞分析的工具、模型、数据集和教程的精选资源清单，但缺乏模型训练或Agent实现，属于资源汇总而非核心建模仓库。
+shamsburki/organtox-nam,https://github.com/shamsburki/organtox-nam,Python,0,2026-12-05T22:26:17Z,8,该仓库系统评估虚拟细胞基座模型CellGemma在人类器官毒性预测中的失败模式，直接面向虚拟细胞模型与单细胞/空间组学数据，但侧重基准测试而非模型训练或Agent实现。
+Sandeep-Hipparagi/cellgym,https://github.com/Sandeep-Hipparagi/cellgym,Python,0,2026-12-05T18:46:04Z,9,CellGym 是一个基于 CellGemma 生物基座模型和强化学习的虚拟实验室，用于模拟单细胞药物筛选、CRISPR 靶点发现等实验协议，直接面向虚拟细胞和细胞系统建模。
+tobias-weiss-ai-xr/eyetracking-research,https://github.com/tobias-weiss-ai-xr/eyetracking-research,Python,0,2026-12-05T18:10:16Z,0,该仓库是眼动追踪研究论文的整理与检索工具，与单细胞/空间组学、生物基座模型、虚拟细胞等课题方向完全无关。
+rbr7/rbr7,https://github.com/rbr7/rbr7,,0,2026-12-05T06:04:36Z,2,这是一个个人学术主页/简历仓库，虽提及虚拟细胞和生物基座模型等研究兴趣，但无任何模型、代码或数据集实现，与课题核心方向无直接可复用价值。
+prazg/Histology_FM_Portal,https://github.com/prazg/Histology_FM_Portal,Python,0,2026-12-04T15:19:32Z,2,该仓库是组织病理学基础模型和细胞表型模型的图形前端，主要面向组织切片图像分析，不涉及单细胞/空间组学数据或生物基座模型/Agent的构建，与课题方向关联度低。
+rollroyces/rollroyces,https://github.com/rollroyces/rollroyces,Python,0,2026-12-04T08:17:58Z,1,这是一个个人GitHub主页/简历仓库，展示作者在mRNA设计、cfDNA癌症检测和AI工具方面的工作，与虚拟细胞/单细胞基座模型方向无关。
+Sun-lab/STpath-CRC,https://github.com/Sun-lab/STpath-CRC,Python,0,2026-12-03T21:42:16Z,4,该仓库利用组织病理学基础模型和XGBoost预测结直肠癌H&E图像中的细胞类型比例，虽涉及空间转录组和细胞类型，但核心是图像-转录组映射的机器学习流程，而非单细胞/空间组学的生物基座模型、细胞大语言模型或生物Agent。
+absentia-labs/disease-geometry,https://github.com/absentia-labs/disease-geometry,Python,0,2026-12-03T16:26:24Z,9,该仓库基于单细胞基座模型Polygene构建疾病-细胞状态统计流形，实现细胞状态转换与疾病轨迹的几何建模，与虚拟细胞/基座模型方向高度契合。
+Anusree-J/cldn18-isoform-sensitization,https://github.com/Anusree-J/cldn18-isoform-sensitization,Python,0,2026-12-03T15:58:40Z,3,该仓库是癌症药物重定位研究，使用单细胞和基座模型进行CLDN18.2调控分析，但核心是药物靶点发现而非虚拟细胞/器官建模。
+enhansome/enhansome-computational-biology,https://github.com/enhansome/enhansome-computational-biology,,0,2026-12-03T09:01:38Z,4,这是一个计算生物学资源汇总仓库，虽涵盖单细胞基座模型和Agent条目，但本质是清单而非模型实现，与课题核心匹配度有限。
+LEEGIYEONG/anndata-cellgemma,https://github.com/LEEGIYEONG/anndata-cellgemma,Python,0,2026-12-03T08:29:33Z,9,该仓库提供Scanpy与CellGemma基座模型的桥接工具，支持单细胞数据预处理、扰动预测、解码器校准及通路分析，直接面向单细胞基座模型应用。
+Catchxu/scCAFM,https://github.com/Catchxu/scCAFM,Python,0,2026-12-03T02:34:00Z,9,scCAFM 是一个基于单细胞RNA-seq的因果感知基座模型，可推断细胞特异性基因调控网络并学习细胞/基因表征，支持细胞类型注释、扰动预测等，与虚拟细胞建模高度相关。
+shinitks/nicheformer-zero-shot-evaluation,https://github.com/shinitks/nicheformer-zero-shot-evaluation,Jupyter Notebook,0,2026-12-02T18:46:20Z,8,该仓库基于Nicheformer单细胞与空间组学基座模型，对Visium和Xenium空间转录组数据进行零样本评估，验证其恢复组织域和跨平台细胞状态的能力，直接服务于虚拟细胞/器官建模中的细胞表征与空间域识别。
+dylantirandaz/sceb-mcv,https://github.com/dylantirandaz/sceb-mcv,Python,0,2026-12-02T18:19:05Z,2,这是一个scRNA-seq UMI去噪工具，属于常规单细胞分析预处理方法，不涉及基座模型、大语言模型或Agent，与虚拟细胞/器官建模方向无关。
+OrestegaoLin/Awesome-Agent-Papers,https://github.com/OrestegaoLin/Awesome-Agent-Papers,,0,2026-12-02T17:00:32Z,0,该仓库是通用LLM Agent论文资源清单，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+enhansome/enhansome-bio-agent-skills,https://github.com/enhansome/enhansome-bio-agent-skills,,0,2026-12-02T11:33:15Z,6,这是一个生物医学AI Agent技能（SKILL.md）的精选资源库，涵盖单细胞分析等类别，但主要是资源清单而非模型训练/推理代码，与虚拟细胞/基座模型方向部分相关。
+minibelfast/Cross-Cancer-Variational-Autoencoder,https://github.com/minibelfast/Cross-Cancer-Variational-Autoencoder,Python,0,2026-12-01T10:51:49Z,6,CC-VAE 是一个跨癌症单细胞与空间组学整合的变分自编码器，面向细胞表征与批次整合，但非基座模型或生物大语言模型，建模能力偏弱。
+WrenOswin/Benchmark-study-of-Foundation-models-v-s-Baselines-Computational-Genomics-,https://github.com/WrenOswin/Benchmark-study-of-Foundation-models-v-s-Baselines-Computational-Genomics-,Jupyter Notebook,0,2026-11-30T11:14:22Z,6,这是一个零样本基准测试，系统比较六种单细胞基础模型与简单基线在多个任务上的表现，虽不提供新模型，但为细胞基座模型评估提供了可复用的基准框架。
+bprathamesh20/ai-jobs-uk-netherlands-visa-sponsors,https://github.com/bprathamesh20/ai-jobs-uk-netherlands-visa-sponsors,Python,0,2026-12-05T23:38:51Z,0,该仓库是英国与荷兰AI/ML岗位的招聘信息汇总，与虚拟细胞、单细胞组学或生物基座模型完全无关。
+arashmparsa/arashmparsa,https://github.com/arashmparsa/arashmparsa,Python,0,2026-12-05T23:23:27Z,0,这是一个个人GitHub主页/简历仓库，展示作者对多个开源项目的bug修复贡献，与虚拟细胞、单细胞基座模型或生物Agent方向无关。
+CodeCrazeCodeCrazeDev/aean-private,https://github.com/CodeCrazeCodeCrazeDev/aean-private,Python,0,2026-12-05T22:44:46Z,0,该仓库是面向创业智能/经济生态的AI Agent参考实现，与单细胞、空间组学、虚拟细胞/器官及生物基座模型完全无关。
+tianxinghu/GNEval-benchmark,https://github.com/tianxinghu/GNEval-benchmark,Python,0,2026-12-05T16:10:12Z,6,GNEval 是一个评估单细胞基座模型基因嵌入推断基因网络的基准工具，虽不直接构建虚拟细胞或Agent，但为细胞表征模型提供下游评估，方法可迁移。
+RasaKh/RasaKh,https://github.com/RasaKh/RasaKh,,0,2026-12-05T15:15:58Z,2,个人简历仓库，仅提及一个单细胞重分析项目，无基座模型/Agent/虚拟细胞建模内容。
+Clifford-Swartz/cyto-zstack,https://github.com/Clifford-Swartz/cyto-zstack,Python,0,2026-12-05T14:57:07Z,2,该仓库聚焦3D细胞病理Z-stack的压缩存储与流式读取，属于数字病理图像处理工具，不涉及单细胞/空间组学数据、细胞基座模型或生物Agent建模，与课题方向无关。
+Marin-Kitagawa/agent-skills,https://github.com/Marin-Kitagawa/agent-skills,Python,0,2026-12-05T12:16:22Z,2,这是一个通用的Agent技能集合仓库，包含207个技能，其中仅有少量基因组学/生物信息学技能，未聚焦单细胞/空间组学、生物基座模型或虚拟细胞建模，与课题核心方向关联微弱。
+shamsburki/cisprotect,https://github.com/shamsburki/cisprotect,Python,0,2026-12-05T08:58:58Z,7,该仓库基于CellGemma基座模型对肾单细胞/类器官数据进行药物重定位与AKI逆转分析，核心是应用而非构建细胞基座模型，但涉及单细胞表征与状态转换，方法可迁移。
+HarshJindia/single-cell-foundation-model-benchmark,https://github.com/HarshJindia/single-cell-foundation-model-benchmark,,0,2026-12-05T03:25:08Z,6,该仓库是单细胞RNA-seq数据上细胞类型注释的基座模型基准测试，涉及PCA、scVI、scGPT和Geneformer，虽聚焦细胞表征但缺乏模型训练或Agent实现，偏向评估而非建模。
+liyan24/OpenAI4S-Medical,https://github.com/liyan24/OpenAI4S-Medical,Python,0,2026-12-05T02:57:47Z,4,OpenAI4S 是一个通用科学智能体框架，虽内置单细胞分析技能，但并非面向虚拟细胞/基座模型/生物大语言模型的核心工具，仅作为可迁移的Agent基础设施。
+edmundman/cellgemma-age,https://github.com/edmundman/cellgemma-age,Python,0,2026-12-05T01:09:42Z,8,基于CellGemma基座模型对单细胞PBMC数据进行虚拟扰动与衰老时钟筛选，构建细胞状态转换与虚拟细胞仿真建模框架。
+spacenship/newDailyArxiv,https://github.com/spacenship/newDailyArxiv,Python,0,2026-12-04T23:27:26Z,0,该仓库是自动抓取arXiv论文的每日论文列表，内容为药物发现相关论文，与虚拟细胞/单细胞基座模型方向无关。
+nminusonee/cellgemma-diagnostics,https://github.com/nminusonee/cellgemma-diagnostics,Python,0,2026-12-04T21:12:13Z,4,该仓库是对Google CellGemma单细胞基座模型的诊断与故障模式审计工具，虽涉及单细胞基座模型评估，但核心是模型校准与解码稳定性测试，而非构建或应用虚拟细胞/器官建模方法。
+aws-samples/sample-industry-accelerators-for-aws-quick,https://github.com/aws-samples/sample-industry-accelerators-for-aws-quick,TypeScript,0,2026-12-04T18:17:13Z,2,这是一个AWS Quick的行业加速器示例仓库，提供MCP服务器部署框架，其中生命科学加速器涉及单细胞分析环境，但核心是基础设施集成而非细胞基座模型或虚拟细胞建模。
+LakiAo/LakiAo,https://github.com/LakiAo/LakiAo,,0,2026-12-04T14:56:27Z,0,这是一个个人GitHub主页README，仅展示个人简介、研究兴趣和技能图标，不包含任何模型、代码或数据集，与虚拟细胞/单细胞基座模型方向无关。
+danielchen26/teddy_mm,https://github.com/danielchen26/teddy_mm,Python,0,2026-12-04T14:28:42Z,1,该仓库是TEDDY单细胞模型的可审计性/决策层诊断工具，聚焦CRISPR敲除下蛋白响应可恢复性验证，不涉及虚拟细胞/器官、基座模型或生物Agent建模。
+AncientG7eek/IMC_toolbox_MSc,https://github.com/AncientG7eek/IMC_toolbox_MSc,Python,0,2026-12-04T14:23:03Z,2,该仓库是成像质谱流式（IMC）数据整理与临床分类工具，不涉及单细胞/空间组学基座模型或虚拟细胞建模，与课题方向无关。
+FretchIZ/agentic-coding-chatbot,https://github.com/FretchIZ/agentic-coding-chatbot,TypeScript,0,2026-12-04T14:12:52Z,2,这是一个通用AI编程助手平台，仅提及单细胞基座模型作为子模块，但无具体实现细节，与课题核心方向关联极弱。
+wtbxsjy/my_skills,https://github.com/wtbxsjy/my_skills,Python,0,2026-12-04T06:04:00Z,0,该仓库是 Claude Code 环境 Skills/插件/设置的管理集合，与单细胞、空间组学、生物基座模型或虚拟细胞方向完全无关。
+Premchandyadav369/AETHER,https://github.com/Premchandyadav369/AETHER,HTML,0,2026-12-04T04:01:47Z,2,该仓库是AI药物发现平台，聚焦分子生成、蛋白质-配体相互作用和PK/PD数字孪生，不涉及单细胞/空间组学、细胞基座模型或虚拟细胞/器官建模，与课题方向无关。
+purnimahg/immune-data-gate,https://github.com/purnimahg/immune-data-gate,,0,2026-12-04T01:59:45Z,2,该仓库是面向临床免疫学数据集的AI就绪性评估项目，不涉及单细胞/空间组学建模、生物基座模型或Agent，仅做元数据质量检查，与课题核心方向无关。
+liuyaojialiuyaojia/Awesome-Position-Papers,https://github.com/liuyaojialiuyaojia/Awesome-Position-Papers,Python,0,2026-12-04T01:36:10Z,0,该仓库是AI/ML领域立场论文的精选列表，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+UCLA-Ritz-Lab/pd-causality,https://github.com/UCLA-Ritz-Lab/pd-causality,R,0,2026-12-04T01:23:45Z,0,该仓库使用孟德尔随机化研究DNA甲基化与帕金森病的因果关系，不涉及单细胞/空间组学、细胞基座模型或生物大语言模型，与课题方向无关。
+anas-rz/keras-bio,https://github.com/anas-rz/keras-bio,Python,0,2026-12-04T00:01:51Z,4,Keras-Bio 是一个在 Keras 3 中统一封装蛋白质、DNA 和结构基座模型的库，目前不涉及单细胞/空间组学，但未来计划支持 Geneformer/scGPT，方法可迁移。
+royerlab/preprints,https://github.com/royerlab/preprints,,0,2026-12-03T20:40:27Z,2,该仓库是Royer实验室预印本列表，主要涉及显微成像、细胞追踪和斑马鱼发育图谱，与单细胞/空间组学生物基座模型或Agent方向关联微弱。
+davide-raciti/davide-raciti,https://github.com/davide-raciti/davide-raciti,,0,2026-12-03T19:45:58Z,7,个人主页，其中包含一个LLM多智能体框架CellAgent的复现项目，用于自动化单细胞RNA-seq分析，与课题方向相关但深度有限。
+ms6124/ml4fg,https://github.com/ms6124/ml4fg,Python,0,2026-12-03T19:36:43Z,4,该仓库学习用于视网膜细胞类型注释的紧凑基因面板，属于常规单细胞分类任务，不涉及基座模型、大语言模型或虚拟细胞建模。
+jaylin0418/CPSC-545-Final-Project,https://github.com/jaylin0418/CPSC-545-Final-Project,Python,0,2026-12-03T19:05:58Z,6,该仓库对单细胞基座模型（scGPT、Geneformer、UCE）进行逐层线性探针评测，比较其与PCA等基线在细胞类型、蛋白丰度等预测上的表现，属于基座模型评估分析，而非模型训练或Agent实现。
+ujjwalpatil/devops-study,https://github.com/ujjwalpatil/devops-study,,0,2026-12-03T18:59:21Z,0,该仓库是DevOps/云基础设施/平台工程的面试指南，与虚拟细胞、单细胞组学或生物基座模型完全无关。
+vvchung/ReGemma,https://github.com/vvchung/ReGemma,Jupyter Notebook,0,2026-12-03T18:33:16Z,8,ReGemma 基于 CellGemma 细胞语言模型，对乳腺癌单细胞图谱进行药物重定位虚拟筛选，核心面向单细胞转录组与细胞基座模型推理应用。
+Nanboy-Ronan/awesome-medical-ai-papers,https://github.com/Nanboy-Ronan/awesome-medical-ai-papers,Python,0,2026-12-03T18:09:31Z,2,这是一个医学AI论文汇总清单，涵盖医学影像、临床NLP等，但不涉及单细胞/空间组学、虚拟细胞或生物基座模型，与课题方向无关。
+bontasr/scientific-agent-skills,https://github.com/bontasr/scientific-agent-skills,Python,0,2026-12-03T13:24:19Z,4,这是一个面向多学科科研的Agent技能库，虽包含单细胞RNA-seq等生物信息学技能，但并非聚焦虚拟细胞/器官或生物基座模型，属于边缘相关。
+vivmuk/cellgemma-nerve-repair,https://github.com/vivmuk/cellgemma-nerve-repair,Python,0,2026-12-03T10:36:00Z,7,该仓库利用CellGemma基座模型对周围神经修复中的施万细胞进行零样本虚拟细胞扰动筛选与校准审计，聚焦细胞状态与迁移/髓鞘化权衡，但对象为特定组织修复而非虚拟器官/类器官，且未提供新模型训练或Agent实现。
+mehrdad-shoeibi/mehrdad-shoeibi,https://github.com/mehrdad-shoeibi/mehrdad-shoeibi,Python,0,2026-12-03T08:31:21Z,2,这是一个个人学术主页仓库，展示研究者简历与论文列表，虽涉及单细胞与转录组基座模型评估，但无任何模型、代码或数据集实现，与课题核心方向关联极弱。
+jlshen025/competition_solutions,https://github.com/jlshen025/competition_solutions,Python,0,2026-12-03T04:02:31Z,0,该仓库是多个计算机视觉/自然语言处理/物理模拟等竞赛的代码合集，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+stillme/research-monitor-plugin,https://github.com/stillme/research-monitor-plugin,,0,2026-12-03T02:45:00Z,2,这是一个文献监控插件的安装与使用说明，虽覆盖单细胞基座模型领域，但本身不提供模型、训练代码或Agent实现，与课题核心无关。
+GMGloeb/myelin-regeneration-cellgemma,https://github.com/GMGloeb/myelin-regeneration-cellgemma,Python,0,2026-12-03T00:19:56Z,7,该仓库利用CellGemma基座模型对脱髓鞘/多发性硬化单细胞数据进行细胞状态推断与药物筛选，属于基座模型应用而非训练，但对象和方法与课题高度相关。
+enhansome/ultimate-enhansome,https://github.com/enhansome/ultimate-enhansome,,0,2026-12-02T23:42:21Z,0,这是一个自动生成的各类awesome清单的索引仓库，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+OGMLab/PDAC_HISTOPATHOLOGY,https://github.com/OGMLab/PDAC_HISTOPATHOLOGY,Jupyter Notebook,0,2026-12-02T23:19:03Z,2,该仓库是PDAC组织病理AI与单细胞RNA-seq分析流水线，聚焦常规差异分析、聚类和细胞通讯，不涉及生物基座模型、细胞大模型或虚拟细胞建模。
+Yihe-Yang/IBD-single-cell-atlas,https://github.com/Yihe-Yang/IBD-single-cell-atlas,Python,0,2026-12-02T21:45:46Z,4,该仓库是IBD单细胞整合与注释的代码快照，涉及scGPT基准测试，但核心是常规scanpy流程与数据整合，未实现或提供可复用的细胞基座模型、生物大语言模型或Agent，且数据与模型权重不公开。
+enhansome/enhansome-ai-for-science,https://github.com/enhansome/enhansome-ai-for-science,,0,2026-12-02T21:21:35Z,2,这是一个AI for Science的通用资源清单，涵盖文献搜索、数据分析和科研Agent技能，但未聚焦单细胞/空间组学、虚拟细胞或生物基座模型，与课题核心方向关联微弱。
+NMinster/Virtual_Cell,https://github.com/NMinster/Virtual_Cell,Python,0,2026-12-05T13:43:45Z,8,该仓库构建卵巢特异性单细胞基座模型，以虚拟细胞挑战为模板，面向卵巢单核/空间组学数据，实现从数据整理到基座模型训练与评估的完整流程，与虚拟细胞/器官建模高度相关。
+MichaLie/ai-tools-for-research,https://github.com/MichaLie/ai-tools-for-research,Python,0,2026-12-02T20:14:08Z,2,这是一个面向科研的AI工具清单，涵盖通用助手、搜索、写作等，与单细胞/空间组学基座模型、虚拟细胞或生物Agent无直接关联。
+GMGloeb/ketosis-sglt2-cancer,https://github.com/GMGloeb/ketosis-sglt2-cancer,Python,0,2026-12-02T19:47:47Z,6,该仓库利用CellGemma单细胞基座模型进行SGLT2抑制与生酮代谢扰动的癌症转录组预测，面向单细胞表征与药物反应建模，但核心是癌症代谢研究而非虚拟细胞/器官或发育系统。
+enhansome/enhansome-Awesome-RL-for-LRMs,https://github.com/enhansome/enhansome-Awesome-RL-for-LRMs,,0,2026-12-02T18:17:36Z,0,该仓库是强化学习用于大型推理模型的论文与项目汇总，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+enhansome/enhansome-ChatGPT-repositories,https://github.com/enhansome/enhansome-ChatGPT-repositories,,0,2026-12-02T15:50:55Z,0,这是一个ChatGPT相关开源仓库的精选资源清单，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+teslajoy/omicstra,https://github.com/teslajoy/omicstra,Python,0,2026-12-02T15:37:36Z,8,omicstra 是一个多智能体 MCP 服务器，用于空间生物学中跨模态嵌入对齐与证据路由，基于空间转录组和 H&E 数据，但核心是方法评估而非细胞基座模型或虚拟细胞建模。
+enhansome/enhansome-biological-image-analysis,https://github.com/enhansome/enhansome-biological-image-analysis,,0,2026-12-02T15:17:27Z,1,这是一个生物图像分析工具和资源的汇总清单，聚焦于显微镜图像处理与分割，不涉及单细胞/空间组学数据、细胞基座模型或生物大语言模型，与课题方向无关。
+enhansome/enhansome-conformal-prediction,https://github.com/enhansome/enhansome-conformal-prediction,,0,2026-12-02T14:25:21Z,0,该仓库是共形预测（conformal prediction）的资源清单，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+deepbio-lab/biofm-hub,https://github.com/deepbio-lab/biofm-hub,,0,2026-12-02T14:09:40Z,6,这是一个按证据等级整理的生物基座模型资源清单，涵盖单细胞、空间组学、虚拟细胞等方向，但本身是资源汇总而非模型或代码实现。
+enhansome/enhansome-healthcare,https://github.com/enhansome/enhansome-healthcare,,0,2026-12-02T13:58:41Z,0,这是一个医疗健康开源软件资源清单，涵盖EHR、影像等，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+elham715/elham715,https://github.com/elham715/elham715,,0,2026-12-02T13:41:36Z,2,这是一个个人AI研究者的GitHub主页/项目汇总，涉及癌症ML和LLM工程，但无单细胞/空间组学基座模型或虚拟细胞建模实现，与课题方向关联微弱。
+SJT503/tbi-geneformer-foundation-model,https://github.com/SJT503/tbi-geneformer-foundation-model,Python,0,2026-12-02T13:03:13Z,9,该仓库提供基于Geneformer微调的单细胞基座模型NeuroInjury-FM，用于跨物种脑损伤胶质微环境重塑建模，包含训练、校准、OOD评估和空间分析代码，核心面向单细胞/空间组学的细胞状态与跨物种建模。
+YaojieZhang/Lung_stack,https://github.com/YaojieZhang/Lung_stack,Jupyter Notebook,0,2026-12-02T09:51:06Z,7,该仓库基于治疗前样本，利用上下文学习的单细胞大语言模型推断新辅助免疫治疗后的单细胞图谱，直接面向单细胞组学与细胞大模型，但未涉及虚拟器官或发育系统建模。
+naserelmitarget/scFM_Benchmark,https://github.com/naserelmitarget/scFM_Benchmark,Jupyter Notebook,0,2026-12-02T07:50:01Z,8,该仓库在昇腾NPU上部署并基准测试Geneformer、scGPT、Stack、Tahoe-x1等单细胞基座模型，用于基因扰动、疾病状态预测和细胞状态分析，直接面向虚拟细胞建模与单细胞基座模型应用。
+combioconference/bibm2026-workshop,https://github.com/combioconference/bibm2026-workshop,,0,2026-12-02T05:03:32Z,2,这是一个关于单细胞和空间组学算法分析的会议/研讨会页面，非代码仓库，与生物基座模型、细胞大模型或Bio Agent方向无直接关联。
+fransdany/Figure-1-single-cell-foundation-model,https://github.com/fransdany/Figure-1-single-cell-foundation-model,Python,0,2026-12-02T04:14:20Z,2,该仓库仅提供生成论文图1的脚本，用于比较单细胞基座模型的评估策略，不包含模型或分析实现，与课题核心方向关联极弱。
+QMuLab/OSpaedia.org,https://github.com/QMuLab/OSpaedia.org,R,0,2026-12-02T02:44:51Z,5,OSpaedia是骨肉瘤单细胞/空间组学数据库与可视化平台，虽涉及单细胞和空间数据，但核心是数据浏览与常规分析，而非细胞基座模型或虚拟细胞建模，仅其关联的微调单细胞基座模型项目略有相关。
+shnksi/learn-bio-ml,https://github.com/shnksi/learn-bio-ml,HTML,0,2026-12-02T00:18:45Z,4,这是一个面向程序员的生物机器学习课程仓库，涵盖单细胞VAE、空间图、对比对齐等主题，但以教学为主，非面向虚拟细胞/器官的基座模型或Agent实现。
+jia-jing-zhang-dev/AI-Vision-Biomedical-Analytics-Platform,https://github.com/jia-jing-zhang-dev/AI-Vision-Biomedical-Analytics-Platform,Python,0,2026-12-01T23:49:24Z,2,这是一个面向显微镜图像的白细胞分类与分割的深度学习Web应用，属于常规单细胞图像分析，不涉及单细胞/空间组学数据、生物基座模型或虚拟细胞建模。
+pleiadian53/tabular-icl-lab,https://github.com/pleiadian53/tabular-icl-lab,Jupyter Notebook,0,2026-12-01T22:52:31Z,5,该仓库研究表格基础模型与上下文学习在科学数据上的应用，首个应用是单细胞扰动响应预测，但核心是通用表格学习而非细胞基座模型或虚拟细胞建模。
+YutongLei2020/YutongLei2020,https://github.com/YutongLei2020/YutongLei2020,,0,2026-12-01T22:24:47Z,1,个人简历仓库，仅提及一个单细胞文献RAG项目，与虚拟细胞/基座模型/Agent核心方向无关。
+UgoBruzadin/portfolio,https://github.com/UgoBruzadin/portfolio,JavaScript,0,2026-12-01T20:48:14Z,2,该仓库是计算神经科学家的个人简历与项目集，核心为EEG神经数据与视觉解码，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+omar-merhebi/omar-merhebi,https://github.com/omar-merhebi/omar-merhebi,,0,2026-12-01T20:30:51Z,0,个人学术主页，聚焦细胞成像与图像处理基础设施，不涉及单细胞/空间组学基座模型或生物Agent。
+unaite-bio/virtual-tissue,https://github.com/unaite-bio/virtual-tissue,Jupyter Notebook,0,2026-12-01T16:30:03Z,8,构建从H&E、Visium、PhenoCycler等不完整空间多组学重建细胞级虚拟组织的多模态模型，核心面向空间转录组与虚拟组织建模，但尚未提供训练代码或实现。
+Great-sophie/Great-sophie,https://github.com/Great-sophie/Great-sophie,,0,2026-12-01T14:44:20Z,3,该仓库是个人学术主页，主要聚焦计算病理学、病理基础模型和空间生物学，虽涉及空间组学但核心是组织图像而非单细胞/虚拟细胞建模，与课题方向关联较弱。
+bioinformatics-hub/transcriptomics-scaling-reproducibility,https://github.com/bioinformatics-hub/transcriptomics-scaling-reproducibility,Python,0,2026-12-01T12:42:44Z,8,该仓库复现单细胞基座模型的规模定律研究，提供训练与下游评估代码，核心面向单细胞转录组基座模型，与课题高度相关。
+saezlab/saezlab.org,https://github.com/saezlab/saezlab.org,TypeScript,0,2026-12-01T12:16:28Z,0,这是一个实验室网站项目，基于Astro构建，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+AmierHan030121/scientific-agent-skills,https://github.com/AmierHan030121/scientific-agent-skills,Python,0,2026-12-01T06:38:01Z,4,这是一个面向多学科科研的177个Agent技能库，虽包含单细胞RNA-seq等生物信息学技能，但并非聚焦虚拟细胞/器官或生物基座模型，属于通用科研Agent工具集。
+IGBIllinois/Biocluster-claude,https://github.com/IGBIllinois/Biocluster-claude,Python,0,2026-12-01T06:27:18Z,0,该仓库是伊利诺伊大学IGB生物集群的运维技能包，记录分区、模块、数据库路径等集群使用规则，与虚拟细胞/单细胞基座模型等课题方向无关。
+Rook1echen/arxiv-daily,https://github.com/Rook1echen/arxiv-daily,Python,0,2026-11-30T21:05:50Z,0,该仓库是网络安全渗透测试方向的论文与代码汇总，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+Biodyn-AI/lador,https://github.com/Biodyn-AI/lador,Python,0,2026-11-30T18:04:45Z,9,Lador 是一个基于人类单细胞 RNA 数据训练的掩码表达双线性 Transformer 基座模型家族（18M-1.13B 参数），提供训练、评估与推理代码，并支持从权重中提取基因调控网络，直接契合单细胞基座模型与细胞表征建模方向。
+yashshere889/scfm-interp,https://github.com/yashshere889/scfm-interp,Python,0,2026-11-30T17:40:43Z,6,该仓库是单细胞基座模型可解释性审计实验框架，通过SAE和CRISPRi探针检验UCE、scGPT等模型是否编码基因调控，虽非直接构建基座模型，但深度聚焦单细胞基座模型内部机制分析，方法可迁移。
+bioconductor-source/imageFeatureTCGA,https://github.com/bioconductor-source/imageFeatureTCGA,R,0,2026-11-30T17:00:08Z,2,该仓库提供TCGA组织病理图像的细胞分割和嵌入数据访问，与单细胞/空间组学及生物基座模型方向无关。
+Xydik1otto/algorithms-code-archive,https://github.com/Xydik1otto/algorithms-code-archive,Python,0,2026-11-30T16:43:49Z,0,该仓库是通用算法与数据结构实现索引，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+kang6002/ImperialBioHack,https://github.com/kang6002/ImperialBioHack,Python,0,2026-11-30T11:36:15Z,4,基于单细胞转录组和Geneformer基座模型进行药物靶点排序的流水线，虽涉及细胞表征但核心是靶点发现而非虚拟细胞/器官建模或细胞状态转换。
+Geongyu/Geongyu.github.io,https://github.com/Geongyu/Geongyu.github.io,HTML,0,2026-11-30T09:50:31Z,0,这是一个机器学习研究者的个人主页/简历仓库，不包含任何与虚拟细胞、单细胞组学或生物基座模型相关的代码或资源。
+AI-SysBio/POMA,https://github.com/AI-SysBio/POMA,Python,0,2026-11-30T08:28:07Z,7,POMA 是一个面向生物基座模型的多模态概率对齐与推理框架，在 scGPT 等单细胞模型上验证了条件推断与不确定性量化，但核心对象偏多模态生物数据而非专一单细胞/虚拟细胞建模。
+Levi-Ackman/SimCE,https://github.com/Levi-Ackman/SimCE,Python,0,2026-11-30T08:09:14Z,0,该仓库是面向EEG精神分裂症分类的模型，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+EdisonTKPcom/Awesome-Craft-DNA,https://github.com/EdisonTKPcom/Awesome-Craft-DNA,Python,0,2026-11-30T01:40:21Z,2,这是一个DNA/基因组/合成生物学的开源工具清单，涵盖比对、变异检测、组装等，与单细胞基座模型/虚拟细胞方向无关。
+Shajo777/shajo777.github.io,https://github.com/Shajo777/shajo777.github.io,CSS,0,2026-11-30T00:27:15Z,0,这是一个用于搭建个人学术主页的Quarto网站模板，与虚拟细胞、单细胞组学或生物基座模型等课题完全无关。
+bobyu89/skill-bank,https://github.com/bobyu89/skill-bank,Python,0,2026-11-30T00:22:19Z,0,这是一个通用的SKILL收藏库，涵盖学术写作、护理、医学论文等，与虚拟细胞、单细胞组学或生物基座模型无关。
+pleiadian53/pleiadian53,https://github.com/pleiadian53/pleiadian53,,0,2026-11-29T23:28:54Z,6,该仓库是研究者主页，展示多个与单细胞扰动响应生成建模、动作算子、Agentic工作流相关的项目，虽非单一仓库但核心方向与课题高度相关，且包含可迁移的建模思路。
+mertydn/olit-thesis,https://github.com/mertydn/olit-thesis,,0,2026-11-29T22:00:45Z,4,Olit 是一个在 Galaxy 平台浏览器端运行的 AI 辅助分析代理，专注于工作流生成与可视化，不涉及单细胞/空间组学基座模型或虚拟细胞建模。
+liranmao/spatial-omics-methods-catalog,https://github.com/liranmao/spatial-omics-methods-catalog,Python,0,2026-11-29T19:43:55Z,4,这是一个空间组学计算方法目录网站，虽涉及空间组学但仅为方法清单，无模型实现，与虚拟细胞/基座模型方向关联弱。
+isaiahakinwumiju-web/Imperial-BioHack-Helius-Track,https://github.com/isaiahakinwumiju-web/Imperial-BioHack-Helius-Track,Python,0,2026-11-29T19:36:42Z,7,该仓库利用单细胞IBD图谱和Helical单细胞基座模型（Geneformer/TranscriptFormer）进行基因靶点排序，核心是细胞状态建模与虚拟敲除，但面向药物靶点而非虚拟细胞/器官或发育系统。
+thanhnguyen77-cr/IBD-BioHACK-Helical,https://github.com/thanhnguyen77-cr/IBD-BioHACK-Helical,Python,0,2026-11-29T11:19:27Z,6,基于IBD单细胞图谱和Helical基座模型进行药物靶点排序，涉及细胞表征与扰动筛选，但核心是靶点发现而非虚拟细胞/器官建模。
+Churmann/biohack-helical,https://github.com/Churmann/biohack-helical,Jupyter Notebook,0,2026-11-29T10:28:59Z,4,该仓库主要是一个IBD靶点排序挑战赛提交，附带一个基于Geneformer/scGPT的单细胞嵌入评估小工具，与虚拟细胞/基座模型方向关联较弱。
+amarcos20/amarcos20,https://github.com/amarcos20/amarcos20,TypeScript,0,2026-12-05T22:30:49Z,1,这是一个个人简历/主页仓库，展示作者在生物信息学、基因组学和AI方面的技能，与虚拟细胞/单细胞基座模型方向无关。
+boreas121/HGSF,https://github.com/boreas121/HGSF,Python,0,2026-12-05T10:21:12Z,4,HGSF是一个面向空间转录组数据缺失视图补全的深度学习方法，虽涉及空间组学，但核心是数据补全而非细胞基座模型或虚拟细胞建模。
+chunhaoguo/ccrcc-tls-foundation-benchmark,https://github.com/chunhaoguo/ccrcc-tls-foundation-benchmark,Python,0,2026-12-04T11:24:21Z,2,该仓库是病理基础模型在ccRCC空间转录组中检测TLS点的基准测试代码，不涉及细胞基座模型、生物大语言模型或虚拟细胞建模，仅用冻结特征做分类评估，与课题核心方向关联微弱。
+DavyFangyx/MultiMed_CONCH,https://github.com/DavyFangyx/MultiMed_CONCH,Python,0,2026-12-04T02:06:08Z,3,CONCH 是面向组织病理学的视觉-语言基础模型，不涉及单细胞/空间组学数据或虚拟细胞/器官建模，仅部分方法思路可迁移。
+minorllama/ml-notebooks,https://github.com/minorllama/ml-notebooks,Jupyter Notebook,0,2026-12-03T21:37:46Z,2,该仓库是机器学习与神经网络的杂项实验集，仅含一个空间转录组分类示例和DNA基础模型微调，与虚拟细胞/生物基座模型核心方向关联极弱。
+yingheng-wang/MARF,https://github.com/yingheng-wang/MARF,Python,0,2026-12-03T18:06:55Z,6,MARF 是一个从 H&E 组织学图像预测全切片空间转录组的流匹配模型，虽涉及空间组学但非单细胞基座模型或虚拟细胞方向，方法可迁移性中等。
+enhansome/enhansome-pathology,https://github.com/enhansome/enhansome-pathology,,0,2026-12-03T10:09:43Z,0,该仓库是数字病理学工具和模型的资源清单，聚焦组织切片图像分析，与单细胞/空间组学基座模型、虚拟细胞等课题无关。
+ale2sia-g/SFUMATO,https://github.com/ale2sia-g/SFUMATO,Jupyter Notebook,0,2026-12-03T10:02:50Z,4,SFUMATO 是一个面向空间转录组的贝叶斯概率聚类与可视化工具，虽涉及空间组学但聚焦于聚类和可视化，不涉及生物基座模型、大语言模型或Agent建模。
+DMCB-GIST/ContexST,https://github.com/DMCB-GIST/ContexST,Python,0,2026-12-03T07:37:43Z,8,ContexST 是一个基于大规模空间转录组数据预训练的细胞表征基座模型，支持细胞类型注释、组织/器官级预测等下游任务，与虚拟细胞/器官建模方向高度相关。
+enhansome/enhansome-image-registration,https://github.com/enhansome/enhansome-image-registration,,0,2026-12-03T05:21:30Z,0,该仓库是图像配准领域的论文与资源汇总列表，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+rohaansk/just-enough-tools,https://github.com/rohaansk/just-enough-tools,Python,0,2026-12-03T00:24:24Z,0,这是一个AI Agent工具目录与最小工具选择器，与单细胞/空间组学、生物基座模型或虚拟细胞建模完全无关。
+enhansome/enhansome_ai_agents,https://github.com/enhansome/enhansome_ai_agents,,0,2026-12-02T23:36:15Z,0,这是一个通用AI Agent资源汇总仓库，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+luiscarm9/luiscarm9,https://github.com/luiscarm9/luiscarm9,,0,2026-12-02T22:13:55Z,2,这是一个个人学术主页，展示计算病理学、空间转录组和GNN研究，但无单细胞基座模型或生物Agent实现，与课题核心方向关联弱。
+canwang217/Novae-Lab,https://github.com/canwang217/Novae-Lab,Python,0,2026-12-02T17:28:15Z,6,该仓库是对空间组学基座模型Novae的复现与稳健性分析，包含独立小模型和评估代码，但聚焦于复现验证而非新模型或Agent开发。
+enhansome/enhansome-segment-anything,https://github.com/enhansome/enhansome-segment-anything,,0,2026-12-02T14:10:03Z,0,该仓库是Segment Anything模型在计算机视觉领域的论文与项目汇总清单，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+enhansome/enhansome-transformers-in-medical-imaging,https://github.com/enhansome/enhansome-transformers-in-medical-imaging,,0,2026-12-02T10:01:47Z,2,该仓库是医学影像中Transformer方法的综述与资源列表，不涉及单细胞/空间组学、虚拟细胞或生物基座模型，与课题方向无关。
+enhansome/enhansome-Awesome-Medical-Dataset,https://github.com/enhansome/enhansome-Awesome-Medical-Dataset,,0,2026-12-02T09:30:23Z,0,该仓库是医学影像和电子健康记录数据集的资源清单，不涉及单细胞/空间组学、虚拟细胞或生物基座模型，与课题方向无关。
+SIYIQ/HeteroST,https://github.com/SIYIQ/HeteroST,,0,2026-12-02T06:45:56Z,4,HeteroST 用异构图从 H&E 图像预测空间转录组，涉及空间组学但非基座模型/大模型/Agent，且代码未发布，与课题核心方向关联较弱。
+prazg/prazg,https://github.com/prazg/prazg,,0,2026-12-01T21:37:40Z,0,该仓库是神经外科医生/癌症AI研究者的个人主页，聚焦脑肿瘤影像、放射组学和神经外科AI应用，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+miguelrosell/tileparity,https://github.com/miguelrosell/tileparity,Python,0,2026-12-01T17:33:43Z,3,该仓库是H&E组织切片与空间转录组对齐的平铺工具，用于公平比较图像特征提取器，不涉及单细胞/空间组学的基座模型或生物大语言模型。
+xuanzchen/xuanzchen,https://github.com/xuanzchen/xuanzchen,,0,2026-12-01T07:28:29Z,8,个人主页展示空间多组学分析与科学Agent工作，涉及虚拟组织建模和基座模型，与课题方向高度相关。
+jiahao6635/github-repo-specs-100,https://github.com/jiahao6635/github-repo-specs-100,,0,2026-11-30T14:14:27Z,0,该仓库是100个开源仓库的Markdown技术规格文档集合，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+onion-42/tls-spatial-bulk,https://github.com/onion-42/tls-spatial-bulk,Jupyter Notebook,0,2026-11-30T10:43:05Z,4,该仓库开发了一个基于空间转录组和bulk RNA-seq的TLS（三级淋巴结构）分类模型，虽涉及空间组学但聚焦于特定病理结构检测，而非细胞基座模型、生物大语言模型或虚拟细胞/器官建模。
+HarshJindia/llm_guided_scrna_spatial_mouse_brain,https://github.com/HarshJindia/llm_guided_scrna_spatial_mouse_brain,Jupyter Notebook,0,2026-12-02T16:29:46Z,4,该仓库是结合LLM辅助注释的单细胞与空间转录组分析流程，虽涉及LLM但仅用于注释审查，未构建细胞基座模型或Agent，属于常规单细胞分析pipeline。
+enhansome/enhansome-top-pharma50,https://github.com/enhansome/enhansome-top-pharma50,,0,2026-12-02T12:34:04Z,0,该仓库是制药公司开源软件排行榜，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+TizzuLab/Blockrophage,https://github.com/TizzuLab/Blockrophage,Python,0,2026-12-02T11:06:31Z,1,这是一个巨噬细胞生物学实验课程的教学仓库，包含湿实验协议和基础分析，与虚拟细胞/基座模型方向无关。
+enhansome/enhansome-toolsdk-mcp-registry,https://github.com/enhansome/enhansome-toolsdk-mcp-registry,,0,2026-12-02T07:54:25Z,0,这是一个通用的MCP服务器注册表与网关项目，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+DreamLab-WeiLv/CUGA-Atlas,https://github.com/DreamLab-WeiLv/CUGA-Atlas,Shell,0,2026-12-02T01:47:43Z,2,CUGA-Atlas 是一个以全基因组测序为核心的尿路上皮癌多组学数据资源，虽含少量单细胞数据，但主要面向基因组变异与肿瘤演化，不涉及细胞基座模型或生物大语言模型。
+thirtysix/scView,https://github.com/thirtysix/scView,Python,0,2026-12-05T08:27:43Z,4,scView 是一个带AI助手和溯源功能的单细胞RNA-seq交互式可视化分析工作台，虽涉及AI辅助和细胞注释，但核心是常规分析流水线，未实现生物基座模型、细胞大语言模型或虚拟细胞建模。
+rohithreddyayireddy08-source/Bispec-AI,https://github.com/rohithreddyayireddy08-source/Bispec-AI,Python,0,2026-12-04T08:16:48Z,2,该仓库是双特异性抗体靶点对预测工具，基于单细胞和肿瘤表达数据做靶点组合排序，与虚拟细胞/器官、生物基座模型或生物Agent方向无关。
+jiinheo29/biot6900,https://github.com/jiinheo29/biot6900,Jupyter Notebook,0,2026-12-03T02:28:32Z,2,这是一个生物技术课程作业仓库，涵盖多组学、知识图谱、临床NLP等，仅Module 8涉及单细胞/空间转录组但为常规分析，无基座模型或Agent建模。
+Wang-Cankun/Wang-Cankun,https://github.com/Wang-Cankun/Wang-Cankun,HTML,0,2026-12-01T21:42:12Z,2,这是一个个人学术主页，介绍作者在单细胞/空间组学分析和AI agent方面的研究经历，但仓库本身不包含任何模型、代码或数据集，与虚拟细胞/基座模型课题无直接关联。
+grezoo/AI_delta-p42,https://github.com/grezoo/AI_delta-p42,Python,0,2026-12-05T23:50:38Z,0,该仓库是一个非平衡认知架构的AI研究原型，模拟生物神经机制但完全不涉及单细胞/空间组学数据或生物基座模型，与课题方向无关。
+fbeilstein/bioinformatics,https://github.com/fbeilstein/bioinformatics,HTML,0,2026-12-05T23:49:42Z,2,这是一个生物信息学课程仓库，涵盖单细胞和蛋白语言模型等主题，但仅为教学大纲和讲义链接，无模型或Agent实现，与虚拟细胞/基座模型方向关联很弱。
+ibo-agentic/clock-interp,https://github.com/ibo-agentic/clock-interp,Python,0,2026-12-05T22:38:14Z,0,该仓库是视觉语言模型读钟表错误的机制可解释性研究，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+sghignone/scipapers2md,https://github.com/sghignone/scipapers2md,Shell,0,2026-12-05T22:32:34Z,0,这是一个将科学论文PDF转换为Markdown的Bash工具，与单细胞/空间组学、生物基座模型或虚拟细胞建模完全无关。
+Masmae/paperoftheday,https://github.com/Masmae/paperoftheday,JavaScript,0,2026-12-05T21:19:03Z,2,这是一个每日推荐AI与组学相关论文的网站/工作流，属于论文筛选与摘要工具，不涉及单细胞/空间组学建模、基座模型或Agent实现，与课题核心方向无关。
+btbkhaled/btbkhaled,https://github.com/btbkhaled/btbkhaled,HTML,0,2026-12-05T20:50:21Z,1,这是一个个人简历/作品集仓库，展示临床数据与LLM应用项目，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+mxsp/phonos,https://github.com/mxsp/phonos,Python,0,2026-12-05T19:40:11Z,6,Phonos 是一个自托管的生物AI工作台，集成多种生物模型（含单细胞转录响应模型CellGemma），但核心聚焦蛋白质结构、分子对接与通用Bio-AI编排，而非单细胞/空间组学基座模型或虚拟细胞建模。
+lutu123-web/awesome-mcp-servers-by-category,https://github.com/lutu123-web/awesome-mcp-servers-by-category,,0,2026-12-05T18:12:37Z,0,这是一个MCP服务器分类索引仓库，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+rasberryrabbit/libreOffice_Translator,https://github.com/rasberryrabbit/libreOffice_Translator,Python,0,2026-12-05T16:25:42Z,0,这是一个LibreOffice文本翻译扩展，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+zhenghe-research/zhenghe-research,https://github.com/zhenghe-research/zhenghe-research,,0,2026-12-05T15:55:50Z,0,该仓库是个人简历页，仅包含一个与课题无关的macOS工具项目，不涉及单细胞、空间组学或生物基座模型。
+Abdallah142/math-project---,https://github.com/Abdallah142/math-project---,,0,2026-12-05T14:08:47Z,0,这是一个基于Arduino的便携式气候监测与LED矩阵显示项目，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+julie-elkins/abstention-eval,https://github.com/julie-elkins/abstention-eval,Python,0,2026-12-05T13:43:06Z,0,该仓库是关于大语言模型拒答率评估方法的研究，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+PhilflowIO/PhilflowIO,https://github.com/PhilflowIO/PhilflowIO,Python,0,2026-12-05T13:02:30Z,0,这是一个个人GitHub主页，展示开源贡献和活动统计，与虚拟细胞、单细胞组学或生物基座模型完全无关。
+Caizhaohui/News-Rust-bioinformation,https://github.com/Caizhaohui/News-Rust-bioinformation,Rust,0,2026-12-05T11:52:19Z,2,这是一个Rust生物信息学工具与生态的目录/雷达仓库，覆盖多种组学工具，但核心是资源汇总而非单细胞/空间组学的基座模型或Agent实现，与课题方向关联极弱。
+ibrahimceceli/aegis,https://github.com/ibrahimceceli/aegis,Python,0,2026-12-05T10:14:03Z,0,这是一个利用大语言模型修复Python安全漏洞的本科论文项目，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+astcgt/Tonsil_to_MCL,https://github.com/astcgt/Tonsil_to_MCL,Python,0,2026-12-05T02:40:37Z,2,该仓库是一个扁桃体B细胞与套细胞淋巴瘤的差异调控分析项目，使用单细胞多组学数据但聚焦于癌症调控回路和药物设计，不涉及生物基座模型、细胞大语言模型或Bio Agent建模。
+Mariomsoliman/CS156-Machine-Learning,https://github.com/Mariomsoliman/CS156-Machine-Learning,Jupyter Notebook,0,2026-12-05T01:26:06Z,0,该仓库是心理学课程作业，分析生活习惯与焦虑症状的关系，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+bhuvaneshkarthiknilavalagan/biot6900,https://github.com/bhuvaneshkarthiknilavalagan/biot6900,Jupyter Notebook,0,2026-12-04T20:56:56Z,2,该仓库是生物信息学课程作业合集，涵盖多组学、蛋白语言模型、单细胞与空间组学等模块，但均为教学练习，未构建或实现生物基座模型、细胞大语言模型或生物Agent，与课题核心方向关联薄弱。
+JingfengPan/CellDev-LLM,https://github.com/JingfengPan/CellDev-LLM,Python,0,2026-12-04T19:33:56Z,8,CellDev-LLM 是一个面向线虫胚胎发育的多模态大语言模型框架，利用Gemma 3 4B嵌入预测细胞命运、分裂时间和时间序列，直接服务于细胞动态建模与虚拟细胞方向。
+dubucalma/StructCell,https://github.com/dubucalma/StructCell,HTML,0,2026-12-04T15:32:10Z,4,StructCell 将细胞类型上下文注入蛋白质结构预测，虽涉及单细胞嵌入但核心是蛋白质结构预测，与虚拟细胞/基座模型方向关联较弱。
+Raph-forams/Amphistegina_microbiome_invasion,https://github.com/Raph-forams/Amphistegina_microbiome_invasion,R,0,2026-12-04T14:14:33Z,0,该仓库是特定有孔虫微生物组（16S/18S扩增子）的R分析流程，属于常规生态统计分析，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+dariasimonetti/TokiTori,https://github.com/dariasimonetti/TokiTori,Python,0,2026-12-04T10:55:28Z,0,这是一个基于分层强化学习和SLM的游戏AI项目，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+Jehanfernando02/OptiTrace,https://github.com/Jehanfernando02/OptiTrace,Python,0,2026-12-04T06:32:52Z,0,这是一个面向微服务监控预算分配的运维工具，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+hcchengithub/playground-yr07d3ss,https://github.com/hcchengithub/playground-yr07d3ss,Python,0,2026-12-04T03:35:01Z,0,该仓库是 peforth 2.1.0 Forth 编程语言在 Python 上的实现，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+Shreegowri/biot6900,https://github.com/Shreegowri/biot6900,Jupyter Notebook,0,2026-12-03T22:31:45Z,2,这是一个AI生物技术课程作业仓库，涵盖多组学、蛋白结构、知识图谱和单细胞分析，但仅做常规分析，无基座模型或Agent建模，与课题核心方向关联微弱。
+oeztuerkmehmetali-del/decision-model-benchmark,https://github.com/oeztuerkmehmetali-del/decision-model-benchmark,Python,0,2026-12-03T21:07:42Z,4,该仓库评估预训练决策模型在生物信息学任务中的表现，涉及细胞类型注释，但核心是基准测试而非构建细胞基座模型或Agent，与课题方向关联较弱。
+MuizZer07/MuizZer07,https://github.com/MuizZer07/MuizZer07,,0,2026-12-03T18:53:11Z,4,这是一个个人学术主页，展示了面向转录组学（含单细胞/空间）的Agentic AI工具（如Bio-STEWARD、Bio-Verse），但仓库本身无代码实现，仅作项目索引，与虚拟细胞/基座模型核心方向关联较弱。
+rakesh-vayigandla/biot6900,https://github.com/rakesh-vayigandla/biot6900,Jupyter Notebook,0,2026-12-03T17:45:51Z,2,这是一个生物信息学课程作业仓库，涵盖多组学、蛋白语言模型、知识图谱和单细胞空间组学模块，但以教学和常规分析为主，未实现面向虚拟细胞/器官的基座模型或生物Agent。
+vikkihuangkexin/RESTage,https://github.com/vikkihuangkexin/RESTage,R,0,2026-12-03T17:34:46Z,7,RESTage 是一个基于单细胞转录组的多任务Transformer框架，用于识别衰老免疫韧性标志物，虽非通用细胞基座模型，但方法可迁移至细胞状态建模。
+Drashti662002/biot6900,https://github.com/Drashti662002/biot6900,Jupyter Notebook,0,2026-12-03T16:10:41Z,2,该仓库是生物信息学课程作业，涵盖多组学、蛋白语言模型、单细胞空间转录组等模块，但以教学和常规分析为主，未实现生物基座模型、细胞大模型或Bio Agent，与课题核心方向关联薄弱。
+SimonDosda/ottr,https://github.com/SimonDosda/ottr,TypeScript,0,2026-12-03T14:27:41Z,0,这是一个PostgreSQL数据库客户端工具，与单细胞/空间组学、生物基座模型或虚拟细胞等课题完全无关。
+dmstr/neuron-ai-bundle,https://github.com/dmstr/neuron-ai-bundle,PHP,0,2026-12-03T09:14:38Z,0,这是一个Symfony框架的AI聊天与知识库集成包，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+combio-dku/mlbi-workshop,https://github.com/combio-dku/mlbi-workshop,Jupyter Notebook,0,2026-12-03T07:07:21Z,2,该仓库是面向学生的基础机器学习、生物信息学和单细胞RNA-seq分析教学材料，仅涉及常规单细胞分析流程，不涉及生物基座模型、大语言模型或Agent建模，与课题核心方向关联微弱。
+MPIB/sondavi-python,https://github.com/MPIB/sondavi-python,Python,0,2026-12-03T05:43:21Z,0,这是一个从Sondavi调查平台读取问卷数据的Python客户端，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+rashpr88/BRCA,https://github.com/rashpr88/BRCA,Perl,0,2026-12-03T05:27:07Z,2,该仓库是乳腺癌基因优先级排序的PU学习框架，基于蛋白语言模型与PPI网络，不涉及单细胞/空间组学、虚拟细胞或生物基座模型，与课题方向无关。
+cafferychen777/ChatSpatial-Reproducibility,https://github.com/cafferychen777/ChatSpatial-Reproducibility,Python,0,2026-12-02T22:00:04Z,7,该仓库是ChatSpatial空间转录组分析Agent的可复现性实验代码与结果表，核心是面向空间转录组的生物Agent，但缺少模型训练或基座建模，偏重评估与复现。
+enhansome/enhansome-csstuff,https://github.com/enhansome/enhansome-csstuff,,0,2026-12-02T21:49:21Z,0,该仓库是计算机科学通用资源与算法、数据库等主题的汇总清单，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+Raphoo/scale_weight_edits,https://github.com/Raphoo/scale_weight_edits,Python,0,2026-12-02T20:57:05Z,0,该仓库研究大语言模型之间的权重编辑能力，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+enhansome/enhansome-vdj,https://github.com/enhansome/enhansome-vdj,,0,2026-12-02T14:53:56Z,2,这是一个VDJ/HLA免疫组库分析工具与资源的awesome清单，聚焦TCR/BCR序列分析，与单细胞/空间组学基座模型、虚拟细胞或生物大语言模型方向无关。
+chingkheinganba231005/Biology,https://github.com/chingkheinganba231005/Biology,Jupyter Notebook,0,2026-12-02T11:30:20Z,2,这是一个计算生物学教育课程仓库，涵盖单细胞分析等基础内容，但未涉及生物基座模型、大语言模型或Agent，与课题核心方向关联微弱。
+epifaneia/nogum,https://github.com/epifaneia/nogum,HTML,0,2026-12-02T08:24:25Z,0,这是一个桌面角色扮演游戏的编译器与网页应用，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+Chessgeek-svg/Claricyte,https://github.com/Chessgeek-svg/Claricyte,Python,0,2026-12-02T03:44:15Z,2,Claricyte 是一个基于视觉概念瓶颈模型的血细胞形态识别教学工具，面向血液涂片图像而非单细胞/空间组学数据，不涉及生物基座模型或虚拟细胞建模。
+kochj23/GTNWGames,https://github.com/kochj23/GTNWGames,Swift,0,2026-12-01T19:30:32Z,0,这是一个基于Swift的桌面棋牌游戏合集，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+BlueSkyGuardian/atc-sim,https://github.com/BlueSkyGuardian/atc-sim,Python,0,2026-12-01T19:00:38Z,0,这是一个空中交通管制（ATC）扇区模拟器，用于训练和评估ATC智能体，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+koraytaylan/parsek,https://github.com/koraytaylan/parsek,Rust,0,2026-12-01T16:45:52Z,0,该仓库是一个本地运行的发票/账单PDF信息提取工具，与单细胞、空间组学、虚拟细胞或生物基座模型等课题方向完全无关。
+ada-th25/fire-impact-curves,https://github.com/ada-th25/fire-impact-curves,Jupyter Notebook,0,2026-12-01T14:03:03Z,0,该仓库是森林火灾碳损失估算项目，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+Cyberboy22/Agentic-active-learning,https://github.com/Cyberboy22/Agentic-active-learning,Python,0,2026-12-01T11:12:14Z,2,该仓库是面向药物筛选的主动学习与实验方法选择框架，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+tjazhang/medvlm-calib-benchmark,https://github.com/tjazhang/medvlm-calib-benchmark,Python,0,2026-11-30T23:09:44Z,0,该仓库是医学影像（胸片）视觉语言模型的校准基准，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+iMartinDav/Attma-Chatbot,https://github.com/iMartinDav/Attma-Chatbot,TypeScript,0,2026-11-30T20:42:50Z,4,Attma是一个生物研究Agent，支持单细胞atlas分析（scanpy）和变异解读，但核心是通用科研问答与罕见病分析，未聚焦虚拟细胞/基座模型建模。
+KaliNangia/lora-vqa-captioning,https://github.com/KaliNangia/lora-vqa-captioning,Jupyter Notebook,0,2026-11-30T18:30:58Z,0,该仓库是面向航空农田胁迫的LoRA视觉语言模型适配项目，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+julgrandvallet/julgrandvallet,https://github.com/julgrandvallet/julgrandvallet,,0,2026-11-30T17:41:17Z,1,这是一个个人学术主页，展示癌症基因组学与表观组学分析工作，仅涉及常规单细胞RNA-seq分析，无任何生物基座模型、细胞大模型或虚拟细胞建模内容。
+bioconductor-source/immLynx,https://github.com/bioconductor-source/immLynx,R,0,2026-11-30T17:01:14Z,2,immLynx 是面向 TCR 单细胞测序数据的 R 接口工具，整合多种 TCR 分析流程，但与虚拟细胞/器官、生物基座模型或 Bio Agent 方向无关。
+marrkann08-max/100-days-ai-ml,https://github.com/marrkann08-max/100-days-ai-ml,Python,0,2026-11-30T16:36:59Z,0,这是一个计算机学生的30天项目合集，涵盖交通、图像、音频等主题，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+Subhadeep998/Awesome-Biotechnology,https://github.com/Subhadeep998/Awesome-Biotechnology,Python,0,2026-11-30T13:56:40Z,2,这是一个生物技术学习资源精选清单，涵盖课程、数据库和工具，但仅提及单细胞数据库，无任何基座模型、Agent或虚拟细胞建模内容。
+udgamlabs/biocell,https://github.com/udgamlabs/biocell,Python,0,2026-11-30T13:21:17Z,7,BioCell是一个16.3M参数的细胞模型，预测CRISPR扰动下的基因表达变化，面向虚拟细胞建模，但非基于单细胞/空间组学数据，且未涉及基座模型或Agent。
+Sejung98/Jige,https://github.com/Sejung98/Jige,Python,0,2026-11-30T10:40:18Z,2,Jige 是一个面向 HPC 的基因组数据获取与 nf-core 流水线准备工具，不涉及单细胞/空间组学基座模型、细胞大模型或虚拟细胞建模，与课题方向无关。
+RobertT4n/Seq-Browser,https://github.com/RobertT4n/Seq-Browser,,0,2026-11-30T08:09:30Z,3,Seq-Browser 是一个测序方法与分析工具的数据库目录，虽涉及单细胞/空间组学，但仅做资源整理，无细胞基座模型或Agent建模实现。
+fMindstormer/tokcpu,https://github.com/fMindstormer/tokcpu,Python,0,2026-12-04T06:14:15Z,0,该仓库利用Hugging Face tokenizer的合并规则执行图灵机程序，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。
+aZhunnn/bios774-proj3,https://github.com/aZhunnn/bios774-proj3,Python,0,2026-11-29T18:53:25Z,5,这是一个多模态表示学习的AI Agent框架，支持单细胞RNA-ATAC联合嵌入，但重点是通用多模态学习而非细胞基座模型或虚拟细胞建模。
+shafiUIU/NSU-NeuraHack-2026-Preli,https://github.com/shafiUIU/NSU-NeuraHack-2026-Preli,Jupyter Notebook,0,2026-11-29T15:16:57Z,0,该仓库是孟加拉语短信诈骗检测竞赛项目，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+BackofenLab/scLM_annotation_benchmark,https://github.com/BackofenLab/scLM_annotation_benchmark,Python,0,2026-11-29T15:07:26Z,6,该仓库是一个用通用大语言模型和单细胞语言模型进行细胞类型注释的基准测试与注释流水线，涉及细胞表征与LLM应用，但核心是注释评估而非基座模型或虚拟细胞建模。
+SDMuhsin/CoBALT,https://github.com/SDMuhsin/CoBALT,Python,0,2026-11-29T00:15:18Z,0,该仓库是语言模型稀疏低比特压缩方法CoBALT，与单细胞/空间组学、虚拟细胞或生物基座模型无关。
+xaviercallens/SocrateAI-Scientific-OrganonBiosymbolicum,https://github.com/xaviercallens/SocrateAI-Scientific-OrganonBiosymbolicum,TeX,0,2026-12-05T17:39:02Z,4,该仓库是一个神经符号计算生物学协议与验证框架，包含空间转录组学几何堆栈（OrgaCell）和Lean 4形式化标准，但核心是方法学与防泄漏基准，而非面向虚拟细胞/器官的基座模型或生物大语言模型。
+likelet/researchTrack,https://github.com/likelet/researchTrack,HTML,0,2026-12-04T02:07:45Z,2,这是一个胃肠道癌症文献证据图谱网站，汇总临床与分子研究，不涉及单细胞/空间组学建模或生物基座模型/Agent。
+sunpunggi1/auditcell,https://github.com/sunpunggi1/auditcell,Jupyter Notebook,0,2026-12-04T09:25:15Z,6,该仓库是对Google CellGemma虚拟细胞基座模型的审计项目，虽不提供新模型，但深入评估了细胞基座模型在药物扰动、CRISPR等场景下的可靠性，与课题方向相关且方法可借鉴。
+WTLmeta/ToxFM,https://github.com/WTLmeta/ToxFM,Python,0,2026-12-03T06:32:16Z,4,该仓库是药物毒性预测的跨模态基础模型，整合化学结构与LINCS转录组特征，虽涉及转录组学但与单细胞/空间组学、虚拟细胞/器官建模方向关联较弱。
+enhansome/enhansome-agentic-world-modeling,https://github.com/enhansome/enhansome-agentic-world-modeling,,0,2026-12-03T02:31:14Z,0,该仓库是通用智能体世界建模的论文与基准资源清单，不涉及单细胞/空间组学、虚拟细胞或生物基座模型，与课题方向无关。
+enhansome/enhansome-agi-cocosci,https://github.com/enhansome/enhansome-agi-cocosci,,0,2026-12-02T17:45:18Z,0,该仓库是通用人工智能与计算认知科学领域的论文与资源清单，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+n10l/awesome-latest,https://github.com/n10l/awesome-latest,JavaScript,0,2026-12-02T17:37:09Z,0,这是一个泛科技趋势的awesome清单，与单细胞/空间组学、生物基座模型或虚拟细胞方向无关。
+enhansome/enhansome-Awesome-World-Model,https://github.com/enhansome/enhansome-Awesome-World-Model,,0,2026-12-02T13:50:04Z,0,该仓库是自动驾驶/机器人世界模型的论文与资源清单，与单细胞/空间组学、虚拟细胞或生物基座模型完全无关。
+GYeow/vcc2026-perturb-transfer,https://github.com/GYeow/vcc2026-perturb-transfer,Python,0,2026-12-01T09:26:19Z,4,该仓库是虚拟细胞挑战赛的扰动响应预测提交，基于Perturb-seq数据估计基因表达变化，但方法为简单统计响应迁移，未涉及基座模型、大语言模型或Agent建模。
+cat630/embryo-vc-bench,https://github.com/cat630/embryo-vc-bench,Python,0,2026-12-01T06:19:15Z,6,这是一个针对虚拟细胞基准测试的严格预注册评估框架，聚焦于跨图谱细胞状态预测的H2零假设检验，涉及单细胞数据与基础模型适配器，但核心是基准测试而非模型训练或Agent实现。
+suruoxi/WorldModel-VLA-arxiv-daily,https://github.com/suruoxi/WorldModel-VLA-arxiv-daily,Python,0,2026-11-30T20:35:49Z,0,该仓库是World Model与具身AI的arXiv论文列表，聚焦视频生成、自动驾驶、机器人等，与单细胞/空间组学/虚拟细胞等生物方向完全无关。
+abiome-org/sl,https://github.com/abiome-org/sl,Python,0,2026-11-30T16:10:04Z,8,该仓库提供合成致死预测的基座世界模型Principia、跨物种/跨祖先基准SLB及强化学习环境，核心是细胞状态扰动建模与跨物种迁移，与虚拟细胞/基座模型方向高度相关。
+Rishabh-bgp/Rishabh-bgp,https://github.com/Rishabh-bgp/Rishabh-bgp,Python,0,2026-12-05T08:12:12Z,0,这是一个个人简历/作品集仓库，展示AI/ML研究者的项目与技能，与虚拟细胞、单细胞组学或生物基座模型完全无关。
+di-omics/cellgemma-knockdown-check,https://github.com/di-omics/cellgemma-knockdown-check,Python,0,2026-12-02T01:33:47Z,8,该仓库独立测试Google CellGemma细胞基座模型在基因敲低预测上的表现，虽未超越简单平均，但直接涉及单细胞响应预测和虚拟细胞建模，方法轴命中基座模型评估。
+Tlmr/vcc,https://github.com/Tlmr/vcc,Python,0,2026-12-05T15:13:14Z,6,该仓库是虚拟细胞挑战赛的参赛方案，通过跨细胞系转移CRISPRi扰动响应来预测单细胞转录组，虽涉及单细胞和虚拟细胞任务，但核心是响应转移而非基座模型或Agent。
+OscarKrijgsman/CellGemma,https://github.com/OscarKrijgsman/CellGemma,Python,0,2026-12-04T17:10:21Z,8,在Apple Silicon上运行Google CellGemma细胞转录组扰动预测基座模型的推理封装，提供CLI和Web界面，直接面向单细胞转录组响应建模，但无训练代码且非虚拟细胞/器官系统级建模。
+zurek-jiri/LibreOrgan,https://github.com/zurek-jiri/LibreOrgan,C++,0,2026-12-05T20:20:19Z,0,这是一个管风琴采样器软件，与单细胞/空间组学、生物基座模型或虚拟细胞方向完全无关。

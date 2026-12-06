@@ -1,28 +1,28 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/theislab/ReconEval
-- 快照日期: 2026-11-19
-- 快照 commit: [`ec5158101b99`](https://github.com/theislab/ReconEval/commit/ec5158101b991c7bcdf30e1f0324ea1840a98f10)
+- 快照日期: 2026-12-06
+- 快照 commit: [`a2879f7a8cad`](https://github.com/theislab/ReconEval/commit/a2879f7a8cad4a00f98f8846bd11fcb19ebc0c91)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (643 个文件, 29.2 MB)
+## 保留 (723 个文件, 29.7 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 481 | 29.0 MB |
-| 构建/配置 | 82 | 81.0 KB |
-| 文档 | 70 | 77.8 KB |
-| README | 10 | 36.9 KB |
+| 源码 | 522 | 29.3 MB |
+| 文档 | 98 | 206.1 KB |
+| 构建/配置 | 88 | 86.2 KB |
+| README | 15 | 41.7 KB |
 
-按后缀: `.ipynb` 26 (11.8 MB)、`.html` 273 (9.6 MB)、`.js` 48 (5.2 MB)、`.css` 28 (1.6 MB)、`.py` 90 (692.6 KB)、`.yaml` 70 (70.7 KB)、`.rst` 68 (66.7 KB)、`.md` 10 (43.0 KB)、`.sh` 5 (20.3 KB)、`.sbatch` 11 (14.7 KB)、`.bib` 1 (4.0 KB)、`Dockerfile` 1 (3.1 KB)、`Makefile` 2 (2.9 KB)、`pyproject.toml` 1 (2.5 KB)、`无后缀` 1 (1.0 KB)、`.toml` 6 (969 B)、`.txt` 1 (593 B)、`.ini` 1 (278 B)
+按后缀: `.ipynb` 27 (12.1 MB)、`.html` 273 (9.6 MB)、`.js` 48 (5.2 MB)、`.css` 28 (1.6 MB)、`.py` 104 (766.9 KB)、`.rst` 96 (193.3 KB)、`.yaml` 76 (75.0 KB)、`.sbatch` 34 (68.1 KB)、`.md` 15 (47.8 KB)、`.sh` 8 (38.0 KB)、`.bib` 1 (5.6 KB)、`Dockerfile` 1 (4.1 KB)、`Makefile` 2 (2.9 KB)、`pyproject.toml` 1 (2.5 KB)、`无后缀` 1 (1.0 KB)、`.toml` 6 (969 B)、`.txt` 1 (593 B)、`.ini` 1 (278 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (529 个文件, 172.5 MB)
+## 省略 (577 个文件, 174.3 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 529 | 172.5 MB |
+| 后缀不在白名单 | 577 | 174.3 MB |
 
 体积最大的省略文件:
 

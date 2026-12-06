@@ -1,0 +1,78 @@
+# =====================================================================
+# Arm A: scPRINT-2 medium, continued pretraining on the ovary corpus
+# ---------------------------------------------------------------------
+# scPRINT-2 trains through PyTorch Lightning's CLI: `scprint2 fit` takes
+# several --config files that override each other in order, so this file
+# is passed LAST, after the tool's own config/base_v2.yml and
+# config/pretrain_medium.yml (cantinilab/scPRINT-2, November 2026):
+#
+#   scprint2 fit --config <clone>/config/base_v2.yml \
+#                --config <clone>/config/pretrain_medium.yml \
+#                --config {out}/config.yml \
+#                --ckpt_path medium-v2.ckpt
+#
+# The keys below are the ones their docs/pretrain.md shows in the base
+# yaml; anything not listed here keeps the tool's own default. Check the
+# key names against the clone's config/ folder before the first run (the
+# `scprint_training` callback carries lr, schedulers and optimisers and
+# its field names are not documented in pretrain.md).
+#
+# Prerequisites the recipe assumes (docs/first_results_checklist.md 11):
+#   * the dev clone, not only the PyPI package: pretraining functionality
+#     lives in the repo (git clone scPRINT-2, scDataLoader, GRnnData,
+#     benGRN; pip install -e each) -- setup_env.sh --train scprint2 does it;
+#   * a laminDB instance (`lamin init --storage /data/$USER/ovary_fm/lamin
+#     --name ovary_fm --modules bionty`, then `scprint2 easy_setup`), with
+#     the corpus shards registered as one collection (data.collection_name);
+#   * the checkpoint: `hf download jkobject/scPRINT medium-v2.ckpt` (both
+#     scPRINT and scPRINT-2 checkpoints sit on the scPRINT hub page);
+#   * their periodic test() during training reads pre-downloaded test
+#     datasets (their issue #12; files on hf.co/jkobject/scPRINT-2):
+#     point the test paths at those files or disable the test callback.
+# =====================================================================
+plan:
+  arm: A
+  base_checkpoint: "{base_checkpoint}"      # medium-v2 (16 layers, d 512, ~90 M parameters)
+  licence_note: "GPL-3 code; the checkpoints are Apache-2.0 on the hub (model card, 2026-11-04): a derived checkpoint can be released under Apache-2.0 with attribution."
+  loading_note: "load a checkpoint with precpt_gene_emb=None, gene_pos_file=None: the gene embeddings are stored in the weights; call model._rm_genes() for genes the lamin ontology no longer carries"
+
+# --- the Lightning CLI keys (override the tool's own configs) ------------------
+project: ovary_fm_arm_a
+seed_everything: 0
+ckpt_path: "{base_checkpoint}.ckpt"        # continued pretraining: start FROM the public weights
+set_float32_matmul_precision: true
+wandblog: null                              # no wandb on Biowulf; the CSV logger below
+log_freq: 200
+
+trainer:
+  precision: 16-mixed
+  gradient_clip_val: 100
+  log_every_n_steps: 100
+  max_epochs: {epochs}
+  devices: 4                                # one Biowulf A100 node; 1 for the smoke test
+  default_root_dir: "{out}"
+  logger:
+    - class_path: lightning.pytorch.loggers.CSVLogger
+      init_args:
+        save_dir: "{out}/logs"
+
+model:
+  dropout: 0.1
+  transformer: normal                       # flash attention; nhead 8 if a 40 GB card refuses 4 x 128
+  # objective and size come from pretrain_medium.yml (count likelihood on raw counts)
+
+data:
+  organisms:
+    - NCBITaxon:10090                       # mouse first; add NCBITaxon:9606 for the species ablation (KR4)
+  collection_name: ovary_fm_corpus          # the laminDB collection holding data/corpus/qc/*.h5ad (not the held-out shards)
+  how: random expr
+  max_len: 2200
+  weight_scaler: 50
+  gene_position_tolerance: 10000
+  # gene_embeddings: not needed when starting from a checkpoint (stored in the weights)
+
+smoke_test:
+  # before asking for a node: one GPU, the Isola shard only, a few hundred steps
+  devices: 1
+  limit_train_batches: 300
+  collection_name: ovary_fm_isola_only

@@ -8,10 +8,9 @@ component-4 comparisons are paired by image. Saves:
 
 Usage (single pair):
     python -m scripts.eva_critique.train_decoder \
-        --sigmma_config configs/image_pathology_segmentation_per_scale_sigmma.yaml \
+        --sigmma_config configs/image_pathology_task_sigmma.yaml \
         --model sigmma --decoder linear \
-        --data_root ./data --out_root ./outputs/eva_critique \
-        --scale 0
+        --data_root ./data --out_root ./outputs/eva_critique
 """
 
 from __future__ import annotations
@@ -180,7 +179,7 @@ def main():
     ap.add_argument("--sigmma_config", required=True)
     ap.add_argument(
         "--model", required=True,
-        choices=["uni", "sigmma", "sigmma_no_lora", "sigmma_multiscale",
+        choices=["uni", "sigmma", "sigmma_no_lora",
                  "sigmma_mlp_lora",
                  "sigmma_scale_micro", "sigmma_scale_meso", "sigmma_scale_macro",
                  "bleep_uni_ft", "clip_uni_ft", "plip_uni_ft", "omiclip_uni_ft"],
@@ -188,8 +187,6 @@ def main():
     ap.add_argument("--decoder", required=True,
                     choices=["linear", "mlp", "light_unet", "unet_skip",
                              "convdec_image", "convdec_ms"])
-    ap.add_argument("--scale", type=int, default=0,
-                    help="SIGMMA LoRA adapter index (ignored for --model uni).")
     ap.add_argument("--baseline_config_path", default=None,
                     help="Path to the baseline-UNI inference config; required "
                          "when --model is one of *_uni_ft.")
@@ -224,19 +221,11 @@ def main():
         encoder = load_uni(args.sigmma_config, device)
         out_dir = os.path.join(args.out_root, "uni", args.decoder)
     elif args.model == "sigmma":
-        encoder = load_sigmma(args.sigmma_config, device, scale_idx=args.scale)
-        # `encoder.name` is "sigmma_scale{N}" for per_scale=true configs
-        # (multi-adapter routing) and "sigmma_shared_lora" for per_scale=false
-        # (single shared adapter). Use the wrapper name so the on-disk layout
-        # reflects which LoRA topology we actually loaded.
+        encoder = load_sigmma(args.sigmma_config, device)
         out_dir = os.path.join(args.out_root, encoder.name, args.decoder)
     elif args.model == "sigmma_no_lora":
-        encoder = load_sigmma(args.sigmma_config, device, scale_idx=0)
+        encoder = load_sigmma(args.sigmma_config, device)
         out_dir = os.path.join(args.out_root, "sigmma_no_lora", args.decoder)
-    elif args.model == "sigmma_multiscale":
-        from scripts.eva_critique.models import load_sigmma_multiscale
-        encoder = load_sigmma_multiscale(args.sigmma_config, device)
-        out_dir = os.path.join(args.out_root, "sigmma_multiscale", args.decoder)
     elif args.model in ("sigmma_scale_micro", "sigmma_scale_meso", "sigmma_scale_macro"):
         from scripts.eva_critique.models import load_sigmma_scale_grid
         scale_idx = {"sigmma_scale_micro": 0,
@@ -246,10 +235,9 @@ def main():
         out_dir = os.path.join(args.out_root, encoder.name, args.decoder)
     elif args.model == "sigmma_mlp_lora":
         # MLP-LoRA SIGMMA: same loader as `sigmma`, but the config points at
-        # a checkpoint trained with LoRA on attention+MLP layers. We pick
-        # scale 2 (macro) since that has been the best per-scale row.
-        encoder = load_sigmma(args.sigmma_config, device, scale_idx=args.scale)
-        out_dir = os.path.join(args.out_root, f"sigmma_mlp_lora_s{args.scale}", args.decoder)
+        # a checkpoint trained with LoRA on attention+MLP layers.
+        encoder = load_sigmma(args.sigmma_config, device)
+        out_dir = os.path.join(args.out_root, "sigmma_mlp_lora", args.decoder)
     else:
         if args.baseline_config_path is None:
             raise SystemExit(
@@ -384,7 +372,7 @@ def main():
     )
     with open(os.path.join(out_dir, "summary.json"), "w") as f:
         json.dump({"best_val_dice": best_val, "model": args.model,
-                   "decoder": args.decoder, "scale": args.scale,
+                   "decoder": args.decoder,
                    "max_steps": args.max_steps, "lr": args.lr,
                    "seed": args.seed}, f, indent=2)
     print(f"[done] {out_dir}  best Dice={best_val:.4f}")

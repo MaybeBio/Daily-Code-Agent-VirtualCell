@@ -1,0 +1,4 @@
+# Linux / WSL2 only. torch 2.7.0 is what llm-foundry 0.22 (used by tahoe-x1 1.0.0) allows;
+# the cu128 build is needed for RTX 50xx (Blackwell) GPUs.
+--index-url https://download.pytorch.org/whl/cu128
+torch==2.7.0

@@ -45,9 +45,6 @@ Figures:
 
 ## Knobs
 
-- `--scale`: which SIGMMA LoRA adapter to activate (0=micro, 1=meso, 2=macro).
-  Default 0 — cell segmentation is a per-cell task, so micro is the natural
-  fixed scale to compare per-tile attention/feature maps with UNI.
 - `--max_steps` / `--lr` / `--seed`: held identical across all (model × decoder)
   pairs by the jobscript so component-4 deltas are paired by image.
 

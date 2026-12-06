@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/unaite-bio/virtual-tissue
-- 快照日期: 2026-11-22
-- 快照 commit: [`b630013f9879`](https://github.com/unaite-bio/virtual-tissue/commit/b630013f9879d26a31a8c46a3e2e34f7191e1bf2)
+- 快照日期: 2026-12-06
+- 快照 commit: [`898cc58af4c7`](https://github.com/unaite-bio/virtual-tissue/commit/898cc58af4c78a1a305b53c853dd2d99dbba8136)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (18 个文件, 247.1 KB)
+## 保留 (25 个文件, 269.8 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 构建/配置 | 6 | 136.0 KB |
-| 文档 | 7 | 60.7 KB |
+| 文档 | 8 | 62.2 KB |
 | 源码 | 4 | 46.1 KB |
-| README | 1 | 4.3 KB |
+| README | 7 | 25.5 KB |
 
-按后缀: `.yml` 4 (135.0 KB)、`.md` 7 (64.9 KB)、`.ipynb` 1 (46.1 KB)、`.yaml` 1 (555 B)、`pyproject.toml` 1 (455 B)、`无后缀` 1 (66 B)、`.py` 3 (63 B)
+按后缀: `.yml` 4 (135.0 KB)、`.md` 14 (87.6 KB)、`.ipynb` 1 (46.1 KB)、`.yaml` 1 (555 B)、`pyproject.toml` 1 (455 B)、`无后缀` 1 (66 B)、`.py` 3 (63 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

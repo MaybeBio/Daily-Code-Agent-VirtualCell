@@ -3,8 +3,6 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torchvision.transforms import Resize
 
-from .models_image_backbones import set_lora_adapter
-
 from .layers_graph import GRAPHLayer, READOUTLayer
 
 class sigmma(nn.Module):
@@ -126,13 +124,6 @@ class sigmma(nn.Module):
         if self.use_imagenet_norm:
             x1 = (x1 - self.mean_rgb) / self.std_rgb
 
-        # If multi-adapter LoRA is configured, pick the first adapter for the
-        # single forward. Single-adapter and no-LoRA cases leave the model
-        # untouched.
-        adapter_names = getattr(self.image_encoder, "lora_adapter_names", None)
-        if adapter_names:
-            set_lora_adapter(self.image_encoder, adapter_names[0])
-
         with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=x1.is_cuda):
             tokens_all = self.image_encoder.model.forward_features(x1)  # (B, num_prefix+P^2, D)
         # UNI v1: num_prefix=1 (CLS), patch_size=16; UNI2-h: num_prefix=9 (CLS+8 reg), patch_size=14
@@ -225,9 +216,6 @@ class sigmma(nn.Module):
             )
         if self.use_imagenet_norm:
             x1 = (x1 - self.mean_rgb) / self.std_rgb
-        adapter_names = getattr(self.image_encoder, "lora_adapter_names", None)
-        if adapter_names:
-            set_lora_adapter(self.image_encoder, adapter_names[0])
         with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=x1.is_cuda):
             tokens_all = self.image_encoder.model.forward_features(x1)
         num_prefix = int(getattr(self.image_encoder.model, "num_prefix_tokens", 1))
@@ -262,9 +250,6 @@ class sigmma(nn.Module):
             )
         if self.use_imagenet_norm:
             x1 = (x1 - self.mean_rgb) / self.std_rgb
-        adapter_names = getattr(self.image_encoder, "lora_adapter_names", None)
-        if adapter_names:
-            set_lora_adapter(self.image_encoder, adapter_names[0])
         with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=x1.is_cuda):
             tokens_all = self.image_encoder.model.forward_features(x1)
         num_prefix = int(getattr(self.image_encoder.model, "num_prefix_tokens", 1))

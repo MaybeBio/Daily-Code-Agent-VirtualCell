@@ -1,21 +1,26 @@
 /**
  * bio_extension.ts
- * Native Pi Agent Extension registering 3 strictly blinded local bioinformatics tools:
- *   - search_db  : CellMarker 2.0 (Normal) + PanglaoDB hypergeometric enrichment with K & PMID counts
- *   - query_expr : Active positive/negative marker expression verification against cluster_expr SQLite
- *   - top_genes  : Top specificity-ranked (pct_in - pct_out) or expression-ranked genes
+ * Native Pi Agent Extension registering 4 strictly blinded local bioinformatics tools:
+ *   - search_db            : CellMarker 2.0 (Normal) + PanglaoDB hypergeometric enrichment with K & PMID counts
+ *   - query_expr           : Active positive/negative marker expression verification against cluster_expr SQLite
+ *   - top_genes            : Top specificity-ranked (pct_in - pct_out) or expression-ranked genes
+ *   - screen_lineage_panel : Tissue-adaptive database-mined pan-lineage conflict & artifact screen
  *
- * Run with `--no-builtin-tools -ne -e D:\探索\tools\bio_extension.ts` for 100% airtight blinding
+ * Run with `--no-builtin-tools -ne -e ./tools/bio_extension.ts` for 100% airtight blinding
  * (the model physically cannot read benchmark_answer_key.csv or run arbitrary shell commands).
  */
 import { execFileSync } from "node:child_process";
+import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 
-const BIO_TOOLS_PY = "D:\\探索\\tools\\bio_tools.py";
+const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
+const BIO_TOOLS_PY = process.env.BIO_TOOLS_PY || path.resolve(THIS_DIR, "bio_tools.py");
+const PYTHON_BIN = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
 
 function runBioTool(args: string[]): string {
-	return execFileSync("python", [BIO_TOOLS_PY, ...args], {
+	return execFileSync(PYTHON_BIN, [BIO_TOOLS_PY, ...args], {
 		encoding: "utf-8",
 		maxBuffer: 4 * 1024 * 1024,
 	});

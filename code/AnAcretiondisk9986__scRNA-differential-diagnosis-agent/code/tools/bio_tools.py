@@ -29,8 +29,9 @@ import math
 import os
 import sqlite3
 from collections import defaultdict
+from pathlib import Path
 
-BASE = r"D:\探索"
+BASE = os.environ.get("SCDDX_ROOT", str(Path(__file__).resolve().parent.parent))
 BENCH_DIR = os.path.join(BASE, "benchmark")
 DB_PATH = os.environ.get("BIO_SANDBOX_DB", os.path.join(BENCH_DIR, "bio_sandbox.sqlite"))
 BLINDED_JSON = os.environ.get("BIO_BLINDED_JSON", os.path.join(BENCH_DIR, "benchmark_cases_blinded.json"))

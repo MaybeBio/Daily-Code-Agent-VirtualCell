@@ -1,0 +1,33 @@
+# Kumo-S + cellular prior with 5' bias and FFPE decay, arm NL44 (paper): the S44 tasks with 5' bias and FFPE decay in the prior.
+# Checkpoints after 625 updates (10,000 stream tasks) and 2,500 updates (40,000).
+kind: kumo
+output: ../../../runs/tabular/kumo_small_nl44
+model:
+  weights: small                    # released Kumo-Tabular small v1.0.0
+stream:
+  kind: cellular
+  prior: ../../prior/five_prime_ffpe.yaml   # relative to this file
+  task_stream_seed: 62244
+  root_start: 62200000
+  curriculum_offset: 10000          # every dataset at the end of the CellPFN curriculum (age targets, 8K panels)
+  num_tasks: 40000                  # 2,500 updates
+replay:                            # TabICL-prior tables (mix_scm), the same 10,000 for every run
+  seed: 71301
+  per_update: 4
+optimization:                      # run_tabicl_cpt.py / run_kumo_cpt.py defaults of the paper's runs
+  tasks_per_update: 16              # stream tasks per update (then 4 replay tasks)
+  lr: 3.0e-5                        # peak learning rate
+  warmup_fraction: 0.05             # 125 linear warm-up updates of 2,500, then cosine to min_lr_ratio
+  min_lr_ratio: 0.0
+  weight_decay: 0.0
+  betas: [0.9, 0.999]
+  gradient_clip_norm: 1.0
+  seed: 42
+milestones: [10000, 40000]   # stream tasks; checkpoints/<kind>_cpt_ep<N>.(ckpt|pt) at update N / 16
+deterministic: false                # true: deterministic kernels, bitwise-repeatable (the paper: false)
+recovery_every: 50                  # updates between recovery.pt writes (resume: scpfn train --resume)
+producers:                          # spawned simulator workers; numpy BLAS threads as in the paper (PCA views)
+  workers: 8
+  replay_workers: 2
+  ahead: 8
+  blas_threads: 8

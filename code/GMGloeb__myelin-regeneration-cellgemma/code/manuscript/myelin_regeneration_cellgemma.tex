@@ -1,0 +1,210 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+
+\emergencystretch=3em
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+
+\title{\textbf{Single-Cell Foundation Modeling Deconvolves Pro-Remyelinating Activity, Sterol Enzyme Selectivity, and Clemastine-Associated Pyroptosis in Human Multiple Sclerosis Contexts}}
+
+\author{Garrett M. Gloeb\\
+\small University of Nebraska Medical Center, Omaha, NE, USA}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pharmacological promotion of oligodendrocyte precursor cell (OPC) maturation remains an urgent unmet need in multiple sclerosis (MS). Although clinical and preclinical screens identified clemastine fumarate, benztropine, bazedoxifene, miconazole, sobetirome, and bexarotene as remyelinating candidates converging partly on 8,9-unsaturated sterol biosynthesis via emopamil-binding protein (EBP), the clinical TRAP-MS platform trial revealed that clemastine accelerates disability progression in progressive MS by triggering P2RX7/ATP-dependent inflammasome pyroptosis. Here we apply zero-shot single-cell foundation model perturbation inference (\texttt{google/cellgemma-e4b}, 76 deterministic runs) across human relapsing-remitting MS (RRMS) and secondary progressive MS (SPMS) patient iPSC-derived OPCs (\texttt{GSE330029}), human myelinated brain organoids (\texttt{GSE297672}), ATP-primed human myeloid macrophages (\texttt{GSE268150}), and reactive human astrocytes (\texttt{GSE298674}), integrated with 18,127-gene CRISPR knockdown phenocopy and pH 7.4 \texttt{AutoDock Vina v1.2.7} docking across human EBP (\texttt{PDB 6OHT}), M1 muscarinic receptor (\texttt{CHRM1}, \texttt{PDB 5CXV}), and CYP51A1 (\texttt{PDB 3LD6}). Across 24 compounds profiled in RRMS OPCs, dimethyl fumarate ($+0.2718$, NRF2 $+0.0762$), tamoxifen ($+0.2228$), JNJ-47965567 ($+0.2176$), and sobetirome ($+0.2121$) coupled immature progenitor exit (\textit{SOX4}/\textit{SOX11}/\textit{PTPRZ1} suppression) with anti-pyroptotic transcriptional polarity relative to clinical TRAP-MS pyroptosis (\texttt{GSE268150}: $r = -0.1045$ to $-0.0554$). Across four independent human neural baselines, sobetirome consistently restored healthy OPC transcripts ($r = +0.0451 \pm 0.0226$, $p = 0.028$) and opposed pyroptosis ($r = -0.0557 \pm 0.0273$, $p = 0.027$), while aligning across 18,127 genes with both \textit{EBP} ($r = +0.460$) and \textit{LINGO1} ($r = +0.369$) knockdowns. Structure-based docking resolved sterol-pocket selectivity for TASIN-1 (EBP $-8.86$ vs. CHRM1 $-7.38$~kcal/mol) and bazedoxifene (EBP $-8.12$ vs. CHRM1 $-7.53$~kcal/mol) relative to muscarinic-biased benztropine ($-10.44$ CHRM1), whereas clemastine aligned genetically with \textit{CYP51A1}/\textit{LSS} knockdowns rather than \textit{CHRM1} ($r = -0.098$). Finally, co-administering the brain-penetrant P2RX7 antagonist JNJ-47965567 or the NLRP3 inhibitor MCC950 with clemastine reversed clemastine's alignment with \texttt{GSE268150} clinical pyroptosis in both RRMS OPCs ($+0.0122 \to -0.1307$, $p_{\mathrm{perm}} = 0.001$; MCC950 $-0.0499$) and ATP-primed human myeloid cells ($+0.0013 \to -0.0621$; MCC950 $-0.0545$), nominating targeted combinatorial buffers for clinical remyelination.
+\end{abstract}
+
+\section{Introduction}
+Loss of myelin sheaths and failure of endogenous oligodendrocyte precursor cell (OPC) differentiation underlie progressive neuroaxonal degeneration and irreversible disability in multiple sclerosis (MS) and leukodystrophies. High-throughput phenotypic screening identified muscarinic antagonists such as clemastine fumarate~\cite{mei2014clemastine} and benztropine~\cite{deshmukh2013benztropine}, the selective estrogen receptor modulators (SERMs) bazedoxifene and tamoxifen~\cite{rankin2019bazedoxifene}, the antifungal azole miconazole and corticosteroid clobetasol~\cite{najm2015miconazole}, the retinoid X receptor gamma (RXR$\gamma$) agonist bexarotene~\cite{huang2011rxrg}, the CNS-selective thyroid hormone $\beta$ agonist sobetirome~\cite{hartley2019sobetirome}, and AMPK-activating metformin~\cite{neumann2019metformin} as candidate promoters of OPC maturation. Subsequent biochemical lipidomics established that many structurally unrelated remyelination hits inhibit sterol biosynthetic enzymes—particularly emopamil-binding protein (EBP, $\Delta^8,\Delta^7$-sterol isomerase) and lanosterol 14$\alpha$-demethylase (CYP51A1)—causing accumulation of pro-myelinating 8,9-unsaturated sterol intermediates~\cite{hubler2018sterols,long2019ebp,strushkevich2010cyp51}.
+
+Clinical translation has nonetheless revealed profound safety and lineage liabilities. Whereas clemastine fumarate modestly improved visual evoked potential latency in relapsing-remitting MS (RRMS) in the ReBUILD crossover trial~\cite{green2017rebuild}, evaluation in the progressive MS TRAP-MS platform trial was halted early because clemastine accelerated disability progression~\cite{kocot2025trapms}. Cerebrospinal fluid proteomics and mechanistic follow-up demonstrated that clemastine acts with extracellular adenosine triphosphate (ATP) on P2RX7-expressing myeloid macrophages and human oligodendrocytes to trigger inflammasome activation and pyroptotic cell death~\cite{kocot2025trapms}. Simultaneously, human myelinated brain organoids with integrated microglia~\cite{lange2025organoids}, patient-derived iPSC-OPC cohorts spanning aging, RRMS, and secondary progressive MS (SPMS)~\cite{dierckx2026opc}, and reactive astrocyte datasets~\cite{gse298674astro} now provide human empirical transcriptomic anchors for evaluating candidate therapeutics across multiple CNS lineages.
+
+Zero-shot single-cell foundation models such as \texttt{CellGemma} predict genome-wide transcriptional responses conditioned on exact cellular expression states and chemical structures~\cite{cellgemma2026}. Here we test whether zero-shot modeling conditioned on human RRMS/SPMS OPCs, demyelinated brain organoids, ATP-primed myeloid macrophages, and reactive astrocytes distinguishes pro-remyelinating agents by sterol/EBP versus muscarinic mechanisms, resolves why clinical agents provoke or evade pyroptosis toxicity, and predicts rational combinatorial rescues using P2RX7 or NLRP3 inflammasome blockade.
+
+\section{Methods}
+
+\subsection{Chemical Library Construction and Cheminformatics Auditing}
+A 24-compound chemical perturbation panel representing six mechanistic classes was compiled from PubChem canonical SMILES and standardized with RDKit after retaining the largest desalted organic fragment (Table~\ref{tab:library}). The panel included four clinical muscarinic or histamine receptor agents (clemastine, benztropine, oxybutynin, quetiapine), six EBP/CYP51 8,9-unsaturated sterol modulators (TASIN-1, bazedoxifene, tamoxifen, U18666A, miconazole, ketoconazole), four nuclear-receptor and thyroid OPC drivers (sobetirome, liothyronine, bexarotene, T0901317), four Wnt/tankyrase, AMPK, and NAD-sirtuin modulators (XAV939, clobetasol, metformin, nicotinamide), four inflammasome/P2RX7 or ER-stress buffers (CNS-penetrant P2RX7 antagonist JNJ-47965567, NLRP3 inhibitor MCC950, dimethyl fumarate, tauroursodeoxycholic acid [TUDCA]), and two negative demyelination or pyroptosis controls (cuprizone and ATP). Twenty-three of 24 compounds carried zero PAINS structural alerts; ketoconazole (retained as the \texttt{PDB 3LD6} co-crystal standard) carried one expected piperazinyl-aniline PAINS flag.
+
+\begin{table}[H]
+\centering
+\caption{Cheminformatics descriptors and RRMS patient OPC transcriptional module shifts ($\log_2\text{FC}$ residuals) for the 24-compound library.}
+\label{tab:library}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textbf{Compound} & \textbf{Mechanistic Class} & \textbf{Conc. ($\mu$M)} & \textbf{MW (Da)} & \textbf{QED} & \textbf{Prog. Exit} & \textbf{NRF2 Cyto.} & \textbf{Oligo/ECM} & \textbf{Safety Score} \\
+\midrule
+Dimethyl fumarate & Pyroptosis/Glial Buffer & 10.0 & 144.13 & 0.400 & $+0.1544$ & $+0.0762$ & $+0.0411$ & $+0.2718$ \\
+Tamoxifen & Sterol (EBP/CYP51) & 1.0 & 371.52 & 0.451 & $+0.1579$ & $+0.0228$ & $+0.0422$ & $+0.2228$ \\
+JNJ-47965567 & Pyroptosis/Glial Buffer & 1.0 & 488.66 & 0.534 & $+0.1064$ & $+0.0257$ & $+0.0855$ & $+0.2176$ \\
+Cuprizone & Negative Demyel/Pyro & 100.0 & 278.36 & 0.597 & $+0.1824$ & $+0.0162$ & $+0.0587$ & $+0.2175$ \\
+Bexarotene & Nuclear/Thyroid/Sirtuin & 1.0 & 348.49 & 0.727 & $+0.1328$ & $+0.0512$ & $+0.0333$ & $+0.2173$ \\
+Sobetirome & Nuclear/Thyroid/Sirtuin & 0.1 & 328.41 & 0.834 & $+0.1569$ & $+0.0190$ & $+0.0362$ & $+0.2121$ \\
+Liothyronine & Nuclear/Thyroid/Sirtuin & 0.05 & 650.98 & 0.427 & $+0.1475$ & $0.0000$ & $+0.0603$ & $+0.2077$ \\
+Nicotinamide & Wnt/AMPK/Metabolic & 1000.0 & 122.13 & 0.577 & $+0.1723$ & $+0.0190$ & $+0.0206$ & $+0.1969$ \\
+Clemastine & Muscarinic/Histamine & 1.0 & 343.90 & 0.723 & $+0.0934$ & $0.0000$ & $+0.0997$ & $+0.1931$ \\
+Metformin & Wnt/AMPK/Metabolic & 100.0 & 129.17 & 0.282 & $+0.1495$ & $+0.0209$ & $+0.0424$ & $+0.1929$ \\
+TUDCA & Pyroptosis/Glial Buffer & 100.0 & 499.71 & 0.398 & $+0.2030$ & $0.0000$ & $+0.0216$ & $+0.1876$ \\
+ATP & Negative Demyel/Pyro & 1000.0 & 507.18 & 0.197 & $+0.1008$ & $0.0000$ & $+0.0792$ & $+0.1800$ \\
+Clobetasol & Wnt/AMPK/Metabolic & 1.0 & 410.91 & 0.686 & $+0.1622$ & $+0.0538$ & $0.0000$ & $+0.1764$ \\
+Miconazole & Sterol (EBP/CYP51) & 1.0 & 416.13 & 0.462 & $+0.0882$ & $+0.0539$ & $+0.0200$ & $+0.1621$ \\
+Bazedoxifene & Sterol (EBP/CYP51) & 0.5 & 470.61 & 0.331 & $+0.1340$ & $0.0000$ & $+0.0229$ & $+0.1569$ \\
+U18666A & Sterol (EBP/CYP51) & 1.0 & 387.61 & 0.583 & $+0.0918$ & $0.0000$ & $+0.0572$ & $+0.1339$ \\
+MCC950 & Pyroptosis/Glial Buffer & 1.0 & 404.49 & 0.726 & $+0.0991$ & $0.0000$ & $+0.0178$ & $+0.1169$ \\
+Benztropine & Muscarinic/Histamine & 1.5 & 307.44 & 0.829 & $+0.0686$ & $0.0000$ & $+0.0365$ & $+0.1050$ \\
+Ketoconazole & Sterol (EBP/CYP51) & 1.0 & 531.44 & 0.455 & $+0.0814$ & $0.0000$ & $+0.0162$ & $+0.0975$ \\
+Oxybutynin & Muscarinic/Histamine & 5.0 & 357.49 & 0.601 & $+0.0977$ & $0.0000$ & $0.0000$ & $+0.0684$ \\
+TASIN-1 & Sterol (EBP/CYP51) & 0.5 & 352.50 & 0.836 & $+0.0557$ & $+0.0134$ & $-0.0254$ & $+0.0437$ \\
+XAV939 & Wnt/AMPK/Metabolic & 1.0 & 312.32 & 0.879 & $0.0000$ & $0.0000$ & $+0.0219$ & $+0.0219$ \\
+Quetiapine$^*$ & Muscarinic/Histamine & 1.0 & 383.52 & 0.805 & $0.0000$ & $0.0000$ & $0.0000$ & $0.0000$ \\
+T0901317$^*$ & Nuclear/Thyroid/Sirtuin & 1.0 & 481.34 & 0.627 & $0.0000$ & $0.0000$ & $0.0000$ & $0.0000$ \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{2pt}\footnotesize $^*$Quetiapine (41 genes) and T0901317 (5 genes) generated sparse all-positive residual outputs and were omitted from centered rankings.
+\end{table}
+
+\subsection{Empirical Human Cohorts and Baseline Construction}
+Four empirical human transcriptomic cohorts were downloaded from NCBI GEO and processed with explicit contrast sign verification. First, \texttt{GSE330029} ($n = 108$ total iPSC-derived OPCs after removing two author-excluded replicates: 32 healthy control, 32 RRMS, and 35 SPMS libraries; 17,518 expressed genes) provided donor-averaged CPM baselines (\texttt{RRMS\_OPC}, \texttt{SPMS\_OPC}, and \texttt{Ctrl\_OPC}) plus the healthy OPC restoration vector (\texttt{Ctrl} minus \texttt{RRMS/SPMS}, 8,536 genes at $p < 0.05$)~\cite{dierckx2026opc}. Second, \texttt{GSE297672} ($n = 33$ human myelinated brain organoids with integrated microglia across batches PS-13893 and PS-22410) provided the post-lysolecithin demyelinated organoid baseline (\texttt{Demyel\_Organoid}), pooled within-batch remyelination-versus-demyelination differential expression (30,442 genes; 3,569 at $p < 0.05$; sterol markers \textit{HMGCR} $+0.698$ and \textit{CYP51A1} $+0.418$), and 1~$\mu$M clemastine-versus-DMSO treatment response (29,720 genes; 1,955 at $p < 0.05$)~\cite{lange2025organoids}. Third, \texttt{GSE268150} ($n = 9$ primary human monocyte-derived macrophages at 3~h and 6~h plus THP-1 cells treated with control, ATP, or ATP plus clemastine; 14,189 genes; 496 at paired $p < 0.05$) yielded the ATP-primed myeloid baseline (\texttt{ATP\_Myeloid}) and the clinical TRAP-MS pyroptosis toxicity signature (\texttt{ATP+CLM} vs. \texttt{ATP})~\cite{kocot2025trapms}. Fourth, \texttt{GSE298674} ($n = 6$ human iPSC-derived astrocytes; 20,794 genes; 5,187 at $p < 0.05$) yielded the \texttt{shCtrl} reactive astrocyte baseline (\texttt{Reactive\_Astrocyte}) and \textit{shCLCN2}-mediated astrocyte remyelination signature~\cite{gse298674astro}.
+
+\subsection{Zero-Shot Foundation Model Perturbation Design and Scoring}
+Deterministic local inference (\texttt{google/cellgemma-e4b}~\cite{cellgemma2026}, temperature $0.0$, seed 42, maximum 256 new tokens) was performed across 76 runs. Stage 1A profiled all 24 compounds on \texttt{RRMS\_OPC} (\texttt{tahoe} decoder, 19,720 genes, target sum 2200). Stage 1B evaluated four mechanistic anchors (clemastine, bazedoxifene, TASIN-1, sobetirome) across \texttt{SPMS\_OPC}, \texttt{Demyel\_Organoid}, and \texttt{Ctrl\_OPC}, yielding $n = 4$ human neural contexts per anchor. Stage 1C tested 12 CRISPR knockdowns (\textit{EBP}, \textit{CYP51A1}, \textit{LSS}, \textit{SREBF2}, \textit{CHRM1}, \textit{GPR17}, \textit{LINGO1}, \textit{ID2}, \textit{BMAL1}, \textit{SIRT2}, \textit{MYRF}, and \textit{P2RX7}) on \texttt{RRMS\_OPC} (\texttt{rpe1} decoder, 18,238 genes, target sum 12,800). Stage 2A completed full six-context profiling for six core agents (clemastine, bazedoxifene, TASIN-1, sobetirome, miconazole, JNJ-47965567) across \texttt{ATP\_Myeloid} (\texttt{k562} decoder, 18,238 genes, target sum 12,800), \texttt{Reactive\_Astrocyte} (\texttt{tahoe}), and remaining neural contexts. Stage 2B evaluated six combinations on \texttt{RRMS\_OPC} and four pyroptosis-rescue combinations directly on \texttt{ATP\_Myeloid}. Runs generating fewer than 60 active residual genes (quetiapine, T0901317, and \textit{P2RX7} knockdown) were retained for transparency but excluded from centered ranking statistics.
+
+Six biologically grounded gene modules were scored from sparse residual vectors: Progenitor Exit ($-$mean of immature progenitor repressors \textit{SOX4}, \textit{SOX11}, \textit{PTPRZ1}, \textit{FABP7}, \textit{HOPX}, \textit{MARCKSL1}, \textit{TUBB2B}, \textit{TUBB2A}, \textit{RTN4}, \textit{VIM}, \textit{HES1}, \textit{ID2}, \textit{ID4}), NRF2 Cytoprotection (\textit{HMOX1}, \textit{GDF15}, \textit{NQO1}, \textit{SLC7A11}, \textit{SQSTM1}, \textit{TXNRD1}, \textit{DHRS2}, \textit{MT1X}, \textit{MT2A}, \textit{ATF3}, \textit{DDIT4}), Sterol/Mevalonate (\textit{HMGCR}, \textit{HMGCS1}, \textit{MSMO1}, \textit{SCD}, \textit{SQLE}, \textit{FDFT1}, \textit{INSIG1}, \textit{CYP51A1}, \textit{DHCR24}, \textit{ACAT2}, \textit{EBP}, \textit{LSS}), Oligodendrocyte/ECM Remodeling (\textit{BNIP3}, \textit{ADM}, \textit{PFKFB4}, \textit{CA2}, \textit{HACD3}, \textit{QKI}, \textit{ENPP2}, \textit{PLCG1}, \textit{TRIP6}, \textit{POSTN}, \textit{COL1A1}, \textit{COL6A1}, \textit{TIMP1}), Mitochondrial OXPHOS (\textit{MT-CO1..3}, \textit{MT-ND1..5}, \textit{MT-CYB}, \textit{MT-ATP6}), and Inflammatory/Antigen Myeloid (\textit{IL1B}, \textit{CASP1}, \textit{GSDMD}, \textit{NLRP3}, \textit{PYCARD}, \textit{CD74}, \textit{HLA-DRB5}, \textit{CIITA}, \textit{NFKBIA}, \textit{CXCL8}, \textit{CCL2}, \textit{TLR4}, \textit{C3}, \textit{SERPINA1}). Composite safety score equaled $\text{Progenitor Exit} + \text{NRF2 Cytoprotection} + \text{Oligo/ECM} - \text{Inflam/Myeloid}$. Uncentered and mean-centered Pearson concordance and CMap top-150 differential connectivity~\cite{subramanian2017cmap} against empirical cohorts were assessed using 1,000 directional gene-label permutations. Drug--CRISPR phenocopy was quantified across 18,127 shared genes between \texttt{tahoe} and \texttt{rpe1}.
+
+\subsection{Three-Target Structural Preparation and Docking}
+Cryo-EM or crystal coordinates of human EBP bound to U18666A (\texttt{PDB 6OHT}, 3.2~\AA, pocket centroid $[-13.988, 9.848, 24.990]$~\AA)~\cite{long2019ebp}, human M1 muscarinic receptor \texttt{CHRM1} bound to tiotropium (\texttt{PDB 5CXV}, 2.7~\AA, $[-11.802, -14.036, 38.286]$~\AA)~\cite{thal2016m1}, and human CYP51A1 bound to heme and ketoconazole (\texttt{PDB 3LD6}, 2.8~\AA, $[42.288, 4.970, 1.219]$~\AA)~\cite{strushkevich2010cyp51} were extracted from Chain~A and protonated at pH~7.4 under AMBER14 (\texttt{6OHT} and \texttt{5CXV}) or polar-hydrogen heme preservation (\texttt{3LD6}). Ten sterol and muscarinic compounds (clemastine, benztropine, oxybutynin, quetiapine, TASIN-1, bazedoxifene, tamoxifen, U18666A, miconazole, ketoconazole) were protonated at pH~7.4, embedded in 3D, and docked across all three targets using \texttt{AutoDock Vina v1.2.7}~\cite{eberhardt2021vina} in $22.0~\text{\AA}^3$ grids with exhaustiveness~8 and MMFF94s strain relaxation.
+
+\section{Results}
+
+\subsection{Progenitor Exit, Cross-Cohort Reproducibility, and Genetic Phenocopy in MS OPCs}
+Evaluating all 24 compounds on patient-derived RRMS iPSC-OPCs (\texttt{GSE330029}) separated candidate drugs cleanly along transcriptional remyelination efficacy versus clinical pyroptosis liability (Figure~\ref{fig:fig1}A). Dimethyl fumarate achieved the top overall OPC safety score ($+0.2718$; Progenitor Exit $+0.1544$, NRF2 Cytoprotection $+0.0762$, Oligo/ECM Remodeling $+0.0411$) while negatively correlating with the empirical \texttt{GSE268150} clinical pyroptosis signature ($r_{\mathrm{pyro}} = -0.1045$, $p_{\mathrm{perm}} = 0.033$). Tamoxifen ($+0.2228$, $r_{\mathrm{pyro}} = -0.0705$), the CNS-penetrant P2RX7 antagonist JNJ-47965567 ($+0.2176$, $r_{\mathrm{pyro}} = -0.0554$), bexarotene ($+0.2173$, NRF2 $+0.0512$), sobetirome ($+0.2121$, $r_{\mathrm{pyro}} = -0.0634$), liothyronine ($+0.2077$, $r_{\mathrm{pyro}} = -0.0707$), metformin ($+0.1929$, $r_{\mathrm{pyro}} = -0.0684$), TUDCA ($+0.1876$, $r_{\mathrm{pyro}} = -0.0978$), and bazedoxifene ($+0.1569$, $r_{\mathrm{pyro}} = -0.0793$) also occupied the pyroptosis-sparing upper-left quadrant. Conversely, clemastine ($r_{\mathrm{pyro}} = +0.0122$), nicotinamide ($+0.0313$), and TASIN-1 ($+0.0651$) sat positively on the clinical pyroptosis axis, while cuprizone induced inflammatory \textit{TLR4}/\textit{SERPINA1} transcripts ($+0.0398$ myeloid inflammation) despite progenitor marker shifts.
+
+Averaging six core agents across four independent human neural baselines (RRMS OPC, SPMS OPC, demyelinated brain organoid, and healthy control OPC; $n = 4$ per drug) verified reproducible transcriptional activity (Figure~\ref{fig:fig1}B). Sobetirome drove consistent healthy OPC restoration ($r = +0.0451 \pm 0.0226$, one-sample $t = 3.99$, $p = 0.028$), Oligo/ECM remodeling ($+0.0346 \pm 0.0163$, $p = 0.024$), and Progenitor Exit ($+0.1233 \pm 0.0826$) while maintaining significant negative alignment with clinical pyroptosis ($r_{\mathrm{pyro}} = -0.0557 \pm 0.0273$, $t = -4.07$, $p = 0.027$). JNJ-47965567 similarly maintained significant pyroptosis opposition ($-0.0504 \pm 0.0253$, $t = -3.99$, $p = 0.028$), whereas clemastine showed positive OPC rescue ($+0.0164 \pm 0.0093$, $p = 0.038$) paired with positive mean pyroptosis polarity ($+0.0149 \pm 0.0635$).
+
+Genome-wide drug--CRISPR comparison across 18,127 shared genes revealed clear pharmacogenetic target clustering (Figure~\ref{fig:fig1}C). Dimethyl fumarate ($r = +0.5556$), tamoxifen ($+0.5038$), metformin ($+0.4847$), and sobetirome ($+0.4604$) correlated strongly with \textit{EBP} knockdown and \textit{LINGO1} knockdown ($r = +0.29$ to $+0.37$), whereas bazedoxifene ($+0.2579$ \textit{EBP}, $+0.214$ \textit{LINGO1}, $+0.194$ \textit{SREBF2}) and TASIN-1 ($+0.130$ \textit{SREBF2}) selectively triggered acute sterol-mevalonate feedback suppression (\textit{MSMO1}, \textit{HMGCR}, \textit{HMGCS1}, \textit{SCD} $-0.166$ to $-0.179$). By contrast, clemastine ($r = -0.098$ vs. \textit{CHRM1}) and oxybutynin ($+0.194$ vs. \textit{CYP51A1}) aligned positively with \textit{CYP51A1} ($+0.177$) and \textit{LSS} ($+0.114$) sterol knockdowns, reinforcing that clinically repurposed remyelinating antihistamines modulate sterol flux beyond canonical muscarinic blockade~\cite{hubler2018sterols}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/mr_fig1_rrms_screen_and_crispr.pdf}
+\caption{Zero-shot remyelination screen, cross-cohort reproducibility, and pharmacogenetic target mapping in human OPCs. (A) Remyelination OPC exit and cytoprotection score versus clinical pyroptosis alignment (\texttt{GSE268150}, $r_{\mathrm{pyro}}$) across active RRMS OPC perturbations. (B) Four-context human neural reproducibility ($n = 4$: RRMS, SPMS, organoid, healthy control OPC; mean $\pm$ SD, $^*p < 0.05$). (C) Pearson correlation matrix ($N = 18,127$ shared genes) between RRMS OPC drugs and eight remyelination CRISPR knockdowns.}
+\label{fig:fig1}
+\end{figure}
+
+\subsection{Empirical Cohort Grounding and EBP vs. CHRM1 Structural Selectivity}
+Zero-shot model predictions recapitulated empirical differential expression across all four human GEO benchmarks under 1,000-permutation testing (Figure~\ref{fig:fig2}A--B and Table~\ref{tab:benchmark}). Against \texttt{GSE330029} healthy-versus-MS OPC restoration (8,536 DEGs at $p < 0.05$), U18666A ranked first ($r_{\mathrm{sig}} = +0.0912$, $p_{\mathrm{perm}} = 0.001$), followed by the canonical thyroid differentiation control liothyronine ($+0.0769$, $p_{\mathrm{perm}} = 0.001$), sobetirome in SPMS ($+0.0534$, $p_{\mathrm{perm}} = 0.001$) and RRMS OPCs ($+0.0369$, $p_{\mathrm{perm}} = 0.001$), and dimethyl fumarate ($+0.0258$, $p_{\mathrm{perm}} = 0.001$), while XAV939 ($-0.0596$) and ATP ($-0.0303$) were anti-concordant. Against \texttt{GSE297672} human myelinated brain organoids, clemastine in both healthy control OPCs ($r_{\mathrm{sig}} = +0.0482$ vs. remyelination, $p_{\mathrm{perm}} = 0.006$) and ATP-myeloid cells ($+0.0544$ vs. clemastine organoid response, $p_{\mathrm{perm}} = 0.026$) aligned positively alongside bazedoxifene ($+0.0819$, $p_{\mathrm{perm}} = 0.003$) and ketoconazole ($+0.0617$, $p_{\mathrm{perm}} = 0.010$). Against \texttt{GSE298674} astrocytic remyelination, organoid sobetirome ranked first ($+0.0810$, $p_{\mathrm{perm}} = 0.001$), whereas against \texttt{GSE268150} TRAP-MS pyroptosis, dimethyl fumarate ($r_{\mathrm{sig}} = -0.0849$, $p_{\mathrm{perm}} = 0.043$) and sobetirome ($-0.0815$, $p_{\mathrm{perm}} = 0.050$) showed the strongest anti-pyroptotic opposition.
+
+Structure-based docking across human EBP (\texttt{PDB 6OHT}), CHRM1 (\texttt{PDB 5CXV}), and CYP51A1 (\texttt{PDB 3LD6}) validated native pose geometry and decoupled pocket selectivity from cellular transcriptional output (Figure~\ref{fig:fig2}C and Table~\ref{tab:benchmark}). Co-crystal U18666A redocked into EBP with a nearest heavy-atom RMSD of $1.215$~\AA\ (centroid shift $0.896$~\AA, $-10.02$~kcal/mol), and ketoconazole redocked into CYP51A1 with an RMSD of $1.092$~\AA\ (centroid shift $0.398$~\AA, $-11.36$~kcal/mol). On a 1:1 EBP-versus-CHRM1 affinity parity plot, ketoconazole ($\Delta = +2.88$~kcal/mol), U18666A ($+1.98$~kcal/mol), TASIN-1 ($-8.86$ vs. $-7.38$~kcal/mol, $\Delta = +1.48$~kcal/mol), and bazedoxifene ($-8.12$ vs. $-7.53$~kcal/mol, $\Delta = +0.59$~kcal/mol, low strain $1.89$~kcal/mol) favored the EBP sterol pocket, whereas benztropine ($\Delta = -1.39$~kcal/mol, CHRM1 $-10.44$~kcal/mol) and oxybutynin ($\Delta = -0.61$~kcal/mol) favored M1 muscarinic occupancy, and clemastine bound both pockets symmetrically ($-8.68$ EBP vs. $-8.80$~kcal/mol CHRM1).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/mr_fig2_empirical_and_multitarget_docking.pdf}
+\caption{Empirical GEO cohort benchmarking and three-target structural docking. (A) Permutation-tested centered concordance against \texttt{GSE330029} healthy human OPC restoration ($n = 8,536$ DEGs; $^*p_{\mathrm{perm}} \le 0.01$). (B) Empirical DEG correlations across \texttt{GSE297672} organoids, \texttt{GSE298674} astrocytes, and \texttt{GSE268150} pyroptosis. (C) \texttt{AutoDock Vina v1.2.7} affinities across human EBP (\texttt{PDB 6OHT}) versus CHRM1 (\texttt{PDB 5CXV}).}
+\label{fig:fig2}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Empirical human GEO permutation validation and three-target structural docking metrics (\texttt{6OHT}, \texttt{5CXV}, \texttt{3LD6}).}
+\label{tab:benchmark}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{Cohort / Context} & \textbf{Agent} & \textbf{DEGs ($p<0.05$)} & \textbf{$r_{\mathrm{sig}}$} & \textbf{$p_{\mathrm{perm}}$} & \textbf{EBP (6OHT)} & \textbf{CHRM1 (5CXV)} & \textbf{CYP51 (3LD6)} \\
+\midrule
+\texttt{GSE330029} Healthy OPC (RRMS) & U18666A & 8,536 & $+0.0912$ & 0.001 & $-10.02$ & $-8.04$ & $-10.16$ \\
+\texttt{GSE330029} Healthy OPC (RRMS) & Liothyronine & 8,536 & $+0.0769$ & 0.001 & --- & --- & --- \\
+\texttt{GSE330029} Healthy OPC (SPMS) & Sobetirome & 8,536 & $+0.0534$ & 0.001 & --- & --- & --- \\
+\texttt{GSE330029} Healthy OPC (RRMS) & Dimethyl fumarate & 8,536 & $+0.0258$ & 0.001 & --- & --- & --- \\
+\texttt{GSE330029} Healthy OPC (RRMS) & Benztropine & 8,536 & $-0.0348$ & 0.002 & $-9.05$ & $-10.44$ & $-9.76$ \\
+\texttt{GSE297672} Clem Organoid (Myeloid) & Bazedoxifene & 1,357 & $+0.0819$ & 0.003 & $-8.12$ & $-7.53$ & $-9.51$ \\
+\texttt{GSE297672} Clem Organoid (RRMS) & Ketoconazole & 1,463 & $+0.0617$ & 0.010 & $-11.03$ & $-8.15$ & $-11.36$ \\
+\texttt{GSE297672} Clem Organoid (Myeloid) & Clemastine & 1,357 & $+0.0544$ & 0.026 & $-8.68$ & $-8.80$ & $-9.75$ \\
+\texttt{GSE297672} Remyel vs. Dem (Ctrl OPC) & Clemastine & 2,879 & $+0.0482$ & 0.006 & $-8.68$ & $-8.80$ & $-9.75$ \\
+\texttt{GSE297672} Remyel vs. Dem (Ctrl OPC) & Sobetirome & 2,879 & $+0.0478$ & 0.004 & --- & --- & --- \\
+\texttt{GSE298674} Astro Remyel (Organoid) & Sobetirome & 4,056 & $+0.0810$ & 0.001 & --- & --- & --- \\
+\texttt{GSE268150} Pyroptosis (RRMS) & Oxybutynin & 447 & $+0.0930$ & 0.039 & $-8.42$ & $-9.03$ & $-8.79$ \\
+\texttt{GSE268150} Pyroptosis (Ctrl OPC) & Sobetirome & 447 & $-0.0815$ & 0.050 & --- & --- & --- \\
+\texttt{GSE268150} Pyroptosis (RRMS) & Dimethyl fumarate & 447 & $-0.0849$ & 0.043 & --- & --- & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Cross-Lineage Specificity and Combinatorial Reversal of Clemastine Pyroptosis}
+Evaluating the six core drugs across all six human baselines confirmed lineage-appropriate transcriptional selectivity (Figure~\ref{fig:fig3}A and Table~\ref{tab:combos}). Progenitor exit (\textit{SOX4}/\textit{SOX11} suppression) was restricted strictly to OPC-containing neural contexts (RRMS OPC, SPMS OPC, and healthy control OPC: $+0.056$ to $+0.175$) while remaining absent ($0.000$) in ATP-primed myeloid macrophages and near zero in reactive astrocytes. Conversely, inflammatory/antigen remodeling concentrated specifically in \texttt{ATP\_Myeloid}, where miconazole ($-0.0995$) and clemastine ($-0.0431$) shifted antigen-presentation and inflammatory genes inversely compared with sobetirome ($+0.1322$) and TASIN-1 ($+0.1096$).
+
+To address clemastine's clinical TRAP-MS liability~\cite{kocot2025trapms}, testing rational pairwise drug combinations directly in both \texttt{RRMS\_OPC} and \texttt{ATP\_Myeloid} identified a selective rescue interaction (Figure~\ref{fig:fig3}B and Table~\ref{tab:combos}). In human RRMS OPCs, clemastine monotherapy showed positive alignment with \texttt{GSE268150} pyroptosis ($r_{\mathrm{pyro}} = +0.0122$), whereas co-treatment with the brain-penetrant P2RX7 antagonist JNJ-47965567 reversed the pyroptosis signature to $r_{\mathrm{pyro}} = -0.1307$ ($p_{\mathrm{perm}} = 0.001$, $\Delta = -0.1429$ relative to clemastine alone), surpassing even additive expectation ($-0.0432$) while preserving Progenitor Exit ($+0.0653$) and Oligo/ECM remodeling ($+0.0426$). Combining clemastine with the NLRP3 inhibitor MCC950 similarly reversed pyroptosis polarity in RRMS OPCs ($r_{\mathrm{pyro}} = -0.0499$). In \texttt{ATP\_Myeloid} macrophages, both \texttt{Clemastine + JNJ-47965567} ($r_{\mathrm{pyro}} = -0.0621$, $\Delta = -0.0635$) and \texttt{Clemastine + MCC950} ($-0.0545$, $\Delta = -0.0558$) flipped clemastine's myeloid response negatively against \texttt{GSE268150} pyroptosis. By contrast, pairing clemastine with dimethyl fumarate ($+0.0277$ in RRMS OPC; $+0.0152$ in ATP myeloid) or metformin ($+0.0127$), as well as bazedoxifene plus sobetirome ($+0.0779$), failed to abolish the pyroptotic transcript signature.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/mr_fig3_pyroptosis_rescue_and_lineages.pdf}
+\caption{Lineage specificity across six CNS/immune contexts and combinatorial reversal of clemastine pyroptosis. (A) Progenitor Exit and Inflammatory/Antigen module shifts across RRMS OPC, SPMS OPC, demyelinated organoid, healthy control OPC, ATP-primed myeloid macrophages, and reactive astrocytes. (B) Empirical \texttt{GSE268150} pyroptosis correlation across clemastine monotherapy and pairwise combinations in RRMS OPCs and ATP-primed myeloid cells ($^*p_{\mathrm{perm}} = 0.001$).}
+\label{fig:fig3}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Combination and pyroptosis-rescue summary in human RRMS OPCs and ATP-primed myeloid macrophages.}
+\label{tab:combos}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{Context} & \textbf{Regimen} & \textbf{Prog. Exit} & \textbf{Oligo/ECM} & \textbf{Inflam/Myeloid} & \textbf{$r_{\mathrm{pyro}}$ (Obs.)} & \textbf{$\Delta r_{\mathrm{pyro}}$ vs. Mono} & \textbf{$p_{\mathrm{perm}}$} \\
+\midrule
+RRMS OPC & Clemastine (Monotherapy) & $+0.0934$ & $+0.0997$ & $0.0000$ & $+0.0122$ & $0.0000$ & 0.393 \\
+RRMS OPC & Clemastine + JNJ-47965567 & $+0.0653$ & $+0.0426$ & $0.0000$ & $-0.1307$ & $-0.1429$ & 0.001 \\
+RRMS OPC & Clemastine + MCC950 & $+0.0429$ & $+0.0426$ & $0.0000$ & $-0.0499$ & $-0.0621$ & 0.105 \\
+RRMS OPC & Clemastine + Dimethyl fumarate & $+0.0884$ & $+0.0623$ & $0.0000$ & $+0.0277$ & $+0.0155$ & 0.265 \\
+RRMS OPC & Metformin + Clemastine & $+0.1045$ & $+0.0936$ & $0.0000$ & $+0.0127$ & $+0.0812$ & 0.391 \\
+RRMS OPC & Bazedoxifene + Sobetirome & $+0.0974$ & $-0.0091$ & $+0.0243$ & $+0.0779$ & $+0.1573$ & 0.028 \\
+RRMS OPC & TASIN-1 + Sobetirome & $+0.0354$ & $-0.0274$ & $0.0000$ & $+0.1037$ & $+0.0386$ & 0.004 \\
+ATP Myeloid & Clemastine (Monotherapy) & $0.0000$ & $0.0000$ & $-0.0431$ & $+0.0013$ & $0.0000$ & 0.490 \\
+ATP Myeloid & Clemastine + JNJ-47965567 & $0.0000$ & $-0.0289$ & $+0.1123$ & $-0.0621$ & $-0.0635$ & 0.090 \\
+ATP Myeloid & Clemastine + MCC950 & $0.0000$ & $0.0000$ & $+0.1640$ & $-0.0545$ & $-0.0558$ & 0.119 \\
+ATP Myeloid & Clemastine + Dimethyl fumarate & $0.0000$ & $0.0000$ & $+0.0545$ & $+0.0152$ & $+0.0138$ & 0.372 \\
+ATP Myeloid & Bazedoxifene + JNJ-47965567 & $0.0000$ & $0.0000$ & $+0.0547$ & $+0.0275$ & $+0.0050$ & 0.281 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Six-Module Profile and CNS Drug-Likeness Frontier}
+Joint integration of all six transcriptional modules with RDKit drug-likeness parameters highlights optimal clinical and tool leads (Figure~\ref{fig:fig4}A--B). In the high-QED bioenergetic and remyelination frontier ($\mathrm{QED} > 0.50$, Safety Score $> 0.15$, zero PAINS), sobetirome ($\mathrm{QED} = 0.834$, Safety Score $+0.2121$, MW $328.41$~Da, zero Brenk alerts), bexarotene ($\mathrm{QED} = 0.727$, $+0.2173$), JNJ-47965567 ($\mathrm{QED} = 0.534$, $+0.2176$), and nicotinamide ($\mathrm{QED} = 0.577$, $+0.1969$) outperform both lipophilic tool probes such as TASIN-1 (strong feedback sterol drop $-0.1660$, modest RRMS exit $+0.0557$) and macromolecular control ATP ($\mathrm{QED} = 0.197$). Dimethyl fumarate achieves the highest cellular cytoprotective efficacy ($+0.2718$) at small oral molecular weight ($144.13$~Da, $\mathrm{QED} = 0.400$), making sobetirome monotherapy, dimethyl fumarate, and the clemastine plus JNJ-47965567 combination the highest-priority candidates emerging from the joint efficacy-safety filter.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/mr_fig4_modules_and_qed.pdf}
+\caption{Six-module transcriptional matrix and cheminformatics drug-likeness frontier. (A) Heatmap of all six evaluated transcriptional modules across the 24 compounds profiled on RRMS patient OPCs. (B) RDKit QED versus Remyelination OPC Exit and Cytoprotection Score, with marker sizes scaled by molecular weight and clinical leads occupying the high-QED frontier.}
+\label{fig:fig4}
+\end{figure}
+
+\section{Discussion}
+By integrating zero-shot single-cell foundation modeling across patient-derived RRMS/SPMS OPCs, human myelinated brain organoids, ATP-primed macrophages, and reactive astrocytes with CRISPR knockdown triangulation and multi-target docking, this study provides a mechanistic dissection of why clinical remyelinating candidates succeed or fail in progressive neuroinflammation. First, our modeling separates genuine CNS-safe OPC maturation drivers—most consistently the THRB agonist sobetirome and the NRF2/GSDMD modulator dimethyl fumarate—from compounds that induce or mimic clinical inflammasome/pyroptosis pathways. Across four independent neural contexts, sobetirome restored healthy OPC transcripts ($p = 0.028$), aligned with astrocytic \textit{shCLCN2} remyelination ($r_{\mathrm{sig}} = +0.0810$, $p = 0.001$), opposed clinical \texttt{GSE268150} pyroptosis ($p = 0.027$), and phenocopied both \textit{EBP} and \textit{LINGO1} genetic knockdowns. Second, multi-target docking into EBP (\texttt{PDB 6OHT}), CHRM1 (\texttt{PDB 5CXV}), and CYP51A1 (\texttt{PDB 3LD6}) coupled with 18,127-gene CRISPR correlation supports sterol-pathway modulation (\textit{CYP51A1}/\textit{LSS}/\textit{EBP}) rather than simple M1 muscarinic antagonism as the shared transcriptional driver of OPC differentiation~\cite{hubler2018sterols,rankin2019bazedoxifene}.
+
+Several scope boundaries and limitations must be recognized when interpreting these predictions. Zero-shot foundation model inference captures acute 24-hour transcriptional perturbations rather than multi-week myelin membrane wrapping, axonal ensheathment, or blood--brain barrier pharmacokinetics. Three sparse generations (\textit{P2RX7} knockdown, quetiapine, and T0901317) produced fewer than 60 active genes and were excluded from centered statistical rankings to prevent sparsity artifacts. In addition, the \texttt{CellGemma} \texttt{tahoe} decoder captures strong top/bottom residual shifts ($\sim$128 genes per perturbation), causing acute negative feedback repression of abundant mevalonate transcripts (\textit{HMGCR}, \textit{MSMO1}) under direct EBP inhibitors (bazedoxifene, TASIN-1) while requiring longer lipidomic time courses to measure terminal 8,9-unsaturated sterol accumulation and mature myelin protein translation.
+
+Scientifically and translationally, the most actionable prediction of this work is the direct computational confirmation and rescue of clemastine's TRAP-MS pyroptosis liability~\cite{kocot2025trapms}. Co-administering the brain-penetrant P2RX7 antagonist JNJ-47965567 or the NLRP3 inhibitor MCC950 reversed clemastine's positive alignment with clinical \texttt{GSE268150} pyroptosis across both RRMS OPCs ($+0.0122 \to -0.1307$, $p_{\mathrm{perm}} = 0.001$) and ATP-primed human myeloid cells ($+0.0013 \to -0.0621$). Natural experimental next steps include testing clemastine plus JNJ-47965567 or MCC950 alongside sobetirome monotherapy in ATP-challenged human iPSC-derived microglia--oligodendrocyte co-cultures and myelinated brain organoids using cleaved gasdermin-D/caspase-1 pyroptosis assays, LC-MS/MS quantification of zymosterol/8,9-unsaturated sterols, and MBP/PLP1 axonal wrapping microscopy.
+
+\section*{Data and Code Availability}
+All preprocessed GEO expression tables, PubChem/RDKit compound annotations, 76 local \texttt{CellGemma} residual matrices, pH~7.4 \texttt{AutoDock Vina v1.2.7} receptor/ligand structures (\texttt{6OHT}, \texttt{5CXV}, \texttt{3LD6}), post-analysis tables, and figure scripts are contained in the accompanying study repository.
+
+\bibliographystyle{unsrtnat}
+\bibliography{myelin_references}
+
+\end{document}

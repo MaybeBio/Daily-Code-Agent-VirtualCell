@@ -1,0 +1,74 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scddx-guardrail"
+version = "2.4.1"
+description = "Database-mined deterministic cluster-level abstention layer and blinded differential-diagnosis toolset for LLM-based single-cell RNA-seq annotation"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Yingkun Huang", email = "HuangYingkun0822@wmu.edu.cn" },
+]
+keywords = [
+    "single-cell RNA-seq",
+    "cell type annotation",
+    "neuro-symbolic AI",
+    "heterotypic doublet detection",
+    "large language model agents",
+    "bioinformatics",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+# Core Stage-1 guardrail & SQLite marker tools use pure Python 3 stdlib only.
+dependencies = []
+
+[project.optional-dependencies]
+benchmark = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.10",
+    "scikit-learn>=1.3",
+    "scrublet>=0.2.3",
+    "matplotlib>=3.7",
+]
+docs = [
+    "python-docx>=1.0",
+    "PyMuPDF>=1.23",
+    "Pillow>=10.0",
+]
+all = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.10",
+    "scikit-learn>=1.3",
+    "scrublet>=0.2.3",
+    "matplotlib>=3.7",
+    "python-docx>=1.0",
+    "PyMuPDF>=1.23",
+    "Pillow>=10.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/AnAcretiondisk9986/scRNA-differential-diagnosis-agent"
+Repository = "https://github.com/AnAcretiondisk9986/scRNA-differential-diagnosis-agent"
+Issues = "https://github.com/AnAcretiondisk9986/scRNA-differential-diagnosis-agent/issues"
+
+[project.scripts]
+scddx-guardrail = "run_guardrail_standalone:main"
+scddx-bio-tools = "bio_tools:main"
+
+[tool.setuptools]
+package-dir = { "" = "tools" }
+py-modules = ["bio_tools", "run_guardrail_standalone"]

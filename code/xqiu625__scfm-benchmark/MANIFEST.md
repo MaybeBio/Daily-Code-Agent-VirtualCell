@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/xqiu625/scfm-benchmark
-- 快照日期: 2026-11-22
-- 快照 commit: [`593425e353fc`](https://github.com/xqiu625/scfm-benchmark/commit/593425e353fc716832836d063b4b7846603300ce)
+- 快照日期: 2026-12-06
+- 快照 commit: [`d5d48096fbc2`](https://github.com/xqiu625/scfm-benchmark/commit/d5d48096fbc21e9fc7dc96e4f25eb4726368cb8a)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (1029 个文件, 10.6 MB)
+## 保留 (1030 个文件, 10.6 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 746 | 7.8 MB |
+| 源码 | 747 | 7.8 MB |
 | 文档 | 187 | 2.5 MB |
-| README | 54 | 203.4 KB |
+| README | 54 | 204.2 KB |
 | 构建/配置 | 42 | 147.4 KB |
 
-按后缀: `.py` 485 (5.2 MB)、`.md` 225 (2.4 MB)、`.ipynb` 1 (2.0 MB)、`.sh` 252 (575.0 KB)、`.tex` 15 (227.1 KB)、`manifest.json` 25 (109.4 KB)、`.r` 6 (24.6 KB)、`.yml` 9 (23.6 KB)、`.sbatch` 1 (5.3 KB)、`pyproject.toml` 1 (4.6 KB)、`Makefile` 1 (4.5 KB)、`.html` 1 (3.9 KB)、`.yaml` 4 (2.7 KB)、`Dockerfile` 1 (2.2 KB)、`无后缀` 1 (1.0 KB)、`.txt` 1 (404 B)
+按后缀: `.py` 485 (5.2 MB)、`.md` 225 (2.4 MB)、`.ipynb` 1 (2.0 MB)、`.sh` 252 (575.0 KB)、`.tex` 15 (227.1 KB)、`manifest.json` 25 (109.4 KB)、`.html` 2 (38.2 KB)、`.r` 6 (24.6 KB)、`.yml` 9 (23.6 KB)、`.sbatch` 1 (5.3 KB)、`pyproject.toml` 1 (4.6 KB)、`Makefile` 1 (4.5 KB)、`.yaml` 4 (2.7 KB)、`Dockerfile` 1 (2.2 KB)、`无后缀` 1 (1.0 KB)、`.txt` 1 (404 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

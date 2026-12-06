@@ -30,9 +30,10 @@ export const testProfiles = {
     'desktop-beta-lifecycle-e2e',
     'desktop-beta-windows-lifecycle-e2e',
     'desktop-beta-linux-lifecycle-e2e',
+    'command-line-e2e',
   ],
   visual: ['tauri-prepare', 'visual-e2e'],
-  'heavy-ai': ['tauri-prepare', 'heavy-ai-e2e'],
+  'heavy-ai': ['tauri-prepare', 'heavy-ai-e2e', 'command-line-models-e2e'],
   all: [
     'unit',
     'signer-policy',
@@ -50,8 +51,10 @@ export const testProfiles = {
     'desktop-beta-lifecycle-e2e',
     'desktop-beta-windows-lifecycle-e2e',
     'desktop-beta-linux-lifecycle-e2e',
+    'command-line-e2e',
     'visual-e2e',
     'heavy-ai-e2e',
+    'command-line-models-e2e',
   ],
 };
 
@@ -230,6 +233,16 @@ export const testSuites = [
     description: 'Copies the app into a temporary /usr/bin-shaped directory and proves migration, restart recovery and Results retention after uninstall.',
   },
   {
+    id: 'command-line-e2e',
+    label: 'Command line (Linux)',
+    layer: 'tauri',
+    command: 'node',
+    args: ['scripts/run-command-line-e2e.mjs'],
+    timeoutMs: 600_000,
+    platforms: ['linux'],
+    description: 'Runs every liatir command and error case with no display, as cron does, and checks statuses, output and that no Xvfb is left.',
+  },
+  {
     id: 'heavy-ai-e2e',
     label: 'Gated heavy AI Model checks',
     layer: 'heavy-ai',
@@ -240,5 +253,17 @@ export const testSuites = [
     requiredEnv: ['LIATIR_RUN_HEAVY_AI'],
     e2eReport: true,
     description: 'Opt-in AI Model catalog/install checks that may download large runtimes or model files.',
+  },
+  {
+    id: 'command-line-models-e2e',
+    label: 'Command line AI Model install (Linux)',
+    layer: 'heavy-ai',
+    command: 'node',
+    args: ['scripts/run-command-line-e2e.mjs', '--models'],
+    timeoutMs: 3_600_000,
+    heavy: true,
+    requiredEnv: ['LIATIR_RUN_HEAVY_AI', 'LIATIR_HEAVY_AI_INSTALL'],
+    platforms: ['linux'],
+    description: 'Installs the smallest Linux AI Model with liatir models install, about 0.8 GB, and runs its AI Tool.',
   },
 ];

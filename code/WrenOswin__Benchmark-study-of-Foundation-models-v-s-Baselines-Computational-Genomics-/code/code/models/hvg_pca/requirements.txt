@@ -1,0 +1,7 @@
+anndata==0.12.19
+scanpy==1.11.5
+scikit-misc==0.5.3  # seurat_v3 HVG flavour
+scikit-learn==1.9.1
+h5py==3.16.0
+pyarrow==26.0.1
+matplotlib==3.11.2

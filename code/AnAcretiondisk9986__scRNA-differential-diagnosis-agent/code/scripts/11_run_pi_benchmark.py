@@ -1,13 +1,15 @@
 r"""
 11_run_pi_benchmark.py
-Sanctioned native Pi Agent benchmark runner using isolated D:\探索\pi-bio
-and PI_CODING_AGENT_DIR = D:\探索\.pi-bio-agent.
+Sanctioned native Pi Agent benchmark runner using isolated <repo>/pi-bio
+and PI_CODING_AGENT_DIR = <repo>/.pi-bio-agent.
 
-Strictly blinded & leak-free dual-arm comparison on opaque CASE_01..CASE_27:
-  1) --mode passive : --no-tools (GPTCelltype single-turn baseline, static Top-20 markers only)
-  2) --mode agentic : --no-builtin-tools -ne -e D:\探索\tools\bio_extension.ts
-                      (100% blinded Active Differential-Diagnosis Pi Agent with ONLY
-                       search_db, query_expr, and top_genes tools)
+Strictly blinded & leak-free multi-arm comparison on opaque cluster cases:
+  1) --mode passive           : --no-tools (GPTCelltype single-turn baseline, static Top-20 markers only)
+  2) --mode agentic           : --no-builtin-tools -ne -e <repo>/tools/bio_extension.ts
+                                (100% blinded Active Differential-Diagnosis Pi Agent with
+                                 search_db, query_expr, and top_genes tools)
+  3) --mode agentic_panel     : adds mandatory screen_lineage_panel advisory protocol
+  4) --mode agentic_guardrail : Stage-1 deterministic lineage guardrail + Stage-2 Pi Agent
 """
 import argparse
 import concurrent.futures
@@ -19,7 +21,7 @@ import subprocess
 import sys
 import time
 
-BASE = r"D:\探索"
+BASE = str(pathlib.Path(__file__).resolve().parent.parent)
 sys.path.insert(0, os.path.join(BASE, "tools"))
 import bio_tools as bt
 PI_REPO = os.path.join(BASE, "pi-bio")
@@ -108,7 +110,7 @@ def pi_env(db_path: str | None = None, blinded_json: str | None = None) -> dict:
 def pi_base_cmd() -> list[str]:
     if not os.path.exists(PI_CLI_TS):
         raise FileNotFoundError(
-            f"Pi source CLI not found at {PI_CLI_TS}. Ensure D:\\探索\\pi-bio is cloned and npm installed."
+            f"Pi source CLI not found at {PI_CLI_TS}. Ensure {PI_REPO} is cloned and npm installed."
         )
     resolver_uri = pathlib.Path(PI_RESOLVER).resolve().as_uri()
     return ["node", "--import", resolver_uri, PI_CLI_TS]
@@ -324,7 +326,7 @@ def run_pi_case(model: str, mode: str, case: dict, thinking: str, timeout: int) 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run blinded PBMC 3k 27-case benchmark via isolated D:\\探索\\pi-bio")
+    parser = argparse.ArgumentParser(description="Run blinded scRNA-seq benchmark via isolated local pi-bio")
     parser.add_argument("--list-models", nargs="?", const="opencode-go", default=None)
     parser.add_argument("--mode", choices=["passive", "agentic", "agentic_panel", "agentic_guardrail"], default="passive")
     parser.add_argument("--model", default="opencode-go/deepseek-v4.1-flash")
@@ -337,7 +339,7 @@ def main():
     parser.add_argument("--retries", type=int, default=2, help="Retries per case on transient error/timeout (default: 2)")
     parser.add_argument("--resume", action="store_true", help="Resume existing JSONL: skip already-succeeded cases, retry missing/errored")
     parser.add_argument("--benchmark-dir", default=os.path.join(BASE, "benchmark"),
-                        help="Benchmark folder (e.g. D:\\探索\\benchmark or D:\\探索\\benchmark_v2)")
+                        help="Benchmark folder (e.g. ./benchmark or ./benchmark_v2)")
     parser.add_argument("--db-path", default="", help="Optional override path to SQLite DB")
     parser.add_argument("--out", default="")
     args = parser.parse_args()
@@ -439,7 +441,7 @@ def main():
         flush_checkpoint()
 
     score_hint = "17_score_multitissue_benchmark.R" if "benchmark_v2" in bench_dir else "12_score_benchmark.R"
-    print(f"DONE ({len(results_by_id)}/{len(cases)} cases saved). Score with: Rscript D:\\探索\\scripts\\{score_hint}", flush=True)
+    print(f"DONE ({len(results_by_id)}/{len(cases)} cases saved). Score with: Rscript {os.path.join(BASE, 'scripts', score_hint)}", flush=True)
 
 
 if __name__ == "__main__":

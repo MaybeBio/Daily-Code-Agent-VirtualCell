@@ -14,8 +14,7 @@ params). What actually moved is the LoRA delta
     delta_W = scaling * lora_B.weight @ lora_A.weight
 
 added on top of the frozen base at forward time. This script reports those
-deltas per-adapter (scale_0/1/2 when ``per_scale: true``), per-block, and
-per-target-module, plus a sanity check that base layers are byte-identical
+deltas per-block and per-target-module, plus a sanity check that base layers are byte-identical
 to raw UNI.
 
 Usage
@@ -23,8 +22,7 @@ Usage
     python scripts/diff_uni_weights.py \
         --sigmma_config /path/to/sigmma_config.yaml         \
         [--top_k 20]                                        \
-        [--csv_out outputs/diff_uni_weights/diff_uni_weights.csv]               \
-        [--cross_adapter]
+        [--csv_out outputs/diff_uni_weights/diff_uni_weights.csv]
 """
 import argparse
 import csv
@@ -150,33 +148,6 @@ def report_adapter(adapter, lora_layers, top_k: int, csv_rows):
               f"   |Δ|={d2 ** 0.5:>8.4f}")
 
 
-def cross_adapter_similarity(adapters, lora_layers):
-    """Cosine similarity of ΔW vectors, averaged across patched layers."""
-    if len(adapters) < 2:
-        return
-    print(f"\n{'=' * 72}")
-    print("Cross-adapter ΔW cosine similarity (per layer, then mean)")
-    print(f"{'=' * 72}")
-    pair_sums = defaultdict(list)
-    for name, layer in lora_layers:
-        deltas = {}
-        for a in adapters:
-            if a in layer.lora_A:
-                deltas[a] = lora_delta(layer, a).flatten()
-        names = list(deltas.keys())
-        for i in range(len(names)):
-            for j in range(i + 1, len(names)):
-                a, b = names[i], names[j]
-                cos = torch.nn.functional.cosine_similarity(
-                    deltas[a], deltas[b], dim=0).item()
-                pair_sums[(a, b)].append(cos)
-    print(f"  {'pair':30s}  {'mean cos':>10s}  {'min':>8s}  {'max':>8s}")
-    for (a, b), vals in pair_sums.items():
-        t = torch.tensor(vals)
-        print(f"  {a + ' vs ' + b:30s}  {t.mean().item():>10.4f}  "
-              f"{t.min().item():>8.4f}  {t.max().item():>8.4f}")
-
-
 def verify_base_layers_unchanged(image_encoder_model, raw_state):
     """Sanity: every weight that was frozen (base_layer + non-LoRA modules)
     must be byte-identical to raw UNI."""
@@ -230,9 +201,6 @@ def main():
     parser.add_argument("--csv_out", type=str, default=None,
                         help="If set, dump per-layer per-adapter rows to CSV "
                              "for downstream plotting / notebook analysis.")
-    parser.add_argument("--cross_adapter", action="store_true",
-                        help="Report pairwise cosine similarity of ΔW across "
-                             "adapters (only meaningful for per_scale models).")
     args = parser.parse_args()
 
     cfg = ConfigDict(yaml.load(open(args.sigmma_config), yaml.FullLoader))
@@ -242,9 +210,6 @@ def main():
     print(f"SIGMMA config     : {args.sigmma_config}")
     print(f"SIGMMA checkpoint : {sigmma_ckpt_path}")
     print(f"Raw UNI directory : {uni_ckpt_dir}")
-    lora_cfg = cfg.model.get("lora", None)
-    per_scale = bool(lora_cfg.get("per_scale", False)) if lora_cfg else False
-    print(f"LoRA per_scale    : {per_scale}")
 
     # --- Build SIGMMA (loads checkpoint, injects LoRA adapters) ---
     sigmma_model = load_model(
@@ -270,9 +235,6 @@ def main():
     csv_rows = []
     for adapter in adapters:
         report_adapter(adapter, lora_layers, args.top_k, csv_rows)
-
-    if args.cross_adapter:
-        cross_adapter_similarity(adapters, lora_layers)
 
     if args.csv_out:
         Path(args.csv_out).parent.mkdir(parents=True, exist_ok=True)

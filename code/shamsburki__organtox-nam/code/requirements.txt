@@ -1,0 +1,13 @@
+numpy>=1.26
+pandas>=2.2
+scipy>=1.13
+scikit-learn>=1.5
+xgboost>=2.1
+rdkit>=2024.09
+matplotlib>=3.9
+pillow>=10.4
+openpyxl>=3.1
+pyarrow>=17.0
+python-docx>=1.1
+transformers>=5.0
+cellxgene-census>=1.16

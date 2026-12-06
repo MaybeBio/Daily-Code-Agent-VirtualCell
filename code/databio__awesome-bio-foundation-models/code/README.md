@@ -35,6 +35,7 @@ A collection of large-scale pretrained models built specifically for biological 
 - [BMFM-RNA](https://github.com/BiomedSciAI/biomed-multi-omic): IBM single-cell transcriptomic foundation models pretrained with whole-cell expression decoding, with an open training framework
 - [Cell2Sentence](https://github.com/vandijklab/cell2sentence): converts single-cell transcriptomes into ranked gene-name sentences for analysis with large language models
 - [CellPLM](https://github.com/OmicsML/CellPLM): pretrained cell language model that treats cells as tokens
+- [CellWorld](https://github.com/UoM-HealthAI/CellWorld): joint-embedding predictive pretraining for spatial transcriptomics, pretrained on 46 million human cells
 - [GeneCompass](https://github.com/xCompass-AI/GeneCompass): knowledge-informed cross-species foundation model pretrained on over 100 million single-cell transcriptomes
 - [Geneformer](https://huggingface.co/ctheodoris/Geneformer): transfer-learning model pretrained on ~30 million single-cell transcriptomes
 - [Nicheformer](https://github.com/theislab/nicheformer): foundation model spanning dissociated and spatial single-cell data
@@ -46,6 +47,7 @@ A collection of large-scale pretrained models built specifically for biological 
 - [scLong](https://github.com/BaiDing1234/scLong): billion-parameter model pretrained on 48 million cells with self-attention across all ~28,000 human genes
 - [scMulan](https://github.com/SuperBianC/scMulan): multitask generative model of cell language
 - [scPRINT](https://github.com/cantinilab/scPRINT): pretrained model for gene network inference and denoising
+- [scPRINT-2](https://github.com/cantinilab/scPRINT-2): single-cell RNA-seq foundation model pretrained on over 350 million cells from 16 species for denoising, embedding, and label prediction
 - [Stack](https://github.com/ArcInstitute/stack): single-cell foundation model enabling in-context learning over cell-by-gene matrix chunks
 - [STATE](https://github.com/ArcInstitute/state): model of cellular perturbation response
 - [Tahoe-x1](https://github.com/tahoebio/tahoe-x1): single-cell foundation model up to 3B parameters pretrained on 266 million transcriptomes for perturbation prediction and cellular representation

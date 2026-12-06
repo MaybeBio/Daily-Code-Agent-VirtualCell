@@ -108,7 +108,7 @@ p_main <- ggplot(p1_dt, aes(x = model_fam, y = mean_score * 100, fill = stage)) 
   ) +
   guides(fill = guide_legend(nrow = 1)) +
   labs(
-    title = "3-Organ Blinded scRNA-seq Benchmark across 6 Models (3 Fast + 3 Flagship SOTA, 2,184 Runs)",
+    title = "3-Organ Blinded scRNA-seq Benchmark across 6 Models (3 Fast + 3 Flagship SOTA, 2,184 Evaluations (1,986 Live LLM + 198 Rule-Gated))",
     subtitle = sprintf("Left of divider: Fast Tier | Right: Flagship SOTA Tier | Red dashed = 6-Model Static Consensus (organ-specific; pooled %.1f%%); Gray dotted = PanglaoDB (pooled 58.2%%)", cons_pool),
     x = NULL, y = "Mean Score (%)"
   )

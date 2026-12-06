@@ -11,10 +11,18 @@
  * versions that were just released rather than on whatever was current when the template was
  * last edited.
  *
- * `--dry-run` restores every file it touched afterwards, so it leaves no trace in the working tree.
+ * Everything is built and published from a private checkout of the last commit, never from the
+ * working tree. Unsaved work in progress, such as a feature another session is still building, can
+ * then neither reach npm nor block a release, and `.gitattributes` gives the checkout LF line
+ * endings whichever system publishes. 2.0.0 was published from a working tree and shipped
+ * unfinished work. The checkout sits inside the repository so that its builds find the
+ * repository's installed dependencies, and it is removed when the run ends.
+ *
+ * A dry run leaves the working tree untouched. A real run writes the published version into the
+ * working tree's version files, to be committed.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { npmInvocation } from "./node-cli.mjs";
@@ -36,6 +44,9 @@ const packages = [
   },
 ];
 
+const repoRoot = process.cwd();
+const checkoutDir = join(repoRoot, ".liatir-publish");
+
 function usage() {
   console.log(`Publish the .lia npm packages in dependency order.
 
@@ -56,17 +67,75 @@ Options:
   --version <ver>  Set an explicit shared version. Must be greater than the current package versions.
   --otp <code>     One-time password required by npm 2FA.
   --tag <tag>      npm dist-tag to publish with. Defaults to npm's "latest".
-  --dry-run        Build and pack without publishing. Version files are restored afterwards.
+  --dry-run        Build and pack without publishing. Nothing in the working tree changes.
   --help           Show this help.
+
+Only the last commit is published; uncommitted changes are ignored.
 `);
+}
+
+function git(args) {
+  const result = spawnSync("git", args, { encoding: "utf8" });
+  if (result.status !== 0) throw new Error(`git ${args.join(" ")} failed:\n${result.stderr}`);
+  return result.stdout;
+}
+
+/** Removes the checkout, including one left behind by an interrupted run. */
+function removeCheckout() {
+  spawnSync("git", ["worktree", "remove", "--force", checkoutDir]);
+  rmSync(checkoutDir, { recursive: true, force: true });
+  git(["worktree", "prune"]);
+}
+
+function createCheckout() {
+  removeCheckout();
+  git(["worktree", "add", "--detach", checkoutDir, "HEAD"]);
+  console.log(`Publishing the last commit, ${git(["rev-parse", "--short", "HEAD"]).trim()}, from ${checkoutDir}.`);
+}
+
+/**
+ * Files the checkout no longer matches its commit on. A file whose only difference is its line
+ * endings, as a build on Windows can leave, is not a change.
+ */
+function changedFiles() {
+  const fields = git(["status", "--porcelain=v1", "-z", "--untracked-files=all"]).split("\0");
+  const changes = [];
+  for (let index = 0; index < fields.length; index += 1) {
+    const entry = fields[index];
+    if (!entry) continue;
+    const code = entry.slice(0, 2);
+    const file = entry.slice(3);
+    // A rename or copy is followed by its original path, which is not an entry of its own.
+    if (/[RC]/.test(code)) index += 1;
+    const modifiedOnly = /^[ M]{2}$/.test(code);
+    if (modifiedOnly && spawnSync("git", ["diff", "--quiet", "--ignore-cr-at-eol", "HEAD", "--", file]).status === 0) continue;
+    changes.push(file);
+  }
+  return changes;
+}
+
+/** A stale committed browser bridge would otherwise ship output that no commit holds. */
+function assertBridgeCommitted() {
+  const changes = changedFiles();
+  if (changes.length === 0) return;
+  const shown = changes.slice(0, 20).map((file) => `  ${file}`).join("\n");
+  throw new Error("Refusing to publish: regenerating the browser bridge changed committed files. " +
+    `Run npm run browser-api:build in the repository and commit the result:\n${shown}`);
+}
+
+/** Runs npm with its output shown, throwing when it fails. */
+function runNpmScript(args, cwd = process.cwd()) {
+  const npm = npmInvocation(args);
+  const result = spawnSync(npm.command, npm.args, { cwd, stdio: "inherit" });
+  if (result.status !== 0) throw new Error(`npm ${args.join(" ")} failed in ${cwd}.`);
 }
 
 function readJson(filePath) {
   return JSON.parse(readFileSync(resolve(filePath), "utf8"));
 }
 
-function writeJson(filePath, value, snapshots) {
-  writeTrackedFile(filePath, `${JSON.stringify(value, null, 2)}\n`, snapshots);
+function writeJson(filePath, value) {
+  writeFileSync(resolve(filePath), `${JSON.stringify(value, null, 2)}\n`);
 }
 
 function readPackageJson(packageDir) {
@@ -201,66 +270,50 @@ function bumpVersion(version, level) {
 }
 
 /**
- * Writes a file, remembering its previous contents the first time it is touched.
- *
- * This is what makes `--dry-run` non-destructive: the version bump has to actually land on disk
- * for `npm publish --dry-run` to pack the right thing, so the files are written for real and then
- * rolled back. Snapshotting only on first write keeps the *original* content even if a file is
- * written twice.
- */
-function writeTrackedFile(filePath, content, snapshots) {
-  const abs = resolve(filePath);
-  if (!snapshots.has(abs)) {
-    snapshots.set(abs, existsSync(abs) ? readFileSync(abs, "utf8") : null);
-  }
-  writeFileSync(abs, content);
-}
-
-/** Rolls back every tracked write. A `null` snapshot means the file did not exist before. */
-function restoreSnapshots(snapshots) {
-  for (const [filePath, content] of snapshots.entries()) {
-    if (content === null) continue;
-    writeFileSync(filePath, content);
-  }
-}
-
-/**
  * Sets the version in a package's package.json *and* its lockfile.
  *
  * The lockfile records the package's own version in two places — the top level and the `""` (root)
  * entry — and npm treats a lockfile that disagrees with package.json as out of date, so both must
  * be updated to keep the pair in sync.
  */
-function updatePackageVersionFiles(packageInfo, version, snapshots) {
+function updatePackageVersionFiles(packageInfo, version) {
   const packageJsonPath = resolve(packageInfo.dir, "package.json");
   const packageLockPath = resolve(packageInfo.dir, "package-lock.json");
 
   const packageJson = readJson(packageJsonPath);
   packageJson.version = version;
-  writeJson(packageJsonPath, packageJson, snapshots);
+  writeJson(packageJsonPath, packageJson);
 
   const packageLock = readJson(packageLockPath);
   packageLock.version = version;
   if (packageLock.packages?.[""]) {
     packageLock.packages[""].version = version;
   }
-  writeJson(packageLockPath, packageLock, snapshots);
+  writeJson(packageLockPath, packageLock);
 }
 
 /**
- * Repoints the dependency ranges baked into the `liatir init` scaffold at the version being
+ * Repoints the dependency ranges baked into the `lia init` scaffold at the version being
  * released, so a plugin created right after a release does not start life pinned to an older one.
  *
  * A targeted regex rather than a JSON edit, because the ranges live inside a TypeScript source
  * file as part of a template literal.
  */
-function updateInitTemplateVersion(version, snapshots) {
+function updateInitTemplateVersion(version) {
   const filePath = resolve(initCommandFile);
   let content = readFileSync(filePath, "utf8");
   content = content
     .replace(/("@liatir\/cli": "\^)\d+\.\d+\.\d+(")/, `$1${version}$2`)
     .replace(/("@liatir\/api": "\^)\d+\.\d+\.\d+(")/, `$1${version}$2`);
-  writeTrackedFile(filePath, content, snapshots);
+  writeFileSync(filePath, content);
+}
+
+/** Writes the version into every file that carries it, under the current directory. */
+function writeVersion(version) {
+  for (const packageInfo of packages) {
+    updatePackageVersionFiles(packageInfo, version);
+  }
+  updateInitTemplateVersion(version);
 }
 
 /**
@@ -271,7 +324,7 @@ function updateInitTemplateVersion(version, snapshots) {
  * npm rejects republishing a version, so picking too low a baseline would fail mid-release with
  * one package already public.
  */
-function prepareVersions(options, snapshots) {
+function prepareVersions(options) {
   const packageVersions = packages.map((packageInfo) => ({
     ...packageInfo,
     version: readPackageJson(resolve(packageInfo.dir)).version,
@@ -296,11 +349,7 @@ function prepareVersions(options, snapshots) {
     );
   }
 
-  for (const packageInfo of packages) {
-    updatePackageVersionFiles(packageInfo, targetVersion, snapshots);
-  }
-  updateInitTemplateVersion(targetVersion, snapshots);
-
+  writeVersion(targetVersion);
   console.log(`Prepared @liatir packages at version ${targetVersion}.`);
   return targetVersion;
 }
@@ -317,6 +366,10 @@ function publishPackage(packageInfo, options) {
   if (options.dryRun) args.push("--dry-run");
   if (options.tag) args.push("--tag", options.tag);
   if (options.otp) args.push("--otp", options.otp);
+
+  // npm reads the manifest before `prepublishOnly` builds. In a fresh checkout it finds no bin file
+  // yet, warns, and may drop `bin` from the published metadata, which would leave no `lia` command.
+  if (readPackageJson(packageDir).bin) runNpmScript(["run", "build"], packageDir);
 
   console.log(`\nPublishing ${packageVersion} from ${packageInfo.dir}`);
   const npm = npmInvocation(args);
@@ -338,31 +391,43 @@ function publishPackage(packageInfo, options) {
   }
 }
 
-const snapshots = new Map();
 const options = parseArgs(process.argv.slice(2));
+let version;
+let published = false;
 
 if (options.dryRun) {
   console.log("Running npm publish in dry-run mode.");
 }
 
 try {
-  prepareVersions(options, snapshots);
+  createCheckout();
+  process.chdir(checkoutDir);
+  // The CLI's build tools at the versions its lockfile pins; everything else resolves from the
+  // repository's own node_modules, one level up.
+  runNpmScript(["ci", "--no-audit", "--no-fund"], resolve("packages/liatir-cli"));
+  // The browser bridge that `@liatir/api` ships.
+  runNpmScript(["run", "browser-api:build"]);
+  assertBridgeCommitted();
+  version = prepareVersions(options);
 
   // Sequential, and aborting on the first failure. Publishing is irreversible, so if `@liatir/api`
   // fails there is no point pushing a CLI that would depend on a version nobody can install.
   for (const packageInfo of packages) {
     publishPackage(packageInfo, options);
+    published = !options.dryRun;
   }
 } catch (error) {
   console.error(`\n${error instanceof Error ? error.message : String(error)}`);
   process.exitCode = error?.exitCode ?? 1;
 } finally {
-  // Only a dry run rolls back. After a real publish the bumped versions must stay on disk — they
-  // are what was released, and they need to be committed.
-  if (options.dryRun) {
-    restoreSnapshots(snapshots);
-    console.log("\nDry run complete. Restored version files.");
+  process.chdir(repoRoot);
+  // Whatever reached npm is recorded first, even when a later package failed, so that a failing
+  // cleanup cannot lose it.
+  if (published) {
+    writeVersion(version);
+    console.log(`\nWrote ${version} into the version files of the working tree. Commit them.`);
   }
+  removeCheckout();
 }
 
 console.log("\nDone.");

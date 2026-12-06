@@ -1,0 +1,75 @@
+# HEST-1k 10-cohort cancer benchmark registry and pathology encoder metadata.
+
+dataset_source:
+  name: "HEST-1k Benchmark"
+  huggingface_repo: "MahmoodLab/hest-bench"
+  homepage: "https://github.com/mahmoodlab/HEST"
+  paper: "Jaume et al., HEST-1k: A Dataset for Spatial Transcriptomics and Histology Image Analysis (NeurIPS 2024)"
+
+encoders:
+  uni_v1_official:
+    feature_dim: 1024
+    huggingface_repo: "MahmoodLab/UNI"
+    filename: "pytorch_model.bin"
+    timm_arch: "vit_large_patch16_224"
+    input_size: 224
+  gigapath:
+    feature_dim: 1536
+    huggingface_repo: "prov-gigapath/prov-gigapath"
+    filename: "pytorch_model.bin"
+    timm_arch: "hf_hub:prov-gigapath/prov-gigapath"
+    input_size: 224
+  resnet50_trunc:
+    feature_dim: 1024
+    timm_arch: "resnet50"
+    input_size: 224
+  ciga:
+    feature_dim: 512
+    input_size: 224
+
+cohorts:
+  LUNG:
+    organ: "Lung"
+    cancer_type: "Lung Adenocarcinoma"
+    default_batch_size: 2
+  HCC:
+    organ: "Liver"
+    cancer_type: "Hepatocellular Carcinoma"
+    default_batch_size: 2
+  COAD:
+    organ: "Colon"
+    cancer_type: "Colon Adenocarcinoma"
+    default_batch_size: 2
+  SKCM:
+    organ: "Skin"
+    cancer_type: "Cutaneous Melanoma"
+    default_batch_size: 2
+  PAAD:
+    organ: "Pancreas"
+    cancer_type: "Pancreatic Adenocarcinoma"
+    default_batch_size: 2
+  READ:
+    organ: "Rectum"
+    cancer_type: "Rectal Adenocarcinoma"
+    default_batch_size: 2
+  LYMPH_IDC:
+    organ: "Lymph Node"
+    cancer_type: "Axillary Lymph Node (IDC)"
+    default_batch_size: 2
+  IDC:
+    organ: "Breast"
+    cancer_type: "Invasive Ductal Carcinoma"
+    default_batch_size: 1
+    notes: "High spot count slides (up to ~20.8k spots); use batch_size=1 on <=16GB GPUs."
+  PRAD:
+    organ: "Prostate"
+    cancer_type: "Prostate Adenocarcinoma"
+    default_batch_size: 2
+  CCRCC:
+    organ: "Kidney"
+    cancer_type: "Clear Cell Renal Cell Carcinoma"
+    default_batch_size: 2
+
+cohort_groups:
+  core6: ["LUNG", "HCC", "COAD", "SKCM", "PAAD", "READ"]
+  all10: ["LUNG", "HCC", "COAD", "SKCM", "PAAD", "READ", "LYMPH_IDC", "IDC", "PRAD", "CCRCC"]

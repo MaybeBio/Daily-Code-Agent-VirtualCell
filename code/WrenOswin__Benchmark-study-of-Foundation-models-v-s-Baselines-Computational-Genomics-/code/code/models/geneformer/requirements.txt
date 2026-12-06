@@ -1,0 +1,25 @@
+# Geneformer itself is installed from the Hugging Face repo by post_install.py.
+transformers==4.46.3
+accelerate==1.16.0
+anndata==0.12.19
+datasets==5.0.1
+huggingface_hub==0.36.2
+loompy==3.0.8
+numpy==2.4.6
+pandas==2.3.3
+pyarrow==26.0.1
+scanpy==1.11.5
+scipy==1.17.1
+scikit-learn==1.9.1
+tdigest==0.5.2.2
+packaging==26.3
+tqdm==4.70.1
+optuna==5.1.0
+optuna-integration==5.1.0
+peft==0.22.0
+hyperopt==0.3.0
+matplotlib==3.11.2
+seaborn==0.13.2
+statsmodels==0.15.0
+tensorboard==2.21.0
+ray[tune]==2.60.0

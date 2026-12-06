@@ -1,0 +1,12 @@
+{
+  "status": "completed",
+  "n_runs": 189,
+  "elapsed_s": 37.70951018599999,
+  "cpu_threads": 2,
+  "python": "3.12.14",
+  "config_sha256": "3119507dff0478d541d3bbfcb4623a8ab638609fc3b13f4c8a5e14b3b969a31a",
+  "truth_usage": "scoring only; K=4 is fixed from simulator design for every method",
+  "split": "unsupervised transductive clustering on simulated slides; no held-out generalization claim",
+  "primary_comparison": "mean pooling versus expression PCA and shuffled graph",
+  "warning": "edge_agreement is NOT FIDE and can be increased by over-smoothing"
+}

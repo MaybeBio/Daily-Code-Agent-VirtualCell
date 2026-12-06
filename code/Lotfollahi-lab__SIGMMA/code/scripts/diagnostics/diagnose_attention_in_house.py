@@ -1023,7 +1023,7 @@ def main():
 
     # Load encoders first (needed for scan mode).
     enc_uni = load_uni(args.sigmma_config, device)
-    enc_sig = load_sigmma(args.sigmma_config, device, scale_idx=0)
+    enc_sig = load_sigmma(args.sigmma_config, device)
     print(f"[load] enc_uni={enc_uni.name} enc_sig={enc_sig.name}")
     _sanity_checks(enc_uni, enc_sig, device)
 

@@ -1,0 +1,10 @@
+# scDREAMER is TF1-style graph code (tf.compat.v1). TF 2.15 is the last release with
+# Keras 2, which keeps its initialisers/optimisers working unchanged.
+# Native Windows TensorFlow is CPU-only (fine for this small MLP).
+tensorflow==2.15.1
+numpy==1.26.4
+anndata==0.11.4
+scanpy==1.10.4
+scikit-learn==1.9.1
+h5py==3.16.0
+pyarrow==26.0.1

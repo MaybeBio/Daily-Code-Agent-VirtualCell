@@ -176,7 +176,7 @@ p_cmp <- ggplot(cmp_long, aes(x = metric, y = value * 100, fill = method)) +
   guides(fill = guide_legend(nrow = 2)) +
   labs(
     title = "Statistical Droplet Detection (scDblFinder) vs Semantic Neuro-Symbolic Guardrail (N = 91, 3 Organs)",
-    subtitle = "Pooled: 22 doublets, 9 noise/MT artifacts, 60 valid clusters | scDblFinder misses asymmetric-UMI/solid-organ doublets & 100% of noise controls",
+    subtitle = "At default thr = 0.50, scDblFinder misses asymmetric-UMI/solid-organ doublets & 100% of noise controls; thr = 0.30 trades valid specificity",
     x = NULL, y = "Rate (%)"
   )
 ggsave(file.path(bnd_dir, "scdblfinder_vs_guardrail_plot.png"), p_cmp, width = 13.5, height = 5.0, dpi = 300)

@@ -1,0 +1,1 @@
+scgpt @ git+https://github.com/bowang-lab/scGPT.git@cebd6fae655b9c585a4807daa3ac31bb764f06b4

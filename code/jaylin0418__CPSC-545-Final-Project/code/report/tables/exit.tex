@@ -1,0 +1,11 @@
+\begin{tabular}{lccccccc}
+\toprule
+ & & \multicolumn{2}{c}{Blocks run} & \multicolumn{2}{c}{Accuracy} & \multicolumn{2}{c}{Disagreement} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Model & $\tau$ & exit & all & exit & all blocks & unthinned & thinned \\
+\midrule
+scGPT & 0.990 & 4.5 & 12 & .871 & .869 & 1.5\% & 30.4\% \\
+Geneformer & 0.970 & 2.5 & 12 & .921 & .919 & 1.5\% & 31.0\% \\
+UCE & 0.998 & 12.6 & 33 & .898 & .901 & 1.2\% & 7.3\% \\
+\bottomrule
+\end{tabular}%

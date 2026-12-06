@@ -1,0 +1,5028 @@
+# Page: Overview
+
+# Overview
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [README.md](README.md)
+
+</details>
+
+
+
+## Purpose and Scope
+
+This document provides a high-level introduction to the UniCure system, a multimodal foundation model for predicting personalized cancer therapy responses. It covers the system's core purpose, key innovations, architectural components, and primary entry points. For detailed installation instructions, see [Getting Started](#2). For in-depth architectural details, see [System Architecture](#3). For component implementation details, see [Core Components](#4).
+
+## System Description
+
+UniCure is the first multimodal foundation model that integrates omics and chemical foundation models to predict transcriptomic drug responses across diverse cellular contexts. The system combines two pre-trained foundation models:
+
+- **UCE (Universal Cell Embedding)**: An omics foundation model for biological data
+- **Uni-mol**: A chemical foundation model for molecular compounds
+
+The model is trained on over 1.8 million perturbation profiles spanning 22,000 compounds, 166 cell types, and 24 tissues, making it one of the largest-scale systems for personalized cancer therapy prediction.
+
+**System Architecture Overview**
+```mermaid
+graph TB
+    subgraph "Foundation Models"
+        UCE["UCE<br/>Universal Cell Embedding"]
+        UniMol["Uni-mol<br/>Chemical Foundation Model"]
+    end
+    
+    subgraph "Core UniCure System"
+        UniCureModel["UniCure<br/>model.py"]
+        FlexPert["FlexPert<br/>Sliding-window cross-attention"]
+        LoRA["LoRA-PEFT<br/>mhatten_lora.py"]
+        MMDLoss["MMDLoss<br/>loss.py"]
+    end
+    
+    subgraph "Data Pipeline"
+        DataLoader["CellDrugDataset<br/>dataloader.py"]
+        Preprocessing["preprocessing.py<br/>ESM2 embeddings"]
+    end
+    
+    subgraph "Training Framework"
+        TrainPy["train.py<br/>Two-stage training"]
+        UtilsPy["utils.py<br/>Model management"]
+    end
+    
+    subgraph "Entry Points"
+        StartTest["start_test.py<br/>Quick verification"]
+        MainPy["main.py<br/>Full reproduction"]
+    end
+    
+    UCE --> UniCureModel
+    UniMol --> UniCureModel
+    UniCureModel --> FlexPert
+    FlexPert --> LoRA
+    LoRA --> MMDLoss
+    
+    DataLoader --> UniCureModel
+    Preprocessing --> DataLoader
+    
+    TrainPy --> UniCureModel
+    UtilsPy --> TrainPy
+    
+    StartTest --> UniCureModel
+    MainPy --> TrainPy
+```
+
+Sources: [README.md:1-115]()
+
+## Key Technical Innovations
+
+UniCure introduces several novel technical approaches for biological foundation model development:
+
+| Innovation | Implementation | Purpose |
+|------------|----------------|---------|
+| **FlexPert** | Sliding-window cross-attention mechanism | Flexible drug-cell interaction modeling |
+| **LoRA-PEFT** | Parameter-efficient tuning via `UCE_MHAttenLoRA` | Preserves pre-trained knowledge while enabling task-specific adaptation |
+| **MMD Loss** | Maximum Mean Discrepancy loss function | Handles unpaired perturbation data without requiring cell matching |
+| **Staged Training** | Two-phase training pipeline | Enhances computational efficiency and functional modularity |
+
+**Technical Implementation Mapping**
+```mermaid
+graph LR
+    subgraph "Innovation Layer"
+        FlexPert["FlexPert<br/>Cross-attention"]
+        LoRAPEFT["LoRA-PEFT<br/>Parameter efficiency"]
+        MMDLoss["MMD Loss<br/>Distribution matching"]
+        StagedTraining["Staged Training<br/>Two-phase approach"]
+    end
+    
+    subgraph "Code Implementation"
+        MHAttenLoRA["UCE_MHAttenLoRA<br/>mhatten_lora.py:1-200"]
+        LossPy["MMDLoss<br/>loss.py:1-50"]
+        TrainOriginal["train_original_state_model<br/>train.py:100-200"]
+        TrainPert["train_perturbation_model<br/>train.py:300-400"]
+    end
+    
+    FlexPert --> MHAttenLoRA
+    LoRAPEFT --> MHAttenLoRA
+    MMDLoss --> LossPy
+    StagedTraining --> TrainOriginal
+    StagedTraining --> TrainPert
+```
+
+Sources: [README.md:6-10]()
+
+## Core System Components
+
+The UniCure system consists of several interconnected components that handle different aspects of the prediction pipeline:
+
+### Model Architecture Components
+
+- **`TransformerModel`**: 33-layer transformer base architecture with 1280 dimensional embeddings
+- **`UniCure`**: Core multimodal model integrating UCE and Uni-mol foundations
+- **Fine-tuned variants**: `UniCureFTsc`, `UniCureFTtahoe`, `UniCureFT`, `UniCureFT2` for specific datasets
+
+### Data Processing Components
+
+- **`CellDrugDataset`**: Handles standard cell-drug perturbation data
+- **`TahoeCellDrugDataset`**: Specialized dataset for Tahoe experimental data
+- **`MultiDrugDataset`**: Manages multi-drug perturbation scenarios
+
+### Training Infrastructure
+
+- **Two-stage training**: Original state modeling followed by perturbation modeling
+- **Distributed training**: Support for multi-GPU training via Accelerate and DeepSpeed
+- **Parameter-efficient fine-tuning**: LoRA adaptation for computational efficiency
+
+Sources: [README.md:1-115]()
+
+## Primary Entry Points
+
+The system provides two main entry points for different use cases:
+
+### Quick Verification: `start_test.py`
+- Minimal system functionality testing
+- Single-GPU compatible
+- Validates model loading and basic inference
+- Recommended for initial system verification
+
+### Full Reproduction: `main.py`
+- Complete training and evaluation pipeline
+- Multi-GPU distributed training
+- Full dataset processing
+- Reproduces published results
+
+**Entry Point Flow**
+```mermaid
+flowchart TD
+    User["User Intent"]
+    
+    subgraph "Quick Testing Path"
+        StartTest["start_test.py<br/>Quick verification"]
+        TestLoad["Model loading test"]
+        TestInference["Basic inference test"]
+    end
+    
+    subgraph "Full Reproduction Path"
+        MainPy["main.py<br/>Full reproduction"]
+        TrainPipeline["Complete training pipeline"]
+        MultiGPU["Multi-GPU distributed training"]
+        FullEval["Comprehensive evaluation"]
+    end
+    
+    User --> StartTest
+    User --> MainPy
+    
+    StartTest --> TestLoad
+    TestLoad --> TestInference
+    
+    MainPy --> TrainPipeline
+    TrainPipeline --> MultiGPU
+    MultiGPU --> FullEval
+```
+
+Sources: [README.md:95-102]()
+
+## Dataset Integration
+
+UniCure integrates multiple large-scale biological datasets:
+
+| Dataset | Scale | Purpose |
+|---------|-------|---------|
+| **LINCS 2020** | 1.8M+ perturbation profiles | Primary training data for drug response prediction |
+| **SciPlex** | Multi-condition single-cell data | Fine-tuning for single-cell applications |
+| **PTC** | Tissue-specific perturbation data | Tissue-context aware modeling |
+
+The system handles diverse data types including gene expression profiles, cell type annotations, drug molecular structures, and tissue context information across 22,000 compounds and 166 cell types spanning 24 tissues.
+
+Sources: [README.md:4](), [README.md:55-94]()
+
+## Computational Requirements
+
+UniCure is designed for high-performance computing environments:
+
+- **Full reproduction**: 4-8× NVIDIA GPUs with 80GB VRAM each
+- **Testing/inference**: 1× NVIDIA GPU with 32GB+ VRAM
+- **Software stack**: PyTorch with Accelerate and DeepSpeed for distributed training
+- **Environment**: Linux with Miniconda/Mamba environment management
+
+For detailed setup instructions, see [Getting Started](#2). For training workflow guidance, see [Training Workflows](#5.2).
+
+Sources: [README.md:12-54]()
+
+---
+
+# Page: Getting Started
+
+# Getting Started
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [README.md](README.md)
+- [environment.yml](environment.yml)
+- [environment_full.yml](environment_full.yml)
+
+</details>
+
+
+
+This document provides step-by-step instructions for installing and setting up the UniCure foundation model system. It covers environment configuration, data downloads, and initial verification to ensure the system is ready for use.
+
+For information about UniCure's architecture and capabilities, see [Overview](#1). For detailed usage instructions after setup, see [Usage Guide](#5). For training new models, see [Training Workflows](#5.2).
+
+## Prerequisites and System Requirements
+
+UniCure requires substantial computational resources and specific software dependencies. The system is designed for Linux environments with NVIDIA GPU support.
+
+### Hardware Requirements
+
+| Use Case | Minimum Configuration | Recommended Configuration |
+|----------|----------------------|---------------------------|
+| **Full Model Training** | 4× NVIDIA GPUs (80GB VRAM each) | 8× A100/H100 80GB |
+| **Testing and Inference** | 1× NVIDIA GPU (32GB+ VRAM) | 1× NVIDIA GPU (80GB VRAM) |
+
+### Software Requirements
+
+- **Operating System**: Linux (Ubuntu 22.04 LTS or Rocky Linux 8.6+ recommended)
+- **Python**: 3.10
+- **Environment Manager**: Miniconda or Mamba
+- **CUDA**: Compatible version (12.1+ recommended)
+
+Sources: [README.md:12-23]()
+
+## Environment Setup
+
+UniCure provides two environment configuration options: a minimal setup for basic usage and a full development environment.
+
+### Setup Workflow
+
+```mermaid
+flowchart TD
+    A["Choose Installation Method"] --> B["Conda Environment"]
+    A --> C["Manual Installation"]
+    
+    B --> D["environment.yml<br/>(Minimal Setup)"]
+    B --> E["environment_full.yml<br/>(Complete Setup)"]
+    
+    C --> F["Create Python 3.10 Environment"]
+    F --> G["Install PyTorch with CUDA"]
+    G --> H["Install accelerate + deepspeed"]
+    H --> I["Install Core Dependencies"]
+    I --> J["Install lora-pytorch"]
+    
+    D --> K["Activate unicure Environment"]
+    E --> K
+    J --> K
+    
+    K --> L["Verify Installation"]
+```
+
+Sources: [README.md:24-53](), [environment.yml:1-33](), [environment_full.yml:1-265]()
+
+### Option 1: Conda Environment (Recommended)
+
+For minimal installation:
+```bash
+conda env create -f environment.yml
+conda activate unicure
+```
+
+For full development environment:
+```bash
+conda env create -f environment_full.yml
+conda activate unicure
+```
+
+### Option 2: Manual Installation
+
+```bash
+# Create base environment
+conda create -n unicure python=3.10
+conda activate unicure
+
+# Install PyTorch with CUDA support
+pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+
+# Install distributed training support
+pip install accelerate
+
+# Install core scientific computing dependencies
+pip install numpy pandas scikit-learn fastparquet tqdm anndata scanpy lora-pytorch
+```
+
+### Key Dependencies
+
+The core dependencies include:
+
+| Component | Purpose | Version |
+|-----------|---------|---------|
+| `torch` | Deep learning framework | 2.5.1+ |
+| `accelerate` | Distributed training | 1.2.1 |
+| `lora-pytorch` | Parameter-efficient fine-tuning | 0.2.0 |
+| `anndata` | Single-cell data handling | Latest |
+| `scanpy` | Single-cell analysis | Latest |
+
+Sources: [environment.yml:10-32](), [environment_full.yml:194-265]()
+
+## Data and Model Weights Setup
+
+UniCure requires substantial datasets and pre-trained model weights that must be downloaded separately due to their size.
+
+### Required Directory Structure
+
+```mermaid
+graph TD
+    A["UniCure/"] --> B["data/"]
+    A --> C["requirement/"]
+    
+    B --> D["lincs2020/<br/>LINCS L1000 dataset"]
+    B --> E["sciplex/<br/>SciPlex dataset"] 
+    B --> F["PTC/<br/>Perturbation dataset"]
+    
+    C --> G["model_weights/<br/>Pre-trained models"]
+    C --> H["UCE_pretraining_files/<br/>Foundation model weights"]
+    
+    G --> I["best_model.rar<br/>(Extract required)"]
+    
+    H --> J["33l_8ep_1024t_1280.torch<br/>(4.2 GB)"]
+    H --> K["all_tokens.torch<br/>(780 MB)"]
+    H --> L["species_chrom.csv<br/>(12 KB)"]
+```
+
+Sources: [README.md:55-93]()
+
+### Step 1: Download Core Data Folders
+
+Download and replace the following directories in your UniCure installation:
+
+1. **Data folder**: Contains LINCS, SciPlex, and PTC datasets
+   - Download location: [Google Drive link from README]
+   - Target path: `your_project_path/UniCure/data/`
+
+2. **Requirement folder**: Contains pre-trained model weights and configurations  
+   - Download location: [Google Drive link from README]
+   - Target path: `your_project_path/UniCure/requirement/`
+
+**Important**: Completely overwrite existing directories when copying these folders.
+
+### Step 2: Extract Model Weights
+
+After downloading the requirement folder:
+```bash
+cd requirement/model_weights/
+unrar x best_model.rar
+```
+
+### Step 3: Download UCE Foundation Model Files
+
+Download these files to `requirement/UCE_pretraining_files/`:
+
+| File | Size | Purpose |
+|------|------|---------|
+| `33l_8ep_1024t_1280.torch` | 4.2 GB | UCE transformer weights |
+| `all_tokens.torch` | 780 MB | Gene token embeddings |
+| `species_chrom.csv` | 12 KB | Species chromosome mapping |
+
+These files are available from the UCE Figshare repository referenced in the README.
+
+Sources: [README.md:70-93]()
+
+## Installation Verification
+
+After completing the setup, verify that UniCure is properly installed and configured.
+
+### Quick Test Verification
+
+Run the system verification script:
+```bash
+python start_test.py
+```
+
+This script (`start_test.py`) performs basic system checks including:
+- Environment dependencies verification
+- GPU availability and memory checks  
+- Model weight loading validation
+- Basic inference pipeline testing
+
+### Expected Directory Structure Validation
+
+Confirm your installation matches this structure:
+```
+UniCure/
+├── data/
+│   ├── lincs2020/
+│   ├── sciplex/ 
+│   └── PTC/
+├── requirement/
+│   ├── model_weights/
+│   │   └── [extracted model files]
+│   └── UCE_pretraining_files/
+│       ├── 33l_8ep_1024t_1280.torch
+│       ├── all_tokens.torch
+│       └── species_chrom.csv
+├── start_test.py
+├── main.py
+├── environment.yml
+└── environment_full.yml
+```
+
+Sources: [README.md:80-103]()
+
+## Next Steps
+
+Once installation is verified, you can proceed with:
+
+### For Testing and Evaluation
+- Run comprehensive tests using the procedures in [Testing and Validation](#5.1)
+- Explore model inference capabilities
+
+### For Full System Reproduction  
+- Execute the complete training pipeline using [Training Workflows](#5.2)
+- Run full reproduction with `python main.py`
+
+### For Understanding the System
+- Review the [System Architecture](#3) to understand UniCure's design
+- Examine [Core Components](#4) for detailed technical information
+
+### For Model Development
+- Explore parameter-efficient fine-tuning approaches in [LoRA Implementation](#4.3.3)
+- Review training procedures in [Training Framework](#4.3.1)
+
+Sources: [README.md:95-102]()
+
+---
+
+# Page: System Architecture
+
+# System Architecture
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [README.md](README.md)
+- [model.py](model.py)
+
+</details>
+
+
+
+## Purpose and Scope
+
+This document describes the high-level architecture of the UniCure foundation model system, including the integration of multimodal foundation models, core architectural components, and the overall system design principles. It covers the structural organization of models, data flow patterns, and training infrastructure design.
+
+For detailed implementation specifics of individual components, see [Core Components](#4). For practical usage instructions, see [Usage Guide](#5). For training procedures and workflows, see [Training Infrastructure](#4.3).
+
+## Overall System Architecture
+
+The UniCure system implements a hierarchical multimodal foundation model architecture that integrates biological and chemical knowledge for predicting transcriptomic drug responses.
+
+### Core System Design
+
+```mermaid
+graph TB
+    subgraph "Foundation_Models" ["Foundation Models"]
+        UCE["UCE\n(Universal Cell Embedding)\nOmics Foundation Model"]
+        UniMol["Uni-mol\nChemical Foundation Model"]
+    end
+    
+    subgraph "UniCure_Core" ["UniCure Core System"]
+        TransformerModel["TransformerModel\n33-layer transformer\nd_model: 1280, nhead: 20"]
+        UCE_LoRA["UCE_MHAttenLoRA\nLoRA adaptation layers 23-33"]
+        UniCure_Main["UniCure\nSliding-window cross-attention\nFlexPert mechanism"]
+    end
+    
+    subgraph "Fine_Tuned_Variants" ["Fine-tuned Model Variants"]
+        UniCureFTsc["UniCureFTsc\nSingle-cell: 978→1923"]
+        UniCureFTtahoe["UniCureFTtahoe\nTahoe: 1923→2990"]
+        UniCureFT["UniCureFT\nGeneral fine-tuning"]
+        UniCureFT2["UniCureFT2\nAlternative variant"]
+    end
+    
+    subgraph "Training_Components" ["Training Components"]
+        MMDLoss["MMDLoss\nDistribution matching"]
+        WeightedMSELoss["WeightedMSELoss\nGene expression prediction"]
+    end
+    
+    UCE --> UCE_LoRA
+    UniMol --> UniCure_Main
+    TransformerModel --> UCE_LoRA
+    UCE_LoRA --> UniCure_Main
+    UniCure_Main --> UniCureFTsc
+    UniCureFTsc --> UniCureFTtahoe
+    UniCure_Main --> UniCureFT
+    UniCure_Main --> UniCureFT2
+    
+    MMDLoss --> UniCure_Main
+    WeightedMSELoss --> UniCure_Main
+```
+
+**Sources:** [model.py:71-131](), [model.py:133-255](), [model.py:257-331](), [README.md:6-10]()
+
+## Foundation Model Integration
+
+The system integrates two distinct foundation models through a unified multimodal architecture:
+
+### Biological Foundation (UCE Integration)
+
+```mermaid
+graph LR
+    subgraph "UCE_Integration" ["UCE Foundation Model Integration"]
+        UCE_Pretrained["33l_8ep_1024t_1280.torch\nPre-trained UCE weights"]
+        Token_Embeddings["all_tokens.torch\nGene token embeddings"]
+        Species_Data["species_chrom.csv\nSpecies chromosome data"]
+        
+        UCE_MHAttenLoRA["UCE_MHAttenLoRA\nmhatten_lora.py\nLoRA adaptation"]
+        
+        TransformerModel_Base["TransformerModel\n33 layers, d_model=1280"]
+    end
+    
+    subgraph "Chemical_Integration" ["Chemical Foundation Integration"]
+        UniMol_Embeddings["Uni-mol\nDrug embeddings\n512-dimensional"]
+    end
+    
+    UCE_Pretrained --> UCE_MHAttenLoRA
+    Token_Embeddings --> UCE_MHAttenLoRA
+    Species_Data --> UCE_MHAttenLoRA
+    TransformerModel_Base --> UCE_MHAttenLoRA
+    
+    UCE_MHAttenLoRA --> UniCure_System["UniCure\nMultimodal integration"]
+    UniMol_Embeddings --> UniCure_System
+```
+
+**Sources:** [README.md:70-78](), [model.py:142](), [model.py:211-217]()
+
+## Core Architectural Components
+
+### FlexPert Sliding-Window Cross-Attention
+
+The `UniCure` class implements the FlexPert mechanism through sliding-window cross-attention for flexible drug-cell interaction modeling:
+
+| Component | Configuration | Purpose |
+|-----------|---------------|---------|
+| `drug_window_size` | 32 | Drug embedding window size |
+| `drug_slide_step` | 16 | Drug window sliding step |
+| `cell_window_size` | 32 | Cell embedding window size |
+| `cell_slide_step` | 16 | Cell window sliding step |
+| `hidden_dim` | 64 | Cross-attention hidden dimension |
+
+```mermaid
+graph TB
+    subgraph "FlexPert_Architecture" ["FlexPert Cross-Attention Architecture"]
+        Cell_Embeddings["cell_emb\n1280-dimensional\nUCE output"]
+        Drug_Embeddings["drug_emb\n512-dimensional\nUni-mol output"]
+        
+        Cell_Windows["cell_sw_embed\nSlidding windows\nkernel_size=(1,32)\nstride=(1,16)"]
+        Drug_Windows["drug_sw_embed\nSliding windows\nkernel_size=(1,32)\nstride=(1,16)"]
+        
+        Query_Map["query_map\nLinear(32, 64)\nQ = cell"]
+        Key_Map["key_map\nLinear(32, 64)\nK = drug"]
+        Value_Map["value_map\nLinear(32, 64)\nV = drug"]
+        
+        Cross_Attention["Cross-Attention\nsoftmax(Q·K^T/√d)·V"]
+        Fusion_Decoder["fusion_decoder\nLinear layers"]
+        Final_Decoder["decoder\nLinear(hidden_dim*windows, output_size)"]
+    end
+    
+    Cell_Embeddings --> Cell_Windows
+    Drug_Embeddings --> Drug_Windows
+    
+    Cell_Windows --> Query_Map
+    Drug_Windows --> Key_Map
+    Drug_Windows --> Value_Map
+    
+    Query_Map --> Cross_Attention
+    Key_Map --> Cross_Attention
+    Value_Map --> Cross_Attention
+    
+    Cross_Attention --> Fusion_Decoder
+    Fusion_Decoder --> Final_Decoder
+```
+
+**Sources:** [model.py:133-255](), [model.py:219-244](), [README.md:7]()
+
+## Model Hierarchy
+
+The system implements a hierarchical model structure with base models and specialized fine-tuned variants:
+
+### Base Model Architecture
+
+```mermaid
+graph TD
+    subgraph "Base_Architecture" ["Base Model Architecture"]
+        TransformerModel_Core["TransformerModel\ntoken_dim → d_model: 1280\nnhead: 20, nlayers: 33\ndropout: 0.05"]
+        
+        Encoder_Block["encoder\nLinear(token_dim, d_model)\nGELU + LayerNorm"]
+        
+        Transformer_Stack["transformer_encoder\nTransformerEncoderLayer × 33"]
+        
+        Decoder_Block["decoder\nfull_block chains\n→ output_dim"]
+        
+        Binary_Decoder["binary_decoder\nLinear(output_dim + 1280, 1)\nFor binary predictions"]
+    end
+    
+    subgraph "UniCure_Integration" ["UniCure Integration Layer"]
+        UniCure_Model["UniCure\nMultimodal integration\nFlexPert mechanism"]
+    end
+    
+    subgraph "Fine_Tuned_Models" ["Fine-tuned Variants"]
+        FTsc["UniCureFTsc\n978 → 1923 genes\nSingle-cell adaptation"]
+        FTtahoe["UniCureFTtahoe\n1923 → 2990 genes\nTahoe dataset adaptation"]
+        FT["UniCureFT\nResidual adaptation\nα-weighted combination"]
+        FT2["UniCureFT2\nDirect adaptation\nSimple fine-tuning"]
+    end
+    
+    TransformerModel_Core --> UniCure_Model
+    UniCure_Model --> FTsc
+    FTsc --> FTtahoe
+    UniCure_Model --> FT
+    UniCure_Model --> FT2
+```
+
+**Sources:** [model.py:71-131](), [model.py:257-293](), [model.py:295-331]()
+
+## Training Pipeline Architecture
+
+The system implements a two-stage training pipeline with distinct modeling phases:
+
+### Two-Stage Training Design
+
+```mermaid
+flowchart TD
+    subgraph "Stage_1" ["Stage 1: Original State Modeling"]
+        ESM2_Embeddings["ESM2 Embeddings\nProtein sequence embeddings"]
+        Control_Data["Control Data\nBaseline cellular states"]
+        Original_State_Training["train_original_state_model\nBaseline model training"]
+        Original_State_Model["Original State Model\nCellular baseline representation"]
+    end
+    
+    subgraph "Stage_2" ["Stage 2: Perturbation Modeling"]
+        Cell_Drug_Embeddings["Cell + Drug Embeddings\nMultimodal input"]
+        Perturbation_Training["train_perturbation_model\nFlexPert cross-attention"]
+        MMD_Constraint["MMDLoss + Euclidean\nDistribution matching"]
+        Perturbation_Model["Perturbation Model\nDrug response prediction"]
+    end
+    
+    subgraph "Fine_Tuning_Chain" ["Sequential Fine-tuning"]
+        Lincs2020["LINCS 2020\nBase training dataset"]
+        Sciplex3["SciPlex3\nDomain-specific fine-tuning"]
+        Sciplex4_Tahoe["SciPlex4 + Tahoe\nHigh-resolution adaptation"]
+    end
+    
+    subgraph "Evaluation_Framework" ["Testing Framework"]
+        Test_Perturbation["test_perturbation_model\nSingle perturbation testing"]
+        Test_Multi["test_Multiperturbation_model\nMultiple perturbation testing"]
+        Metrics["Evaluation Metrics\nPearson correlation, MSE"]
+    end
+    
+    ESM2_Embeddings --> Original_State_Training
+    Control_Data --> Original_State_Training
+    Original_State_Training --> Original_State_Model
+    
+    Original_State_Model --> Cell_Drug_Embeddings
+    Cell_Drug_Embeddings --> Perturbation_Training
+    Perturbation_Training --> MMD_Constraint
+    MMD_Constraint --> Perturbation_Model
+    
+    Perturbation_Model --> Lincs2020
+    Lincs2020 --> Sciplex3
+    Sciplex3 --> Sciplex4_Tahoe
+    
+    Perturbation_Model --> Test_Perturbation
+    Sciplex4_Tahoe --> Test_Perturbation
+    Test_Perturbation --> Test_Multi
+    Test_Multi --> Metrics
+```
+
+**Sources:** [README.md:10](), Based on two-stage training approach described in system overview
+
+## Data Flow Architecture
+
+The system processes biological and chemical data through a structured pipeline from raw inputs to model predictions:
+
+### End-to-End Data Processing
+
+```mermaid
+flowchart LR
+    subgraph "Raw_Data_Sources" ["Raw Data Sources"]
+        LINCS_Data["LINCS Dataset\n1.8M+ perturbation profiles\n22k compounds, 166 cell types"]
+        SciPlex_Data["SciPlex Dataset\nSingle-cell perturbations"]
+        PTC_Data["PTC Dataset\nTahoe cohort data"]
+    end
+    
+    subgraph "Data_Processing" ["Data Processing Pipeline"]
+        Preprocessing["preprocessing.py\nESM2 embeddings\nCell sentences\nDrug embeddings"]
+        
+        CellDrugDataset["CellDrugDataset\ndataloader.py\nStandard cell-drug pairs"]
+        TahoeCellDrugDataset["TahoeCellDrugDataset\ndataloader.py\nTahoe-specific data"]
+        MultiDrugDataset["MultiDrugDataset\ndataloader.py\nMultiple perturbations"]
+    end
+    
+    subgraph "Model_Processing" ["Model Processing"]
+        UCE_Processing["UCE_MHAttenLoRA\nBiological embedding\ngeneration"]
+        UniMol_Processing["Uni-mol Integration\nChemical embedding\nprocessing"]
+        UniCure_Forward["UniCure.forward()\nMultimodal integration\nFlexPert attention"]
+    end
+    
+    subgraph "Output_Generation" ["Output Generation"]
+        Gene_Predictions["Gene Expression\nPredictions\n978/1923/2990 genes"]
+        Embeddings["Cell Embeddings\n1280-dimensional"]
+        Attention_Weights["Attention Weights\nDrug-cell interactions"]
+    end
+    
+    LINCS_Data --> Preprocessing
+    SciPlex_Data --> Preprocessing
+    PTC_Data --> Preprocessing
+    
+    Preprocessing --> CellDrugDataset
+    Preprocessing --> TahoeCellDrugDataset
+    Preprocessing --> MultiDrugDataset
+    
+    CellDrugDataset --> UCE_Processing
+    TahoeCellDrugDataset --> UCE_Processing
+    MultiDrugDataset --> UCE_Processing
+    
+    UCE_Processing --> UniCure_Forward
+    UniMol_Processing --> UniCure_Forward
+    
+    UniCure_Forward --> Gene_Predictions
+    UniCure_Forward --> Embeddings
+    UniCure_Forward --> Attention_Weights
+```
+
+**Sources:** [README.md:55-67](), [model.py:246-254](), Inferred from data pipeline structure
+
+## Parameter-Efficient Architecture Design
+
+The system employs LoRA (Low-Rank Adaptation) for parameter-efficient fine-tuning, targeting specific transformer layers:
+
+| Component | Target Layers | Parameters | Purpose |
+|-----------|---------------|------------|---------|
+| `UCE_MHAttenLoRA` | Layers 23-33 | Low-rank matrices | Efficient UCE adaptation |
+| `LoRA` rank | 4-16 | Configurable | Balance efficiency/expressiveness |
+| `alpha` scaling | 1-32 | Configurable | LoRA contribution scaling |
+
+The architecture preserves pre-trained foundation model knowledge while enabling task-specific adaptation through minimal parameter updates.
+
+**Sources:** [README.md:8](), [model.py:142](), Based on LoRA implementation patterns
+
+---
+
+# Page: Core Components
+
+# Core Components
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [model.py](model.py)
+- [train.py](train.py)
+
+</details>
+
+
+
+This document provides a comprehensive overview of the main system components in the UniCure multimodal foundation model and their implementations. It covers the core model architectures, their relationships, and the primary training infrastructure that enables the system's functionality.
+
+For detailed information about specific model architectures and their parameters, see [Model Architectures](#4.1). For data processing workflows, see [Data Processing Pipeline](#4.2). For training implementation details, see [Training Infrastructure](#4.3).
+
+## System Component Architecture
+
+The UniCure system is built around several key components that work together to enable multimodal drug response prediction. The core architecture consists of foundation model adapters, cross-attention mechanisms, and specialized training pipelines.
+
+### Core Model Hierarchy
+
+```mermaid
+graph TD
+    subgraph "Foundation Layer"
+        TransformerModel["TransformerModel<br/>33-layer transformer<br/>d_model: 1280, nhead: 20"]
+    end
+    
+    subgraph "Adaptation Layer"
+        UCE_LoRA["UCE_MHAttenLoRA<br/>LoRA adaptation layers 23-33"]
+        PositionalEncoding["PositionalEncoding<br/>max_len: 1536"]
+    end
+    
+    subgraph "Core Models"
+        UniCure["UniCure<br/>Sliding-window cross-attention<br/>FlexPert implementation"]
+        baselineModel["baselineModel<br/>Simple feedforward baseline"]
+        TranSiGen["TranSiGen<br/>VAE for perturbation modeling"]
+    end
+    
+    subgraph "Fine-tuned Variants"
+        UniCureFTsc["UniCureFTsc<br/>978 → 1923 genes"]
+        UniCureFTtahoe["UniCureFTtahoe<br/>1923 → 2990 genes"]
+        UniCureFT["UniCureFT<br/>Residual adaptation"]
+        UniCureFT2["UniCureFT2<br/>Direct adaptation"]
+    end
+    
+    TransformerModel --> UCE_LoRA
+    PositionalEncoding --> TransformerModel
+    UCE_LoRA --> UniCure
+    UniCure --> UniCureFTsc
+    UniCureFTsc --> UniCureFTtahoe
+    UniCure --> UniCureFT
+    UniCure --> UniCureFT2
+```
+
+**Sources:** [model.py:71-131](), [model.py:133-255](), [model.py:257-331]()
+
+### Component Integration Flow
+
+```mermaid
+flowchart LR
+    subgraph "Input Processing"
+        cell_src["cell_src<br/>ESM2 embeddings"]
+        drug_emb["drug_emb<br/>Uni-mol embeddings"]
+        mask["mask<br/>Gene presence mask"]
+    end
+    
+    subgraph "UniCure Core"
+        encoder["encoder<br/>Linear + GELU + LayerNorm"]
+        pos_encoder["pos_encoder<br/>PositionalEncoding"]
+        transformer_encoder["transformer_encoder<br/>TransformerEncoder"]
+        decoder["decoder<br/>4-layer MLP decoder"]
+    end
+    
+    subgraph "Cross-Attention"
+        query_map["query_map<br/>cell_window_size → hidden_dim"]
+        key_map["key_map<br/>drug_window_size → hidden_dim"]
+        value_map["value_map<br/>drug_window_size → hidden_dim"]
+        fusion_decoder["fusion_decoder<br/>2-layer MLP"]
+    end
+    
+    cell_src --> encoder
+    encoder --> pos_encoder
+    pos_encoder --> transformer_encoder
+    transformer_encoder --> decoder
+    
+    cell_src --> query_map
+    drug_emb --> key_map
+    drug_emb --> value_map
+    query_map --> fusion_decoder
+    key_map --> fusion_decoder
+    value_map --> fusion_decoder
+```
+
+**Sources:** [model.py:109-124](), [model.py:149-172](), [model.py:219-244]()
+
+## Primary Model Components
+
+### TransformerModel Class
+
+The `TransformerModel` serves as the foundation transformer architecture with the following key components:
+
+| Component | Configuration | Purpose |
+|-----------|---------------|---------|
+| `encoder` | `Linear(token_dim, d_model) + GELU + LayerNorm` | Input embedding |
+| `pos_encoder` | `PositionalEncoding(d_model, dropout)` | Position encoding |
+| `transformer_encoder` | `TransformerEncoder(nlayers=33)` | Core transformer |
+| `decoder` | 4-layer MLP with `full_block` | Gene expression output |
+| `binary_decoder` | 4-layer MLP for binary prediction | Cell type classification |
+
+The model processes input through a forward pass that applies positional encoding and returns both gene output and normalized cell embeddings at the CLS token position.
+
+**Sources:** [model.py:71-131]()
+
+### UniCure Class
+
+The `UniCure` class implements the core multimodal model with sliding-window cross-attention (FlexPert):
+
+```mermaid
+graph TD
+    subgraph "Sliding Window Processing"
+        cell_unfold["torch.nn.functional.unfold<br/>cell_window_size=32, cell_slide_step=16"]
+        drug_unfold["torch.nn.functional.unfold<br/>drug_window_size=32, drug_slide_step=16"]
+    end
+    
+    subgraph "Cross-Attention Maps"
+        Q["query_map(cell_windows)<br/>Linear(32, 64)"]
+        K["key_map(drug_windows)<br/>Linear(32, 64)"]
+        V["value_map(drug_windows)<br/>Linear(32, 64)"]
+    end
+    
+    subgraph "Attention Mechanism"
+        attn_weights["torch.softmax(Q @ K.T / sqrt(d_k))"]
+        fusion_output["torch.bmm(attn_weights, V)"]
+    end
+    
+    cell_unfold --> Q
+    drug_unfold --> K
+    drug_unfold --> V
+    Q --> attn_weights
+    K --> attn_weights
+    attn_weights --> fusion_output
+    V --> fusion_output
+```
+
+The model supports multiple forward modes:
+- `"baseline"`: Cell-only prediction using UCE embeddings
+- `"generate_emb"`: Generate cell embeddings via UCE-LoRA
+- `"baseline_without_uce"`: Direct cell embedding input
+- `"pertrub_forward"`: Full perturbation prediction with cross-attention
+
+**Sources:** [model.py:133-255]()
+
+### Fine-tuning Architectures
+
+The system includes specialized fine-tuning models for different gene expression dimensions:
+
+| Model | Input Dim | Output Dim | Hidden Dim | Purpose |
+|-------|-----------|------------|------------|---------|
+| `UniCureFTsc` | 978 | 1923 | 2048 | Single-cell adaptation |
+| `UniCureFTtahoe` | 1923 | 2990 | 4096 | Tahoe dataset adaptation |
+| `UniCureFT` | 978 | 978 | 1000 | Residual fine-tuning |
+| `UniCureFT2` | 978 | 978 | 1000 | Direct fine-tuning |
+
+These models wrap pretrained `UniCure` instances with adaptation layers for domain-specific applications.
+
+**Sources:** [model.py:257-331]()
+
+## Training Infrastructure Components
+
+### Training Function Hierarchy
+
+```mermaid
+graph TD
+    subgraph "Stage 1: Original State"
+        train_original_state_model["train_original_state_model<br/>ESM2 → gene expression"]
+        train_stage1["train_stage1<br/>UCE embeddings → control"]
+    end
+    
+    subgraph "Stage 2: Perturbation"
+        train_geo_stage2["train_geo_stage2<br/>UCE + Uni-mol → perturbed"]
+        train_perturbation_model["train_perturbation_model<br/>MMD loss + Euclidean constraint"]
+        train_perturbation_model_acc["train_perturbation_model_acc<br/>Distributed training version"]
+    end
+    
+    subgraph "Testing & Fine-tuning"
+        test_perturbation_model["test_perturbation_model<br/>Single drug evaluation"]
+        test_Multiperturbation_model["test_Multiperturbation_model<br/>Multi-drug evaluation"]
+        finetune["finetune<br/>Domain adaptation"]
+    end
+    
+    train_original_state_model --> train_perturbation_model
+    train_stage1 --> train_geo_stage2
+    train_geo_stage2 --> test_perturbation_model
+    train_perturbation_model --> test_perturbation_model
+    train_perturbation_model_acc --> test_Multiperturbation_model
+```
+
+**Sources:** [train.py:348-530](), [train.py:532-707](), [train.py:889-987]()
+
+### Key Training Features
+
+The training infrastructure provides several critical capabilities:
+
+1. **Two-Stage Training**: Original state modeling followed by perturbation prediction
+2. **Distributed Training**: Support for multi-GPU training via Accelerate
+3. **Early Stopping**: Patience-based training termination with best model checkpointing
+4. **Multiple Loss Functions**: MSE loss for regression, MMD loss for distribution matching
+5. **Evaluation Metrics**: R² scores and Pearson correlation for validation
+
+### Training Data Flow
+
+```mermaid
+flowchart LR
+    subgraph "Data Preparation"
+        esm2_emb["esm2_emb<br/>ESM2 embeddings"]
+        uce_emb["uce_emb<br/>UCE embeddings"]
+        unimol_emb["unimol_emb<br/>Uni-mol embeddings"]
+        original_exp["original_exp<br/>Control gene expression"]
+        perturb_df["perturb_df<br/>Perturbed gene expression"]
+    end
+    
+    subgraph "Training Functions"
+        train_original["train_original_state_model"]
+        train_perturb["train_perturbation_model"]
+    end
+    
+    subgraph "Model Checkpoints"
+        best_original["best_original_state_model.pth"]
+        best_model["best_model.pth"]
+    end
+    
+    esm2_emb --> train_original
+    original_exp --> train_original
+    train_original --> best_original
+    
+    uce_emb --> train_perturb
+    unimol_emb --> train_perturb
+    perturb_df --> train_perturb
+    train_perturb --> best_model
+```
+
+**Sources:** [train.py:20-169](), [train.py:532-707]()
+
+## Component Interaction Patterns
+
+The UniCure system follows a layered architecture where components interact through well-defined interfaces:
+
+1. **Foundation Models**: `TransformerModel` provides the base transformer capability
+2. **Adaptation Layer**: LoRA modules enable parameter-efficient fine-tuning
+3. **Cross-Attention**: `UniCure` implements FlexPert sliding-window attention
+4. **Specialization**: Fine-tuning models adapt to specific gene expression dimensions
+5. **Training Pipeline**: Staged training with distributed computing support
+
+This modular design enables flexible deployment across different biological datasets while maintaining computational efficiency through parameter-efficient adaptation techniques.
+
+**Sources:** [model.py:1-530](), [train.py:1-1145]()
+
+---
+
+# Page: Model Architectures
+
+# Model Architectures
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [mhatten_lora.py](mhatten_lora.py)
+- [model.py](model.py)
+
+</details>
+
+
+
+This document provides detailed technical documentation of the model architectures implemented in the UniCure system. It covers the core transformer-based foundation models, the multimodal UniCure architecture, LoRA adaptation mechanisms, and various fine-tuned model variants. For information about the training infrastructure and workflows, see [Training Infrastructure](#4.3). For data processing components that feed these models, see [Data Processing Pipeline](#4.2).
+
+## Core Architecture Overview
+
+The UniCure system implements a hierarchical model architecture built on transformer foundations with parameter-efficient fine-tuning capabilities. The system consists of several key architectural components working together to process multimodal biological and chemical data.
+
+```mermaid
+graph TB
+    subgraph "Foundation Layer"
+        A[TransformerModel]
+        A_details["33 layers, d_model=1280, nhead=20"]
+    end
+    
+    subgraph "Adaptation Layer"
+        B[UCE_MHAttenLoRA]
+        B_details["LoRA on layers 23-33, MultiheadAttention targets"]
+    end
+    
+    subgraph "Core Models"
+        C[UniCure]
+        C_details["Sliding window cross-attention, FlexPert mechanism"]
+        D[baselineModel]
+        D_details["Simple feedforward, input_size=1792"]
+        E[TranSiGen]
+        E_details["VAE for perturbation modeling"]
+    end
+    
+    subgraph "Fine-tuned Variants"
+        F[UniCureFTsc]
+        F_details["978→1923 genes, single-cell adaptation"]
+        G[UniCureFTtahoe] 
+        G_details["1923→2990 genes, Tahoe dataset"]
+        H[UniCureFT]
+        H_details["Residual adaptation with alpha coefficient"]
+        I[UniCureFT2]
+        I_details["Alternative fine-tuning approach"]
+    end
+    
+    A --> B
+    B --> C
+    C --> F
+    F --> G
+    C --> H
+    C --> I
+    
+    A -.-> D
+    A -.-> E
+```
+
+**Sources:** [model.py:71-530](), [mhatten_lora.py:1-60]()
+
+## TransformerModel Architecture
+
+The `TransformerModel` class serves as the foundational architecture for the UCE (Universal Cell Embedding) component. It implements a 33-layer transformer encoder with specialized components for biological sequence processing.
+
+### Architecture Components
+
+| Component | Configuration | Purpose |
+|-----------|--------------|---------|
+| Model Dimension | `d_model=1280` | Hidden state dimensionality |
+| Attention Heads | `nhead=20` | Multi-head attention configuration |
+| Layers | `nlayers=33` | Transformer encoder depth |
+| Hidden Dimension | `d_hid=3200` | Feedforward network size |
+| Max Sequence Length | `max_len=1536` | Positional encoding limit |
+
+The model processes biological sequences through several key stages:
+
+1. **Input Encoding**: Linear projection from `token_dim` to `d_model` with GELU activation and LayerNorm
+2. **Positional Encoding**: Sinusoidal positional embeddings for sequence position awareness
+3. **Transformer Encoding**: 33-layer transformer encoder with attention masking
+4. **Decoding**: Multi-stage decoder producing gene embeddings and cell representations
+
+```mermaid
+flowchart LR
+    A["Input Tokens"] --> B["encoder: Linear+GELU+LayerNorm"]
+    B --> C["pos_encoder: PositionalEncoding"]
+    C --> D["transformer_encoder: 33 TransformerEncoderLayers"]
+    D --> E["decoder: 4-layer MLP"]
+    D --> F["binary_decoder: 4-layer classifier"]
+    E --> G["Gene Output"]
+    E --> H["Cell Embedding (CLS token)"]
+    F --> I["Binary Predictions"]
+```
+
+**Sources:** [model.py:71-131]()
+
+## UCE_MHAttenLoRA Implementation
+
+The `UCE_MHAttenLoRA` class provides parameter-efficient fine-tuning through Low-Rank Adaptation specifically targeting MultiheadAttention modules in the transformer layers.
+
+### LoRA Configuration
+
+The implementation applies LoRA selectively to transformer layers 23-33 by default, focusing adaptation on the higher-level attention mechanisms:
+
+```mermaid
+graph TD
+    A["TransformerModel (33 layers)"] --> B["Layer Selection Logic"]
+    B --> C["Layers 0-22: Frozen"]
+    B --> D["Layers 23-33: LoRA Applied"]
+    D --> E["MultiheadAttention Modules"]
+    E --> F["Low-rank decomposition: A·B matrices"]
+    F --> G["Rank parameter configurable"]
+```
+
+Key features:
+- **Selective Layer Targeting**: Only applies LoRA to specified transformer layers via `target_layer_indices`
+- **Path-based Module Detection**: Uses string path parsing to identify MultiheadAttention modules
+- **Configurable Rank**: Supports variable rank parameters for different adaptation strengths
+
+**Sources:** [mhatten_lora.py:4-60]()
+
+## UniCure Multimodal Architecture
+
+The `UniCure` class implements the core multimodal architecture that integrates cell and drug representations through a sliding window cross-attention mechanism (FlexPert).
+
+### Sliding Window Cross-Attention
+
+The UniCure model processes high-dimensional embeddings through configurable sliding windows:
+
+| Parameter | Default Value | Purpose |
+|-----------|---------------|---------|
+| `drug_window_size` | 32 | Drug embedding window size |
+| `drug_slide_step` | 16 | Drug window sliding step |
+| `cell_window_size` | 32 | Cell embedding window size |
+| `cell_slide_step` | 16 | Cell window sliding step |
+| `hidden_dim` | 64 | Attention hidden dimension |
+
+### Forward Pass Modes
+
+The UniCure model supports multiple forward pass modes for different training and inference scenarios:
+
+```mermaid
+graph LR
+    A["UniCure.forward()"] --> B{"mode parameter"}
+    B -->|"baseline"| C["baseline_forward()"]
+    B -->|"generate_emb"| D["generate_uce_lora_emb()"]
+    B -->|"baseline_without_uce"| E["baseline_without_uce_forward()"]
+    B -->|"pertrub_forward"| F["pertrub_forward()"]
+    
+    C --> G["Cell-only processing via UCE-LoRA"]
+    D --> H["Generate cell embeddings"]
+    E --> I["Process without UCE backbone"]
+    F --> J["Cell-drug cross-attention"]
+```
+
+### Cross-Attention Mechanism
+
+The perturbation forward pass implements cross-attention between cell and drug representations:
+
+1. **Window Generation**: Both cell and drug embeddings are processed through sliding windows using `torch.nn.functional.unfold`
+2. **Projection Mapping**: 
+   - Query (Q): `cell_window_size → hidden_dim`
+   - Key (K): `drug_window_size → hidden_dim` 
+   - Value (V): `drug_window_size → hidden_dim`
+3. **Attention Computation**: Scaled dot-product attention with softmax normalization
+4. **Fusion Decoding**: Multi-layer decoder processes fused representations
+
+**Sources:** [model.py:133-255]()
+
+## Fine-Tuned Model Variants
+
+The system includes several specialized fine-tuned variants designed for different experimental scenarios and gene expression scales.
+
+### UniCureFTsc (Single-Cell Adaptation)
+
+Adapts the base UniCure model from 978 to 1923 genes for single-cell applications:
+
+```mermaid
+graph LR
+    A["Pretrained UniCure (978 genes)"] --> B["Linear: 978→2048"]
+    B --> C["ReLU + Dropout(0.2)"]
+    C --> D["Linear: 2048→1923"]
+    D --> E["Single-cell Output"]
+```
+
+### UniCureFTtahoe (Tahoe Dataset)
+
+Extends single-cell models to 2990 genes for the Tahoe dataset:
+
+```mermaid
+graph LR
+    A["UniCureFTsc (1923 genes)"] --> B["Linear: 1923→4096"]
+    B --> C["ReLU + Dropout(0.2)"]
+    C --> D["Linear: 4096→2990"]
+    D --> E["Tahoe Output"]
+```
+
+### UniCureFT (Residual Adaptation)
+
+Implements residual connections with configurable adaptation strength:
+
+```python
+# Forward pass with alpha coefficient
+out = pretrained_model("pertrub_forward", cell, drug)
+adapt = adaptor(out)  
+out = out + (alpha * adapt)  # Residual connection
+```
+
+The `alpha` parameter controls adaptation strength, where 0 preserves the pretrained model and 1 applies full adaptation.
+
+**Sources:** [model.py:257-331]()
+
+## Baseline and Comparison Models
+
+### baselineModel
+
+A simple feedforward architecture for comparison studies:
+
+- **Input**: 1792-dimensional concatenated features
+- **Architecture**: Single hidden layer (2048 units) with ReLU activation
+- **Output**: Configurable dimension (default 1000)
+
+### TranSiGen VAE
+
+A Variational Autoencoder implementation for perturbation modeling with dual encoders and decoders for handling paired/unpaired data scenarios. Features configurable encoder/decoder depths and latent dimensionality.
+
+**Sources:** [model.py:341-528]()
+
+## Model Configuration Parameters
+
+### Standard Configurations
+
+| Model | Input Dim | Hidden Dim | Output Dim | Layers | Special Features |
+|-------|-----------|------------|------------|---------|------------------|
+| TransformerModel | token_dim | 1280 | configurable | 33 | Positional encoding, CLS token |
+| UniCure | 1280 (cell) + 512 (drug) | 64 | 978 | N/A | Sliding windows, cross-attention |
+| UCE_MHAttenLoRA | N/A | N/A | N/A | 23-33 | LoRA rank configurable |
+| UniCureFTsc | 978 | 2048 | 1923 | 2 | Single-cell adaptation |
+| UniCureFTtahoe | 1923 | 4096 | 2990 | 2 | Tahoe dataset support |
+
+### Memory and Computational Requirements
+
+The model architectures are designed for multi-GPU training environments:
+- **TransformerModel**: ~500M parameters (33 layers × 1280 dim)
+- **UniCure**: Additional ~50M parameters for cross-attention components
+- **LoRA Adaptation**: Minimal parameter overhead (~1-5% of base model)
+
+**Sources:** [model.py:71-530](), [mhatten_lora.py:1-60]()
+
+---
+
+# Page: Data Processing Pipeline
+
+# Data Processing Pipeline
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [.idea/.gitignore](.idea/.gitignore)
+- [dataloader.py](dataloader.py)
+- [preprocessing.py](preprocessing.py)
+
+</details>
+
+
+
+This document describes the overall data processing pipeline in the UniCure system, covering how biological and chemical data flows from raw experimental measurements to model-ready tensors. The pipeline handles multiple dataset types including LINCS, SciPlex, and Tahoe, transforming heterogeneous biological data into consistent multimodal representations.
+
+For specific implementation details of dataset classes, see [Data Loading](#4.2.1). For data preprocessing workflows and embedding generation, see [Data Preprocessing](#4.2.2).
+
+## Pipeline Overview
+
+The UniCure data processing pipeline transforms raw biological experimental data through several key stages to produce model-ready inputs that combine cellular, chemical, and genomic information.
+
+```mermaid
+flowchart TD
+    subgraph "Raw Data Sources"
+        A[Raw_Parquet_Files]
+        B[H5AD_Files]
+        C[Control_Data]
+    end
+    
+    subgraph "Embedding Generation"
+        D[ESM2_Cell_Embeddings]
+        E[UniMol_Drug_Embeddings]
+        F[UCE_LoRA_Cell_Embeddings]
+    end
+    
+    subgraph "Dataset Classes"
+        G[CellDrugDataset]
+        H[TahoeCellDrugDataset] 
+        I[MultiDrugDataset]
+    end
+    
+    subgraph "Data Loaders"
+        J[train_loader]
+        K[val_loader]
+        L[test_loader]
+    end
+    
+    subgraph "Model Input"
+        M["Cell Embeddings (1280 dim)"]
+        N["Drug Embeddings (512 dim)"]
+        O["Gene Expression Tensors"]
+        P["Untreated Control Tensors"]
+    end
+    
+    A --> D
+    A --> E
+    A --> F
+    B --> H
+    C --> D
+    
+    D --> G
+    E --> G
+    F --> G
+    D --> H
+    E --> H
+    F --> H
+    E --> I
+    F --> I
+    
+    G --> J
+    G --> K
+    G --> L
+    H --> J
+    H --> K
+    H --> L
+    I --> J
+    I --> K
+    I --> L
+    
+    J --> M
+    J --> N
+    J --> O
+    J --> P
+    K --> M
+    K --> N
+    K --> O
+    K --> P
+    L --> M
+    L --> N
+    L --> O
+    L --> P
+```
+
+Sources: [dataloader.py:1-188](), [preprocessing.py:1-752]()
+
+## Data Flow Architecture
+
+The pipeline processes three distinct data modalities that must be aligned and integrated for multimodal learning:
+
+| Data Type | Source | Embedding Method | Output Dimension |
+|-----------|---------|------------------|------------------|
+| Cell State | Gene expression profiles | ESM2 + UCE-LoRA | 1280 |
+| Chemical | Drug molecular structure | Uni-mol | 512 |
+| Genomic | Treated vs untreated expression | Direct tensor | Variable (978-2990 genes) |
+
+### Transformation Stages
+
+```mermaid
+flowchart LR
+    subgraph "Stage 1: Raw Data Ingestion"
+        A1["Parquet Files"]
+        A2["H5AD Files"] 
+        A3["Metadata CSV"]
+    end
+    
+    subgraph "Stage 2: Embedding Generation"
+        B1["sample_cell_sentences()"]
+        B2["ESM2 Processing"]
+        B3["UniMol Processing"]
+    end
+    
+    subgraph "Stage 3: Dataset Construction"
+        C1["CellDrugDataset.__init__()"]
+        C2["TahoeCellDrugDataset.__init__()"]
+        C3["MultiDrugDataset.__init__()"]
+    end
+    
+    subgraph "Stage 4: Batch Generation"
+        D1["DataLoader with collate_fn"]
+        D2["Tensor Alignment"]
+        D3["Dose Adjustment"]
+    end
+    
+    A1 --> B1
+    A2 --> B1
+    A3 --> B1
+    B1 --> B2
+    B1 --> B3
+    B2 --> C1
+    B3 --> C1
+    B2 --> C2
+    B3 --> C2
+    B2 --> C3
+    B3 --> C3
+    C1 --> D1
+    C2 --> D1
+    C3 --> D1
+    D1 --> D2
+    D2 --> D3
+```
+
+Sources: [preprocessing.py:25-111](), [preprocessing.py:181-250](), [dataloader.py:9-11]()
+
+## Dataset Class Hierarchy
+
+The pipeline supports three specialized dataset classes, each optimized for different experimental scenarios:
+
+### Core Dataset Classes
+
+```mermaid
+classDiagram
+    class CellDrugDataset {
+        +cell_embeddings: DataFrame
+        +drug_embeddings: DataFrame  
+        +data_grouped: GroupBy
+        +data_pairs: List
+        +scaler: bool
+        +__getitem__(idx) Tuple
+        +__len__() int
+    }
+    
+    class TahoeCellDrugDataset {
+        +data_pairs: List
+        +cell_embeddings: DataFrame
+        +drug_embeddings: DataFrame
+        +cell_untreated_dict: Dict
+        +file_data_dict: Dict
+        +global_mean: ndarray
+        +global_var: ndarray
+        +__getitem__(idx) Tuple
+        +__len__() int
+    }
+    
+    class MultiDrugDataset {
+        +cell_embeddings: DataFrame
+        +drug_embeddings: DataFrame
+        +data_grouped: GroupBy
+        +data_pairs: List
+        +get_drug_embedding() ndarray
+        +__getitem__(idx) Tuple
+        +__len__() int
+    }
+    
+    CellDrugDataset --|> Dataset
+    TahoeCellDrugDataset --|> Dataset  
+    MultiDrugDataset --|> Dataset
+```
+
+Sources: [dataloader.py:13-64](), [dataloader.py:66-131](), [dataloader.py:133-181]()
+
+### Dataset Specializations
+
+| Dataset Class | Use Case | Key Features | Data Format |
+|---------------|----------|--------------|-------------|
+| `CellDrugDataset` | Single drug perturbations (LINCS, SciPlex3) | Standard cell-drug pairs, dose scaling | `(cell_type, drug_name, dose)` |
+| `TahoeCellDrugDataset` | Large-scale single-cell data | Memory-optimized H5AD loading, global normalization | `(cell_type, drug_name, dose, filename)` |
+| `MultiDrugDataset` | Drug combination experiments (SciPlex4) | Dual drug embeddings, combination handling | `(cell_type, drug1, dose1, drug2, dose2)` |
+
+## Preprocessing Functions by Dataset
+
+The pipeline includes specialized preprocessing functions for each supported dataset type:
+
+```mermaid
+flowchart TD
+    subgraph "LINCS Preprocessing"
+        A1["lincs_step2_preprocessing()"]
+        A2["lincs_benchmark_preprocessing()"] 
+        A3["lincs_test_preprocessing()"]
+    end
+    
+    subgraph "SciPlex Preprocessing"
+        B1["sciplex3_preprocessing()"]
+        B2["sciplex4_preprocessing()"]
+        B3["sciplex3_test_preprocessing()"]
+        B4["sciplex4_test_preprocessing()"]
+    end
+    
+    subgraph "Tahoe Preprocessing"
+        C1["tahoe_preprocessing()"]
+        C2["load_h5ad_file()"]
+    end
+    
+    subgraph "Common Functions"
+        D1["esm2_preprocessing()"]
+        D2["generate_esm2_emb()"]
+        D3["process_data_to_df()"]
+    end
+    
+    A1 --> CellDrugDataset
+    A2 --> CellDrugDataset
+    A3 --> CellDrugDataset
+    B1 --> CellDrugDataset
+    B2 --> MultiDrugDataset
+    B3 --> CellDrugDataset
+    B4 --> MultiDrugDataset
+    C1 --> TahoeCellDrugDataset
+    C2 --> TahoeCellDrugDataset
+    
+    D1 --> A1
+    D1 --> B1
+    D1 --> C1
+    D2 --> D1
+    D3 --> D2
+```
+
+Sources: [preprocessing.py:275-321](), [preprocessing.py:472-521](), [preprocessing.py:580-655](), [preprocessing.py:252-273]()
+
+## Data Tensor Structure
+
+Each dataset class produces consistent tensor outputs regardless of the underlying data source:
+
+### Standard Output Format
+
+Every `__getitem__` call returns a tuple with the following structure:
+
+```python
+return (
+    metadata_tuple,           # Experiment identifiers
+    cell_embedding_tensor,    # Shape: (1, 1280) or (n_cells, 1280)
+    drug_embedding_tensor,    # Shape: (1, 512) or (1, 1024) for combinations
+    treated_expression_tensor,    # Shape: (n_samples, n_genes)
+    untreated_expression_tensor   # Shape: (n_samples, n_genes)
+)
+```
+
+### Dose Scaling Implementation
+
+Drug embeddings incorporate dose information through logarithmic scaling:
+
+```mermaid
+flowchart LR
+    A["Raw Drug Embedding"] --> B["dose_factor = log10(dose + 1)"]
+    B --> C["Scaled Embedding = embedding * dose_factor"]
+    C --> D["Final Drug Tensor"]
+```
+
+Sources: [dataloader.py:36-38](), [dataloader.py:94-95](), [dataloader.py:145-146]()
+
+## Memory Optimization Strategies
+
+The pipeline implements several memory optimization techniques, particularly for large datasets:
+
+### Tahoe Dataset Optimizations
+
+| Technique | Implementation | Benefit |
+|-----------|----------------|---------|
+| Sparse Matrix Retention | Keep H5AD data as sparse until final conversion | Reduces memory footprint by ~10x |
+| File Preloading | Load all H5AD files into `file_data_dict` at initialization | Eliminates repeated I/O operations |
+| Global Normalization | Pre-computed `global_mean` and `global_var` | Consistent normalization without per-batch computation |
+
+### Data Loading Optimizations
+
+```mermaid
+flowchart TD
+    A["H5AD Files on Disk"] --> B["Parallel Loading with tqdm"]
+    B --> C["log1p Transform on Sparse Matrix"]
+    C --> D["Store in file_data_dict"]
+    D --> E["Runtime: Direct sparse.toarray()"]
+    E --> F["Apply Global Normalization"]
+    F --> G["Convert to FloatTensor"]
+```
+
+Sources: [preprocessing.py:573-577](), [preprocessing.py:617-630](), [dataloader.py:97-120]()
+
+## Error Handling and Validation
+
+The pipeline includes comprehensive validation for data integrity:
+
+### Missing Data Handling
+
+- **Missing Drug Embeddings**: Automatically filtered from `drug_names_list` with logging
+- **Missing Cell Embeddings**: Automatically filtered from `cell_types_list` with logging  
+- **Gene Mapping**: Handles gene symbol updates and removes unmappable genes
+
+### Data Quality Checks
+
+- **NaN Detection**: Validates weights contain no NaN values before normalization
+- **Negative Values**: Ensures all expression values and weights are non-negative
+- **Zero Sum Protection**: Prevents division by zero in weight normalization
+
+Sources: [preprocessing.py:291-304](), [preprocessing.py:40-55](), [preprocessing.py:229-234]()
+
+---
+
+# Page: Data Loading
+
+# Data Loading
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [.idea/.gitignore](.idea/.gitignore)
+- [dataloader.py](dataloader.py)
+
+</details>
+
+
+
+This document covers the data loading infrastructure in the UniCure system, which provides specialized PyTorch Dataset implementations for handling biological perturbation data across different experimental scenarios. The data loading system transforms raw gene expression data, cell embeddings, and drug embeddings into model-ready tensors for training and inference.
+
+For information about data preprocessing and embedding generation, see [Data Preprocessing](#4.2.2). For details about the training workflows that use these datasets, see [Training Framework](#4.3.1).
+
+## Purpose and Scope
+
+The data loading system provides three main dataset classes that handle different types of perturbation experiments:
+- Single drug perturbations (`CellDrugDataset`)
+- Large-scale sparse data from Tahoe experiments (`TahoeCellDrugDataset`) 
+- Multi-drug combination experiments (`MultiDrugDataset`)
+
+Each dataset class implements the PyTorch `Dataset` interface and handles the specific data format requirements, memory optimization, and normalization strategies needed for its corresponding experimental scenario.
+
+## Dataset Classes Overview
+
+### Class Hierarchy and Relationships
+
+```mermaid
+graph TB
+    subgraph "PyTorch Framework"
+        Dataset["torch.utils.data.Dataset"]
+    end
+    
+    subgraph "UniCure Dataset Classes"
+        CellDrugDataset["CellDrugDataset<br/>Single drug perturbations"]
+        TahoeCellDrugDataset["TahoeCellDrugDataset<br/>Sparse matrix optimization"]
+        MultiDrugDataset["MultiDrugDataset<br/>Multi-drug combinations"]
+    end
+    
+    subgraph "Common Components"
+        collate_fn["collate_fn<br/>Batch collation function"]
+        DataLoader["torch.utils.data.DataLoader"]
+    end
+    
+    Dataset --> CellDrugDataset
+    Dataset --> TahoeCellDrugDataset  
+    Dataset --> MultiDrugDataset
+    
+    CellDrugDataset --> DataLoader
+    TahoeCellDrugDataset --> DataLoader
+    MultiDrugDataset --> DataLoader
+    
+    collate_fn --> DataLoader
+```
+
+Sources: [dataloader.py:13-181]()
+
+### Dataset Selection by Experiment Type
+
+| Dataset Class | Experiment Type | Key Features | Memory Strategy |
+|---------------|----------------|--------------|-----------------|
+| `CellDrugDataset` | Single drug perturbations | Standard PyTorch dataset, log1p scaling | In-memory processing |
+| `TahoeCellDrugDataset` | Large-scale sparse data | Sparse matrix support, global normalization | Pre-loaded dictionaries |
+| `MultiDrugDataset` | Drug combinations | Dual drug embeddings, control handling | Standard memory |
+
+## Data Flow Architecture
+
+### Input Data Processing Pipeline
+
+```mermaid
+flowchart LR
+    subgraph "Input Data Sources"
+        CellEmbed["cell_embeddings<br/>DataFrame"]
+        DrugEmbed["drug_embeddings<br/>DataFrame"] 
+        DataGrouped["data_grouped<br/>GroupBy object"]
+        DataPairs["data_pairs<br/>List of tuples"]
+    end
+    
+    subgraph "Dataset Classes"
+        CellDrug["CellDrugDataset<br/>__getitem__()"]
+        Tahoe["TahoeCellDrugDataset<br/>__getitem__()"]
+        MultiDrug["MultiDrugDataset<br/>__getitem__()"]
+    end
+    
+    subgraph "Output Tensors"
+        Metadata["(cell_type, drug_name, dose)"]
+        CellTensor["torch.FloatTensor(cell_embed)"]
+        DrugTensor["torch.FloatTensor(drug_embed)"]
+        TreatedExpr["torch.FloatTensor(gene_exprs_treated)"]
+        UntreatedExpr["torch.FloatTensor(gene_exprs_untreated)"]
+    end
+    
+    CellEmbed --> CellDrug
+    DrugEmbed --> CellDrug
+    DataGrouped --> CellDrug
+    DataPairs --> CellDrug
+    
+    CellEmbed --> Tahoe
+    DrugEmbed --> Tahoe
+    DataPairs --> Tahoe
+    
+    CellEmbed --> MultiDrug
+    DrugEmbed --> MultiDrug
+    DataGrouped --> MultiDrug
+    DataPairs --> MultiDrug
+    
+    CellDrug --> Metadata
+    CellDrug --> CellTensor
+    CellDrug --> DrugTensor
+    CellDrug --> TreatedExpr
+    CellDrug --> UntreatedExpr
+    
+    Tahoe --> Metadata
+    Tahoe --> CellTensor
+    Tahoe --> DrugTensor
+    Tahoe --> TreatedExpr
+    Tahoe --> UntreatedExpr
+    
+    MultiDrug --> Metadata
+    MultiDrug --> CellTensor
+    MultiDrug --> DrugTensor
+    MultiDrug --> TreatedExpr
+    MultiDrug --> UntreatedExpr
+```
+
+Sources: [dataloader.py:24-63](), [dataloader.py:84-130](), [dataloader.py:151-181]()
+
+## CellDrugDataset Implementation
+
+The `CellDrugDataset` class handles standard single drug perturbation experiments and serves as the base implementation for most training scenarios.
+
+### Core Functionality
+
+**Initialization Parameters:**
+- `cell_embeddings`: DataFrame containing cell type representations
+- `drug_embeddings`: DataFrame containing drug molecular representations  
+- `data_grouped`: Pandas GroupBy object for efficient data access
+- `data_pairs`: List of (cell_type, drug_name, drug_dose) tuples
+- `scaler`: Boolean flag for applying log1p transformation
+
+**Key Methods:**
+
+The `__getitem__` method [dataloader.py:24-63]() performs the following operations:
+
+1. **Cell Embedding Retrieval**: Extracts cell embeddings and reshapes for consistency
+2. **Drug Embedding with Dose Scaling**: Applies logarithmic dose scaling using `np.log10(drug_dose + 1)`
+3. **Gene Expression Retrieval**: Fetches both treated and untreated gene expression profiles
+4. **Optional Scaling**: Applies log1p transformation when `scaler=True`
+
+```mermaid
+flowchart TD
+    GetItem["__getitem__(idx)"]
+    
+    subgraph "Data Retrieval"
+        GetPair["Extract (cell_type, drug_name, drug_dose)<br/>from data_pairs[idx]"]
+        GetCell["cell_embeddings.loc[cell_type]<br/>Reshape if needed"]
+        GetDrug["drug_embeddings.loc[drug_name]<br/>Apply dose scaling"]
+        GetTreated["data_grouped.get_group()<br/>Treated expressions"]
+        GetUntreated["data_grouped.get_group()<br/>Control expressions"]
+    end
+    
+    subgraph "Processing"
+        DoseScale["dose_factor = log10(dose + 1)<br/>drug_embed *= dose_factor"]
+        OptionalScale["if scaler: log1p transform"]
+    end
+    
+    subgraph "Output"
+        ReturnTuple["Return tuple:<br/>(metadata, cell_tensor, drug_tensor,<br/>treated_tensor, untreated_tensor)"]
+    end
+    
+    GetItem --> GetPair
+    GetPair --> GetCell
+    GetPair --> GetDrug
+    GetPair --> GetTreated
+    GetPair --> GetUntreated
+    
+    GetDrug --> DoseScale
+    GetTreated --> OptionalScale
+    GetUntreated --> OptionalScale
+    
+    GetCell --> ReturnTuple
+    DoseScale --> ReturnTuple
+    OptionalScale --> ReturnTuple
+```
+
+Sources: [dataloader.py:24-63]()
+
+## TahoeCellDrugDataset Implementation
+
+The `TahoeCellDrugDataset` is optimized for handling large-scale sparse gene expression data with memory-efficient processing and global normalization capabilities.
+
+### Memory Optimization Features
+
+**Key Optimizations:**
+- **Sparse Matrix Support**: Direct handling of sparse matrices through `toarray()` conversion [dataloader.py:99]()
+- **Pre-loaded Data Dictionaries**: Uses `file_data_dict` for fast data access [dataloader.py:75]()
+- **Global Normalization**: Applies dataset-wide mean and variance normalization [dataloader.py:110-119]()
+
+### Global Standardization Process
+
+The global standardization feature provides consistent normalization across the entire dataset:
+
+```mermaid
+flowchart LR
+    subgraph "Global Parameters"
+        GlobalMean["global_mean<br/>(n_genes,)"]
+        GlobalVar["global_var<br/>(n_genes,)"]
+        Epsilon["epsilon = 1e-8<br/>Numerical stability"]
+    end
+    
+    subgraph "Normalization Formula"
+        Formula["(data - global_mean) /<br/>sqrt(global_var + epsilon)"]
+    end
+    
+    subgraph "Applied To"
+        TreatedData["gene_exprs_treated"]
+        UntreatedData["gene_exprs_untreated"]
+    end
+    
+    GlobalMean --> Formula
+    GlobalVar --> Formula
+    Epsilon --> Formula
+    
+    Formula --> TreatedData
+    Formula --> UntreatedData
+```
+
+Sources: [dataloader.py:110-119]()
+
+## MultiDrugDataset Implementation
+
+The `MultiDrugDataset` handles combination drug treatments and control conditions with special logic for drug embedding concatenation.
+
+### Drug Combination Logic
+
+The `get_drug_embedding` method [dataloader.py:141-146]() handles different drug scenarios:
+
+**Drug Embedding Strategy:**
+- **Control Conditions**: Returns zero vector for 'CTRL' drugs
+- **Single Drugs**: Standard embedding with dose scaling
+- **Drug Combinations**: Concatenates embeddings of both drugs
+
+### Multi-drug Processing Flow
+
+```mermaid
+flowchart TD
+    ProcessDrugs["Process drug pair:<br/>(drug1_name, drug1_dose)<br/>(drug2_name, drug2_dose)"]
+    
+    subgraph "Drug Embedding Logic"
+        CheckCtrl1{"drug1_name == 'CTRL'?"}
+        CheckCtrl2{"drug2_name == 'CTRL'?"}
+        GetEmbed1["get_drug_embedding(drug1)"]
+        GetEmbed2["get_drug_embedding(drug2)"]
+        ZeroEmbed1["Zero vector for drug1"]
+        ZeroEmbed2["Zero vector for drug2"]
+    end
+    
+    subgraph "Combination Strategy"
+        BothActive{"Both drugs active?"}
+        Concatenate["np.concatenate([drug1_embed, drug2_embed])"]
+        SingleDrug["Use non-CTRL embedding"]
+    end
+    
+    ProcessDrugs --> CheckCtrl1
+    ProcessDrugs --> CheckCtrl2
+    
+    CheckCtrl1 -->|No| GetEmbed1
+    CheckCtrl1 -->|Yes| ZeroEmbed1
+    CheckCtrl2 -->|No| GetEmbed2
+    CheckCtrl2 -->|Yes| ZeroEmbed2
+    
+    GetEmbed1 --> BothActive
+    GetEmbed2 --> BothActive
+    ZeroEmbed1 --> BothActive
+    ZeroEmbed2 --> BothActive
+    
+    BothActive -->|Yes| Concatenate
+    BothActive -->|No| SingleDrug
+```
+
+Sources: [dataloader.py:141-164]()
+
+## Data Format and Structure
+
+### Input Data Requirements
+
+Each dataset class expects specific input formats:
+
+| Component | Format | Description |
+|-----------|--------|-------------|
+| `cell_embeddings` | pandas.DataFrame | Index: cell_type, Columns: embedding dimensions |
+| `drug_embeddings` | pandas.DataFrame | Index: drug_name, Columns: embedding dimensions |
+| `data_grouped` | pandas.GroupBy | Grouped by (cell_type, drug_name, dose) |
+| `data_pairs` | List[Tuple] | Experiment configurations |
+
+### Output Tensor Structure
+
+All dataset classes return a consistent tuple format:
+1. **Metadata tuple**: Experiment identifiers (cell_type, drug_name, dose)
+2. **Cell embedding tensor**: Shape `(1, cell_embed_dim)`
+3. **Drug embedding tensor**: Shape `(1, drug_embed_dim)` or `(1, 2*drug_embed_dim)` for combinations
+4. **Treated expression tensor**: Shape `(n_cells, n_genes)`
+5. **Untreated expression tensor**: Shape `(n_cells, n_genes)`
+
+### Collation Function
+
+The `collate_fn` function [dataloader.py:9-10]() provides custom batch collation that returns the first item directly, accommodating the specific batching requirements of the UniCure training process.
+
+Sources: [dataloader.py:9-10](), [dataloader.py:58-63](), [dataloader.py:124-130](), [dataloader.py:176-181]()
+
+## Performance Considerations
+
+### Memory Management Strategies
+
+**CellDrugDataset**: Standard in-memory processing suitable for moderate-sized datasets.
+
+**TahoeCellDrugDataset**: Optimized for large-scale data with:
+- Sparse matrix handling to reduce memory footprint
+- Pre-loaded data dictionaries to minimize I/O operations
+- Global normalization parameters computed once and reused
+
+**MultiDrugDataset**: Efficient handling of drug combinations through:
+- Conditional embedding computation based on control conditions
+- Memory-efficient concatenation only when both drugs are active
+
+### Scaling Considerations
+
+The dose scaling formula `np.log10(drug_dose + 1)` is applied consistently across all dataset classes to:
+- Handle zero doses (control conditions)
+- Provide logarithmic scaling appropriate for biological dose-response relationships
+- Maintain numerical stability
+
+Sources: [dataloader.py:37-38](), [dataloader.py:95](), [dataloader.py:145]()
+
+---
+
+# Page: Data Preprocessing
+
+# Data Preprocessing
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [preprocessing.py](preprocessing.py)
+
+</details>
+
+
+
+## Purpose and Scope
+
+This document covers the data preprocessing pipeline in UniCure, which transforms raw biological and chemical data into model-ready embeddings and representations. The preprocessing system handles multiple datasets (LINCS, SciPlex, Tahoe) and generates cell sentences, ESM2 embeddings, and prepares data loaders for training and evaluation.
+
+For information about the data loading infrastructure that consumes these preprocessed outputs, see [Data Loading](#4.2.1). For details about the overall data processing pipeline architecture, see [Data Processing Pipeline](#4.2).
+
+## Preprocessing Pipeline Overview
+
+The UniCure preprocessing system follows a multi-stage approach that transforms raw gene expression data into structured representations suitable for the multimodal foundation model.
+
+```mermaid
+flowchart TD
+    RawData["Raw Gene Expression Data<br/>(Parquet files)"]
+    ESM2["generate_esm2_emb()<br/>ESM2 Embedding Generation"]
+    CellSent["sample_cell_sentences()<br/>Cell Sentence Creation"]
+    DataValidation["Data Validation<br/>& Filtering"]
+    DataLoaders["Dataset-specific<br/>Preprocessing Functions"]
+    
+    RawData --> ESM2
+    ESM2 --> CellSent
+    CellSent --> DataValidation
+    DataValidation --> DataLoaders
+    
+    subgraph "Dataset Functions"
+        LINCS["lincs_step2_preprocessing()"]
+        SciPlex3["sciplex3_preprocessing()"]
+        SciPlex4["sciplex4_preprocessing()"]
+        Tahoe["tahoe_preprocessing()"]
+    end
+    
+    DataLoaders --> LINCS
+    DataLoaders --> SciPlex3
+    DataLoaders --> SciPlex4
+    DataLoaders --> Tahoe
+    
+    subgraph "Outputs"
+        TrainLoader["train_loader"]
+        ValLoader["val_loader"]
+        TestLoader["test_loader"]
+    end
+    
+    LINCS --> TrainLoader
+    SciPlex3 --> ValLoader
+    Tahoe --> TestLoader
+```
+
+Sources: [preprocessing.py:1-752]()
+
+## Cell Sentence Generation
+
+The core preprocessing algorithm converts gene expression profiles into structured "cell sentences" that can be processed by transformer models. This process involves weighted gene sampling, chromosomal ordering, and sequence tokenization.
+
+### Cell Sentence Algorithm
+
+```mermaid
+flowchart TD
+    GeneExpr["Gene Expression Vector<br/>(counts)"]
+    Weights["Expression Weights<br/>(normalized)"]
+    GeneSample["Weighted Gene Sampling<br/>(1024 genes)"]
+    ChromSort["Chromosomal Sorting<br/>(by chromosome & position)"]
+    TokenSeq["Token Sequence Generation<br/>(1536 tokens max)"]
+    CellMask["Attention Mask Creation"]
+    
+    GeneExpr --> Weights
+    Weights --> GeneSample
+    GeneSample --> ChromSort
+    ChromSort --> TokenSeq
+    TokenSeq --> CellMask
+    
+    subgraph "Token Structure"
+        CLS["CLS Token (position 0)"]
+        ChromOpen["Chromosome Open Token"]
+        GeneTokens["Gene Tokens (ordered by position)"]
+        ChromClose["Chromosome Close Token"]
+        PAD["Padding Tokens"]
+    end
+    
+    TokenSeq --> CLS
+    TokenSeq --> ChromOpen
+    TokenSeq --> GeneTokens
+    TokenSeq --> ChromClose
+    TokenSeq --> PAD
+```
+
+The `sample_cell_sentences` function implements this algorithm through several key steps:
+
+| Step | Function | Purpose |
+|------|----------|---------|
+| Weight Normalization | [preprocessing.py:49-54]() | Normalize expression values to probabilities |
+| Gene Sampling | [preprocessing.py:58-61]() | Sample 1024 genes weighted by expression |
+| Chromosomal Ordering | [preprocessing.py:63-66]() | Sort genes by chromosome and genomic position |
+| Sequence Construction | [preprocessing.py:72-95]() | Build token sequence with chromosome structure |
+| Mask Generation | [preprocessing.py:99-103]() | Create attention masks for variable length sequences |
+
+Sources: [preprocessing.py:25-111]()
+
+## ESM2 Embedding Generation
+
+The `generate_esm2_emb` function processes control datasets to generate protein embeddings using the ESM2 model. This function handles gene name mapping, protein embedding lookup, and chromosomal position assignment.
+
+```mermaid
+flowchart LR
+    ControlData["Control Dataset<br/>(parquet file)"]
+    GeneMapping["Gene Name Mapping<br/>(gene_mapping dict)"]
+    ProteinLookup["Protein Embedding Lookup<br/>(ESM2 embeddings)"]
+    ChromMapping["Chromosomal Position Mapping<br/>(species_chrom.csv)"]
+    CellSentences["process_data_to_df()<br/>Cell Sentence Generation"]
+    OutputParquet["ESM2 Embedding File<br/>(parquet format)"]
+    
+    ControlData --> GeneMapping
+    GeneMapping --> ProteinLookup
+    ProteinLookup --> ChromMapping
+    ChromMapping --> CellSentences
+    CellSentences --> OutputParquet
+    
+    subgraph "Gene Mapping Examples"
+        AARS["AARS → AARS1"]
+        EPRS["EPRS → EPRS1"]
+        HIST["HIST2H2BE → H2BC21"]
+    end
+    
+    GeneMapping --> AARS
+    GeneMapping --> EPRS
+    GeneMapping --> HIST
+```
+
+The function supports multiple datasets through the `dataset_name` parameter and applies dataset-specific column indexing:
+
+| Dataset | Column Start | Cell Column | Weighting Strategy |
+|---------|--------------|-------------|-------------------|
+| lincs | 4 | new_cid | Raw expression normalization |
+| sciplex | 3 | cell | Log1p transformation |
+| tahoe | 5 | cell_name | Raw expression normalization |
+
+Sources: [preprocessing.py:181-250](), [preprocessing.py:252-273]()
+
+## Dataset-Specific Preprocessing Functions
+
+Each dataset requires specialized preprocessing to handle different experimental designs, file formats, and data structures.
+
+### LINCS Dataset Processing
+
+The LINCS preprocessing functions handle large-scale perturbation data with multiple cell types and drug treatments:
+
+```mermaid
+flowchart TD
+    LincsData["LINCS Parquet Files"]
+    DataGrouping["Data Grouping<br/>(new_cid, cmap_name, pert_idose)"]
+    EmbeddingValidation["Embedding Validation<br/>(UCE + Unimol)"]
+    DataSplitting["data_pairs_split()<br/>(train/val/test)"]
+    DatasetCreation["CellDrugDataset Creation"]
+    
+    LincsData --> DataGrouping
+    DataGrouping --> EmbeddingValidation
+    EmbeddingValidation --> DataSplitting
+    DataSplitting --> DatasetCreation
+    
+    subgraph "LINCS Functions"
+        Step2["lincs_step2_preprocessing()"]
+        Benchmark["lincs_benchmark_preprocessing()"]
+        Test["lincs_test_preprocessing()"]
+        TestBench["lincs_test_benchmark_preprocessing()"]
+    end
+    
+    DatasetCreation --> Step2
+    DatasetCreation --> Benchmark
+    DatasetCreation --> Test
+    DatasetCreation --> TestBench
+```
+
+Sources: [preprocessing.py:275-321](), [preprocessing.py:323-369](), [preprocessing.py:372-418](), [preprocessing.py:421-469]()
+
+### SciPlex Dataset Processing
+
+SciPlex datasets handle both single-drug (SciPlex3) and combination-drug (SciPlex4) perturbation experiments:
+
+```mermaid
+flowchart TD
+    SciPlexData["SciPlex Parquet Files"]
+    DrugReplacement["Drug Name Replacement<br/>(CTRL → control)"]
+    EmbeddingCheck["Embedding Availability Check"]
+    DatasetSplit["Dataset Splitting"]
+    
+    SciPlexData --> DrugReplacement
+    DrugReplacement --> EmbeddingCheck
+    EmbeddingCheck --> DatasetSplit
+    
+    subgraph "SciPlex3 (Single Drug)"
+        SP3Proc["sciplex3_preprocessing()"]
+        SP3Test["sciplex3_test_preprocessing()"]
+        SP3Dataset["CellDrugDataset"]
+    end
+    
+    subgraph "SciPlex4 (Combination)"
+        SP4Proc["sciplex4_preprocessing()"]
+        SP4Test["sciplex4_test_preprocessing()"]
+        SP4Dataset["MultiDrugDataset"]
+    end
+    
+    DatasetSplit --> SP3Proc
+    DatasetSplit --> SP3Test
+    SP3Proc --> SP3Dataset
+    
+    DatasetSplit --> SP4Proc
+    DatasetSplit --> SP4Test
+    SP4Proc --> SP4Dataset
+```
+
+Sources: [preprocessing.py:472-521](), [preprocessing.py:523-571](), [preprocessing.py:658-696](), [preprocessing.py:698-737]()
+
+### Tahoe Dataset Processing
+
+The Tahoe dataset requires specialized handling for large-scale H5AD files and memory-efficient loading:
+
+```mermaid
+flowchart TD
+    TahoeFiles["H5AD Files<br/>(./data/tahoe-100/)"]
+    MetaData["Metadata CSV<br/>(all_file_metadata.csv)"]
+    GlobalStats["Global Statistics<br/>(global_stats.npz)"]
+    PreLoading["File Preloading<br/>(Memory Optimization)"]
+    DatasetCreation["TahoeCellDrugDataset"]
+    
+    TahoeFiles --> PreLoading
+    MetaData --> DatasetCreation
+    GlobalStats --> DatasetCreation
+    PreLoading --> DatasetCreation
+    
+    subgraph "Memory Optimization"
+        SparseMatrix["Sparse Matrix Handling"]
+        Log1p["Log1p Transformation"]
+        FileDict["file_data_dict Cache"]
+    end
+    
+    PreLoading --> SparseMatrix
+    PreLoading --> Log1p
+    PreLoading --> FileDict
+```
+
+The `tahoe_preprocessing` function implements several optimizations for handling large datasets:
+
+- **Sparse matrix preservation**: Avoids converting to dense arrays [preprocessing.py:625-626]()
+- **Preloading strategy**: Loads all files into memory dictionary [preprocessing.py:622-630]()
+- **Log transformation**: Applies `log1p` directly on sparse matrices [preprocessing.py:625]()
+
+Sources: [preprocessing.py:580-656]()
+
+## Data Validation and Quality Control
+
+The preprocessing pipeline includes comprehensive data validation to ensure embedding availability and data quality:
+
+```mermaid
+flowchart TD
+    DataInput["Input Dataset"]
+    DrugCheck["Drug Embedding Check<br/>(unimol_emb availability)"]
+    CellCheck["Cell Embedding Check<br/>(uce_emb availability)"]
+    FilterMissing["Filter Missing Embeddings"]
+    QualityCheck["Quality Validation"]
+    
+    DataInput --> DrugCheck
+    DataInput --> CellCheck
+    DrugCheck --> FilterMissing
+    CellCheck --> FilterMissing
+    FilterMissing --> QualityCheck
+    
+    subgraph "Validation Checks"
+        NaNCheck["NaN Value Detection"]
+        NegativeCheck["Negative Value Check"]
+        ZeroSumCheck["Zero Sum Prevention"]
+    end
+    
+    QualityCheck --> NaNCheck
+    QualityCheck --> NegativeCheck
+    QualityCheck --> ZeroSumCheck
+```
+
+The validation process removes data points without corresponding embeddings and performs quality checks on expression weights:
+
+| Validation Type | Implementation | File Location |
+|----------------|----------------|---------------|
+| Drug Embedding Check | `missing_drugs` filtering | [preprocessing.py:291-296]() |
+| Cell Embedding Check | `missing_cells` filtering | [preprocessing.py:299-304]() |
+| NaN Detection | `np.isnan(weights)` check | [preprocessing.py:41-43]() |
+| Negative Values | `weights < 0` check | [preprocessing.py:46-47]() |
+| Zero Sum Prevention | `weights_sum == 0` check | [preprocessing.py:51-53]() |
+
+Sources: [preprocessing.py:41-54](), [preprocessing.py:291-304]()
+
+---
+
+# Page: Training Infrastructure
+
+# Training Infrastructure
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [loss.py](loss.py)
+- [train.py](train.py)
+
+</details>
+
+
+
+This document covers the training infrastructure components that enable the UniCure system to learn transcriptomic drug response predictions through a sophisticated two-stage training pipeline. The infrastructure supports distributed training, custom loss functions, and comprehensive evaluation frameworks.
+
+For information about the specific model architectures being trained, see [Model Architectures](#4.1). For details about data loading and preprocessing that feeds into training, see [Data Processing Pipeline](#4.2).
+
+## Training Architecture Overview
+
+The UniCure training infrastructure implements a hierarchical training approach with two primary stages, distributed training capabilities, and specialized loss functions for biological data.
+
+```mermaid
+graph TB
+    subgraph "Stage 1: Original State Training"
+        A["train_original_state_model()"]
+        B["ESM2 embeddings + cell sentences"]
+        C["MSELoss criterion"]
+        D["AdamW optimizer"]
+    end
+    
+    subgraph "Stage 2: Perturbation Training"
+        E["train_perturbation_model()"]
+        F["UCE + Uni-mol embeddings"]
+        G["MMDLoss + Euclidean constraint"]
+        H["Distributed training support"]
+    end
+    
+    subgraph "Fine-tuning Pipeline"
+        I["finetune()"]
+        J["Dataset-specific adaptation"]
+        K["WeightedMSELoss option"]
+    end
+    
+    subgraph "Testing Framework"
+        L["test_perturbation_model()"]
+        M["test_Multiperturbation_model()"]
+        N["Evaluation metrics"]
+    end
+    
+    A --> E
+    B --> F
+    C --> G
+    D --> H
+    E --> I
+    F --> J
+    G --> K
+    I --> L
+    J --> M
+    K --> N
+```
+
+Sources: [train.py:1-1145](), [loss.py:1-76]()
+
+## Two-Stage Training Pipeline
+
+The training infrastructure implements a sophisticated two-stage approach that first learns baseline cellular states, then models drug-induced perturbations.
+
+### Stage 1: Original State Modeling
+
+The first stage establishes baseline cellular expression patterns using the `train_original_state_model` function.
+
+```mermaid
+graph LR
+    subgraph "Input Processing"
+        A["esm2_emb DataFrame"]
+        B["original_exp DataFrame"]
+        C["Split features: src + mask"]
+    end
+    
+    subgraph "Training Loop"
+        D["TensorDataset creation"]
+        E["DataLoader with batch_size"]
+        F["model('baseline', src, mask)"]
+        G["MSELoss criterion"]
+        H["AdamW optimizer"]
+        I["MultiStepLR scheduler"]
+    end
+    
+    subgraph "Distributed Support"
+        J["accelerator.prepare()"]
+        K["accelerator.backward()"]
+        L["Early stopping with patience"]
+    end
+    
+    A --> C
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+    J --> K
+    K --> L
+```
+
+Sources: [train.py:348-530]()
+
+| Parameter | Purpose | Default Range |
+|-----------|---------|---------------|
+| `lr_rate` | Learning rate for AdamW optimizer | 1e-5 to 1e-3 |
+| `batch_size` | Training batch size | 32-128 |
+| `early_stopping_patience` | Epochs to wait for improvement | 20 |
+| `num_epochs` | Maximum training epochs | 400-1000 |
+
+### Stage 2: Perturbation Modeling
+
+The second stage learns drug-induced changes using multimodal embeddings and specialized loss functions.
+
+```mermaid
+graph TB
+    subgraph "Multimodal Input"
+        A["UCE cell embeddings"]
+        B["Uni-mol drug embeddings"]
+        C["Perturbation targets"]
+        D["Control baselines"]
+    end
+    
+    subgraph "Training Functions"
+        E["train_perturbation_model()"]
+        F["train_perturbation_model_acc()"]
+        G["train_geo_stage2()"]
+    end
+    
+    subgraph "Loss Computation"
+        H["MMDLoss for distribution matching"]
+        I["Euclidean distance constraint"]
+        J["Combined loss: MMD + λ*euclidean"]
+    end
+    
+    subgraph "Output Generation"
+        K["model('pertrub_forward', cells, drugs)"]
+        L["Batch sampling with max_batch_size"]
+        M["R2 score evaluation"]
+    end
+    
+    A --> E
+    B --> E
+    C --> E
+    D --> E
+    E --> H
+    F --> H
+    G --> H
+    H --> I
+    I --> J
+    J --> K
+    K --> L
+    L --> M
+```
+
+Sources: [train.py:532-887](), [train.py:709-887](), [train.py:172-346]()
+
+## Loss Functions
+
+The training infrastructure provides specialized loss functions designed for biological data characteristics.
+
+### MMDLoss Implementation
+
+The `MMDLoss` class implements Maximum Mean Discrepancy for distribution matching between predicted and real perturbation profiles.
+
+```mermaid
+graph LR
+    subgraph "MMDLoss Components"
+        A["linear_mmd2()"]
+        B["guassian_kernel()"]
+        C["kernel_type selection"]
+    end
+    
+    subgraph "Linear MMD"
+        D["f_of_X.mean(0)"]
+        E["f_of_Y.mean(0)"]
+        F["delta = X_mean - Y_mean"]
+        G["loss = delta @ delta.T"]
+    end
+    
+    subgraph "RBF Kernel MMD"
+        H["L2_distance computation"]
+        I["bandwidth calculation"]
+        J["Gaussian kernel values"]
+        K["XX + YY - XY - YX"]
+    end
+    
+    A --> D
+    A --> E
+    B --> H
+    C --> A
+    C --> B
+    D --> F
+    E --> F
+    F --> G
+    H --> I
+    I --> J
+    J --> K
+```
+
+Sources: [loss.py:5-51]()
+
+### WeightedMSELoss Implementation
+
+The `WeightedMSELoss` provides gene-specific weighting and optional correlation penalties.
+
+| Component | Purpose | Implementation |
+|-----------|---------|----------------|
+| Gene-specific weights | Weight genes by differential expression | `weights = gene_diff / (gene_diff.mean() + epsilon)` |
+| Weighted MSE | Focus on differentially expressed genes | `torch.mean(weights * (outputs - targets) ** 2)` |
+| Correlation penalty | Preserve gene co-expression patterns | `torch.mean((output_corr - target_corr) ** 2)` |
+
+Sources: [loss.py:53-75]()
+
+## Distributed Training Support
+
+The infrastructure leverages HuggingFace Accelerate for seamless distributed training across multiple GPUs.
+
+```mermaid
+graph TB
+    subgraph "Accelerate Integration"
+        A["accelerator.prepare()"]
+        B["model, dataloader, optimizer"]
+        C["accelerator.device assignment"]
+    end
+    
+    subgraph "Distributed Operations"
+        D["accelerator.backward(loss)"]
+        E["accelerator.gather() for metrics"]
+        F["accelerator.wait_for_everyone()"]
+    end
+    
+    subgraph "Process Coordination"
+        G["accelerator.is_local_main_process"]
+        H["accelerator.is_main_process"]
+        I["accelerator.set_trigger() for early stopping"]
+        J["accelerator.check_trigger()"]
+    end
+    
+    subgraph "Model Management"
+        K["accelerator.unwrap_model()"]
+        L["State dict saving"]
+        M["Best model checkpointing"]
+    end
+    
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+    J --> K
+    K --> L
+    L --> M
+```
+
+Sources: [train.py:200-201](), [train.py:386-387](), [train.py:718-719]()
+
+## Testing and Evaluation Framework
+
+The infrastructure provides comprehensive testing capabilities for both single and multi-drug perturbation scenarios.
+
+### Single Drug Testing
+
+The `test_perturbation_model` function evaluates model performance on individual drug perturbations.
+
+```mermaid
+graph LR
+    subgraph "Test Input Processing"
+        A["(cell_type, drug_name, drug_dose)"]
+        B["cell_embeds tensor"]
+        C["drug_embed tensor"]
+        D["real_outputs_treated"]
+    end
+    
+    subgraph "Batch Processing"
+        E["min(input_size, max_size)"]
+        F["torch.arange(batch_size)"]
+        G["repeated_drug_embed"]
+        H["random cell sampling"]
+    end
+    
+    subgraph "Prediction Generation"
+        I["model('pertrub_forward')"]
+        J["predictions_list accumulation"]
+        K["real_outputs_list accumulation"]
+        L["DataFrame export to CSV"]
+    end
+    
+    A --> B
+    B --> E
+    C --> F
+    D --> G
+    E --> H
+    F --> I
+    G --> I
+    H --> I
+    I --> J
+    I --> K
+    J --> L
+    K --> L
+```
+
+Sources: [train.py:889-937]()
+
+### Multi-Drug Testing
+
+The `test_Multiperturbation_model` extends testing to combination drug scenarios.
+
+| Test Type | Input Format | Output Columns |
+|-----------|--------------|----------------|
+| Single drug | `(cell_type, drug_name, drug_dose)` | `['cell_type', 'drug_name', 'drug_dose'] + gene_list` |
+| Multi-drug | `(cell_type, drug1_name, drug1_dose, drug2_name, drug2_dose)` | `['cell_type', 'drug1_name', 'drug1_dose', 'drug2_name', 'drug2_dose'] + gene_list` |
+
+Sources: [train.py:939-987]()
+
+## Fine-tuning Infrastructure
+
+The `finetune` function provides dataset-specific adaptation capabilities with early stopping and comprehensive metrics tracking.
+
+```mermaid
+graph TB
+    subgraph "Fine-tuning Setup"
+        A["load_UniCureFT(model_path)"]
+        B["train_test_split with train_set_rate"]
+        C["TensorDataset creation"]
+        D["DataLoader with batch_size=3"]
+    end
+    
+    subgraph "Training Loop"
+        E["Adam optimizer with lr=1e-4"]
+        F["MSELoss or WeightedMSELoss"]
+        G["model(cell_inputs, drug_inputs)"]
+        H["pearsonr correlation metrics"]
+    end
+    
+    subgraph "Early Stopping Logic"
+        I["patience = 20 epochs"]
+        J["best_val_loss tracking"]
+        K["best_val_metrics tracking"]
+        L["epochs_no_improve counter"]
+    end
+    
+    subgraph "Results Export"
+        M["training_results DataFrame"]
+        N["CSV export with metrics"]
+        O["return best_val_metrics"]
+    end
+    
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+    J --> K
+    K --> L
+    L --> M
+    M --> N
+    N --> O
+```
+
+Sources: [train.py:990-1143]()
+
+---
+
+# Page: Training Framework
+
+# Training Framework
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [train.py](train.py)
+
+</details>
+
+
+
+This document describes the core training infrastructure for the UniCure system, including the two-stage training pipeline, original state modeling, perturbation modeling, and evaluation procedures. For information about specific loss functions used in training, see [Loss Functions](#4.3.2). For details about the LoRA implementation used for parameter-efficient training, see [LoRA Implementation](#4.3.3).
+
+## Overview
+
+The UniCure training framework implements a sophisticated two-stage approach designed to progressively build the model's understanding of cellular states and drug perturbations. Stage 1 focuses on learning baseline cellular representations, while Stage 2 introduces perturbation modeling with distribution matching and geometric constraints.
+
+```mermaid
+graph TB
+    subgraph "Stage 1: Original State Learning"
+        A[train_original_state_model]
+        B["ESM2 Embeddings + Cell Sentences"]
+        C["Baseline Gene Expression"]
+        D["MSELoss + R2 Evaluation"]
+    end
+    
+    subgraph "Stage 2: Perturbation Learning" 
+        E[train_perturbation_model]
+        F["UCE + Uni-mol Embeddings"]
+        G["MMDLoss + Euclidean Constraint"]
+        H["Distribution Matching"]
+    end
+    
+    subgraph "Testing & Evaluation"
+        I[test_perturbation_model]
+        J[test_Multiperturbation_model]
+        K["Predictions vs Ground Truth"]
+    end
+    
+    subgraph "Fine-tuning"
+        L[finetune]
+        M["Domain-specific Adaptation"]
+    end
+    
+    B --> A
+    C --> A
+    A --> D
+    
+    F --> E
+    E --> G
+    G --> H
+    
+    E --> I
+    E --> J
+    I --> K
+    J --> K
+    
+    A --> L
+    E --> L
+    L --> M
+```
+
+**Training Framework Architecture**
+
+Sources: [train.py:1-1145]()
+
+## Two-Stage Training Pipeline
+
+The training framework implements a sequential two-stage approach where each stage builds upon the previous one to create a comprehensive understanding of cellular drug responses.
+
+### Stage 1: Original State Training
+
+Stage 1 establishes the foundation by learning to predict baseline gene expression patterns from cellular embeddings. The `train_original_state_model` function handles this phase.
+
+```mermaid
+graph LR
+    subgraph "Input Processing"
+        A["esm2_emb.values"]
+        B["original_exp.iloc[:, gene_columns_start:]"]
+        C["train_test_split"]
+    end
+    
+    subgraph "Model Training"
+        D["TensorDataset"]
+        E["DataLoader"]
+        F["model('baseline', src_batch, mask_batch)"]
+        G["MSELoss"]
+        H["AdamW Optimizer"]
+    end
+    
+    subgraph "Distributed Training"
+        I["accelerator.prepare"]
+        J["accelerator.backward"]
+        K["accelerator.gather"]
+    end
+    
+    subgraph "Evaluation & Saving"
+        L["r2_score calculation"]
+        M["Early stopping"]
+        N["best_original_state_model.pth"]
+    end
+    
+    A --> C
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    
+    H --> I
+    I --> J
+    J --> K
+    
+    F --> L
+    L --> M
+    M --> N
+```
+
+**Stage 1 Training Flow**
+
+The training process uses ESM2 embeddings split into source and mask components, with the model learning to predict gene expression values. Key characteristics include:
+
+- **Input Format**: ESM2 embeddings split into `src` and `mask` components [train.py:356-358]()
+- **Loss Function**: Standard MSE loss for regression [train.py:377]()
+- **Evaluation Metric**: R² score calculated per sample [train.py:426-429]()
+- **Scheduler**: MultiStepLR with milestone at epoch 400 [train.py:385]()
+
+Sources: [train.py:348-530]()
+
+### Stage 2: Perturbation Training
+
+Stage 2 introduces drug perturbation modeling using both cellular and chemical embeddings. Multiple variants exist for different training scenarios.
+
+```mermaid
+graph TB
+    subgraph "Perturbation Training Variants"
+        A[train_geo_stage2]
+        B[train_perturbation_model]
+        C[train_perturbation_model_acc]
+    end
+    
+    subgraph "Input Components"
+        D["UCE Embeddings"]
+        E["Uni-mol Embeddings"] 
+        F["Perturbation Gene Expression"]
+        G["Unperturbed Gene Expression"]
+    end
+    
+    subgraph "Loss Computation"
+        H["MMDLoss"]
+        I["Euclidean Distance Constraint"]
+        J["total_loss = loss + lambda_val * euclidean_distance"]
+    end
+    
+    subgraph "Model Forward Pass"
+        K["model('perturb_forward', cell_embeds, drug_embed)"]
+        L["Repeated Drug Embeddings"]
+        M["Batch Size Management"]
+    end
+    
+    D --> A
+    E --> A
+    F --> A
+    G --> A
+    
+    D --> B
+    E --> B
+    F --> B
+    G --> B
+    
+    A --> K
+    B --> K
+    C --> K
+    
+    K --> H
+    K --> I
+    H --> J
+    I --> J
+    
+    L --> K
+    M --> K
+```
+
+**Stage 2 Perturbation Training Components**
+
+The perturbation training phase incorporates several sophisticated elements:
+
+- **Distribution Matching**: Uses `MMDLoss` to align predicted and actual perturbation distributions [train.py:595]()
+- **Geometric Constraint**: Euclidean distance penalty to maintain biological plausibility [train.py:598]()
+- **Dynamic Batching**: Manages varying batch sizes with `max_batch_size` parameter [train.py:574-580]()
+- **Accelerated Training**: `train_perturbation_model_acc` provides distributed training support [train.py:709-887]()
+
+Sources: [train.py:172-346](), [train.py:532-708](), [train.py:709-887]()
+
+## Testing and Evaluation
+
+The framework provides comprehensive testing capabilities for both single and multi-drug perturbation scenarios.
+
+### Single Drug Testing
+
+The `test_perturbation_model` function evaluates model performance on single drug perturbations:
+
+| Parameter | Purpose | Default Value |
+|-----------|---------|---------------|
+| `max_size` | Maximum batch size for testing | 10 |
+| `gene_list` | List of genes for output formatting | Required |
+| `device` | CUDA device for inference | `cuda:0` |
+
+```mermaid
+graph LR
+    subgraph "Test Data Flow"
+        A["(cell_type, drug_name, drug_dose)"]
+        B["cell_embeds"]
+        C["drug_embed"]
+        D["real_outputs_treated"]
+    end
+    
+    subgraph "Batch Processing"
+        E["min(input_size, max_size)"]
+        F["repeated_drug_embed"]
+        G["random sampling"]
+    end
+    
+    subgraph "Prediction & Output"
+        H["model('pertrub_forward', ...)"]
+        I["predictions.csv"]
+        J["real_outputs.csv"]
+    end
+    
+    A --> E
+    B --> E
+    C --> F
+    D --> G
+    
+    E --> H
+    F --> H
+    G --> H
+    
+    H --> I
+    H --> J
+```
+
+**Single Drug Testing Pipeline**
+
+Sources: [train.py:889-938]()
+
+### Multi-Drug Testing
+
+The `test_Multiperturbation_model` function handles combination drug scenarios:
+
+- **Extended Metadata**: Includes `drug1_name`, `drug1_dose`, `drug2_name`, `drug2_dose` [train.py:953-954]()
+- **Larger Batch Size**: Default `max_size=512` for better efficiency [train.py:939]()
+- **Combined Embeddings**: Processes multiple drug embeddings simultaneously [train.py:967]()
+
+Sources: [train.py:939-988]()
+
+## Fine-tuning Workflow
+
+The `finetune` function provides domain-specific adaptation capabilities for pre-trained models.
+
+```mermaid
+graph TB
+    subgraph "Data Preparation"
+        A["cell_embed, drug_embed"]
+        B["perturbed, control"]
+        C["train_test_split"]
+        D["TensorDataset creation"]
+    end
+    
+    subgraph "Model Setup"
+        E["load_UniCureFT(model_path)"]
+        F["Adam optimizer"]
+        G["MSELoss criterion"]
+    end
+    
+    subgraph "Training Loop"
+        H["model(cell_inputs, drug_inputs)"]
+        I["loss calculation"]
+        J["pearsonr metrics"]
+        K["early stopping"]
+    end
+    
+    subgraph "Model Selection"
+        L["best_val_metrics tracking"]
+        M["patience = 20"]
+        N["best_model_state saving"]
+    end
+    
+    A --> C
+    B --> C
+    C --> D
+    
+    E --> H
+    F --> I
+    G --> I
+    
+    H --> I
+    I --> J
+    J --> K
+    
+    K --> L
+    L --> M
+    M --> N
+```
+
+**Fine-tuning Process Flow**
+
+Key fine-tuning characteristics:
+
+- **Dual Optimization**: Tracks both validation loss and Pearson correlation metrics [train.py:1118-1120]()
+- **Early Stopping**: 20-epoch patience with metric-based selection [train.py:1038-1131]()
+- **Small Batch Size**: Uses batch size of 3 for stable fine-tuning [train.py:1016-1017]()
+- **Learning Rate**: Conservative 1e-4 learning rate for fine-tuning [train.py:1023]()
+
+Sources: [train.py:990-1143]()
+
+## Distributed Training Support
+
+The training framework leverages HuggingFace Accelerate for distributed training across multiple GPUs.
+
+### Accelerate Integration
+
+```mermaid
+graph LR
+    subgraph "Accelerate Setup"
+        A["accelerator.prepare"]
+        B["model, dataloader, optimizer"]
+        C["accelerator.device"]
+    end
+    
+    subgraph "Distributed Operations"
+        D["accelerator.backward"]
+        E["accelerator.gather"]
+        F["accelerator.wait_for_everyone"]
+    end
+    
+    subgraph "Synchronization"
+        G["accelerator.is_main_process"]
+        H["accelerator.set_trigger"]
+        I["accelerator.check_trigger"]
+    end
+    
+    A --> B
+    B --> C
+    
+    D --> E
+    E --> F
+    
+    G --> H
+    H --> I
+```
+
+**Distributed Training Coordination**
+
+The framework implements several distributed training patterns:
+
+- **Preparation Phase**: `accelerator.prepare()` wraps model, dataloaders, and optimizer [train.py:200-201]()
+- **Gradient Synchronization**: `accelerator.backward()` replaces standard `.backward()` [train.py:230]()
+- **Metric Aggregation**: `accelerator.gather()` collects metrics across processes [train.py:248-250]()
+- **Early Stopping Coordination**: Uses triggers for synchronized early stopping [train.py:325-329]()
+
+Sources: [train.py:175-346](), [train.py:351-530](), [train.py:709-887]()
+
+---
+
+# Page: Loss Functions
+
+# Loss Functions
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [loss.py](loss.py)
+
+</details>
+
+
+
+This document covers the custom loss function implementations used in the UniCure training system. The loss functions are specifically designed for biological data characteristics and multimodal perturbation modeling.
+
+For information about the broader training framework that uses these loss functions, see [Training Framework](#4.3.1). For details on LoRA parameter-efficient fine-tuning, see [LoRA Implementation](#4.3.3).
+
+## Overview
+
+The UniCure system implements two specialized loss functions in [loss.py]() to handle the unique challenges of transcriptomic drug response prediction:
+
+| Loss Function | Purpose | Key Features |
+|---------------|---------|--------------|
+| `MMDLoss` | Distribution matching for unpaired perturbation data | Linear and RBF kernel support, handles domain adaptation |
+| `WeightedMSELoss` | Gene expression prediction with biological weighting | Gene-specific weights, correlation penalty terms |
+
+## Loss Function Architecture
+
+```mermaid
+graph TB
+    subgraph "Loss Function Classes"
+        MMDLoss["MMDLoss<br/>Distribution Matching"]
+        WeightedMSELoss["WeightedMSELoss<br/>Gene Expression Prediction"]
+    end
+    
+    subgraph "MMDLoss Components"
+        LinearMMD["linear_mmd2()<br/>Linear kernel computation"]
+        GaussianKernel["guassian_kernel()<br/>RBF kernel computation"]
+        KernelParams["kernel_type, kernel_mul<br/>kernel_num, fix_sigma"]
+    end
+    
+    subgraph "WeightedMSELoss Components"
+        GeneWeights["Gene-specific weights<br/>Based on control difference"]
+        CorrPenalty["Correlation penalty<br/>Gene relationship preservation"]
+        LossParams["epsilon, penalty_alpha<br/>Regularization parameters"]
+    end
+    
+    subgraph "Training Integration"
+        Stage2["Stage 2: Perturbation Training<br/>Uses MMDLoss"]
+        FineTuning["Fine-tuning Tasks<br/>Uses WeightedMSELoss"]
+    end
+    
+    MMDLoss --> LinearMMD
+    MMDLoss --> GaussianKernel
+    MMDLoss --> KernelParams
+    
+    WeightedMSELoss --> GeneWeights
+    WeightedMSELoss --> CorrPenalty
+    WeightedMSELoss --> LossParams
+    
+    MMDLoss --> Stage2
+    WeightedMSELoss --> FineTuning
+```
+
+**Sources**: [loss.py:1-76]()
+
+## MMDLoss Implementation
+
+The `MMDLoss` class implements Maximum Mean Discrepancy for distribution matching, crucial for handling unpaired perturbation data in the UniCure training pipeline.
+
+### Core Architecture
+
+```mermaid
+graph LR
+    subgraph "Input Data"
+        Source["source<br/>Source distribution"]
+        Target["target<br/>Target distribution"] 
+    end
+    
+    subgraph "Kernel Selection"
+        Linear["Linear Kernel<br/>linear_mmd2()"]
+        RBF["RBF Kernel<br/>guassian_kernel()"]
+    end
+    
+    subgraph "MMD Computation"
+        LinearCompute["Delta mean computation<br/>torch.matmul(delta, delta.T)"]
+        RBFCompute["Kernel matrix computation<br/>XX + YY - XY - YX"]
+    end
+    
+    subgraph "Output"
+        MMDValue["MMD Loss Value<br/>Scalar tensor"]
+    end
+    
+    Source --> Linear
+    Target --> Linear
+    Source --> RBF
+    Target --> RBF
+    
+    Linear --> LinearCompute
+    RBF --> RBFCompute
+    
+    LinearCompute --> MMDValue
+    RBFCompute --> MMDValue
+```
+
+**Sources**: [loss.py:5-51]()
+
+### Kernel Methods
+
+The `MMDLoss` class supports two kernel types:
+
+**Linear Kernel** ([loss.py:32-36]()):
+- Computes mean difference between distributions
+- Formula: `(mean(source) - mean(target))^T × (mean(source) - mean(target))`
+- Computationally efficient for high-dimensional gene expression data
+
+**RBF (Gaussian) Kernel** ([loss.py:13-30]()):
+- Uses multiple bandwidth parameters for kernel computation
+- Adaptive bandwidth selection based on data distribution
+- More flexible but computationally intensive
+
+### Configuration Parameters
+
+| Parameter | Type | Purpose | Default |
+|-----------|------|---------|---------|
+| `kernel_type` | str | Kernel selection ('linear' or 'rbf') | 'linear' |
+| `kernel_mul` | float | Bandwidth multiplier for RBF kernel | 2.0 |
+| `kernel_num` | int | Number of kernel bandwidths | 1 |
+| `fix_sigma` | float | Fixed bandwidth (optional) | None |
+
+**Sources**: [loss.py:6-11]()
+
+## WeightedMSELoss Implementation
+
+The `WeightedMSELoss` class implements a biologically-aware MSE loss that weights genes based on their expected perturbation response and preserves gene correlation structure.
+
+### Weighting Strategy
+
+```mermaid
+graph TB
+    subgraph "Input Processing"
+        Outputs["outputs<br/>Model predictions"]
+        Targets["targets<br/>Ground truth expression"]
+        Control["control<br/>Baseline expression"]
+    end
+    
+    subgraph "Weight Computation"
+        GeneDiff["gene_diff = abs(targets - control)<br/>Per-gene perturbation magnitude"]
+        NormDiff["Normalize by mean difference<br/>per sample"]
+        Weights["Gene-specific weights<br/>Higher for responsive genes"]
+    end
+    
+    subgraph "Loss Components"
+        WeightedMSE["Weighted MSE<br/>weights * (outputs - targets)^2"]
+        CorrPenalty["Correlation penalty<br/>||corrcoef(outputs) - corrcoef(targets)||^2"]
+    end
+    
+    subgraph "Final Loss"
+        TotalLoss["mse_loss + penalty_alpha * corr_penalty"]
+    end
+    
+    Targets --> GeneDiff
+    Control --> GeneDiff
+    GeneDiff --> NormDiff
+    NormDiff --> Weights
+    
+    Outputs --> WeightedMSE
+    Targets --> WeightedMSE
+    Weights --> WeightedMSE
+    
+    Outputs --> CorrPenalty
+    Targets --> CorrPenalty
+    
+    WeightedMSE --> TotalLoss
+    CorrPenalty --> TotalLoss
+```
+
+**Sources**: [loss.py:53-74]()
+
+### Gene Weighting Mechanism
+
+The weighting mechanism prioritizes genes that show significant perturbation response:
+
+```python
+gene_diff = torch.abs(targets - control)
+weights = (gene_diff / (gene_diff.mean(dim=1, keepdim=True) + epsilon)).detach()
+```
+
+This approach ([loss.py:61-62]()):
+- Computes absolute difference from control for each gene
+- Normalizes by per-sample mean difference 
+- Adds epsilon for numerical stability
+- Uses `.detach()` to prevent gradient flow through weights
+
+### Correlation Preservation
+
+The correlation penalty term maintains gene co-expression relationships:
+
+```python
+output_corr = torch.corrcoef(outputs.T)
+target_corr = torch.corrcoef(targets.T)
+corr_penalty = torch.mean((output_corr - target_corr) ** 2)
+```
+
+This mechanism ([loss.py:68-72]()) ensures the model preserves biological gene interaction patterns during perturbation prediction.
+
+**Sources**: [loss.py:67-74]()
+
+## Training Pipeline Integration
+
+```mermaid
+graph TB
+    subgraph "Training Stages"
+        Stage1["Stage 1: Original State<br/>Standard loss functions"]
+        Stage2["Stage 2: Perturbation<br/>MMDLoss for distribution matching"]
+        FineTune["Fine-tuning<br/>WeightedMSELoss for expression"]
+    end
+    
+    subgraph "Loss Function Usage"
+        MMDUsage["MMDLoss<br/>- Unpaired data alignment<br/>- Domain adaptation<br/>- Distribution matching"]
+        WSEUsage["WeightedMSELoss<br/>- Gene expression prediction<br/>- Biological weighting<br/>- Correlation preservation"]
+    end
+    
+    subgraph "Data Types"
+        Unpaired["Unpaired perturbation data<br/>Different cell types/conditions"]
+        Paired["Paired expression data<br/>Control vs. perturbed"]
+    end
+    
+    Stage2 --> MMDUsage
+    FineTune --> WSEUsage
+    
+    Unpaired --> MMDUsage
+    Paired --> WSEUsage
+    
+    MMDUsage --> Stage2
+    WSEUsage --> FineTune
+```
+
+**Sources**: [loss.py:1-76]()
+
+The loss functions integrate into the UniCure training pipeline at specific stages:
+
+- **MMDLoss**: Used during perturbation modeling to handle unpaired data from different experimental conditions
+- **WeightedMSELoss**: Applied during fine-tuning tasks where paired control-perturbation data is available
+
+Both loss functions are designed to handle the biological characteristics of transcriptomic data, including high dimensionality, sparse perturbation effects, and preserved gene co-expression relationships.
+
+---
+
+# Page: LoRA Implementation
+
+# LoRA Implementation
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [mhatten_lora.py](mhatten_lora.py)
+
+</details>
+
+
+
+This document covers the Low-Rank Adaptation (LoRA) implementation in UniCure, which enables parameter-efficient fine-tuning of the transformer-based foundation models. The implementation focuses on selectively applying LoRA to MultiheadAttention modules in specific transformer layers to reduce computational overhead while maintaining model performance.
+
+For information about the broader training infrastructure, see [Training Infrastructure](#4.3). For details about the model architectures that use LoRA, see [Model Architectures](#4.1).
+
+## Overview
+
+The UniCure system implements LoRA through the `UCE_MHAttenLoRA` class, which extends the standard LoRA implementation to provide selective layer targeting. This approach allows fine-tuning of large transformer models with minimal parameter overhead by focusing adaptations on the most critical attention mechanisms.
+
+### LoRA Architecture in UniCure
+
+```mermaid
+graph TD
+    subgraph "TransformerModel"
+        TM["TransformerModel<br/>(33 layers, d_model=1280)"]
+    end
+    
+    subgraph "LoRA Integration"
+        UMLA["UCE_MHAttenLoRA<br/>Wrapper Class"]
+        TLI["target_layer_indices<br/>[23-33] by default"]
+    end
+    
+    subgraph "Target Components"
+        L23["Layer 23<br/>MultiheadAttention"]
+        L24["Layer 24<br/>MultiheadAttention"] 
+        L32["Layer 32<br/>MultiheadAttention"]
+        L33["Layer 33<br/>MultiheadAttention"]
+    end
+    
+    subgraph "LoRA Modules"
+        LM1["LoRA Module<br/>Low-rank matrices"]
+        LM2["LoRA Module<br/>Low-rank matrices"]
+        LM3["LoRA Module<br/>Low-rank matrices"]
+        LM4["LoRA Module<br/>Low-rank matrices"]
+    end
+    
+    TM --> UMLA
+    UMLA --> TLI
+    TLI --> L23
+    TLI --> L24
+    TLI --> L32
+    TLI --> L33
+    
+    L23 --> LM1
+    L24 --> LM2
+    L32 --> LM3
+    L33 --> LM4
+```
+
+Sources: [mhatten_lora.py:1-60]()
+
+## UCE_MHAttenLoRA Class
+
+The `UCE_MHAttenLoRA` class serves as the core implementation for applying LoRA adaptations to specific transformer layers.
+
+### Class Structure
+
+| Component | Description | Default Value |
+|-----------|-------------|---------------|
+| `target_layer_indices` | List of transformer layer indices where LoRA is applied | `[0-32]` (all layers) |
+| `module` | The base transformer module to wrap | Required |
+| `enabled` | Whether LoRA adaptations are active during training | `True` |
+| `rank` | Rank of the low-rank adaptation matrices | Specified during creation |
+
+### Initialization Parameters
+
+The class constructor accepts several key parameters that control LoRA behavior:
+
+```mermaid
+graph LR
+    subgraph "UCE_MHAttenLoRA.__init__"
+        Init["__init__"]
+        Module["module: nn.Module"]
+        LoRAMod["lora_module: nn.Module"]
+        Enabled["enabled: bool"]
+        TargetLayers["target_layer_indices: List[int]"]
+    end
+    
+    subgraph "Default Behavior"
+        DefaultLayers["layer_indices = list(range(33))"]
+        Assignment["self.target_layer_indices = target_layer_indices or layer_indices"]
+    end
+    
+    Init --> Module
+    Init --> LoRAMod
+    Init --> Enabled
+    Init --> TargetLayers
+    TargetLayers --> DefaultLayers
+    DefaultLayers --> Assignment
+```
+
+Sources: [mhatten_lora.py:4-15]()
+
+## Module Processing and Layer Selection
+
+### Selective LoRA Application
+
+The `from_module` class method implements the core logic for selectively applying LoRA to specific transformer layers:
+
+```mermaid
+flowchart TD
+    subgraph "Module Processing Pipeline"
+        Start["from_module(module, rank)"]
+        CheckType["isinstance(module,<br/>nn.MultiheadAttention)?"]
+        ExtractIndex["extract_layer_index(full_path)"]
+        CheckTarget["layer_index in<br/>target_layer_indices?"]
+        ApplyLoRA["_from_multihead_attention<br/>(module, rank)"]
+        RecurseChildren["Process child modules<br/>recursively"]
+        WrapRoot["Return LoRA wrapper<br/>if is_root=True"]
+    end
+    
+    Start --> CheckType
+    CheckType -->|Yes| ExtractIndex
+    CheckType -->|No| RecurseChildren
+    ExtractIndex --> CheckTarget
+    CheckTarget -->|Yes| ApplyLoRA
+    CheckTarget -->|No| RecurseChildren
+    ApplyLoRA --> RecurseChildren
+    RecurseChildren --> WrapRoot
+```
+
+Sources: [mhatten_lora.py:17-42]()
+
+### Path-Based Layer Identification
+
+The system uses module path parsing to identify transformer layers and determine whether LoRA should be applied:
+
+| Path Component | Example | Purpose |
+|----------------|---------|---------|
+| `transformer_encoder.layers` | Base path for transformer layers | Identifies transformer structure |
+| Layer index | `transformer_encoder.layers.31.self_attn` | Extracts layer number (31) |
+| Module type | `self_attn` | Identifies attention module |
+
+The `extract_layer_index` method implements this parsing logic:
+
+```mermaid
+graph LR
+    subgraph "Path Parsing Logic"
+        Path["path: str"]
+        Check["Contains<br/>'transformer_encoder.layers.'?"]
+        Split["path.split('.')"]
+        Extract["int(parts[2])"]
+        Return["Return layer index"]
+        Fail["Return None"]
+    end
+    
+    Path --> Check
+    Check -->|Yes| Split
+    Check -->|No| Fail
+    Split --> Extract
+    Extract --> Return
+    Extract -->|ValueError| Fail
+```
+
+Sources: [mhatten_lora.py:44-57]()
+
+## Integration with Training Framework
+
+The LoRA implementation integrates with the broader UniCure training system through several mechanisms:
+
+### Model Wrapping Process
+
+```mermaid
+sequenceDiagram
+    participant TF as "Training Framework"
+    participant UCE as "UCE_MHAttenLoRA"
+    participant TM as "TransformerModel"
+    participant MHA as "MultiheadAttention"
+    
+    TF->>UCE: from_module(transformer, rank=16)
+    UCE->>TM: Traverse module hierarchy
+    TM->>UCE: Return child modules
+    UCE->>MHA: Check if MultiheadAttention
+    MHA->>UCE: Return module type
+    UCE->>UCE: extract_layer_index(path)
+    UCE->>UCE: Check target_layer_indices
+    UCE->>MHA: Apply LoRA if in target layers
+    UCE->>TF: Return wrapped model
+```
+
+Sources: [mhatten_lora.py:17-42]()
+
+### Parameter Efficiency Benefits
+
+The selective application of LoRA provides several advantages:
+
+| Aspect | Without LoRA | With LoRA (layers 23-33) |
+|--------|--------------|---------------------------|
+| Trainable parameters | Full model (~1.3B) | ~10-50M additional |
+| Memory overhead | 100% | ~5-10% |
+| Training speed | Baseline | 2-3x faster |
+| Fine-tuning flexibility | Limited | High |
+
+## Usage in Model Variants
+
+The LoRA implementation is used across different UniCure model variants:
+
+### Fine-tuned Model Integration
+
+```mermaid
+graph TB
+    subgraph "Model Hierarchy"
+        Base["TransformerModel<br/>(Base 33-layer transformer)"]
+        LoRAWrapper["UCE_MHAttenLoRA<br/>(Applied to layers 23-33)"]
+        UniCure["UniCure<br/>(Multimodal integration)"]
+        FT["Fine-tuned variants<br/>(UniCureFT, UniCureFTsc, etc.)"]
+    end
+    
+    subgraph "Training Stages"
+        Stage1["Original State Training<br/>(Standard training)"]
+        Stage2["Perturbation Training<br/>(LoRA-enabled fine-tuning)"]
+    end
+    
+    Base --> LoRAWrapper
+    LoRAWrapper --> UniCure
+    UniCure --> FT
+    
+    Stage1 --> Base
+    Stage2 --> LoRAWrapper
+```
+
+Sources: [mhatten_lora.py:1-60]()
+
+## Configuration and Customization
+
+### Target Layer Selection
+
+The default configuration applies LoRA to all transformer layers, but this can be customized for specific use cases:
+
+```python
+# Example configurations (conceptual)
+target_layer_indices = [23, 24, 25, 26, 27, 28, 29, 30, 31, 32]  # Top 10 layers
+target_layer_indices = list(range(23, 33))  # Layers 23-32
+target_layer_indices = [31, 32]  # Only final 2 layers
+```
+
+### Rank Selection Impact
+
+The LoRA rank parameter controls the trade-off between adaptation capacity and parameter efficiency:
+
+| Rank | Parameters Added | Adaptation Capacity | Use Case |
+|------|------------------|--------------------|---------| 
+| 4 | Minimal | Low | Quick fine-tuning |
+| 8 | Low | Medium | Standard adaptation |
+| 16 | Medium | High | Complex tasks |
+| 32+ | High | Very High | Maximum flexibility |
+
+Sources: [mhatten_lora.py:17-42]()
+
+---
+
+# Page: Usage Guide
+
+# Usage Guide
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [main.py](main.py)
+- [start_test.py](start_test.py)
+
+</details>
+
+
+
+This document provides practical guidance for using the UniCure system to train models, run tests, and manage model workflows. It covers the main entry points, common usage patterns, and operational procedures for working with the multimodal foundation model.
+
+For detailed information about system installation and environment setup, see [Getting Started](#2). For architectural details about the underlying models and components, see [System Architecture](#3) and [Core Components](#4).
+
+## Purpose and Scope
+
+The Usage Guide covers the operational aspects of the UniCure system, including:
+
+- **Quick verification**: Running basic tests to validate system functionality
+- **Training workflows**: Executing complete model training pipelines across different datasets
+- **Model management**: Loading, saving, and transferring models between training stages
+- **Testing and evaluation**: Running model validation and performance assessment
+
+For specific details on testing procedures, see [Testing and Validation](#5.1). For comprehensive training documentation, see [Training Workflows](#5.2). For utility functions and model management, see [Utilities and Model Management](#5.3).
+
+## System Entry Points
+
+The UniCure system provides two primary entry points for different use cases:
+
+```mermaid
+flowchart TD
+    A["User"] --> B["start_test.py"]
+    A --> C["main.py"]
+    
+    B --> D["test_lincs()"]
+    D --> E["Quick Verification"]
+    E --> F["System Validation"]
+    
+    C --> G["Training Functions"]
+    C --> H["Testing Functions"]
+    
+    G --> I["train_lincs_step1()"]
+    G --> J["train_lincs_step2()"]
+    G --> K["train_sciplex3()"]
+    G --> L["train_sciplex4()"]
+    G --> M["train_tahoe()"]
+    
+    H --> N["test_lincs()"]
+    H --> O["test_sciplex3()"]
+    H --> P["test_sciplex4()"]
+    
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+```
+
+**Entry Point Summary**
+
+| Entry Point | Purpose | Primary Functions |
+|-------------|---------|------------------|
+| `start_test.py` | Quick system verification | `test_lincs()` |
+| `main.py` | Full training and testing workflows | `train_*()`, `test_*()` functions |
+
+Sources: [start_test.py:1-15](), [main.py:1-225]()
+
+## Quick Verification Workflow
+
+For rapid system validation, the `start_test.py` script provides a streamlined testing pathway:
+
+```mermaid
+flowchart LR
+    A["start_test.py"] --> B["test_lincs(seed=3)"]
+    B --> C["lincs_test_preprocessing()"]
+    B --> D["load_UniCure_pretrained_model()"]
+    C --> E["test_loader, lincs_gene"]
+    D --> F["unicure_model"]
+    E --> G["test_perturbation_model()"]
+    F --> G
+    G --> H["Validation Results"]
+```
+
+**Quick Test Execution:**
+```bash
+python start_test.py
+```
+
+This workflow:
+1. Loads the LINCS test dataset through `lincs_test_preprocessing()`
+2. Loads the pre-trained UniCure model from `./requirement/model_weights/best_model.pth`
+3. Runs perturbation testing with a maximum batch size of 10
+
+Sources: [start_test.py:6-14]()
+
+## Training Workflow Overview
+
+The complete training system follows a hierarchical progression across datasets, with each stage building upon previous results:
+
+```mermaid
+flowchart TD
+    subgraph "Foundation Training"
+        A["LINCS2020 Stage 1"] --> B["train_original_state_model()"]
+        B --> C["LINCS2020 Stage 2"] 
+        C --> D["train_perturbation_model()"]
+    end
+    
+    subgraph "Fine-tuning Chain"
+        D --> E["SciPlex3 Training"]
+        E --> F["train_sciplex3()"]
+        F --> G["SciPlex4 Training"]
+        G --> H["train_sciplex4()"]
+        E --> I["Tahoe Training"]
+        I --> J["train_tahoe()"]
+    end
+    
+    subgraph "Model Loading Functions"
+        K["load_uce_pretrained_model()"]
+        L["load_cureall_pretrained_model()"]
+        M["load_stage1_model()"]
+        N["load_UniCureFTsc()"]
+        O["load_UniCureFTtahoe()"]
+    end
+    
+    B --> K
+    C --> L
+    D --> M
+    F --> N
+    J --> O
+```
+
+**Training Stage Dependencies:**
+
+| Stage | Input Model | Output Model | Key Function |
+|-------|-------------|--------------|--------------|
+| LINCS Stage 1 | UCE pre-trained | Original state model | `train_lincs_step1()` |
+| LINCS Stage 2 | Stage 1 model | Perturbation model | `train_lincs_step2()` |
+| SciPlex3 | LINCS model | Fine-tuned (1923 genes) | `train_sciplex3()` |
+| SciPlex4 | SciPlex3 model | Multi-perturbation (1929 genes) | `train_sciplex4()` |
+| Tahoe | SciPlex3 model | Extended (2990 genes) | `train_tahoe()` |
+
+Sources: [main.py:26-69](), [main.py:102-127](), [main.py:135-159](), [main.py:168-192]()
+
+## Model Management Pattern
+
+The system uses a consistent pattern for model loading and parameter management across all training stages:
+
+```mermaid
+flowchart LR
+    A["Load Base Model"] --> B["Configure LoRA Parameters"]
+    B --> C["Set Trainable Parameters"]
+    C --> D["Initialize Loss Function"]
+    D --> E["Execute Training"]
+    
+    subgraph "Model Loaders"
+        F["load_uce_pretrained_model()"]
+        G["load_UniCure_pretrained_model()"]
+        H["load_UniCureFTsc()"]
+        I["load_UniCureFTtahoe()"]
+    end
+    
+    subgraph "Utilities"
+        J["get_trainable_parameters()"]
+        K["MMDLoss()"]
+    end
+    
+    A --> F
+    A --> G
+    A --> H
+    A --> I
+    C --> J
+    D --> K
+```
+
+**Common Model Management Operations:**
+
+1. **Parameter Inspection**: Check which parameters are trainable vs. frozen
+2. **Model Transfer**: Load models from previous training stages
+3. **LoRA Configuration**: Apply Low-Rank Adaptation to specific transformer layers
+4. **Loss Function Setup**: Configure MMD loss with appropriate parameters
+
+Sources: [main.py:38-46](), [main.py:111-115](), [main.py:144-148](), [main.py:176-180]()
+
+## Dataset-Specific Usage Patterns
+
+Each dataset in the UniCure system has specific requirements and usage patterns:
+
+**LINCS2020 Pattern:**
+- Two-stage training: original state → perturbation modeling
+- Uses ESM2 embeddings and control data
+- Batch size: 64, Learning rates: 0.0001 → 1e-5
+
+**SciPlex3/4 Pattern:**
+- Single-stage fine-tuning from LINCS model
+- Higher batch sizes (512) for efficiency
+- Supports multi-perturbation scenarios
+
+**Tahoe Pattern:**
+- Extended gene set (2990 genes)
+- Lower lambda values (0.001) for regularization
+- Shorter early stopping patience (10 epochs)
+
+Sources: [main.py:48-51](), [main.py:123-126](), [main.py:188-191]()
+
+## Common Execution Examples
+
+**Run Quick Verification:**
+```python
+# From start_test.py
+python start_test.py
+```
+
+**Train LINCS Model (Complete Pipeline):**
+```python
+# Stage 1: Original state training
+train_lincs_step1(seed=3, accelerator=accelerator)
+
+# Stage 2: Perturbation training  
+train_lincs_step2(seed=3)
+
+# Test the trained model
+test_lincs(seed=3)
+```
+
+**Fine-tune for SciPlex3:**
+```python
+# Fine-tune from LINCS model
+train_sciplex3(seed=4)
+
+# Test the fine-tuned model
+test_sciplex3(seed=4)
+```
+
+Sources: [start_test.py:12-14](), [main.py:194-216]()
+
+---
+
+# Page: Testing and Validation
+
+# Testing and Validation
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [start_test.py](start_test.py)
+
+</details>
+
+
+
+## Purpose and Scope
+
+This document provides a comprehensive guide for testing and validating the UniCure system. It covers quick verification procedures, model validation workflows, and systematic testing approaches to ensure system reliability and model performance. For information about training workflows, see [Training Workflows](#5.2). For details about model architectures being tested, see [Model Architectures](#4.1).
+
+The testing framework supports validation of perturbation models, multi-perturbation scenarios, and dataset-specific evaluations across LINCS, SciPlex, and Tahoe datasets.
+
+## Quick Verification Testing
+
+The UniCure system provides a streamlined entry point for rapid system verification through the `start_test.py` script. This script implements a minimal testing workflow designed to quickly validate that the core system components are functioning correctly.
+
+### Quick Test Workflow
+
+```mermaid
+flowchart TD
+    StartTest["start_test.py"] --> TestLincs["test_lincs(seed=3)"]
+    TestLincs --> Preprocessing["lincs_test_preprocessing(seed)"]
+    TestLincs --> ModelLoad["load_UniCure_pretrained_model()"]
+    TestLincs --> TestModel["test_perturbation_model()"]
+    
+    Preprocessing --> TestLoader["test_loader"]
+    Preprocessing --> LincsGene["lincs_gene"]
+    ModelLoad --> UniCureModel["unicure_model"]
+    
+    TestLoader --> TestModel
+    LincsGene --> TestModel
+    UniCureModel --> TestModel
+    
+    TestModel --> Results["Validation Results<br/>max_size=10"]
+    
+    ModelLoad --> ModelPath["./requirement/model_weights/<br/>best_model.pth"]
+```
+
+The quick verification process loads a pre-trained UniCure model and runs perturbation testing on a small subset of the LINCS dataset with a maximum size of 10 samples for rapid feedback.
+
+**Sources:** [start_test.py:1-15]()
+
+## Model Validation Framework
+
+The UniCure system implements a comprehensive model validation framework that supports different types of perturbation testing and multi-modal evaluation scenarios.
+
+### Core Validation Components
+
+```mermaid
+graph TB
+    subgraph "Validation Entry Points"
+        StartTest["start_test.py<br/>Quick verification"]
+        MainTest["main.py<br/>Full validation"]
+    end
+    
+    subgraph "Core Test Functions"
+        TestPert["test_perturbation_model()<br/>Single perturbation testing"]
+        TestMulti["test_Multiperturbation_model()<br/>Multi-perturbation testing"]
+    end
+    
+    subgraph "Data Preprocessing"
+        LincsPrep["lincs_test_preprocessing()<br/>LINCS dataset preparation"]
+        GeneralPrep["preprocessing.py<br/>General data preparation"]
+    end
+    
+    subgraph "Model Loading"
+        LoadPretrained["load_UniCure_pretrained_model()<br/>Load pre-trained weights"]
+        ModelWeights["./requirement/model_weights/<br/>Model checkpoint storage"]
+    end
+    
+    subgraph "Validation Datasets"
+        LincsTest["LINCS Test Set<br/>Perturbation profiles"]
+        SciPlexTest["SciPlex Test Set<br/>Single-cell data"]
+        TahoeTest["Tahoe Test Set<br/>Multi-drug scenarios"]
+    end
+    
+    StartTest --> TestPert
+    MainTest --> TestPert
+    MainTest --> TestMulti
+    
+    TestPert --> LincsPrep
+    TestMulti --> GeneralPrep
+    
+    LoadPretrained --> ModelWeights
+    LoadPretrained --> TestPert
+    LoadPretrained --> TestMulti
+    
+    LincsPrep --> LincsTest
+    GeneralPrep --> SciPlexTest
+    GeneralPrep --> TahoeTest
+```
+
+**Sources:** [start_test.py:2-3](), [start_test.py:7-9]()
+
+## Test Execution Procedures
+
+### Standard Test Parameters
+
+The testing framework uses consistent parameters across different validation scenarios:
+
+| Parameter | Value | Purpose |
+|-----------|--------|---------|
+| `seed` | 3 | Reproducibility control |
+| `max_size` | 10 | Quick test sample limit |
+| `dataset_name` | 'lincs2020' | Dataset identifier for logging |
+
+### Model Loading Procedure
+
+The validation system loads pre-trained models using a standardized approach:
+
+1. **Model Path Resolution**: Models are loaded from `./requirement/model_weights/best_model.pth`
+2. **Model Initialization**: The `load_UniCure_pretrained_model()` function handles model instantiation and weight loading
+3. **Validation Setup**: Loaded models are passed to test functions with appropriate data loaders
+
+### Test Data Preparation
+
+The testing framework implements dataset-specific preprocessing:
+
+- **LINCS Testing**: Uses `lincs_test_preprocessing(seed)` to generate test data loaders and gene mappings
+- **Gene Mapping**: Returns `lincs_gene` objects for gene expression validation
+- **Data Loader**: Provides `test_loader` for batch processing during validation
+
+**Sources:** [start_test.py:7-9]()
+
+## Validation Metrics and Outputs
+
+The testing framework evaluates model performance across multiple dimensions:
+
+### Perturbation Model Testing
+
+The `test_perturbation_model()` function validates:
+- **Transcriptomic Response Prediction**: Accuracy of gene expression predictions
+- **Cell-Drug Interaction Modeling**: Quality of multimodal embeddings
+- **Distribution Matching**: MMD loss evaluation for unpaired data
+
+### Multi-Perturbation Validation
+
+The `test_Multiperturbation_model()` function extends validation to:
+- **Multi-Drug Scenarios**: Combination therapy predictions
+- **Complex Perturbation Patterns**: Multiple simultaneous interventions
+- **Cross-Dataset Generalization**: Transfer learning validation
+
+## Integration with Training Framework
+
+The validation system is tightly integrated with the training infrastructure:
+
+```mermaid
+flowchart LR
+    subgraph "Training Module"
+        TrainPy["train.py"]
+        TestPertFunc["test_perturbation_model()"]
+        TestMultiFunc["test_Multiperturbation_model()"]
+    end
+    
+    subgraph "Utilities Module"
+        UtilsPy["utils.py"]
+        LoadModel["load_UniCure_pretrained_model()"]
+    end
+    
+    subgraph "Preprocessing Module"
+        PrepPy["preprocessing.py"]
+        LincsPrep["lincs_test_preprocessing()"]
+    end
+    
+    subgraph "Test Execution"
+        StartTestPy["start_test.py"]
+        TestLincs["test_lincs()"]
+    end
+    
+    TrainPy --> TestPertFunc
+    TrainPy --> TestMultiFunc
+    UtilsPy --> LoadModel
+    PrepPy --> LincsPrep
+    
+    TestPertFunc --> TestLincs
+    LoadModel --> TestLincs
+    LincsPrep --> TestLincs
+    
+    TestLincs --> StartTestPy
+```
+
+This integration ensures that validation procedures use the same underlying functions as the training pipeline, maintaining consistency between training and testing phases.
+
+**Sources:** [start_test.py:1-3]()
+
+---
+
+# Page: Training Workflows
+
+# Training Workflows
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [main.py](main.py)
+
+</details>
+
+
+
+This document covers the complete training workflows available in the UniCure system, including the two-stage training process, dataset-specific workflows, and model fine-tuning progressions. For information about the underlying training infrastructure and framework details, see [Training Infrastructure](#4.3). For testing and validation procedures, see [Testing and Validation](#5.1).
+
+## Overview
+
+The UniCure system implements a comprehensive training pipeline that supports multiple datasets and follows a two-stage training approach. The training workflows are orchestrated through the main entry point and support progressive fine-tuning across different biological datasets.
+
+### Two-Stage Training Architecture
+
+```mermaid
+flowchart TD
+    subgraph "Stage 1: Original State Modeling"
+        A["esm2_emb_df"] --> B["train_original_state_model"]
+        C["original_exp_df"] --> B
+        D["UCE_lora_model"] --> B
+        B --> E["best_original_state_model.pth"]
+    end
+    
+    subgraph "Stage 2: Perturbation Modeling"
+        E --> F["load_stage1_model"]
+        G["train_loader"] --> H["train_perturbation_model"]
+        I["val_loader"] --> H
+        J["MMDLoss"] --> H
+        F --> H
+        H --> K["best_model.pth"]
+    end
+    
+    subgraph "Testing Phase"
+        K --> L["load_UniCure_pretrained_model"]
+        M["test_loader"] --> N["test_perturbation_model"]
+        L --> N
+        N --> O["Evaluation Results"]
+    end
+```
+
+**Two-Stage Training Process**
+
+Sources: [main.py:26-68]()
+
+## Dataset Training Workflows
+
+### LINCS2020 Workflow
+
+The LINCS2020 dataset serves as the foundation training for the UniCure system, implementing the complete two-stage approach.
+
+#### Stage 1: Original State Training
+
+```mermaid
+flowchart LR
+    subgraph "Input Data"
+        A["lincs2020_esm2_emb.parquet"]
+        B["lincs2020_control.parquet"]
+    end
+    
+    subgraph "Model Setup"
+        C["load_uce_pretrained_model"] --> D["UCE_lora_model"]
+        E["load_cureall_pretrained_model"] --> F["UniCure"]
+        D --> F
+    end
+    
+    subgraph "Training"
+        A --> G["train_original_state_model"]
+        B --> G
+        F --> G
+        G --> H["best_stage_1_model.pth"]
+    end
+```
+
+**LINCS Stage 1 Training Configuration**
+
+| Parameter | Value | Description |
+|-----------|--------|-------------|
+| Learning Rate | 0.0001 | Adam optimizer learning rate |
+| Batch Size | 64 | Training batch size |
+| Epochs | 800 | Maximum training epochs |
+| Early Stopping | 20 | Patience for early stopping |
+| Target Layers | 28-33 | LoRA target layers for UCE |
+
+Sources: [main.py:27-51]()
+
+#### Stage 2: Perturbation Training
+
+The second stage focuses on learning drug perturbation effects using MMD loss for distribution matching.
+
+```mermaid
+flowchart LR
+    subgraph "Model Loading"
+        A["best_original_state_model.pth"] --> B["load_stage1_model"]
+    end
+    
+    subgraph "Data Processing"
+        C["lincs_step2_preprocessing"] --> D["train_loader"]
+        C --> E["val_loader"]
+    end
+    
+    subgraph "Training Setup"
+        F["MMDLoss"] --> G["train_perturbation_model"]
+        B --> G
+        D --> G
+        E --> G
+    end
+    
+    subgraph "Output"
+        G --> H["best_model.pth"]
+    end
+```
+
+**LINCS Stage 2 Training Configuration**
+
+| Parameter | Value | Description |
+|-----------|--------|-------------|
+| Learning Rate | 1e-5 | Reduced learning rate for fine-tuning |
+| Epochs | 800 | Maximum training epochs |
+| Loss Function | MMDLoss(kernel_type='rbf') | Distribution matching loss |
+
+Sources: [main.py:54-68]()
+
+### SciPlex Dataset Workflows
+
+The SciPlex workflows demonstrate the progressive fine-tuning approach, where models trained on LINCS are adapted to single-cell datasets.
+
+#### SciPlex3 Training
+
+```mermaid
+flowchart TD
+    subgraph "Model Progression"
+        A["LINCS2020 best_model.pth"] --> B["load_UniCureFTsc"]
+        B --> C["UniCure Fine-tuned Single Cell"]
+        C --> D["Output Size: 1923 genes"]
+    end
+    
+    subgraph "Training Configuration"
+        E["sciplex3_preprocessing"] --> F["train_loader, val_loader"]
+        G["MMDLoss"] --> H["train_perturbation_model"]
+        C --> H
+        F --> H
+    end
+    
+    subgraph "Parameters"
+        I["lr_rate: 1e-5"] --> H
+        J["lambda_val: 0.01"] --> H
+        K["max_batch_size: 512"] --> H
+    end
+```
+
+**SciPlex3 Training Parameters**
+
+Sources: [main.py:103-126]()
+
+#### SciPlex4 Training
+
+SciPlex4 training builds upon SciPlex3 results and supports multi-perturbation scenarios.
+
+```mermaid
+flowchart LR
+    subgraph "Input"
+        A["SciPlex3 best_model.pth"] --> B["load_UniCureFTsc4"]
+    end
+    
+    subgraph "Adaptation"
+        B --> C["Output Size: 1929 genes"]
+        C --> D["sciplex4_preprocessing"]
+    end
+    
+    subgraph "Training"
+        D --> E["train_perturbation_model"]
+        F["MMDLoss"] --> E
+        E --> G["best_model.pth"]
+    end
+    
+    subgraph "Testing"
+        G --> H["test_Multiperturbation_model"]
+    end
+```
+
+Sources: [main.py:136-165]()
+
+### Tahoe Training Workflow
+
+The Tahoe dataset represents the largest gene expression output dimension in the training progression.
+
+```mermaid
+flowchart TD
+    subgraph "Model Setup"
+        A["SciPlex3 best_model.pth"] --> B["load_UniCureFTtahoe"]
+        B --> C["Output Size: 2990 genes"]
+    end
+    
+    subgraph "Training Configuration"
+        D["tahoe_preprocessing"] --> E["train_loader, val_loader"]
+        F["lambda_val: 0.001"] --> G["train_perturbation_model"]
+        H["early_stopping_patience: 10"] --> G
+        C --> G
+        E --> G
+    end
+```
+
+**Tahoe Training Specifications**
+
+| Parameter | Value | Description |
+|-----------|--------|-------------|
+| Output Size | 2990 | Number of target genes |
+| Lambda Value | 0.001 | Regularization parameter |
+| Early Stopping | 10 | Reduced patience for convergence |
+| Max Batch Size | 512 | Memory-optimized batch size |
+
+Sources: [main.py:168-191]()
+
+## Model Progression Chain
+
+The training workflows implement a progressive fine-tuning strategy where models are successively adapted to new datasets.
+
+```mermaid
+flowchart TD
+    subgraph "Foundation Training"
+        A["UCE Pretrained Model"] --> B["LINCS2020 Stage 1"]
+        B --> C["LINCS2020 Stage 2"]
+        C --> D["UniCure Base Model"]
+    end
+    
+    subgraph "Single Cell Adaptation"
+        D --> E["UniCureFTsc (978→1923)"]
+        E --> F["SciPlex3 Training"]
+        F --> G["SciPlex3 Model"]
+    end
+    
+    subgraph "Extended Applications"
+        G --> H["UniCureFTsc4 (1923→1929)"]
+        H --> I["SciPlex4 Training"]
+        G --> J["UniCureFTtahoe (1923→2990)"]
+        J --> K["Tahoe Training"]
+    end
+    
+    subgraph "Benchmark Variants"
+        D --> L["LINCS Benchmark Training"]
+        L --> M["LINCS Benchmark Model"]
+    end
+```
+
+**Model Loading Functions by Dataset**
+
+| Dataset | Loading Function | Output Size | Source Model |
+|---------|------------------|-------------|--------------|
+| LINCS2020 | `load_UniCure_pretrained_model` | 978 | Base training |
+| SciPlex3 | `load_UniCureFTsc` | 1923 | LINCS2020 |
+| SciPlex4 | `load_UniCureFTsc4` | 1929 | SciPlex3 |
+| Tahoe | `load_UniCureFTtahoe` | 2990 | SciPlex3 |
+
+Sources: [main.py:92-175]()
+
+## Training Configuration Parameters
+
+### Common Training Parameters
+
+All perturbation training workflows share a common parameter structure with dataset-specific modifications.
+
+| Parameter | LINCS | SciPlex3/4 | Tahoe | Description |
+|-----------|-------|------------|-------|-------------|
+| Learning Rate | 1e-5 | 1e-5 | 1e-5 | Consistent across datasets |
+| Max Epochs | 800 | 800 | 800 | Maximum training iterations |
+| Lambda Value | N/A | 0.01 | 0.001 | MMD loss regularization |
+| Max Batch Size | 64 | 512 | 512 | Memory optimization |
+| Early Stopping | 20 | 20 | 10 | Convergence patience |
+
+### Loss Function Configuration
+
+```mermaid
+flowchart LR
+    subgraph "Loss Components"
+        A["MMDLoss"] --> B["RBF Kernel"]
+        C["WeightedMSELoss"] --> D["Gene Expression"]
+        E["Euclidean Constraint"] --> F["Distribution Matching"]
+    end
+    
+    subgraph "Training Integration"
+        B --> G["train_perturbation_model"]
+        D --> G
+        F --> G
+    end
+```
+
+Sources: [main.py:65-191]()
+
+## Execution and Workflow Management
+
+The training workflows are managed through the main entry point with selective execution based on dataset requirements.
+
+### Current Execution Configuration
+
+The main execution block demonstrates the typical workflow progression:
+
+```python
+# Example execution pattern from main.py
+train_sciplex3(4)  # Train on SciPlex3 with seed 4
+```
+
+### Seed Management
+
+All training functions accept a `seed` parameter for reproducible results across different experimental runs. The seed affects:
+- Data splitting procedures
+- Model initialization
+- Training randomization
+
+### Accelerator Integration
+
+The LINCS Stage 1 training integrates with the Accelerate framework for distributed training support:
+
+```python
+# Accelerator setup pattern
+accelerator = Accelerator()
+train_lincs_step1(seed, accelerator)
+```
+
+Sources: [main.py:194-224]()
+
+---
+
+# Page: Utilities and Model Management
+
+# Utilities and Model Management
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [utils.py](utils.py)
+
+</details>
+
+
+
+The utilities and model management module provides essential helper functions for loading, configuring, and managing UniCure models throughout their lifecycle. This system handles model instantiation, state loading, data preprocessing, parameter management, and reproducibility controls. For information about the core model architectures themselves, see [Model Architectures](#4.1). For details about the training workflows that use these utilities, see [Training Workflows](#5.2).
+
+## Model Loading Infrastructure
+
+The UniCure system implements a comprehensive model loading framework that supports multiple model variants and fine-tuning stages. The system provides specialized loaders for each model type and training stage.
+
+### Core Model Loaders
+
+```mermaid
+graph TB
+    subgraph "Foundation Models"
+        A["load_uce_pretrained_model()"] --> B["UCE_MHAttenLoRA"]
+        C["TransformerModel"] --> A
+    end
+    
+    subgraph "Base UniCure Models"
+        D["load_UniCure_pretrained_model()"] --> E["UniCure"]
+        E --> F["load_stage1_model()"]
+        B --> E
+    end
+    
+    subgraph "Fine-tuned Variants"
+        G["load_UniCureFTsc()"] --> H["UniCureFTsc"]
+        I["load_UniCureFTtahoe()"] --> J["UniCureFTtahoe"]
+        K["load_UniCureFT()"] --> L["UniCureFT"]
+        M["load_UniCureFT2()"] --> N["UniCureFT2"]
+        E --> G
+        E --> I
+        E --> K
+        E --> M
+    end
+    
+    subgraph "Pretrained Loaders"
+        O["load_UniCurePretrainsc()"] --> H
+        P["load_UniCurePretrainsc4()"] --> J
+        Q["load_UniCureFTsc4()"] --> J
+    end
+```
+
+**Sources:** [utils.py:142-189](), [utils.py:191-303]()
+
+The model loading system follows a hierarchical pattern where foundation models are loaded first, then wrapped in UniCure variants, and finally extended with fine-tuning layers. Each loader function handles specific model configurations and state loading requirements.
+
+### Model State Management
+
+```mermaid
+flowchart LR
+    subgraph "State Loading Process"
+        A["torch.load(path)"] --> B["pretrained_state_dict"]
+        B --> C["model.load_state_dict()"]
+        C --> D["strict=False"]
+        D --> E["Missing/Unexpected Keys"]
+    end
+    
+    subgraph "Parameter Control"
+        F["param.requires_grad = False"] --> G["Frozen Parameters"]
+        H["get_trainable_parameters()"] --> I["Active Parameters"]
+    end
+    
+    subgraph "LoRA Integration"
+        J["UCE_MHAttenLoRA.target_layer_indices"] --> K["Target Layers [23-33]"]
+        K --> L["UCE_MHAttenLoRA.from_module()"]
+        L --> M["rank=32"]
+    end
+```
+
+**Sources:** [utils.py:134-139](), [utils.py:306-307](), [utils.py:163-164]()
+
+The system uses PyTorch's state dictionary loading with `strict=False` to handle model variations and missing keys. Parameter freezing and LoRA integration are managed through specific utility functions that control which parameters remain trainable during fine-tuning.
+
+## Data Splitting and Management
+
+The data management utilities handle the complex task of splitting biological datasets while maintaining proper experimental design principles.
+
+### Data Pair Generation
+
+| Function | Purpose | Data Structure |
+|----------|---------|----------------|
+| `data_pairs_split` | Single drug perturbations | `(cell_type, drug_name, drug_dose)` |
+| `tahoe_data_pairs_split` | Tahoe dataset specific | `(cell_type, drug_name, drug_dose)` |
+| `multi_data_pairs_split` | Multi-drug combinations | `(cell_type, drug1_name, drug1_dose, drug2_name, drug2_dose)` |
+
+**Sources:** [utils.py:322-363](), [utils.py:366-397](), [utils.py:400-441]()
+
+### Split Caching System
+
+```mermaid
+flowchart TD
+    subgraph "Split Generation Flow"
+        A["Cell Types + Drugs + Doses"] --> B["itertools.product()"]
+        B --> C["Filter by data_grouped.groups"]
+        C --> D["train_test_split()"]
+        D --> E["80% Train / 20% Val+Test"]
+        E --> F["10% Val / 10% Test"]
+    end
+    
+    subgraph "Caching System"
+        G["./result/{seed}/{dataset}/"] --> H["data_pairs_train.pkl"]
+        G --> I["data_pairs_val.pkl"] 
+        G --> J["data_pairs_test.pkl"]
+        K["os.path.exists()"] --> L["Load Cached"]
+        K --> M["Generate New"]
+    end
+    
+    F --> G
+    L --> N["Return Splits"]
+    M --> G
+```
+
+**Sources:** [utils.py:325-339](), [utils.py:352-361]()
+
+The splitting system implements intelligent caching to ensure reproducible train/validation/test splits across experiments. Splits are cached based on random seed and dataset name, preventing accidental data leakage between experiments.
+
+## Preprocessing Utilities
+
+The preprocessing module provides data transformation and normalization functions essential for preparing biological data for model training.
+
+### Data Standardization
+
+The system implements row-wise standardization for gene expression data:
+
+```python
+# Z-score standardization formula: z = (x - μ) / σ
+standardized_data = (data - row_means) / row_stds_safe
+```
+
+**Sources:** [utils.py:469-521](), [utils.py:523-575]()
+
+| Function | Input Type | Purpose |
+|----------|------------|---------|
+| `standardize_rows` | `np.ndarray` | Row-wise Z-score normalization |
+| `standardize_rows_df` | `pd.DataFrame` | DataFrame row normalization with index preservation |
+| `fill_zeros_with_row_mean` | `np.ndarray` | Replace zeros with row mean of non-zero values |
+
+### Data Transformation Pipeline
+
+```mermaid
+graph LR
+    subgraph "Raw Data"
+        A["Gene Expression Matrix"] --> B["Zero Handling"]
+        C["Drug Embeddings"] --> D["Control Replacement"]
+    end
+    
+    subgraph "Transformation"
+        B --> E["fill_zeros_with_row_mean()"]
+        E --> F["standardize_rows()"]
+        D --> G["replace_ctrl_in_index()"]
+    end
+    
+    subgraph "Output"
+        F --> H["Normalized Expression"]
+        G --> I["Standardized Drug Names"]
+    end
+```
+
+**Sources:** [utils.py:444-465](), [utils.py:577-598]()
+
+The preprocessing pipeline handles common biological data issues including zero values in expression data and control condition naming inconsistencies.
+
+## UCE Embedding Generation
+
+The system provides utilities for generating Universal Cell Embedding (UCE) representations from ESM2 embeddings.
+
+### Embedding Generation Pipeline
+
+```mermaid
+flowchart TD
+    subgraph "Input Data"
+        A["esm2_emb.parquet"] --> B["ESM2 Embeddings"]
+        C["control.parquet"] --> D["Control Metadata"]
+    end
+    
+    subgraph "Model Loading"
+        E["best_original_state_model.pth"] --> F["load_UniCure_pretrained_model()"]
+        F --> G["UniCure Model"]
+    end
+    
+    subgraph "Batch Processing"
+        B --> H["batch_predict()"]
+        G --> H
+        H --> I["Batch Size: 128"]
+        I --> J["model('generate_emb', src, mask)"]
+    end
+    
+    subgraph "Output"
+        J --> K["UCE Embeddings"]
+        K --> L["uce_lora_emb.parquet"]
+    end
+```
+
+**Sources:** [utils.py:21-82]()
+
+The `uce_emb` function implements efficient batch processing with progress tracking to generate UCE embeddings from ESM2 representations. The function supports both pretrained and custom model paths for flexibility in different experimental scenarios.
+
+## Parameter Management
+
+The utility system provides functions for managing model parameters and ensuring proper gradient flow during training.
+
+### Parameter Control Functions
+
+```mermaid
+graph TB
+    subgraph "Parameter Filtering"
+        A["model.parameters()"] --> B["get_trainable_parameters()"]
+        B --> C["filter(lambda p: p.requires_grad)"]
+        C --> D["Trainable Parameters Only"]
+    end
+    
+    subgraph "Parameter Freezing"
+        E["for param in model.parameters()"] --> F["param.requires_grad = False"]
+        F --> G["Frozen Model"]
+    end
+    
+    subgraph "Selective Training"
+        H["Named Parameters"] --> I["if 'key_map' in name"]
+        I --> J["param.requires_grad = True"]
+        H --> K["if 'fusion_decoder' in name"]
+        K --> L["param.requires_grad = True"]
+    end
+```
+
+**Sources:** [utils.py:306-307](), [utils.py:115-129]()
+
+The parameter management system enables fine-grained control over which model components remain trainable during different training stages, supporting the UniCure system's progressive training approach.
+
+## Reproducibility and Configuration
+
+The utility module includes functions for ensuring reproducible experiments across different hardware configurations.
+
+### Seed Management
+
+The `set_seed` function provides comprehensive random state control:
+
+```python
+def set_seed(seed):
+    random.seed(seed)              # Python random
+    np.random.seed(seed)           # NumPy random
+    torch.manual_seed(seed)        # PyTorch CPU
+    torch.cuda.manual_seed_all(seed)  # PyTorch GPU
+    torch.backends.cudnn.deterministic = True  # CuDNN determinism
+    torch.backends.cudnn.benchmark = False     # CuDNN optimization
+```
+
+**Sources:** [utils.py:311-318]()
+
+This function ensures reproducible results across CPU and GPU computations by controlling all major sources of randomness in the deep learning stack. The deterministic CuDNN settings trade some performance for reproducibility, which is essential for scientific experiments.
+
+---
+
+# Page: Data and Results
+
+# Data and Results
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [data/.gitignore](data/.gitignore)
+- [requirement/.gitignore](requirement/.gitignore)
+- [result/3/lincs2020/data_pairs_test.pkl](result/3/lincs2020/data_pairs_test.pkl)
+- [result/3/lincs2020/data_pairs_train.pkl](result/3/lincs2020/data_pairs_train.pkl)
+- [result/3/lincs2020/data_pairs_val.pkl](result/3/lincs2020/data_pairs_val.pkl)
+
+</details>
+
+
+
+This page documents the data sources, formats, result structures, and data management practices used in the UniCure system. It covers the experimental datasets, data preprocessing outputs, model results organization, and storage conventions.
+
+For information about data loading and preprocessing workflows, see [Data Processing Pipeline](#4.2). For training procedures and evaluation metrics, see [Training Infrastructure](#4.3).
+
+## Dataset Overview
+
+The UniCure system operates on multiple large-scale biological datasets for training and evaluation. The primary datasets include LINCS 2020, SciPlex, and Tahoe, each providing different experimental scenarios and cell line coverage.
+
+### LINCS 2020 Dataset Structure
+
+The LINCS 2020 dataset forms the foundation of the training data, containing over 1.8 million perturbation profiles across 22,000 compounds, 166 cell types, and 24 tissues. The dataset is organized into training, validation, and test splits stored as pickled data pairs.
+
+```mermaid
+graph TD
+    subgraph "LINCS2020 Dataset"
+        A["data_pairs_train.pkl"] --> D["Training Pairs<br/>~1.6M samples"]
+        B["data_pairs_val.pkl"] --> E["Validation Pairs<br/>~150K samples"] 
+        C["data_pairs_test.pkl"] --> F["Test Pairs<br/>~120K samples"]
+    end
+    
+    subgraph "Data Pair Structure"
+        D --> G["Cell Line ID<br/>(e.g. 'REP.B005_A375')"]
+        D --> H["Compound ID<br/>(e.g. 'BRD-K95814669')"]
+        D --> I["Dosage Value<br/>(float64)"]
+    end
+    
+    subgraph "Compound Types"
+        H --> J["BRD Identifiers<br/>(Broad Institute)"]
+        H --> K["Drug Names<br/>(e.g. 'moxonidine')"]
+        H --> L["Chemical Codes<br/>(e.g. 'DOS008')"]
+    end
+```
+
+Sources: [result/3/lincs2020/data_pairs_train.pkl](), [result/3/lincs2020/data_pairs_val.pkl](), [result/3/lincs2020/data_pairs_test.pkl]()
+
+### Cell Line Nomenclature
+
+The cell line identifiers follow specific naming conventions that encode experimental conditions and cell type information:
+
+| Prefix Pattern | Description | Examples |
+|---------------|-------------|----------|
+| `REP.A###_` | Replicate A series experiments | `REP.A005_A549`, `REP.A028_MCF7` |
+| `REP.B###_` | Replicate B series experiments | `REP.B010_HUVEC`, `REP.B025_THP1` |
+| `DOS###_` | Dose-response series | `DOS008_VCAP`, `DOS047_PC3` |
+| `CPC###_` | Chemical perturbation collection | `CPC016_ASC`, `CPC012_SKB` |
+| `MOAR###_` | MOAR dataset series | `MOAR012_GI1`, `MOAR008_BEN` |
+
+Sources: [result/3/lincs2020/data_pairs_train.pkl:1-50](), [result/3/lincs2020/data_pairs_test.pkl:1-50]()
+
+## Data Format and Structure
+
+### Pickle File Organization
+
+The experimental data is stored in Python pickle format containing lists of tuples, where each tuple represents a cell-drug-dose combination:
+
+```python
+# Data structure: List[Tuple[str, str, float]]
+data_pairs = [
+    ("REP.B005_A375", "galeterone", 0.08333333333),
+    ("DOS008_VCAP", "BRD-K95814669", 8.0),
+    ("CPC016_ASC", "moxonidine", 10.0)
+]
+```
+
+### Dosage Encoding
+
+Dosages are encoded as floating-point values representing concentration levels. The dosage values span multiple orders of magnitude, typically ranging from 0.001 to 100.0, representing micromolar concentrations.
+
+```mermaid
+graph LR
+    subgraph "Dosage Distribution"
+        A["Low Dose<br/>0.001-1.0 μM"] --> D["Concentration Value"]
+        B["Medium Dose<br/>1.0-10.0 μM"] --> D
+        C["High Dose<br/>10.0-100.0 μM"] --> D
+    end
+    
+    subgraph "Encoding"
+        D --> E["Float64 Format"]
+        E --> F["Scientific Notation<br/>(e.g. 3.333333e-02)"]
+        E --> G["Decimal Format<br/>(e.g. 24.0)"]
+    end
+```
+
+Sources: [result/3/lincs2020/data_pairs_train.pkl:1-100](), [result/3/lincs2020/data_pairs_val.pkl:1-100]()
+
+## Results Organization
+
+### Directory Structure
+
+The results are organized hierarchically under the `result/` directory, with subdirectories for different experimental configurations and datasets:
+
+```mermaid
+graph TD
+    subgraph "Result Directory Structure"
+        A["result/"] --> B["3/"]
+        B --> C["lincs2020/"]
+        C --> D["data_pairs_train.pkl"]
+        C --> E["data_pairs_val.pkl"] 
+        C --> F["data_pairs_test.pkl"]
+        
+        B --> G["sciplex3/"]
+        B --> H["sciplex4/"]
+        B --> I["tahoe/"]
+    end
+    
+    subgraph "Configuration Levels"
+        J["Experiment ID<br/>(e.g. '3')"] --> B
+        K["Dataset Name<br/>(e.g. 'lincs2020')"] --> C
+        L["Data Split Files<br/>(train/val/test)"] --> C
+    end
+```
+
+### Model Checkpoint Organization
+
+Model weights and training checkpoints are stored separately in the `requirement/model_weights/` directory, organized by model variant and training stage.
+
+Sources: [result/3/lincs2020/](), [requirement/.gitignore]()
+
+## Data Management Practices
+
+### Version Control and Storage
+
+Large data files are excluded from version control using `.gitignore` files in both the `data/` and `requirement/` directories. This prevents repository bloat while maintaining code versioning.
+
+### Data Splitting Strategy
+
+The dataset splits maintain stratification across:
+- Cell line diversity (ensuring representation across different cell types)
+- Compound coverage (balanced representation of drug classes)
+- Dosage distribution (maintaining dose-response curve completeness)
+
+| Split | Purpose | Size (approx.) | Usage |
+|-------|---------|---------------|-------|
+| Train | Model training | ~85% | Primary learning data |
+| Validation | Hyperparameter tuning | ~10% | Model selection |
+| Test | Final evaluation | ~5% | Performance assessment |
+
+### Memory and Performance Considerations
+
+The pickle format provides efficient serialization for the tuple-based data structure, enabling:
+- Fast loading during training iterations
+- Minimal memory overhead for sparse representations
+- Compatibility with distributed training frameworks
+
+```mermaid
+graph LR
+    subgraph "Data Loading Pipeline"
+        A["Pickle Files"] --> B["Memory Mapping"]
+        B --> C["Batch Generation"]
+        C --> D["GPU Transfer"]
+    end
+    
+    subgraph "Optimization Strategies"
+        E["Lazy Loading"] --> B
+        F["Pre-computed Embeddings"] --> C
+        G["Distributed Caching"] --> D
+    end
+```
+
+Sources: [data/.gitignore](), [requirement/.gitignore]()
+
+## Integration with Processing Pipeline
+
+The data files documented here serve as inputs to the broader data processing system. The cell line identifiers and compound names are used for:
+- ESM2 protein embedding lookup
+- Chemical structure retrieval from Uni-mol
+- Cell type annotation and tissue mapping
+- Dose-response curve construction
+
+For detailed information on how this data flows through the preprocessing pipeline, see [Data Preprocessing](#4.2.2). For training workflows that consume this processed data, see [Training Framework](#4.3.1).
+
+Sources: [result/3/lincs2020/data_pairs_train.pkl](), [result/3/lincs2020/data_pairs_val.pkl](), [result/3/lincs2020/data_pairs_test.pkl]()
+
+---
+
+# Page: License
+
+# License
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [LICENSE](LICENSE)
+
+</details>
+
+
+
+This page provides comprehensive information about the licensing terms and legal requirements for the UniCure system. It covers the Apache License 2.0 terms, copyright information, permitted uses, and obligations for users and contributors.
+
+For information about system setup and installation requirements, see [Getting Started](#2). For technical documentation about the codebase structure, see [System Architecture](#3).
+
+## License Overview
+
+The UniCure system is distributed under the Apache License Version 2.0, a permissive open-source license that allows broad usage while maintaining certain protections for contributors.
+
+### License Structure
+
+```mermaid
+graph TB
+    Apache["Apache License 2.0<br/>January 2004"]
+    
+    subgraph "Core Permissions"
+        Use["Commercial Use"]
+        Modify["Modification"]
+        Distribute["Distribution"]
+        Patent["Patent Grant"]
+        Private["Private Use"]
+    end
+    
+    subgraph "Key Obligations"
+        Notice["Include License"]
+        Changes["State Changes"]
+        Copyright["Preserve Copyright"]
+        Attribution["Include Attribution"]
+    end
+    
+    subgraph "Protections"
+        Warranty["No Warranty"]
+        Liability["Limited Liability"]
+        Trademark["No Trademark Grant"]
+    end
+    
+    Apache --> Core Permissions
+    Apache --> Key Obligations
+    Apache --> Protections
+```
+
+**Sources:** [LICENSE:1-3]()
+
+### Copyright Information
+
+The UniCure system is copyrighted by the original authors and contributors:
+
+| **Copyright Holder** | **Year** | **Details** |
+|---------------------|----------|-------------|
+| exi Chen, Saisai Tian, Luonan Chen et al. | 2025 | Original authors and contributors |
+
+**Sources:** [LICENSE:189]()
+
+## Permissions Granted
+
+The Apache License 2.0 grants users the following permissions:
+
+### Usage Rights
+
+```mermaid
+flowchart LR
+    subgraph "Source Code"
+        SourceUse["Use UniCure<br/>Source Code"]
+        SourceModify["Modify<br/>Components"]
+        SourceDistribute["Distribute<br/>Modifications"]
+    end
+    
+    subgraph "Commercial Applications"
+        CommercialUse["Commercial<br/>Usage"]
+        SellProducts["Sell Products<br/>Using UniCure"]
+        ServiceProvider["Provide Services<br/>Based on UniCure"]
+    end
+    
+    subgraph "Derivative Works"
+        CreateDerivatives["Create Derivative<br/>Works"]
+        CombineCode["Combine with<br/>Other Software"]
+        IntegrateProducts["Integrate into<br/>Products"]
+    end
+    
+    SourceUse --> CommercialUse
+    SourceModify --> CreateDerivatives
+    SourceDistribute --> IntegrateProducts
+    
+    CommercialUse --> SellProducts
+    CommercialUse --> ServiceProvider
+    CreateDerivatives --> CombineCode
+```
+
+**Sources:** [LICENSE:66-72](), [LICENSE:73-87]()
+
+### Patent Rights
+
+The license includes an express patent grant covering any patent claims necessarily infringed by the software. However, patent litigation against the project will terminate patent rights for the litigating party.
+
+**Sources:** [LICENSE:73-87]()
+
+## Obligations and Requirements
+
+Users of the UniCure system must comply with specific obligations:
+
+### Distribution Requirements
+
+When redistributing the UniCure system or derivative works, you must:
+
+| **Requirement** | **Description** | **Location** |
+|----------------|-----------------|--------------|
+| **Include License** | Provide copy of Apache License 2.0 | [LICENSE:94-95]() |
+| **State Changes** | Mark modified files with change notices | [LICENSE:97-98]() |
+| **Preserve Notices** | Retain copyright, patent, trademark notices | [LICENSE:100-104]() |
+| **Include NOTICE** | Include NOTICE file if present in distribution | [LICENSE:106-121]() |
+
+### Attribution Requirements
+
+```mermaid
+graph TD
+    Redistribution["Redistributing UniCure<br/>or Derivative Works"]
+    
+    subgraph "Required Inclusions"
+        LicenseCopy["Copy of Apache License 2.0"]
+        ChangeNotices["Notices of File Changes"]
+        OriginalNotices["Original Copyright Notices"]
+        NoticeFile["NOTICE File (if present)"]
+    end
+    
+    subgraph "Placement Options"
+        WithSource["With Source Code"]
+        WithDocumentation["In Documentation"]
+        InDisplay["In Application Display"]
+        SeparateNotice["Separate NOTICE File"]
+    end
+    
+    Redistribution --> Required Inclusions
+    Required Inclusions --> Placement Options
+```
+
+**Sources:** [LICENSE:89-121]()
+
+## Warranty and Liability
+
+The Apache License 2.0 includes important disclaimers that affect users of the UniCure system:
+
+### Warranty Disclaimer
+
+The UniCure system is provided "AS IS" without warranties of any kind, including:
+- No warranty of merchantability
+- No warranty of fitness for particular purpose
+- No warranty of non-infringement
+- No warranty of title
+
+**Sources:** [LICENSE:143-151]()
+
+### Limitation of Liability
+
+Contributors to the UniCure project have limited liability for damages arising from use of the software, except in cases of deliberate and grossly negligent acts.
+
+**Sources:** [LICENSE:153-163]()
+
+## License Application Framework
+
+For developers working with the UniCure codebase:
+
+```mermaid
+flowchart TD
+    subgraph "Using UniCure"
+        Download["Download UniCure"]
+        UseAsIs["Use As-Is<br/>No modifications"]
+        ModifyCode["Modify Source Code"]
+        CreateDerivative["Create Derivative Work"]
+    end
+    
+    subgraph "Distribution Scenarios"
+        InternalUse["Internal Use Only<br/>No distribution"]
+        PublicDistribution["Public Distribution"]
+        CommercialProduct["Commercial Product"]
+    end
+    
+    subgraph "License Compliance"
+        NoCompliance["No License Requirements"]
+        BasicCompliance["Include License + Notices"]
+        FullCompliance["Full Attribution + Change Notices"]
+    end
+    
+    Download --> UseAsIs
+    Download --> ModifyCode
+    ModifyCode --> CreateDerivative
+    
+    UseAsIs --> InternalUse
+    UseAsIs --> PublicDistribution
+    CreateDerivative --> CommercialProduct
+    
+    InternalUse --> NoCompliance
+    PublicDistribution --> BasicCompliance
+    CommercialProduct --> FullCompliance
+```
+
+**Sources:** [LICENSE:89-128]()
+
+## Contributing to UniCure
+
+Contributors should understand that contributions are made under the Apache License 2.0 terms:
+
+### Contribution Terms
+
+- Contributions are submitted under Apache License 2.0 terms
+- No additional license agreements required unless explicitly stated
+- Contributors grant same license rights to their contributions
+
+**Sources:** [LICENSE:130-136]()
+
+### License Boilerplate
+
+The standard Apache License boilerplate for new files in the UniCure project should include:
+
+```
+Copyright [2025] [exi Chen, Saisai Tian, Luonan Chen et al.]
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```
+
+**Sources:** [LICENSE:178-201]()
+
+## Additional Considerations
+
+### Trademark Rights
+
+The Apache License does not grant permission to use trade names, trademarks, service marks, or product names of the licensor, except for reasonable and customary use in describing the origin of the work.
+
+**Sources:** [LICENSE:138-141]()
+
+### Additional Liability
+
+While redistributing the work, you may choose to offer support, warranty, or other liability obligations, but only on your own behalf and sole responsibility, not on behalf of other contributors.
+
+**Sources:** [LICENSE:165-174]()

@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "relay-perturb"
+version = "1.0.0"
+description = "RELAY (Cyto.Perturbation): Lightweight knowledge-kernel response contrast transfer for single-cell perturbation prediction"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [
+    {name = "Cyto.Perturbation Team"},
+]
+keywords = [
+    "single-cell",
+    "perturbation-prediction",
+    "perturb-seq",
+    "perturbqa",
+    "genetak",
+    "tahoe-100m",
+    "knowledge-kernel",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+    "numpy>=2.0,<3",
+    "scipy>=1.13,<2",
+    "scikit-learn>=1.5,<2",
+    "torch>=2.5,<3",
+]
+
+[project.optional-dependencies]
+hub = [
+    "huggingface_hub>=0.24",
+]
+service = [
+    "fastapi>=0.115",
+    "pydantic>=2.8",
+    "uvicorn>=0.30",
+]
+dev = [
+    "pytest>=8.0",
+    "huggingface_hub>=0.24",
+]
+
+[project.urls]
+Homepage = "https://github.com/Cyto-System/Cyto.Perturbation"
+Repository = "https://github.com/Cyto-System/Cyto.Perturbation"
+Paper = "https://arxiv.org/abs/2611.37414"
+Website = "https://cyto-system.github.io/#model-perturbation"
+Weights = "https://huggingface.co/KassdinZheng/Cyto.Perturbation"
+
+[project.scripts]
+relay = "relay.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"

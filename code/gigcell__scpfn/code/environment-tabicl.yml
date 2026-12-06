@@ -1,0 +1,31 @@
+# TabICLv2: the versions the paper's TabICLv2 continued training and scoring ran with.
+#   conda env create -f environment-tabicl.yml && conda activate scpfn-tabicl
+#   pip install -e pyscprior -e "scpfn[anndata,train]"
+# pip resolves torch 2.11.0 to the CUDA 13.0 build (+cu130). The compilers, Eigen 3.4 and Boost headers are needed only
+# where pyvinecopulib has no wheel (Linux aarch64).
+name: scpfn-tabicl
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - eigen=3.4.0
+  - libboost-headers
+  - cmake
+  - ninja
+  - cxx-compiler
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu130
+      - torch==2.11.0
+      - numpy==2.4.6
+      - tabicl[pretrain]==2.2.0
+      - scikit-learn==1.9.1
+      - transformers==5.17.0
+      - xgboost==3.2.0
+      - pyvinecopulib==0.7.5
+      - pandas==2.3.3
+      - scipy==1.17.1
+      - omegaconf==2.3.0
+      - pyyaml==6.0.3
+      - safetensors==0.8.0
+      - pytest

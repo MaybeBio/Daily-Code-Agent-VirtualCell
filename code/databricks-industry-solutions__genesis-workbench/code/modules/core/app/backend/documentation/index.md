@@ -14,7 +14,7 @@
 
 ## Large Molecule
 
-- [Protein Structure Prediction](https://github.com/databricks-industry-solutions/genesis-workbench/blob/HEAD/modules/core/app/backend/documentation/protein_structure_prediction.md) — Predict 3D protein structures with ESMFold (fast) or AlphaFold2 (high-accuracy)
+- [Protein Structure Prediction](https://github.com/databricks-industry-solutions/genesis-workbench/blob/HEAD/modules/core/app/backend/documentation/protein_structure_prediction.md) — Predict 3D protein structures with ESMFold (fast) or OpenFold3 (high-accuracy, complexes)
 - [Protein Design](https://github.com/databricks-industry-solutions/genesis-workbench/blob/HEAD/modules/core/app/backend/documentation/protein_design.md) — Design novel proteins by redesigning specified regions using RFDiffusion + ProteinMPNN
 - [Inverse Folding](https://github.com/databricks-industry-solutions/genesis-workbench/blob/HEAD/modules/core/app/backend/documentation/inverse_folding.md) — Design new sequences for a fixed backbone with ProteinMPNN, each validated by re-folding with ESMFold
 - [Sequence Similarity Search](https://github.com/databricks-industry-solutions/genesis-workbench/blob/HEAD/modules/core/app/backend/documentation/sequence_search.md) — Fast BLAST-like search across 150M+ sequences using ESM-2 embeddings

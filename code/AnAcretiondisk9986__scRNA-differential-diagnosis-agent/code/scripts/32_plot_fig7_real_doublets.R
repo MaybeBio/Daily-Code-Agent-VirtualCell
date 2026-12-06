@@ -76,10 +76,10 @@ pA <- ggplot(pa_dt, aes(x = metric, y = val * 100, fill = m_lbl)) +
   geom_col(position = position_dodge(width = 0.84), width = 0.75, color = "white", linewidth = 0.25) +
   geom_errorbar(aes(ymin = lo * 100, ymax = hi * 100),
                 position = position_dodge(width = 0.84), width = 0.22, linewidth = 0.4, color = "#323F4B") +
-  geom_text(aes(y = pmin(108, hi * 100 + 3.4), label = sprintf("%.0f", val * 100)),
+  geom_text(aes(y = pmin(110, hi * 100 + 4.2), label = sprintf("%.0f", val * 100)),
             position = position_dodge(width = 0.84), size = 2.25, fontface = "bold", color = "#1F2933") +
   scale_fill_manual(values = method_colors) +
-  scale_y_continuous(limits = c(0, 116), breaks = seq(0, 100, 25)) +
+  scale_y_continuous(limits = c(0, 118), breaks = seq(0, 100, 25)) +
   theme_pub +
   labs(
     title = "A. Multi-Detector Benchmark Across 3 Human Organs (N = 91)",
@@ -114,14 +114,14 @@ cp_vec <- function(k, n) {
 ci_art <- cp_vec(sR08_sub$mt_neg_art_det, sR08_sub$mt_neg_art_n)
 
 pb_dt <- rbindlist(list(
-  sR08_sub[, .(m_lbl, metric = "Pure Singlets\nSpec (n=11)", val = pure_sng_spec, lo = pure_sng_ci_lo, hi = pure_sng_ci_hi)],
+  sR08_sub[, .(m_lbl, metric = "Singlet-Dominated\nSpec (n=11)", val = pure_sng_spec, lo = pure_sng_ci_lo, hi = pure_sng_ci_hi)],
   sR08_sub[, .(m_lbl, metric = "Doublets >=50%\nRecall (n=3)", val = dbl_ge50_recall, lo = dbl_ge50_ci_lo, hi = dbl_ge50_ci_hi)],
   sR08_sub[, .(m_lbl, metric = "Doublets 25-50%\nRecall (n=4)", val = dbl_25_50_recall, lo = dbl_25_50_ci_lo, hi = dbl_25_50_ci_hi)],
   data.table(m_lbl = sR08_sub$m_lbl, metric = "MT/HTO-Neg\nArtifacts (n=2)",
              val = sR08_sub$mt_neg_art_recall, lo = ci_art$lo, hi = ci_art$hi)
 ))
 pb_dt[, metric := factor(metric, levels = c(
-  "Pure Singlets\nSpec (n=11)", "Doublets >=50%\nRecall (n=3)",
+  "Singlet-Dominated\nSpec (n=11)", "Doublets >=50%\nRecall (n=3)",
   "Doublets 25-50%\nRecall (n=4)", "MT/HTO-Neg\nArtifacts (n=2)"
 ))]
 
@@ -129,10 +129,10 @@ pB <- ggplot(pb_dt, aes(x = metric, y = val * 100, fill = m_lbl)) +
   geom_col(position = position_dodge(width = 0.84), width = 0.75, color = "white", linewidth = 0.25) +
   geom_errorbar(aes(ymin = lo * 100, ymax = hi * 100),
                 position = position_dodge(width = 0.84), width = 0.20, linewidth = 0.4, color = "#323F4B") +
-  geom_text(aes(y = pmin(108, hi * 100 + 3.4), label = sprintf("%.0f", val * 100)),
+  geom_text(aes(y = pmin(110, hi * 100 + 4.2), label = sprintf("%.0f", val * 100)),
             position = position_dodge(width = 0.84), size = 2.15, fontface = "bold", color = "#1F2933") +
   scale_fill_manual(values = method_colors) +
-  scale_y_continuous(limits = c(0, 116), breaks = seq(0, 100, 25)) +
+  scale_y_continuous(limits = c(0, 118), breaks = seq(0, 100, 25)) +
   theme_pub +
   labs(
     title = "B. Real Wet-Lab PBMC Unsupervised Clusters (Seurat res = 0.80)",
@@ -188,7 +188,7 @@ top_row <- (pA + pB) + plot_layout(widths = c(1.0, 1.18), guides = "collect") &
 
 fig7 <- (top_row | pC) + plot_layout(widths = c(2.05, 1.05)) +
   plot_annotation(
-    title = "Multi-Detector Benchmarking and External Validation on Real Experimental Doublet Cohorts",
+    title = "Multi-Detector Benchmarking and Initial External Cluster-Gating Assessment on Wet-Lab PBMC Cohorts",
     subtitle = "Comparing scDblFinder, Scrublet, scds-hybrid, and Frozen Neuro-Symbolic Guardrail v2.2 + Tool #5 across synthetic 3-organ & wet-lab GEO cohorts",
     theme = theme(
       plot.title = element_text(face = "bold", size = 13, hjust = 0),

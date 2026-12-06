@@ -1,0 +1,16 @@
+# scgpt's own pins (scvi-tools<1.0, cell-gears, orbax, scib) are only needed for
+# training/benchmark utilities, so scgpt is installed with --no-deps.
+anndata==0.12.19
+scanpy==1.11.5
+numba==0.68.1
+einops==0.8.2
+datasets==2.21.0
+typing-extensions==4.16.0
+scikit-learn==1.9.1
+matplotlib==3.11.2
+seaborn==0.13.2
+networkx==3.6.1
+ipython==9.18.1
+gdown==6.5.2
+h5py==3.16.0
+pyarrow==26.0.1

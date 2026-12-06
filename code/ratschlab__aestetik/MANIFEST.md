@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/ratschlab/aestetik
-- 快照日期: 2026-11-29
-- 快照 commit: [`dbb39ac5b559`](https://github.com/ratschlab/aestetik/commit/dbb39ac5b5593aa4abbff221a1f8afdc40a0a057)
+- 快照日期: 2026-12-06
+- 快照 commit: [`4f58015f5712`](https://github.com/ratschlab/aestetik/commit/4f58015f57125c3abdbfe9dd518545dab16a143e)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (52 个文件, 4.7 MB)
@@ -10,11 +10,11 @@
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 源码 | 44 | 4.7 MB |
-| README | 1 | 10.5 KB |
+| README | 1 | 10.6 KB |
 | 构建/配置 | 5 | 9.0 KB |
 | 文档 | 2 | 4.2 KB |
 
-按后缀: `.ipynb` 4 (4.5 MB)、`.py` 40 (152.4 KB)、`.md` 2 (13.7 KB)、`.yml` 3 (4.6 KB)、`pyproject.toml` 1 (3.9 KB)、`无后缀` 1 (1.0 KB)、`.yaml` 1 (537 B)
+按后缀: `.ipynb` 4 (4.5 MB)、`.py` 40 (152.4 KB)、`.md` 2 (13.8 KB)、`.yml` 3 (4.6 KB)、`pyproject.toml` 1 (3.9 KB)、`无后缀` 1 (1.0 KB)、`.yaml` 1 (537 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

@@ -33,7 +33,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from eva_critique.models import load_uni, load_baseline_uni, load_sigmma
 from eva_critique.data import iter_monusac_test
 from smoke_lora_divergence import _sample_fovs
-from sigmma.model.models_image_backbones import set_lora_adapter
 
 
 LAYERS = [6, 12, 18, 24]
@@ -161,30 +160,19 @@ def load_sanger_fovs(
 
 # ---------- main ---------------------------------------------------------
 
-SCALE_NAMES = {0: "sigmma_micro", 1: "sigmma_meso", 2: "sigmma_macro"}
 
 
 def encoders_to_compare(
     sigmma_config: str,
     bleep_uni_config: str,
     device: torch.device,
-    sigmma_scales: List[int] = [0, 1, 2],
 ):
-    """Return dict {name: _ViTBackbone}; frozen UNI first (the reference).
-
-    SIGMMA scales share the same UNI backbone with different LoRA adapters.
-    We load SIGMMA once and clone the wrapper per scale; ``set_lora_adapter``
-    will be invoked per-scale right before each feature-extraction loop.
-    """
-    uni = load_uni(sigmma_config, device)
-    bleep = load_baseline_uni(bleep_uni_config, device)
-    encoders = {"uni_frozen": uni, "bleep_uni": bleep}
-
-    if sigmma_scales:
-        sigmma = load_sigmma(sigmma_config, device, scale_idx=sigmma_scales[0])
-        encoders["_sigmma_shared"] = sigmma  # sentinel; we switch adapters
-        encoders["_sigmma_scales"] = sigmma_scales
-    return encoders
+    """Return dict {name: _ViTBackbone}; frozen UNI first (the reference)."""
+    return {
+        "uni_frozen": load_uni(sigmma_config, device),
+        "bleep_uni": load_baseline_uni(bleep_uni_config, device),
+        "sigmma": load_sigmma(sigmma_config, device),
+    }
 
 
 def main() -> None:
@@ -246,25 +234,10 @@ def main() -> None:
 
         # Extract patches per encoder, per layer.
         feats_per_encoder = {}
-        sigmma_shared = encoders.get("_sigmma_shared", None)
-        sigmma_scales = encoders.get("_sigmma_scales", [])
-
         for name, backbone in encoders.items():
-            if name.startswith("_sigmma_"):  # handled below
-                continue
             print(f"  [extract] {name}")
             feats_per_encoder[name] = extract_patch_features(
                 backbone, images, LAYERS, batch_size=args.batch_size
-            )
-
-        # SIGMMA: switch LoRA adapter per scale, then extract.
-        for s in sigmma_scales:
-            adapter_name = f"scale_{int(s)}"
-            set_lora_adapter(sigmma_shared.model, adapter_name)
-            tag = SCALE_NAMES[int(s)]
-            print(f"  [extract] {tag} (adapter={adapter_name})")
-            feats_per_encoder[tag] = extract_patch_features(
-                sigmma_shared, images, LAYERS, batch_size=args.batch_size
             )
 
         # CKA(frozen UNI, *) per layer.

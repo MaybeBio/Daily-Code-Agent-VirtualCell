@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="{{ user_language|default('en') }}">
+<head>
+    <script>(function(){document.documentElement.setAttribute("data-theme","dark");})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="admin.pageTitle">Phonos - Admin Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='fonts/inter.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    {% include '_i18n_scripts.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/brutalist.css') }}">
+    <script src="{{ url_for('static', filename='js/grid-snap.js') }}" data-snap=".card, .dash-v4-panel, .dash-v4-command-bar, .dash-v4-stat-card, .page-container > .page-header, .hero-banner, .auth-card, .stats-overview-item, .model-table" data-snap-skip=".modal .card, .modal-content .card, .dropdown-menu .card" defer></script>
+</head>
+<body>
+    {% include '_beta_banner.html' %}
+    <main style="padding: var(--space-6); max-width: 1400px; margin: 0 auto;">
+        <div class="flex justify-between items-center" style="margin-bottom: var(--space-6); flex-wrap: wrap; gap: 12px;">
+            <div>
+                <h1 data-i18n="admin.title">Admin Panel</h1>
+                <p class="text-muted" data-i18n="admin.monitoring">System monitoring and management</p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a href="/admin/settings" class="btn btn-secondary">Server Settings &amp; Updates</a>
+                <a href="/dashboard#admin" class="btn btn-secondary">Worker Oversight</a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary" data-i18n="admin.backToDashboard">Back to Dashboard</a>
+            </div>
+        </div>
+
+        <div class="grid grid-4" style="margin-bottom: var(--space-6);" id="admin-stats">
+            <!-- Stats loaded via JavaScript -->
+        </div>
+
+        <div class="grid grid-2" style="gap: var(--space-4);">
+            <div class="card">
+                <div class="card-header flex justify-between items-center">
+                    <h3 class="card-title">Model Execution Readiness</h3>
+                    <a href="/admin/settings#endpoints" class="btn btn-secondary btn-sm">Configure Endpoints</a>
+                </div>
+                <div class="card-body" id="workers-list" style="padding: 0; overflow-x: auto;">
+                    <div class="spinner" style="padding: var(--space-4);"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Runtime &amp; Bridge Health</h3>
+                </div>
+                <div class="card-body" id="activity-list">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: var(--space-4);">
+            <div class="card-header">
+                <h3 class="card-title" data-i18n="admin.userManagement">User Management</h3>
+            </div>
+            <div class="card-body" style="padding: 0; overflow-x: auto;" id="users-table">
+                <div class="spinner" style="padding: var(--space-4);"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function escHtml(v) {
+            const d = document.createElement('div');
+            d.textContent = v == null ? '' : String(v);
+            return d.innerHTML;
+        }
+
+        async function loadAdminData() {
+            try {
+                const statsResp = await fetch('/api/admin/stats');
+                const stats = await statsResp.json();
+                if (!statsResp.ok) throw new Error(stats.message || 'Failed to load admin stats');
+
+                const totalUsersText = window.i18n ? window.i18n.t('admin.totalUsers') : 'Total Users';
+                const activeWorkersText = window.i18n ? window.i18n.t('admin.activeWorkers') : 'Active Workers';
+                const jobsTodayText = window.i18n ? window.i18n.t('admin.jobsToday') : 'Jobs Today';
+                const totalProjectsText = window.i18n ? window.i18n.t('admin.totalProjects') : 'Total Projects';
+
+                const dbStats = stats.database_stats || {};
+                const sysStats = stats.system_stats || {};
+                const execSum = stats.execution_summary || {};
+                const totalUsers = dbStats.total_users ?? stats.total_users ?? 0;
+                const activeWorkers = sysStats.active_workers ?? stats.active_workers ?? 0;
+                const readyModels = execSum.ready_models ?? 0;
+                const activeModels = execSum.active_models ?? 0;
+                const jobsToday = dbStats.jobs_today ?? stats.jobs_today ?? 0;
+                const totalProjects = dbStats.total_projects ?? stats.total_projects ?? 0;
+                const deploymentsRunning = execSum.deployments_running ?? 0;
+                const extKeysActive = execSum.external_worker_keys_active ?? 0;
+
+                document.getElementById('admin-stats').innerHTML = `
+                    <div class="card"><div class="card-body">
+                        <div class="text-sm text-muted">Ready Models</div>
+                        <div style="font-size: var(--text-2xl); font-weight: 600;">${escHtml(readyModels)} / ${escHtml(activeModels)}</div>
+                        <div class="text-sm text-muted">${escHtml(activeWorkers)} Redis · ${escHtml(deploymentsRunning)} containers · ${escHtml(extKeysActive)} wk_ keys</div>
+                    </div></div>
+                    <div class="card"><div class="card-body">
+                        <div class="text-sm text-muted">${escHtml(jobsTodayText)}</div>
+                        <div style="font-size: var(--text-2xl); font-weight: 600;">${escHtml(jobsToday)}</div>
+                        <div class="text-sm text-muted">${escHtml(sysStats.jobs_processing ?? 0)} processing · ${escHtml(sysStats.jobs_queued ?? 0)} queued</div>
+                    </div></div>
+                    <div class="card"><div class="card-body">
+                        <div class="text-sm text-muted">${escHtml(totalUsersText)}</div>
+                        <div style="font-size: var(--text-2xl); font-weight: 600;">${escHtml(totalUsers)}</div>
+                    </div></div>
+                    <div class="card"><div class="card-body">
+                        <div class="text-sm text-muted">${escHtml(totalProjectsText)}</div>
+                        <div style="font-size: var(--text-2xl); font-weight: 600;">${escHtml(totalProjects)}</div>
+                    </div></div>
+                `;
+
+                let workers = [];
+                try {
+                    const workersResp = await fetch('/api/workers');
+                    if (workersResp.ok) {
+                        const parsed = await workersResp.json();
+                        if (Array.isArray(parsed)) workers = parsed;
+                    }
+                } catch (_) { /* fallback to stats.model_pools */ }
+                const allPools = Array.isArray(stats.model_pools) && stats.model_pools.length
+                    ? stats.model_pools
+                    : (Array.isArray(workers) ? workers : []);
+                const activePools = allPools.filter(m => !m.retired && m.is_active !== false);
+                const visiblePools = activePools.length ? activePools : allPools;
+
+                const statusBadge = (w) => {
+                    const rs = String(w.runtime_status || w.status || 'offline').toLowerCase();
+                    if (rs === 'online') return ['success', 'ONLINE'];
+                    if (rs === 'busy') return ['info', 'BUSY'];
+                    if (rs === 'ready') return ['success', 'READY'];
+                    if (rs === 'needs_key') return ['warning', 'NEEDS KEY'];
+                    if (rs === 'degraded') return ['warning', 'DEGRADED'];
+                    if (rs === 'retired' || rs === 'inactive') return ['secondary', rs.toUpperCase()];
+                    return ['danger', 'OFFLINE'];
+                };
+
+                document.getElementById('workers-list').innerHTML = visiblePools.length ? `
+                    <table class="table">
+                        <thead><tr><th>Model</th><th>Backend</th><th>Status</th><th>Queue / Proc</th></tr></thead>
+                        <tbody>
+                            ${visiblePools.map(w => {
+                                const [cls, lbl] = statusBadge(w);
+                                const backend = w.location_label || (Number(w.count || 0) > 0 ? `${Number(w.count)} worker(s)` : 'NVIDIA cloud');
+                                return `
+                                    <tr>
+                                        <td><strong>${escHtml(w.model_name || w.model_id)}</strong> <small class="text-muted">(${escHtml(w.model_id)})</small></td>
+                                        <td>${escHtml(backend)}${Number(w.count || 0) > 0 ? ` <small class="text-muted">(${Number(w.count)}w)</small>` : ''}</td>
+                                        <td><span class="badge badge-${cls}">${escHtml(lbl)}</span></td>
+                                        <td>${Number(w.queue_depth || 0)} / ${Number(w.processing_jobs || 0)}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                ` : '<p class="text-muted" style="padding: var(--space-4);">No models reported.</p>';
+
+                const issues = Array.isArray(stats.health_issues) ? stats.health_issues : [];
+                const heartbeatNodes = Array.isArray(stats.worker_stats) ? stats.worker_stats : [];
+                const extQ = stats.external_queue || {};
+                const nimKeyText = execSum.nvidia_key_configured ? `Configured (${execSum.nvidia_key_source || 'ok'})` : 'Not set';
+                document.getElementById('activity-list').innerHTML = `
+                    <div class="text-sm text-muted" style="margin-bottom: 10px; line-height: 1.6;">
+                        <div>Redis: <strong>${escHtml(sysStats.redis_mode || 'unknown')}</strong> · NVIDIA Key: <strong>${escHtml(nimKeyText)}</strong></div>
+                        <div>External bridge queue: <strong>${Number(extQ.pending || 0)}</strong> pending · <strong>${Number(extQ.assigned || 0) + Number(extQ.processing || 0)}</strong> active · <strong>${Number(extQ.completed || 0)}</strong> completed</div>
+                    </div>
+                    ${issues.length ? `<ul>${issues.map(i => `<li>${escHtml(i)}</li>`).join('')}</ul>` : '<p class="text-muted">No health alerts reported.</p>'}
+                    ${heartbeatNodes.length ? `<div class="text-sm text-muted" style="margin-top: 10px;">Registered Redis workers: ${heartbeatNodes.map(n => `<code>${escHtml(n.worker_id)}</code> (${escHtml(n.status)})`).join(', ')}</div>` : ''}
+                `;
+
+                const users = Array.isArray(stats.users) ? stats.users : [];
+                document.getElementById('users-table').innerHTML = users.length ? `
+                    <table class="table">
+                        <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Plan</th><th>Status</th></tr></thead>
+                        <tbody>
+                            ${users.map(u => `
+                                <tr>
+                                    <td>${escHtml(u.username)}</td>
+                                    <td>${escHtml(u.email || '—')}</td>
+                                    <td>${escHtml(u.role || 'scientist')}</td>
+                                    <td>${escHtml(u.plan || 'Standard')}</td>
+                                    <td>${u.is_active === 0 || u.is_active === false ? 'Disabled' : 'Active'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                ` : '<p class="text-muted" style="padding: var(--space-4);">No users found.</p>';
+
+            } catch (error) {
+                console.error('Error loading admin data:', error);
+                const msg = `<p class="text-muted" style="padding: var(--space-4);">${escHtml(error.message || 'Failed to load admin data')}</p>`;
+                document.getElementById('workers-list').innerHTML = msg;
+                document.getElementById('activity-list').innerHTML = msg;
+                document.getElementById('users-table').innerHTML = msg;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadAdminData);
+    </script>
+{% include '_phonos_shell.html' %}
+</body>
+</html>

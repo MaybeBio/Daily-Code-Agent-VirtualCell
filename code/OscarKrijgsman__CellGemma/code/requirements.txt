@@ -1,0 +1,17 @@
+# Versions tested on 2026-12-04 (Python 3.14.10, Apple M5, macOS 27.2)
+# Python 3.14, not 3.15: h5py (needed to read .h5ad) ships no 3.15 wheel.
+torch==2.15.0
+transformers==5.26.0
+accelerate==1.16.0
+safetensors==0.8.0
+huggingface_hub==2.5.0
+hf-xet==1.8.0
+numpy==2.5.5
+# Web UI (app/)
+fastapi==0.165.1
+uvicorn==0.55.0
+rdkit==2026.9.3
+
+# Reading your own .h5ad (userdata.py)
+anndata==0.13.4
+h5py==3.16.0

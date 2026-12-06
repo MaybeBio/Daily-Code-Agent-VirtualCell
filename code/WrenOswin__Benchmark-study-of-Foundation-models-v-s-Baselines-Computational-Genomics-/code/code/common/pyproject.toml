@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cgbench"
+version = "0.1.0"
+description = "Shared data loading and embedding I/O for the FM vs. baseline benchmark"
+requires-python = ">=3.10"
+dependencies = ["anndata>=0.10", "h5py>=3.8", "numpy", "pandas", "pyarrow", "scipy"]
+
+[tool.setuptools.packages.find]
+include = ["cgbench*"]

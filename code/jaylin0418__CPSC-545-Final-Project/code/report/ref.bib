@@ -1,0 +1,356 @@
+@inproceedings{liu-niehues-2025-middle,
+    title = "Middle-Layer Representation Alignment for Cross-Lingual Transfer in Fine-Tuned {LLM}s",
+    author = "Liu, Danni  and
+      Niehues, Jan",
+    editor = "Che, Wanxiang  and
+      Nabende, Joyce  and
+      Shutova, Ekaterina  and
+      Pilehvar, Mohammad Taher",
+    booktitle = "Proceedings of the 63rd Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
+    month = jul,
+    year = "2025",
+    address = "Vienna, Austria",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2025.acl-long.778/",
+    doi = "10.18653/v1/2025.acl-long.778",
+    pages = "15979--15996",
+    ISBN = "979-8-89176-251-0",
+    abstract = "While large language models demonstrate remarkable capabilities at task-specific applications through fine-tuning, extending these benefits across diverse languages is essential for broad accessibility. However, effective cross-lingual transfer is hindered by LLM performance gaps across languages and the scarcity of fine-tuning data in many languages. Through analysis of LLM internal representations from over 1,000+ language pairs, we discover that middle layers exhibit the strongest potential for cross-lingual alignment. Building on this finding, we propose a middle-layer alignment objective integrated into task-specific training. Our experiments on slot filling, machine translation, and structured text generation show consistent improvements in cross-lingual transfer, especially to lower-resource languages. The method is robust to the choice of alignment languages and generalizes to languages unseen during alignment. Furthermore, we show that separately trained alignment modules can be merged with existing task-specific modules, improving cross-lingual capabilities without full re-training. The code is provided in the supplementary materials."
+}
+
+@inproceedings{liu-etal-2019-linguistic,
+    title = "Linguistic Knowledge and Transferability of Contextual Representations",
+    author = "Liu, Nelson F.  and
+      Gardner, Matt  and
+      Belinkov, Yonatan  and
+      Peters, Matthew E.  and
+      Smith, Noah A.",
+    editor = "Burstein, Jill  and
+      Doran, Christy  and
+      Solorio, Thamar",
+    booktitle = "Proceedings of the 2019 Conference of the {N}orth {A}merican Chapter of the {A}ssociation for {C}omputational {L}inguistics: Human Language Technologies, Volume 1 (Long and Short Papers)",
+    month = jun,
+    year = "2019",
+    address = "Minneapolis, Minnesota",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/N19-1112/",
+    doi = "10.18653/v1/N19-1112",
+    pages = "1073--1094",
+    abstract = "Contextual word representations derived from large-scale neural language models are successful across a diverse set of NLP tasks, suggesting that they encode useful and transferable features of language. To shed light on the linguistic knowledge they capture, we study the representations produced by several recent pretrained contextualizers (variants of ELMo, the OpenAI transformer language model, and BERT) with a suite of sixteen diverse probing tasks. We find that linear models trained on top of frozen contextual representations are competitive with state-of-the-art task-specific models in many cases, but fail on tasks requiring fine-grained linguistic knowledge (e.g., conjunct identification). To investigate the transferability of contextual word representations, we quantify differences in the transferability of individual layers within contextualizers, especially between recurrent neural networks (RNNs) and transformers. For instance, higher layers of RNNs are more task-specific, while transformer layers do not exhibit the same monotonic trend. In addition, to better understand what makes contextual word representations transferable, we compare language model pretraining with eleven supervised pretraining tasks. For any given task, pretraining on a closely related task yields better performance than language model pretraining (which is better on average) when the pretraining dataset is fixed. However, language model pretraining on more data gives the best results."
+}
+
+@InProceedings{pmlr-v267-skean25a,
+  title = 	 {Layer by Layer: Uncovering Hidden Representations in Language Models},
+  author =       {Skean, Oscar and Arefin, Md Rifat and Zhao, Dan and Patel, Niket Nikul and Naghiyev, Jalal and Lecun, Yann and Shwartz-Ziv, Ravid},
+  booktitle = 	 {Proceedings of the 42nd International Conference on Machine Learning},
+  pages = 	 {55854--55875},
+  year = 	 {2025},
+  editor = 	 {Singh, Aarti and Fazel, Maryam and Hsu, Daniel and Lacoste-Julien, Simon and Berkenkamp, Felix and Maharaj, Tegan and Wagstaff, Kiri and Zhu, Jerry},
+  volume = 	 {267},
+  series = 	 {Proceedings of Machine Learning Research},
+  month = 	 {13--19 Jul},
+  publisher =    {PMLR},
+  pdf = 	 {https://raw.githubusercontent.com/mlresearch/v267/main/assets/skean25a/skean25a.pdf},
+  url = 	 {https://proceedings.mlr.press/v267/skean25a.html},
+  abstract = 	 {From extracting features to generating text, the outputs of large language models (LLMs) typically rely on their final layers, following the conventional wisdom that earlier layers capture only low-level cues. However, our analysis shows that intermediate layers can encode even richer representations, often improving performance on a wide range of downstream tasks. To explain and quantify these hidden-layer properties, we propose a unified framework of representation quality metrics based on information theory, geometry, and invariance to input perturbations. Our framework highlights how each model layer balances information compression and signal preservation, revealing why mid-depth embeddings can exceed the last layer’s performance. Through extensive experiments on 32 text-embedding tasks across various architectures (transformers, state-space models) and domains (language, vision), we demonstrate that intermediate layers consistently provide stronger features, challenging the standard view on final-layer embeddings and opening new directions on using mid-layer representations for more robust and accurate representations.}
+}
+
+@inproceedings{wendler-etal-2024-llamas,
+    title = "Do Llamas Work in {E}nglish? On the Latent Language of Multilingual Transformers",
+    author = "Wendler, Chris  and
+      Veselovsky, Veniamin  and
+      Monea, Giovanni  and
+      West, Robert",
+    editor = "Ku, Lun-Wei  and
+      Martins, Andre  and
+      Srikumar, Vivek",
+    booktitle = "Proceedings of the 62nd Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
+    month = aug,
+    year = "2024",
+    address = "Bangkok, Thailand",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.acl-long.820/",
+    doi = "10.18653/v1/2024.acl-long.820",
+    pages = "15366--15394",
+    abstract = "We ask whether multilingual language models trained on unbalanced, English-dominated corpora use English as an internal pivot language{---}-a question of key importance for understanding how language models function and the origins of linguistic bias. Focusing on the Llama-2 family of transformer models, our study is based on carefully constructed non-English prompts with a unique correct single-token continuation. From layer to layer, transformers gradually map an input embedding of the final prompt token to an output embedding from which next-token probabilities are computed. Tracking intermediate embeddings through their high-dimensional space reveals three distinct phases, whereby intermediate embeddings (1) start far away from output token embeddings; (2) already in middle layers allow for decoding a semantically correct next token, but giving higher probability to its version in English than in the input language; (3) move into an input-language-specific region of the embedding space. We cast these results into a conceptual model where the three phases operate in ``input space'', ``concept space'', and ``output space'', respectively. Crucially, our evidence suggests that the abstract ``concept space'' lies closer to English than to other input languages, which may have important consequences regarding the biases embodied by multilingual language models."
+}
+
+@inproceedings{peters-etal-2018-dissecting,
+    title = "Dissecting Contextual Word Embeddings: Architecture and Representation",
+    author = "Peters, Matthew E.  and
+      Neumann, Mark  and
+      Zettlemoyer, Luke  and
+      Yih, Wen-tau",
+    editor = "Riloff, Ellen  and
+      Chiang, David  and
+      Hockenmaier, Julia  and
+      Tsujii, Jun{'}ichi",
+    booktitle = "Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing",
+    month = oct # "-" # nov,
+    year = "2018",
+    address = "Brussels, Belgium",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/D18-1179/",
+    doi = "10.18653/v1/D18-1179",
+    pages = "1499--1509",
+    abstract = "Contextual word representations derived from pre-trained bidirectional language models (biLMs) have recently been shown to provide significant improvements to the state of the art for a wide range of NLP tasks. However, many questions remain as to how and why these models are so effective. In this paper, we present a detailed empirical study of how the choice of neural architecture (e.g. LSTM, CNN, or self attention) influences both end task accuracy and qualitative properties of the representations that are learned. We show there is a tradeoff between speed and accuracy, but all architectures learn high quality contextual representations that outperform word embeddings for four challenging NLP tasks. Additionally, all architectures learn representations that vary with network depth, from exclusively morphological based at the word embedding layer through local syntax based in the lower contextual layers to longer range semantics such coreference at the upper layers. Together, these results suggest that unsupervised biLMs, independent of architecture, are learning much more about the structure of language than previously appreciated."
+}
+
+@inproceedings{tenney-etal-2019-bert,
+    title = "{BERT} Rediscovers the Classical {NLP} Pipeline",
+    author = "Tenney, Ian  and
+      Das, Dipanjan  and
+      Pavlick, Ellie",
+    editor = "Korhonen, Anna  and
+      Traum, David  and
+      M{\`a}rquez, Llu{\'i}s",
+    booktitle = "Proceedings of the 57th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics",
+    month = jul,
+    year = "2019",
+    address = "Florence, Italy",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/P19-1452/",
+    doi = "10.18653/v1/P19-1452",
+    pages = "4593--4601",
+    abstract = "Pre-trained text encoders have rapidly advanced the state of the art on many NLP tasks. We focus on one such model, BERT, and aim to quantify where linguistic information is captured within the network. We find that the model represents the steps of the traditional NLP pipeline in an interpretable and localizable way, and that the regions responsible for each step appear in the expected sequence: POS tagging, parsing, NER, semantic roles, then coreference. Qualitative analysis reveals that the model can and often does adjust this pipeline dynamically, revising lower-level decisions on the basis of disambiguating information from higher-level representations."
+}
+
+@article{lopez2018deep,
+  title={Deep generative modeling for single-cell transcriptomics},
+  author={Lopez, Romain and Regier, Jeffrey and Cole, Michael B and Jordan, Michael I and Yosef, Nir},
+  journal={Nature methods},
+  volume={15},
+  number={12},
+  pages={1053--1058},
+  year={2018},
+  publisher={Nature Publishing Group US, New York}
+}
+
+@article{hou2026accessible,
+  title = {Accessible and reproducible deployment reveals the practical boundaries of single-cell foundation models},
+  author = {Hou, Siyu and Yang, Penghui and Ma, Wenjing and Xiang, Jinxi and Wang, Jade Xiaoqing and Wan, Hui and Ma, Ying and Zhou, Xiang},
+  year = {2026},
+  publisher = {Cold Spring Harbor Laboratory},
+  journal = {bioRxiv},
+  doi = {10.64898/2026.01.06.698060},
+  url = {https://doi.org/10.64898/2026.01.06.698060}
+}
+
+@article{kedzierska2025zero,
+  title={Zero-shot evaluation reveals limitations of single-cell foundation models},
+  author={Kedzierska, Kasia Z and Crawford, Lorin and Amini, Ava P and Lu, Alex X},
+  journal={Genome Biology},
+  volume={26},
+  number={1},
+  pages={101},
+  year={2025},
+  publisher={Springer}
+}
+
+@article{liu2026evaluating,
+  title={Evaluating the utilities of foundation models in single-cell data analysis},
+  author={Liu, Tianyu and Li, Kexing and Wang, Yuge and Li, Hongyu and Zhao, Hongyu},
+  journal={Advanced Science},
+  volume={13},
+  number={27},
+  pages={e14490},
+  year={2026},
+  publisher={Wiley Online Library}
+}
+
+@article{ahlmann2025deep,
+  title={Deep-learning-based gene perturbation effect prediction does not yet outperform simple linear baselines},
+  author={Ahlmann-Eltze, Constantin and Huber, Wolfgang and Anders, Simon},
+  journal={Nature Methods},
+  volume={22},
+  number={8},
+  pages={1657--1661},
+  year={2025},
+  publisher={Nature Publishing Group US, New York}
+}
+
+@article{cui2024scgpt,
+  title={scGPT: toward building a foundation model for single-cell multi-omics using generative AI},
+  author={Cui, Haotian and Wang, Chloe and Maan, Hassaan and Pang, Kuan and Luo, Fengning and Duan, Nan and Wang, Bo},
+  journal={Nature methods},
+  volume={21},
+  number={8},
+  pages={1470--1480},
+  year={2024},
+  publisher={Nature Publishing Group US, New York}
+}
+
+@article{theodoris2023transfer,
+  title={Transfer learning enables predictions in network biology},
+  author={Theodoris, Christina V and Xiao, Ling and Chopra, Anant and Chaffin, Mark D and Al Sayed, Zeina R and Hill, Matthew C and Mantineo, Helene and Brydon, Elizabeth M and Zeng, Zexian and Liu, X Shirley and others},
+  journal={Nature},
+  volume={618},
+  number={7965},
+  pages={616--624},
+  year={2023},
+  publisher={Nature Publishing Group UK, London}
+}
+
+@article{rosen_2026,
+  title = {Universal cell embedding provides a foundation model for cell biology},
+  author = {Rosen, Yanay and Roohani, Yusuf and Agrawal, Ayush and Samotor{\v{c}}an, Leon and Tabula Sapiens Consortium and Quake, Stephen R. and Leskovec, Jure},
+  url = {https://www.nature.com/articles/s41586-026-10689-z},
+  year = {2026},
+  month = {jul},
+  day = {8},
+  urldate = {2026-07-08},
+  journal = {Nature},
+  issn = {0028-0836},
+  doi = {10.1038/s41586-026-10689-z},
+}
+
+@article{hao2021integrated,
+  title={Integrated analysis of multimodal single-cell data},
+  author={Hao, Yuhan and Hao, Stephanie and Andersen-Nissen, Erica and Mauck, William M and Zheng, Shiwei and Butler, Andrew and Lee, Maddie J and Wilk, Aaron J and Darby, Charlotte and Zager, Michael and others},
+  journal={Cell},
+  volume={184},
+  number={13},
+  pages={3573--3587},
+  year={2021},
+  publisher={Elsevier}
+}
+
+@article{hao2024large,
+  title={Large-scale foundation model on single-cell transcriptomics},
+  author={Hao, Minsheng and Gong, Jing and Zeng, Xin and Liu, Chiming and Guo, Yucheng and Cheng, Xingyi and Wang, Taifeng and Ma, Jianzhu and Zhang, Xuegong and Song, Le},
+  journal={Nature methods},
+  volume={21},
+  number={8},
+  pages={1481--1491},
+  year={2024},
+  publisher={Nature Publishing Group US, New York}
+}
+
+@inproceedings{devlin-etal-2019-bert,
+    title = "{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    author = "Devlin, Jacob  and
+      Chang, Ming-Wei  and
+      Lee, Kenton  and
+      Toutanova, Kristina",
+    editor = "Burstein, Jill  and
+      Doran, Christy  and
+      Solorio, Thamar",
+    booktitle = "Proceedings of the 2019 Conference of the {N}orth {A}merican Chapter of the {A}ssociation for {C}omputational {L}inguistics: Human Language Technologies, Volume 1 (Long and Short Papers)",
+    month = jun,
+    year = "2019",
+    address = "Minneapolis, Minnesota",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/N19-1423/",
+    doi = "10.18653/v1/N19-1423",
+    pages = "4171--4186",
+    abstract = "We introduce a new language representation model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language representation models (Peters et al., 2018a; Radford et al., 2018), BERT is designed to pre-train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a result, the pre-trained BERT model can be fine-tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task-specific architecture modifications. BERT is conceptually simple and empirically powerful. It obtains new state-of-the-art results on eleven natural language processing tasks, including pushing the GLUE score to 80.5 (7.7 point absolute improvement), MultiNLI accuracy to 86.7{\%} (4.6{\%} absolute improvement), SQuAD v1.1 question answering Test F1 to 93.2 (1.5 point absolute improvement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)."
+}
+
+@article{radford2019language,
+  title={Language models are unsupervised multitask learners},
+  author={Radford, Alec and Wu, Jeffrey and Child, Rewon and Luan, David and Amodei, Dario and Sutskever, Ilya and others},
+  journal={OpenAI blog},
+  volume={1},
+  number={8},
+  pages={9},
+  year={2019}
+}
+
+@article{Fu2026.06.15.731445,
+     author = {Fu, Xiaotong and Klein, Dominik and Antipov, Egor and Palma, Alessandro and Tejada-Lapuerta, Alejandro and Bahrami, Mojtaba and K{\"u}mmerle, Louis B. and Lubetzki, Manuel and Casale, Francesco Paolo and Luecken, Malte D. and Theis, Fabian J.},
+     title = {Benchmarking gene expression reconstruction from single-cell latent representations},
+     elocation-id = {2026.06.15.731445},
+     year = {2026},
+     doi = {10.64898/2026.06.15.731445},
+     publisher = {Cold Spring Harbor Laboratory},
+     URL = {https://www.biorxiv.org/content/early/2026/06/18/2026.06.15.731445},
+     eprint = {https://www.biorxiv.org/content/early/2026/06/18/2026.06.15.731445.full.pdf},
+     journal = {bioRxiv}
+     }
+
+@article{SHEN2023106536,
+title = {Generative pretraining from large-scale transcriptomes for single-cell deciphering},
+journal = {iScience},
+volume = {26},
+number = {5},
+pages = {106536},
+year = {2023},
+issn = {2589-0042},
+doi = {https://doi.org/10.1016/j.isci.2023.106536},
+url = {https://www.sciencedirect.com/science/article/pii/S2589004223006132},
+author = {Hongru Shen and Jilei Liu and Jiani Hu and Xilin Shen and Chao Zhang and Dan Wu and Mengyao Feng and Meng Yang and Yang Li and Yichen Yang and Wei Wang and Qiang Zhang and Jilong Yang and Kexin Chen and Xiangchun Li},
+keywords = {Automation in bioinformatics, Data processing in systems biology, Transcriptomics},
+abstract = {Summary
+Exponential accumulation of single-cell transcriptomes poses great challenge for efficient assimilation. Here, we present an approach entitled generative pretraining from transcriptomes (tGPT) for learning feature representation of transcriptomes. tGPT is conceptually simple in that it autoregressive models the ranking of a gene in the context of its preceding neighbors. We developed tGPT with 22.3 million single-cell transcriptomes and used four single-cell datasets to evalutate its performance on single-cell analysis tasks. In addition, we examine its applications on bulk tissues. The single-cell clusters and cell lineage trajectories derived from tGPT are highly aligned with known cell labels and states. The feature patterns of tumor bulk tissues learned by tGPT are associated with a wide range of genomic alteration events, prognosis, and treatment outcome of immunotherapy. tGPT represents a new analytical paradigm for integrating and deciphering massive amounts of transcriptome data and it will facilitate the interpretation and clinical translation of single-cell transcriptomes.}
+}
+
+@article{qiu2020embracing,
+  title={Embracing the dropouts in single-cell RNA-seq analysis},
+  author={Qiu, Peng},
+  journal={Nature communications},
+  volume={11},
+  number={1},
+  pages={1169},
+  year={2020},
+  publisher={Nature Publishing Group UK, London}
+}
+
+@article{bouland2023consequences,
+  title={Consequences and opportunities arising due to sparser single-cell RNA-seq datasets},
+  author={Bouland, Gerard A and Mahfouz, Ahmed and Reinders, Marcel JT},
+  journal={Genome biology},
+  volume={24},
+  number={1},
+  pages={86},
+  year={2023},
+  publisher={Springer}
+}
+@inproceedings{luecken2021sandbox,
+  title={A sandbox for prediction and integration of {DNA}, {RNA}, and proteins in single cells},
+  author={Luecken, Malte D. and Burkhardt, Daniel B. and Cannoodt, Robrecht and Lance, Christopher and Agrawal, Aditi and Aliee, Hananeh and Chen, Ann T. and Deconinck, Louise and Detweiler, Angela M. and Granados, Alejandro A. and others},
+  booktitle={Thirty-fifth Conference on Neural Information Processing Systems Datasets and Benchmarks Track (Round 2)},
+  year={2021}
+}
+
+@article{stoeckius2017simultaneous,
+  title={Simultaneous epitope and transcriptome measurement in single cells},
+  author={Stoeckius, Marlon and Hafemeister, Christoph and Stephenson, William and Houck-Loomis, Brian and Chattopadhyay, Pratip K. and Swerdlow, Harold and Satija, Rahul and Smibert, Peter},
+  journal={Nature Methods},
+  volume={14},
+  number={9},
+  pages={865--868},
+  year={2017}
+}
+
+@inproceedings{belrose2023leace,
+  title={{LEACE}: Perfect linear concept erasure in closed form},
+  author={Belrose, Nora and Schneider-Joseph, David and Ravfogel, Shauli and Cotterell, Ryan and Raff, Edward and Biderman, Stella},
+  booktitle={Advances in Neural Information Processing Systems},
+  volume={36},
+  year={2023}
+}
+
+@inproceedings{hewitt-liang-2019-designing,
+  title={Designing and Interpreting Probes with Control Tasks},
+  author={Hewitt, John and Liang, Percy},
+  booktitle={Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)},
+  pages={2733--2743},
+  year={2019}
+}
+
+@inproceedings{alain2017understanding,
+  title={Understanding intermediate layers using linear classifier probes},
+  author={Alain, Guillaume and Bengio, Yoshua},
+  booktitle={International Conference on Learning Representations, Workshop Track},
+  year={2017}
+}
+
+@inproceedings{kornblith2019similarity,
+  title     = {Similarity of Neural Network Representations Revisited},
+  author    = {Kornblith, Simon and Norouzi, Mohammad and Lee, Honglak and Hinton, Geoffrey},
+  booktitle = {Proceedings of the 36th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {97},
+  pages     = {3519--3529},
+  year      = {2019}
+}

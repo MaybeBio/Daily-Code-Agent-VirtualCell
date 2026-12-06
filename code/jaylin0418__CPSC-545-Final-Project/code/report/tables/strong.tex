@@ -1,0 +1,18 @@
+\begin{tabular}{lrcccccccc}
+\toprule
+ & & \multicolumn{4}{c}{Blood} & \multicolumn{4}{c}{Bone marrow} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+ & & \multicolumn{2}{c}{Cell type F1} & \multicolumn{2}{c}{Protein $r$} & \multicolumn{2}{c}{Cell type F1} & \multicolumn{2}{c}{Protein $r$} \\
+Representation & Width & linear & MLP & linear & MLP & linear & MLP & linear & MLP \\
+\midrule
+Geneformer, last layer & 768 & .831 & .849 & .162 & .184 & .548 & .568 & .246 & .287 \\
+UCE, last layer & 1280 & .797 & .786 & .152 & .135 & .558 & .584 & .230 & .233 \\
+scGPT, last layer & 512 & .756 & .751 & .120 & .117 & .525 & .517 & .234 & .244 \\
+\midrule
+PCA-50 (2{,}000 HVGs) & 50 & .833 & .830 & .090 & .114 & .567 & .591 & .165 & .210 \\
+HVG-2000 & 2000 & .783 & .817 & .104 & .107 & .591 & .590 & .191 & .180 \\
+PCA-768, common genes & 768 & .730 & .770 & .128 & .118 & .562 & .594 & .206 & .224 \\
+PCA-768+D & 770 & .749 & .796 & .135 & .131 & .564 & .574 & .215 & .236 \\
+Common genes & 13k & .748 & .750 & .116 & .089 & .599 & .566 & .184 & .176 \\
+\bottomrule
+\end{tabular}%

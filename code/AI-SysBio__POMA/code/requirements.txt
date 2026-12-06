@@ -1,0 +1,22 @@
+# Core scientific & ML stack
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+scikit-learn>=1.3
+torch>=2.1
+transformers>=4.40
+huggingface_hub>=0.20
+pyyaml>=6.0
+openpyxl>=3.1
+
+# Chemistry & sequence tooling
+rdkit
+selfies>=2.1
+
+# Paired antibody language model (used for AIntibody / clinical antibody embeddings)
+ablang2
+
+# Plotting & testing
+matplotlib>=3.7
+seaborn>=0.12
+pytest>=7.0

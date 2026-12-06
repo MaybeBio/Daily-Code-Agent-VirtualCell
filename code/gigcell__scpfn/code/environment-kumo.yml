@@ -1,0 +1,37 @@
+# NVIDIA Kumo-Tabular: the versions the paper's Kumo continued training and scoring ran with.
+#   conda env create -f environment-kumo.yml && conda activate scpfn-kumo
+#   pip install -e pyscprior -e "scpfn[kumo]"
+# pip resolves torch 2.14.0 to the CUDA 13.0 build (+cu130). Continued training produces its tasks in this environment
+# (the paper read them from a bank written in the TabICL environment; the tables are bitwise the same): pyscprior's
+# simulator (SciPy, pyvinecopulib) and TabICL's prior for the replay tables (tabicl[pretrain]). The compilers, Eigen
+# 3.4 and Boost headers are needed only where pyvinecopulib has no wheel (Linux aarch64). Reading .h5ad files
+# (scpfn[anndata]) moves pandas to 2.3.3 (anndata needs pandas < 3), which Kumo does not use.
+name: scpfn-kumo
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - git
+  - eigen=3.4.0
+  - libboost-headers
+  - cmake
+  - ninja
+  - cxx-compiler
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu130
+      - torch==2.14.0
+      - triton==3.8.0
+      - numpy==2.4.6
+      - pandas==3.0.3
+      - pyarrow==25.0.1
+      - scipy==1.17.1
+      - safetensors==0.8.0
+      - pyyaml==6.0.3
+      - structured-data-models @ git+https://github.com/NVIDIA/structured-data-models.git@e22aecb0d902c380f758de2771e3a66d41cd5022
+      - tabicl[pretrain]==2.2.0
+      - scikit-learn==1.9.1
+      - xgboost==3.2.0
+      - transformers==5.17.0
+      - pyvinecopulib==0.7.5
+      - pytest

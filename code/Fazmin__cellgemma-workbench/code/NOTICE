@@ -1,0 +1,23 @@
+CellGemma Workbench
+Copyright 2026 Fazmin and the CellGemma Workbench contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product does not include the CellGemma model or the llama.cpp engine. On first
+run, the in-app installer downloads them directly to the user's computer:
+
+  - google/cellgemma-e4b, Copyright Google DeepMind, Apache License 2.0
+    https://huggingface.co/google/cellgemma-e4b
+  - llama.cpp release binaries, Copyright the ggml authors, MIT License
+    https://github.com/ggml-org/llama.cpp
+
+CellGemma Workbench is an independent project. It is not affiliated with, sponsored
+by, or endorsed by Google or Google DeepMind. "CellGemma" and "Gemma" are names used
+by Google to identify its models.
+
+Third-party components bundled in the application:
+
+  - Instrument Sans, Newsreader and JetBrains Mono typefaces: SIL Open Font License 1.1
+  - SmilesDrawer: MIT License
+  - Svelte, SvelteKit, Tauri, d3-scale, d3-array, and the Rust crates listed in
+    src-tauri/Cargo.toml: each under its own license (MIT and/or Apache-2.0)

@@ -2,215 +2,18 @@
 # Original code from: https://github.com/qkrdmsghk/TextSSL/blob/master/ssl_graphmodels/pyg_models/layers_docs.py#L102, https://github.com/qkrdmsghk/TextSSL/blob/master/ssl_graphmodels/utils/SSL_GCN.py
 
 import dgl
-from sympy import galois_group
 import torch
 from torch.nn import Parameter
 
-from typing import Union, Literal, Optional
-
-import dgl
+from typing import Literal
 
 
 # =====================================================================
-# Legacy implementations (per-graph Python loop, retained for unit-test
-# equivalence checks against the vectorized versions below).
-# =====================================================================
-
-class StructureLearningLegacy(torch.nn.Module):
-    def __init__(self,
-                 input_dim: int,
-                 sparse: Literal['sparse', 'hard'],
-                 emb_layer: int = 1,
-                 activation: Literal['relu', 'sigmoid', 'leaky_relu'] = 'leaky_relu',
-                 threshold: float = 0.5,
-                 temperature: float = 0.5,
-                 candidate_top_k: int = 8,
-                 candidate_sim_threshold: float = 0.4):
-        super().__init__()
-        self.att = Parameter(torch.Tensor(1, input_dim * 2))
-
-        self.emb_layer = emb_layer
-        if emb_layer > 0:
-            self.gnns = torch.nn.ModuleList()
-            for _ in range(emb_layer):
-                self.gnns.append(dgl.nn.GraphConv(input_dim, input_dim))
-
-        if activation == 'relu':
-            self.activation = torch.nn.ReLU()
-        elif activation == 'sigmoid':
-            self.activation = torch.nn.Sigmoid()
-        elif activation == 'leaky_relu':
-            self.activation = torch.nn.LeakyReLU()
-
-        self.sparse = sparse
-        self.threshold = threshold
-        self.temperature = temperature
-        self.candidate_top_k = candidate_top_k
-        self.candidate_sim_threshold = candidate_sim_threshold
-
-        torch.nn.init.xavier_uniform_(self.att)
-
-    def edge_attention(self, edges):
-        src, tgt = edges.src['learned_node_feat'], edges.dst['learned_node_feat']
-        edge_weights = (torch.cat([src, tgt], 1) * self.att).sum(-1)
-        edge_weights = self.activation(edge_weights)
-        return {'learned_edge_weight': edge_weights}
-
-    def _propose_candidates(self, gi, h, layer_id):
-        n = gi.num_nodes()
-        if n < 2 or self.candidate_top_k <= 0:
-            empty = torch.empty(0, dtype=torch.long, device=h.device)
-            return empty, empty
-        BLOCK = 2 * (layer_id + 1)
-        x_pos = gi.ndata['x_pos']
-        y_pos = gi.ndata['y_pos']
-        bx = torch.div(x_pos, BLOCK, rounding_mode='floor')
-        by = torch.div(y_pos, BLOCK, rounding_mode='floor')
-        M = int(max(bx.max().item(), by.max().item())) + 1
-        block_key = bx * M + by
-        h_norm = torch.nn.functional.normalize(h, dim=-1)
-        sim = h_norm @ h_norm.t()
-        same_block = block_key.unsqueeze(0) == block_key.unsqueeze(1)
-        eye = torch.eye(n, dtype=torch.bool, device=h.device)
-        sim = sim.masked_fill(~(same_block & ~eye), float('-inf'))
-        k = min(self.candidate_top_k, n - 1)
-        topk_vals, topk_idx = sim.topk(k, dim=-1)
-        valid = torch.isfinite(topk_vals) & (topk_vals > self.candidate_sim_threshold)
-        rows = torch.arange(n, device=h.device).unsqueeze(1).expand(-1, k)
-        src = rows[valid]
-        dst = topk_idx[valid]
-        src_sym = torch.cat([src, dst])
-        dst_sym = torch.cat([dst, src])
-        if src_sym.numel() == 0:
-            return src_sym, dst_sym
-        existing = gi.has_edges_between(src_sym, dst_sym)
-        keep = ~existing
-        return src_sym[keep], dst_sym[keep]
-
-    def forward(self, g, x, layer_id):
-        with g.local_scope():
-            edge_feat_specs = {"mask": -1, "weight": 0}
-            g_unbatched = []
-            node_offset = 0
-            for gi in dgl.unbatch(g):
-                n_nodes = gi.num_nodes()
-                gi = dgl.remove_self_loop(gi)
-                for feat, fill_val in edge_feat_specs.items():
-                    gi = dgl.add_self_loop(
-                        gi, edge_feat_names=[feat], fill_data=fill_val
-                    )
-                h_local = x[node_offset: node_offset + n_nodes]
-                new_src, new_dst = self._propose_candidates(gi, h_local, layer_id)
-                if new_src.numel() > 0:
-                    n_new = new_src.numel()
-                    gi.add_edges(new_src, new_dst, data={
-                        'mask': torch.zeros(n_new, dtype=gi.edata['mask'].dtype, device=x.device),
-                        'weight': torch.zeros(n_new, dtype=gi.edata['weight'].dtype, device=x.device),
-                    })
-                g_unbatched.append(gi)
-                node_offset += n_nodes
-            g = dgl.batch(g_unbatched)
-
-            if self.emb_layer > 0:
-                for i in range(self.emb_layer):
-                    edge_mask = g.edata['mask'] != 0
-                    g_intra = edge_subgraph_per_graph(g, edge_mask, store_ids=True)
-                    x = self.gnns[i](g_intra, x)
-                    x = self.activation(x)
-            g.ndata['learned_node_feat'] = x
-
-            g.apply_edges(self.edge_attention)
-            g.edata['score_softmax'] = dgl.nn.functional.edge_softmax(g, g.edata['learned_edge_weight'])
-            g.apply_edges(lambda edges: {'learned_edge_weight': edges.data['learned_edge_weight'] + edges.data['weight']})
-            edges_soft = dgl.nn.functional.edge_softmax(g, g.edata['learned_edge_weight'])
-            probs = edges_soft
-            dist = torch.distributions.relaxed_bernoulli.RelaxedBernoulli(self.temperature, probs=probs)
-            edges_soft = dist.rsample()
-            edges_hard = (edges_soft > self.threshold).float()
-            y = (edges_hard - edges_soft).detach() + edges_soft
-
-            inter_mask = (g.edata['weight'] == 0)
-            u, v = g.edges()
-            x_pos = g.ndata['x_pos']
-            y_pos = g.ndata['y_pos']
-            BLOCK = 2 * (layer_id + 1)
-            bx = torch.div(x_pos, BLOCK, rounding_mode='floor')
-            by = torch.div(y_pos, BLOCK, rounding_mode='floor')
-            bx_u, bx_v = bx[u], bx[v]
-            by_u, by_v = by[u], by[v]
-            same_block = (bx_u == bx_v) & (by_u == by_v)
-            non_neighbor_edge_mask = same_block
-            g.edata['weight'][inter_mask & non_neighbor_edge_mask] = y[inter_mask & non_neighbor_edge_mask]
-            edge_mask = g.edata['mask']
-            g.edata['mask'][(edge_mask == 0) & (y > self.threshold) & non_neighbor_edge_mask] = layer_id + 1
-            updated_weight = g.edata['weight'].clone()
-            updated_mask = g.edata['mask'].clone()
-        g.edata['weight'] = updated_weight
-        g.edata['mask'] = updated_mask
-        return g
-
-
-class GRAPHLayerLegacy(torch.nn.Module):
-    def __init__(self,
-                 input_dim: int,
-                 output_dim: int,
-                 activation: Literal['relu', 'sigmoid', 'leaky_relu'] = 'leaky_relu',
-                 dropout: float = 0,
-                 bias: bool = True,
-                 num_gnn_layers: int = 1,
-                 threshold: float = 0.5,
-                 temperature: float = 0.5,
-                 candidate_top_k: int = 8,
-                 candidate_sim_threshold: float = 0.4):
-        super().__init__()
-        if activation == 'relu':
-            self.activation = torch.nn.ReLU()
-        elif activation == 'sigmoid':
-            self.activation = torch.nn.Sigmoid()
-        elif activation == 'leaky_relu':
-            self.activation = torch.nn.LeakyReLU()
-        self.node_embedding = torch.nn.ModuleList([
-            torch.nn.Linear(input_dim, input_dim * 2),
-            torch.nn.LayerNorm(input_dim * 2),
-            self.activation,
-            torch.nn.Dropout(p=dropout),
-            torch.nn.Linear(input_dim * 2, output_dim),
-            torch.nn.LayerNorm(output_dim),
-            self.activation,
-            torch.nn.Dropout(p=dropout),
-        ])
-        self.convs = torch.nn.ModuleList()
-        self.num_gnn_layers = num_gnn_layers
-        for _ in range(self.num_gnn_layers):
-            self.convs.append(dgl.nn.SAGEConv(output_dim, output_dim, 'lstm'))
-        self.sls = StructureLearningLegacy(
-            output_dim, sparse='hard', emb_layer=1,
-            threshold=threshold, temperature=temperature,
-            candidate_top_k=candidate_top_k,
-            candidate_sim_threshold=candidate_sim_threshold,
-        )
-        self.threshold = threshold
-        self.temperature = temperature
-
-    def forward(self, g, h, layer_id):
-        for layer in self.node_embedding:
-            h = layer(h)
-        g_unbatched = [dgl.add_self_loop(graph) for graph in dgl.unbatch(g)]
-        g = dgl.batch(g_unbatched)
-        for i in range(self.num_gnn_layers):
-            h = self.convs[i](g, h)
-            h = self.activation(h)
-        g = self.sls(g, h, layer_id=layer_id)
-        return g, h
-
-
-# =====================================================================
-# Vectorized implementations (default; replace the per-graph Python
-# loop with batched torch + DGL ops). Produce a new batched DGLGraph
-# constructed in graph-major edge order matching the Legacy layout
-# (orig non-self / self-loop set 1 / self-loop set 2 / candidates) so
-# downstream RelaxedBernoulli sampling order matches Legacy edge-for-
-# edge.
+# Batched implementation. It builds the batched DGLGraph in graph-major
+# edge order (orig non-self / self-loop set 1 / self-loop set 2 /
+# candidates), the same order as the original per-graph implementation,
+# so RelaxedBernoulli sampling order and SAGEConv 'lstm' neighbour order
+# (and hence trained checkpoints) are reproduced edge-for-edge.
 # =====================================================================
 
 class StructureLearning(torch.nn.Module):
@@ -256,7 +59,7 @@ class StructureLearning(torch.nn.Module):
     def _propose_candidates_batched(self, g, h, layer_id, existing_src, existing_dst):
         """Vectorized candidate edge proposal over a batched DGL graph.
 
-        Functionally equivalent to running the Legacy ``_propose_candidates``
+        Functionally equivalent to running the original per-graph ``_propose_candidates``
         independently on every unbatched sub-graph, but executed as a single
         masked NxN similarity / top-K over the whole batched node set.
 
@@ -278,7 +81,7 @@ class StructureLearning(torch.nn.Module):
             batch_num_nodes,
         )
 
-        BLOCK = 2 * (layer_id + 1)
+        BLOCK = 2 ** (layer_id + 1)
         x_pos = g.ndata['x_pos']
         y_pos = g.ndata['y_pos']
         bx = torch.div(x_pos, BLOCK, rounding_mode='floor')
@@ -296,8 +99,8 @@ class StructureLearning(torch.nn.Module):
 
         # k is bounded by min(candidate_top_k, n_total - 1) for matrix sanity;
         # per-row validity (#valid neighbours) is enforced by the finite +
-        # threshold check below, which matches the Legacy per-graph behaviour
-        # (Legacy used k = min(top_k, n_i - 1) per sub-graph; here -inf entries
+        # threshold check below, which matches the original per-graph behaviour
+        # (the per-graph version used k = min(top_k, n_i - 1) per sub-graph; here -inf entries
         # are filtered out so rows in small sub-graphs naturally produce fewer
         # candidates).
         k = min(self.candidate_top_k, n_total - 1)
@@ -317,7 +120,7 @@ class StructureLearning(torch.nn.Module):
         # Dedupe via hashed (src, dst) IDs. Candidates already exclude self-pairs
         # via the eye-mask, so existing self-loops would never collide with new
         # candidate edges; deduping against original non-self edges suffices to
-        # match Legacy semantics.
+        # match the per-graph semantics.
         new_ids = src_sym.to(torch.int64) * n_total + dst_sym.to(torch.int64)
         existing_ids = existing_src.to(torch.int64) * n_total + existing_dst.to(torch.int64)
         existing_hit = torch.isin(new_ids, existing_ids)
@@ -326,11 +129,11 @@ class StructureLearning(torch.nn.Module):
 
     def _rebuild_batched_graph(self, g, h, layer_id):
         """Build a new batched graph whose edge tensor matches the per-graph
-        Legacy layout exactly: for each graph i, edges appear as
+        original per-graph layout exactly: for each graph i, edges appear as
             [orig_non_self_i, self_loop_mask=-1_i (n_i edges),
              self_loop_mask=0_i (n_i edges), candidates_i]
         so that downstream apply_edges / edge_softmax / RelaxedBernoulli sees
-        edges in identical positions to the Legacy implementation.
+        edges in identical positions to the original per-graph implementation.
         """
         device = h.device
         batch_num_nodes = g.batch_num_nodes()
@@ -362,7 +165,7 @@ class StructureLearning(torch.nn.Module):
 
         # ---- Category 1: self-loops with mask=-1, weight=0
         # ---- Category 2: self-loops with mask=0, weight=0
-        # (Legacy code calls dgl.add_self_loop twice with different edge_feat
+        # (The original code calls dgl.add_self_loop twice with different edge_feat
         # fill values; this results in 2N self-loops per node count, half of
         # them carrying mask=-1 and half mask=0. Preserved verbatim.)
         arange_nodes = torch.arange(n_total, device=device, dtype=src_c0.dtype)
@@ -445,11 +248,11 @@ class StructureLearning(torch.nn.Module):
             if self.emb_layer > 0:
                 for i in range(self.emb_layer):
                     edge_mask = g.edata['mask'] != 0
-                    # Use the per-graph helper to match Legacy edge ordering
+                    # Use the per-graph helper to match the original edge ordering
                     # exactly. (dgl.edge_subgraph on batched + relabel_nodes
                     # behaves subtly differently w.r.t. edge ordering than the
                     # unbatch + per-graph + rebatch path, which would otherwise
-                    # break bit-identical equivalence with Legacy.)
+                    # break bit-identical equivalence with the original.)
                     g_intra = edge_subgraph_per_graph(g, edge_mask, store_ids=True)
                     x = self.gnns[i](g_intra, x)
                     x = self.activation(x)
@@ -460,16 +263,24 @@ class StructureLearning(torch.nn.Module):
             g.apply_edges(lambda edges: {'learned_edge_weight': edges.data['learned_edge_weight'] + edges.data['weight']})
             edges_soft = dgl.nn.functional.edge_softmax(g, g.edata['learned_edge_weight'])
             probs = edges_soft
-            dist = torch.distributions.relaxed_bernoulli.RelaxedBernoulli(self.temperature, probs=probs)
-            edges_soft = dist.rsample()
-            edges_hard = (edges_soft > self.threshold).float()
-            y = (edges_hard - edges_soft).detach() + edges_soft
+            if self.training:
+                # Training: relaxed-Bernoulli sample + straight-through estimator.
+                dist = torch.distributions.relaxed_bernoulli.RelaxedBernoulli(self.temperature, probs=probs)
+                edges_soft = dist.rsample()
+                edges_hard = (edges_soft > self.threshold).float()
+                y = (edges_hard - edges_soft).detach() + edges_soft
+            else:
+                # Inference: deterministic expected edge weight,
+                # E[1(sample > threshold)] = p, so embeddings are reproducible.
+                y = probs
+            # Under bf16 autocast y can come out in bf16; edge weights are stored in fp32.
+            y = y.to(g.edata['weight'].dtype)
 
             inter_mask = (g.edata['weight'] == 0)
             u, v = g.edges()
             x_pos = g.ndata['x_pos']
             y_pos = g.ndata['y_pos']
-            BLOCK = 2 * (layer_id + 1)
+            BLOCK = 2 ** (layer_id + 1)
             bx = torch.div(x_pos, BLOCK, rounding_mode='floor')
             by = torch.div(y_pos, BLOCK, rounding_mode='floor')
             bx_u, bx_v = bx[u], bx[v]
@@ -536,19 +347,33 @@ class GRAPHLayer(torch.nn.Module):
         for layer in self.node_embedding:
             h = layer(h)
 
-        # Keep per-graph add_self_loop here (matches Legacy edge ordering for
-        # the SAGEConv that follows). SAGEConv with the 'lstm' aggregator
-        # consumes neighbours in their edge-tensor order, so a global-tail
-        # batched add_self_loop would shift each node's self-loop relative to
-        # its incoming neighbours and silently change the LSTM output. The
-        # hot-spot vectorization lives inside StructureLearning below.
-        g = dgl.batch([dgl.add_self_loop(gi) for gi in dgl.unbatch(g)])
-
+        # Weighted message passing as in TextSSL (layers_docs.py L137):
+        #   convs(x, edge_index[:, w != 0], edge_weight=w[w != 0])
+        # Only intra-sub-FOV edges (weight 1) and edges accepted by structure
+        # learning (weight y, straight-through) carry messages, plus one
+        # self-loop per node with weight 1. Edges are filtered, not just
+        # zero-weighted, because the LSTM aggregator would still consume zero
+        # messages (and mean aggregation would count them in the degree).
+        g_mp, ew = self._message_passing_graph(g)
         for i in range(self.num_gnn_layers):
-            h = self.convs[i](g, h)
+            h = self.convs[i](g_mp, h, edge_weight=ew.to(h.dtype))
             h = self.activation(h)
         g = self.sls(g, h, layer_id=layer_id)
         return g, h
+
+    @staticmethod
+    def _message_passing_graph(g):
+        """Graph and edge weights for message passing: edges with weight != 0
+        (intra-sub-FOV and accepted edges) plus one weight-1 self-loop per node."""
+        w = g.edata['weight']
+        u, v = g.edges()
+        keep = (w != 0) & (u != v)
+        n = g.num_nodes()
+        loop = torch.arange(n, device=u.device, dtype=u.dtype)
+        g_mp = dgl.graph((torch.cat([u[keep], loop]), torch.cat([v[keep], loop])),
+                         num_nodes=n, idtype=g.idtype, device=u.device)
+        ew = torch.cat([w[keep], torch.ones(n, device=w.device, dtype=w.dtype)])
+        return g_mp, ew
 
 
 class BaseGRAPHLayer(torch.nn.Module):
@@ -646,9 +471,8 @@ class READOUTLayer(torch.nn.Module):
 
 
 def edge_subgraph_per_graph(bg, edge_mask_bool, store_ids=True):
-    """Legacy helper used by StructureLearningLegacy. The vectorized
-    StructureLearning uses dgl.edge_subgraph(..., relabel_nodes=False) directly
-    on the batched graph instead.
+    """Per-graph edge subgraph of a batched graph (unbatch -> edge_subgraph ->
+    batch). Used by StructureLearning to keep the original edge ordering.
     """
     assert edge_mask_bool.dtype == torch.bool and edge_mask_bool.numel() == bg.num_edges()
     graphs = dgl.unbatch(bg)

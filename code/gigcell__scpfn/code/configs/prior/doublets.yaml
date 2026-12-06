@@ -1,0 +1,273 @@
+# Doublets added to the cellular prior on every plate (Kumo-S arms DB43 and DB44): rate Beta(2, 38), weight Beta(2, 2),
+# the droplet holds both cells' RNA.
+# Loaded by pyscprior.load_prior; every range is drawn per dataset.
+
+# dataset-level metadata effect multipliers: the dominant field (selected) and all others
+foundation_target:
+  selected_target_multiplier: 0.25
+  other_metadata_multiplier: 0.6
+
+# Meyer & Schumacher (2024) transcriptomic clock: clipped walk on log1p(counts)/max, per donor
+aging_clock:
+  enable: true
+  mode: meyer_transcriptomic_additive_clipped
+  sigma_init: 0.01
+  sigma_step: 0.005
+  max_steps: 105
+  rate_sigma: 0.2
+  reference_depth: 1500.0
+  max_log_down: 1.0
+  gene_rates:
+    noisy_fraction: [0.1, 0.3]
+    noisy_log_sd: [0.5, 1.0]
+    quiet_scale_max: [0.2, 0.2]
+    donor_jitter_sd: [0.1, 0.1]
+  max_log_up: 1.0
+
+# donor metadata: Gaussian D-vine over n_meta variables (age, sex, the rest random types)
+copula:
+  vine:
+    n_meta: 20
+    pair_copula:
+      param_range: [0.05, 0.1]
+  meta_correlation:
+  - [1.0, 0.0]
+  - [0.0, 1.0]
+  meta_variables:
+  - name: age
+    type: discrete
+    range: [60, 90]
+    round: true
+    non_linear: [hill, quadratic, gaussian]
+  - name: sex
+    type: binary
+    threshold: 0.5
+    logistic_steepness: 10
+    non_linear: [relu]
+  dependency:
+    nl_density: 0.01
+    reuse_size: 50
+
+# the schema-8 task (pyscprior.simulator.schema8); every range is drawn per dataset
+task_distribution:
+  # gene baseline Gamma shape (without baseline_law)
+  baseline_gamma_shape: 0.35
+  baseline_additive_floor: 1.0e-06
+  # lanes 0-1 (root % 4): class signal = combination of sparse signed gene programs
+  mean_program:
+    num_programs: 24
+    program_mask_fraction: [0.015, 0.16]
+    minimum_program_genes: 24
+    program_loading: [0.3, 3.0]
+    class_signal_energy: [0.03, 2.0]
+  # lane 2: stable program signal plus cells switching on class markers
+  rare_marker_multimodal:
+    num_programs: 24
+    program_mask_fraction: [0.03, 0.08]
+    minimum_program_genes: 24
+    program_loading: [0.5, 2.0]
+    stable_class_signal_energy: [0.05, 2.0]
+    marker_fraction: [0.002, 0.05]
+    minimum_marker_genes: 8
+    activation_probability: [0.15, 0.85]
+    marker_log_effect: [0.35, 2.0]
+    continuous_log_amplitude_sigma: [0.05, 0.6]
+  # lane 3: classes share means, differ in the signed covariance of 6 programs
+  signed_covariance:
+    program_gene_fraction: [0.05, 0.08]
+    program_loading: [0.9, 1.1]
+    class_signal_energy: [0.07, 0.12]
+    correlation_rho: [0.75, 0.95]
+  # cell, study, batch and donor nuisance energies (baseline-weighted)
+  outer_nuisance:
+    cell_state_energy:
+      mean_program: [0.03, 0.12]
+      rare_marker_multimodal: [0.03, 0.12]
+      signed_covariance: [0.03, 0.12]
+    study_nuisance_energy: [0.003, 0.03]
+    batch_nuisance_energy: [0.003, 0.03]
+    donor_nuisance_energy: [0.002, 0.015]
+  # seed of the public gene order
+  permutation_seed: 0
+  # log library: global mean, study / batch / cell SDs
+  aggregate_meta:
+    global_log_mu: 7.53
+    study_sigma: 0.443
+    batch_sigma: 0.45
+    cell_sigma: 0.5
+  # gene Gamma dispersion shapes: geometric mean, log SD, clip
+  dispersion_meta:
+    gamma_shape_geometric_mean_min: 1.2
+    gamma_shape_geometric_mean_max: 5.0
+    gamma_shape_log_sd_min: 0.3
+    gamma_shape_log_sd_max: 0.8
+    gamma_shape_clip_min: 0.01
+    gamma_shape_clip_max: 160.0
+  # class x study and class x donor interactions (probability per dataset)
+  class_domain_interaction:
+    enabled_probability: 0.25
+    study_energy: [0.001, 0.035]
+    donor_energy: [0.001, 0.045]
+  # class-specific trajectory direction along the cell's state position
+  trajectory:
+    enabled_probability: 0.25
+    energy: [0.001, 0.04]
+    position_jitter_sigma: [0.0, 0.2]
+  # phi = phi_floor + phi_scale * mean^-power
+  mean_dependent_dispersion:
+    phi_scale: 2.0
+    power: 1.2
+    phi_floor: 0.1
+    mean_floor: 0.1
+    phi_scale_range: [0.05, 2.0]
+    reference: class_template
+  # heavy-tailed gene baseline: lognormal body and Splat-style outlier head
+  baseline_law:
+    log_sigma: [1.5, 2.3]
+    outlier_probability: [0.001, 0.025]
+    outlier_log_location: [4.0, 6.3]
+    outlier_log_scale: [0.3, 1.0]
+  # class coefficients from a tree of 2-4 levels, with finest-level markers
+  class_hierarchy:
+    levels: [2, 4]
+    level_sd_ratio: [0.3, 1.0]
+    marker_fraction: [0.003, 0.02]
+    marker_log_effect: [1.75, 3.25]
+  # unlabelled subtypes inside classes
+  hidden_subtypes:
+    probability: [0.3, 0.8]
+    count: [2, 4]
+    energy_ratio: [0.2, 2.0]
+    centering: dirichlet_weighted
+  # study -> batch -> donor -> cell library hierarchy and a library floor
+  donor_library:
+    donor_sigma: [0.2, 0.45]
+    study_sigma_multiplier: [0.3, 1.0]
+    batch_sigma_multiplier: [0.3, 1.0]
+    cell_sigma_multiplier: [1.0, 1.65]
+    global_log_mu_offset: [-0.6, 0.0]
+    min_library: 50.0
+  # cNMF-like within-type state programs and a cell-quality axis
+  cell_state_structure:
+    structured_fraction: [0.7, 0.95]
+    num_programs: [8, 20]
+    program_genes: [80.0, 250.0]
+    active_probability: [0.1, 0.5]
+    shared_fraction: [0.7, 0.95]
+    quality_weight: [0.02, 0.1]
+    abundance_power: [0.6, 1.0]
+    mean_compensation: [0.3, 0.7]
+    energy_metric: baseline_weights
+  # non-linear metadata kernels on co-regulated gene chunks
+  metadata_nonlinear:
+    density: [0.02, 0.05]
+    reuse_size: [20, 100]
+    energy: [0.003, 0.02]
+  # age-dependent cell-to-cell noise in susceptible classes
+  cell_noise_aging:
+    gene_fraction: [0.05, 0.2]
+    increase_fraction: [0.6, 0.67]
+    susceptible_class_fraction: [0.5, 0.8]
+    beta: [0.05, 0.25]
+    zero_mean: true
+  # small age-proportional log-mean shift
+  directional_aging:
+    gene_fraction: [0.02, 0.1]
+    negative_fraction: [0.6, 0.9]
+    energy: [0.001, 0.01]
+  # donor-varying usage of the state programs
+  cell_state_donor_usage:
+    logit_sd: [0.5, 1.0]
+  # class log-shifts in metric baseline^p, saturated at L tanh(s/L)
+  class_shift_bound:
+    weight_power: 0.5
+    max_log: 4.5
+  # redraw class shifts while a class template's top gene share exceeds this
+  class_mean_admission:
+    max_top_share: 0.35
+    max_attempts: 16
+  # smooth ceiling on the baseline's largest gene share
+  baseline_share_bound:
+    max_share: 0.1
+  # legacy technical effects, in order: doublets, (ambient), 5' bias, FFPE, gene scales, jitter, dropout, panel mask
+  technical_stack:
+    gene_lengths:
+      log_mu: 7.1
+      log_sigma: 0.71
+      min_length: 50
+    doublets:
+      enabled: true
+      probability: 1.0
+      rate:
+        distribution: beta
+        alpha: 2
+        beta: 38
+      weight:
+        distribution: beta
+        alpha: 2
+        beta: 2
+      combine: sum
+    five_prime_bias:
+      enabled: false
+      probability: 1.0
+      alpha:
+        distribution: normal
+        mu: -0.3
+        sigma: 0.1
+    ffpe_decay:
+      enabled: false
+      probability: 1.0
+      lambda_per_kb:
+        distribution: lognormal
+        mu: -3.5
+        sigma: 0.5
+      min_mean_factor: 0.5
+    gene_scale_batch:
+      enabled: false
+      probability: 1.0
+      sigma:
+        distribution: uniform
+        range: [0.05, 0.1]
+    gene_scale_plate:
+      enabled: false
+      probability: 1.0
+      sigma:
+        distribution: uniform
+        range: [0.005, 0.02]
+      max_cv: 0.03
+    expression_jitter:
+      enabled: false
+      probability: 1.0
+      sigma:
+        distribution: uniform
+        range: [0.05, 0.05]
+    logistic_dropout:
+      enabled: false
+      probability: 1.0
+      a:
+        distribution: normal
+        mu: -1.4
+        sigma: 0.02
+      b:
+        distribution: normal
+        mu: 4.0
+        sigma: 0.02
+    panel_mask:
+      enabled: false
+      probability: 1.0
+      fraction_genes:
+        distribution: uniform
+        range: [0.98, 1]
+
+# dataset (bank) settings: cell QC, donor x type composition, natural query frequency
+dataset:
+  disable_early_prior_override: true
+  natural_query_frequency: true
+  qc_min_counts: 20
+  composition:
+    alpha_global: [1.0, 3.0]
+    alpha_donor: [2.0, 10.0]
+    min_rows: 64
+    age_composition:
+      class_fraction: [0.2, 0.3]
+      log_effect: [-0.5, 0.5]

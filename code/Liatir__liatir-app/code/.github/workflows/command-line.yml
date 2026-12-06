@@ -1,0 +1,260 @@
+name: Command line (Linux)
+
+# The `liatir` command line as a server gets and runs it. One machine builds the Linux packages and,
+# from them, the package archive (`scripts/linux-package-archive.mjs`), signed with a key made for
+# this run. Other, clean machines install Liatir from that archive exactly as the install guide says,
+# with the archive served on localhost in place of updates.liatir.com:
+# - Ubuntu: `apt install liatir`, then `scripts/run-command-line-e2e.mjs` (`npm run test:cli`
+#   locally) with no display: Xvfb removed and installed again by Liatir, every command and error
+#   case against /usr/bin/liatir and against the AppImage, and, when the `models` input is set, an
+#   AI Model install (0.8 GB);
+# - Fedora and openSUSE, in containers: `dnf install liatir` and `zypper install liatir`, then a
+#   command that makes Liatir install Xvfb with that package manager and start.
+# The packages are unsigned test builds: they pass between machines as an artifact that is deleted
+# when the tests end, and are never published.
+#
+# Dispatched with `published`, it builds nothing and instead installs the released Liatir from the
+# real archive at updates.liatir.com on clean Ubuntu, Fedora and openSUSE: the check after a release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: Also install an AI Model and run it (0.8 GB download)
+        type: boolean
+        default: false
+      published:
+        description: Only install the released Liatir from updates.liatir.com
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - 'src-tauri/src/main.rs'
+      - 'src-tauri/src/bridge/headless.rs'
+      - 'src-tauri/src/bridge/open_files.rs'
+      - 'src-tauri/src/helpers/xvfb.rs'
+      - 'frontend/src/lib/headless/**'
+      - 'packages/liatir-core/src/headless.ts'
+      - 'conf-templates/tauri.conf.template.prod.json'
+      - 'scripts/run-command-line-e2e.mjs'
+      - 'scripts/build-desktop-linux-adhoc.mjs'
+      - 'scripts/linux-package-archive.mjs'
+      - '.github/workflows/command-line.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: command-line-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ARCHIVE_URL: http://localhost:8000
+
+jobs:
+  package:
+    name: Build the packages and their archive
+    if: ${{ !inputs.published }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # The Native Tools box takes long to build and changes rarely: it is reused while the files
+      # it is built from are unchanged.
+      - name: Reuse the Native Tools box
+        id: native-tools
+        uses: actions/cache@v4
+        with:
+          path: src-tauri/resources/native-tools/
+          key: native-tools-linux-x86_64-cpu-${{ hashFiles('runtime-boxes/native-tools/**', 'runtime-boxes/scrolls/native-tools/linux-x86_64-cpu/**', 'runtime-boxes/legal/audits/native-tools-*-conda.json', 'tools/native-tools-box-consumer/**', 'scripts/build-native-tools-box.mjs', 'scripts/build-native-tools-wsl-consumer.mjs', '.github/actions/native-tools-box/**', 'package-lock.json') }}
+      - if: steps.native-tools.outputs.cache-hit != 'true'
+        uses: ./.github/actions/native-tools-box
+        with:
+          target-id: linux-x86_64-cpu
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Install the Tauri system libraries and the archive tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+            librsvg2-dev libssl-dev libxdo-dev build-essential file libfuse2 apt-utils createrepo-c rpm
+      - run: npm ci --prefix packages/liatir-cli
+      - run: npm ci --prefix packages/liatir-api
+      - name: Build the unsigned packages
+        env:
+          CARGO_BUILD_JOBS: '4'
+        run: npm run desktop-beta:package:linux
+      - name: Build the package archive, signed with a key made for this run
+        run: |
+          # As in a release build, where Tauri leaves an updater signature beside each package.
+          for package in src-tauri/target/release/bundle/deb/*.deb src-tauri/target/release/bundle/rpm/*.rpm; do
+            echo stand-in > "$package.sig"
+          done
+          export GNUPGHOME=$(mktemp -d)
+          gpg --batch --passphrase '' --quick-gen-key 'Liatir test archive' rsa4096 sign never
+          LINUX_ARCHIVE_SIGNING_KEY="$(gpg --batch --armor --export-secret-keys)" \
+            node scripts/linux-package-archive.mjs --base-url "$ARCHIVE_URL" --out "$RUNNER_TEMP/handoff/archive" \
+              --deb src-tauri/target/release/bundle/deb/*.deb --rpm src-tauri/target/release/bundle/rpm/*.rpm
+          rm -rf "$GNUPGHOME"
+          mkdir "$RUNNER_TEMP/handoff/appimage"
+          cp src-tauri/target/release/bundle/appimage/*.AppImage "$RUNNER_TEMP/handoff/appimage/"
+      - name: Hand the archive and the AppImage to the test machines
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-linux-packages-for-tests
+          path: ${{ runner.temp }}/handoff/
+          if-no-files-found: error
+          retention-days: 1
+
+  ubuntu:
+    name: Ubuntu, from apt
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # The suite builds a test Plugin with the `lia` command line.
+      - run: npm ci
+      - run: npm ci --prefix packages/liatir-cli
+      - run: npm run build --prefix packages/liatir-cli
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-linux-packages-for-tests
+          path: ${{ runner.temp }}/handoff
+      - name: Serve the archive
+        run: |
+          nohup python3 -m http.server 8000 --directory "$RUNNER_TEMP/handoff/archive" > /dev/null 2>&1 &
+          timeout 30 bash -c 'until curl -fsS -o /dev/null "$ARCHIVE_URL/liatir.asc"; do sleep 0.2; done'
+          chmod +x "$RUNNER_TEMP"/handoff/appimage/*.AppImage
+      - name: Install Liatir as the guide says
+        run: |
+          sudo wget -O /etc/apt/sources.list.d/liatir.sources "$ARCHIVE_URL/apt/liatir.sources"
+          sudo apt-get update
+          sudo apt-get install -y liatir
+
+      # First, so that the Xvfb the other runs use is the one Liatir installed.
+      - name: Liatir installs Xvfb when it is missing
+        run: npm run test:cli -- --xvfb-install
+        env:
+          LIATIR_CLI_BINARY: /usr/bin/liatir
+      - name: Every command, from apt
+        if: ${{ !cancelled() }}
+        run: npm run test:cli
+        env:
+          LIATIR_CLI_BINARY: /usr/bin/liatir
+      - name: Every command, from the AppImage
+        if: ${{ !cancelled() }}
+        run: |
+          appimage=$(ls "$RUNNER_TEMP"/handoff/appimage/*.AppImage)
+          LIATIR_CLI_BINARY="$appimage" npm run test:cli
+      - name: Install an AI Model and run it
+        if: ${{ !cancelled() && inputs.models }}
+        run: npm run test:cli -- --models
+        env:
+          LIATIR_CLI_BINARY: /usr/bin/liatir
+
+  other-distributions:
+    name: ${{ matrix.name }}
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Fedora, from dnf
+            image: fedora:latest
+            install: |
+              curl -fsSLo /etc/yum.repos.d/liatir.repo "$ARCHIVE_URL/rpm/liatir.repo"
+              dnf install -y liatir
+          - name: openSUSE, from zypper
+            image: opensuse/tumbleweed:latest
+            install: |
+              zypper --non-interactive --gpg-auto-import-keys addrepo "$ARCHIVE_URL/rpm/liatir.repo"
+              zypper --non-interactive --gpg-auto-import-keys install liatir
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-linux-packages-for-tests
+          path: ${{ runner.temp }}/handoff
+      - name: Serve the archive
+        run: |
+          nohup python3 -m http.server 8000 --directory "$RUNNER_TEMP/handoff/archive" > /dev/null 2>&1 &
+          timeout 30 bash -c 'until curl -fsS -o /dev/null "$ARCHIVE_URL/liatir.asc"; do sleep 0.2; done'
+      # As root, as in a container: Liatir installs Xvfb with the distribution's own package manager.
+      - name: Install Liatir as the guide says, then run a command
+        run: |
+          docker run --rm --network host -e ARCHIVE_URL "${{ matrix.image }}" bash -euxc '
+            ${{ matrix.install }}
+            liatir --help
+            liatir list --workspace Demo --install-xvfb
+          '
+
+  published:
+    name: ${{ matrix.name }}, from updates.liatir.com
+    if: ${{ inputs.published }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Ubuntu
+            image: ubuntu:24.04
+            install: |
+              apt-get update
+              apt-get install -y wget ca-certificates
+              wget -O /etc/apt/sources.list.d/liatir.sources https://updates.liatir.com/apt/liatir.sources
+              apt-get update
+              apt-get install -y liatir
+              dpkg-query -W liatir
+          - name: Fedora
+            image: fedora:latest
+            install: |
+              curl -fsSLo /etc/yum.repos.d/liatir.repo https://updates.liatir.com/rpm/liatir.repo
+              dnf install -y liatir
+              rpm -q liatir
+          - name: openSUSE
+            image: opensuse/tumbleweed:latest
+            install: |
+              zypper --non-interactive --gpg-auto-import-keys addrepo https://updates.liatir.com/rpm/liatir.repo
+              zypper --non-interactive --gpg-auto-import-keys install liatir
+              rpm -q liatir
+    steps:
+      - name: Install Liatir as the guide says, then run a command
+        run: |
+          docker run --rm -e DEBIAN_FRONTEND=noninteractive "${{ matrix.image }}" bash -euxc '
+            ${{ matrix.install }}
+            liatir --help
+            liatir list --workspace Demo --install-xvfb
+          '
+
+  cleanup:
+    name: Delete the unsigned packages
+    needs: [package, ubuntu, other-distributions]
+    if: ${{ always() && needs.package.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/${{ needs.package.outputs.artifact-id }}"

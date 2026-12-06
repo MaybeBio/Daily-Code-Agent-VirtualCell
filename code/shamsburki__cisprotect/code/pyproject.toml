@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cisprotect"
+version = "1.0.0"
+description = "Operating envelope audit and multi-modal onconephrology drug repurposing using google/cellgemma-e4b, KPMP v1.5, OpenFDA FAERS, Open Targets GWAS, GTEx v10, and NCI-ALMANAC."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "Apache-2.0"
+authors = [
+    { name = "Shams Ur Rehman", email = "shamsburki@gmail.com" },
+]
+keywords = ["nephrology", "onconephrology", "cisplatin", "AKI", "CellGemma", "KPMP", "vorinostat", "MLX"]
+dependencies = [
+    "numpy>=1.26,<3.0",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    "scikit-learn>=1.5",
+    "statsmodels>=0.14",
+    "pyyaml>=6.0",
+    "requests>=2.32",
+    "tqdm>=4.66",
+    "openpyxl>=3.1",
+    "huggingface_hub>=0.26",
+    "matplotlib>=3.9",
+]
+
+[project.urls]
+Repository = "https://github.com/shamsburki/cisprotect"
+Issues = "https://github.com/shamsburki/cisprotect/issues"
+
+[project.optional-dependencies]
+singlecell = [
+    "anndata>=0.10",
+    "scanpy>=1.10",
+    "cellxgene-census>=1.16",
+]
+mlx = [
+    "mlx>=0.22",
+    "mlx-lm>=0.32",
+    "safetensors>=0.4",
+]
+gpu = [
+    "torch>=2.5",
+    "transformers>=4.50",
+    "accelerate>=1.2",
+    "safetensors>=0.4",
+]
+docs = [
+    "python-docx>=1.1",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,12 @@
+# Linux / WSL2 only (flash-attention + llm-foundry). torch 2.7.0+cu128 is installed first from
+# requirements-torch.txt; it already satisfies llm-foundry's torch pin, so it is kept as is.
+# Prebuilt flash-attn wheel matching torch 2.7 / CUDA 12 / Python 3.11 (nothing to compile).
+flash-attn @ https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.4.post1/flash_attn-2.7.4.post1%2Bcu12torch2.7cxx11abiTRUE-cp311-cp311-linux_x86_64.whl
+tahoe-x1==1.0.0
+anndata==0.12.19
+scanpy==1.11.5
+h5py==3.16.0
+pyarrow==19.0.1
+huggingface_hub==0.33.5
+setuptools==80.10.2  # llm-foundry still imports pkg_resources (removed in setuptools 81)
+jupyterlab==4.6.6  # so you can run `jupyter lab` from inside WSL

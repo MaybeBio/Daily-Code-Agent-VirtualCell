@@ -1,0 +1,20 @@
+# Worked example: cross-study cell typing in the human ovary (task S1-50f6ee1cd178 of the paper's S1 suite).
+# Labelled cells: CELLxGENE dataset 1f1c5c14-5949-4c81-b28e-b272e271b672 (version f97b9d99-ca1c-4016-be0d-8d7b948c52fa,
+#   5 donors, 10x 3' v3). Query cells: dataset d1207c81-7309-43a7-a5a0-f4283670b62b (version 3c4f2588-d668-46ae-b813-
+#   40e446ec23fd, 6 other donors of another study). Download both with: bash examples/worked_example.sh
+reference: data/f97b9d99-ca1c-4016-be0d-8d7b948c52fa.h5ad
+query: data/3c4f2588-d668-46ae-b813-40e446ec23fd.h5ad
+layer: raw                          # raw UMI counts (CellPFN reads them as counts)
+label_key: cell_type_ontology_term_id
+classes: [CL:0000115, CL:0000192]   # endothelial cell, smooth muscle cell
+label_map:
+  CL:0002138: CL:0000115            # lymphatic endothelial cells count as endothelial cells, as in the paper
+budgets: [1, 10, 100]               # labelled cells per class
+draws: 10                           # support draws per budget
+max_query: 1000                     # all 488 query cells of the two classes are used
+seed: 0
+models:
+  - name: CellPFN
+    kind: cellpfn
+    weights: weights/cellpfn.safetensors
+output: runs/example_ovary.csv

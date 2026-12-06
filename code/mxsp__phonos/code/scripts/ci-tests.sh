@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# The test files CI gates on, each in its own pytest process (some suites leak global
+# state into each other). Run locally with:  PYTHON=.venv/bin/python scripts/ci-tests.sh
+#
+# Every test file in tests/ belongs here. test_node1_esm skips itself when PyTorch is missing.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+PYTHON="${PYTHON:-python}"
+
+TESTS=(
+  tests/test_lan_server_features.py
+  tests/test_model_containers.py
+  tests/test_install_nvidia_step.py
+  tests/test_container_manager.py
+  tests/test_redis_bootstrap.py
+  tests/test_dependencies.py
+  tests/test_model_library_more.py
+  tests/test_server_views.py
+  tests/test_auto_update.py
+  tests/test_usage_limits.py
+  tests/test_selfhosted_limits.py
+  tests/test_launch_port.py
+  tests/test_disk_space.py
+  tests/test_model_licenses.py
+  tests/test_oss_improvements.py
+  tests/test_custom_models.py
+  tests/test_custom_output.py
+  tests/test_model_io.py
+  tests/test_model_registry.py
+  tests/test_access_control.py
+  tests/test_api_bridge_error_handling.py
+  tests/test_data_crypto.py
+  tests/test_evo2_view.py
+  tests/test_external_api_v1.py
+  tests/test_file_security.py
+  tests/test_notebook_collab.py
+  tests/test_pages_smoke.py
+  tests/test_project_api_v1.py
+  tests/test_stripe_webhook_signature.py
+  tests/test_user_model_security.py
+  tests/test_user_models_logic.py
+  tests/test_agent_lab.py
+  tests/test_agent_cowork.py
+  tests/test_agent_platform.py
+  tests/test_agent_harness.py
+  tests/test_agent_artifact_tools.py
+  tests/test_cellgemma_studio.py
+  tests/test_bunches.py
+  tests/test_education.py
+  tests/test_education_grading.py
+  tests/test_file_integration.py
+  tests/test_file_performance.py
+  tests/test_main.py
+  tests/test_node1_esm.py
+  tests/test_notebook_lang.py
+  tests/test_notebook_sdk.py
+  tests/test_notebook_workspace.py
+  tests/test_sql_dialect.py
+  tests/test_trusted_tester.py
+  tests/test_endpoint_regressions.py
+  tests/test_inprocess_runner.py
+  tests/test_duplicate_card_and_routing.py
+  tests/test_user_model_aliases.py
+  tests/test_job_status_sync.py
+)
+
+failed=()
+for file in "${TESTS[@]}"; do
+  echo "::group::$file"
+  "$PYTHON" -m pytest "$file" -q -p no:cacheprovider -W ignore
+  code=$?
+  echo "::endgroup::"
+  # 5 = no tests collected
+  if [[ $code -ne 0 && $code -ne 5 ]]; then failed+=("$file"); fi
+done
+
+if [[ ${#failed[@]} -gt 0 ]]; then
+  printf 'FAILED: %s\n' "${failed[@]}"
+  exit 1
+fi
+echo "All ${#TESTS[@]} test files passed."

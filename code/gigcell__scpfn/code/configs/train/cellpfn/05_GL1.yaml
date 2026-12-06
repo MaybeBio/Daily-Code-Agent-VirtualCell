@@ -1,0 +1,72 @@
+# 05_GL1: CellPFN GL1 (96K continuation of G1v2p, learnable tasks only);
+# training updates 96,001-100,000 (4 tasks per update).
+# Sections: the task stream (prior, tasks; PyScPrior) and the training (model, optimizer, init, output;
+# scpfn train). Relative paths are relative to this file.
+
+prior:
+  config: ../../prior/cellular.yaml  # path relative to this file (configs/prior/)
+
+tasks:
+  # Stream law (pyscprior.tasks.TaskSchedule): dataset d has root seed root_start + d; tasks come in blocks of four
+  # datasets x 32 episodes (task index = 128 * block + 4 * episode + d % 4).
+  task_stream_seed: 15113
+  root_start: 31010000
+  episodes_per_dataset: 32
+  age_start_dataset: 10000        # age targets and the end of the early signal check (parent policy: 10,000)
+  # Datasets whose early-biology flag is redrawn with probability 1/2 (cumulative from stage 02 on:
+  # 5K-8K, 8K-10K, 10K-12K); null: the stream law's own flag.
+  early_biology_retention: null
+  # Spec family of the window [start, stop): cell type and donor identity only (family law 0/0/3:1), datasets of the
+  # signed-covariance lane skipped and the window refilled with the next datasets.
+  spec_family: learnable_v1
+  family_window: [384000, 400000]
+  start_task: 384000
+  stop_task: 400000  # the run ends after this task
+  observation_mode_policy: count70_processed30_v1  # 30% of tasks shown as log1p-CP10K, by stream position
+
+# CellPFN (the run manifest's model_kwargs); gene_gene_operator: none, pooled_whiten_v2 (full) or pooled_whiten_diag_v2
+model:
+  relation_dim: 224
+  relation_hidden_dim: 448
+  model_dim: 448
+  num_program_tokens: 8
+  num_heads: 8
+  program_layers: 2
+  ff_multiplier: 4
+  dropout: 0.0
+  pair_chunk_size: 32
+  gene_chunk_size: 1024
+  member_chunk_size: 4
+  checkpoint_relation_chunks: true
+  operator_mode: aligned
+  relation_order: barycenter_first
+  num_active_class_summaries: 4
+  support_router_layers: 3
+  gene_gene_operator: pooled_whiten_v2
+
+# AdamW (fused on CUDA); update u runs at lr x min(1, u / 8000) warm-up, then a cosine to 0.1 x lr at update 200,000
+optimizer:
+  lr: 1.0e-5  # stage 01's 1e-4 x 0.1 from stage 02 on
+  weight_decay: 1.0e-4
+  warmup_updates: 8000  # linear warm-up updates
+  horizon_updates: 200000  # the schedule horizon (the run itself ends at tasks.stop_task)
+  min_lr_ratio: 0.1
+  gradient_clip_norm: 5.0
+  tasks_per_update: 4
+  operator:                   # gene-gene parameters: own AdamW group and clip norm, lr x lr_scale x ramp
+    lr_scale: 10.0
+    start_update: 80000       # the ramp starts at the fork from R10K
+    warmup_updates: 1000
+
+# Start: the G1v2p state at update 96,000 (operator group and its schedule inherited)
+init:
+  from: state
+  # the parent stage's final state (or the released weights/state_G1v2p_096000.pt)
+  state: ../../../runs/cellpfn/04_G1v2p/states/state_096000.pt
+  seed: 42  # seeds the model before the state is loaded
+
+# Outputs: train_log.jsonl, checkpoints/checkpoint_<step>.pt at the run's task milestones, states/
+output:
+  dir: ../../../runs/cellpfn/05_GL1
+  checkpoint_steps: [98016, 100000]
+  state_every: 512  # updates between resumable states (states/latest.pt)

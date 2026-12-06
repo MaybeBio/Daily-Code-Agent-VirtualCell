@@ -1,0 +1,212 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+
+\emergencystretch=3em
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+
+\title{\textbf{Zero-Shot Single-Cell Foundation Modeling of SGLT2 Inhibitors and Ketomimetic Agents Exposes Bioenergetic Decoupling, Healthy Fibroblast Sparing, and LKB1-Bypass Synergy in Cancer}}
+
+\author{Garrett M. Gloeb\\
+\small University of Nebraska Medical Center, Omaha, NE, USA}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pharmacological ketosis induction and sodium-glucose cotransporter 2 (SGLT2) inhibition attract broad interest as non-cytotoxic strategies to exploit aerobic glycolysis (the Warburg effect) across solid and hematologic malignancies. Yet individual SGLT2 inhibitors, endogenous ketone bodies, and glycolytic flux blockers act through divergent mitochondrial, transcriptional, and epigenetic mechanisms whose lineage dependence remains poorly resolved. Here we integrate zero-shot single-cell foundation model perturbation inference (\texttt{google/cellgemma-e4b}, 76 perturbation runs), cheminformatics auditing across 24 compounds in six mechanistic classes, 1,000-permutation empirical validation against four independent human cancer RNA-seq cohorts (\texttt{GSE239688}, \texttt{GSE239495}, \texttt{GSE269208}, \texttt{GSE270919}), and pH 7.4 \texttt{AutoDock Vina v1.2.7} docking into the human SGLT2-MAP17 complex (\texttt{PDB 8HDH}). In \textit{STK11}/LKB1-null A549 lung adenocarcinoma cells, high-affinity clinical SGLT2 inhibitors bound human SGLT2 uniformly strongly ($-12.57$ to $-9.62$~kcal/mol vs. $-6.50$~kcal/mol for D-glucose; canagliflozin redocking heavy-atom RMSD $0.778$~\AA) yet diverged sharply in predicted transcriptional state: across $n=4$ single-cell replicates, canagliflozin deeply suppressed mitochondrial oxidative phosphorylation (OXPHOS, $-0.1937 \pm 0.0227$, $p = 0.00044$) alongside an LKB1-deficient ribosomal translation rebound ($+0.1323 \pm 0.0235$, $p = 0.00151$), whereas empagliflozin suppressed glycolysis ($-0.0318 \pm 0.0298$), hypoxia/HIF signaling ($-0.0864$), and ribosomal transcripts ($-0.0656 \pm 0.0063$, $p = 0.00024$). Across 18,127 shared genes against metabolic CRISPR knockdowns, canagliflozin aligned maximally with \textit{FASN} ($r = +0.311$) and \textit{SLC5A2} ($r = +0.307$, rank 1 of 24), empagliflozin with \textit{SLC2A1}/GLUT1 ($r = +0.456$), rapamycin with \textit{MTOR} ($r = +0.277$), and $\beta$-hydroxybutyrate and 1,3-butanediol with \textit{HIF1A} ($r = +0.282$ and $+0.303$). Zero-shot predictions recapitulated wet-lab differential expression for canagliflozin in \texttt{GSE239688} PC3 ($r = +0.144$ to $+0.154$, $p_{\mathrm{perm}} = 0.001$), linked ketone-exposed C4-2 prostate transcriptomes (\texttt{GSE269208}) to the EZH2 inhibitor tazemetostat ($r = +0.120$, $p_{\mathrm{perm}} = 0.009$), and matched intact \textit{BDH1} leukemic ketolysis (\texttt{GSE270919}) with $\beta$-hydroxybutyrate ($r = +0.042$, $p_{\mathrm{perm}} = 0.003$). Across five cellular contexts, canagliflozin, empagliflozin, dapagliflozin, $\beta$-hydroxybutyrate, dichloroacetate, and phenformin completely spared non-malignant primary human fibroblasts (\texttt{GSE163812}) from OXPHOS suppression ($0.000$ across all six agents) while reducing fibroblast ribosomal transcripts. Finally, pairing canagliflozin with rapamycin in LKB1-null A549 bypassed the AMPK-mTOR checkpoint failure, deepening dual bioenergetic suppression ($+0.2407$; OXPHOS $-0.2059$, glycolysis $-0.0347$) while completely extinguishing canagliflozin's compensatory ribosomal surge ($0.0000$).
+\end{abstract}
+
+\section{Introduction}
+Reprogramming of cellular energy metabolism toward aerobic glycolysis and macromolecular anabolism sustains proliferation across diverse human cancers~\cite{warburg1956origin}. Pharmacological interventions designed to mimic carbohydrate restriction or systemic ketosis attempt to turn this metabolic inflexibility into a therapeutic vulnerability. Repurposed sodium-glucose cotransporter 2 (SGLT2) inhibitors, clinically approved to promote renal glycosuria and attenuate hyperglycemia, suppress tumor growth across non-small cell lung cancer (NSCLC), prostate adenocarcinoma, and leukemia models through mechanisms that extend beyond systemic glucose lowering~\cite{villani2016canagliflozin,hawley2016canagliflozin,biziotis2023nsclc,ali2023prostate,gao2026lkb1}. Specifically, canagliflozin inhibits mitochondrial Complex~I-supported respiration and activates AMP-activated protein kinase (AMPK), whereas ketone bodies such as $\beta$-hydroxybutyrate (BHB) directly remodel chromatin by inhibiting class~I histone deacetylases~\cite{shimazu2013bhb} and Polycomb repressive complex~2 (EZH2) activity in prostate cancer~\cite{yum2025ketone}.
+
+Despite growing preclinical enthusiasm, metabolic therapies exhibit striking agent-specific and lineage-specific heterogeneity~\cite{goupille2026aml}. Loss-of-function mutations in \textit{STK11} (encoding LKB1), which occur frequently alongside \textit{KRAS} alterations in NSCLC lines such as A549, uncouple mitochondrial bioenergetic stress from downstream mTORC1 growth arrest~\cite{gao2026lkb1}. Conversely, in acute T-cell and myeloid leukemias, active ketone body metabolism through BDH1 can support oncogenic histone modification rather than tumor suppression~\cite{yum2025ketone,goupille2026aml,gse270919jurkat}. Furthermore, structural similarities among clinical gliflozins at the SGLT2 sugar-binding pocket~\cite{hiraizumi2024sglt2} do not predict their off-target engagement of mitochondrial electron transport chain complexes versus facilitative glucose transporters (GLUT1/\textit{SLC2A1})~\cite{villani2016canagliflozin}.
+
+Single-cell transcriptional foundation models learn high-dimensional representations of how chemical and genetic perturbations propagate across distinct baseline cellular states~\cite{cellgemma2026}. Evaluating whether zero-shot perturbation inference can resolve functional differences across structurally related gliflozins, ketomimetics, and glycolytic inhibitors—while predicting healthy-cell selectivity and genotype-informed drug combinations—offers a principled computational filter before resource-intensive wet-lab assays. Here we apply \texttt{CellGemma} across 76 pharmacological and genetic perturbations spanning A549 NSCLC, K562 leukemia, PC3 and C4-2 prostate cancer, and non-malignant primary human dermal fibroblasts, benchmarking every axis against public empirical cancer RNA-seq cohorts, CRISPR knockdown phenocopy, and 3D human SGLT2 structural docking.
+
+\section{Methods}
+
+\subsection{Chemical Library Curation and Cheminformatics Auditing}
+A 24-compound perturbation library was constructed across six mechanistic classes using PubChem canonical SMILES and standardized with RDKit into protonation-consistent structures. Five SGLT2 inhibitors (canagliflozin, dapagliflozin, empagliflozin, ertugliflozin, sotagliflozin) were profiled alongside four ketone bodies and ketomimetics (BHB, acetoacetate, butyrate, 1,3-butanediol), four AMPK/fatty-acid oxidation activators (metformin, phenformin, AICAR, fenofibrate), five anti-Warburg metabolic flux inhibitors (dichloroacetate, 2-deoxy-D-glucose, lonidamine, AZD3965 targeting MCT1, UK-5099 targeting the mitochondrial pyruvate carrier), four fasting-mimetic, lipid-synthesis, and epigenetic modulators (rapamycin targeting mTORC1, telaglenastat targeting glutaminase, orlistat targeting FASN, tazemetostat targeting EZH2), and two pro-Warburg negative controls (high-concentration D-glucose at 10~mM and the HIF-1$\alpha$ prolyl hydroxylase inhibitor DMOG). For every compound, RDKit molecular weight (MW), Wildman-Crippen $\log P$ (cLogP), topological polar surface area (TPSA), Quantitative Estimate of Drug-Likeness (QED), synthetic accessibility (SA) score, and PAINS/Brenk structural alert counts were calculated. All 24 compounds exhibited zero PAINS alerts. Physicochemical and bioenergetic screening metrics for the full library are summarized in Table~\ref{tab:library}.
+
+\begin{table}[H]
+\centering
+\caption{Cheminformatics descriptors and A549 bioenergetic module shifts ($\log_2\text{FC}$ residuals) for the 24-compound metabolic library.}
+\label{tab:library}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textbf{Compound} & \textbf{Mechanistic Class} & \textbf{Conc. ($\mu$M)} & \textbf{MW (Da)} & \textbf{QED} & \textbf{OXPHOS} & \textbf{Glycolysis} & \textbf{Ribosome} & \textbf{Dual Drop} \\
+\midrule
+Canagliflozin & SGLT2 Inhibitor & 10.0 & 444.52 & 0.486 & $-0.1730$ & $+0.0175$ & $+0.1631$ & $+0.1556$ \\
+Dapagliflozin & SGLT2 Inhibitor & 10.0 & 408.88 & 0.582 & $-0.1375$ & $+0.0513$ & $+0.1546$ & $+0.0862$ \\
+Empagliflozin & SGLT2 Inhibitor & 10.0 & 450.92 & 0.529 & $-0.0562$ & $-0.0410$ & $-0.0695$ & $+0.0971$ \\
+Ertugliflozin & SGLT2 Inhibitor & 10.0 & 436.89 & 0.541 & $-0.1734$ & $+0.0927$ & $+0.1295$ & $+0.0807$ \\
+Sotagliflozin & SGLT2 Inhibitor & 10.0 & 424.95 & 0.661 & $-0.2023$ & $+0.0741$ & $+0.1225$ & $+0.1282$ \\
+Beta-Hydroxybutyrate & Ketone/Ketomimetic & 5000.0 & 104.10 & 0.512 & $-0.0401$ & $+0.0378$ & $+0.1335$ & $+0.0023$ \\
+Acetoacetate & Ketone/Ketomimetic & 5000.0 & 102.09 & 0.501 & $-0.0841$ & $+0.0932$ & $+0.1278$ & $-0.0091$ \\
+Butyrate & Ketone/Ketomimetic & 1000.0 & 88.11 & 0.543 & $0.0000$ & $+0.0092$ & $-0.0826$ & $-0.0092$ \\
+1,3-Butanediol & Ketone/Ketomimetic & 5000.0 & 90.12 & 0.491 & $-0.0917$ & $0.0000$ & $+0.1937$ & $+0.0917$ \\
+Metformin & AMPK/FAO Activator & 1000.0 & 129.17 & 0.282 & $0.0000$ & $+0.0240$ & $+0.1938$ & $-0.0240$ \\
+Phenformin & AMPK/FAO Activator & 10.0 & 205.26 & 0.471 & $-0.1482$ & $-0.0142$ & $+0.0002$ & $+0.1624$ \\
+AICAR & AMPK/FAO Activator & 500.0 & 258.23 & 0.391 & $-0.1020$ & $+0.0249$ & $+0.0918$ & $+0.0770$ \\
+Fenofibrate & AMPK/FAO Activator & 25.0 & 360.84 & 0.554 & $-0.1549$ & $+0.0809$ & $+0.1636$ & $+0.0740$ \\
+Dichloroacetate & Anti-Warburg Flux & 5000.0 & 128.94 & 0.533 & $-0.1460$ & $+0.0224$ & $+0.2075$ & $+0.1236$ \\
+2-Deoxy-D-glucose & Anti-Warburg Flux & 2000.0 & 164.16 & 0.341 & $-0.0325$ & $0.0000$ & $0.0000$ & $+0.0325$ \\
+Lonidamine & Anti-Warburg Flux & 50.0 & 321.16 & 0.790 & $0.0000$ & $-0.0585$ & $-0.0836$ & $+0.0585$ \\
+AZD3965 & Anti-Warburg Flux & 1.0 & 515.51 & 0.549 & $-0.0186$ & $+0.0727$ & $+0.1782$ & $-0.0541$ \\
+UK-5099 & Anti-Warburg Flux & 10.0 & 288.31 & 0.591 & $-0.0501$ & $+0.0173$ & $+0.2043$ & $+0.0328$ \\
+Rapamycin & Fasting/Lipid/EZH2 & 0.1 & 914.19 & 0.156 & $-0.1549$ & $-0.0411$ & $0.0000$ & $+0.1960$ \\
+Telaglenastat & Fasting/Lipid/EZH2 & 1.0 & 571.59 & 0.237 & $-0.1107$ & $+0.0210$ & $+0.1642$ & $+0.0896$ \\
+Orlistat & Fasting/Lipid/EZH2 & 10.0 & 495.75 & 0.095 & $0.0000$ & $-0.0129$ & $-0.0825$ & $+0.0129$ \\
+Tazemetostat & Fasting/Lipid/EZH2 & 1.0 & 572.75 & 0.386 & $0.0000$ & $+0.0727$ & $+0.1417$ & $-0.0727$ \\
+D-Glucose & Pro-Warburg Control & 10000.0 & 180.16 & 0.290 & $-0.1794$ & $+0.0303$ & $+0.1200$ & $+0.1492$ \\
+DMOG & Pro-Warburg Control & 100.0 & 175.14 & 0.406 & $-0.1693$ & $+0.0734$ & $-0.0083$ & $+0.0959$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Zero-Shot Single-Cell Foundation Model Perturbation Design}
+Local deterministic inference (temperature $0.0$, seed 42, maximum 256 new tokens) was executed using \texttt{google/cellgemma-e4b}~\cite{cellgemma2026} across 76 perturbation runs in five experimental stages. Stage 1 profiled all 24 compounds on an unperturbed built-in A549 NSCLC single-cell profile (\texttt{tahoe} decoder, 19,720 genes, cell index 0). Stage 2 measured single-cell biological variability across three additional independent A549 cells (indices 1--3, yielding $n=4$ replicates total) for four mechanistic anchors (canagliflozin, empagliflozin, BHB, and dichloroacetate). Stage 3 performed 12 metabolic CRISPR knockdown perturbations (\textit{SLC5A2}, \textit{SLC5A1}, \textit{SLC2A1}, \textit{HK2}, \textit{LDHA}, \textit{PDK1}, \textit{HIF1A}, \textit{MTOR}, \textit{FASN}, \textit{PRKAA1}, \textit{HMGCS2}, and \textit{BDH1}) using knowledge-graph gene definitions mapped onto a 25-cell linear-averaged A549 baseline in the \texttt{rpe1} genetic perturbation decoder (18,238 genes). Stage 4 assessed cross-lineage and healthy selectivity for six core agents (canagliflozin, empagliflozin, dapagliflozin, BHB, dichloroacetate, phenformin) across four additional contexts: built-in K562 chronic myeloid leukemia (\texttt{k562} decoder, 18,238 genes), PC3 androgen-independent prostate cancer (\texttt{GSE239688} vehicle baseline normalized to \texttt{tahoe} target sum 2200), C4-2 androgen-dependent prostate cancer (\texttt{GSE269208} vehicle baseline normalized to target sum 2200), and non-malignant primary human dermal fibroblasts (\texttt{GSE163812} wild-type control baseline normalized to target sum 2200)~\cite{dichiara2021gse163812}. Stage 5 tested four pairwise drug combinations on A549 (canagliflozin + BHB, canagliflozin + dichloroacetate, canagliflozin + rapamycin, and BHB + dichloroacetate).
+
+\subsection{Empirical RNA-Seq Benchmarking and Biological Module Definitions}
+Four empirical human cancer RNA-seq cohorts from NCBI GEO were preprocessed with strict contrast sign verification: \texttt{GSE239495} (A549 NSCLC treated with $10~\mu$M canagliflozin vs. DMSO, 19,902 genes; the raw spreadsheet ratio was negated after confirming positive treatment induction of canonical marker \textit{ASNS} at $\log_2\text{FC} = +0.389$)~\cite{biziotis2023nsclc}; \texttt{GSE239688} (PC3 prostate cancer treated with $10~\mu$M canagliflozin vs. DMSO, 15,093 genes, \textit{TFPI} $\log_2\text{FC} = +0.780$)~\cite{ali2023prostate}; \texttt{GSE269208} (C4-2 prostate cancer treated with BHB vs. vehicle, 14,535 expressed genes at $\mathrm{CPM} \ge 1$)~\cite{yum2025ketone}; and \texttt{GSE270919} (Jurkat T-cell acute lymphoblastic leukemia \textit{shcontrol} vs. \textit{shBDH1}, 16,761 expressed genes signed so positive values denote intact ketolysis)~\cite{gse270919jurkat}.
+
+To quantify bioenergetic and stress remodeling directly from sparse residual predictions without ad hoc weighting distortions, six orthogonal gene modules were evaluated: OXPHOS (\textit{MT-CO1}, \textit{MT-CO2}, \textit{MT-CO3}, \textit{MT-ND1}, \textit{MT-ND2}, \textit{MT-ND4}, \textit{MT-ND4L}, \textit{MT-ND5}, \textit{MT-CYB}, \textit{MT-ATP6}), Glycolysis (\textit{SLC2A1}, \textit{HK2}, \textit{PFKP}, \textit{PFKFB3}, \textit{ALDOA}, \textit{GAPDH}, \textit{ENO1}, \textit{PKM}, \textit{LDHA}, \textit{PDK1}), Hypoxia/HIF (\textit{HIF1A}, \textit{NDRG1}, \textit{HILPDA}, \textit{VEGFA}, \textit{ADM}, \textit{BNIP3}, \textit{CA9}, \textit{EGLN3}), ISR/Arrest (\textit{CDKN1A}, \textit{DDIT4}, \textit{PPP1R15A}, \textit{ASNS}, \textit{TXNIP}, \textit{BTG1}, \textit{FOXO3}, \textit{GADD45A}, \textit{SESN2}, \textit{TRIB3}), Ribosome (\textit{RPS6}, \textit{RPS17}, \textit{RPS27A}, \textit{RPL3}, \textit{RPL12}, \textit{RPLP1}, \textit{EEF2}, \textit{EIF4A2}, \textit{EIF4E}, \textit{NPM1}), and Lipid/MYC (\textit{FASN}, \textit{ACACA}, \textit{ACLY}, \textit{SCD}, \textit{SREBF1}, \textit{HMGCR}, \textit{RPTOR}, \textit{EIF4E}, \textit{ODC1}, \textit{MYC}, \textit{CCND1}, \textit{MKI67}). Dual bioenergetic suppression was defined straightforwardly as $-(\mathrm{OXPHOS} + \mathrm{Glycolysis})$. Cohort concordance was evaluated using mean-centered residual vectors across both all shared genes and empirically significant differentially expressed genes ($p < 0.05$), together with a Connectivity Map (CMap) top-150 up/down differential score~\cite{subramanian2017cmap}, with statistical significance assessed via 1,000 two-sided/directional gene-label permutations. Pharmacogenetic phenocopy between drug residuals (\texttt{tahoe}) and CRISPR knockdowns (\texttt{rpe1}) was evaluated by Pearson correlation across 18,127 shared genes after row-wise mean centering within each perturbation block.
+
+\subsection{Human SGLT2 Structural Preparation and 3D Docking}
+Cryo-EM coordinates of the human SGLT2-MAP17 complex bound to canagliflozin (\texttt{PDB 8HDH}, 3.1~\AA)~\cite{hiraizumi2024sglt2} were obtained from RCSB PDB. Chain~A (586 protein residues plus co-crystallized canagliflozin \texttt{L3R}, 31 heavy atoms) was extracted, stripped of crystallographic waters and ancillary ions, and protonated at physiological pH~7.4 under the AMBER14 force field using OpenMM/PDBFixer (yielding 4,594 hydrogens and 903 polar hydrogen-bond donors). The five clinical SGLT2 inhibitors plus hexose substrate controls (D-glucose and 2-deoxy-D-glucose) were protonated at pH~7.4 and embedded into 3D conformers. Docking was carried out using \texttt{AutoDock Vina v1.2.7}~\cite{eberhardt2021vina} in a $22.0 \times 22.0 \times 22.0$~\AA$^3$ grid centered on the native \texttt{L3R} centroid $[60.816, 60.746, 69.909]$~\AA\ with exhaustiveness~8. Two-stage MMFF94s ligand relaxation quantified conformational strain energy, and native redocking accuracy of canagliflozin against \texttt{L3R} was measured via heavy-atom centroid shift and nearest heavy-atom root-mean-square deviation (RMSD).
+
+\section{Results}
+
+\subsection{Bioenergetic Bifurcation and Replicate Robustness in A549 Cells}
+Across the 24-compound screen in A549 NSCLC cells, metabolic perturbations partitioned into sharply distinct transcriptional phenotypes rather than collapsing onto a uniform ketogenic axis (Figure~\ref{fig:fig1}A). Rapamycin ($-0.1549$ OXPHOS, $-0.0411$ Glycolysis, $+0.1960$ Dual Drop), empagliflozin ($-0.0562$ OXPHOS, $-0.0410$ Glycolysis, $-0.0864$ Hypoxia/HIF, $-0.0695$ Ribosome), and phenformin ($-0.1482$ OXPHOS, $-0.0142$ Glycolysis) occupied the dual bioenergetic suppression quadrant. By contrast, lonidamine ($-0.0585$ Glycolysis, $-0.0836$ Ribosome) and orlistat ($-0.0129$ Glycolysis, $-0.0825$ Ribosome) suppressed glycolytic and translational genes selectively without diminishing mitochondrial transcripts. Conversely, pro-Warburg controls D-glucose ($-0.1794$ OXPHOS, $+0.0303$ Glycolysis, upregulating \textit{ENO1} and \textit{PFKFB3}) and DMOG ($-0.1693$ OXPHOS, $+0.0734$ Glycolysis, upregulating \textit{PFKFB3} and \textit{GPI}) modeled the classic Crabtree/pseudohypoxic shift of suppressed respiration coupled to induced glycolysis. Canagliflozin, sotagliflozin, ertugliflozin, and dichloroacetate produced strong OXPHOS suppression ($-0.1460$ to $-0.2023$) paired with compensatory elevation of ribosomal translation transcripts ($+0.1225$ to $+0.2075$).
+
+Single-cell replicates across four independent A549 cells ($n=4$) established high statistical reproducibility and exposed a highly significant pharmacological divergence within the gliflozin class (Figure~\ref{fig:fig1}B). Canagliflozin consistently suppressed OXPHOS ($-0.1937 \pm 0.0227$, $t = -17.08$, $p = 0.00044$) and elevated ribosomal transcripts ($+0.1323 \pm 0.0235$, $t = +11.25$, $p = 0.00151$), with similar directional stability for dichloroacetate (OXPHOS $-0.1384 \pm 0.0347$, $p = 0.0041$; Ribosome $+0.1871 \pm 0.0266$, $p = 0.00078$) and BHB (OXPHOS $-0.0806 \pm 0.0334$, $p = 0.017$; Ribosome $+0.1073 \pm 0.0506$, $p = 0.024$). By contrast, empagliflozin suppressed ribosomal transcripts across every replicate cell ($-0.0656 \pm 0.0063$, $t = -20.92$, $p = 0.00024$) while maintaining negative mean shifts in both glycolysis ($-0.0318 \pm 0.0298$) and hypoxia/HIF ($-0.0216 \pm 0.0432$).
+
+Cross-modal comparison against 12 metabolic CRISPR knockdowns across 18,127 shared genes validated the mechanistic specificity of \texttt{CellGemma} zero-shot drug predictions (Figure~\ref{fig:fig1}C). Canagliflozin ranked first of all 24 compounds in phenocopying \textit{SLC5A2} knockdown ($r = +0.3069$) alongside \textit{FASN} knockdown ($r = +0.3112$), while correlating negatively with \textit{SLC2A1}/GLUT1 knockdown ($r = -0.3609$). Empagliflozin ($r = +0.4559$), lonidamine ($r = +0.5284$), butyrate ($r = +0.4873$), orlistat ($r = +0.4810$), and phenformin ($r = +0.4343$) aligned tightly with \textit{SLC2A1}/GLUT1 knockdown. Rapamycin ranked first against \textit{MTOR} knockdown ($r = +0.2770$), metformin aligned selectively with \textit{PRKAA1} knockdown ($r = +0.3007$), sotagliflozin and ertugliflozin ranked top against \textit{PDK1} knockdown ($r = +0.2733$ and $+0.2534$), and 1,3-butanediol ($r = +0.3027$), UK-5099 ($r = +0.2938$), and BHB ($r = +0.2820$) captured the \textit{HIF1A}-knockdown axis.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/s5_fig1_a549_ketosis_screen.pdf}
+\caption{Bioenergetic screening, replicate reproducibility, and genetic target triangulation in A549 cells. (A) Mean residual $\log_2\text{FC}$ shifts across mitochondrial OXPHOS and Warburg glycolysis modules for all 24 compounds, identifying the dual suppression quadrant (rapamycin, empagliflozin, phenformin) versus compensatory Crabtree/glycolytic responses. (B) Four-cell replicate robustness ($n=4$, mean $\pm$ SD; one-sample $t$-test, $^*p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$) demonstrating divergent ribosomal remodeling between canagliflozin and empagliflozin. (C) Pearson correlation matrix ($N=18,127$ shared genes) linking A549 chemical residuals to eight metabolic CRISPR knockdowns.}
+\label{fig:fig1}
+\end{figure}
+
+\subsection{Empirical RNA-Seq Grounding and SGLT2 Structural Decoupling}
+Zero-shot model predictions were evaluated directly against wet-lab differential expression signatures from four independent GEO cancer studies using 1,000 gene-label permutations (Figure~\ref{fig:fig2}A--B and Table~\ref{tab:benchmark}). Against \texttt{GSE239688} (PC3 prostate cancer treated with $10~\mu$M canagliflozin; 13,186 shared genes, 3,934 significant at $p < 0.05$), canagliflozin matched the empirical signature significantly across every tested cancer baseline: $r_{\mathrm{sig}} = +0.1538$ in C4-2 ($p_{\mathrm{perm}} = 0.001$), $r_{\mathrm{sig}} = +0.1440$ ($\mathrm{CMap}_{150} = +0.0345$, $p_{\mathrm{perm}} = 0.001$) in matched PC3 cells, and $r_{\mathrm{sig}} = +0.1393$ ($\mathrm{CMap}_{150} = +0.0285$, highest CMap connectivity of all 24 drugs, $p_{\mathrm{perm}} = 0.001$) in A549 cells. Anti-Warburg pyruvate and glutaminolysis blockers UK-5099 ($r_{\mathrm{sig}} = +0.1418$), telaglenastat ($+0.1446$), metformin ($+0.1447$), dichloroacetate ($+0.1269$ in A549; $+0.1477$ in PC3), fenofibrate ($+0.1279$), 1,3-butanediol ($+0.1045$), and BHB ($+0.1039$) also converged on the \texttt{GSE239688} signature ($p_{\mathrm{perm}} = 0.001$), whereas empagliflozin ($r_{\mathrm{sig}} = -0.1321$ in A549; $-0.1514$ in PC3) and lonidamine ($-0.1516$) were inversely oriented, matching their divergent \textit{SLC2A1}-like vs. \textit{SLC5A2}/Complex~I mechanisms.
+
+Three additional empirical cohorts verified class-specific mechanisms across distinct tumor types (Figure~\ref{fig:fig2}B). Against \texttt{GSE269208} (C4-2 prostate cancer exposed to exogenous BHB, 483 DEGs), where Yum et al.~\cite{yum2025ketone} showed ketone supplementation represses EZH2-driven transcriptional programs, the EZH2 inhibitor tazemetostat ranked first of all 24 A549 predictions ($r_{\mathrm{sig}} = +0.1195$, $p_{\mathrm{perm}} = 0.009$), followed by the HDAC inhibitor butyrate ($r_{\mathrm{sig}} = +0.0848$, $p_{\mathrm{perm}} = 0.020$). Against \texttt{GSE239495} (A549 NSCLC $10~\mu$M canagliflozin, 999 DEGs), pyruvate transport inhibitor UK-5099 ($r_{\mathrm{sig}} = +0.0887$, $p_{\mathrm{perm}} = 0.005$), MCT1 inhibitor AZD3965 ($+0.0724$, $p_{\mathrm{perm}} = 0.012$), phenformin ($+0.0691$, $p_{\mathrm{perm}} = 0.014$), and empagliflozin ($+0.0690$, $p_{\mathrm{perm}} = 0.015$) aligned positively, whereas the high-glucose negative control D-glucose was significantly anti-concordant ($r_{\mathrm{sig}} = -0.0965$, $p_{\mathrm{perm}} = 0.004$). Against \texttt{GSE270919} (Jurkat leukemia \textit{shcontrol} vs. \textit{shBDH1}, 4,668 DEGs), endogenous ketone body BHB ranked first overall ($r_{\mathrm{sig}} = +0.0421$, $p_{\mathrm{perm}} = 0.003$; acetoacetate $+0.0344$, $p_{\mathrm{perm}} = 0.013$), whereas glycolytic inhibitors 2-deoxy-D-glucose ($-0.0577$) and lonidamine ($-0.0533$) opposed the intact-ketolysis profile ($p_{\mathrm{perm}} = 0.001$).
+
+Structure-based docking into the human SGLT2-MAP17 complex (\texttt{PDB 8HDH}) at pH~7.4 confirmed sub-angstrom geometric fidelity (Figure~\ref{fig:fig2}C and Table~\ref{tab:benchmark}). Canagliflozin redocked into the native orthosteric pocket with a binding affinity of $-12.57$~kcal/mol (conformational strain $7.32$~kcal/mol), recovering the crystallographic \texttt{L3R} pose with a centroid displacement of $0.335$~\AA\ and a nearest heavy-atom RMSD of $0.778$~\AA\ amidst key binding contacts including Ser287, Asp454, Gln457, Glu99, Phe98, and Lys321. All five clinical gliflozins (empagliflozin $-12.34$, sotagliflozin $-11.64$, dapagliflozin $-11.57$, ertugliflozin $-9.62$~kcal/mol) bound strongly compared with hexose controls D-glucose ($-6.50$~kcal/mol) and 2-deoxy-D-glucose ($-5.94$~kcal/mol). Despite virtually identical SGLT2 docking affinities between canagliflozin ($-12.57$~kcal/mol) and empagliflozin ($-12.34$~kcal/mol), their predicted intracellular transcriptional states diverged across both CRISPR phenocopy (\textit{SLC5A2}/\textit{FASN} vs. \textit{SLC2A1}) and empirical PC3 canagliflozin validation ($r_{\mathrm{sig}} = +0.1393$ vs. $-0.1321$), establishing structural-transcriptional decoupling beyond canonical SGLT2 occupancy.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/s5_fig2_empirical_geo_and_sglt2_docking.pdf}
+\caption{Four-cohort empirical RNA-seq benchmarking and 3D human SGLT2 docking. (A) Pearson correlation across $n=3,934$ differentially expressed genes ($p < 0.05$) against \texttt{GSE239688} PC3 canagliflozin ($10~\mu$M) showing top positive and negative agents across C4-2, PC3, and A549 contexts (all shown bars $p_{\mathrm{perm}} = 0.001$). (B) Mechanistic anchoring across \texttt{GSE239688}, \texttt{GSE269208}, \texttt{GSE239495}, and \texttt{GSE270919}. (C) \texttt{AutoDock Vina v1.2.7} binding affinities ($-\Delta G$) in \texttt{PDB 8HDH} separating clinical gliflozins from hexose controls alongside canagliflozin native \texttt{L3R} redocking precision.}
+\label{fig:fig2}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Permutation-tested empirical RNA-seq validation across four GEO cohorts and \texttt{PDB 8HDH} SGLT2 docking metrics.}
+\label{tab:benchmark}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllrrrr}
+\toprule
+\textbf{Cohort (Accession)} & \textbf{Perturbation Context} & \textbf{Agent} & \textbf{Shared / DEGs} & \textbf{$r_{\mathrm{sig}}$} & \textbf{$p_{\mathrm{perm}}$} & \textbf{CMap$_{150}$} & \textbf{Vina ($\Delta G$)} \\
+\midrule
+\texttt{GSE239688} (PC3+Cana) & C4-2 Prostate & Canagliflozin & 13,186 / 3,934 & $+0.1538$ & 0.001 & $+0.0269$ & $-12.57$ \\
+\texttt{GSE239688} (PC3+Cana) & PC3 Prostate & Dichloroacetate & 13,186 / 3,934 & $+0.1477$ & 0.001 & $+0.0261$ & --- \\
+\texttt{GSE239688} (PC3+Cana) & PC3 Prostate & Canagliflozin & 13,186 / 3,934 & $+0.1440$ & 0.001 & $+0.0345$ & $-12.57$ \\
+\texttt{GSE239688} (PC3+Cana) & A549 NSCLC & Metformin & 13,186 / 3,934 & $+0.1447$ & 0.001 & $+0.0243$ & --- \\
+\texttt{GSE239688} (PC3+Cana) & A549 NSCLC & Telaglenastat & 13,186 / 3,934 & $+0.1446$ & 0.001 & $+0.0268$ & --- \\
+\texttt{GSE239688} (PC3+Cana) & A549 NSCLC & Canagliflozin & 13,186 / 3,934 & $+0.1393$ & 0.001 & $+0.0285$ & $-12.57$ \\
+\texttt{GSE239688} (PC3+Cana) & A549 NSCLC & Empagliflozin & 13,186 / 3,934 & $-0.1321$ & 0.001 & $-0.0293$ & $-12.34$ \\
+\texttt{GSE269208} (C4-2+BHB) & A549 NSCLC & Tazemetostat & 10,150 / 483 & $+0.1195$ & 0.009 & $+0.0004$ & --- \\
+\texttt{GSE269208} (C4-2+BHB) & A549 NSCLC & Butyrate & 10,150 / 483 & $+0.0848$ & 0.020 & $+0.0019$ & --- \\
+\texttt{GSE239495} (A549+Cana) & A549 NSCLC & UK-5099 & 16,018 / 999 & $+0.0887$ & 0.005 & $+0.0058$ & --- \\
+\texttt{GSE239495} (A549+Cana) & A549 NSCLC & Empagliflozin & 16,018 / 999 & $+0.0690$ & 0.015 & $+0.0042$ & $-12.34$ \\
+\texttt{GSE239495} (A549+Cana) & A549 NSCLC & D-Glucose (Ctrl) & 16,018 / 999 & $-0.0965$ & 0.004 & $-0.0072$ & $-6.50$ \\
+\texttt{GSE270919} (Jurkat BDH1) & A549 NSCLC & Beta-Hydroxybutyrate & 12,013 / 4,668 & $+0.0421$ & 0.003 & $+0.0012$ & --- \\
+\texttt{GSE270919} (Jurkat BDH1) & A549 NSCLC & 2-Deoxy-D-glucose & 12,013 / 4,668 & $-0.0577$ & 0.001 & $-0.0052$ & $-5.94$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Healthy Fibroblast Sparing and LKB1-Bypass Combination Synergy}
+Cross-lineage evaluation across five cellular baselines revealed stark tumor-versus-healthy selectivity (Figure~\ref{fig:fig3}A and Table~\ref{tab:combos}). Across A549 NSCLC, C4-2 prostate cancer, and K562 leukemia single-cell profiles, SGLT2 inhibitors and ketomimetic agents triggered substantial mitochondrial OXPHOS depletion: in C4-2 cells, dapagliflozin ($-0.2920$), empagliflozin ($-0.2896$), canagliflozin ($-0.2468$), and BHB ($-0.2045$) markedly suppressed respiratory chain subunits; in K562 leukemia, dapagliflozin ($-0.5737$) and dichloroacetate ($-0.4467$) induced profound OXPHOS loss, while canagliflozin and empagliflozin combined dual suppression of OXPHOS ($-0.0783$ and $-0.1296$) and glycolysis ($-0.1062$ and $-0.0950$) with robust ISR/cell-cycle arrest activation ($+0.2615$ and $+0.1972$, led by \textit{CDKN1A}, \textit{DDIT4}, and \textit{BTG1}). Noticeably, PC3 OXPHOS predictions remained at $0.0000$ solely because the \texttt{GSE239688} processed matrix omits mitochondrially encoded \textit{MT-*} transcripts, whereas empagliflozin ($-0.1006$), phenformin ($-0.0587$), and dichloroacetate ($-0.0406$) still repressed PC3 glycolytic genes.
+
+In sharp contrast, when the exact same six agents were evaluated on non-malignant primary human dermal fibroblasts (\texttt{GSE163812}), OXPHOS module shifts remained exactly $0.0000$ across every tested agent (Table~\ref{tab:combos}). Rather than triggering bioenergetic collapse, canagliflozin ($-0.1046$ Ribosome, $-0.0269$ Glycolysis), empagliflozin ($-0.1513$ Ribosome, $-0.0554$ Glycolysis, $+0.0269$ ISR/Arrest), BHB ($-0.2263$ Ribosome), and phenformin ($-0.2193$ Ribosome) shifted healthy fibroblasts into a quiescent, translation-sparing state with cancer-versus-healthy OXPHOS selectivity advantages of $+0.1730$ for canagliflozin, $+0.1482$ for phenformin, $+0.1460$ for dichloroacetate, and $+0.1375$ for dapagliflozin in A549.
+
+Because LKB1 loss in A549 leaves ribosomal protein biogenesis active ($+0.1631$) under canagliflozin monotherapy, we tested four ketogenic drug combinations to identify cooperative checkpoint restoration (Figure~\ref{fig:fig3}B and Table~\ref{tab:combos}). Pairing canagliflozin with the mTORC1 inhibitor rapamycin generated the largest dual bioenergetic suppression of the entire 76-run study ($+0.2407$), exceeding both canagliflozin ($+0.1556$) and rapamycin ($+0.1960$) monotherapies. Canagliflozin plus rapamycin deepened OXPHOS suppression to $-0.2060$ and flipped glycolysis from $+0.0175$ to $-0.0347$ while completely extinguishing canagliflozin's $+0.1631$ ribosomal surge ($0.0000$). By contrast, pairing canagliflozin with BHB ($+0.0998$ dual drop), canagliflozin with dichloroacetate ($+0.1432$), or BHB with dichloroacetate ($+0.0752$) behaved sub-additively and left compensatory ribosomal elevation intact ($+0.1554$ to $+0.1639$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/s5_fig3_cross_lineage_and_combos.pdf}
+\caption{Cross-lineage cancer selectivity and LKB1-bypass combination synergy. (A) OXPHOS and Glycolysis module shifts across A549, C4-2, K562, PC3, and healthy human dermal fibroblasts (\texttt{GSE163812}), demonstrating complete OXPHOS sparing ($0.000$) in non-malignant cells. (B) Comparison of four drug combinations against monotherapies in LKB1-null A549 cells, highlighting cooperative OXPHOS/glycolysis collapse and ribosomal rebound abolition under canagliflozin plus rapamycin.}
+\label{fig:fig3}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Healthy fibroblast versus cancer module selectivity and A549 combination interaction analysis.}
+\label{tab:combos}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{Context} & \textbf{Treatment} & \textbf{OXPHOS} & \textbf{Glycolysis} & \textbf{Hypoxia/HIF} & \textbf{ISR/Arrest} & \textbf{Ribosome} & \textbf{Dual Drop} \\
+\midrule
+Healthy Fibroblast & Canagliflozin & $0.0000$ & $-0.0269$ & $0.0000$ & $0.0000$ & $-0.1046$ & $+0.0269$ \\
+Healthy Fibroblast & Empagliflozin & $0.0000$ & $-0.0554$ & $+0.0313$ & $+0.0269$ & $-0.1513$ & $+0.0554$ \\
+Healthy Fibroblast & Beta-Hydroxybutyrate & $0.0000$ & $0.0000$ & $+0.0354$ & $0.0000$ & $-0.2264$ & $0.0000$ \\
+K562 Leukemia & Canagliflozin & $-0.0783$ & $-0.1062$ & $0.0000$ & $+0.2615$ & $-0.0565$ & $+0.1845$ \\
+K562 Leukemia & Empagliflozin & $-0.1296$ & $-0.0950$ & $0.0000$ & $+0.1972$ & $-0.0504$ & $+0.2246$ \\
+C4-2 Prostate & Canagliflozin & $-0.2468$ & $0.0000$ & $0.0000$ & $0.0000$ & $+0.0959$ & $+0.2468$ \\
+C4-2 Prostate & Beta-Hydroxybutyrate & $-0.2045$ & $-0.0303$ & $0.0000$ & $0.0000$ & $-0.1094$ & $+0.2347$ \\
+A549 (LKB1-null) & Canagliflozin + Rapamycin & $-0.2060$ & $-0.0347$ & $+0.0283$ & $+0.0247$ & $0.0000$ & $+0.2407$ \\
+A549 (LKB1-null) & Canagliflozin + Dichloroacetate & $-0.1604$ & $+0.0171$ & $0.0000$ & $-0.0246$ & $+0.1639$ & $+0.1432$ \\
+A549 (LKB1-null) & Canagliflozin + BHB & $-0.1181$ & $+0.0183$ & $0.0000$ & $0.0000$ & $+0.1554$ & $+0.0998$ \\
+A549 (LKB1-null) & BHB + Dichloroacetate & $-0.0913$ & $+0.0161$ & $0.0000$ & $0.0000$ & $+0.1607$ & $+0.0752$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Six-Module Transcriptional Landscape and Drug-Likeness Frontier}
+Joint inspection of all six metabolic modules alongside RDKit developability descriptors separates translational oral leads from tool compounds (Figure~\ref{fig:fig4}A--B). In A549, rapamycin exhibits the strongest single-agent dual bioenergetic drop ($+0.1960$) without ribosomal rebound, but suffers poor oral drug-likeness as a 914.19~Da macrocycle ($\mathrm{QED} = 0.156$, $\mathrm{SA} = 7.193$). Similarly, orlistat displays the lowest drug-likeness ($\mathrm{QED} = 0.095$, $\mathrm{cLogP} = 6.882$). In contrast, clinically approved gliflozins occupy the favorable oral drug-like bioenergetic frontier ($\mathrm{QED} = 0.486$--$0.661$, $\mathrm{MW} = 408.88$--$450.92$~Da, zero PAINS alerts), with empagliflozin ($\mathrm{QED} = 0.529$, dual drop $+0.0971$, Hypoxia/HIF $-0.0864$) and canagliflozin ($\mathrm{QED} = 0.486$, dual drop $+0.1556$, \texttt{GSE239688} $r_{\mathrm{sig}} = +0.1393$) offering complementary anti-glycolytic and Complex~I-suppressing profiles that converge pharmacologically when paired with low-dose mTORC1 inhibition.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/s5_fig4_module_and_property_frontier.pdf}
+\caption{Multi-module metabolic profile and drug-likeness frontier across all 24 compounds. (A) Mean residual $\log_2\text{FC}$ shifts across all six evaluated biological modules in A549 cells. (B) RDKit QED versus Dual Bioenergetic Drop ($-\mathrm{OXPHOS} - \mathrm{Glycolysis}$), showing point sizes scaled by molecular weight and highlighting clinically approved oral SGLT2 inhibitors in the high-QED bioenergetic quadrant.}
+\label{fig:fig4}
+\end{figure}
+
+\section{Discussion}
+By uniting zero-shot single-cell foundation model inference with empirical human tumor RNA-seq cohorts, genome-wide CRISPR knockdown comparisons, and cryo-EM receptor docking, this study demonstrates that pharmacological SGLT2 inhibitors and ketomimetic interventions remodel tumor metabolism along distinct, genotype-dependent axes. A central mechanistic finding is that nearly identical orthosteric affinity for human SGLT2 (\texttt{PDB 8HDH}: canagliflozin $-12.57$~kcal/mol vs. empagliflozin $-12.34$~kcal/mol) produces divergent intracellular transcriptional states. Canagliflozin triggers reproducible mitochondrial OXPHOS depletion ($-0.1937 \pm 0.0227$ across four A549 cells) and matches wet-lab canagliflozin RNA-seq signatures (\texttt{GSE239688}, $p_{\mathrm{perm}} = 0.001$) as well as \textit{SLC5A2} and \textit{FASN} knockdowns, consistent with established mitochondrial Complex~I inhibition~\cite{villani2016canagliflozin,hawley2016canagliflozin}. Empagliflozin instead represses hypoxia/HIF signaling, glycolysis, and ribosomal genes while phenocopying \textit{SLC2A1}/GLUT1 knockdown ($r = +0.4559$). In parallel, the foundation model independently recovered the epigenetic ketone-EZH2 axis reported in prostate cancer (\texttt{GSE269208} BHB matching tazemetostat at $r_{\mathrm{sig}} = +0.1195$)~\cite{yum2025ketone} and linked intact \textit{BDH1} leukemic ketolysis (\texttt{GSE270919}) specifically to BHB and acetoacetate~\cite{gse270919jurkat,goupille2026aml}.
+
+Several scope boundaries and methodological limitations merit careful consideration. All chemical predictions reflect acute single-concentration exposures in isolated cellular states rather than systemic endocrine pharmacokinetics, renal glycosuria, or hepatic ketogenesis, which amplify glucose restriction and circulating BHB \textit{in vivo}. In addition, the sparse top/bottom residual structure of \texttt{CellGemma} prioritizes strong shifts ($\sim$128 genes per run) and therefore captures mitochondrial, glycolytic, ribosomal, and integrated stress modules robustly while showing zero marginal signal on lower-abundance ketolytic enzymes such as \textit{HMGCS2} and \textit{BDH1} in solid-tumor states. As observed in the \texttt{PC3} cohort (\texttt{GSE239688}), missing mitochondrial probe annotations in preprocessed public reference matrices also mask downstream \textit{MT-*} predictions in custom baselines.
+
+Scientifically and translationally, these findings establish a quantitative framework for matching metabolic regimens to tumor genetic checkpoints and minimizing host toxicity. Across five cellular contexts, clinical gliflozins and ketomimetics selectively spared non-malignant human fibroblasts from mitochondrial OXPHOS loss ($0.0000$) while eliciting cancer-specific bioenergetic stress in A549, C4-2, and K562 cells. Most importantly for precision oncology, the predictions explain why SGLT2-mediated Complex~I blockade leaves compensatory ribosomal biogenesis elevated in \textit{STK11}/LKB1-null NSCLC~\cite{gao2026lkb1} and demonstrate that co-administering rapamycin abolishes that translational rebound while maximizing dual mitochondrial and glycolytic collapse. Natural experimental next steps include measuring extracellular acidification and oxygen consumption rates (Seahorse ECAR/OCR), polysome profiling, and Bliss synergy viability matrices for canagliflozin plus rapamycin or everolimus in isogenic \textit{STK11}-deficient versus \textit{STK11}-reconstituted A549 NSCLC models, alongside BDH1/EZH2 dependency assays in prostate and leukemic organoid co-cultures.
+
+\section*{Data and Code Availability}
+All compound descriptors, preprocessed GEO summary tables, 76 local \texttt{CellGemma} residual caches, \texttt{AutoDock Vina v1.2.7} receptor/ligand structures and docked poses for \texttt{PDB 8HDH}, post-analysis scorecards, and manuscript plotting scripts are archived in the accompanying study repository.
+
+\bibliographystyle{unsrtnat}
+\bibliography{study5_references}
+
+\end{document}

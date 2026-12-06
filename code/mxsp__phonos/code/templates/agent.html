@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="{{ g.lang | default('en') }}" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Copilot · Phonos</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='fonts/inter.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/brutalist.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/agent.css') }}">
+</head>
+<body class="agent-page-body{{ ' is-embedded' if request.args.get('embed') == '1' }}" data-page="agent" data-agent-mode="page"
+      data-embedded="{{ '1' if request.args.get('embed') == '1' else '0' }}"
+      data-csrf="{{ csrf_token }}"
+      data-user-id="{{ current_user.id or '' }}"
+      data-username="{{ current_user.username or '' }}"
+      data-is-admin="{{ '1' if current_user.is_admin else '0' }}">
+    {% if request.args.get('embed') != '1' %}{% include '_beta_banner.html' %}{% endif %}
+
+    <header class="agent-page-header"{% if request.args.get('embed') == '1' %} hidden{% endif %}>
+        <a class="agent-brand" href="{{ url_for('dashboard') }}">
+            <img src="{{ url_for('static', filename='logo-small.png') }}" alt="" width="26" height="26">
+            <span>Phonos</span>
+            <span class="agent-brand-sep">/</span>
+            <strong>Copilot</strong>
+        </a>
+        <nav class="agent-page-nav" aria-label="Assistant navigation">
+            <a href="{{ url_for('dashboard') }}">Back to workspace</a>
+            <a href="/custom-models">Models &amp; Endpoints</a>
+            <a href="{{ url_for('notebook_page') }}">Notebook</a>
+            <a href="{{ url_for('analytics') }}">3D Analytics</a>
+            {% if current_user.is_admin %}
+            <a href="/admin/accounts">Accounts &amp; Updates</a>
+            {% endif %}
+        </nav>
+        <div class="agent-page-user">
+            <span class="agent-pill">{{ current_user.username or 'User' }}</span>
+            <a class="agent-pill is-link" href="{{ url_for('logout') }}">Sign out</a>
+        </div>
+    </header>
+
+    <main id="phonos-agent-root" class="agent-page-root" aria-live="polite">
+        <noscript>Phonos Copilot needs JavaScript. Enable it and reload this page.</noscript>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/clipboard-polyfill.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/agent-context.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/agent.js') }}" defer></script>
+{% include '_phonos_shell.html' %}
+</body>
+</html>

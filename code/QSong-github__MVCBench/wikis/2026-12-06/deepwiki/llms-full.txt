@@ -1,0 +1,3662 @@
+# Page: MVCBench Overview
+
+# MVCBench Overview
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [README.md](README.md)
+- [docs/index.html](docs/index.html)
+- [docs/static/images/Fig1.png](docs/static/images/Fig1.png)
+
+</details>
+
+
+
+**MVCBench** is a systematic benchmarking framework designed to evaluate how molecular and gene representation choices impact the prediction of drug-induced cellular phenotypes. By leveraging nearly **1.1 million drug-induced profiles** from transcriptomic and high-content imaging resources, it provides a rigorous environment for developing "Virtual Cell" models that can predict multi-view biological responses to chemical perturbations [`README.md:1-17`]().
+
+The repository provides the necessary tools to train and evaluate models across three distinct tasks: transcriptomic response prediction, morphological phenotype prediction, and multimodal joint modeling.
+
+### Scientific Goals and Benchmarking Philosophy
+
+MVCBench is motivated by the need to understand the "performance asymmetry" between different biological modalities. The benchmark follows a progressive evaluation logic:
+1.  **Chemical Focus:** Evaluating how different molecular encoders (e.g., ECFP4 vs. UniMolV2) capture structural information relevant to cellular changes.
+2.  **Biological Focus:** Evaluating how gene representations (e.g., scGPT, Geneformer) act as biological priors for perturbation response.
+3.  **Multimodal Virtual Cell:** Investigating how integrating transcriptomic and morphological signals improves overall predictive accuracy.
+
+For a deep dive into the biological motivation and the 1.1M-profile dataset, see [Project Background and Scientific Goals](#1.1).
+
+### Key Findings
+*   **Modality Asymmetry:** Advanced 3D-aware molecular representations significantly improve morphological prediction but offer marginal gains for transcriptomic responses compared to classical fingerprints [`README.md:26-27`]().
+*   **Task Specificity:** Task-specific gene representations often outperform general-purpose single-cell foundation models (scFMs) in perturbation-response tasks [`README.md:28-29`]().
+*   **Multimodal Synergy:** Joint optimization across modalities consistently outperforms single-modality models by capturing orthogonal biological signals [`README.md:30-31`]().
+
+### System Architecture and Code Entities
+
+The following diagram illustrates how the natural language concepts of the benchmark map to specific classes and components within the `src/` directory.
+
+**MVCBench Component Mapping**
+```mermaid
+graph TD
+    subgraph "Natural Language Space"
+        A["Transcriptomic Task"]
+        B["Morphological Task"]
+        C["Multimodal Task"]
+        D["Molecular Reps"]
+        E["Gene Reps"]
+    end
+
+    subgraph "Code Entity Space (src/)"
+        A -->|executes| T1["train_gene.py"]
+        B -->|executes| T2["train_image.py"]
+        C -->|executes| T3["train_mvc.py"]
+        
+        T1 & T2 -->|instantiates| M1["VCModel (models.py)"]
+        T3 -->|instantiates| M2["MVCModel (models.py)"]
+        
+        T1 & T2 & T3 -->|loads| DS["get_datasets (dataset.py)"]
+        DS -->|references| CFG["DATASET_FILES (configs.py)"]
+        
+        M1 & M2 -->|initializes| BASE["BaseModel (models.py)"]
+    end
+
+    subgraph "Data Space"
+        D -->|maps to| MR["Molecular_representations/"]
+        E -->|maps to| GR["Gene_representations/"]
+    end
+```
+Sources: [`README.md:16-31`](), [`src/models.py:12-25`](), [`src/dataset.py:166-180`](), [`src/configs.py:14-25`]().
+
+### Repository Organization
+
+The repository is structured to separate core logic from execution scripts and example workflows:
+
+*   **`src/`**: The core library containing `models.py` (neural network architectures), `dataset.py` (HDF5 loading), `trainer.py` (training loops), and `metrics.py` (PCC, RMSE, and Systema metrics).
+*   **`scripts/`**: Shell scripts for running large-scale batch experiments across different representation combinations.
+*   **`examples/`**: Jupyter notebooks for pre-computing embeddings from raw SMILES or gene expression data.
+*   **`docs/`**: Static assets and HTML for the project website.
+
+The following diagram traces the data flow from raw inputs to evaluated metrics.
+
+**Data Flow and Logic Execution**
+```mermaid
+graph LR
+    subgraph "Input Processing"
+        SMILES["SMILES Strings"] -->|Get_Molecular_Embedding.ipynb| MOL_EMB["Molecular Embeddings"]
+        GE["Gene Expression"] -->|Get_STATE_Embedding.ipynb| GENE_EMB["Gene Embeddings"]
+    end
+
+    subgraph "Core Training Pipeline"
+        MOL_EMB & GENE_EMB --> DS["BaseDataset (dataset.py)"]
+        DS --> TRAIN["Trainer._compute_loss (trainer.py)"]
+        TRAIN --> MODEL["VCModel / MVCModel (models.py)"]
+    end
+
+    subgraph "Evaluation"
+        MODEL --> METRICS["compute_all_metrics (metrics.py)"]
+        METRICS -->|Calculates| PCC["get_pcc"]
+        METRICS -->|Calculates| SYS["Systema Metrics"]
+    end
+```
+Sources: [`src/trainer.py:54-72`](), [`src/metrics.py:20-45`](), [`src/dataset.py:20-40`]().
+
+### Quick Start and Setup
+To begin using the benchmark, users must set the `VCBENCH_DATA_ROOT` environment variable and install dependencies from `requirements.txt`. Detailed setup instructions and repository layout can be found in [Repository Structure and Quick Start](#1.2).
+
+---
+**Child Pages:**
+*   [Project Background and Scientific Goals](#1.1)
+*   [Repository Structure and Quick Start](#1.2)
+
+---
+
+# Page: Project Background and Scientific Goals
+
+# Project Background and Scientific Goals
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [README.md](README.md)
+- [docs/index.html](docs/index.html)
+
+</details>
+
+
+
+The primary objective of **MVCBench** is to provide a systematic framework for evaluating how different representation methods impact the prediction of drug-induced cellular phenotypes. By leveraging a massive dataset of 1.1 million profiles, the project aims to bridge the gap between chemical space and biological response across multiple modalities, specifically transcriptomics (gene expression) and morphology (high-content imaging) [README.md:14-17]().
+
+### Biological Motivation and Dataset
+
+A "Virtual Cell" is a computational model capable of predicting how a cell will respond to a specific drug treatment. In MVCBench, this response is captured through two orthogonal modalities:
+1.  **Transcriptomic Modality:** Measured via L1000 or RNA-seq, representing the gene expression state [README.md:124-126]().
+2.  **Morphological Modality:** Measured via CellProfiler features from Cell Painting images, representing the structural state of the cell [README.md:124-126]().
+
+The benchmark utilizes a large-scale collection of approximately **1.1 million drug-induced profiles** [README.md:16-17](). This includes:
+*   **Transcriptomic Data:** 5 major datasets including LINCS2020 and the 100-million-profile Tahoe dataset [docs/index.html:143-145]().
+*   **Morphological Data:** 3 datasets including BBBC047 and cpg0016 [docs/index.html:143-145]().
+*   **Multimodal Paired Data:** Profiles where both gene expression and imaging features are available for the same drug-cell combination [docs/index.html:128-131]().
+
+### Scientific Goals and Progressive Evaluation Logic
+
+MVCBench implements a three-part progressive evaluation logic designed to isolate the contributions of different representation components [docs/index.html:143-146]().
+
+#### 1. Chemical Focus (Task 1)
+This stage evaluates **Molecular Representation Methods**. The goal is to determine how well chemical structure encoders (e.g., KPGT, UniMol, ECFP4) can predict biological outcomes when the biological starting state is held constant [README.md:26-27]().
+*   **Implementation:** Uses `VCModel` with a fixed "Default" gene encoder [src/models.py:38-40]().
+*   **Key Question:** Does a 3D-aware molecular encoder predict phenotypes better than a 2D fingerprint?
+
+#### 2. Biological Focus (Task 2)
+This stage evaluates **Gene Representation Methods** (Single-cell Foundation Models or scFMs). It investigates how the initial state representation of a cell affects the accuracy of predicted drug responses [README.md:28-29]().
+*   **Implementation:** Uses `VCModel` with a fixed molecular encoder (typically ECFP4) while swapping gene encoders like Geneformer or scGPT [scripts/run_gene_batch.sh:31-35]().
+*   **Key Question:** Do general-purpose foundation models outperform task-specific gene representations in perturbation tasks?
+
+#### 3. Multimodal Virtual Cell (Task 3)
+The final stage focuses on the holistic construction of a virtual cell that predicts both modalities simultaneously [README.md:30-31]().
+*   **Implementation:** Uses the `MVCModel`, which features dual encoders, a fusion layer, and dual decoders [src/models.py:101-110]().
+*   **Key Question:** Does joint optimization of transcriptomic and morphological signals lead to better predictive performance than single-modality models?
+
+### System Mapping: From Scientific Goals to Code Entities
+
+The following diagram maps the high-level benchmarking tasks to the specific Python classes and scripts responsible for their execution.
+
+**Scientific Task to Code Mapping**
+```mermaid
+graph TD
+    subgraph "Scientific_Goals"
+        G1["Task 1: Chemical Focus"]
+        G2["Task 2: Biological Focus"]
+        G3["Task 3: Multimodal Virtual Cell"]
+    end
+
+    subgraph "Code_Entity_Space"
+        M1["VCModel (Single Modality)"]
+        M2["MVCModel (Dual Modality)"]
+        S1["train_gene.py / train_image.py"]
+        S2["train_mvc.py"]
+    end
+
+    G1 -->|uses| M1
+    G2 -->|uses| M1
+    G3 -->|uses| M2
+
+    M1 -->|executed_by| S1
+    M2 -->|executed_by| S2
+
+    subgraph "Logic_Flow"
+        S1 -->|imports| C1["BaseModel (src/models.py)"]
+        S2 -->|imports| C2["MVCModel (src/models.py)"]
+    end
+```
+**Sources:** [src/models.py:38-40](), [src/models.py:101-105](), [scripts/run_gene_batch.sh:25-35]()
+
+### Data Flow and Model Interaction
+
+The benchmarking logic relies on a standardized data flow where molecular and biological embeddings are fused to predict a "Target State."
+
+**MVCBench Data Flow Architecture**
+```mermaid
+flowchart LR
+    subgraph "Input_Representations"
+        direction TB
+        Mol["Molecule Embedding (e.g., KPGT)"]
+        Gene["Gene Embedding (e.g., scGPT)"]
+    end
+
+    subgraph "Model_Logic"
+        direction TB
+        Adapter["DrugAdapter (src/models.py)"]
+        Fusion["FusionLayer (src/models.py)"]
+        Decoder["Decoder (src/models.py)"]
+    end
+
+    Mol --> Adapter
+    Gene --> Fusion
+    Adapter --> Fusion
+    Fusion --> Decoder
+    Decoder --> Output["Predicted Phenotype (Δ State)"]
+
+    subgraph "Evaluation_Metrics"
+        direction TB
+        PCC["get_pcc (src/metrics.py)"]
+        RMSE["get_rmse (src/metrics.py)"]
+        CPS["Systema (src/metrics.py)"]
+    end
+
+    Output --> PCC
+    Output --> RMSE
+    Output --> CPS
+```
+**Sources:** [src/models.py:65-75](), [src/metrics.py:11-25](), [src/trainer.py:72-85]()
+
+### Key Technical Components
+
+| Component | Code Entity | Description |
+| :--- | :--- | :--- |
+| **Molecule Encoder** | `self.drug_adapter` | A `nn.Sequential` MLP that maps molecular embeddings to the latent space [src/models.py:53-57](). |
+| **Gene Encoder** | `self.gene_encoder` | A linear layer or precomputed embedding map for the initial cell state [src/models.py:48-51](). |
+| **Prediction Head** | `self.decoder` | An MLP that projects fused embeddings back to the feature space (e.g., 978 landmark genes) [src/models.py:59-63](). |
+| **Loss Function** | `_compute_loss` | Standardized MSE loss calculation between predicted and actual drug-induced changes [src/trainer.py:72-85](). |
+
+**Sources:** [src/models.py:38-75](), [src/trainer.py:72-85]()
+
+---
+
+# Page: Repository Structure and Quick Start
+
+# Repository Structure and Quick Start
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [LICENSE](LICENSE)
+- [README.md](README.md)
+- [requirements.txt](requirements.txt)
+
+</details>
+
+
+
+This page provides a technical overview of the MVCBench codebase organization, environment configuration, and execution entry points. MVCBench is designed as a modular framework for evaluating molecular and gene representations in predicting drug-induced cellular phenotypes.
+
+## Repository Layout
+
+The repository is organized to separate core library logic from execution scripts and documentation.
+
+| Directory | Description |
+| :--- | :--- |
+| `src/` | Core Python library containing model architectures, dataset loaders, trainers, and evaluation metrics. |
+| `scripts/` | Shell scripts for automating large-scale batch benchmarking across different tasks. |
+| `examples/` | Jupyter notebooks demonstrating pre-processing workflows, such as extracting molecular and gene embeddings. |
+| `docs/` | Static website assets, including high-level documentation and benchmark result figures. |
+| `data/` | (User-created) Default location for datasets and precomputed embeddings. |
+
+### System Data Flow and Component Mapping
+
+The following diagram illustrates how natural language tasks map to specific code entities and how data flows through the system components.
+
+**MVCBench Component Interaction Diagram**
+```mermaid
+graph TD
+    subgraph "Natural Language Space"
+        Task1["Transcriptomic Prediction"]
+        Task2["Morphological Prediction"]
+        Task3["Multimodal Virtual Cell"]
+    end
+
+    subgraph "Code Entity Space (src/)"
+        TG["train_gene.py"]
+        TI["train_image.py"]
+        TM["train_mvc.py"]
+        
+        DS["dataset.py: MVCDataset / BaseDataset"]
+        MDL["models.py: VCModel / MVCModel"]
+        TRN["trainer.py: Trainer"]
+        MTR["metrics.py: compute_all_metrics"]
+    end
+
+    Task1 --> TG
+    Task2 --> TI
+    Task3 --> TM
+
+    TG & TI & TM --> DS
+    TG & TI --> MDL
+    TM --> MDL
+    
+    TG & TI & TM --> TRN
+    TRN --> MTR
+    
+    subgraph "Data Storage"
+        ENV["VCBENCH_DATA_ROOT"]
+        H5["HDF5 Profiles"]
+        PKL["Pickle Embeddings"]
+    end
+
+    DS -.-> ENV
+    ENV --> H5
+    ENV --> PKL
+```
+Sources: `README.md` [1-32](), `src/dataset.py` [1-50](), `src/models.py` [1-40]()
+
+---
+
+## Environment Setup
+
+### 1. Dependency Installation
+MVCBench requires Python 3.11+ and specific versions of bioinformatics and deep learning libraries to ensure experimental reproducibility. Key dependencies include `torch`, `anndata`, `scanpy`, and `rdkit`.
+
+```bash
+pip install -r requirements.txt
+```
+Sources: `requirements.txt` [1-26]()
+
+### 2. Data Root Configuration
+The framework uses an environment variable `VCBENCH_DATA_ROOT` to locate datasets and molecular/gene representations. This allows the code to remain portable across different storage environments.
+
+The system looks for data in the following priority:
+1. The value of the `VCBENCH_DATA_ROOT` environment variable.
+2. A local `./data` directory relative to the execution path.
+
+**Example Setup:**
+```bash
+export VCBENCH_DATA_ROOT="/path/to/your/mvcbench_data"
+```
+Sources: `src/configs.py` [100-115]() (Note: Reference to path resolution logic)
+
+---
+
+## Core Execution Entry Points
+
+MVCBench provides three main entry-point scripts in the root directory, each corresponding to a specific benchmark task.
+
+### 1. Transcriptomic Prediction (`train_gene.py`)
+Predicts gene expression changes (965-1000 Landmark genes) induced by drug perturbations.
+
+*   **Model:** Uses `VCModel` with a `gene` decoder.
+*   **Key Argument:** `--gene_encoder_type` (e.g., `Default`, `Geneformer`, `scGPT`).
+*   **Usage:**
+```bash
+python train_gene.py --dataset LINCS2020 --molecule_feature ECFP4 --gene_encoder_type Default
+```
+Sources: `train_gene.py` [1-50]()
+
+### 2. Morphological Prediction (`train_image.py`)
+Predicts morphological feature changes (CellProfiler features) induced by drug perturbations.
+
+*   **Model:** Uses `VCModel` with an `image` decoder.
+*   **Key Argument:** `--image_encoder_type` (typically `Default` for precomputed CP features).
+*   **Usage:**
+```bash
+python train_image.py --dataset cpg0016 --molecule_feature KPGT --image_encoder_type Default
+```
+Sources: `train_image.py` [1-50]()
+
+### 3. Multimodal Virtual Cell (`train_mvc.py`)
+Simultaneously predicts both transcriptomic and morphological responses using a joint latent space.
+
+*   **Model:** Uses `MVCModel` (Dual encoders + Fusion layer + Dual decoders).
+*   **Usage:**
+```bash
+python train_mvc.py --dataset MVC_BBBC047 --molecule_feature UniMolV2
+```
+Sources: `train_mvc.py` [1-50]()
+
+---
+
+## Automated Batch Benchmarking
+
+The `scripts/` directory contains shell scripts to automate the evaluation of multiple representation combinations.
+
+| Script | Purpose |
+| :--- | :--- |
+| `run_gene_batch.sh` | Sweeps through molecular features and gene encoders for transcriptomic tasks. |
+| `run_image_batch.sh` | Evaluates molecular representations on morphological datasets (cpg0016, BBBC). |
+| `run_mvc_batch.sh` | Executes the multimodal training pipeline across different feature sets. |
+
+**Internal Logic Flow for Batch Scripts:**
+```mermaid
+graph LR
+    subgraph "Execution Loop"
+        SH["run_gene_batch.sh"] --> |"Loop Datasets"| D["LINCS, BBBC..."]
+        D --> |"Loop Mol Features"| M["ECFP4, KPGT, UniMol..."]
+        M --> |"Loop Gene Encoders"| G["Default, scGPT, UCE..."]
+    end
+    
+    subgraph "Python Invocation"
+        G --> PY["python train_gene.py"]
+    end
+    
+    subgraph "Output Management"
+        PY --> LOG["logs/dataset_mol_gene.log"]
+        PY --> RES["results/dataset/"]
+    end
+```
+Sources: `scripts/run_gene_batch.sh` [1-60](), `scripts/run_image_batch.sh` [1-40](), `scripts/run_mvc_batch.sh` [1-40]()
+
+---
+
+# Page: Core Architecture
+
+# Core Architecture
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [src/configs.py](src/configs.py)
+- [src/dataset.py](src/dataset.py)
+- [src/metrics.py](src/metrics.py)
+- [src/models.py](src/models.py)
+- [src/trainer.py](src/trainer.py)
+- [src/utils.py](src/utils.py)
+
+</details>
+
+
+
+The `src/` library provides a modular framework for predicting drug-induced cellular phenotypes. The architecture is designed to handle single-modality predictions (Transcriptomics or Morphology) and multimodal integration (Multimodal Virtual Cell). It follows a standard deep learning pipeline: configuration-driven data loading, modular neural network components, and a unified trainer with specialized biological metrics.
+
+### System Data Flow
+
+The following diagram illustrates how a raw dataset is transformed into predictions through the core components.
+
+**Data to Prediction Pipeline**
+```mermaid
+graph TD
+    subgraph "Data Space"
+        HDF["HDF5 Files"]
+        PICKLE["Embedding Pickles"]
+    end
+
+    subgraph "Code Entity Space: src/dataset.py"
+        GP["get_data_path()"]
+        LH["load_from_HDF()"]
+        GD["get_datasets()"]
+        DS["BaseDataset / MVCDataset"]
+    end
+
+    subgraph "Code Entity Space: src/models.py"
+        VC["VCModel (Single)"]
+        MVC["MVCModel (Multi)"]
+    end
+
+    subgraph "Code Entity Space: src/trainer.py"
+        TR["Trainer class"]
+        CL["_compute_loss()"]
+    end
+
+    HDF --> GP
+    GP --> LH
+    LH --> GD
+    PICKLE --> GD
+    GD --> DS
+    DS --> TR
+    TR --> CL
+    CL --> VC
+    CL --> MVC
+```
+**Sources:** [src/dataset.py:54-179](), [src/trainer.py:9-91](), [src/configs.py:43-65]()
+
+---
+
+### Neural Network Models (VCModel and MVCModel)
+The architecture utilizes two primary model classes defined in `src/models.py`. Both inherit from `BaseModel`, which provides standardized Xavier weight initialization [src/models.py:5-9]().
+
+*   **VCModel**: Designed for single-modality tasks. It uses an `encoder` to process the control state and a `drug_adapter` to process molecular features. The resulting latent vectors are concatenated and passed through a `decoder` to predict the perturbed state [src/models.py:10-51]().
+*   **MVCModel**: Designed for multimodal tasks. It features dual encoders (`enc_cp` for images, `enc_ge` for genes) and a shared `fusion` layer that integrates both modalities with the drug embedding before decoding back into dual outputs [src/models.py:53-110]().
+
+For details, see [Neural Network Models (VCModel and MVCModel)](#2.1).
+
+**Sources:** [src/models.py:10-110]()
+
+---
+
+### Dataset Loading and Data Splitting
+The data pipeline is centralized in `src/dataset.py` and managed by the `get_datasets()` factory function [src/dataset.py:54-179](). 
+
+*   **Registries**: `src/configs.py` maintains `DATASET_FILES` and `EMBEDDING_FILES` to map logical names (e.g., "LINCS", "ECFP4") to physical disk paths [src/configs.py:6-41]().
+*   **Splitting Strategies**: The system supports `random_split`, `smiles_split` (Chemical Focus), and `cells_split` (Biological Focus) via `split_data` and `split_data_cid` utilities [src/dataset.py:71-74]().
+*   **Centroid Computation**: During loading, the system calculates a `centroid` (mean of the training target profiles), which is essential for calculating Systema metrics during evaluation [src/dataset.py:99-121]().
+
+For details, see [Dataset Loading and Data Splitting](#2.2).
+
+**Sources:** [src/dataset.py:54-179](), [src/configs.py:6-65]()
+
+---
+
+### Training Loop and Checkpointing (Trainer)
+The `Trainer` class in `src/trainer.py` abstracts the training logic to support both single and multimodal tasks via a `task_type` dispatch mechanism [src/trainer.py:9-14]().
+
+| Feature | Single Modality (`gene`/`image`) | Multimodal (`mvc`) |
+| :--- | :--- | :--- |
+| **Input** | Control Profile + Drug [src/trainer.py:81]() | Image(Ctrl) + Gene(Ctrl) + Drug [src/trainer.py:66]() |
+| **Loss Function** | MSE Loss [src/trainer.py:82]() | Composite MSE (Image + Gene) [src/trainer.py:69]() |
+| **Data Source** | `BaseDataset` (Tuple) [src/trainer.py:74]() | `MVCDataset` (Dict) [src/trainer.py:56]() |
+
+For details, see [Training Loop and Checkpointing (Trainer)](#2.3).
+
+**Sources:** [src/trainer.py:9-91]()
+
+---
+
+### Metrics and Evaluation Utilities
+Evaluation is performed using both raw statistical measures and biology-specific "Systema" metrics.
+
+**Metric Mapping: Natural Language to Code**
+```mermaid
+graph LR
+    subgraph "Natural Language Space"
+        PCC["Pearson Correlation"]
+        RMSE["Root Mean Square Error"]
+        SYS["Systema Metrics"]
+        DPC["Delta from Centroid"]
+    end
+
+    subgraph "Code Entity Space: src/metrics.py"
+        F1["get_pcc()"]
+        F2["get_rmse()"]
+        F3["compute_all_metrics()"]
+    end
+
+    subgraph "Code Entity Space: src/utils.py"
+        U1["calculate_pcc_per_sample()"]
+        U2["calculate_rmse_per_sample()"]
+    end
+
+    PCC --> F1
+    PCC --> U1
+    RMSE --> F2
+    RMSE --> U2
+    SYS --> F3
+    DPC --> F3
+```
+**Sources:** [src/metrics.py:6-63](), [src/utils.py:39-110]()
+
+*   **Raw Metrics**: Standard `get_pcc` and `get_rmse` functions operate on the raw predicted vs. true expression values [src/metrics.py:6-30]().
+*   **Systema Metrics**: These metrics measure the "direction of change" by subtracting the training `centroid` from both the predicted and true values before calculating PCC/RMSE [src/metrics.py:52-61]().
+
+For details, see [Metrics and Evaluation Utilities](#2.4).
+
+**Sources:** [src/metrics.py:1-63](), [src/utils.py:39-110]()
+
+---
+
+# Page: Neural Network Models (VCModel and MVCModel)
+
+# Neural Network Models (VCModel and MVCModel)
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [src/models.py](src/models.py)
+
+</details>
+
+
+
+This page provides a technical deep dive into the neural network architectures implemented in `src/models.py`. These models are designed to predict cellular phenotypic responses (transcriptomic or morphological) following drug perturbation by integrating baseline cellular states with molecular representations.
+
+## Overview of Model Hierarchy
+
+The codebase utilizes a modular inheritance structure to ensure consistent weight initialization across different architectures.
+
+| Class | Purpose | Modality |
+| :--- | :--- | :--- |
+| `BaseModel` | Mixin for weight initialization logic. | N/A |
+| `VCModel` | Single-modality Virtual Cell model. | Transcriptomic **OR** Morphological |
+| `MVCModel` | Multimodal Virtual Cell model. | Transcriptomic **AND** Morphological |
+
+### Weight Initialization (`BaseModel`)
+The `BaseModel` class [src/models.py:5-9]() serves as the parent for all predictive models. it implements a `_init_weights` method that applies **Xavier Uniform** initialization [src/models.py:8-8]() to all `nn.Linear` layers within the network. This initialization is triggered during instantiation via `self.apply(self._init_weights)` [src/models.py:44-44](), [src/models.py:95-95]().
+
+**Sources:**
+- [src/models.py:5-9]()
+- [src/models.py:44-44]()
+- [src/models.py:95-95]()
+
+---
+
+## VCModel: Single-Modality Prediction
+
+The `VCModel` (Virtual Cell Model) [src/models.py:10-51]() is the primary architecture for Task 1 (Chemical Focus) and Task 2 (Biological Focus). It follows an encoder-adapter-decoder pattern to fuse biological context with chemical information.
+
+### Architecture Components
+1.  **Encoder**: A `nn.Sequential` block [src/models.py:17-24]() that processes the baseline cellular state (e.g., control gene expression or control CellProfiler features). It utilizes Linear layers, BatchNorm, ReLU activation, and Dropout.
+2.  **Drug Embedding Adapter**: A dedicated MLP [src/models.py:27-32]() that projects high-dimensional molecular features (e.g., ECFP4, UniMol) into a 512-dimensional latent space.
+3.  **Decoder**: A final MLP [src/models.py:36-42]() that takes the concatenated vector of the biological latent and drug latent (total 1024 dimensions) [src/models.py:35-37]() and predicts the perturbed state.
+
+### VCModel Data Flow
+The following diagram illustrates the flow from input features to the predicted phenotype.
+
+**Diagram: VCModel Forward Pass Logic**
+```mermaid
+graph TD
+    subgraph "Input Space"
+        X["baseline_state (x)"]
+        D["molecule_features (drug_feat)"]
+    end
+
+    subgraph "src/models.py: VCModel"
+        ENC["encoder (nn.Sequential)"]
+        ADP["drug_adapter (nn.Sequential)"]
+        CAT["torch.cat (dim=1)"]
+        DEC["decoder (nn.Sequential)"]
+    end
+
+    X --> ENC
+    D --> ADP
+    ENC -->|"z (512)"| CAT
+    ADP -->|"d (512)"| CAT
+    CAT -->|"z_combined (1024)"| DEC
+    DEC -->|"Output (n_genes/n_images)"| P["Predicted Phenotype"]
+```
+
+**Sources:**
+- [src/models.py:10-42]()
+- [src/models.py:46-51]()
+
+---
+
+## MVCModel: Multimodal Virtual Cell
+
+The `MVCModel` [src/models.py:53-110]() is designed for Task 3, where the goal is to predict both transcriptomic (GE) and morphological (CP) responses simultaneously. It employs a "Late Latent Fusion" strategy.
+
+### Architecture Components
+*   **Dual Encoders**: Separate pathways for image features (`enc_cp`) [src/models.py:59-64]() and gene expression features (`enc_ge`) [src/models.py:67-72](). Both output 512-dimensional vectors.
+*   **Drug Adapter**: Identical to the `VCModel` adapter, projecting molecular features to 512 dimensions [src/models.py:75-80]().
+*   **Fusion Layer**: A bottleneck layer [src/models.py:84-89]() that accepts the concatenated tri-modal input (512 CP + 512 GE + 512 Drug = 1536 dimensions) [src/models.py:83-85]() and compresses it into a shared `n_latent` space (default 1024).
+*   **Dual Decoders**: Two independent linear heads (`dec_cp`, `dec_ge`) [src/models.py:92-93]() that branch out from the shared fusion latent to reconstruct the specific modalities.
+
+### MVCModel Data Flow
+The `forward` method [src/models.py:97-110]() manages the parallel processing of modalities before merging them for the joint prediction.
+
+**Diagram: MVCModel Late Latent Fusion**
+```mermaid
+graph TD
+    subgraph "Input Space"
+        CP_IN["x_cp (CellProfiler)"]
+        GE_IN["x_ge (Gene Expression)"]
+        DRUG_IN["drug_feat (Molecular)"]
+    end
+
+    subgraph "src/models.py: MVCModel"
+        ENC_CP["enc_cp (nn.Sequential)"]
+        ENC_GE["enc_ge (nn.Sequential)"]
+        ADP["drug_adapter (nn.Sequential)"]
+        FUSE["fusion (nn.Sequential)"]
+        DEC_CP["dec_cp (nn.Linear)"]
+        DEC_GE["dec_ge (nn.Linear)"]
+    end
+
+    CP_IN --> ENC_CP
+    GE_IN --> ENC_GE
+    DRUG_IN --> ADP
+
+    ENC_CP -->|"z_cp (512)"| FUSE
+    ENC_GE -->|"z_ge (512)"| FUSE
+    ADP -->|"z_drug (512)"| FUSE
+
+    FUSE -->|"latent (n_latent)"| DEC_CP
+    FUSE -->|"latent (n_latent)"| DEC_GE
+
+    DEC_CP --> P_CP["pred_cp"]
+    DEC_GE --> P_GE["pred_ge"]
+```
+
+**Sources:**
+- [src/models.py:53-95]()
+- [src/models.py:97-110]()
+
+---
+
+## Implementation Details
+
+### Latent Dimensions and Hyperparameters
+The models use fixed intermediate dimensions for the adapters and encoders to maintain consistency across different molecule feature types (e.g., ECFP4 vs. UniMol).
+
+| Parameter | Default Value | Description |
+| :--- | :--- | :--- |
+| `n_latent` | 1024 | The size of the joint representation before final decoding [src/models.py:11, 55](). |
+| `n_en_hidden` | [512] | Hidden layer sizes for the biological encoders [src/models.py:11](). |
+| `dropout` | 0.2 | Dropout rate applied after activation functions [src/models.py:12, 55](). |
+| `LeakyReLU` | 0.1 | Negative slope used in the decoder/fusion blocks [src/models.py:39, 87](). |
+
+### Forward Pass Signatures
+*   **VCModel**: `forward(x, drug_feat)` returns a single Tensor of shape `(batch, n_output_features)` [src/models.py:46-51]().
+*   **MVCModel**: `forward(x_cp, x_ge, drug_feat)` returns a tuple of Tensors `(pred_cp, pred_ge)` [src/models.py:97-110]().
+
+**Sources:**
+- [src/models.py:11-12]()
+- [src/models.py:39-39]()
+- [src/models.py:55-55]()
+- [src/models.py:87-87]()
+
+---
+
+# Page: Dataset Loading and Data Splitting
+
+# Dataset Loading and Data Splitting
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [src/configs.py](src/configs.py)
+- [src/dataset.py](src/dataset.py)
+
+</details>
+
+
+
+This page documents the data infrastructure of MVCBench, specifically the logic for resolving file paths, loading heterogeneous biological data from HDF5 containers, and implementing specialized splitting strategies for drug-induced phenotype prediction. The system is designed to handle single-modality (Transcriptomic or Morphological) and multimodal (MVC) datasets interchangeably through a unified factory pattern.
+
+## Data Configuration and Path Routing
+
+The configuration system in `src/configs.py` serves as a central registry for dataset locations and molecular embedding files. It uses environment variables to anchor the data root and provides a routing function to resolve dataset names into absolute filesystem paths.
+
+### Dataset and Embedding Registries
+The `DATASET_FILES` dictionary maps logical dataset names (e.g., `LINCS`, `BBBC036_Gene`) to specific HDF5 files [src/configs.py:6-25](). Similarly, `EMBEDDING_FILES` maps molecular feature types (e.g., `ECFP4`, `UniMolV2`) to their respective precomputed pickle files [src/configs.py:28-41]().
+
+### Path Resolution Logic
+The `get_data_path()` function implements a hierarchical resolution strategy to find data files based on the task type (gene, image, or mvc) [src/configs.py:43-65]().
+
+| Step | Logic | Code Reference |
+| :--- | :--- | :--- |
+| **1. Tahoe Special Case** | If name starts with `Tahoe_`, it routes to the `Tahoe-100M/Tahoe_mini` subdirectory. | [src/configs.py:49-51]() |
+| **2. Direct Lookup** | Checks if the `dataset_name` exists directly in `DATASET_FILES`. | [src/configs.py:54-55]() |
+| **3. Task-Based Suffix** | Appends `_Gene` or `_Image` based on `task_type` to find modality-specific versions of a dataset (e.g., `BBBC036` + `gene` -> `BBBC036_Gene`). | [src/configs.py:58-63]() |
+
+**Sources:** [src/configs.py:4-65]()
+
+## Dataset Classes
+
+MVCBench implements two primary `torch.utils.data.Dataset` subclasses to handle different input/output signatures required by the models.
+
+### BaseDataset
+Used for single-modality tasks (Transcriptomic or Morphological). It stores control states, target states (perturbed), and molecular features [src/dataset.py:10-18]().
+*   **Input:** `x_control`, `x_target`, `mol_features`, `mol_ids`.
+*   **Return Format:** Returns a 6-element tuple `(Control, Target, Control_Duplicate, Target_Duplicate, Drug, ID)` to maintain compatibility with legacy interfaces [src/dataset.py:20-25]().
+
+### MVCDataset
+Used for the Multimodal Virtual Cell task where both CellProfiler (CP) and Gene Expression (GE) data are required simultaneously [src/dataset.py:30-37]().
+*   **Input:** `x_ctrl_cp`, `x_tgt_cp`, `x_ctrl_ge`, `x_tgt_ge`, `mol_features`, `mol_ids`.
+*   **Return Format:** Returns a dictionary with keys: `control_cp`, `target_cp`, `control_ge`, `target_ge`, `drug`, and `mol_id` [src/dataset.py:39-49]().
+
+**Sources:** [src/dataset.py:10-52]()
+
+## Data Loading and Splitting Flow
+
+The `get_datasets()` function acts as the primary factory for preparing data for training. It orchestrates file loading, splitting, embedding retrieval, and centroid computation.
+
+### System Architecture: Data Flow
+The following diagram illustrates how raw HDF5 data and molecular embeddings are transformed into PyTorch Dataset objects.
+
+"Data Loading and Splitting Flow"
+```mermaid
+graph TD
+    subgraph "Natural Language Space"
+        A["Dataset Name (e.g. LINCS)"]
+        B["Molecule Feature (e.g. ECFP4)"]
+        C["Split Strategy"]
+    end
+
+    subgraph "Code Entity Space: src/dataset.py"
+        D["get_data_path()"]
+        E["load_from_HDF()"]
+        F["split_data() / split_data_cid()"]
+        G["smi2emb (Pickle Load)"]
+        H["build_ds()"]
+        I["BaseDataset / MVCDataset"]
+    end
+
+    A --> D
+    D --> E
+    E --> F
+    F -- "pair_tr, pair_va, pair_te" --> H
+    B --> G
+    G -- "Molecular Embeddings" --> H
+    C --> F
+    H --> I
+```
+**Sources:** [src/dataset.py:54-160](), [src/configs.py:43-65]()
+
+### Splitting Strategies
+MVCBench supports three distinct splitting strategies via `src.utils.split_data` and `split_data_cid` [src/dataset.py:70-74]():
+1.  **random_split**: Standard random shuffle and split.
+2.  **smiles_split**: Ensures that specific molecules (SMILES) are entirely contained within a single split (Train/Val/Test), testing generalization to unseen chemical structures.
+3.  **cells_split**: Implemented via `split_data_cid`, this strategy splits data based on Cell IDs, ensuring certain cell lines are held out for testing biological generalization [src/dataset.py:71-72]().
+
+### Centroid Computation
+To support the "Systema" metrics (which measure the model's ability to predict the direction of change relative to a global mean), `get_datasets()` computes a `centroid` [src/dataset.py:99-122]().
+*   **Logic:** The centroid is the mean of the `target` profiles in the **training set only** [src/dataset.py:100-101]().
+*   **Multimodal:** For MVC tasks, separate centroids are computed for `cp` (images) and `ge` (genes) [src/dataset.py:104-107]().
+
+**Sources:** [src/dataset.py:70-122]()
+
+## Unified Dataset Factory (`get_datasets`)
+
+The factory handles the complexity of key mapping across different dataset formats (e.g., some use `x1/x2`, others use `control/target`).
+
+### Key Mapping Logic
+The `build_ds` inner function resolves modality-specific keys from the raw HDF5 data [src/dataset.py:124-156]().
+
+| Modality | Control Key Priority | Target Key Priority |
+| :--- | :--- | :--- |
+| **Gene/Image** | `control` → `x1` → `control_GE` | `target` → `x2` → `target_GE` |
+| **MVC** | `control_CP`, `control_GE` | `target_CP`, `target_GE` |
+
+### Code-to-Entity Mapping
+This diagram shows how the factory function interacts with registries and utility functions to produce the final `meta` information and dataset objects.
+
+"get_datasets() Entity Mapping"
+```mermaid
+graph LR
+    subgraph "src/configs.py"
+        REG1["DATASET_FILES"]
+        REG2["EMBEDDING_FILES"]
+    end
+
+    subgraph "src/dataset.py"
+        FUNC1["get_datasets()"]
+        FUNC2["build_ds()"]
+        CLASS1["BaseDataset"]
+        CLASS2["MVCDataset"]
+    end
+
+    subgraph "src/utils.py"
+        UTIL1["load_from_HDF()"]
+        UTIL2["split_data()"]
+    end
+
+    FUNC1 --> REG1
+    FUNC1 --> REG2
+    FUNC1 --> UTIL1
+    FUNC1 --> UTIL2
+    FUNC1 --> FUNC2
+    FUNC2 --> CLASS1
+    FUNC2 --> CLASS2
+    FUNC1 -- "Returns" --> META["meta (n_genes, mol_dim, centroid)"]
+```
+**Sources:** [src/dataset.py:54-179](), [src/configs.py:6-41](), [src/utils.py:7]()
+
+---
+
+# Page: Training Loop and Checkpointing (Trainer)
+
+# Training Loop and Checkpointing (Trainer)
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [src/trainer.py](src/trainer.py)
+
+</details>
+
+
+
+The `Trainer` class serves as the central orchestration engine for the MVCBench training pipelines. It abstracts the complexities of handling different task types (single-modality vs. multimodal), loss computation, and model persistence, providing a unified interface for the training scripts `train_gene.py`, `train_image.py`, and `train_mvc.py`.
+
+### Trainer Class Overview
+
+The `Trainer` class is defined in [src/trainer.py:9-14](). It is initialized with a model, an optimizer, a target device (CPU/GPU), and a `task_type` string which dictates the internal data flow logic.
+
+| Component | Description |
+| :--- | :--- |
+| `model` | The neural network instance (`VCModel` or `MVCModel`). |
+| `optimizer` | The PyTorch optimizer (typically Adam) used for parameter updates. |
+| `task_type` | Dispatches logic between `'gene'` (default, covers both Gene and Image tasks) and `'mvc'` (Multimodal Virtual Cell). |
+
+**Sources:** [src/trainer.py:9-14]()
+
+---
+
+### Task-Specific Loss Computation
+
+The core of the training logic resides in `_compute_loss()`, which handles the branching logic for different dataset structures and model architectures.
+
+#### 1. Single-Modality Logic ('gene' or 'image')
+When `task_type` is not `'mvc'`, the trainer expects data from a `BaseDataset` [src/trainer.py:72-82]().
+- **Input Parsing**: Unpacks the batch tuple into `x1` (control), `x2` (target), and `drug` embeddings [src/trainer.py:74-77]().
+- **Forward Pass**: Calls `self.model(x1, drug)` [src/trainer.py:81]().
+- **Loss**: Calculates Mean Squared Error (MSE) between the predicted profile and the actual target profile `x2` [src/trainer.py:82]().
+
+#### 2. Multimodal Virtual Cell Logic ('mvc')
+When `task_type == 'mvc'`, the trainer handles paired CellProfiler (CP) and Gene Expression (GE) data [src/trainer.py:55-70]().
+- **Input Parsing**: Extracts a dictionary containing `control_cp`, `control_ge`, `drug`, `target_cp`, and `target_ge` [src/trainer.py:57-61]().
+- **Forward Pass**: Calls the multimodal model with both control modalities and the drug embedding: `self.model(ctrl_cp, ctrl_ge, drug)` [src/trainer.py:66]().
+- **Composite Loss**: Computes a combined loss by summing the MSE of both modalities: `MSE(pred_cp, tgt_cp) + MSE(pred_ge, tgt_ge)` [src/trainer.py:69]().
+
+#### Data Flow and Dispatch
+The following diagram illustrates how the `Trainer` routes data based on the `task_type`.
+
+**Trainer Task Dispatch Flow**
+```mermaid
+graph TD
+    subgraph "Input Space"
+        B1["Batch (Tuple)"]
+        B2["Batch (Dict)"]
+    end
+
+    subgraph "src/trainer.py"
+        T["Trainer._compute_loss()"]
+        M1["VCModel Forward"]
+        M2["MVCModel Forward"]
+        L1["MSE Loss"]
+        L2["Composite MSE Loss"]
+    end
+
+    B1 -->|task_type='gene'| T
+    B2 -->|task_type='mvc'| T
+    
+    T -->|Unpack Tuple| M1
+    T -->|Unpack Dict| M2
+    
+    M1 --> L1
+    M2 --> L2
+```
+**Sources:** [src/trainer.py:53-83]()
+
+---
+
+### Training and Evaluation Loops
+
+The `Trainer` implements standard epoch-level management for training and validation.
+
+#### train_epoch()
+Iterates through the `DataLoader`, performs backpropagation, and updates weights.
+- **Batch Validation**: Skips batches with a size of 1 to avoid batch normalization issues [src/trainer.py:24]().
+- **Optimization**: Executes `loss.backward()` and `self.optimizer.step()` [src/trainer.py:26-27]().
+- **Loss Tracking**: Aggregates the total loss weighted by batch size to return the mean epoch loss [src/trainer.py:29-32]().
+
+#### evaluate()
+Calculates loss on a validation or test set without gradient updates.
+- **Mode**: Sets the model to `eval()` mode [src/trainer.py:35]().
+- **Context**: Wraps execution in `torch.no_grad()` to save memory and computation [src/trainer.py:42]().
+
+**Sources:** [src/trainer.py:16-32](), [src/trainer.py:34-51]()
+
+---
+
+### Checkpointing and Best-Model Selection
+
+The `Trainer` provides a simple utility for persisting the model state.
+
+- **save_checkpoint()**: Uses `torch.save` to serialize the entire model object to a specified path [src/trainer.py:90-91]().
+
+In the main training scripts (e.g., `train_gene.py`), this is used in a best-model selection pattern:
+1. After each epoch, `evaluate()` is called on the validation set.
+2. If the current validation loss is the lowest seen so far, `save_checkpoint()` is triggered.
+3. After all epochs, the best model is reloaded for the final evaluation on the test set.
+
+**Training Script Interaction**
+```mermaid
+graph LR
+    subgraph "Script Space"
+        SG["train_gene.py"]
+        SI["train_image.py"]
+        SM["train_mvc.py"]
+    end
+
+    subgraph "Code Entity: Trainer"
+        TE["train_epoch()"]
+        EV["evaluate()"]
+        SC["save_checkpoint()"]
+    end
+
+    SG & SI & SM --> TE
+    TE --> EV
+    EV -->|If Best Loss| SC
+```
+**Sources:** [src/trainer.py:90-91]()
+
+---
+
+### Batch Size Utility
+Because the batch structure differs between tasks, the helper method `_get_batch_size()` ensures correct loss normalization by checking the first dimension of the modality-specific tensor (either the first element of the tuple or the `control_cp` key in the dictionary) [src/trainer.py:84-89]().
+
+**Sources:** [src/trainer.py:84-89]()
+
+---
+
+# Page: Metrics and Evaluation Utilities
+
+# Metrics and Evaluation Utilities
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [src/metrics.py](src/metrics.py)
+- [src/utils.py](src/utils.py)
+
+</details>
+
+
+
+This page documents the evaluation framework of MVCBench, primarily implemented in `src/metrics.py` and `src/utils.py`. The framework is designed to evaluate virtual cell profile predictions across transcriptomic and morphological modalities using both absolute (Raw) and relative (Systema) statistical measures.
+
+## Overview of Evaluation Logic
+
+The evaluation process in MVCBench operates on a per-sample basis to capture the biological fidelity of individual drug-induced perturbations. The pipeline transitions from raw predicted values to biologically meaningful "Systema" metrics by accounting for the baseline state (centroid) of the cell population.
+
+### Data Flow for Metrics Computation
+
+The diagram below illustrates how raw model outputs are processed through the metrics utilities to produce the final evaluation report.
+
+**Metrics Calculation Pipeline**
+```mermaid
+graph TD
+    subgraph "Model Output Space"
+        Y_PRED["y_pred (Predicted Profile)"]
+        Y_TRUE["y_true (Ground Truth Profile)"]
+    end
+
+    subgraph "Reference Space"
+        CENTROID["Centroid (Baseline/Control)"]
+    end
+
+    subgraph "src/metrics.py"
+        COMP_ALL["compute_all_metrics()"]
+        GET_PCC["get_pcc()"]
+        GET_RMSE["get_rmse()"]
+    end
+
+    Y_PRED --> COMP_ALL
+    Y_TRUE --> COMP_ALL
+    CENTROID -.->|"Optional"| COMP_ALL
+
+    COMP_ALL -->|"Direct Comparison"| GET_PCC
+    COMP_ALL -->|"Direct Comparison"| GET_RMSE
+    
+    COMP_ALL -->|"Delta Calculation"| DELTA["Delta = Y - Centroid"]
+    DELTA -->|"Systema Comparison"| GET_PCC_SYS["get_pcc()"]
+    DELTA -->|"Systema Comparison"| GET_RMSE_SYS["get_rmse()"]
+
+    GET_PCC --> RAW_PCC["Raw PCC"]
+    GET_RMSE --> RAW_RMSE["Raw RMSE"]
+    GET_PCC_SYS --> SYS_PCC["Systema PCC"]
+    GET_RMSE_SYS --> SYS_RMSE["Systema RMSE"]
+```
+**Sources:** [src/metrics.py:31-63](), [src/utils.py:39-110]()
+
+---
+
+## Core Metric Functions
+
+### Pearson Correlation Coefficient (PCC)
+MVCBench implements two versions of PCC calculation. The optimized version in `src/metrics.py` uses vectorized operations to center data and compute the dot product of norms, avoiding slow loops over samples.
+
+*   **Implementation:** `get_pcc(y_true, y_pred)` [src/metrics.py:6-24]()
+*   **Logic:**
+    1.  Centers `y_true` and `y_pred` by subtracting the mean of each row (sample) [src/metrics.py:13-14]().
+    2.  Computes the numerator as the dot product of centered vectors [src/metrics.py:17]().
+    3.  Computes the denominator as the product of vector norms [src/metrics.py:20]().
+    4.  Adds a small epsilon ($1e-8$) to prevent division by zero [src/metrics.py:23]().
+
+A per-sample loop implementation is also available in `src/utils.py` as `calculate_pcc_per_sample` [src/utils.py:39-77]().
+
+### Root Mean Squared Error (RMSE)
+RMSE measures the absolute deviation between predicted and true feature values (e.g., gene expression levels or morphological feature magnitudes).
+
+*   **Implementation:** `get_rmse(y_true, y_pred)` [src/metrics.py:26-29]()
+*   **Logic:** Calculates the mean squared error per row, takes the square root, and then averages across all samples [src/metrics.py:28-29]().
+
+A corresponding per-sample utility exists in `src/utils.py` as `calculate_rmse_per_sample` [src/utils.py:79-110]().
+
+---
+
+## Systema Metrics (Centroid-Relative)
+
+A key contribution of MVCBench is the "Systema" metric suite. While raw PCC/RMSE measures the similarity of the final state, Systema metrics evaluate the model's ability to predict the **direction and magnitude of the change** induced by a drug.
+
+### Computation Logic
+If a `centroid` (typically the mean profile of non-treated control cells) is provided to `compute_all_metrics`, the utility calculates the delta vectors:
+$$\Delta_{true} = y_{true} - centroid$$
+$$\Delta_{pred} = y_{pred} - centroid$$
+
+The PCC and RMSE are then calculated between $\Delta_{true}$ and $\Delta_{pred}$ [src/metrics.py:57-61]().
+
+| Metric | Code Key | Description |
+| :--- | :--- | :--- |
+| **Raw PCC** | `{prefix}pcc` | Correlation of absolute feature values. |
+| **Raw RMSE** | `{prefix}rmse` | Absolute error of feature values. |
+| **Systema PCC** | `{prefix}systema_pcc` | Correlation of the perturbation effect (direction). |
+| **Systema RMSE** | `{prefix}systema_rmse` | Error in the predicted magnitude of change. |
+
+**Sources:** [src/metrics.py:31-63]()
+
+---
+
+## Utility Functions for Data Handling
+
+The `src/utils.py` file contains several helper functions for managing the data structures used during evaluation and persistence.
+
+### HDF5 Serialization
+Evaluation results and predicted profiles are often saved using HDF5 for efficiency.
+*   **`load_from_HDF(fname)`**: Loads HDF5 datasets into a Python dictionary. It automatically handles byte-string conversion for metadata like SMILES or compound IDs [src/utils.py:24-32]().
+*   **`save_to_HDF(fname, data)`**: Saves a dictionary of numpy arrays to HDF5. It converts Python strings to `np.bytes_` to ensure compatibility with the HDF5 format [src/utils.py:114-121]().
+
+### Dictionary Manipulation
+These functions are used to slice and combine datasets during the evaluation of different folds or batches.
+*   **`selectFromDict(d, keys)`**: Extracts a subset of keys from a dictionary [src/utils.py:122-130]().
+*   **`subsetDict(d, ind)`**: Subsets every numpy array within a dictionary based on a list of indices [src/utils.py:132-141]().
+*   **`concatDictElemetwise(a, b)`**: Concatenates arrays from two dictionaries sharing the same keys along the sample axis (axis 0) [src/utils.py:143-150]().
+
+### Reproducibility
+*   **`setup_seed(seed)`**: Centralizes seed setting for `numpy`, `random`, `torch`, and `cudnn` to ensure deterministic evaluation results [src/utils.py:14-22]().
+
+---
+
+## Association of Code Entities to Metrics Space
+
+This diagram maps the high-level evaluation concepts to the specific functions and variables found in the codebase.
+
+**Code Entity Mapping**
+```mermaid
+graph LR
+    subgraph "Metric Concepts"
+        PCC["Pearson Correlation"]
+        RMSE["Mean Squared Error"]
+        SYS["Systema (Delta)"]
+    end
+
+    subgraph "src/metrics.py"
+        F_PCC["get_pcc()"]
+        F_RMSE["get_rmse()"]
+        F_ALL["compute_all_metrics()"]
+    end
+
+    subgraph "src/utils.py"
+        F_S_PCC["calculate_pcc_per_sample()"]
+        F_S_RMSE["calculate_rmse_per_sample()"]
+    end
+
+    PCC --- F_PCC
+    PCC --- F_S_PCC
+    RMSE --- F_RMSE
+    RMSE --- F_S_RMSE
+    SYS --- F_ALL
+    
+    F_ALL -.->|"calls"| F_PCC
+    F_ALL -.->|"calls"| F_RMSE
+```
+
+**Sources:** [src/metrics.py:6-63](), [src/utils.py:39-110]()
+
+---
+
+# Page: Training Pipelines
+
+# Training Pipelines
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [train_gene.py](train_gene.py)
+- [train_image.py](train_image.py)
+- [train_mvc.py](train_mvc.py)
+
+</details>
+
+
+
+The MVCBench framework provides three primary entry-point scripts for training and evaluating virtual cell models. These scripts correspond to the three core benchmark tasks: predicting transcriptomic responses, predicting morphological responses, and the joint multimodal prediction of both modalities.
+
+Each pipeline follows a consistent execution flow:
+1.  **Argument Parsing**: Configures dataset selection, molecular/gene features, and hyperparameters.
+2.  **Dataset Initialization**: Uses `get_datasets()` to load and split HDF5 data based on the specified task type.
+3.  **Model Instantiation**: Initializes either `VCModel` (single-modality) or `MVCModel` (multimodal).
+4.  **Trainer Dispatch**: Uses the `Trainer` class to manage the training loop and best-model checkpointing.
+5.  **Evaluation & Export**: Reloads the best model to generate per-sample metrics (PCC, RMSE, Systema) and saves predicted profiles to HDF5.
+
+### Pipeline Mapping to Benchmark Tasks
+
+The following diagram illustrates how the top-level scripts interface with the core library and the underlying data space.
+
+**Pipeline-to-Code Mapping**
+```mermaid
+graph TD
+    subgraph "CLI Entry Points"
+        TG["train_gene.py"]
+        TI["train_image.py"]
+        TM["train_mvc.py"]
+    end
+
+    subgraph "Core Logic (src/)"
+        GD["get_datasets()"]
+        VCM["VCModel"]
+        MVCM["MVCModel"]
+        TR["Trainer"]
+    end
+
+    subgraph "Task Types"
+        T1["task_type='gene'"]
+        T2["task_type='image'"]
+        T3["task_type='mvc'"]
+    end
+
+    TG -->|calls| GD
+    TG -->|init| VCM
+    TG -->|task_type='gene'| TR
+
+    TI -->|calls| GD
+    TI -->|init| VCM
+    TI -->|task_type='gene'| TR
+
+    TM -->|calls| GD
+    TM -->|init| MVCM
+    TM -->|task_type='mvc'| TR
+
+    GD -.-> T1
+    GD -.-> T2
+    GD -.-> T3
+```
+Sources: [train_gene.py:102-127](), [train_image.py:75-93](), [train_mvc.py:89-112]()
+
+---
+
+### 3.1 Transcriptomic Prediction Pipeline (`train_gene.py`)
+
+This pipeline focuses on Task 1 (Chemical Focus) and Task 2 (Biological Focus) by predicting post-perturbation gene expression profiles. It supports various gene encoders (e.g., `scGPT`, `Default`) and molecular features (e.g., `KPGT`, `ECFP4`).
+
+*   **Key Logic**: Uses `VCModel` to map a control gene expression and a drug embedding to a predicted target expression.
+*   **Metrics**: Calculates standard Pearson Correlation Coefficient (PCC) and RMSE, alongside **Systema** variants which measure the delta from the dataset centroid to account for high baseline similarity in gene expression data.
+*   **Outputs**: Generates `test_restruction_result_all_samples.csv` for per-sample analysis and an HDF5 file containing the full predicted gene profiles.
+
+For details, see [Transcriptomic Prediction Pipeline (train_gene.py)](#3.1).
+
+Sources: [train_gene.py:17-44](), [train_gene.py:115-122](), [train_gene.py:46-78]()
+
+---
+
+### 3.2 Morphological Prediction Pipeline (`train_image.py`)
+
+This pipeline evaluates the model's ability to predict morphological changes using CellProfiler features. While it reuses the `VCModel` architecture, it adapts the input dimensions to match image feature vectors.
+
+*   **Data Handling**: The script sets `task_type='image'` when calling `get_datasets()`, which triggers the loading of image-specific keys (e.g., `control_CP`) from the HDF5 files.
+*   **Feature Convention**: Typically uses `image_encoder_type='Default'`, representing pre-extracted CellProfiler features from datasets like `cpg0016` or `BBBC047`.
+*   **Trainer Reuse**: Despite handling image data, it initializes the `Trainer` with `task_type='gene'` because the underlying mathematical objective (single-modality MSE) is identical to the gene prediction task.
+
+For details, see [Morphological Prediction Pipeline (train_image.py)](#3.2).
+
+Sources: [train_image.py:75-75](), [train_image.py:84-90](), [train_image.py:93-93]()
+
+---
+
+### 3.3 Multimodal Virtual Cell Pipeline (`train_mvc.py`)
+
+The Multimodal Virtual Cell (MVC) pipeline represents the most complex task, requiring the simultaneous prediction of both transcriptomic and morphological responses from paired control inputs and a drug perturbation.
+
+**MVC Data Flow and Entity Mapping**
+```mermaid
+graph LR
+    subgraph "Input Space"
+        C_CP["batch['control_cp']"]
+        C_GE["batch['control_ge']"]
+        DRUG["batch['drug']"]
+    end
+
+    subgraph "Model Entities (MVCModel)"
+        ENC_CP["image_encoder"]
+        ENC_GE["gene_encoder"]
+        ADAPT["drug_adapter"]
+        FUSE["fusion_layer"]
+        DEC_CP["image_decoder"]
+        DEC_GE["gene_decoder"]
+    end
+
+    subgraph "Output Space"
+        P_CP["pred_cp"]
+        P_GE["pred_ge"]
+    end
+
+    C_CP --> ENC_CP
+    C_GE --> ENC_GE
+    DRUG --> ADAPT
+    ENC_CP & ENC_GE & ADAPT --> FUSE
+    FUSE --> DEC_CP & DEC_GE
+    DEC_CP --> P_CP
+    DEC_GE --> P_GE
+```
+Sources: [train_mvc.py:146-156](), [src/models.py:101-140]() (inferred from MVCModel structure)
+
+*   **Composite Loss**: The `Trainer` computes a joint loss, typically the sum of MSE for the image modality and MSE for the gene modality.
+*   **Dual Metrics**: The script calculates separate PCC and RMSE scores for both `cp` (CellProfiler) and `ge` (Gene Expression) outputs, saving them into a unified results table.
+*   **Persistence**: Saves two distinct sets of predicted profiles into the HDF5 output to allow for modality-specific downstream analysis.
+
+For details, see [Multimodal Virtual Cell Pipeline (train_mvc.py)](#3.3).
+
+Sources: [train_mvc.py:111-112](), [train_mvc.py:181-200](), [train_mvc.py:142-165]()
+
+---
+
+# Page: Transcriptomic Prediction Pipeline (train_gene.py)
+
+# Transcriptomic Prediction Pipeline (train_gene.py)
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [train_gene.py](train_gene.py)
+
+</details>
+
+
+
+The `train_gene.py` script is the primary entry point for the **Transcriptomic Prediction** task (Task 1 and Task 2) in MVCBench. It handles the end-to-end workflow of training a `VCModel` to predict post-perturbation gene expression profiles given a control state and a molecular representation.
+
+## Pipeline Overview
+
+The pipeline implements a supervised learning task where the model learns to map the tuple of `(Control Expression, Molecular Embedding)` to the `Perturbed Expression`. It supports various molecular features (e.g., ECFP4, KPGT) and gene encoder initializations (e.g., Default, scGPT).
+
+### Data Flow and System Mapping
+
+The following diagram maps the logical data flow to the specific code entities and files involved in the transcriptomic prediction process.
+
+**Diagram: Gene Prediction Data Flow**
+```mermaid
+graph TD
+    subgraph "Input Space"
+        SMILES["SMILES String"]
+        GE_Control["Control Gene Expression (x1)"]
+    end
+
+    subgraph "Code Entity Space (train_gene.py)"
+        ARGS["parse_args()"]
+        DS["get_datasets(task_type='gene')"]
+        MODEL["VCModel"]
+        TRAIN["Trainer.train_epoch()"]
+        METRIC["calculate_metrics_per_sample()"]
+    end
+
+    subgraph "Storage & Config"
+        CFG["src/configs.py: DATASET_FILES"]
+        EMB["src/configs.py: EMBEDDING_FILES"]
+        H5["HDF5 Profile Export"]
+    end
+
+    SMILES -->|Lookup| EMB
+    GE_Control -->|Lookup| CFG
+    EMB & CFG --> DS
+    DS -->|DataLoader| TRAIN
+    TRAIN -->|Update| MODEL
+    MODEL -->|Predict| METRIC
+    METRIC -->|Save| H5
+    ARGS -->|Configure| MODEL
+```
+Sources: [train_gene.py:17-44](), [train_gene.py:103-107](), [train_gene.py:115-122](), [train_gene.py:127-127]()
+
+## CLI Arguments and Configuration
+
+The script uses `argparse` to configure the experiment. Key arguments include:
+
+| Argument | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `--dataset_name` | str | "BBBC047" | Target dataset (LINCS, CIGS, Tahoe_P1, etc.) |
+| `--molecule_feature` | str | "KPGT" | Molecular embedding type (ECFP4, UniMolV2, etc.) |
+| `--split_data_type` | str | "smiles_split" | Splitting strategy: random, smiles, or cells |
+| `--gene_encoder_type`| str | "Default" | Pre-trained encoder weights (e.g., scGPT) |
+| `--n_latent` | int | 1024 | Latent dimension for the `VCModel` |
+| `--predict_profile` | bool | True | If True, exports predicted profiles to HDF5 |
+
+Sources: [train_gene.py:17-44]()
+
+## Execution Logic
+
+### 1. Initialization and Data Loading
+The script initializes the environment using `setup_seed` [train_gene.py:82]() and determines the compute device [train_gene.py:83](). It calls `get_datasets` with `task_type='gene'` [train_gene.py:103](), which returns training, validation, and test `Dataset` objects along with a `meta` dictionary containing `input_dim` (number of genes) and `mol_dim` (molecular feature size).
+
+### 2. Model and Trainer Instantiation
+A `VCModel` is instantiated using the dimensions provided by the metadata [train_gene.py:115-122](). This model is then passed to a `Trainer` object, which abstracts the optimization logic [train_gene.py:127]().
+
+### 3. Training Loop and Best-Model Reloading
+The training loop iterates for `n_epochs`, calling `trainer.train_epoch()` and `trainer.evaluate()` [train_gene.py:138-140]().
+*   **Checkpointing**: The model with the lowest validation loss is saved to `best_model.pt` [train_gene.py:145-147]().
+*   **Reloading**: After training, the script reloads the best weights using `torch.load` to ensure evaluation is performed on the optimal state [train_gene.py:156-158]().
+
+### 4. Evaluation and Metric Calculation
+The evaluation phase computes standard and biological metrics for the test set:
+*   **Base Metrics**: Pearson Correlation Coefficient (PCC) and Root Mean Square Error (RMSE) are calculated per sample [train_gene.py:61-62]().
+*   **Systema Metrics**: If a centroid (mean control state) is provided via the dataset metadata, the script calculates `systema_pearson` and `systema_rmse`. These metrics evaluate the model's ability to predict the *direction* and *magnitude* of change relative to the baseline [train_gene.py:70-74]().
+
+**Diagram: Metric Calculation Logic**
+```mermaid
+graph LR
+    subgraph "Per-Sample Input"
+        Y_TRUE["y_true (Actual)"]
+        Y_PRED["y_pred (Predicted)"]
+        CENT["Centroid (Control Mean)"]
+    end
+
+    subgraph "src/metrics.py"
+        PCC["get_pcc()"]
+        RMSE["get_rmse()"]
+    end
+
+    Y_TRUE & Y_PRED --> PCC
+    Y_TRUE & Y_PRED --> RMSE
+    
+    Y_TRUE -->|Sub| D_TRUE["Delta True"]
+    Y_PRED -->|Sub| D_PRED["Delta Pred"]
+    CENT -->|Subtract from| D_TRUE & D_PRED
+    
+    D_TRUE & D_PRED -->|get_pcc| SYS_PCC["Systema PCC"]
+    D_TRUE & D_PRED -->|get_rmse| SYS_RMSE["Systema RMSE"]
+```
+Sources: [train_gene.py:46-78](), [src/metrics.py:1-20]()
+
+## Output Generation
+
+The pipeline produces several outputs in the `save_dir` [train_gene.py:89]():
+
+1.  **Best Model**: `best_model.pt` containing the state dict and architecture [train_gene.py:132]().
+2.  **Detailed Metrics**: A CSV report containing per-sample PCC, RMSE, and Systema variants [train_gene.py:64-76]().
+3.  **Profile Export (Optional)**: If `predict_profile` is enabled, the script uses `save_to_HDF` to store the raw predicted gene expression arrays (`all_pred`), actual values (`all_x2`), and control values (`all_x1`) for downstream analysis or visualization [train_gene.py:11](), [train_gene.py:42]().
+
+Sources: [train_gene.py:88-91](), [train_gene.py:153-185]()
+
+---
+
+# Page: Morphological Prediction Pipeline (train_image.py)
+
+# Morphological Prediction Pipeline (train_image.py)
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [train_image.py](train_image.py)
+
+</details>
+
+
+
+The `train_image.py` script implements the training and evaluation pipeline for predicting drug-induced morphological changes in cells. It treats morphological features (typically CellProfiler-derived) as a single-modality prediction task, similar to transcriptomics, but adapted for the specific dimensions and datasets of the imaging modality.
+
+## Overview and Implementation
+
+The pipeline reuses the core `VCModel` architecture [src/models.py:28-66]() and the `Trainer` class [src/trainer.py:7-133](). While the underlying neural network is agnostic to the feature type, the script handles the specific data keys and evaluation metrics associated with morphological profiling datasets like **cpg0016**, **BBBC047**, and **BBBC036** [train_image.py:18]().
+
+### Data Flow and Model Adaptation
+The pipeline uses the `get_datasets` factory function with `task_type='image'` [train_image.py:75](). This triggers logic in the dataset loader to look for morphological feature keys (e.g., `control_CP` and `target_CP`) rather than gene expression keys.
+
+When initializing the `VCModel`, the script maps the image feature dimensions to the model's `n_genes` and `n_emd` parameters [train_image.py:84-90]().
+
+| Parameter | Source in `train_image.py` | Role in `VCModel` |
+| :--- | :--- | :--- |
+| `n_genes` | `meta['input_dim']` | Sets the input/output dimension of the Encoder/Decoder. |
+| `n_emd` | `meta['input_dim']` | Sets the embedding dimension for feature projection. |
+| `molecule_feature_dim` | `meta['mol_dim']` | Sets the input size for the Drug Adapter. |
+
+**Sources:** [train_image.py:73-90](), [src/models.py:28-40]()
+
+## Pipeline Architecture
+
+The following diagram illustrates the relationship between the `train_image.py` execution flow and the underlying class entities.
+
+### Logic to Code Entity Mapping
+```mermaid
+graph TD
+    subgraph "CLI & Setup"
+        A["parse_args()"] --> B["setup_seed()"]
+        B --> C["get_datasets(task_type='image')"]
+    end
+
+    subgraph "Model & Trainer Initialization"
+        C --> D["VCModel(n_genes=image_dim)"]
+        D --> E["Trainer(task_type='gene')"]
+    end
+
+    subgraph "Execution Loop"
+        E --> F["trainer.train_epoch()"]
+        F --> G["trainer.evaluate()"]
+        G --> H["torch.save(best_model.pt)"]
+    end
+
+    subgraph "Evaluation & Persistence"
+        H --> I["calculate_metrics_per_sample()"]
+        I --> J["save_to_HDF()"]
+        I --> K["pd.DataFrame.to_csv()"]
+    end
+
+    style D stroke-width:2px
+    style E stroke-width:2px
+```
+**Sources:** [train_image.py:61-149](), [src/trainer.py:44-77]()
+
+## Key Components
+
+### 1. Image Encoder Convention
+The pipeline uses the argument `--image_encoder_type='Default'` [train_image.py:20](). In the current implementation of MVCBench, this refers to the use of pre-calculated **CellProfiler** features. These features represent morphological measurements (shape, texture, intensity) extracted from microscopy images. Unlike the transcriptomic pipeline which may use various gene encoders (e.g., STATE), the morphological pipeline focuses on the "Default" handcrafted features as the target space.
+
+### 2. Metric Calculation
+The function `calculate_metrics_per_sample` [train_image.py:40-59]() computes the following for every sample in the test set:
+*   **Pearson Correlation Coefficient (PCC):** Calculated via `get_pcc` [train_image.py:52]().
+*   **Root Mean Square Error (RMSE):** Calculated via `get_rmse` [train_image.py:53]().
+*   **Systema Metrics:** If a `centroid` is provided in the dataset metadata, the script calculates `systema_pearson` and `systema_rmse` [train_image.py:55-57](). These metrics represent the correlation and error of the *perturbation vector* (the delta between the treated state and the population centroid) rather than the absolute feature values.
+
+### 3. Output Structure
+The script generates a standardized output directory based on the dataset and molecule feature [train_image.py:67-69]().
+
+```text
+results/
+└── <dataset_name>_<split_type>/
+    └── <molecule_feature>_Default/
+        ├── best_model.pt                      # Saved PyTorch model
+        ├── test_restruction_result_all_samples.csv  # Per-sample PCC/RMSE
+        └── test_prediction_profile.h5         # Predicted vs True profiles (if enabled)
+```
+**Sources:** [train_image.py:67-69](), [train_image.py:134-146]()
+
+## Data Flow Diagram
+
+The following diagram traces the data from the HDF5 storage through the model to the final evaluation files.
+
+### Data Processing Flow
+```mermaid
+flowchart LR
+    subgraph "Data Storage"
+        HDF5[(".h5 Dataset")]
+    end
+
+    subgraph "Data Loading (src/dataset.py)"
+        DS["get_datasets()"]
+        DL["DataLoader"]
+    end
+
+    subgraph "Prediction (train_image.py)"
+        VC["VCModel.forward(x1, drug)"]
+        X1["Control Profile (x1)"]
+        DRUG["Drug Embedding"]
+        PRED["Predicted Target (x2_pred)"]
+    end
+
+    subgraph "Metrics & Output"
+        MET["calculate_metrics_per_sample"]
+        CSV["test_restruction_result.csv"]
+        H5_OUT["test_prediction_profile.h5"]
+    end
+
+    HDF5 --> DS
+    DS --> DL
+    DL --> X1
+    DL --> DRUG
+    X1 --> VC
+    DRUG --> VC
+    VC --> PRED
+    PRED --> MET
+    MET --> CSV
+    PRED --> H5_OUT
+```
+**Sources:** [train_image.py:75-146](), [src/dataset.py:115-150]()
+
+## Usage Example
+
+To train a morphological prediction model on the `cpg0016` dataset using `KPGT` molecular embeddings:
+
+```bash
+python train_image.py \
+    --dataset_name cpg0016 \
+    --molecule_feature KPGT \
+    --image_encoder_type Default \
+    --batch_size 1024 \
+    --n_epochs 100 \
+    --save_dir_root ./results
+```
+
+**Sources:** [train_image.py:14-38]()
+
+---
+
+# Page: Multimodal Virtual Cell Pipeline (train_mvc.py)
+
+# Multimodal Virtual Cell Pipeline (train_mvc.py)
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [train_mvc.py](train_mvc.py)
+
+</details>
+
+
+
+The `train_mvc.py` script implements the **Multimodal Virtual Cell (MVC)** task, which represents the highest level of complexity in the MVCBench framework. Unlike single-modality pipelines, this script handles paired datasets where both morphological (CellProfiler) and transcriptomic (Gene Expression) profiles are available for the same chemical perturbations. It utilizes the `MVCModel` to perform multi-view integration and prediction.
+
+### Pipeline Overview and Data Flow
+
+The MVC pipeline follows a structured sequence: loading paired data, initializing a dual-stream architecture, training with a composite loss function, and performing cross-modality evaluation.
+
+**MVC Data Flow and Component Interaction**
+
+```mermaid
+graph TD
+    subgraph "Input Space"
+        A["SMILES/Mol Features"]
+        B["Control CP (Image)"]
+        C["Control GE (Gene)"]
+    end
+
+    subgraph "MVCModel (src/models.py)"
+        D["Image Encoder"]
+        E["Gene Encoder"]
+        F["Drug Adapter"]
+        G["Fusion Layer"]
+        H["Image Decoder"]
+        I["Gene Decoder"]
+    end
+
+    subgraph "Loss & Optimization (src/trainer.py)"
+        J["MSE_CP"]
+        K["MSE_GE"]
+        L["Composite Loss (J + K)"]
+    end
+
+    A --> F
+    B --> D
+    C --> E
+    D & E & F --> G
+    G --> H & I
+    H --> J
+    I --> K
+    J & K --> L
+```
+Sources: [train_mvc.py:101-112](), [src/models.py:75-122]()
+
+### Implementation Details
+
+#### 1. Dataset Initialization
+The pipeline uses `get_datasets` with `task_type='mvc'` [train_mvc.py:89](). This specific task type ensures that the `MVCDataset` class (defined in `src/dataset.py`) returns a dictionary containing paired tensors: `control_cp`, `target_cp`, `control_ge`, and `target_ge` [train_mvc.py:148-152](). The metadata returned includes dimensions for both modalities (`n_images`, `n_genes`) and the molecular feature dimension (`mol_dim`) [train_mvc.py:96]().
+
+#### 2. Model Architecture: MVCModel
+The `MVCModel` is instantiated using the dimensions extracted from metadata [train_mvc.py:101-107]().
+*   **Encoders**: Separate linear encoders for CellProfiler (CP) and Gene Expression (GE) features.
+*   **Fusion**: A concatenation-based fusion layer that merges the latent representations of the drug, the control image, and the control gene expression [src/models.py:108-111]().
+*   **Decoders**: Dual output heads that reconstruct the predicted `target_cp` and `target_ge` simultaneously [src/models.py:113-116]().
+
+#### 3. Composite Loss and Training
+The `Trainer` class is initialized with `task_type='mvc'` [train_mvc.py:112](). During the training loop (`trainer.train_epoch`), the loss is calculated as the sum of Mean Squared Errors (MSE) across both modalities:
+$$\text{Loss} = \text{MSE}(\text{Pred}_{CP}, \text{True}_{CP}) + \text{MSE}(\text{Pred}_{GE}, \text{True}_{GE})$$
+The script tracks the validation loss to save the `best_model.pt` [train_mvc.py:127-129]().
+
+Sources: [train_mvc.py:89-112](), [src/models.py:75-122](), [src/trainer.py:11-13]()
+
+### Metric Calculation and Reporting
+
+The MVC pipeline employs a specialized helper function, `calculate_mvc_metrics`, to evaluate performance per modality for every sample in the test set [train_mvc.py:45-64]().
+
+| Metric Category | Metrics Calculated | Description |
+| :--- | :--- | :--- |
+| **Basic Metrics** | `pearson`, `rmse` | Standard PCC and RMSE between predicted and ground truth profiles [train_mvc.py:52-53](). |
+| **Systema Metrics** | `systema_pearson`, `systema_rmse` | Calculates PCC/RMSE on the **delta** (perturbation) relative to the dataset centroid [train_mvc.py:56-62](). |
+
+The script generates two primary CSV outputs:
+1.  **`mvc_test_metrics.csv`**: Contains per-sample metrics for both CP and GE modalities, allowing for fine-grained analysis of which chemicals perform better in which modality [train_mvc.py:202]().
+2.  **`mvc_summary.csv`**: Provides the mean and standard deviation of all metrics across the entire test set [train_mvc.py:206]().
+
+Sources: [train_mvc.py:45-64](), [train_mvc.py:181-206]()
+
+### Profile Persistence
+
+If `--predict_profile` is set to `True` (default), the script saves the raw predicted and ground-truth profiles into an HDF5 file named `predicted_profiles.h5` [train_mvc.py:41](). This file includes:
+*   `x2_cp` / `pred_cp`: Ground truth and predicted morphological profiles.
+*   `x2_ge` / `pred_ge`: Ground truth and predicted transcriptomic profiles.
+*   `mol_id`: Identifiers for the molecules associated with each profile pair.
+
+This allows for downstream analysis such as visualization of feature distributions or external connectivity scoring.
+
+Sources: [train_mvc.py:40-41](), [train_mvc.py:211-218]()
+
+### System Mapping: Code to Logic
+
+The following diagram maps the logical MVC steps to the specific code entities in `train_mvc.py` and supporting modules.
+
+```mermaid
+graph LR
+    subgraph "Execution Script (train_mvc.py)"
+        Main["main()"]
+        Args["parse_args()"]
+        Calc["calculate_mvc_metrics()"]
+    end
+
+    subgraph "Core Library (src/)"
+        DS["get_datasets(task_type='mvc')"]
+        MOD["MVCModel"]
+        TR["Trainer(task_type='mvc')"]
+        MET["get_pcc() / get_rmse()"]
+    end
+
+    Args --> Main
+    Main --> DS
+    Main --> MOD
+    Main --> TR
+    TR --> Main
+    Main --> Calc
+    Calc --> MET
+    Main --> CSV["CSV / HDF5 Output"]
+```
+Sources: [train_mvc.py:16-43](), [train_mvc.py:66-131](), [src/dataset.py:22-30](), [src/trainer.py:11-13]()
+
+---
+
+# Page: Batch Benchmarking Scripts
+
+# Batch Benchmarking Scripts
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [scripts/run_gene_batch.sh](scripts/run_gene_batch.sh)
+- [scripts/run_image_batch.sh](scripts/run_image_batch.sh)
+- [scripts/run_mvc_batch.sh](scripts/run_mvc_batch.sh)
+
+</details>
+
+
+
+The `scripts/` directory contains shell scripts designed to automate large-scale evaluation across the three primary tasks of the MVCBench framework. These scripts orchestrate complex sweeps across various molecular representations, gene encoders, and biological datasets by wrapping the core Python training pipelines.
+
+### Automation Overview
+
+The batch runners manage environment variables, directory structures, and nested loops to execute a series of experiments. Each script targets a specific scientific goal: evaluating drug molecular representations, benchmarking gene expression encoders, or assessing multimodal fusion performance.
+
+**Batch Script Orchestration Logic**
+
+```mermaid
+graph TD
+    subgraph "Batch Control Space"
+        B1["run_gene_batch.sh"]
+        B2["run_image_batch.sh"]
+        B3["run_mvc_batch.sh"]
+    end
+
+    subgraph "Python Execution Space"
+        P1["train_gene.py"]
+        P2["train_image.py"]
+        P3["train_mvc.py"]
+    end
+
+    B1 -->|"--dataset_name --molecule_feature"| P1
+    B2 -->|"--dataset_name --molecule_feature"| P2
+    B3 -->|"--dataset_name --molecule_feature"| P3
+
+    subgraph "Log & Result Space"
+        L1["results/logs_gene/"]
+        L2["results/logs_image/"]
+        L3["results/logs_mvc/"]
+    end
+
+    P1 --> L1
+    P2 --> L2
+    P3 --> L3
+```
+
+**Sources:**
+- [scripts/run_gene_batch.sh:8-14]()
+- [scripts/run_image_batch.sh:9-15]()
+- [scripts/run_mvc_batch.sh:9-17]()
+
+---
+
+### Gene Benchmark Batch Runner (run_gene_batch.sh)
+
+The `run_gene_batch.sh` script automates the transcriptomic prediction tasks. It is structured into two distinct experiments as defined in the MVCBench paper:
+
+1.  **Task 1: Molecular Representation Sweep**: Keeps the `gene_encoder_type` fixed to `Default` (raw expression) while iterating through 12 different `MOLECULE_FEATURES` (e.g., ECFP4, KPGT, UniMolV2) [scripts/run_gene_batch.sh:46-51]().
+2.  **Task 2: Gene Encoder Sweep**: Keeps the `molecule_feature` fixed to `ECFP4` while iterating through various gene foundation models like `scGPT`, `Geneformer`, and `STATE` [scripts/run_gene_batch.sh:80-85]().
+
+It iterates over a comprehensive set of datasets including `BASIC_DATASETS` (LINCS, CIGS, BBBC047, BBBC036) and the 14-plate `TAHOE_PLATES` [scripts/run_gene_batch.sh:18-22]().
+
+For details, see [Gene Benchmark Batch Runner (run_gene_batch.sh)](#4.1).
+
+**Sources:**
+- [scripts/run_gene_batch.sh:18-39]()
+- [scripts/run_gene_batch.sh:53-78]()
+- [scripts/run_gene_batch.sh:87-118]()
+
+---
+
+### Image Benchmark Batch Runner (run_image_batch.sh)
+
+The `run_image_batch.sh` script focuses on morphological prediction using CellProfiler features. Unlike the gene script, it primarily sweeps across molecular representations while keeping the `IMAGE_ENCODER` fixed to `Default` [scripts/run_image_batch.sh:29-30]().
+
+It targets morphological datasets including `BBBC047`, `BBBC036`, and `cpg0016` [scripts/run_image_batch.sh:19](). The script ensures that results are isolated in the `results/logs_image` directory with a naming convention of `${dataset}_Mol-${mol}.log` [scripts/run_image_batch.sh:14-40]().
+
+For details, see [Image Benchmark Batch Runner (run_image_batch.sh)](#4.2).
+
+**Sources:**
+- [scripts/run_image_batch.sh:19-27]()
+- [scripts/run_image_batch.sh:37-62]()
+
+---
+
+### MVC Benchmark Batch Runner (run_mvc_batch.sh)
+
+The `run_mvc_batch.sh` script automates the Multimodal Virtual Cell (MVC) task, which requires paired transcriptomic and morphological data. It specifically utilizes the `MVC_BBBC047` and `MVC_BBBC036` datasets [scripts/run_mvc_batch.sh:19]().
+
+This script handles the higher complexity of the `MVCModel` by allowing configuration of the learning rate (`LR`) [scripts/run_mvc_batch.sh:13](). It executes a nested loop over the MVC datasets and molecular features, invoking `train_mvc.py` with the `smiles_split` strategy to evaluate how well the multimodal system generalizes to unseen drugs [scripts/run_mvc_batch.sh:34-61]().
+
+For details, see [MVC Benchmark Batch Runner (run_mvc_batch.sh)](#4.3).
+
+**Sources:**
+- [scripts/run_mvc_batch.sh:13-27]()
+- [scripts/run_mvc_batch.sh:34-61]()
+
+---
+
+### Common Execution Patterns
+
+All three scripts share a unified execution and error-handling pattern to ensure reliability during long-running sweeps:
+
+| Feature | Implementation Detail |
+| :--- | :--- |
+| **GPU Management** | Controlled via `GPU_ID` and `CUDA_VISIBLE_DEVICES` [scripts/run_gene_batch.sh:62]() |
+| **Logging** | Standard output and error are redirected to `.log` files in task-specific subdirectories [scripts/run_image_batch.sh:53]() |
+| **Error Handling** | Checks the exit code (`$?`) of the Python process to report `SUCCESS` or `FAILED` for each iteration [scripts/run_mvc_batch.sh:54-58]() |
+| **Data Splitting** | Defaults to `smiles_split` to ensure rigorous drug-based cross-validation [scripts/run_gene_batch.sh:68]() |
+
+**Batch Runner Data Flow**
+
+```mermaid
+graph LR
+    subgraph "Input Configurations"
+        D["Dataset List"]
+        M["Molecule Feature List"]
+        G["Gene Encoder List"]
+    end
+
+    subgraph "Execution Loop"
+        L["Loop over Datasets/Features"]
+        S["Check Exit Code ($?)"]
+    end
+
+    subgraph "Output Artifacts"
+        LOG["Task_*.log"]
+        CSV["results/*.csv"]
+        PTH["results/*.pth"]
+    end
+
+    D --> L
+    M --> L
+    G --> L
+    L --> S
+    S -->|Success| LOG
+    S -->|Success| CSV
+    S -->|Success| PTH
+```
+
+**Sources:**
+- [scripts/run_gene_batch.sh:72-76]()
+- [scripts/run_image_batch.sh:55-59]()
+- [scripts/run_mvc_batch.sh:54-58]()
+
+---
+
+# Page: Gene Benchmark Batch Runner (run_gene_batch.sh)
+
+# Gene Benchmark Batch Runner (run_gene_batch.sh)
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [scripts/run_gene_batch.sh](scripts/run_gene_batch.sh)
+
+</details>
+
+
+
+The `scripts/run_gene_batch.sh` script is the primary automation tool for executing the transcriptomic prediction benchmarks described in the MVCBench framework. It orchestrates large-scale sweeps across diverse datasets, molecular representations, and gene encoders by iteratively invoking `train_gene.py`.
+
+## Purpose and Scope
+The script implements the "Biological Focus" evaluation logic of the benchmark, which is divided into two distinct experimental tasks:
+1.  **Task 1 (Molecular Focus):** Evaluates how different drug molecular representations impact prediction performance while keeping the gene encoder fixed to the raw expression baseline (`Default`).
+2.  **Task 2 (Biological Focus):** Evaluates various foundation models for gene expression (gene encoders) by keeping the molecular representation fixed to a standard baseline (`ECFP4`).
+
+Sources: [scripts/run_gene_batch.sh:4-6](), [scripts/run_gene_batch.sh:47-50](), [scripts/run_gene_batch.sh:81-84]()
+
+## Execution Environment and Parameters
+
+The script defines several environment variables and local parameters to control the training execution:
+
+| Parameter | Value/Default | Description |
+| :--- | :--- | :--- |
+| `GPU_ID` | `0` | Specifies the physical GPU index for `CUDA_VISIBLE_DEVICES`. |
+| `EPOCHS` | `2` (Test) / `500` (Train) | Number of training iterations per model/dataset combination. |
+| `BATCH_SIZE` | `1024` | Batch size for the `DataLoader` in `train_gene.py`. |
+| `PROJECT_ROOT` | `".."` | Path to the repository root containing `train_gene.py`. |
+| `LOG_DIR` | `../results/logs_gene` | Directory where standard output and errors are redirected. |
+
+Sources: [scripts/run_gene_batch.sh:9-14]()
+
+## System Workflow: Shell to Python Execution
+
+The following diagram illustrates how the batch script orchestrates the flow from configuration arrays to the training entry point.
+
+### Batch Runner Orchestration Logic
+```mermaid
+graph TD
+    subgraph "Shell Script: run_gene_batch.sh"
+        START["Start Script"] --> ARRAYS["Define ALL_DATASETS, MOLECULE_FEATURES, GENE_ENCODERS"]
+        ARRAYS --> TASK1_LOOP["Task 1: Loop ALL_DATASETS x MOLECULE_FEATURES"]
+        TASK1_LOOP --> T1_CALL["Call train_gene.py (fixed_gene='Default')"]
+        T1_CALL --> TASK2_LOOP["Task 2: Loop ALL_DATASETS x GENE_ENCODERS"]
+        TASK2_LOOP --> T2_SKIP{"gene_enc == 'Default'?"}
+        T2_SKIP -- "Yes" --> NEXT_G["Skip (Avoid Redundancy)"]
+        T2_SKIP -- "No" --> T2_CALL["Call train_gene.py (fixed_mol='ECFP4')"]
+        T2_CALL --> END["Benchmark Complete"]
+    end
+
+    subgraph "Python Entry Point: train_gene.py"
+        T1_CALL -.-> EXEC["main() execution"]
+        T2_CALL -.-> EXEC
+        EXEC --> PARSE["argparse: --dataset_name, --molecule_feature, --gene_encoder_type"]
+        PARSE --> TRAIN["Start Training Pipeline"]
+    end
+```
+Sources: [scripts/run_gene_batch.sh:53-78](), [scripts/run_gene_batch.sh:87-118]()
+
+## Dataset and Feature Arrays
+
+The script targets a comprehensive set of transcriptomic datasets and feature extraction methods:
+
+### Dataset Arrays
+*   **BASIC_DATASETS:** Includes core benchmarks: `LINCS`, `CIGS`, `BBBC047`, and `BBBC036`. [scripts/run_gene_batch.sh:18]()
+*   **TAHOE_PLATES:** Covers the 14-plate Tahoe-100M dataset (`Tahoe_P1` through `Tahoe_P14`). [scripts/run_gene_batch.sh:19]()
+*   **ALL_DATASETS:** The union of the two arrays above, ensuring all transcriptomic profiles are evaluated. [scripts/run_gene_batch.sh:22]()
+
+### Feature Arrays
+*   **MOLECULE_FEATURES:** A list of 12 molecular representation methods (e.g., `ECFP4`, `KPGT`, `UniMolV2`). Note: In the provided script, only `ECFP4` is active, with others commented out for modularity. [scripts/run_gene_batch.sh:26-31]()
+*   **GENE_ENCODERS:** A list of 12 gene foundation models, categorized into Encoder-only (e.g., `Geneformer`), Encoder-Decoder (e.g., `scGPT`, `STATE`), and Decoder-only (e.g., `tGPT`). [scripts/run_gene_batch.sh:34-39]()
+
+## Task Implementation Details
+
+### Task 1: Molecule Feature Sweep
+This task evaluates the predictive power of chemical descriptors. It iterates through `ALL_DATASETS` and `MOLECULE_FEATURES` while forcing `--gene_encoder_type "Default"`. The results are logged to files named `Task1_${dataset}_Mol-${mol}.log`.
+Sources: [scripts/run_gene_batch.sh:53-70]()
+
+### Task 2: Gene Encoder Sweep
+This task evaluates biological embeddings. It iterates through `ALL_DATASETS` and `GENE_ENCODERS` while forcing `--molecule_feature "ECFP4"`. 
+*   **Redundancy Check:** The script includes a conditional check `if [ "$gene_enc" == "Default" ]; then continue; fi` to avoid re-running the `ECFP4` + `Default` combination already completed in Task 1.
+*   **Logging:** Results are logged to `Task2_${dataset}_Gene-${gene_enc}.log`.
+Sources: [scripts/run_gene_batch.sh:87-110]()
+
+## Error Handling and Logging
+
+The script uses a standard Unix exit code check (`$?`) to determine the success of each `train_gene.py` execution. 
+
+### Data Flow and Logging Diagram
+```mermaid
+graph LR
+    subgraph "Process Management"
+        SCRIPT["run_gene_batch.sh"]
+        CMD["python train_gene.py"]
+        EXIT_CODE{"$? -eq 0?"}
+    end
+
+    subgraph "Filesystem Output"
+        LOG_DIR["results/logs_gene/"]
+        STDOUT_ERR[".log file"]
+        SAVE_DIR["results/ (Model Checkpoints/CSVs)"]
+    end
+
+    SCRIPT -->|"--save_dir_root"| CMD
+    CMD -->|"> log_file 2>&1"| STDOUT_ERR
+    CMD -.->|Writes| SAVE_DIR
+    STDOUT_ERR -.->|Stored in| LOG_DIR
+    CMD --> EXIT_CODE
+    EXIT_CODE -- "Success" --> SUCCESS_MSG["echo SUCCESS"]
+    EXIT_CODE -- "Failure" --> FAIL_MSG["echo FAILED"]
+```
+Sources: [scripts/run_gene_batch.sh:70-76](), [scripts/run_gene_batch.sh:110-116]()
+
+The use of `2>&1` ensures that both standard output (training metrics, progress bars) and standard error (tracebacks, environment warnings) are captured in the log file for post-hoc debugging. All experiments utilize `smiles_split` to ensure the model generalizes to unseen chemical structures. [scripts/run_gene_batch.sh:68](), [scripts/run_gene_batch.sh:108]()
+
+---
+
+# Page: Image Benchmark Batch Runner (run_image_batch.sh)
+
+# Image Benchmark Batch Runner (run_image_batch.sh)
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [scripts/run_image_batch.sh](scripts/run_image_batch.sh)
+
+</details>
+
+
+
+The `scripts/run_image_batch.sh` script serves as the automated orchestration layer for the morphological prediction task in MVCBench. It systematically evaluates the performance of various molecular representations in predicting drug-induced cellular morphology changes across multiple biological datasets.
+
+## Purpose and Scope
+
+The primary goal of this script is to automate the execution of `train_image.py` across a grid of experimental conditions. Specifically, it manages:
+*   **Dataset Sweeps**: Iterating through morphological datasets including BBBC047, BBBC036, and cpg0016.
+*   **Feature Sweeps**: Testing different molecular encoders (e.g., ECFP4) while keeping the image encoder fixed.
+*   **Logging and Monitoring**: Capturing standard output and error streams for each run into structured log files and providing real-time exit-code validation.
+
+## Script Architecture and Data Flow
+
+The script follows a nested loop structure that maps experimental configurations to CLI arguments for the training pipeline.
+
+### Logical Flow Diagram
+The following diagram illustrates how the shell script variables are mapped to the Python execution environment and the resulting file system outputs.
+
+**Batch Runner Data Flow**
+```mermaid
+graph TD
+    subgraph "Script Environment [scripts/run_image_batch.sh]"
+        IMAGE_DATASETS["IMAGE_DATASETS Array"]
+        MOLECULE_FEATURES["MOLECULE_FEATURES Array"]
+        IMAGE_ENCODER["IMAGE_ENCODER ('Default')"]
+        LOG_DIR["LOG_DIR ('results/logs_image')"]
+    end
+
+    subgraph "Execution Loop"
+        DatasetLoop["For each dataset in IMAGE_DATASETS"]
+        MolLoop["For each mol in MOLECULE_FEATURES"]
+    end
+
+    subgraph "Python Process [train_image.py]"
+        Args["CLI Arguments: --dataset_name, --molecule_feature, --image_encoder_type"]
+    end
+
+    IMAGE_DATASETS --> DatasetLoop
+    MOLECULE_FEATURES --> MolLoop
+    DatasetLoop --> MolLoop
+    IMAGE_ENCODER --> Args
+    MolLoop --> Args
+    
+    Args --> LogFile["log_file (${dataset}_Mol-${mol}.log)"]
+    LogFile --> ExitCode{"Exit Code == 0?"}
+    ExitCode -- "Yes" --> Success["Print SUCCESS"]
+    ExitCode -- "No" --> Failure["Print FAILED"]
+```
+**Sources:** [scripts/run_image_batch.sh:9-62]()
+
+### Component Mapping
+This diagram bridges the shell script variables to the specific code entities they influence within the `MVCBench` architecture.
+
+**System Names to Code Entities**
+```mermaid
+graph LR
+    subgraph "Shell Script Entities"
+        S1["IMAGE_DATASETS"]
+        S2["MOLECULE_FEATURES"]
+        S3["IMAGE_ENCODER"]
+    end
+
+    subgraph "Code Logic (src/)"
+        C1["DATASET_FILES (configs.py)"]
+        C2["EMBEDDING_FILES (configs.py)"]
+        C3["VCModel image_encoder (models.py)"]
+    end
+
+    S1 -- "Matches keys in" --> C1
+    S2 -- "Matches keys in" --> C2
+    S3 -- "Passed to" --> C3
+```
+**Sources:** [scripts/run_image_batch.sh:19-30](), [src/configs.py:1-50](), [src/models.py:112-140]()
+
+## Implementation Details
+
+### 1. Configuration Constants
+The script initializes several environment-specific variables at the start of execution:
+*   **GPU Management**: `GPU_ID=0` is used to set `CUDA_VISIBLE_DEVICES`, ensuring the workload is pinned to a specific hardware accelerator [scripts/run_image_batch.sh:10-45]().
+*   **Hyperparameters**: `EPOCHS=2` and `BATCH_SIZE=1024` are set as defaults. The low epoch count reflects that morphological prediction tasks using pre-extracted CellProfiler features typically converge faster than gene expression tasks [scripts/run_image_batch.sh:11-12]().
+*   **Directory Setup**: It creates a dedicated log directory at `../results/logs_image` to prevent file clutter [scripts/run_image_batch.sh:14-15]().
+
+### 2. Experimental Sweep Arrays
+The script defines the scope of the benchmark through two main arrays:
+*   **`IMAGE_DATASETS`**: Contains `"BBBC047"`, `"BBBC036"`, and `"cpg0016"`. These correspond to the keys in the `DATASET_FILES` registry [scripts/run_image_batch.sh:19]().
+*   **`MOLECULE_FEATURES`**: A list of molecular representations to evaluate. While the provided version focuses on `"ECFP4"`, it includes commented-out references to 11 other encoders (e.g., KPGT, UniMolV2) used in full benchmark sweeps [scripts/run_image_batch.sh:22-27]().
+
+### 3. Fixed Image Encoder
+Unlike the molecular features, the `IMAGE_ENCODER` is fixed to `"Default"` [scripts/run_image_batch.sh:30](). In the context of `train_image.py` and `src/models.py`, this signifies the use of standard **CellProfiler** features as the target representation, rather than a learned neural image encoder.
+
+### 4. Execution and Error Handling
+For every combination of dataset and molecular feature, the script performs the following:
+1.  **Log Naming**: Generates a unique log filename using the pattern `${dataset}_Mol-${mol}.log` [scripts/run_image_batch.sh:40]().
+2.  **Process Invocation**: Runs `train_image.py` with the `--split_data_type "smiles_split"` argument, ensuring that the model is evaluated on its ability to generalize to unseen chemical structures [scripts/run_image_batch.sh:45-53]().
+3.  **Exit-Code Checking**: After the Python process terminates, the script checks the special variable `$?`. If it equals `0`, it reports success; otherwise, it alerts the user to a failure and points to the specific log file for debugging [scripts/run_image_batch.sh:55-59]().
+
+## Summary Table of Script Variables
+
+| Variable | Value/Example | Role |
+| :--- | :--- | :--- |
+| `IMAGE_DATASETS` | `(BBBC047 BBBC036 cpg0016)` | List of morphological datasets to process |
+| `MOLECULE_FEATURES`| `(ECFP4 ...)` | List of drug embeddings to evaluate |
+| `IMAGE_ENCODER` | `Default` | Specifies CellProfiler feature target |
+| `split_data_type` | `smiles_split` | Ensures evaluation on unseen drugs |
+| `log_file` | `BBBC047_Mol-ECFP4.log` | Destination for stdout/stderr |
+
+**Sources:** [scripts/run_image_batch.sh:1-66]()
+
+---
+
+# Page: MVC Benchmark Batch Runner (run_mvc_batch.sh)
+
+# MVC Benchmark Batch Runner (run_mvc_batch.sh)
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [scripts/run_mvc_batch.sh](scripts/run_mvc_batch.sh)
+
+</details>
+
+
+
+The `scripts/run_mvc_batch.sh` script is a bash utility designed to automate the benchmarking of the **Multimodal Virtual Cell (MVC)** task across multiple datasets and molecular representations. It serves as the orchestration layer for `train_mvc.py`, managing environment variables, hyperparameter distribution, and logging for systematic evaluation of multimodal fusion performance.
+
+## Execution Logic and Data Flow
+
+The script implements a nested loop structure that iterates through defined datasets and molecular features, ensuring that every combination is evaluated under identical training conditions.
+
+### System Orchestration Diagram
+
+The following diagram illustrates how the batch runner interfaces with the training script and the filesystem.
+
+**MVC Batch Runner Flow**
+```mermaid
+graph TD
+    subgraph "Batch Script (run_mvc_batch.sh)"
+        A["START"] --> B["Initialize Configs (GPU_ID, LR, EPOCHS)"]
+        B --> C["Create LOG_DIR (results/logs_mvc)"]
+        C --> D{"Loop MVC_DATASETS"}
+        D --> E{"Loop MOLECULE_FEATURES"}
+    end
+
+    subgraph "Execution Unit"
+        E --> F["Construct log_file path"]
+        F --> G["Call train_mvc.py via CUDA_VISIBLE_DEVICES"]
+    end
+
+    subgraph "External Entities"
+        G --> H["train_mvc.py"]
+        H --> I["results/logs_mvc/*.log"]
+        H --> J["results/checkpoints/ (Model Weights)"]
+        H --> K["results/csv/ (Metric Reports)"]
+    end
+
+    G --> L{"Check Exit Code ($?)"}
+    L -- "0" --> M["Report SUCCESS"]
+    L -- "!=0" --> N["Report FAILED"]
+    N --> O["Continue Loop"]
+    M --> O
+    O -- "Next Pair" --> E
+    O -- "Next Dataset" --> D
+    D -- "Done" --> P["END"]
+```
+**Sources:** [scripts/run_mvc_batch.sh:1-65]()
+
+## Implementation Details
+
+### 1. Environment and Hyperparameters
+The script sets a baseline configuration for the MVC task. Notably, the default `EPOCHS` is set to 2 for quick benchmarking, though the script comments acknowledge that MVC models generally require more cycles to converge due to their higher parameter count compared to single-modality models.
+
+| Variable | Value | Description |
+| :--- | :--- | :--- |
+| `GPU_ID` | `0` | Target GPU for execution [scripts/run_mvc_batch.sh:10](). |
+| `EPOCHS` | `2` | Training iterations [scripts/run_mvc_batch.sh:11](). |
+| `BATCH_SIZE` | `1024` | Samples per gradient update [scripts/run_mvc_batch.sh:12](). |
+| `LR` | `1e-3` | Learning rate for the Adam optimizer [scripts/run_mvc_batch.sh:13](). |
+| `LOG_DIR` | `../results/logs_mvc` | Destination for stdout/stderr redirection [scripts/run_mvc_batch.sh:15](). |
+
+**Sources:** [scripts/run_mvc_batch.sh:9-16]()
+
+### 2. Dataset and Feature Arrays
+The script targets specific datasets defined in the MVC configuration registry. These datasets contain paired Morphological (CellProfiler) and Transcriptomic (Gene Expression) data.
+
+*   **MVC_DATASETS**: Includes `MVC_BBBC047` and `MVC_BBBC036` [scripts/run_mvc_batch.sh:19]().
+*   **MOLECULE_FEATURES**: Supports a sweep of 12 representations, including `ECFP4`, `KPGT`, `UniMolV2`, etc. [scripts/run_mvc_batch.sh:22-27]().
+
+**Sources:** [scripts/run_mvc_batch.sh:18-27]()
+
+### 3. Execution and Logging
+The script uses a nested loop to execute the training command for each permutation of dataset and molecular feature.
+
+**Code Entity Mapping**
+```mermaid
+graph LR
+    subgraph "Bash Variable"
+        V_DS["$dataset"]
+        V_MOL["$mol"]
+    end
+
+    subgraph "train_mvc.py Argument"
+        A_DS["--dataset_name"]
+        A_MOL["--molecule_feature"]
+        A_SPL["--split_data_type"]
+    end
+
+    V_DS --> A_DS
+    V_MOL --> A_MOL
+    
+    subgraph "Fixed Strategy"
+        S_SMILES["'smiles_split'"] --> A_SPL
+    end
+```
+
+The training command redirects both standard output and standard error to a log file named according to the dataset and feature: `${LOG_DIR}/${dataset}_Mol-${mol}.log` [scripts/run_mvc_batch.sh:38, 51]().
+
+**Sources:** [scripts/run_mvc_batch.sh:34-51]()
+
+### 4. Success and Failure Reporting
+After each execution of `train_mvc.py`, the script checks the shell exit code (`$?`). This provides immediate feedback in the terminal regarding the status of the batch run without requiring the user to open individual log files unless a failure is detected.
+
+*   **Success**: Prints `SUCCESS` and the log path [scripts/run_mvc_batch.sh:54-55]().
+*   **Failure**: Prints `FAILED` and prompts the user to check the specific log file [scripts/run_mvc_batch.sh:57]().
+
+**Sources:** [scripts/run_mvc_batch.sh:53-58]()
+
+---
+
+# Page: Embedding Extraction and Example Workflows
+
+# Embedding Extraction and Example Workflows
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [examples/Get_Molecular_Embedding.ipynb](examples/Get_Molecular_Embedding.ipynb)
+- [examples/Get_STATE_Embedding.ipynb](examples/Get_STATE_Embedding.ipynb)
+- [examples/LINCS_test500pairs.h5ad](examples/LINCS_test500pairs.h5ad)
+
+</details>
+
+
+
+This section provides a high-level overview of the pre-processing workflows required to generate molecular and gene embeddings before running the MVCBench training pipelines. The `examples/` directory contains Jupyter notebooks that demonstrate how to transform raw chemical SMILES and transcriptomic data into the vector representations expected by the benchmark.
+
+### Overview of Pre-processing Requirements
+
+MVCBench is designed to be flexible regarding the input representations used for drugs (molecules) and biological states (genes). Before initiating training via `train_gene.py`, `train_image.py`, or `train_mvc.py`, users must precompute these embeddings and store them in the directory structure defined in `src/configs.py`.
+
+The following diagram illustrates the workflow from raw data to the "Code Entity Space" where embeddings are consumed by the model adapters.
+
+**Embedding Extraction Workflow**
+```mermaid
+graph TD
+    subgraph "Natural Language & Chemical Space"
+        SMILES["SMILES Strings (e.g., CIGS_Smiles_list.csv)"]
+        GE_Data["Gene Expression (AnnData .h5ad)"]
+    end
+
+    subgraph "Example Workflows (examples/)"
+        MolNB["Get_Molecular_Embedding.ipynb"]
+        GeneNB["Get_STATE_Embedding.ipynb"]
+    end
+
+    subgraph "Code Entity Space (src/)"
+        Configs["configs.py (EMBEDDING_FILES)"]
+        Adapter["DrugAdapter / GeneAdapter (models.py)"]
+    end
+
+    SMILES --> MolNB
+    GE_Data --> GeneNB
+
+    MolNB -- "pickle.dump()" --> MolPickle["Molecular_representations/*.pickle"]
+    GeneNB -- "adata.write()" --> GeneH5AD["*.h5ad with X_emb"]
+
+    MolPickle --> Configs
+    GeneH5AD --> Configs
+    Configs --> Adapter
+```
+Sources: [examples/Get_Molecular_Embedding.ipynb:20-23](), [examples/Get_STATE_Embedding.ipynb:153-156](), [examples/Get_STATE_Embedding.ipynb:119-119]()
+
+---
+
+### Molecular Embedding Extraction
+
+The notebook `Get_Molecular_Embedding.ipynb` serves as the primary utility for converting chemical SMILES into fixed-length vectors. It supports several representation methods:
+
+*   **ECFP4 Fingerprints**: Traditional circular fingerprints generated using `rdkit` [examples/Get_Molecular_Embedding.ipynb:92-122]().
+*   **UniMol (v1/v2)**: 3D molecular representations that utilize the `UniMolRepr` class to extract `cls_repr` tokens [examples/Get_Molecular_Embedding.ipynb:158-217]().
+*   **Other Methods**: The notebook provides a template for integrating KPGT and other molecular encoders.
+
+Results are typically saved as a dictionary mapping SMILES to `numpy` arrays in a `.pickle` file [examples/Get_Molecular_Embedding.ipynb:136-138]().
+
+For details, see [Molecular Embedding Extraction (Get_Molecular_Embedding.ipynb)](#5.1).
+
+---
+
+### Gene Embedding Extraction
+
+Biological state embeddings (specifically for transcriptomics) are generated using foundation models like STATE. The notebook `Get_STATE_Embedding.ipynb` demonstrates this process:
+
+1.  **Model Loading**: It initializes the `Inference` class from the STATE library [examples/Get_STATE_Embedding.ipynb:119-119]().
+2.  **Inference**: It uses `inferer.encode_adata` to process `AnnData` objects (e.g., `LINCS_test500pairs.h5ad`) [examples/Get_STATE_Embedding.ipynb:254-254]().
+3.  **Storage**: The resulting embeddings are stored within the `.h5ad` file under the `X_emb` key [examples/Get_STATE_Embedding.ipynb:158-158]().
+
+For details, see [Gene Embedding Extraction (Get_STATE_Embedding.ipynb and LINCS example data)](#5.2).
+
+---
+
+### Integration with Training Pipelines
+
+Once embeddings are generated, they are registered in `src/configs.py`. The `EMBEDDING_FILES` dictionary maps short names (like `'ECFP4'` or `'UniMolV2'`) to the file paths on disk. During training, the `BaseDataset` class uses these paths to load features into the model's `DrugAdapter` or `GeneAdapter`.
+
+**Data Flow to Model**
+```mermaid
+graph LR
+    subgraph "Storage"
+        P["Pickle/H5AD Files"]
+    end
+
+    subgraph "src/dataset.py"
+        DS["BaseDataset Class"]
+        LD["_load_molecule_embeddings()"]
+    end
+
+    subgraph "src/models.py"
+        VC["VCModel"]
+        DA["DrugAdapter"]
+    end
+
+    P --> LD
+    LD --> DS
+    DS -- "features" --> VC
+    VC --> DA
+```
+Sources: [examples/Get_Molecular_Embedding.ipynb:137-138](), [examples/Get_STATE_Embedding.ipynb:156-156]()
+
+| Workflow | Input Format | Output Format | Primary Tool |
+| :--- | :--- | :--- | :--- |
+| **Molecular** | `.csv` (SMILES) | `.pickle` (Dict) | `rdkit`, `unimol_tools` |
+| **Gene** | `.h5ad` (Raw Counts) | `.h5ad` (with `X_emb`) | `state.emb.inference` |
+
+Sources: [examples/Get_Molecular_Embedding.ipynb:22-23](), [examples/Get_Molecular_Embedding.ipynb:137-138](), [examples/Get_STATE_Embedding.ipynb:155-158]()
+
+---
+
+# Page: Molecular Embedding Extraction (Get_Molecular_Embedding.ipynb)
+
+# Molecular Embedding Extraction (Get_Molecular_Embedding.ipynb)
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [examples/Get_Molecular_Embedding.ipynb](examples/Get_Molecular_Embedding.ipynb)
+
+</details>
+
+
+
+The `Get_Molecular_Embedding.ipynb` notebook provides a standardized workflow for converting raw SMILES (Simplified Molecular Input Line Entry System) strings into high-dimensional numerical vectors (embeddings). These precomputed embeddings are required by the MVCBench training pipelines to represent drug molecules during phenotypic prediction tasks.
+
+## Purpose and Scope
+
+The notebook automates the extraction of molecular representations from multiple state-of-the-art methods, including traditional fingerprints and deep learning-based encoders. The resulting embeddings are stored as Python dictionaries in `.pickle` files, where keys are SMILES strings and values are `numpy` arrays. This format is explicitly expected by the `EMBEDDING_FILES` registry in `src/configs.py`.
+
+## Data Flow and Workflow
+
+The notebook follows a linear execution path: loading SMILES, deduplication, feature extraction, and serialization.
+
+### 1. Data Initialization
+The workflow begins by reading a list of SMILES strings from a CSV file (e.g., `CIGS/CIGS_Smiles_list.csv`). It performs a uniqueness check using a set conversion to ensure each molecule is only processed once [examples/Get_Molecular_Embedding.ipynb:22-59]().
+
+### 2. Feature Extraction Implementation
+The notebook implements specific functions for different representation types:
+
+| Representation | Method/Library | Output Dimension | Description |
+| :--- | :--- | :--- | :--- |
+| **ECFP4** | RDKit (`AllChem.GetMorganFingerprintAsBitVect`) | 2048 | Circular topological fingerprints [examples/Get_Molecular_Embedding.ipynb:115-116](). |
+| **UniMolV2** | `unimol_tools` (`UniMolRepr`) | 512 | 3D molecular representations using a Transformer-based architecture [examples/Get_Molecular_Embedding.ipynb:190-217](). |
+| **KPGT** | Knowledge-guided Pre-training of Graph Transformer | Variable | Graph-based molecular representations. |
+
+### 3. Storage and Integration
+The extracted features are saved into the `Molecular_representations/` directory structure. For example, ECFP4 embeddings for the CIGS dataset are saved as `ECFP4_emb2048.pickle` [examples/Get_Molecular_Embedding.ipynb:137-138](). These files are subsequently mapped in the project configuration to allow the `BaseDataset` to retrieve drug features by SMILES key.
+
+**Sources:**
+- [examples/Get_Molecular_Embedding.ipynb:15-140]()
+- [examples/Get_Molecular_Embedding.ipynb:172-232]()
+
+---
+
+## Technical Diagrams
+
+### Embedding Generation Pipeline
+The following diagram illustrates the transition from raw SMILES data to the serialized embedding dictionaries used by the training scripts.
+
+```mermaid
+graph TD
+    subgraph "Data Input"
+        A["CSV File (e.g. CIGS_Smiles_list.csv)"] --> B["smiles_list (Python List)"]
+    end
+
+    subgraph "Extraction Logic"
+        B --> C{"Deduplication"}
+        C --> D["smiles_to_ecfp4()"]
+        C --> E["get_unimol_embeddings()"]
+        
+        D --> F["rdkit.Chem.MolFromSmiles"]
+        F --> G["AllChem.GetMorganFingerprintAsBitVect"]
+        
+        E --> H["UniMolRepr.get_repr"]
+    end
+
+    subgraph "Output Storage"
+        G --> I["ecfp4_features_dict (Dict)"]
+        H --> J["embeddings_dict (Dict)"]
+        
+        I --> K["ECFP4_emb2048.pickle"]
+        J --> L["UniMol_emb512.pkl"]
+    end
+
+    K --> M["src/configs.py: EMBEDDING_FILES"]
+    L --> M
+```
+**Sources:**
+- [examples/Get_Molecular_Embedding.ipynb:22-23]()
+- [examples/Get_Molecular_Embedding.ipynb:97-122]()
+- [examples/Get_Molecular_Embedding.ipynb:172-217]()
+
+### System Integration: Natural Language to Code Entity Space
+This diagram maps the high-level concept of "Molecular Representation" to the specific code entities and storage paths defined in the MVCBench architecture.
+
+```mermaid
+graph LR
+    subgraph "Natural Language Space"
+        N1["Molecular SMILES"]
+        N2["Molecular Embedding"]
+        N3["Dataset Config"]
+    end
+
+    subgraph "Code Entity Space"
+        C1["smiles_list"]
+        C2["pickle.dump()"]
+        C3["EMBEDDING_FILES"]
+        C4["BaseDataset.__getitem__"]
+    end
+
+    subgraph "File System"
+        F1["CIGS_Smiles_list.csv"]
+        F2["Molecular_representations/*.pickle"]
+    end
+
+    N1 --- C1
+    C1 --- F1
+    N2 --- C2
+    C2 --- F2
+    F2 --- C3
+    C3 --- C4
+    N3 --- C3
+```
+**Sources:**
+- [examples/Get_Molecular_Embedding.ipynb:22-23]()
+- [examples/Get_Molecular_Embedding.ipynb:137-138]()
+
+---
+
+## Key Functions
+
+### `smiles_to_ecfp4`
+This function iterates through the `smiles_list` and uses RDKit to generate Morgan fingerprints.
+- **Input**: `smiles_list` (List of strings), `radius` (default 2 for ECFP4), `n_bits` (default 2048) [examples/Get_Molecular_Embedding.ipynb:97-104]().
+- **Error Handling**: If a SMILES string cannot be parsed by `Chem.MolFromSmiles`, it returns a zero-vector of length `n_bits` to maintain dataset alignment [examples/Get_Molecular_Embedding.ipynb:112-120]().
+
+### `get_unimol_embeddings`
+This function interfaces with the `unimol_tools` library to extract deep learning representations.
+- **Batching**: Implements batch processing via `total_batches` to optimize GPU/CPU utilization [examples/Get_Molecular_Embedding.ipynb:202-209]().
+- **Representation**: Extracts the `cls_repr` (CLS token) from the model output as the global molecular embedding [examples/Get_Molecular_Embedding.ipynb:213-217]().
+- **Suppression**: Includes a `suppress_stdout_stderr` context manager to manage verbose output from underlying deep learning frameworks [examples/Get_Molecular_Embedding.ipynb:161-170]().
+
+**Sources:**
+- [examples/Get_Molecular_Embedding.ipynb:97-128]()
+- [examples/Get_Molecular_Embedding.ipynb:172-232]()
+
+---
+
+# Page: Gene Embedding Extraction (Get_STATE_Embedding.ipynb and LINCS example data)
+
+# Gene Embedding Extraction (Get_STATE_Embedding.ipynb and LINCS example data)
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [examples/Get_STATE_Embedding.ipynb](examples/Get_STATE_Embedding.ipynb)
+- [examples/LINCS_test500pairs.h5ad](examples/LINCS_test500pairs.h5ad)
+
+</details>
+
+
+
+This page documents the workflow for extracting high-dimensional gene embeddings using the **STATE** (Single-cell Transcriptomic Analysis with Tokenized Entities) model. This process transforms raw gene expression data into a latent representation suitable for downstream predictive tasks in MVCBench.
+
+## Overview of the Extraction Workflow
+
+The extraction process relies on the `Inference` class from the STATE model library to process `AnnData` objects. The workflow is encapsulated in a Jupyter notebook that handles environment patching for model compatibility, configuration loading, and the execution of the embedding pipeline.
+
+### Key Components
+*   **STATE Model**: A foundational model for single-cell transcriptomics (e.g., SE-600M).
+*   **AnnData (h5ad)**: The standard data format for input (expression matrices) and output (expression + embeddings).
+*   **Inference Engine**: The `src.state.emb.inference.Inference` class used to map gene symbols to pretrained embeddings and encode cell states.
+
+## Implementation Details
+
+### Environment Setup and Compatibility Patches
+The notebook `examples/Get_STATE_Embedding.ipynb` implements several critical patches to ensure compatibility with `torch` serialization and `Lightning` fabric when loading large pretrained models.
+
+*   **Torch Load Patch**: Forces `weights_only=False` to allow loading complex model architectures [examples/Get_STATE_Embedding.ipynb:37-43]().
+*   **Safe Globals**: Adds `DictConfig` from `omegaconf` to `torch.serialization` safe globals to prevent loading errors [examples/Get_STATE_Embedding.ipynb:62-66]().
+*   **Lightning Patch**: Overrides `cloud_io._load` to ensure consistent `weights_only` behavior across the Lightning framework [examples/Get_STATE_Embedding.ipynb:87-91]().
+
+### Configuration and Model Loading
+The system dynamically identifies configuration files and protein/gene embedding files within a specified model folder.
+
+| Parameter | Description | Source |
+| :--- | :--- | :--- |
+| `model_folder` | Path containing `config.yaml` and `.ckpt` files | [examples/Get_STATE_Embedding.ipynb:153]() |
+| `checkpoint` | The specific STATE model checkpoint (e.g., `se600m_epoch15.ckpt`) | [examples/Get_STATE_Embedding.ipynb:154]() |
+| `embedding_candidates` | List of filenames searched for protein/gene embeddings (e.g., `protein_embeddings.pt`) | [examples/Get_STATE_Embedding.ipynb:210-214]() |
+
+### The Extraction Logic
+The core logic utilizes `inferer.encode_adata` to process the input `.h5ad` file. This function performs the following:
+1.  Loads the AnnData object.
+2.  Maps the `gene_name` column to the model's internal vocabulary.
+3.  Computes the latent representation for each cell/perturbation.
+4.  Stores the result in `adata.obsm['X_emb']`.
+
+## Data Flow: From Expression to Embedding
+
+The following diagram illustrates how the system bridges the high-level notebook logic with the underlying STATE inference code.
+
+**STATE Embedding Data Flow**
+```mermaid
+graph TD
+    subgraph "Natural Language / User Space"
+        A["User Input: LINCS_test500pairs.h5ad"]
+        B["Model Path: ./modelfile"]
+    end
+
+    subgraph "Code Entity Space (examples/Get_STATE_Embedding.ipynb)"
+        C["load_config_from_model_folder()"]
+        D["Inference Class (src.state.emb.inference)"]
+        E["inferer.encode_adata()"]
+    end
+
+    subgraph "Output Space"
+        F["adata.obsm['X_emb']"]
+        G["LINCS_test500pairs_wEmmbedding.h5ad"]
+    end
+
+    A --> E
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+```
+**Sources:** [examples/Get_STATE_Embedding.ipynb:119-121](), [examples/Get_STATE_Embedding.ipynb:151-160](), [examples/Get_STATE_Embedding.ipynb:189-238]().
+
+## Example Data: LINCS_test500pairs.h5ad
+
+The repository provides a sample dataset, `examples/LINCS_test500pairs.h5ad`, to test the pipeline. This file is a structured HDF5-based AnnData object containing:
+
+*   **X**: Raw or normalized gene expression values.
+*   **obs**: Metadata including `canonical_smiles`, `sig` (signature ID), and `cell_type` [examples/LINCS_test500pairs.h5ad:3-4]().
+*   **var**: Gene metadata, specifically the `gene_name` column used for model alignment.
+
+### Pipeline Execution Example
+The notebook executes the following sequence to generate the benchmark-ready file:
+
+```python
+# Initialization
+conf, embedding_file = load_config_from_model_folder(model_folder)
+inferer = Inference(checkpoint, conf)
+
+# Processing
+# input_file = "LINCS_test500pairs.h5ad"
+inferer.encode_adata(
+    input_file, 
+    output_file, 
+    gene_column="gene_name", 
+    embed_key="X_emb"
+)
+```
+
+**System Integration Diagram**
+```mermaid
+graph LR
+    subgraph "Input Processing"
+        H5AD["LINCS_test500pairs.h5ad"]
+        GENES["gene_name column"]
+    end
+
+    subgraph "STATE Model (SE-600M)"
+        CKPT["se600m_epoch15.ckpt"]
+        PROT_EMB["protein_embeddings.pt"]
+    end
+
+    subgraph "MVCBench Pipeline"
+        TRAIN["train_gene.py"]
+        CONFIG["src/configs.py"]
+    end
+
+    H5AD --> GENES
+    GENES & CKPT & PROT_EMB --> |"inferer.encode_adata"| OUT["Processed .h5ad"]
+    OUT --> |"Used as EMBEDDING_FILES"| CONFIG
+    CONFIG --> TRAIN
+```
+**Sources:** [examples/Get_STATE_Embedding.ipynb:153-159](), [examples/Get_STATE_Embedding.ipynb:210-214](), [examples/LINCS_test500pairs.h5ad:3-4]().
+
+## Result Storage
+The final embeddings are stored as a multidimensional array in the `obsm` (observation metadata) slot of the AnnData object. This allows `train_gene.py` to load both the target expression and the input STATE features from a single unified file.
+
+**Sources:**
+* `examples/Get_STATE_Embedding.ipynb`
+* `examples/LINCS_test500pairs.h5ad`
+
+---
+
+# Page: Datasets and Data Organization
+
+# Datasets and Data Organization
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [README.md](README.md)
+- [docs/index.html](docs/index.html)
+- [src/configs.py](src/configs.py)
+- [src/dataset.py](src/dataset.py)
+
+</details>
+
+
+
+This page provides a high-level reference for the datasets supported by MVCBench and the directory structure required for the benchmarking pipeline. MVCBench utilizes nearly 1.1 million drug-induced profiles across transcriptomic and morphological modalities to evaluate molecular and gene representations.
+
+## Data Root and Environment Configuration
+
+The MVCBench codebase relies on an environment variable `VCBENCH_DATA_ROOT` to locate all dataset files and precomputed embeddings [src/configs.py:4-4](). If this variable is not set, it defaults to the `./data` directory [src/configs.py:4-4]().
+
+### Directory Hierarchy
+
+The expected structure within `VCBENCH_DATA_ROOT` is organized by modality and source:
+
+```mermaid
+graph TD
+    ROOT["VCBENCH_DATA_ROOT"]
+    ROOT --> GENE["LINCS2020/ / CIGS/"]
+    ROOT --> IMG["Image/"]
+    ROOT --> MVC["MVC/"]
+    ROOT --> TAHOE["Tahoe-100M/"]
+    ROOT --> MOL["Molecular_representations/"]
+
+    GENE --> G_H5["processed_data.h5"]
+    IMG --> I_H5["BBBC036_data.h5 / cpg0016_data.h5"]
+    MVC --> MVC_SUB["MVC_BBBC047/ / MVC_BBBC036/"]
+    MVC_SUB --> MVC_H5["Aggregated_CP_GE.h5"]
+    MOL --> MOL_SUB["BBBCData/ / cpg0016/ / LINCS/"]
+    MOL_SUB --> EMB["*.pickle / *.pkl"]
+```
+**Sources:** [src/configs.py:4-41](), [src/dataset.py:79-90]()
+
+## Dataset Mapping and Resolution
+
+The `src/configs.py` file contains the `DATASET_FILES` registry, which maps human-readable dataset names to specific HDF5 file paths. The `get_data_path()` function handles the resolution logic, including special handling for the Tahoe-100M multi-plate dataset and task-specific suffixes [src/configs.py:6-65]().
+
+### Supported Dataset Registry
+
+| Dataset Name | Task Type | Source File | Description |
+| :--- | :--- | :--- | :--- |
+| `LINCS` | Gene | `LINCS2020/processed_data.h5` | L1000 Landmark genes |
+| `LINCS965` | Gene | `LINCS2020/lincs_data965.h5` | Filtered LINCS subset |
+| `CIGS` | Gene | `CIGS/CIGS_2Cell_lines.h5` | Multi-cell line gene expression |
+| `BBBC036_Gene` | Gene | `MVC/CDRPBIO-BBBC036-Bray/Processed_Paired_GE.h5` | Transcriptomic part of BBBC036 |
+| `BBBC036_Image`| Image | `Image/BBBC036_data.h5` | Morphological part of BBBC036 |
+| `cpg0016` | Image | `Image/cpg0016_data.h5` | Large-scale imaging dataset |
+| `MVC_BBBC047` | Multimodal | `MVC/MVC_BBBC047/Aggregated_CP_GE.h5` | Paired GE and CP features |
+
+**Sources:** [src/configs.py:6-25](), [src/configs.py:43-65]()
+
+## Data Formats and HDF5 Conventions
+
+MVCBench uses HDF5 as the primary storage format for high-dimensional profiles. The `src/dataset.py` module implements logic to parse these files into PyTorch-compatible `Dataset` objects.
+
+### Single-Modality Conventions
+For gene and image tasks, the HDF5 files typically contain:
+*   `control` or `x1`: The baseline state (unperturbed cell) [src/dataset.py:137-142]().
+*   `target` or `x2`: The perturbed state (drug-treated cell) [src/dataset.py:147-152]().
+*   `canonical_smiles`: SMILES strings used to map drug features [src/dataset.py:125-125]().
+
+### Multimodal (MVC) Conventions
+Multimodal datasets (prefixed with `MVC_`) contain paired features in a single file:
+*   `control_GE` / `target_GE`: Transcriptomic profiles [src/dataset.py:131-131]().
+*   `control_CP` / `target_CP`: Morphological (CellProfiler) profiles [src/dataset.py:130-130]().
+
+## Transcriptomic Datasets
+
+The transcriptomic datasets encompass large-scale perturbation screens. The `LINCS` and `CIGS` datasets provide the backbone for "Biological Focus" evaluation, while the `Tahoe-100M` dataset allows for plate-specific scaling tests.
+
+For details on gene expression data keys (e.g., `sig`, `cid`) and biological context, see [Transcriptomic Datasets](#6.1).
+
+**Sources:** [src/configs.py:7-14](), [src/configs.py:49-51]()
+
+## Morphological and Multimodal Datasets
+
+Morphological datasets utilize CellProfiler (CP) features extracted from high-content imaging. Multimodal datasets (MVC) represent the "Multimodal Virtual Cell" task, where the model must predict both transcriptomic and morphological responses simultaneously from a shared molecular representation.
+
+For details on the `Aggregated_CP_GE.h5` format and CP feature dimensions, see [Morphological and Multimodal Datasets](#6.2).
+
+**Sources:** [src/configs.py:16-24](), [src/dataset.py:30-52]()
+
+## Molecular Representations
+
+Precomputed molecular embeddings are stored as `.pickle` or `.pkl` files in the `Molecular_representations/` directory. The `EMBEDDING_FILES` dictionary in `configs.py` maps representation names (e.g., `UniMolV2`, `ECFP4`) to their respective filenames [src/configs.py:28-41]().
+
+### Code-to-Data Mapping Logic
+
+The following diagram illustrates how the `get_datasets` function in `src/dataset.py` bridges the natural language dataset names to the physical code entities and file paths.
+
+```mermaid
+graph LR
+    subgraph "Natural Language Space"
+        InputName["'LINCS965'"]
+        InputFeat["'ECFP4'"]
+    end
+
+    subgraph "Code Entity Space (src/configs.py)"
+        CFG_DATA["DATASET_FILES"]
+        CFG_EMB["EMBEDDING_FILES"]
+        PATH_FUNC["get_data_path()"]
+    end
+
+    subgraph "File System (VCBENCH_DATA_ROOT)"
+        H5_FILE["LINCS2020/lincs_data965.h5"]
+        PKL_FILE["Molecular_representations/LINCS/ECFP4_emb2048.pickle"]
+    end
+
+    InputName --> PATH_FUNC
+    PATH_FUNC --> CFG_DATA
+    CFG_DATA --> H5_FILE
+
+    InputFeat --> CFG_EMB
+    CFG_EMB --> PKL_FILE
+```
+**Sources:** [src/configs.py:6-41](), [src/dataset.py:54-98]()
+
+## Dataset Splitting Strategies
+
+The `get_datasets()` factory function supports multiple splitting strategies to ensure robust benchmarking:
+*   `smiles_split`: Ensures the model generalizes to unseen chemical structures [src/dataset.py:74-74]().
+*   `random_split`: Standard random partitioning [src/dataset.py:74-74]().
+*   `cells_split`: Partitions data by cell line identifiers (`cid`) [src/dataset.py:71-72]().
+
+**Sources:** [src/dataset.py:70-75]()
+
+---
+
+# Page: Transcriptomic Datasets
+
+# Transcriptomic Datasets
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [scripts/run_gene_batch.sh](scripts/run_gene_batch.sh)
+- [src/configs.py](src/configs.py)
+- [src/dataset.py](src/dataset.py)
+
+</details>
+
+
+
+This page details the transcriptomic (gene-expression) datasets used in MVCBench. These datasets form the backbone of Task 1 (Molecular Representation Benchmarking) and Task 2 (Gene Encoder Benchmarking). They encompass a wide variety of biological contexts, including large-scale perturbation screens (LINCS), specific cell-line studies (CIGS), and high-throughput plate-based assays (Tahoe-100M).
+
+## Dataset Overview and Scale
+
+The transcriptomic datasets are stored as HDF5 files and are accessed via the `get_data_path()` routing logic in `src/configs.py`. The repository distinguishes between "Basic" datasets used for general benchmarking and the massive "Tahoe" dataset used for testing scalability.
+
+| Dataset Name | Biological Context | Number of Genes | Key Source File |
+|:---|:---|:---|:---|
+| **LINCS2020** | Broad drug perturbation screen (L1000) | 978 (Landmark) | `LINCS2020/processed_data.h5` |
+| **LINCS965** | Filtered subset of LINCS2020 | 965 | `LINCS2020/lincs_data965.h5` |
+| **CIGS** | Cancer-induced gene signatures | Variable | `CIGS/CIGS_2Cell_lines.h5` |
+| **BBBC036_Gene** | CDRPBIO-BBBC036-Bray (Gene Modality) | ~1000 | `MVC/CDRPBIO-BBBC036-Bray/Processed_Paired_GE.h5` |
+| **BBBC047_Gene** | CDRP-BBBC047-Bray (Gene Modality) | ~1000 | `MVC/CDRP-BBBC047-Bray/Processed_Paired_GE.h5` |
+| **Tahoe-100M** | 14-plate large scale dataset | ~1000 | `Tahoe-100M/Tahoe_mini/P{1-14}/default.h5` |
+
+Sources: `[src/configs.py:6-25]()`, `[scripts/run_gene_batch.sh:18-22]()`
+
+## Data Format and HDF5 Structure
+
+The system expects a standardized HDF5 format to ensure compatibility with the `load_from_HDF` utility and the `BaseDataset` class.
+
+### HDF5 Internal Keys
+The `get_datasets` factory function in `src/dataset.py` implements a priority-based key lookup to handle variations in naming conventions across different HDF5 sources:
+
+*   **Control State (Input):** Looks for `control`, then `x1`, then `control_GE`. `[src/dataset.py:137-144]()`
+*   **Target State (Ground Truth):** Looks for `target`, then `x2`, then `target_GE`. `[src/dataset.py:147-154]()`
+*   **Identifiers:** Uses `canonical_smiles` to map samples to molecular embeddings. `[src/dataset.py:125-126]()`
+
+### Data Flow: From HDF5 to Model Input
+The following diagram illustrates how raw HDF5 data is transformed into tensors for the `VCModel`.
+
+**Transcriptomic Data Loading Pipeline**
+```mermaid
+graph TD
+    subgraph "Storage (HDF5)"
+        H5["Dataset File (.h5)"]
+        H5_C["'control' or 'x1'"]
+        H5_T["'target' or 'x2'"]
+        H5_S["'canonical_smiles'"]
+    end
+
+    subgraph "src/dataset.py (BaseDataset)"
+        DS["BaseDataset Instance"]
+        LD["load_from_HDF"]
+        GET["__getitem__"]
+    end
+
+    subgraph "src/configs.py"
+        EMB["EMBEDDING_FILES Map"]
+        PKL["Pickle Embeddings"]
+    end
+
+    H5 --> LD
+    LD --> DS
+    H5_S --> PKL
+    PKL --> DS
+    
+    DS -- "Index Access" --> GET
+    GET -- "Tuple" --> OUT["(Control, Target, Drug_Emb, ID)"]
+    OUT --> MODEL["VCModel (src/models.py)"]
+```
+Sources: `[src/dataset.py:10-28]()`, `[src/dataset.py:124-160]()`, `[src/configs.py:43-65]()`
+
+## Specific Dataset Details
+
+### LINCS (2020 and 965)
+The Library of Integrated Network-Based Cellular Signatures (LINCS) L1000 dataset is the primary benchmark for drug-induced gene expression.
+*   **LINCS2020:** The full processed version. `[src/configs.py:8]()`
+*   **LINCS965:** A refined version focusing on 965 genes, often used for cross-dataset consistency. `[src/configs.py:9]()`
+
+### BBBC Gene Modality
+While BBBC036 and BBBC047 are famous for morphological (Image) data, MVCBench uses their transcriptomic counterparts (`Processed_Paired_GE.h5`) to facilitate multimodal benchmarking.
+*   The `get_data_path` function automatically appends the `_Gene` suffix if the `task_type` is set to `'gene'`. `[src/configs.py:57-63]()`
+
+### Tahoe-100M (The 14-Plate Dataset)
+Tahoe is a massive dataset split into 14 plates (`P1` through `P14`).
+*   **Implementation:** The `get_data_path` function contains a special logic branch for `Tahoe_` prefixes. `[src/configs.py:49-51]()`
+*   **Pathing:** It resolves to `Tahoe-100M/Tahoe_mini/P{N}/default.h5`.
+*   **Usage:** It is iterated over in `scripts/run_gene_batch.sh` to evaluate model performance across different experimental batches. `[scripts/run_gene_batch.sh:19-22]()`
+
+## Implementation Logic
+
+### Molecular Embedding Mapping
+Transcriptomic datasets do not store raw molecular structures. Instead, the `get_datasets` function maps the `canonical_smiles` key found in the HDF5 to precomputed embeddings stored in `.pickle` or `.pkl` files.
+
+*   **Subdirectory Routing:** Embeddings are categorized by dataset type (e.g., `Molecular_representations/BBBCData` or `Molecular_representations/Tahoe`). `[src/dataset.py:79-85]()`
+*   **Fallback:** If a dataset-specific embedding is not found, the system defaults to a general directory. `[src/dataset.py:93-94]()`
+
+### Centroid Computation
+For the **Systema** metric (which measures how much a prediction deviates from the average perturbed state), the dataset loader computes a `centroid` during initialization.
+*   **Logic:** The mean of all `target` profiles in the **training set** is calculated. `[src/dataset.py:120-121]()`
+*   **Meta-info:** This centroid is passed in the `meta` dictionary to the trainer to facilitate metric calculation. `[src/dataset.py:176-177]()`
+
+**Data Entity Association**
+```mermaid
+graph LR
+    subgraph "Code Entity Space"
+        CONFIG["src/configs.py: DATASET_FILES"]
+        LOADER["src/dataset.py: get_datasets"]
+        BASEDS["src/dataset.py: BaseDataset"]
+        TRAINER["src/trainer.py: Trainer"]
+    end
+
+    subgraph "Natural Language / Data Space"
+        DS_NAME["'LINCS' / 'Tahoe_P1'"]
+        FEAT_NAME["'ECFP4' / 'UniMolV2'"]
+        CENTROID["Perturbation Centroid"]
+    end
+
+    DS_NAME -- "Resolved by" --> CONFIG
+    CONFIG -- "File Path" --> LOADER
+    FEAT_NAME -- "Loads Pickle" --> LOADER
+    LOADER -- "Instantiates" --> BASEDS
+    BASEDS -- "Supplies Tensors" --> TRAINER
+    LOADER -- "Calculates" --> CENTROID
+    CENTROID -- "Stored in Meta" --> TRAINER
+```
+
+Sources: `[src/dataset.py:54-179]()`, `[src/configs.py:1-65]()`, `[scripts/run_gene_batch.sh:47-118]()`
+
+---
+
+# Page: Morphological and Multimodal Datasets
+
+# Morphological and Multimodal Datasets
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [scripts/run_image_batch.sh](scripts/run_image_batch.sh)
+- [scripts/run_mvc_batch.sh](scripts/run_mvc_batch.sh)
+- [src/configs.py](src/configs.py)
+- [src/dataset.py](src/dataset.py)
+
+</details>
+
+
+
+This page provides a technical deep dive into the morphological (image-based) and multimodal (MVC) datasets supported by MVCBench. It details the file structures, the data loading pipeline in `src/dataset.py`, and how these datasets are mapped within the system configuration.
+
+## Overview of Dataset Types
+
+MVCBench distinguishes between single-modality morphological tasks and dual-modality Multimodal Virtual Cell (MVC) tasks.
+
+1.  **Morphological Datasets**: Focus on CellProfiler (CP) features extracted from microscopy images. Key datasets include `cpg0016`, `BBBC047_Image`, and `BBBC036_Image`.
+2.  **Multimodal (MVC) Datasets**: Contain paired transcriptomic (GE) and morphological (CP) profiles for the same chemical perturbations. These are stored in aggregated HDF5 files containing both `_CP` and `_GE` keys.
+
+Sources: [src/configs.py:16-25](), [scripts/run_image_batch.sh:18-19]()
+
+## Data Configuration and Routing
+
+The system uses a centralized registry in `src/configs.py` to map dataset aliases to physical HDF5 file paths. The `get_data_path` function implements routing logic to resolve these paths based on the `task_type`.
+
+### Dataset Registry Mapping
+| Dataset Alias | File Path (Relative to `VCBENCH_DATA_ROOT`) | Modality |
+| :--- | :--- | :--- |
+| `BBBC036_Image` | `Image/BBBC036_data.h5` | Morphological |
+| `BBBC047_Image` | `Image/BBBC047_data.h5` | Morphological |
+| `cpg0016` | `Image/cpg0016_data.h5` | Morphological |
+| `MVC_BBBC047` | `MVC/MVC_BBBC047/Aggregated_CP_GE.h5` | Multimodal |
+| `MVC_BBBC036` | `MVC/MVC_BBBC036/Aggregated_CP_GE.h5` | Multimodal |
+
+Sources: [src/configs.py:16-25](), [src/configs.py:43-65]()
+
+### Path Resolution Logic
+The `get_data_path` function handles cases where shell scripts might pass a generic name like "BBBC036" while the task requires a specific modality. It automatically appends `_Image` or `_Gene` based on the `task_type` argument.
+
+Sources: [src/configs.py:58-63]()
+
+## Morphological Datasets (Single Modality)
+
+Morphological data in MVCBench consists of high-dimensional vectors representing cellular features (e.g., area, intensity, texture) extracted via CellProfiler.
+
+### Implementation: BaseDataset
+For image-only tasks, the system utilizes the `BaseDataset` class. This class treats morphological features as the primary input/target, similar to how gene expression is handled in transcriptomic tasks.
+
+**Key Data Flow for Image Tasks:**
+1.  **Loading**: `load_from_HDF` retrieves morphological arrays.
+2.  **Splitting**: `split_data` partitions the data based on `smiles_split` (default for image benchmarks).
+3.  **Embedding**: Molecular features are loaded from `Molecular_representations/BBBCData` or `Molecular_representations/cpg0016`.
+4.  **Centroid**: A morphological centroid is calculated from the training targets to support Systema metric evaluation.
+
+Sources: [src/dataset.py:10-28](), [src/dataset.py:79-82](), [src/dataset.py:109-121]()
+
+## Multimodal (MVC) Datasets (Paired Modalities)
+
+MVC datasets are designed for the `MVCModel`, which predicts both gene expression and morphological changes simultaneously from a drug input.
+
+### HDF5 Key Structure
+Multimodal files (e.g., `Aggregated_CP_GE.h5`) follow a strict key naming convention required by the `MVCDataset` class:
+*   `control_CP`: Morphological features of untreated cells.
+*   `target_CP`: Morphological features of drug-treated cells.
+*   `control_GE`: Gene expression of untreated cells.
+*   `target_GE`: Gene expression of drug-treated cells.
+*   `canonical_smiles`: SMILES strings for drug identification.
+
+Sources: [src/dataset.py:128-133](), [src/dataset.py:165-166]()
+
+### Implementation: MVCDataset
+The `MVCDataset` class manages the retrieval of paired samples. Unlike the `BaseDataset`, it returns a dictionary to accommodate the multiple input/output streams required for multimodal fusion.
+
+Sources: [src/dataset.py:30-52]()
+
+## System Architecture: Data to Model Pipeline
+
+The following diagram illustrates how the `get_datasets` factory function bridges the raw HDF5 storage to the model-ready PyTorch Dataset objects.
+
+### Data Flow Architecture
+```mermaid
+graph TD
+    subgraph "Storage Layer"
+        HDF_IMG["Image/BBBC047_data.h5"]
+        HDF_MVC["MVC_BBBC047/Aggregated_CP_GE.h5"]
+        EMB_PICKLE["ECFP4_emb2048.pickle"]
+    end
+
+    subgraph "Logic: src/dataset.py"
+        GDS["get_datasets(args, task_type)"]
+        LOAD_H["load_from_HDF()"]
+        SPLIT["split_data()"]
+        B_DS["BaseDataset (Image)"]
+        M_DS["MVCDataset (Paired)"]
+    end
+
+    subgraph "Execution: train_mvc.py / train_image.py"
+        TRAINER["Trainer Class"]
+        MODEL["MVCModel / VCModel"]
+    end
+
+    HDF_IMG -->|"task_type='image'"| LOAD_H
+    HDF_MVC -->|"task_type='mvc'"| LOAD_H
+    LOAD_H --> SPLIT
+    SPLIT --> GDS
+    EMB_PICKLE --> GDS
+    
+    GDS -->|"if task_type=='image'"| B_DS
+    GDS -->|"if task_type=='mvc'"| M_DS
+    
+    B_DS --> TRAINER
+    M_DS --> TRAINER
+    TRAINER --> MODEL
+```
+Sources: [src/dataset.py:54-179](), [src/configs.py:43-65]()
+
+## Multimodal Entity Mapping
+
+This diagram maps the logical concepts of "Multimodal Profiles" to the specific code entities and HDF5 keys used within the `MVCDataset` and `MVCModel`.
+
+### Code Entity Association
+```mermaid
+graph LR
+    subgraph "Biological Modality"
+        GE["Transcriptomics (GE)"]
+        CP["Morphology (CP)"]
+        DRUG["Chemical (Drug)"]
+    end
+
+    subgraph "Code Entity (src/dataset.py)"
+        MVCDS["class MVCDataset"]
+        KEY_GE_C["control_GE"]
+        KEY_GE_T["target_GE"]
+        KEY_CP_C["control_CP"]
+        KEY_CP_T["target_CP"]
+        KEY_MOL["mol_features"]
+    end
+
+    subgraph "Model Input (src/models.py)"
+        MVCMOD["class MVCModel"]
+        F_GE["gene_encoder"]
+        F_CP["image_encoder"]
+        F_DRUG["drug_adapter"]
+    end
+
+    GE --- KEY_GE_C
+    GE --- KEY_GE_T
+    CP --- KEY_CP_C
+    CP --- KEY_CP_T
+    DRUG --- KEY_MOL
+
+    KEY_GE_C --> F_GE
+    KEY_CP_C --> F_CP
+    KEY_MOL --> F_DRUG
+    
+    MVCDS -->|"__getitem__ returns dict"| MVCMOD
+```
+Sources: [src/dataset.py:30-49](), [src/dataset.py:128-133](), [src/configs.py:23-24]()
+
+## Execution Workflows
+
+### Batch Processing for Image Tasks
+The script `scripts/run_image_batch.sh` iterates through morphological datasets using the `Default` image encoder (CellProfiler features).
+
+*   **Datasets**: `BBBC047`, `BBBC036`, `cpg0016`.
+*   **Split Strategy**: `smiles_split`.
+*   **Encoder**: `Default`.
+
+Sources: [scripts/run_image_batch.sh:19-30](), [scripts/run_image_batch.sh:45-53]()
+
+### Batch Processing for MVC Tasks
+The script `scripts/run_mvc_batch.sh` handles the multimodal training loop.
+
+*   **Datasets**: `MVC_BBBC047`, `MVC_BBBC036`.
+*   **Learning Rate**: `1e-3`.
+*   **Split Strategy**: `smiles_split`.
+
+Sources: [scripts/run_mvc_batch.sh:13-19](), [scripts/run_mvc_batch.sh:43-51]()
+
+---
+
+# Page: Documentation and Project Website
+
+# Documentation and Project Website
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [docs/index.html](docs/index.html)
+- [docs/static/images/Fig1.png](docs/static/images/Fig1.png)
+- [docs/static/images/Fig2.png](docs/static/images/Fig2.png)
+- [docs/static/images/Fig3.png](docs/static/images/Fig3.png)
+- [docs/static/images/Fig4.png](docs/static/images/Fig4.png)
+- [docs/static/images/Fig5.png](docs/static/images/Fig5.png)
+- [docs/static/images/Fig6.png](docs/static/images/Fig6.png)
+
+</details>
+
+
+
+The `docs/` directory contains the technical communication layer of the MVCBench repository. It serves as the primary interface for users to understand the benchmark's scientific rationale, methodology, and performance results. This section covers the static project website and the visual assets used to illustrate the framework's capabilities.
+
+## High-Level Documentation Structure
+
+The documentation is organized into two main components:
+1.  **Project Website**: A single-page HTML document (`docs/index.html`) providing a comprehensive overview of the research.
+2.  **Visual Assets**: A collection of figures in `docs/static/images/` that visualize the dataset statistics, model architectures, and benchmark leaderboards.
+
+### Documentation Workflow
+The following diagram illustrates how documentation assets relate to the underlying benchmark data and results:
+
+**Documentation Entity Relationship**
+```mermaid
+graph TD
+    subgraph "Natural Language Space (Documentation)"
+        DOC["docs/index.html (Project Website)"]
+        FIGS["docs/static/images/ (Visual Assets)"]
+    end
+
+    subgraph "Code Entity Space (Data & Metrics)"
+        DATA["Hugging Face Dataset (MVCBench)"]
+        RES["Benchmark Results (CSV/HDF5)"]
+        METRICS["src/metrics.py (CPS Metric)"]
+    end
+
+    DOC -->|Embeds| FIGS
+    DOC -->|Links to| DATA
+    FIGS -->|Visualizes| RES
+    DOC -->|Explains| METRICS
+```
+Sources: [docs/index.html:100-112](), [docs/index.html:142-150]()
+
+---
+
+## [Project Website (docs/index.html)](#7.1)
+
+The project website is a static HTML page built using the Bulma CSS framework and Google Sans typography [docs/index.html:10-11](). It serves as the landing page for the MVCBench project, hosting the abstract, framework overview, and key experimental findings.
+
+### Key Content Sections
+*   **Abstract**: Summarizes the evaluation of 24 representation models across 1.1 million paired profiles [docs/index.html:122-137]().
+*   **Progressive Evaluation Protocol**: Details the three-stage logic: (A) Chemical Focus, (B) Biological Focus, and (C) Multimodal Virtual Cell [docs/index.html:141-145]().
+*   **Leaderboard**: Displays the benchmark results, highlighting the performance of various molecular and gene encoders.
+*   **CPS Metric**: Explains the "Cross-modality Phenotype Similarity" (CPS) metric used to evaluate the alignment between predicted and ground-truth cellular states.
+
+For a detailed breakdown of the website structure and metric reporting, see the child page: **[Project Website (docs/index.html)](#7.1)**.
+
+Sources: [docs/index.html:1-150]()
+
+---
+
+## [Figures and Visual Assets](#7.2)
+
+The `docs/static/images/` directory contains six primary figures (`Fig1.png` through `Fig6.png`) that are embedded within the project website to provide visual context for the technical implementation.
+
+### Figure Catalog
+| Figure | Technical Description |
+| :--- | :--- |
+| `Fig1` | **MVCBench Overview**: Illustrates the 1.1M profiles and the progressive benchmarking protocol [docs/index.html:142](). |
+| `Fig2` | **Modality Orthogonality**: Visualizes the distinct biological signals captured by transcriptomics vs. morphology. |
+| `Fig3` | **Task 1 & 2 Results**: Benchmarking of independent molecular and gene representations. |
+| `Fig4` | **Task 3: MVC Results**: Performance of the `MVCModel` under different fusion strategies. |
+| `Fig5` | **Fusion Strategy Analysis**: Detailed comparison of early, mid, and late fusion performance. |
+| `Fig6` | **Metric Distributions**: Visualizes the distribution of PCC and RMSE across different datasets. |
+
+### Technical Integration
+The figures are integrated into the documentation using standard HTML `<img>` tags with specific styling classes like `main-figure` to maintain consistency with the website's layout [docs/index.html:32-37]().
+
+**Asset Integration Diagram**
+```mermaid
+graph LR
+    subgraph "src/models.py"
+        MVC["MVCModel class"]
+    end
+    
+    subgraph "docs/static/images/"
+        F1["Fig1.png (Framework)"]
+        F4["Fig4.png (MVC Architecture)"]
+    end
+    
+    subgraph "docs/index.html"
+        WEB["Project Website View"]
+    end
+
+    MVC -.->|Architecture visualized in| F4
+    F1 --> WEB
+    F4 --> WEB
+```
+Sources: [docs/index.html:142-148](), [docs/static/images/Fig1.png:1-10](), [docs/static/images/Fig4.png:1-10]()
+
+For more information on the specific data points visualized in these assets, see the child page: **[Figures and Visual Assets](#7.2)**.
+
+Sources: [docs/index.html:141-150](), [docs/static/images/Fig1.png:1-10](), [docs/static/images/Fig3.png:1-10](), [docs/static/images/Fig4.png:1-10](), [docs/static/images/Fig5.png:1-10](), [docs/static/images/Fig6.png:1-10]()
+
+---
+
+# Page: Project Website (docs/index.html)
+
+# Project Website (docs/index.html)
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [docs/index.html](docs/index.html)
+
+</details>
+
+
+
+The project website, located at `docs/index.html`, serves as the central landing page and public-facing documentation for the MVCBench framework. It provides a high-level technical summary of the benchmarking protocol, dataset statistics, and key empirical findings regarding drug-induced virtual cell phenotypes. The page is built as a static HTML document using the Bulma CSS framework for responsive design.
+
+### Purpose and Scope
+The website is designed to communicate the scientific value of MVCBench to both the computational biology and machine learning communities. It translates the codebase's functionality—specifically the evaluation of 24 representation models across 1.1 million profiles—into a digestible format featuring leaderboards, architectural diagrams, and performance analysis.
+
+### Website Structure and Content Sections
+
+The `docs/index.html` file is organized into several semantic sections that mirror the progressive evaluation logic implemented in the `scripts/` and `src/` directories.
+
+#### 1. Abstract and Metadata
+The header contains project metadata, including the title "MVCBench: A Multimodal Benchmark for Drug-induced Virtual Cell Phenotypes" [docs/index.html:64-64](), author affiliations [docs/index.html:81-90](), and primary external links.
+*   **Code:** Links to the GitHub repository [docs/index.html:101-105]().
+*   **Data:** Links to the Hugging Face dataset repository [docs/index.html:107-111]().
+*   **Paper:** Placeholder for the scientific publication [docs/index.html:94-99]().
+
+#### 2. The MVCBench Framework (Figure 1)
+This section introduces the core benchmarking philosophy. It highlights the scale of the data (1.1 million paired profiles) and the 24 SOTA models evaluated [docs/index.html:126-126](). It visually explains the three-part evaluation logic:
+*   **Task A (Chemical Focus):** Predicting phenotypes using different molecular representations.
+*   **Task B (Biological Focus):** Predicting phenotypes using different gene representations.
+*   **Task C (Multimodal Virtual Cell):** Joint optimization of transcriptomic and morphological modalities.
+
+#### 3. Modality Orthogonality (Figure 2)
+This section presents findings on the relationship between Gene Expression (GE) and Cell Painting (CP) modalities. It emphasizes that these modalities provide orthogonal biological signals, necessitating the multimodal approach implemented in `src/models.py` via the `MVCModel` class.
+
+#### 4. Benchmarking Protocol and Leaderboards (Figures 3-5)
+The website details the performance of various models using the **Cell Phenotype Score (CPS)**, a composite metric derived from the evaluation logic in `src/metrics.py`.
+*   **Chemical Focus Results:** Displays how advanced molecular representations like `UniMolV2` perform across datasets [docs/index.html:130-130]().
+*   **Biological Focus Results:** Compares gene encoders (e.g., `STATE`, `GearNet`) against baseline fingerprints.
+*   **CPS Leaderboard:** Provides a ranked comparison of model combinations.
+
+#### 5. Fusion Strategy Findings (Figure 6)
+The site summarizes the empirical comparison of fusion strategies (e.g., Early Fusion, Late Fusion, and Cross-Attention) supported by the `MVCModel` in the codebase. It highlights that multimodal joint optimization is essential for capturing the full spectrum of drug-induced changes [docs/index.html:131-131]().
+
+**Sources:**
+* [docs/index.html:1-144]()
+
+---
+
+### Data Flow: From Code Results to Web Visualization
+
+The following diagram illustrates how the technical outputs generated by the training pipelines (e.g., `train_mvc.py`) and metric utilities (`src/metrics.py`) are represented in the project website's visual assets.
+
+**System to Code Entity Mapping: Results Visualization**
+
+```mermaid
+graph TD
+    subgraph "Code Entity Space (src/ & scripts/)"
+        A["train_mvc.py"] -- "generates" --> B["metrics.csv"]
+        C["src/metrics.py"] -- "calculates" --> D["get_pcc() / get_rmse()"]
+        E["src/models.py"] -- "defines" --> F["MVCModel (Fusion)"]
+    end
+
+    subgraph "Natural Language Space (docs/index.html)"
+        G["CPS Leaderboard"]
+        H["Fusion Strategy Findings"]
+        I["Figure 6: Multimodal Results"]
+    end
+
+    B --> G
+    D --> G
+    F --> H
+    H --> I
+```
+
+**Sources:**
+* [docs/index.html:126-132]()
+* [docs/index.html:141-144]()
+
+---
+
+### Implementation Details
+
+The website utilizes a specific CSS/HTML structure to maintain a professional technical appearance:
+*   **Styling:** Custom CSS classes like `.figure-caption` [docs/index.html:21-31]() and `.result-box` [docs/index.html:40-46]() are used to format biological insights and performance summaries.
+*   **Asset Management:** Images are served from the `./static/images/` directory, which contains the six primary figures (Fig1–Fig6) referenced in the text [docs/index.html:142-142]().
+*   **External Dependencies:** The page loads Google Fonts (Google Sans, Noto Sans) [docs/index.html:10-10]() and Font Awesome icons [docs/index.html:12-12]() for the UI components.
+
+**Component Interaction Diagram**
+
+```mermaid
+graph LR
+    subgraph "docs/index.html (Web Page)"
+        HTML["Static HTML Structure"]
+        CSS["Custom Styles (.result-box)"]
+        IMG["Static Assets (Fig1-Fig6)"]
+    end
+
+    subgraph "External Resources"
+        HF["Hugging Face (Data)"]
+        GH["GitHub (Code)"]
+        Bulma["Bulma CSS Framework"]
+    end
+
+    HTML -- "references" --> CSS
+    HTML -- "displays" --> IMG
+    HTML -- "links to" --> HF
+    HTML -- "links to" --> GH
+    HTML -- "imports" --> Bulma
+```
+
+**Sources:**
+* [docs/index.html:10-18]()
+* [docs/index.html:21-57]()
+* [docs/index.html:94-112]()
+* [docs/index.html:142-143]()
+
+---
+
+# Page: Figures and Visual Assets
+
+# Figures and Visual Assets
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [docs/static/images/Fig1.png](docs/static/images/Fig1.png)
+- [docs/static/images/Fig2.png](docs/static/images/Fig2.png)
+- [docs/static/images/Fig3.png](docs/static/images/Fig3.png)
+- [docs/static/images/Fig4.png](docs/static/images/Fig4.png)
+- [docs/static/images/Fig5.png](docs/static/images/Fig5.png)
+- [docs/static/images/Fig6.png](docs/static/images/Fig6.png)
+
+</details>
+
+
+
+This page catalogs the visual assets located in `docs/static/images/` (Fig1 through Fig6). These figures provide a conceptual and empirical overview of the MVCBench framework, illustrating the benchmark protocol, data modality relationships, model fusion strategies, and performance leaderboards.
+
+## Overview of Visual Assets
+
+The documentation utilizes six primary figures to explain the technical complexity of predicting drug-induced phenotypes. These figures are integrated into the project's static documentation (`docs/index.html`) to provide a visual representation of the underlying code logic and scientific findings.
+
+| Figure | Title | Description |
+| :--- | :--- | :--- |
+| **Fig 1** | Benchmark Overview | Illustrates the three-part evaluation logic: Chemical Focus, Biological Focus, and Multimodal Virtual Cell. |
+| **Fig 2** | Modality Orthogonality | Visualizes the complementary nature of transcriptomic (GE) and morphological (CP) data. |
+| **Fig 3** | Fusion Strategies | Details the Early, Late, and Hybrid fusion architectures implemented in `MVCModel`. |
+| **Fig 4** | Leaderboard Results | Summarizes performance across different molecule encoders and baseline models. |
+| **Fig 5** | CPS Metric Analysis | Illustrates the Composite Performance Score (CPS) across various benchmark tasks. |
+| **Fig 6** | Qualitative Examples | Shows predicted vs. ground-truth profiles for specific chemical perturbations. |
+
+Sources: [docs/index.html:1-100]()
+
+---
+
+## Technical Illustration: System Flow and Architectures
+
+The figures represent the high-level abstractions of the Python classes found in `src/models.py` and the training pipelines in the root directory.
+
+### Benchmark Protocol (Fig 1)
+Figure 1 maps to the execution flow of the three main training scripts: `train_gene.py`, `train_image.py`, and `train_mvc.py`. It visualizes how molecular features (e.g., ECFP4, KPGT) are fed into the encoders to predict high-dimensional biological responses.
+
+### Multimodal Fusion (Fig 3)
+Figure 3 illustrates the architectural variations of the `MVCModel` class. The code implements these strategies through different structural configurations of the dual-modality encoders and decoders.
+
+**Architecture Mapping Diagram**
+
+```mermaid
+graph TD
+    subgraph "Natural Language Space (Fig 3)"
+        EF["Early Fusion"]
+        LF["Late Fusion"]
+        HF["Hybrid Fusion"]
+    end
+
+    subgraph "Code Entity Space (src/models.py)"
+        MVC["class MVCModel"]
+        GE_ENC["gene_encoder"]
+        IM_ENC["image_encoder"]
+        DA["drug_adapter"]
+        FUSE["fusion_layer"]
+        GE_DEC["gene_decoder"]
+        IM_DEC["image_decoder"]
+    end
+
+    EF -->|Concatenates Inputs| GE_ENC
+    EF -->|Concatenates Inputs| IM_ENC
+    LF -->|Merges Latents| FUSE
+    HF -->|Cross-Modality| MVC
+    
+    MVC o-- GE_ENC
+    MVC o-- IM_ENC
+    MVC o-- DA
+    MVC o-- FUSE
+    FUSE --> GE_DEC
+    FUSE --> IM_DEC
+```
+
+Sources: [src/models.py:101-168](), [train_mvc.py:45-80]()
+
+---
+
+## Data Flow and Performance Metrics
+
+Figures 4 and 5 visualize the outputs generated by the `Trainer` class and the evaluation functions in `src/metrics.py`.
+
+### Metric Calculation and Visualization
+When a training script (e.g., `train_gene.py`) completes, it calls `compute_all_metrics` from `src/metrics.py`. These results are aggregated into the CSV files that form the basis of the leaderboards shown in **Fig 4**.
+
+**Data to Figure Flow**
+
+```mermaid
+sequenceDiagram
+    participant D as src/dataset.py (MVCDataset)
+    participant M as src/models.py (MVCModel)
+    participant T as src/trainer.py (Trainer)
+    participant Met as src/metrics.py (get_pcc/get_rmse)
+    participant Fig as Fig 4 & 5 (Visual Assets)
+
+    D->>T: Provide paired CP/GE batches
+    T->>M: forward(x1, x2, drug_features)
+    M->>T: Predicted gene/image profiles
+    T->>Met: Calculate PCC, RMSE, Systema
+    Met->>T: Metric Dictionary
+    T->>Fig: Exported Results (CSV -> Plot)
+```
+
+Sources: [src/trainer.py:88-120](), [src/metrics.py:10-55](), [train_gene.py:150-180]()
+
+---
+
+## Implementation Details for HTML Referencing
+
+The project website in `docs/index.html` references these assets using standard relative paths. The CSS styling for these figures is typically handled within the same HTML file to ensure the leaderboard tables and strategy diagrams align with the descriptive text.
+
+### Key Implementation Pointers:
+* **Image Pathing:** Images are stored in `docs/static/images/` and linked via `<img src="static/images/FigX.png">`.
+* **Metric Correspondence:** 
+    * **Fig 4 (Leaderboard):** Represents data produced by `run_gene_batch.sh` and `run_image_batch.sh`.
+    * **Fig 5 (CPS):** Represents the `Systema` metric variants (Delta, Ratio) defined in `src/metrics.py`.
+
+Sources: [docs/index.html:50-120](), [scripts/run_gene_batch.sh:10-40](), [src/metrics.py:60-90]()
+
+---
+
+# Page: Glossary
+
+# Glossary
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [README.md](README.md)
+- [docs/index.html](docs/index.html)
+- [src/configs.py](src/configs.py)
+- [src/dataset.py](src/dataset.py)
+- [src/metrics.py](src/metrics.py)
+- [src/models.py](src/models.py)
+- [src/utils.py](src/utils.py)
+- [train_gene.py](train_gene.py)
+- [train_mvc.py](train_mvc.py)
+
+</details>
+
+
+
+This page provides definitions for codebase-specific terms, biological jargon, and domain concepts utilized within the MVCBench framework. It serves as a technical reference for understanding the implementation details and data flow of the benchmarking system.
+
+## Core Domain Concepts
+
+### Multimodal Virtual Cell (MVC)
+A holistic predictive system designed to model how drug treatments reshape cellular phenotypes across both transcriptional (gene expression) and morphological (imaging) landscapes simultaneously.
+*   **Implementation:** Handled by the `MVCModel` class, which uses dual encoders for image and gene data, a drug adapter, and dual decoders for simultaneous prediction.
+*   **Data Flow:** `MVCDataset` provides paired `control_cp`, `target_cp`, `control_ge`, and `target_ge` profiles to the model.
+
+### Phenotype Prediction
+The task of predicting the state of a cell (the "target") after being treated with a specific drug, given its initial state (the "control") and the chemical representation of the drug.
+*   **Formula:** $Target = f(Control, Drug)$
+*   **Code Pointer:** `VCModel.forward(x, drug_feat)` [src/models.py:46-51]().
+
+### Systema Metrics
+A specialized evaluation protocol that measures the "delta" or shift in cellular state relative to a population-wide perturbed centroid, rather than raw expression values. This helps evaluate if the model correctly predicts the *direction* of the drug-induced change.
+*   **Centroid:** The mean of all target profiles in the training set.
+*   **Implementation:** Calculated in `compute_all_metrics` by subtracting the centroid from both ground truth and predictions before computing PCC and RMSE.
+*   **Code Pointer:** [src/metrics.py:50-61](), [src/dataset.py:99-122]().
+
+### Molecular Representations (Drug Encoders)
+Numerical embeddings of chemical structures used as input to the models. MVCBench supports 12 methods including classical fingerprints (ECFP4) and deep learning-based encoders (KPGT, UniMolV2).
+*   **Registry:** Defined in `EMBEDDING_FILES` within the configuration.
+*   **Code Pointer:** [src/configs.py:28-41]().
+
+### Gene Representations (scFMs)
+Single-cell Foundation Models (scFMs) used to encode transcriptomic data. These are evaluated as "Gene Encoders" in the benchmark.
+*   **Examples:** Geneformer, scGPT, UCE.
+*   **Code Pointer:** Referenced in CLI arguments for `train_gene.py` [train_gene.py:27]().
+
+---
+
+## Technical Entities and Data Flow
+
+The following diagram illustrates the relationship between the high-level benchmark tasks and the specific code entities that implement them.
+
+### Task to Code Entity Mapping
+```mermaid
+graph TD
+    subgraph "Natural Language Space"
+        T1["Transcriptomic Prediction (Task 1 & 2)"]
+        T2["Morphological Prediction"]
+        T3["Multimodal Virtual Cell (Task 3)"]
+    end
+
+    subgraph "Code Entity Space"
+        TG["train_gene.py"]
+        TI["train_image.py"]
+        TM["train_mvc.py"]
+        
+        VCM["VCModel (src/models.py)"]
+        MVCM["MVCModel (src/models.py)"]
+        
+        BDS["BaseDataset (src/dataset.py)"]
+        MVDS["MVCDataset (src/dataset.py)"]
+    end
+
+    T1 --> TG
+    T2 --> TI
+    T3 --> TM
+
+    TG --> VCM
+    TI --> VCM
+    TM --> MVCM
+
+    TG --> BDS
+    TI --> BDS
+    TM --> MVDS
+```
+**Sources:** [train_gene.py:10-15](), [train_mvc.py:9-14](), [src/models.py:10-112](), [src/dataset.py:10-53]().
+
+---
+
+## Data Structures and Abbreviations
+
+| Term | Full Name / Description | Code Reference |
+| :--- | :--- | :--- |
+| **CP** | CellProfiler features (Morphological modality) | `control_cp`, `target_cp` in [src/dataset.py:43-46]() |
+| **GE** | Gene Expression features (Transcriptomic modality) | `control_ge`, `target_ge` in [src/dataset.py:43-46]() |
+| **PCC** | Pearson Correlation Coefficient | `get_pcc` in [src/metrics.py:6-24]() |
+| **RMSE** | Root Mean Square Error | `get_rmse` in [src/metrics.py:26-30]() |
+| **HDF5** | Hierarchical Data Format version 5 (Standard storage) | `load_from_HDF` in [src/utils.py:24-32]() |
+| **SMILES** | Simplified Molecular Input Line Entry System | `canonical_smiles` key in [src/dataset.py:125]() |
+
+---
+
+## Model Architecture Details
+
+The MVCBench architecture relies on a "Drug Adapter" to bridge chemical space with biological latent space.
+
+### MVCModel Data Flow Diagram
+```mermaid
+graph LR
+    subgraph "Inputs"
+        IMG["Image (Control CP)"]
+        GEN["Gene (Control GE)"]
+        DRUG["Drug (Mol Feature)"]
+    end
+
+    subgraph "MVCModel (src/models.py)"
+        ECP["enc_cp (Sequential)"]
+        EGE["enc_ge (Sequential)"]
+        DAD["drug_adapter (Sequential)"]
+        FUS["fusion (Sequential)"]
+        DCP["dec_cp (Linear)"]
+        DGE["dec_ge (Linear)"]
+    end
+
+    IMG --> ECP
+    GEN --> EGE
+    DRUG --> DAD
+    
+    ECP --> FUS
+    EGE --> FUS
+    DAD --> FUS
+    
+    FUS --> DCP
+    FUS --> DGE
+    
+    DCP --> P1["Pred Target CP"]
+    DGE --> P2["Pred Target GE"]
+```
+**Sources:** [src/models.py:53-110](), [train_mvc.py:156]()
+
+---
+
+## Data Splitting Strategies
+
+MVCBench implements three primary data splitting strategies to evaluate model generalization:
+
+1.  **Random Split (`random_split`):** Standard random partitioning of samples.
+2.  **SMILES Split (`smiles_split`):** Ensures that the same chemical structure (SMILES) does not appear in both training and test sets. This evaluates the model's ability to generalize to **unseen drugs**.
+3.  **Cells Split (`cells_split`):** Ensures that specific cell lines are held out, evaluating generalization to **unseen biological contexts**.
+
+**Implementation:** Handled by the `split_data` and `split_data_cid` functions in `src/utils.py` and invoked via `get_datasets` in `src/dataset.py`.
+**Sources:** [src/utils.py:212-214](), [src/dataset.py:71-74]().

@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="{{ user_language|default('en') }}">
+<head>
+    <!-- Always use dark mode -->
+    <script>
+        (function() {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <title data-i18n="dashboard.pageTitle">Phonos - Dashboard</title>
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#10B981" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#059669" media="(prefers-color-scheme: light)">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Phonos">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+
+    <!-- DNS prefetch / preconnect for CDN domains -->
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.socket.io" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+    <link rel="dns-prefetch" href="https://cdn.socket.io">
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <link rel="dns-prefetch" href="https://unpkg.com">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='fonts/inter.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/model_io.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom-models-spa.css') }}">
+    <link rel="preload" href="{{ url_for('static', filename='css/notifications-sidebar.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="{{ url_for('static', filename='css/file-upload-preview.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="{{ url_for('static', filename='css/wolfram_nb.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="{{ url_for('static', filename='css/databases.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pipeline.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ligand_diagram.css') }}">
+{% set _copilot_state = copilot_nav() if copilot_nav is defined else '' %}
+{% if _copilot_state %}    <link rel="stylesheet" href="{{ url_for('static', filename='css/agent.css') }}">
+{% endif %}    <link rel="stylesheet" href="{{ url_for('static', filename='css/oversight.css') }}">
+    {% include '_i18n_scripts.html' %}
+    <script defer src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    {% include '_molstar_head.html' %}
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/brutalist.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar-update.css') }}">
+    <script src="{{ url_for('static', filename='js/grid-snap.js') }}" data-snap=".card, .dash-v4-panel, .dash-v4-command-bar, .dash-v4-stat-card, .page-container > .page-header, .hero-banner, .auth-card, .stats-overview-item, .model-table" data-snap-skip=".modal .card, .modal-content .card, .dropdown-menu .card, .submit-job-card, .inline-job-submission, .inline-job-submission .card, #wizard-container .card, .fm-fullframe .dash-v4-panel, .fm-fullframe .dash-v4-command-bar" defer></script>
+</head>
+<body data-page="dashboard">
+    {% include '_beta_banner.html' %}
+    <div class="app-container">
+        <!-- Skip to main content for accessibility -->
+        <a href="#content-area" class="skip-to-content" data-i18n="nav.skipToMain">Skip to main content</a>
+
+        <!-- Sidebar Overlay (for mobile) -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <img src="{{ url_for('static', filename='favicon.ico') }}" alt="Phonos Logo" width="48" height="48" style="border-radius: var(--r-ui, 0px);" loading="lazy">
+                    <div class="sidebar-branding">
+                        <span class="sidebar-title">Phonos</span>
+                        <span class="sidebar-version">{{ phonos_version }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" role="navigation" aria-label="Primary navigation">
+                <!-- My Lab Context -->
+                <div class="nav-section">
+                    <div class="nav-section-title" role="heading" aria-level="3" data-i18n="nav.myLab">Workspace</div>
+                    <button class="nav-item active" data-view="dashboard" data-i18n-aria="nav.dashboard" aria-label="Dashboard" aria-current="page">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="9"/>
+                            <rect x="14" y="3" width="7" height="5"/>
+                            <rect x="14" y="12" width="7" height="9"/>
+                            <rect x="3" y="16" width="7" height="5"/>
+                        </svg>
+                        <span data-i18n="nav.dashboard">Dashboard</span>
+                        {% if pending_invitations and pending_invitations|length > 0 %}
+                        <span class="badge badge-primary" style="margin-left: auto; font-size: 11px; padding: 2px 6px; min-width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;">{{ pending_invitations|length }}</span>
+                        {% endif %}
+                    </button>
+                    <button class="nav-item" data-view="projects" data-i18n-aria="nav.projects" aria-label="Projects">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <span data-i18n="nav.projects">Projects</span>
+                    </button>
+                    <button class="nav-item" data-view="submit-job" data-i18n-aria="nav.submitJob" aria-label="Submit Job">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                        <span data-i18n="nav.newJob">New Job</span>
+                    </button>
+                    <button class="nav-item" data-view="jobs" data-i18n-aria="nav.jobs" aria-label="Jobs">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                        </svg>
+                        <span data-i18n="nav.jobs">Jobs</span>
+                    </button>
+
+                </div>
+
+                <!-- Data Section -->
+                <div class="nav-section">
+                    <div class="nav-section-title" role="heading" aria-level="3" data-i18n="nav.data">Data</div>
+                    <button class="nav-item" data-view="databases" data-i18n-aria="nav.databases" aria-label="Databases" style="--nav-accent-color: #10b981;">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: #10b981;">
+                            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                        </svg>
+                        <span data-i18n="nav.databases">Databases</span>
+                    </button>
+                    <button class="nav-item" data-view="files" data-i18n-aria="files.title" aria-label="File Manager" style="--nav-accent-color: #3b82f6;">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: #3b82f6;">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <span data-i18n="nav.files">Files</span>
+                    </button>
+                </div>
+
+                <!-- Compute Grid Context -->
+                <div class="nav-section">
+                    <div class="nav-section-title" role="heading" aria-level="3" data-i18n="nav.computeGrid">Resources</div>
+                    <button class="nav-item" data-view="usage" data-i18n-aria="usage.title" aria-label="Usage">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M12 20V10"/>
+                            <path d="M18 20V4"/>
+                            <path d="M6 20v-4"/>
+                        </svg>
+                        <span data-i18n="nav.resourceUsage">Resource Usage</span>
+                    </button>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title" role="heading" aria-level="3" data-i18n="nav.tools">Tools</div>
+                    <button class="nav-item" data-view="visualizer" data-i18n-aria="nav.visualizer" aria-label="3D Visualizer" style="--nav-accent-color: #10b981;">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: #06b6d4;">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                            <line x1="12" y1="22.08" x2="12" y2="12"/>
+                        </svg>
+                        <span data-i18n="nav.visualizer3D">3D Visualizer</span>
+                    </button>
+                    <button class="nav-item" onclick="window.open('/notebook', '_blank')" aria-label="Notebook IDE" style="--nav-accent-color: #f97316;">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: #f97316;">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                        <span data-i18n="nav.notebook">Notebook</span>
+                    </button>
+                    <button class="nav-item" onclick="window.location.href='/custom-models'" aria-label="Custom Models &amp; Endpoints" style="--nav-accent-color: #a855f7;">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: #a855f7;">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                        <span data-i18n="hub.nav.models">Custom Models</span>
+                    </button>
+{% if _copilot_state %}
+                    <button class="nav-item" data-agent-open aria-label="Copilot" title="Phonos Copilot (Ctrl+Shift+A)" style="--nav-accent-color: #22d3ee;">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: #22d3ee;">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <span>Copilot</span>
+                        {% if _copilot_state == 'setup' %}<span class="badge" style="margin-left:auto;font-size:10px;padding:1px 6px;opacity:.75;" title="Copilot is off for users. Open it to set it up.">setup</span>{% endif %}
+                    </button>
+{% endif %}
+                </div>
+
+                {% if session.get('is_admin') %}
+                <div class="nav-section">
+                    <div class="nav-section-title" role="heading" aria-level="3" data-i18n="nav.admin">Admin</div>
+                    <button class="nav-item" data-view="containers" data-i18n-aria="hub.tabs.containers" aria-label="Containers" style="--nav-accent-color: #38bdf8;">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: #38bdf8;">
+                            <path d="M21 8l-9-5-9 5 9 5 9-5z"/>
+                            <path d="M3 8v8l9 5 9-5V8"/>
+                            <line x1="12" y1="13" x2="12" y2="21"/>
+                        </svg>
+                        <span data-i18n="hub.tabs.containers">Containers</span>
+                    </button>
+                    <button class="nav-item" data-view="model-library" data-i18n-aria="hub.tabs.models" aria-label="Model Library" style="--nav-accent-color: #a855f7;">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: #a855f7;">
+                            <rect x="4" y="4" width="16" height="16" rx="2"/>
+                            <rect x="9" y="9" width="6" height="6"/>
+                            <line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/>
+                            <line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/>
+                            <line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/>
+                            <line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>
+                        </svg>
+                        <span data-i18n="hub.tabs.models">Model Library</span>
+                    </button>
+                    <button class="nav-item" data-view="server-overview" data-i18n-aria="hub.title" aria-label="Server Settings" style="--nav-accent-color: #10b981;">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color: #10b981;">
+                            <rect x="2" y="3" width="20" height="7" rx="1"/>
+                            <rect x="2" y="14" width="20" height="7" rx="1"/>
+                            <line x1="6" y1="6.5" x2="6.01" y2="6.5"/>
+                            <line x1="6" y1="17.5" x2="6.01" y2="17.5"/>
+                        </svg>
+                        <span data-i18n="hub.title">Server Settings</span>
+                    </button>
+                    <button class="nav-item" data-view="admin" data-i18n-aria="nav.adminPanel" aria-label="Admin Panel">
+                        <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                        <span data-i18n="nav.workerOversight">Worker Oversight</span>
+                    </button>
+                </div>
+                {% endif %}
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-update-slot" id="sidebar-update-slot" hidden></div>
+                <div class="sidebar-footer__actions">
+                <button class="nav-item" data-view="settings" data-i18n-aria="nav.settings" aria-label="Settings">
+                    <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span data-i18n="nav.settings">Settings</span>
+                </button>
+                <button class="nav-item" id="logout-btn" data-i18n-aria="nav.logout" aria-label="Logout">
+                    <svg class="nav-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    <span data-i18n="nav.logout">Logout</span>
+                </button>
+                </div>
+                {% set legal_footer_class = 'legal-footer--sidebar' %}{% include 'partials/_legal_footer.html' %}
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" role="main">
+            <!-- Dynamic System Warnings -->
+            <div id="system-warnings-container" style="margin: var(--space-4);"></div>
+            
+            <header class="header">
+                <!-- Mobile Menu Toggle -->
+                <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
+                    <svg class="hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                    <svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+                {% include '_app_switcher.html' %}
+                <h1 class="header-title" id="page-title" data-i18n="dashboard.title">Dashboard</h1>
+
+                <div class="header-actions">
+{% if _copilot_state %}
+                    <button class="btn btn-ghost btn-icon" id="pa-header-toggle" aria-label="Open Phonos Copilot" title="Phonos Copilot (Ctrl+Shift+A)" data-agent-open>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
+                            <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>
+                        </svg>
+                    </button>
+{% endif %}
+
+                    <button class="btn btn-ghost btn-icon" id="notifications-btn" data-i18n-aria="header.notifications" data-i18n-title="header.notifications" aria-label="Notifications" title="Notifications">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <span class="notification-badge" id="notification-count" style="display: none;">0</span>
+                    </button>
+
+                    <!-- User Menu -->
+                    <div class="dropdown" id="user-dropdown">
+                        <button class="user-menu-btn" id="user-menu-btn" aria-haspopup="true" aria-expanded="false" data-i18n-aria="header.userMenu" aria-label="User menu">
+                            <span id="username-display">{{ session.get('username', 'User') }}</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </button>
+                        <div class="dropdown-menu" role="menu" aria-label="User menu">
+                            <div class="dropdown-header">
+                                <div class="dropdown-header-name">{{ session.get('username', 'User') }}</div>
+                                <div class="dropdown-header-email">{{ session.get('email', '') }}</div>
+                            </div>
+                            <button class="dropdown-item" data-view="settings" role="menuitem">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                                </svg>
+                                <span data-i18n="nav.settings">Settings</span>
+                            </button>
+                            <button class="dropdown-item" id="dropdown-bug-report" role="menuitem">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M9 9h6"/>
+                                    <path d="M10 13h4"/>
+                                    <path d="M9 3h6l1 3H8l1-3z"/>
+                                    <path d="M8 6v11a4 4 0 0 0 8 0V6"/>
+                                    <path d="M5 10h3"/>
+                                    <path d="M16 10h3"/>
+                                    <path d="M4 15h4"/>
+                                    <path d="M16 15h4"/>
+                                </svg>
+                                <span data-i18n="header.reportBug">Report Bug</span>
+                            </button>
+                            <div class="dropdown-divider" role="separator"></div>
+                            <button class="dropdown-item danger" id="dropdown-logout" role="menuitem">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                    <polyline points="16 17 21 12 16 7"/>
+                                    <line x1="21" y1="12" x2="9" y2="12"/>
+                                </svg>
+                                <span data-i18n="nav.logout">Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Breadcrumb Navigation -->
+            <div class="breadcrumb-container" id="breadcrumb-nav" style="display: none;">
+                <!-- Populated by BreadcrumbManager -->
+            </div>
+
+            <div class="content-area" id="content-area" role="region" aria-live="polite" aria-label="Main content">
+                <!-- Dynamic content loaded here -->
+            </div>
+            <!-- Screen reader announcements -->
+            <div id="sr-announcements" class="sr-only" aria-live="assertive" aria-atomic="true" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;"></div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="shortcuts-modal" id="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+        <div class="shortcuts-modal__content">
+            <div class="shortcuts-modal__header">
+                <h2 class="shortcuts-modal__title" id="shortcuts-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M6 16h8"/>
+                    </svg>
+                    <span data-i18n="shortcuts.title">Keyboard Shortcuts</span>
+                </h2>
+                <button class="shortcuts-modal__close" id="shortcuts-close" aria-label="Close">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="shortcuts-modal__body">
+                <div class="shortcuts-section">
+                    <h3 class="shortcuts-section__title" data-i18n="shortcuts.navigation">Navigation</h3>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc" data-i18n="shortcuts.goToDashboard">Go to Dashboard</span>
+                        <div class="shortcut-keys"><kbd class="kbd">G</kbd><kbd class="kbd">D</kbd></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc" data-i18n="shortcuts.goToJobs">Go to Jobs</span>
+                        <div class="shortcut-keys"><kbd class="kbd">G</kbd><kbd class="kbd">J</kbd></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc" data-i18n="shortcuts.goToProjects">Go to Projects</span>
+                        <div class="shortcut-keys"><kbd class="kbd">G</kbd><kbd class="kbd">P</kbd></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc" data-i18n="shortcuts.goToFiles">Go to Files</span>
+                        <div class="shortcut-keys"><kbd class="kbd">G</kbd><kbd class="kbd">F</kbd></div>
+                    </div>
+                </div>
+                <div class="shortcuts-section">
+                    <h3 class="shortcuts-section__title" data-i18n="shortcuts.actions">Actions</h3>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc" data-i18n="shortcuts.newJob">New Job</span>
+                        <div class="shortcut-keys"><kbd class="kbd">N</kbd></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc" data-i18n="shortcuts.search">Search</span>
+                        <div class="shortcut-keys"><kbd class="kbd">/</kbd></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc" data-i18n="shortcuts.commandPalette">Command Palette</span>
+                        <div class="shortcut-keys"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc" data-i18n="shortcuts.refreshData">Refresh Data</span>
+                        <div class="shortcut-keys"><kbd class="kbd">R</kbd></div>
+                    </div>
+                </div>
+                <div class="shortcuts-section">
+                    <h3 class="shortcuts-section__title" data-i18n="shortcuts.general">General</h3>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc" data-i18n="shortcuts.showShortcuts">Show Keyboard Shortcuts</span>
+                        <div class="shortcut-keys"><kbd class="kbd">?</kbd></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc" data-i18n="shortcuts.closeModal">Close Modal/Dialog</span>
+                        <div class="shortcut-keys"><kbd class="kbd">Esc</kbd></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Container -->
+    <div class="modal-overlay" id="modal-overlay" aria-hidden="true">
+        <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title"></h3>
+                <button class="modal-close" id="modal-close" aria-label="Close modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Modal content -->
+            </div>
+            <div class="modal-footer" id="modal-footer">
+                <button class="btn btn-secondary" id="modal-cancel" data-i18n="modal.cancel">Cancel</button>
+                <button class="btn btn-primary" id="modal-confirm" data-i18n="modal.confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Maintenance Popup (commented out)
+    <div id="maintenance-popup" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100000; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+        <div style="background: var(--color-bg-elevated, #22222e); padding: 2rem; border-radius: var(--r-ui, 0px); max-width: 500px; width: 90%; text-align: center; border: 1px solid var(--color-border, #2a2a38); box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
+            <div style="margin-bottom: 1rem;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+            <h3 style="color: var(--color-text-primary, #fff); margin-bottom: 0.5rem; font-size: 1.5rem;">Scheduled Maintenance</h3>
+            <p style="color: var(--color-text-secondary, #a1a1aa); margin-bottom: 1.5rem; line-height: 1.6;">
+                scheduled maintanace at 19. Dec at 17 cet
+            </p>
+            <button onclick="document.getElementById('maintenance-popup').style.display='none'" class="btn btn-primary" style="min-width: 120px;">
+                Got it
+            </button>
+        </div>
+    </div>
+    <script>
+        setTimeout(function() {
+            var popup = document.getElementById('maintenance-popup');
+            if (popup) popup.style.display = 'flex';
+        }, 1000);
+    </script>
+    -->
+
+    <!-- Command Palette -->
+    <div class="command-palette-overlay" id="command-palette-overlay" style="display: none;">
+        <div class="command-palette-modal">
+            <div class="command-palette-header">
+                <svg class="command-palette-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="M21 21l-4.35-4.35"/>
+                </svg>
+                <input type="text"
+                       id="command-palette-input"
+                       class="command-palette-input"
+                       data-i18n-placeholder="commandPalette.placeholder"
+                       placeholder="Type a command or search..."
+                       autocomplete="off">
+                <div class="command-palette-badge">ESC</div>
+            </div>
+            <div class="command-palette-body" id="command-palette-results">
+                <!-- Results injected here -->
+            </div>
+            <div class="command-palette-footer">
+                <div class="command-palette-hint">
+                    <span class="shortcut">↑↓</span> <span data-i18n="commandPalette.navigate">to navigate</span>
+                </div>
+                <div class="command-palette-hint">
+                    <span class="shortcut">↵</span> <span data-i18n="commandPalette.select">to select</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Drawer Container -->
+    <div class="drawer-overlay" id="drawer-overlay" aria-hidden="true">
+        <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+            <div class="drawer-header">
+                <h3 class="drawer-title" id="drawer-title">Drawer Title</h3>
+                <button class="drawer-close" id="drawer-close" aria-label="Close drawer">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="drawer-body" id="drawer-body">
+                <!-- Drawer content -->
+            </div>
+            <div class="drawer-footer" id="drawer-footer" style="display: none;">
+                <!-- Drawer footer actions -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Sidebar -->
+    <aside id="notifications-sidebar" class="notifications-sidebar hidden">
+        <div class="notifications-header">
+            <h3 data-i18n="notifications.title">Notifications</h3>
+            <div class="notifications-actions">
+                <button id="mark-all-read-btn" class="btn btn-ghost btn-sm" data-i18n="notifications.markAllRead">Mark all read</button>
+                <button id="close-notifications-btn" class="btn btn-ghost btn-icon" aria-label="Close notifications">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="notifications-body" id="notifications-list">
+            <!-- Rendered via JS -->
+        </div>
+    </aside>
+
+    <!-- Pass server data to JavaScript -->
+    <script>
+        window.PHONOS_CONFIG = {
+            username: {{ session.get('username', 'User') | tojson }},
+            userId: {{ session.get('user_id', 0) | tojson }},
+            isAdmin: {{ session.get('is_admin', False) | tojson }},
+            systemRole: {{ session.get('system_role', 'admin' if session.get('is_admin') else 'scientist') | tojson }},
+            enable2FA: {{ (config.get('ENABLE_2FA', False)) | tojson }},
+            localLabMode: {{ (config.get('LOCAL_LAB_MODE', True)) | tojson }},
+            currentPlan: {{ current_plan | tojson }},
+            supportedModels: {{ supported_models | tojson }},
+            storageSummary: {{ storage_summary | tojson }},
+            pendingInvitations: {{ pending_invitations | length }},
+            copilot: {{ _copilot_state | tojson }},
+            csrfToken: {{ csrf_token | tojson }}
+        };
+    </script>
+    <script defer src="{{ url_for('static', filename='js/sidebar-update.js') }}"></script>
+{% if _copilot_state %}
+    <!-- Phonos Copilot: launcher and right-hand panel (Ctrl+Shift+A); the full page is /agent. -->
+    <div id="phonos-agent-root"></div>
+    <script defer src="{{ url_for('static', filename='js/agent-context.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/agent.js') }}"></script>
+{% endif %}
+    {% if session.get('is_admin') %}<script defer src="{{ url_for('static', filename='js/server_views.js') }}"></script>{% endif %}
+    <!-- Legacy monolithic scripts (used when Vite bundle is not active) -->
+    <script>
+    (function() {
+        var useVite = window.PHONOS_CONFIG && window.PHONOS_CONFIG.useViteBundle;
+        if (!useVite) {
+            document.write('<script defer src="{{ url_for('static', filename='js/file-upload-preview.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/job-prefetch.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/ui-utils.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/theme-manager.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/model_io.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/ligand_diagram.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/app.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/app-shell.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/bunches.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/flows_module.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/databases.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/pipelines.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/user_model_format_examples.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/notebook.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/wolfram_nb.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/iot.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/system_warnings.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/notifications-sidebar.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/notifications.js') }}"><\/script>');
+            document.write('<script defer src="{{ url_for('static', filename='js/oversight.js') }}"><\/script>');
+        }
+    })();
+    </script>
+{% include '_phonos_shell.html' %}
+</body>
+</html>

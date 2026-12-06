@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/helicalAI/helical
-- 快照日期: 2026-11-22
-- 快照 commit: [`db87531f8693`](https://github.com/helicalAI/helical/commit/db87531f86934f3640ebd7b4c85d368e34aba12b)
+- 快照日期: 2026-12-06
+- 快照 commit: [`dea55bdea2b0`](https://github.com/helicalAI/helical/commit/dea55bdea2b02112aeead7383c1d90094901abb0)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (338 个文件, 4.0 MB)

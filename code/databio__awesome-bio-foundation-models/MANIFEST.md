@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/databio/awesome-bio-foundation-models
-- 快照日期: 2026-11-29
-- 快照 commit: [`fefb463dc6ec`](https://github.com/databio/awesome-bio-foundation-models/commit/fefb463dc6ec78df31006ef889440e800bd4ba6e)
+- 快照日期: 2026-12-06
+- 快照 commit: [`897967192686`](https://github.com/databio/awesome-bio-foundation-models/commit/8979671926862e6c0a2c9e6c731dc684dceff2e3)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (8 个文件, 36.8 KB)
+## 保留 (8 个文件, 37.2 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| README | 1 | 15.9 KB |
+| README | 1 | 16.3 KB |
 | 源码 | 3 | 10.9 KB |
 | 构建/配置 | 1 | 5.5 KB |
 | 文档 | 3 | 4.5 KB |
 
-按后缀: `.md` 4 (20.5 KB)、`.py` 1 (5.8 KB)、`.yml` 1 (5.5 KB)、`.sh` 2 (5.1 KB)
+按后缀: `.md` 4 (20.8 KB)、`.py` 1 (5.8 KB)、`.yml` 1 (5.5 KB)、`.sh` 2 (5.1 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

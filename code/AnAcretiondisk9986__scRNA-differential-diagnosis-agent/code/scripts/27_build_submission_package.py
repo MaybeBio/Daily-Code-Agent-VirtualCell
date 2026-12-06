@@ -1,34 +1,23 @@
 #!/usr/bin/env python3
-"""
-Build authentic, publication-grade submission packages compiled with a real
-LaTeX engine (Tectonic / XeLaTeX / pdfLaTeX) — zero HTML/web-card styling:
+"""Synchronize and build the CMPB v2.4.5 LaTeX release with Tectonic.
 
-  1. Official Elsevier `elsarticle` LaTeX package (`manuscript/submission/latex_elsarticle/`)
-     - manuscript_elsarticle.tex        (official `preprint,12pt` review submission w/ line numbers)
-     - manuscript_elsarticle_twocol.tex (official `final,5p,times,twocolumn` journal proof)
-     - supplementary_elsarticle.tex     (Supplementary Methods S1-S4, Tables S1-S5, Figures S1-S3)
-     - references.bib                   (20 verified DOI BibTeX entries)
-     - Compiled PDFs via Tectonic
-  2. Official HenriquesLab `bioRxiv` LaTeX package (`manuscript/submission/biorxiv_latex/`)
-     - Uses `zHenriquesLab-StyleBioRxiv.cls` + `zHenriquesLab-StyleBib.bst`
-     - manuscript_biorxiv.tex           (classic two-column bioRxiv preprint)
-     - Compiled PDFs -> `manuscript/submission/biorxiv_preprint/`
-  3. Clean Elsevier Word (`.docx`) submission package (`manuscript/submission/word_elsevier/`)
-     - Title_Page.docx, Highlights.docx, Manuscript_Elsevier.docx,
-       Supplementary_Materials_Elsevier.docx, Cover_Letter_CBM.docx & .md
-  4. Reproducible Overleaf/Editorial Manager ZIPs in `manuscript/submission/release_assets/`
+The checked-in format-specific TeX files provide the layout and editorial text.
+The Markdown sources and cmpb_round2 TeX provide the shared release content.
+The Word submission has a separate build in scripts/41.
 """
 
 from __future__ import annotations
 
 import json
+import csv
+import hashlib
 import os
 import re
 import shutil
 import subprocess
-import sys
+import tempfile
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import List, Optional, Tuple
 
 from docx import Document
@@ -40,7 +29,7 @@ from docx.oxml.ns import nsdecls
 from docx.shared import Inches, Pt, RGBColor
 from PIL import Image
 
-ROOT = Path(r"D:\探索")
+ROOT = Path(__file__).resolve().parent.parent
 MANUSCRIPT_DIR = ROOT / "manuscript"
 SUB_DIR = MANUSCRIPT_DIR / "submission"
 LATEX_DIR = SUB_DIR / "latex_elsarticle"
@@ -54,7 +43,7 @@ DIST_DIR = SUB_DIR / "release_assets"
 MAIN_MD = MANUSCRIPT_DIR / "manuscript_draft.md"
 SUPP_MD = MANUSCRIPT_DIR / "supplementary_materials.md"
 
-# Author metadata
+# Author & target journal metadata
 AUTHOR_GIVEN = "Yingkun"
 AUTHOR_SURNAME = "Huang"
 AUTHOR_FULL = f"{AUTHOR_GIVEN} {AUTHOR_SURNAME}"
@@ -65,34 +54,58 @@ AFFIL_FULL = f"{AFFIL_ORG}, {AFFIL_CITY}, {AFFIL_COUNTRY}"
 AUTHOR_EMAIL = "HuangYingkun0822@wmu.edu.cn"
 EMAIL_USER, EMAIL_DOM = AUTHOR_EMAIL.split("@")
 SHORT_TITLE = "Neuro-Symbolic Guardrails for scRNA-seq Annotation"
+TARGET_JOURNAL = "Computer Methods and Programs in Biomedicine"
+SUBMISSION_DATE = "November 30, 2026"
 REPO_URL = "https://github.com/AnAcretiondisk9986/scRNA-differential-diagnosis-agent"
-VERSION_TAG = "v2.3.2"
+VERSION_TAG = "v2.4.0"
+RELEASE_TAG = "v2.4.5"
+RELEASE_EPOCH = "1796084391"
+CMPB_DIR = SUB_DIR / "cmpb_round2"
+RELEASE_FIGURES = {
+    "Fig1.png": "Fig1_architecture_workflow.png",
+    "Fig2.png": "Fig2_override_and_counterfactual.png",
+    "Fig3.png": "Fig3_fixed_annotator_gate_comparison.png",
+    "Fig4.png": "Fig4_real_pbmc_review_burden_and_qc.png",
+    "Graphical_Abstract_CMPB.png": "Graphical_Abstract_CMPB.png",
+}
 
-TECTONIC_EXE = Path(os.environ.get("USERPROFILE", r"C:\Users\AnAcretiondisk")) / ".local" / "bin" / "tectonic.exe"
 
-# Strictly verified <= 85 characters per bullet (including spaces) per Elsevier guidelines
+def resolve_tectonic_exe() -> Path:
+    found = shutil.which("tectonic")
+    if found:
+        return Path(found)
+    exe_name = "tectonic.exe" if os.name == "nt" else "tectonic"
+    return Path.home() / ".local" / "bin" / exe_name
+
+
+TECTONIC_EXE = resolve_tectonic_exe()
+
+# Strictly verified <= 85 characters per bullet (including spaces) per Elsevier CMPB guidelines
 ELSEVIER_HIGHLIGHTS = [
     "Blinded 3-organ, 91-cluster scRNA-seq benchmark across 42 methods (3,822 calls).",
-    "Passive LLMs and 6-model static consensus hallucinate on 81.8%-90.9% of doublets.",
-    "Soft conflict alerts induce Tool-Alert Override Bias even in flagship LLMs (22.7%).",
-    "Hard gating yields +0.044-0.137 pure gain in override models; 0.952-1.000 Liver.",
-    "PBMC res=0.80 vs scDblFinder(0.30): +0 >=50% dbl, +6 non-sng alerts, +2 sng FA.",
+    "Passive LLMs and static consensus hallucinate on 81.8%-90.9% of doublets.",
+    "Advisory conflict alerts induce Tool-Alert Override Bias in flagship LLMs (22.7%).",
+    "Deterministic gating stops overrides, gaining +0.044 to +0.137 in override models.",
+    "On wet-lab PBMCs, gating adds 6 anomaly alerts and 2 false alerts over scDblFinder.",
 ]
 for _h in ELSEVIER_HIGHLIGHTS:
     assert len(_h) <= 85, f"Highlight exceeds 85 chars ({len(_h)}): {_h}"
 
+GRAPHICAL_ABSTRACT_SRC = ROOT / "benchmark_v2" / "cmpb_figures" / "Graphical_Abstract_CMPB.png"
+
 FIG_SOURCES = {
-    "Fig1.png": ROOT / "benchmark_v2" / "multitissue_main_figure.png",
-    "Fig2.png": ROOT / "benchmark_v2" / "cross_model_condition_plot.png",
-    "Fig3.png": ROOT / "benchmark_v2" / "sota_override_rate_plot.png",
-    "Fig4.png": ROOT / "benchmark_v2" / "stress_boundaries" / "scdblfinder_vs_guardrail_plot.png",
-    "Fig5.png": ROOT / "benchmark_v2" / "stress_boundaries" / "coexpr_doublet_vs_undercluster_plot.png",
-    "Fig6.png": ROOT / "benchmark_v2" / "sensitivity" / "hyperparam_sensitivity_heatmap.png",
+    "Fig1.png": ROOT / "benchmark_v2" / "cmpb_figures" / "Fig1_architecture_workflow.png",
+    "Fig2.png": ROOT / "benchmark_v2" / "multitissue_main_figure.png",
+    "Fig3.png": ROOT / "benchmark_v2" / "cross_model_condition_plot.png",
+    "Fig4.png": ROOT / "benchmark_v2" / "sota_override_rate_plot.png",
+    "Fig5.png": ROOT / "benchmark_v2" / "stress_boundaries" / "scdblfinder_vs_guardrail_plot.png",
+    "Fig6.png": ROOT / "benchmark_v2" / "stress_boundaries" / "coexpr_doublet_vs_undercluster_plot.png",
     "Fig7.png": ROOT / "benchmark_v2" / "waveB_real_doublets" / "Fig7_real_experimental_doublets.png",
     "FigS1.png": ROOT / "benchmark" / "benchmark_comparison_plot.png",
-    "FigS2.png": ROOT / "benchmark_v2" / "stress_boundaries" / "doublet_contamination_gradient_plot.png",
-    "FigS3A.png": ROOT / "results" / "UMAP_annotated.png",
-    "FigS3B.png": ROOT / "results" / "canonical_markers_dotplot.png",
+    "FigS2.png": ROOT / "benchmark_v2" / "sensitivity" / "hyperparam_sensitivity_heatmap.png",
+    "FigS3.png": ROOT / "benchmark_v2" / "stress_boundaries" / "doublet_contamination_gradient_plot.png",
+    "FigS4A.png": ROOT / "results" / "UMAP_annotated.png",
+    "FigS4B.png": ROOT / "results" / "canonical_markers_dotplot.png",
 }
 
 BIB_KEYS = {
@@ -119,6 +132,27 @@ BIB_KEYS = {
     21: "bais2020",
     22: "kang2018",
     23: "stoeckius2018",
+    24: "wong2026",
+    25: "cheng2026",
+    26: "liu2025",
+    27: "xiao2025",
+    28: "you2025",
+    29: "crowley2025",
+    30: "cui2024",
+    31: "theodoris2023",
+    32: "dominguezconde2022",
+    33: "ianevski2022",
+    34: "hao2021",
+    35: "xi2021",
+    36: "yang2020",
+    37: "abdelaal2019",
+    38: "korsunsky2019",
+    39: "diehl2016",
+    40: "martens2013",
+    41: "yao2023",
+    42: "benjamini1995",
+    43: "delong1988",
+    44: "clopper1934",
 }
 
 # Authentic HGNC human gene symbols referenced in text & Table S2 -> italicized per HGNC/Elsevier style
@@ -145,9 +179,13 @@ HGNC_GENES = {
 # Genuine software/code/schema tokens that legitimately use monospace \texttt{}
 CODE_TOKEN_EXACT = {
     "bio_tools.py", "bio_extension.ts", "bio_sandbox_v2.sqlite", "dataset_genes",
+    "run_guardrail_standalone.py", "scddx-guardrail", "screen-csv", "mine-panel",
+    "pyproject.toml", "SCDDX_ROOT", "BIO_SANDBOX_DB", "--thinking low",
+    "anthropic-messages", "openai-completions", "supportsTemperature: false",
     "search_db", "query_expr", "top_genes", "screen_lineage_panel",
     "FindAllMarkers", "NormalizeData", "FindVariableFeatures", "HTODemux",
     "NOT_IN_DATASET_GENOME", "AMBIGUOUS_DOUBLET", "UNKNOWN_OR_ARTIFACT",
+    "FLAG_PHYSICAL_DOUBLET", "FLAG_UNDERCLUSTER_MIXTURE",
     "PRESENT", "ABSENT", "doublet_conflict_alert", "no_lineage_alert", "guard_mt_alert",
     "amb_cond_max", "avg_log2FC", "pct.1", "pct.2", "p_val_adj",
     "diff_pct", "pct_in", "pct_out", "u_glob", "abstain",
@@ -423,32 +461,251 @@ REFERENCES_BIB = r"""@article{luecken2019,
   pages   = {224},
   doi     = {10.1186/s13059-018-1603-1}
 }
+
+@article{wong2026,
+  author  = {Wong, Ka-Chun},
+  title   = {{CEP-IP}: An explainable framework for cell subpopulation identification in single-cell transcriptomics},
+  journal = {Computer Methods and Programs in Biomedicine},
+  year    = {2026},
+  volume  = {282},
+  pages   = {109372},
+  doi     = {10.1016/j.cmpb.2026.109372}
+}
+
+@article{cheng2026,
+  author  = {Cheng, Chao and Fang, S. and Zuo, Q. and Sun, J. and Hu, X. and Liu, X. and Jin, M.},
+  title   = {{AICellType}: a large language model-based platform for accurate cell type annotation},
+  journal = {Briefings in Bioinformatics},
+  year    = {2026},
+  volume  = {27},
+  number  = {2},
+  pages   = {bbag151},
+  doi     = {10.1093/bib/bbag151}
+}
+
+@article{liu2025,
+  author  = {Liu, J. and Xu, S. and Wu, Y. and Zhang, J.},
+  title   = {Single-cell omics arena: evaluation of large language models for automatic cell-type annotations on single-cell omics data via {RNA-seq} bridging},
+  journal = {Briefings in Bioinformatics},
+  year    = {2025},
+  volume  = {26},
+  number  = {6},
+  pages   = {bbaf622},
+  doi     = {10.1093/bib/bbaf622}
+}
+
+@article{xiao2025,
+  author  = {Xiao, T. and Hua, D. and Wang, Y. and Lu, X. and Zhang, C.},
+  title   = {Benchmarking large language models for cell typing in single-cell {RNA-Seq}},
+  journal = {Briefings in Bioinformatics},
+  year    = {2025},
+  volume  = {26},
+  number  = {6},
+  pages   = {bbaf677},
+  doi     = {10.1093/bib/bbaf677}
+}
+
+@article{you2025,
+  author  = {You, Y. and Zhang, L.},
+  title   = {{AnnoAgent}: a language agent for single-cell automatic annotation},
+  journal = {Briefings in Bioinformatics},
+  year    = {2025},
+  volume  = {26},
+  number  = {Suppl 1},
+  pages   = {i25--i26},
+  doi     = {10.1093/bib/bbaf631.036}
+}
+
+@article{crowley2025,
+  author  = {Crowley, George G. and Quake, Stephen R.},
+  title   = {Benchmarking cell type and gene set annotation by large language models with {AnnDictionary}},
+  journal = {Nature Communications},
+  year    = {2025},
+  doi     = {10.1038/s41467-025-64511-x}
+}
+
+@article{cui2024,
+  author  = {Cui, Haotian and Wang, Chloe and Maan, Hassaan and Pang, Kuan and Luo, Fengning and Duan, Nan and Wang, Bo},
+  title   = {{scGPT}: toward building a foundation model for single-cell multi-omics using generative {AI}},
+  journal = {Nature Methods},
+  year    = {2024},
+  volume  = {21},
+  number  = {8},
+  pages   = {1470--1480},
+  doi     = {10.1038/s41592-024-02201-0}
+}
+
+@article{theodoris2023,
+  author  = {Theodoris, Christina V. and Xiao, Ling and Chopra, Anant and Chaffin, Mark D. and Al Sayed, Zeina R. and Hill, Matthew C. and Mantineo, Helene and Brydon, Elizabeth M. and Zeng, Zexian and Liu, X. Shirley and Ellinor, Patrick T.},
+  title   = {Transfer learning enables predictions in network biology},
+  journal = {Nature},
+  year    = {2023},
+  volume  = {618},
+  pages   = {616--624},
+  doi     = {10.1038/s41586-023-06139-9}
+}
+
+@article{dominguezconde2022,
+  author  = {Dom{\'\i}nguez Conde, C. and Xu, C. and Jarvis, L. B. and Rainbow, D. B. and Wells, S. B. and Gomes, T. and Howlett, S. K. and Suchanek, O. and Polanski, K. and King, H. W. and Mamanova, L. and Huang, N. and Szabo, P. A. and Richardson, L. and Bolt, L. and Fasouli, E. S. and Mahbubani, K. T. and Prete, M. and Tuck, L. and Richoz, N. and Tuong, Z. K. and Campos, L. and Mousa, H. S. and Needham, E. J. and Pritchard, S. and Li, T. and Elmentaite, R. and Park, J. and Rahmani, E. and Chen, D. and Menon, D. K. and Bayraktar, O. A. and James, L. K. and Meyer, K. B. and Yosef, N. and Clatworthy, M. R. and Sims, P. A. and Farber, D. L. and Saeb-Parsy, K. and Jones, J. L. and Teichmann, S. A.},
+  title   = {Cross-tissue immune cell analysis reveals tissue-specific features in humans},
+  journal = {Science},
+  year    = {2022},
+  volume  = {376},
+  number  = {6594},
+  pages   = {eabl5197},
+  doi     = {10.1126/science.abl5197}
+}
+
+@article{ianevski2022,
+  author  = {Ianevski, Aleksandr and Giri, Anil K. and Aittokallio, Tero},
+  title   = {Fully-automated and ultra-fast cell-type identification using specific marker combinations from single-cell transcriptomic data},
+  journal = {Nature Communications},
+  year    = {2022},
+  volume  = {13},
+  pages   = {1246},
+  doi     = {10.1038/s41467-022-28803-w}
+}
+
+@article{hao2021,
+  author  = {Hao, Yuhan and Hao, Stephanie and Andersen-Nissen, Erica and Mauck, William M. and Zheng, Shiwei and Butler, Andrew and Lee, Maddie J. and Wilk, Aaron J. and Darby, Charlotte and Zager, Michael and Hoffman, Paul and Stoeckius, Marlon and Papalexi, Efthymia and Mimitou, Eleni P. and Jain, Jaison and Srivastava, Avi and Stuart, Tim and Fleming, Lamar M. and Yeung, Bertrand and Rogers, Angela J. and McElrath, Juliana M. and Blish, Catherine A. and Gottardo, Raphael and Smibert, Peter and Satija, Rahul},
+  title   = {Integrated analysis of multimodal single-cell data},
+  journal = {Cell},
+  year    = {2021},
+  volume  = {184},
+  number  = {13},
+  pages   = {3573--3587.e29},
+  doi     = {10.1016/j.cell.2021.04.048}
+}
+
+@article{xi2021,
+  author  = {Xi, Nan Miles and Li, Jingyi Jessica},
+  title   = {Benchmarking computational doublet-detection methods for single-cell {RNA} sequencing data},
+  journal = {Cell Systems},
+  year    = {2021},
+  volume  = {12},
+  number  = {2},
+  pages   = {176--194.e6},
+  doi     = {10.1016/j.cels.2020.11.008}
+}
+
+@article{yang2020,
+  author  = {Yang, Shiyi and Corbett, Sean E. and Koga, Yusuke and Wang, Zhe and Johnson, W. Evan and Yajima, Masanao and Campbell, Joshua D.},
+  title   = {Decontamination of ambient {RNA} in single-cell {RNA-seq} with {DecontX}},
+  journal = {Genome Biology},
+  year    = {2020},
+  volume  = {21},
+  pages   = {57},
+  doi     = {10.1186/s13059-020-1950-6}
+}
+
+@article{abdelaal2019,
+  author  = {Abdelaal, Tamim and Michielsen, Lieke and Cats, Davy and Hoogduin, Dylan and Mei, Hailiang and Reinders, Marcel J. T. and Mahfouz, Ahmed},
+  title   = {A comparison of automatic cell identification methods for single-cell {RNA} sequencing data},
+  journal = {Genome Biology},
+  year    = {2019},
+  volume  = {20},
+  pages   = {194},
+  doi     = {10.1186/s13059-019-1795-z}
+}
+
+@article{korsunsky2019,
+  author  = {Korsunsky, Ilya and Millard, Nghia and Fan, Jean and Slowikowski, Kamil and Zhang, Fan and Wei, Kevin and Baglaenko, Yuriy and Brenner, Michael and Loh, Po-ru and Raychaudhuri, Soumya},
+  title   = {Fast, sensitive and accurate integration of single-cell data with {Harmony}},
+  journal = {Nature Methods},
+  year    = {2019},
+  volume  = {16},
+  number  = {12},
+  pages   = {1289--1296},
+  doi     = {10.1038/s41592-019-0619-0}
+}
+
+@article{diehl2016,
+  author  = {Diehl, Alexander D. and Meehan, Terrence F. and Bradford, Yvonne M. and Brush, Matthew H. and Dahdul, Wasila M. and Dougall, David S. and He, Yongqun and Osumi-Sutherland, David and Ruttenberg, Alan and Sarntivijai, Sirarat and Van Slyke, Ceri E. and Vasilevsky, Nicole A. and Haendel, Melissa A. and Blake, Judith A. and Mungall, Christopher J.},
+  title   = {The {Cell Ontology} 2016: enhanced content, modularization, and ontology interoperability},
+  journal = {Journal of Biomedical Semantics},
+  year    = {2016},
+  volume  = {7},
+  pages   = {44},
+  doi     = {10.1186/s13326-016-0088-7}
+}
+
+@article{martens2013,
+  author  = {Martens, Joost H. A. and Stunnenberg, Hendrik G.},
+  title   = {{BLUEPRINT}: mapping human blood cell epigenomes},
+  journal = {Haematologica},
+  year    = {2013},
+  volume  = {98},
+  number  = {10},
+  pages   = {1487--1489},
+  doi     = {10.3324/haematol.2013.094243}
+}
+
+@inproceedings{yao2023,
+  author    = {Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and Du, Nan and Shafran, Izhak and Narasimhan, Karthik and Cao, Yuan},
+  title     = {{ReAct}: Synergizing reasoning and acting in language models},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2023},
+  doi       = {10.48550/arXiv.2210.03629}
+}
+
+@article{benjamini1995,
+  author  = {Benjamini, Yoav and Hochberg, Yosef},
+  title   = {Controlling the false discovery rate: a practical and powerful approach to multiple testing},
+  journal = {Journal of the Royal Statistical Society: Series B (Methodological)},
+  year    = {1995},
+  volume  = {57},
+  number  = {1},
+  pages   = {289--300},
+  doi     = {10.1111/j.2517-6161.1995.tb02031.x}
+}
+
+@article{delong1988,
+  author  = {DeLong, Elizabeth R. and DeLong, David M. and Clarke-Pearson, Daniel L.},
+  title   = {Comparing the areas under two or more correlated receiver operating characteristic curves: a nonparametric approach},
+  journal = {Biometrics},
+  year    = {1988},
+  volume  = {44},
+  number  = {3},
+  pages   = {837--845},
+  doi     = {10.2307/2531595}
+}
+
+@article{clopper1934,
+  author  = {Clopper, C. J. and Pearson, E. S.},
+  title   = {The use of confidence or fiducial limits illustrated in the case of the binomial},
+  journal = {Biometrika},
+  year    = {1934},
+  volume  = {26},
+  number  = {4},
+  pages   = {404--413},
+  doi     = {10.1093/biomet/26.4.404}
+}
 """
 
-COVER_LETTER_MD = rf"""November 27, 2026
+COVER_LETTER_MD = rf"""{SUBMISSION_DATE}
 
 Editor-in-Chief
-*Computers in Biology and Medicine* (Elsevier)
+*{TARGET_JOURNAL}* (Elsevier)
 
 **Manuscript Title:** Neuro-Symbolic Guardrails Reduce Doublet Hallucination and Tool-Alert Override in Single-Cell RNA-seq Annotation
 
 Dear Editor-in-Chief,
 
-I am pleased to submit our original research manuscript, *"Neuro-Symbolic Guardrails Reduce Doublet Hallucination and Tool-Alert Override in Single-Cell RNA-seq Annotation"*, for consideration as a Full-Length Original Research Article in *Computers in Biology and Medicine*.
+I am pleased to submit my original research manuscript, *"Neuro-Symbolic Guardrails Reduce Doublet Hallucination and Tool-Alert Override in Single-Cell RNA-seq Annotation"*, for consideration as a Full-Length Original Research Article in *{TARGET_JOURNAL}*.
 
-Automated cell-type annotation in single-cell RNA sequencing (scRNA-seq) is rapidly shifting toward large language models (LLMs) such as GPTCelltype and multi-model consensus frameworks. However, existing evaluations predominantly test clean, unperturbed clusters and overlook whether passive LLMs or tool-using agents can abstain safely on heterotypic doublets, technical marker dropout, and dying-cell artifacts under strict blinding. In this work, we construct a globally blinded 3-organ human scRNA-seq stress-test benchmark ($N = 91$ clusters across Blood, Pancreas, and a held-out Liver cohort evaluated under frozen panel-mining rules; 21,801 cells across 10 donors) evaluating 42 method configurations (24 LLM arms across 6 fast and flagship models + 18 external/composite baselines including 6-model static consensus; 2,184 model $\times$ architecture $\times$ cluster evaluations comprising 1,986 live LLM executions with 0 API/JSON parse errors and 198 rule-generated Stage-1 abstentions; 3,822 scored predictions), and further perform multi-detector benchmarking (`scDblFinder`, `Scrublet`, `scds`), donor-stratified validation across the 10 individual donors, and a primary descriptive zero-retuning external cluster-gating assessment on **28,814 real wet-lab PBMCs** from two orthogonal experimental doublet cohorts (genetic SNP Demuxlet `GSE96583` and antibody-oligo Cell Hashing `GSE108313`).
+Automated cell-type annotation in single-cell RNA sequencing (scRNA-seq) is rapidly shifting toward large language models (LLMs) such as GPTCelltype and multi-model consensus frameworks. However, existing evaluations predominantly test clean, unperturbed clusters and overlook whether passive LLMs or tool-using agents can abstain safely on heterotypic doublets, technical marker dropout, and dying-cell artifacts under strict blinding. In this work, I present an installable, zero-dependency pure-Python neuro-symbolic guardrail software framework (`scddx-guardrail` v2.4.0) and evaluate it across a globally blinded 3-organ human scRNA-seq stress-test benchmark ($N = 91$ clusters across Blood, Pancreas, and a held-out Liver cohort under frozen panel-mining rules; 21,801 cells across 10 donors) spanning 42 method configurations (24 LLM arms across 6 fast and flagship models + 18 external/composite baselines; 2,184 evaluations comprising 1,986 live LLM executions with 0 API/JSON parse errors and 198 rule-generated Stage-1 abstentions; 3,822 scored predictions), alongside multi-detector benchmarking (`scDblFinder`, `Scrublet`, `scds`), donor-stratified validation across all 10 individual donors, and a primary descriptive zero-retuning external cluster-gating assessment across **28,814 real wet-lab PBMCs** (`GSE96583` Demuxlet and `GSE108313` Cell Hashing).
 
-This study contributes four advances closely aligned with the scope of *Computers in Biology and Medicine*:
+This study contributes four methodological and software advances closely aligned with the scope of *{TARGET_JOURNAL}*:
 
-1. **Failure of Passive Scaling and 6-Model Static Consensus on Doublets:** Both single-turn passive LLMs (0.670–0.753) and 6-model static consensus (0.736 majority vote, distinct from the multi-round iterative discussion protocol of mLLMCelltype) hallucinate single-cell labels on 81.8%–90.9% of in-silico heterotypic doublets, while entropy gating (0.670) induces 23.3% (14/60) false abstentions on valid clusters.
-2. **Characterization of Two Unrecognized Agentic Failure Modes:** Trace analysis and causal ablation uncover *Genome-Annotation Missingness Misattribution* (conflating missing reference-genome rows such as `TRAC` in hg19 with biological absence) and cross-tier *Tool-Alert Override Bias*, wherein even flagship models (Claude Opus 5.5: 22.7% [95% CI 7.8%–45.4%]; Claude Haiku 5.5: 40.9%; DeepSeek V4.1 Flash: 63.6%) rationalize away explicit deterministic doublet warnings.
-3. **Database-Mined Neuro-Symbolic Gating with Fixed-Output Counterfactual Attribution:** Dynamically mining tissue-adaptive mutually exclusive lineage panels from CellMarker 2.0 and PanglaoDB ($u_{{\text{{glob}}}} \le 0.10$, $\ge 3\times$ exclusivity, zero manually curated lineage marker-gene lists) and enforcing a deterministic Stage-1 guardrail eliminates alert overrides across all six tested backbones (0/31 negative-control hallucinations; doublet recall 100.0% [95% CI 84.6%–100.0%]; pooled 0.912–0.967; held-out Liver 0.952–1.000; 54-comparison cluster-blocked permutation FDR $q \le 0.0024$ vs. all four classical baselines and 6-model static consensus). A fixed-output counterfactual audit separating Stage-1 rules on the 33 gated clusters from the observed score change after re-invocation on the 58 passing clusters shows pure deterministic gating gains of $+0.044$ to $+0.137$ in override-prone models (`DeepSeek`, `Haiku`, `Opus`) versus $-0.011$ (1 valid false abstention) in zero-override models (`GLM`, `Sol`, `Astra`).
-4. **Incremental External Value Over Droplet QC & Exploratory Tool #5 Review Indicator:** Across all 30 routine unsupervised `res = 0.80` real wet-lab PBMC clusters (`GSE96583` Demuxlet + `GSE108313` Cell Hashing; labels used exclusively for post hoc evaluation stratification and never to modify frozen panels, thresholds, Stage-1 alerts, or the Tool #5 cutoff), Stage-1 gating detects 3/3 $\ge 50\%$ doublet clusters, 2/2 HTO-negative/MT artifacts, and 0/4 moderate 25%–50% doublet clusters, with 8/11 (72.7%) specificity on singlet-dominated clusters. Directly quantifying incremental value over cluster-aggregated `scDblFinder` (paper-defined 0.30 threshold), Stage 1 adds 0 extra $\ge 50\%$ doublet clusters while flagging 6 extra non-singlet anomalies/mixtures (+2 artifacts, +2 mixed, +2 intermediate) alongside 2 extra singlet-dominated false alerts (+8 total clusters for manual review), clearly defining the anomaly-versus-review-cost trade-off. Tool #5 remains strictly an exploratory manual-review indicator (not validated for automated deletion).
+1. **Failure of Passive Scaling and 6-Model Static Consensus on Doublets:** Both single-turn passive LLMs (0.670–0.753) and 6-model static consensus (0.736 majority vote, distinct from multi-round `mLLMCelltype` deliberation) hallucinate single-cell labels on 81.8%–90.9% of in-silico heterotypic doublets, while entropy gating (0.670) induces 23.3% (14/60) false abstentions on valid clusters.
+2. **Characterization of Two Unrecognized Agentic Failure Modes:** Trace analysis and causal ablation uncover *Genome-Annotation Missingness Misattribution* (conflating missing reference-genome rows such as `TRAC` in hg19 with biological absence) and cross-tier *Tool-Alert Override Bias*, wherein even flagship models (`Claude Opus 5.5`: 22.7% [95% CI 7.8%–45.4%]; `Claude Haiku 5.5`: 40.9%; `DeepSeek V4.1 Flash`: 63.6%) rationalize away explicit deterministic doublet warnings.
+3. **Portable Zero-Dependency Neuro-Symbolic Software with Fixed-Output Counterfactual Attribution:** Dynamically mining mutually exclusive tissue lineage panels from CellMarker 2.0 and PanglaoDB ($u_{{\text{{glob}}}} \le 0.10$, $\ge 3\times$ exclusivity, zero hand-curated marker-gene lists) in a sub-second pure-Python package (`184.9 ms`/cluster mean screening, `2.97 MB` peak heap; portable `bio_tools.py` v2.2.1 bit-for-bit identical to frozen v2.2 across all 91 cases) eliminates alert overrides across all six backbones (0/31 hallucinations; 100.0% doublet/noise recall; pooled 0.912–0.967; held-out Liver 0.952–1.000; 7.1–12.1 percentage points above `scDblFinder`+Passive; 54-comparison blocked-permutation FDR $q \le 0.0024$ vs. classical and consensus baselines). Fixed-output counterfactual analysis confirms pure hard-gating gains of $+0.044$ to $+0.137$ in override-prone models versus $-0.011$ in zero-override models.
+4. **Incremental External Value Over Droplet QC & Exploratory Tool #5 Triage:** Across all 30 routine unsupervised `res = 0.80` wet-lab PBMC clusters (experimental labels used exclusively for post hoc evaluation stratification), Stage-1 gating detects 3/3 $\ge 50\%$ doublet clusters, 2/2 HTO-negative/MT artifacts, and 0/4 moderate 25%–50% doublet clusters (8/11 [72.7%] singlet-dominated specificity). Directly relative to cluster-aggregated `scDblFinder` (0.30), Stage 1 adds 0 extra $\ge 50\%$ doublet clusters while flagging 6 extra non-singlet anomalies/mixtures (+2 artifacts, +2 mixed, +2 intermediate) alongside 2 extra singlet-dominated false alerts (+8 review clusters), transparently quantifying the anomaly-versus-review-cost trade-off. Tool #5 remains strictly an exploratory manual-review indicator (not validated for automated deletion).
 
-We confirm that this manuscript is original, has not been published previously, and is not under consideration elsewhere. The manuscript is submitted to *Computers in Biology and Medicine* under the subscription (non-APC) publication track. This study exclusively analyzes de-identified, publicly available human scRNA-seq cohorts (10x Genomics PBMC 3k, NCBI GEO GSE84133, EMBL-EBI E-HCAD-9, NCBI GEO GSE96583, NCBI GEO GSE108313), requiring no new institutional review board approval. The author declares no competing financial or personal interests. All source code, frozen tool definitions (`bio_tools.py` v2.2), SHA-256 provenance manifests, raw LLM audit traces, and reproducible scripts are openly archived under the MIT License at {REPO_URL}/releases/tag/{VERSION_TAG} (release `{VERSION_TAG}`).
+I confirm that this manuscript is original, has not been published previously, and is not under consideration elsewhere. The manuscript is submitted to *{TARGET_JOURNAL}* under the subscription (non-APC) publication track. This study exclusively analyzes de-identified, publicly available human scRNA-seq cohorts (10x Genomics PBMC 3k, NCBI GEO GSE84133, EMBL-EBI E-HCAD-9, NCBI GEO GSE96583, NCBI GEO GSE108313), requiring no new institutional review board approval. The author declares no competing financial or personal interests. All source code, the installable `scddx-guardrail` v2.4.0 package, standalone CLI (`run_guardrail_standalone.py`), SHA-256 provenance manifests, raw LLM audit traces, and reproducible scripts are openly archived under the MIT License at {REPO_URL}/releases/tag/{VERSION_TAG} (release `{VERSION_TAG}`).
 
 **Suggested Reviewer Expertise Areas (no conflicts of interest):**
-* Single-cell transcriptomics cell-type annotation and automated benchmarking
+* Single-cell transcriptomics cell-type annotation software and automated benchmarking
 * Statistical doublet detection and single-cell quality control methodology
 * Neuro-symbolic biomedical AI agents and LLM safety/abstention in bioinformatics
 
@@ -848,7 +1105,7 @@ def extract_figure_captions(blocks: List[dict], is_supp: bool = False) -> List[d
                         num = int(m.group(1))
                         cap = re.sub(r"\s*Source file:\s*`[^`]+`\.", "", m.group(2)).strip()
                         cap = re.sub(r"\s*\(`results/[^`]+`\)", "", cap).strip()
-                        files = [f"FigS{num}.png"] if num != 3 else ["FigS3A.png", "FigS3B.png"]
+                        files = [f"FigS{num}.png"] if num != 4 else ["FigS4A.png", "FigS4B.png"]
                         figs.append({"num": num, "label": f"Figure S{num}", "caption": cap, "files": files})
     return figs
 
@@ -1025,13 +1282,23 @@ def render_body_latex(body_blocks: List[dict], main_figs: List[dict], style: str
 
     # Where to float figures cleanly in two-column layouts
     fig_triggers = {
-        "3.2": [1, 2],
-        "3.3": [3],
-        "3.4": [4],
-        "3.5": [5],
-        "3.6": [6],
+        "2.4": [1],
+        "3.2": [2, 3],
+        "3.3": [4],
+        "3.4": [5],
+        "3.5": [6],
         "3.7": [7],
     }
+
+    UNNUMBERED_END_SECTIONS = (
+        "Data and Code Availability",
+        "CRediT Authorship Contribution Statement",
+        "Declaration of Competing Interest",
+        "Declaration of Generative AI and AI-Assisted Technologies in the Writing Process",
+        "Ethics Statement",
+        "Funding",
+        "Declarations",
+    )
 
     tex: List[str] = []
     i = 0
@@ -1056,17 +1323,10 @@ def render_body_latex(body_blocks: List[dict], main_figs: List[dict], style: str
                 pending_figs.extend(fig_triggers[sec_num])
 
             if b["level"] == 2:
-                if unnumbered_sec or htext in ("Data and Code Availability", "Ethics Statement", "Declarations"):
+                if unnumbered_sec or htext in UNNUMBERED_END_SECTIONS:
                     tex.append(r"\section*{" + md_inline_to_latex(htext, allow_citations=False, de_ai=False) + "}")
                 else:
                     tex.append(r"\section{" + md_inline_to_latex(htext, allow_citations=False, de_ai=False) + "}")
-                if htext == "Declarations":
-                    tex.append(
-                        r"\textbf{CRediT Authorship Contribution Statement:} "
-                        + AUTHOR_FULL
-                        + r": Conceptualization, Methodology, Software, Validation, Formal analysis, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization."
-                    )
-                    tex.append("")
             elif b["level"] == 3:
                 if unnumbered_sec:
                     tex.append(r"\subsection*{" + md_inline_to_latex(htext, allow_citations=False, de_ai=False) + "}")
@@ -1156,9 +1416,13 @@ def render_body_latex(body_blocks: List[dict], main_figs: List[dict], style: str
 
 def build_elsarticle_package(main_blocks: List[dict], supp_blocks: List[dict], main_figs: List[dict], supp_figs: List[dict]):
     LATEX_FIG_DIR.mkdir(parents=True, exist_ok=True)
+    for stale_fig in ("FigS3A.png", "FigS3B.png"):
+        (LATEX_FIG_DIR / stale_fig).unlink(missing_ok=True)
     for dst_name, src_path in FIG_SOURCES.items():
         assert src_path.exists(), f"Missing figure: {src_path}"
         shutil.copy2(src_path, LATEX_FIG_DIR / dst_name)
+    assert GRAPHICAL_ABSTRACT_SRC.exists(), f"Missing graphical abstract: {GRAPHICAL_ABSTRACT_SRC}"
+    shutil.copy2(GRAPHICAL_ABSTRACT_SRC, LATEX_FIG_DIR / "Graphical_Abstract_CMPB.png")
 
     (LATEX_DIR / "references.bib").write_text(REFERENCES_BIB.strip() + "\n", encoding="utf-8")
     title, abstract_paras, kw_items, body_blocks = split_main_blocks(main_blocks)
@@ -1191,7 +1455,7 @@ def build_elsarticle_package(main_blocks: List[dict], supp_blocks: List[dict], m
         tex.extend([
             r"\emergencystretch=2.5em",
             "",
-            r"\journal{Computers in Biology and Medicine}",
+            r"\journal{" + TARGET_JOURNAL + "}",
             "",
             r"\begin{document}",
             "",
@@ -1255,7 +1519,7 @@ def build_elsarticle_package(main_blocks: List[dict], supp_blocks: List[dict], m
         r"\emergencystretch=2.5em",
         r"\renewcommand{\thetable}{S\arabic{table}}",
         r"\renewcommand{\thefigure}{S\arabic{figure}}",
-        r"\journal{Computers in Biology and Medicine}",
+        r"\journal{" + TARGET_JOURNAL + "}",
         r"\begin{document}",
         r"\begin{frontmatter}",
         r"\title{Supplementary Materials: " + md_inline_to_latex(title, allow_citations=False, de_ai=False) + "}",
@@ -1335,7 +1599,7 @@ def build_elsarticle_package(main_blocks: List[dict], supp_blocks: List[dict], m
                             tb["rows"],
                             ht,
                             f"tab:{tag}",
-                            landscape=False,
+                            landscape=(len(tb["header"]) >= 9),
                             twocol_star=False,
                             table_tag=tag,
                             note_md=note_md,
@@ -1405,16 +1669,16 @@ def build_elsarticle_package(main_blocks: List[dict], supp_blocks: List[dict], m
     supp_tex = "\n".join(stex) + "\n"
     (LATEX_DIR / "supplementary_elsarticle.tex").write_text(supp_tex, encoding="utf-8")
 
-    readme_compile = f"""# Elsevier LaTeX (`elsarticle`) Compilation Guide
+    readme_compile = f"""# Elsevier LaTeX (`elsarticle`) Compilation Guide — *{TARGET_JOURNAL}*
 
 **Author:** {AUTHOR_FULL} ({AFFIL_FULL}, `{AUTHOR_EMAIL}`)
 
 ## Included Files
 - `manuscript_elsarticle.tex`: Official Elsevier review submission (`preprint,12pt,number,sort&compress` with line numbers & Highlights).
 - `manuscript_elsarticle_twocol.tex`: Official Elsevier published two-column journal proof (`final,5p,times,twocolumn`).
-- `supplementary_elsarticle.tex`: Supplementary Methods S1–S4, Tables S1–S11, and Figures S1–S3.
-- `references.bib`: 23 verified DOI BibTeX entries (`elsarticle-num`).
-- `figures/`: 300-DPI PNGs (`Fig1.png`–`Fig7.png`, `FigS1.png`, `FigS2.png`, `FigS3A.png`, `FigS3B.png`).
+- `supplementary_elsarticle.tex`: Supplementary Methods S1–S4, Tables S1–S11 (including S10A–S10D), and Figures S1–S4.
+- `references.bib`: {len(BIB_KEYS)} verified DOI BibTeX entries (`elsarticle-num`).
+- `figures/`: 300-DPI PNGs (`Fig1.png`–`Fig7.png`, `FigS1.png`–`FigS3.png`, `FigS4A.png`, `FigS4B.png`, `Graphical_Abstract_CMPB.png`).
 - Pre-compiled PDFs generated locally via Tectonic (XeTeX + BibTeX): `manuscript_elsarticle.pdf`, `manuscript_elsarticle_twocol.pdf`, `supplementary_elsarticle.pdf`.
 
 ## Compile Locally or on Overleaf
@@ -1434,6 +1698,8 @@ def build_elsarticle_package(main_blocks: List[dict], supp_blocks: List[dict], m
 
 def build_biorxiv_latex_package(main_blocks: List[dict], main_figs: List[dict]):
     BIORXIV_FIG_DIR.mkdir(parents=True, exist_ok=True)
+    for stale_fig in ("FigS3A.png", "FigS3B.png"):
+        (BIORXIV_FIG_DIR / stale_fig).unlink(missing_ok=True)
     for dst_name, src_path in FIG_SOURCES.items():
         shutil.copy2(src_path, BIORXIV_FIG_DIR / dst_name)
     (BIORXIV_LATEX_DIR / "references.bib").write_text(REFERENCES_BIB.strip() + "\n", encoding="utf-8")
@@ -1495,7 +1761,7 @@ def build_biorxiv_latex_package(main_blocks: List[dict], main_figs: List[dict]):
 Built directly on the widely adopted **HenriquesLab bioRxiv LaTeX template** (`zHenriquesLab-StyleBioRxiv.cls` & `zHenriquesLab-StyleBib.bst`, GPL-3.0, see `LICENSE`).
 
 - **Main source**: `manuscript_biorxiv.tex`
-- **Bibliography**: `references.bib` (23 verified DOI entries)
+- **Bibliography**: `references.bib` ({len(BIB_KEYS)} verified DOI entries)
 - **Figures**: `figures/Fig1.png`–`Fig7.png`
 - **Author**: {AUTHOR_FULL}, {AFFIL_FULL} (`{AUTHOR_EMAIL}`)
 - **Compatibility**: Verified with both `Tectonic` (`XeTeX`) and `pdfLaTeX` (Overleaf).
@@ -1797,13 +2063,67 @@ def add_heading_docx(doc: Document, text: str, level: int):
     return p
 
 
-def build_word_package(main_blocks: List[dict], supp_blocks: List[dict], main_figs: List[dict], supp_figs: List[dict]):
+def compute_manuscript_counts(main_md_text: str, supp_md_text: str, main_figs: List[dict], supp_figs: List[dict]) -> dict:
+    """Dynamically calculate verified CMPB word/table/figure/reference counts and enforce limits."""
+    m_abs = re.search(r"## Structured Abstract\n+(.*?)\n+\*\*Keywords:", main_md_text, re.S)
+    assert m_abs, "Missing Structured Abstract block in manuscript_draft.md"
+    abs_txt = m_abs.group(1)
+    for req_hdr in ("**Background and Objective:**", "**Methods:**", "**Results:**", "**Conclusions:**"):
+        assert req_hdr in abs_txt, f"CMPB Structured Abstract missing required heading: {req_hdr}"
+    abs_words_all = len(re.findall(r"\S+", abs_txt))
+    abs_words_body = len(re.findall(r"\S+", re.sub(r"\*\*[^*]+:\*\*", "", abs_txt)))
+    assert abs_words_all <= 350, f"CMPB Abstract exceeds 350-word limit: {abs_words_all}"
+
+    m_hl = re.search(r"## Highlights\n+(.*?)\n+---", main_md_text, re.S)
+    assert m_hl, "Missing Highlights block in manuscript_draft.md"
+    md_hls = [ln[2:].strip() for ln in m_hl.group(1).splitlines() if ln.startswith("* ")]
+    assert 3 <= len(md_hls) <= 5, f"CMPB requires 3-5 Highlights, found {len(md_hls)}"
+    for h in md_hls:
+        assert len(h) <= 85, f"Markdown highlight exceeds 85 chars ({len(h)}): {h}"
+
+    m_body = re.search(r"## 1\. Introduction\n+(.*?)\n+## References", main_md_text, re.S)
+    assert m_body, "Missing main body in manuscript_draft.md"
+    body_lines = [ln for ln in m_body.group(1).splitlines() if not ln.strip().startswith("|")]
+    body_no_tbl = "\n".join(body_lines)
+    body_no_cap = re.sub(r"### Figure Captions.*?(?=\n## 4\. Discussion)", "", body_no_tbl, flags=re.S)
+    body_words_excl_tbl_cap = len(re.findall(r"\S+", body_no_cap))
+    body_words_excl_tbl = len(re.findall(r"\S+", body_no_tbl))
+
+    main_table_count = len(re.findall(r"^\*\*Table\s+\d+\.", main_md_text, re.M))
+    supp_table_count = len(re.findall(r"^###\s+Table\s+S\d+\.", supp_md_text, re.M))
+    ref_part = main_md_text.split("## References", 1)[1]
+    ref_nums = [int(x) for x in re.findall(r"^(\d+)\.\s", ref_part, re.M)]
+    assert ref_nums == list(range(1, len(BIB_KEYS) + 1)), f"Reference list mismatch: {len(ref_nums)} vs {len(BIB_KEYS)}"
+
+    return {
+        "abstract_words_incl_headings": abs_words_all,
+        "abstract_words_excl_headings": abs_words_body,
+        "body_words_excl_tables_captions_refs": body_words_excl_tbl_cap,
+        "body_words_excl_tables_refs": body_words_excl_tbl,
+        "main_tables": main_table_count,
+        "main_figures": len(main_figs),
+        "supp_tables": supp_table_count,
+        "supp_figures": len(supp_figs),
+        "references": len(ref_nums),
+        "highlights_lengths_md": [len(h) for h in md_hls],
+    }
+
+
+def build_word_package(main_blocks: List[dict], supp_blocks: List[dict], main_figs: List[dict], supp_figs: List[dict], counts: dict):
     WORD_DIR.mkdir(parents=True, exist_ok=True)
+    # Remove legacy journal-specific filenames if present
+    for pat in ("*_CBM.*", "*_Elsevier.docx"):
+        for obsolete in WORD_DIR.glob(pat):
+            obsolete.unlink(missing_ok=True)
+
+    assert GRAPHICAL_ABSTRACT_SRC.exists(), f"Missing graphical abstract: {GRAPHICAL_ABSTRACT_SRC}"
+    shutil.copy2(GRAPHICAL_ABSTRACT_SRC, WORD_DIR / "Graphical_Abstract_CMPB.png")
+
     title = main_blocks[0]["text"]
     run_hdr = f"{AUTHOR_SURNAME} — {SHORT_TITLE}"
 
     # Title_Page.docx
-    tp = init_academic_docx("Title Page — Computers in Biology and Medicine")
+    tp = init_academic_docx(f"Title Page — {TARGET_JOURNAL}")
     add_heading_docx(tp, title, level=1)
     for line in [
         f"**Short Title:** {SHORT_TITLE}",
@@ -1815,41 +2135,50 @@ def build_word_package(main_blocks: List[dict], supp_blocks: List[dict], main_fi
         add_rich_runs_docx(p, line, font_size=11.5, de_ai=False)
 
     add_heading_docx(tp, "Manuscript Metadata", level=2)
+    counts_str = (
+        f"**Counts:** Structured Abstract {counts['abstract_words_incl_headings']} words "
+        f"({counts['abstract_words_excl_headings']} excl. headings; CMPB limit 350); "
+        f"Main Text {counts['body_words_excl_tables_captions_refs']:,} words excl. tables, captions, and references "
+        f"({counts['body_words_excl_tables_refs']:,} incl. figure captions); "
+        f"{counts['main_tables']} Main Tables; {counts['main_figures']} Main Figures + Graphical Abstract; "
+        f"{counts['supp_tables']} Supplementary Tables; {counts['supp_figures']} Supplementary Figures; "
+        f"{counts['references']} References"
+    )
     for ml in [
-        "**Target Journal:** *Computers in Biology and Medicine* (Elsevier; 0-APC Subscription Track)",
+        f"**Target Journal:** *{TARGET_JOURNAL}* (Elsevier; Subscription Track)",
         "**Article Type:** Full-Length Original Research Article",
-        "**Counts:** Abstract 339 words; Main Text ~7,770 words; 4 Main Tables; 6 Main Figures; 5 Supplementary Tables; 3 Supplementary Figures; 20 References",
-        f"**Code and Data Archive:** {REPO_URL} (MIT License, release {VERSION_TAG})",
+        counts_str,
+        f"**Code and Data Archive:** {REPO_URL} (MIT License, release {VERSION_TAG}; installable package `scddx-guardrail`)",
     ]:
         p = tp.add_paragraph()
         add_rich_runs_docx(p, ml, font_size=11.5, de_ai=False)
 
     add_heading_docx(tp, "CRediT Authorship Contribution Statement", level=2)
     pc = tp.add_paragraph()
-    add_rich_runs_docx(pc, f"**{AUTHOR_FULL}:** Conceptualization, Methodology, Software, Validation, Formal analysis, Data curation, Writing – original draft, Writing – review & editing, Visualization.", font_size=11.5, de_ai=False)
+    add_rich_runs_docx(pc, f"**{AUTHOR_FULL}:** Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing – original draft, Writing – review & editing, Visualization.", font_size=11.5, de_ai=False)
 
     add_heading_docx(tp, "Declarations and Ethics Statement", level=2)
     for dl in [
-        "**Declaration of Competing Interest:** The author declares no competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.",
+        "**Declaration of Competing Interest:** The author declares that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.",
         "**Funding:** This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.",
-        "**Ethics Statement:** This study exclusively analyzes de-identified, publicly available human single-cell RNA-seq datasets (10x Genomics PBMC 3k, NCBI GEO GSE84133, EMBL-EBI E-HCAD-9) previously approved under the original institutional review boards; no new human subjects or patient-identifiable data were collected.",
-        "**Declaration of Generative AI in Scientific Writing:** Large language models were evaluated strictly as experimental subjects of the scRNA-seq annotation benchmark and assisted in code/editorial formatting under full human author verification and responsibility.",
+        "**Ethics Statement:** This study exclusively analyzes de-identified, publicly available human single-cell RNA-seq datasets (10x Genomics PBMC 3k, NCBI GEO GSE84133, EMBL-EBI E-HCAD-9, NCBI GEO GSE96583, NCBI GEO GSE108313) previously approved under the original institutional review boards; no new human subjects or patient-identifiable data were collected.",
+        "**Declaration of Generative AI and AI-Assisted Technologies in the Writing Process:** During the preparation of this work, the author used generative AI-assisted tools strictly for language polishing and formatting review. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article. Independently of manuscript preparation, the six commercial large language models evaluated in this study served strictly as experimental subjects benchmarked under blinded protocols.",
     ]:
         p = tp.add_paragraph()
         add_rich_runs_docx(p, dl, font_size=11.5, de_ai=False)
     tp.save(str(WORD_DIR / "Title_Page.docx"))
 
     # Highlights.docx
-    hl_doc = init_academic_docx("Highlights — Computers in Biology and Medicine")
+    hl_doc = init_academic_docx(f"Highlights — {TARGET_JOURNAL}")
     add_heading_docx(hl_doc, "Highlights", level=1)
     for item in ELSEVIER_HIGHLIGHTS:
         p = hl_doc.add_paragraph(style="List Bullet")
         add_rich_runs_docx(p, item, font_size=12.0, de_ai=False)
     hl_doc.save(str(WORD_DIR / "Highlights.docx"))
 
-    # Cover_Letter_CBM.docx & .md
-    (WORD_DIR / "Cover_Letter_CBM.md").write_text(COVER_LETTER_MD.strip() + "\n", encoding="utf-8")
-    cl_doc = init_academic_docx("Cover Letter — Computers in Biology and Medicine")
+    # Cover_Letter_CMPB.docx & .md
+    (WORD_DIR / "Cover_Letter_CMPB.md").write_text(COVER_LETTER_MD.strip() + "\n", encoding="utf-8")
+    cl_doc = init_academic_docx(f"Cover Letter — {TARGET_JOURNAL}")
     for blk in parse_markdown_blocks(COVER_LETTER_MD):
         if blk["type"] == "para":
             p = cl_doc.add_paragraph()
@@ -1866,9 +2195,87 @@ def build_word_package(main_blocks: List[dict], supp_blocks: List[dict], main_fi
                 p = cl_doc.add_paragraph(style="List Bullet")
                 p.paragraph_format.line_spacing = 1.15
                 add_rich_runs_docx(p, it, font_size=11.0, de_ai=False)
-    cl_doc.save(str(WORD_DIR / "Cover_Letter_CBM.docx"))
+    cl_doc.save(str(WORD_DIR / "Cover_Letter_CMPB.docx"))
 
-    # Manuscript_Elsevier.docx
+    # Standalone CMPB Compliance Statements (Declaration of Interest, Ethics, Generative AI)
+    def _save_statement_docx(filename: str, heading: str, body_paras: List[str], bullets: Optional[List[str]] = None):
+        sdoc_st = init_academic_docx(f"{heading} — {TARGET_JOURNAL}")
+        add_heading_docx(sdoc_st, heading, level=1)
+        meta_lines = [
+            f"**Manuscript Title:** {title}",
+            f"**Journal:** *{TARGET_JOURNAL}* (Elsevier)",
+            f"**Author:** {AUTHOR_FULL}",
+            f"**Affiliation:** {AFFIL_FULL}",
+            f"**Corresponding Author Email:** {AUTHOR_EMAIL}",
+        ]
+        p_meta = sdoc_st.add_paragraph()
+        p_meta.paragraph_format.line_spacing = 1.15
+        add_rich_runs_docx(p_meta, "\n".join(meta_lines), font_size=11.0, de_ai=False)
+        for bp in body_paras:
+            p = sdoc_st.add_paragraph()
+            p.paragraph_format.line_spacing = 1.25
+            add_rich_runs_docx(p, bp, font_size=11.5, de_ai=False)
+        if bullets:
+            for bl in bullets:
+                p = sdoc_st.add_paragraph(style="List Bullet")
+                p.paragraph_format.line_spacing = 1.15
+                add_rich_runs_docx(p, bl, font_size=11.0, de_ai=False)
+        p_sig = sdoc_st.add_paragraph()
+        p_sig.paragraph_format.space_before = Pt(12)
+        add_rich_runs_docx(
+            p_sig,
+            f"**Signed:**\n{AUTHOR_FULL}\n{AFFIL_FULL}\nDate: {SUBMISSION_DATE}",
+            font_size=11.0,
+            de_ai=False,
+        )
+        sdoc_st.save(str(WORD_DIR / filename))
+
+    _save_statement_docx(
+        "Declaration_of_Interest_Statement.docx",
+        "Declaration of Competing Interest",
+        [
+            "**Declarations of interest:** none.",
+            "The author declares that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper. This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.",
+        ],
+    )
+    _save_statement_docx(
+        "Ethics_Statement.docx",
+        "Ethics Statement",
+        [
+            "This study exclusively performs secondary computational analysis of publicly available, de-identified human single-cell RNA sequencing (scRNA-seq) datasets and curated public gene-marker databases:",
+        ],
+        bullets=[
+            "10x Genomics Human PBMC 3k dataset (`pbmc3k_filtered_gene_bc_matrices`);",
+            "Baron et al. (2016) human pancreatic islet scRNA-seq cohort (NCBI GEO accession `GSE84133`, `GSM2230757`–`GSM2230760`);",
+            "MacParland et al. (2018) human liver scRNA-seq cohort (EMBL-EBI Single Cell Expression Atlas accession `E-HCAD-9`);",
+            "Kang et al. (2018) Demuxlet human PBMC cohort (NCBI GEO accession `GSE96583`, `GSM2560248`);",
+            "Stoeckius et al. (2018) Cell Hashing human PBMC cohort (NCBI GEO accession `GSE108313`, `GSM2895282` and `GSM2895283`);",
+            "Publicly accessible reference marker databases CellMarker 2.0 and PanglaoDB.",
+        ],
+    )
+    # Add concluding ethics paragraph before signature in Ethics_Statement.docx
+    eth_doc = Document(str(WORD_DIR / "Ethics_Statement.docx"))
+    sig_para = eth_doc.paragraphs[-1]
+    p_eth_end = sig_para.insert_paragraph_before()
+    p_eth_end.paragraph_format.line_spacing = 1.25
+    add_rich_runs_docx(
+        p_eth_end,
+        "All original human cohorts were collected and released under institutional review board (IRB) approvals and informed consent procedures documented in their respective original publications. No new human participants, biological specimens, clinical interventions, animal experiments, or personally identifiable data were collected or generated in this study. Accordingly, separate institutional ethics committee approval and additional informed consent were not required. All analyses complied with public data access policies and the ethical principles of the Declaration of Helsinki.",
+        font_size=11.5,
+        de_ai=False,
+    )
+    eth_doc.save(str(WORD_DIR / "Ethics_Statement.docx"))
+
+    _save_statement_docx(
+        "Generative_AI_Declaration.docx",
+        "Declaration of Generative AI and AI-Assisted Technologies in the Writing Process",
+        [
+            "During the preparation of this work, the author used generative AI-assisted tools strictly for language polishing and formatting review. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.",
+            "Independently of manuscript preparation, the six commercial large language models evaluated in this study (DeepSeek V4.1 Flash, Claude Haiku 5.5, GLM 5.3 Flash, GPT-6.2 Sol, GPT-6.2 Astra, and Claude Opus 5.5) served strictly as experimental subjects benchmarked under blinded protocols.",
+        ],
+    )
+
+    # Manuscript_CMPB.docx
     mdoc = init_academic_docx(run_hdr)
     add_heading_docx(mdoc, title, level=1)
     p_by = mdoc.add_paragraph()
@@ -1969,9 +2376,9 @@ def build_word_package(main_blocks: List[dict], supp_blocks: List[dict], main_fi
         if idx > 0:
             mdoc.add_page_break()
         add_docx_figure(mdoc, fg["files"], fg["label"], fg["caption"])
-    mdoc.save(str(WORD_DIR / "Manuscript_Elsevier.docx"))
+    mdoc.save(str(WORD_DIR / "Manuscript_CMPB.docx"))
 
-    # Supplementary_Materials_Elsevier.docx
+    # Supplementary_Materials_CMPB.docx
     shdr = f"Supplementary Materials — {AUTHOR_SURNAME}"
     sdoc = init_academic_docx(shdr)
     add_heading_docx(sdoc, "Supplementary Materials", level=1)
@@ -1997,7 +2404,8 @@ def build_word_package(main_blocks: List[dict], supp_blocks: List[dict], main_fi
             skip_sfigs = False
             if b["level"] in (3, 4) and i + 1 < len(supp_blocks) and supp_blocks[i + 1]["type"] == "table":
                 tb = supp_blocks[i + 1]
-                add_docx_table(sdoc, tb["header"], tb["aligns"], tb["rows"], f"**{ht}**", wide_landscape=ht.startswith(("Table S3", "Table S6", "Table S7", "Table S8", "Table S9", "Table S10")), header_text=shdr)
+                is_wide = ht.startswith(("Table S3", "Table S6", "Table S7", "Table S8", "Table S9", "Table S10")) or len(tb["header"]) >= 9
+                add_docx_table(sdoc, tb["header"], tb["aligns"], tb["rows"], f"**{ht}**", wide_landscape=is_wide, header_text=shdr)
                 i += 2
                 continue
             add_heading_docx(sdoc, ht, level=b["level"])
@@ -2047,7 +2455,7 @@ def build_word_package(main_blocks: List[dict], supp_blocks: List[dict], main_fi
         if idx > 0:
             sdoc.add_page_break()
         add_docx_figure(sdoc, fg["files"], fg["label"], fg["caption"])
-    sdoc.save(str(WORD_DIR / "Supplementary_Materials_Elsevier.docx"))
+    sdoc.save(str(WORD_DIR / "Supplementary_Materials_CMPB.docx"))
 
 
 # ---------------------------------------------------------------------------
@@ -2086,8 +2494,12 @@ def validate_latex(tex_str: str, name: str, bib_str: str, base_dir: Path):
     return errors
 
 
-def build_zips_and_checklist():
+def build_zips_and_checklist(counts: dict):
     DIST_DIR.mkdir(parents=True, exist_ok=True)
+    # Remove stale pre-v2.4.0 archives so release_assets stays clean
+    for old_zip in DIST_DIR.glob("*.zip"):
+        old_zip.unlink()
+
     # 1. Elsevier Overleaf / Editorial Manager ZIP (exclude compiled PDFs from source zip to keep lean)
     els_zip = DIST_DIR / f"elsarticle_latex_submission_{VERSION_TAG}.zip"
     with zipfile.ZipFile(els_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
@@ -2102,11 +2514,12 @@ def build_zips_and_checklist():
             if f.is_file() and f.suffix.lower() != ".pdf":
                 zf.write(f, arcname=f.relative_to(BIORXIV_LATEX_DIR))
 
-    checklist = f"""# Submission Package Guide ({VERSION_TAG})
+    checklist = f"""# Submission Package Guide ({VERSION_TAG} — *{TARGET_JOURNAL}*)
 
 **Author:** {AUTHOR_FULL}  
 **Affiliation:** {AFFIL_FULL}  
-**Correspondence:** {AUTHOR_EMAIL}
+**Correspondence:** {AUTHOR_EMAIL}  
+**Counts:** Abstract {counts['abstract_words_incl_headings']} words (CMPB limit 350); Main Body {counts['body_words_excl_tables_captions_refs']:,} words (excl. tables/captions/refs); {counts['main_tables']} Main Tables; {counts['main_figures']} Main Figures + Graphical Abstract; {counts['supp_tables']} Supplementary Tables; {counts['supp_figures']} Supplementary Figures; {counts['references']} Verified DOI References
 
 All PDFs in this submission package are compiled directly from genuine LaTeX sources via **Tectonic (XeTeX + BibTeX)** using official publisher/community document classes (no HTML-to-PDF conversion).
 
@@ -2115,99 +2528,413 @@ All PDFs in this submission package are compiled directly from genuine LaTeX sou
 - **Compiled Supplementary PDF**: `biorxiv_preprint/bioRxiv_Supplementary_Materials.pdf`
 - **LaTeX Source Folder**: `biorxiv_latex/` (`manuscript_biorxiv.tex`, `zHenriquesLab-StyleBioRxiv.cls`, `zHenriquesLab-StyleBib.bst`, `references.bib`, `figures/`)
 
-## 2. Official Elsevier `elsarticle` Package (*Computers in Biology and Medicine*)
+## 2. Official Elsevier `elsarticle` Package (*{TARGET_JOURNAL}*)
 - **Review Submission PDF** (single-column + line numbers + Highlights): `latex_elsarticle/manuscript_elsarticle.pdf` (`manuscript_elsarticle.tex`)
 - **Two-Column Journal Proof PDF** (`final,5p,times,twocolumn`): `latex_elsarticle/manuscript_elsarticle_twocol.pdf` (`manuscript_elsarticle_twocol.tex`)
 - **Supplementary Materials PDF**: `latex_elsarticle/supplementary_elsarticle.pdf` (`supplementary_elsarticle.tex`)
-- **BibTeX**: `latex_elsarticle/references.bib` (23 verified DOI entries)
+- **BibTeX**: `latex_elsarticle/references.bib` ({counts['references']} verified DOI entries)
+- **Graphical Abstract**: `latex_elsarticle/figures/Graphical_Abstract_CMPB.png`
 
-## 3. Elsevier Word (`.docx`) Package
+## 3. Elsevier CMPB Word (`.docx`) & Compliance Package
 - `word_elsevier/Title_Page.docx`
-- `word_elsevier/Highlights.docx` (5 bullets, all <= 85 characters)
-- `word_elsevier/Manuscript_Elsevier.docx`
-- `word_elsevier/Supplementary_Materials_Elsevier.docx`
-- `word_elsevier/Cover_Letter_CBM.docx` & `Cover_Letter_CBM.md`
+- `word_elsevier/Highlights.docx` (5 bullets, all <= 85 characters, zero cryptic abbreviations)
+- `word_elsevier/Graphical_Abstract_CMPB.png`
+- `word_elsevier/Manuscript_CMPB.docx`
+- `word_elsevier/Supplementary_Materials_CMPB.docx`
+- `word_elsevier/Cover_Letter_CMPB.docx` & `Cover_Letter_CMPB.md`
+- `word_elsevier/Declaration_of_Interest_Statement.docx`
+- `word_elsevier/Ethics_Statement.docx`
+- `word_elsevier/Generative_AI_Declaration.docx`
+
+## 4. Clean Release Archives (`{VERSION_TAG}`)
+- `release_assets/elsarticle_latex_submission_{VERSION_TAG}.zip`
+- `release_assets/biorxiv_henriqueslab_latex_{VERSION_TAG}.zip`
 """
     (SUB_DIR / "SUBMISSION_CHECKLIST.md").write_text(checklist, encoding="utf-8")
 
 
-def main():
+def unique_position(lines: list[str], predicate, name: str) -> int:
+    matches = [index for index, line in enumerate(lines) if predicate(line)]
+    if len(matches) != 1:
+        raise ValueError(f"Expected one {name}, found {len(matches)}")
+    return matches[0]
+
+
+def paragraph(text: str, prefix: str) -> str:
+    lines = text.splitlines()
+    return lines[unique_position(lines, lambda line: line.startswith(prefix), prefix)]
+
+
+def replace_paragraph(text: str, prefix: str, updated: str) -> str:
+    return text.replace(paragraph(text, prefix), updated, 1)
+
+
+def md_table(text: str, caption: str) -> list[list[str]]:
+    section = text.split(paragraph(text, caption), 1)[1].lstrip()
+    table = parse_markdown_blocks(section)[0]
+    if table["type"] != "table":
+        raise ValueError(f"Missing Markdown rows after {caption}")
+    return table["rows"]
+
+
+def tex_table_rows(tex: str, label: str) -> tuple[int, int, list[list[str]]]:
+    lines = tex.splitlines(keepends=True)
+    start = unique_position(lines, lambda line: line.strip() == rf"\label{{{label}}}", label)
+    first = lines.index("\\midrule\n", start) + 1
+    last = lines.index("\\bottomrule\n", first)
+    rows = [re.split(r"(?<!\\)&", line.strip()[:-2]) for line in lines[first:last]
+            if line.rstrip().endswith(r"\\")]
+    return first, last, [[cell.strip() for cell in row] for row in rows]
+
+
+def table_cell(cell: str) -> str:
+    cell = re.sub(r"\\textbf\{([^{}]+)\}", r"\1", cell)
+    cell = cell.replace(r"\%", "%").replace("nFeat<300", "nFeat < 300")
+    return cell.replace("**", "").replace("`", "").replace("–", "--")
+
+
+def confirm_rows(name: str, actual: list[list[str]], expected: list[list[str]]) -> None:
+    if len(actual) != len(expected):
+        raise ValueError(f"{name} needs {len(expected)} rows, found {len(actual)}")
+    for index, (found, wanted) in enumerate(zip(actual, expected), 1):
+        if [table_cell(cell) for cell in found] != [table_cell(cell) for cell in wanted]:
+            raise ValueError(f"{name}, row {index}, differs from the CMPB release source")
+
+
+def sync_tex_table(target: str, source: str, label: str) -> str:
+    target_start, target_end, _ = tex_table_rows(target, label)
+    source_start, source_end, _ = tex_table_rows(source, label)
+    lines = target.splitlines(keepends=True)
+    lines[target_start:target_end] = source.splitlines(keepends=True)[source_start:source_end]
+    return "".join(lines)
+
+
+def sync_figure_files(target: str, source: str) -> str:
+    figures = r"(\\begin\{figure\}.*?\\label\{([^}]+)\}.*?\\end\{figure\})"
+    graphics = r"(\\includegraphics(?:\[[^\]]*\])?\{)([^}]+)(\})"
+    paths = {label: re.search(graphics, block)[2] for block, label in re.findall(figures, source, re.S)}
+
+    def update_figure(match):
+        block, label = match.groups()
+        return re.sub(graphics, lambda graphic: graphic[1] + paths[label] + graphic[3], block)
+
+    return re.sub(figures, update_figure, target, flags=re.S)
+
+
+def sync_release_tex(main_markdown: str, supp_markdown: str) -> dict[Path, str]:
+    source = (CMPB_DIR / "manuscript.tex").read_text(encoding="utf-8")
+    supplement = (CMPB_DIR / "supplement.tex").read_text(encoding="utf-8")
+    _, abstract_md, _, _ = split_main_blocks(parse_markdown_blocks(main_markdown))
+    abstract = [md_inline_to_latex(line, allow_citations=False, de_ai=False) for line in abstract_md]
+    if abstract != re.findall(r"^\\textbf\{(?:Background and Objective|Methods|Results|Conclusions):\}.*$",
+                              source, re.M):
+        raise ValueError("The Markdown abstract differs from CMPB P1")
+
+    gate_rows = md_table(main_markdown, "**CMPB Table 2.")
+    confirm_rows("CMPB Table 2", gate_rows, tex_table_rows(source, "tab:swap")[2])
+    table_sections = {
+        "S3": "### Table S3.",
+        "S4B": "#### Table S4B.",
+        "S9A": "### Table S9A.",
+        "S10D": "#### Table S10D.",
+        "S11A": "#### Table S11A.",
+        "S11B": "#### Table S11B.",
+    }
+    for name, caption in table_sections.items():
+        markdown_rows = md_table(supp_markdown, caption)
+        tex_rows = tex_table_rows(supplement, f"tab:{name}")[2]
+        confirm_rows(name, markdown_rows, tex_rows)
+
+    availability = paragraph(main_markdown, "All benchmark and external validation datasets")
+    archive = re.search(r"`(https://[^`]+/tree/([^`]+))`", availability)
+    if not archive or archive[2] != RELEASE_TAG or archive[1] not in source:
+        raise ValueError("The Markdown availability statement must cite the CMPB source tag")
+
+    correction_prefix = "Restoring the builder's parent cells"
+    correction = paragraph(source, correction_prefix)
+    correction_markdown = re.sub(r"MT\\_(\d+)", r"`MT_\1`", correction)
+    correction_markdown = correction_markdown.replace(r"\%", "%").replace("--", "–").replace("Stage~1", "Stage 1")
+    if correction_markdown != paragraph(main_markdown, correction_prefix):
+        raise ValueError("The Markdown parent-cell correction differs from CMPB")
+    passive_prefix = "With passive predictions fixed, the proposed gate"
+    passive = paragraph(source, passive_prefix)
+    if passive.replace("--", "–") != paragraph(main_markdown, passive_prefix):
+        raise ValueError("The Markdown fixed-passive comparison differs from CMPB")
+    paired_note = paragraph(supplement, "Each $q$-value adjusts")
+    if paired_note.split(" Full results,")[0] != paragraph(supp_markdown, "Each $q$-value adjusts").split(" Full results,")[0]:
+        raise ValueError("The Markdown S11B note differs from CMPB")
+
+    targets = {}
+    for path in (LATEX_DIR / "manuscript_elsarticle.tex", LATEX_DIR / "manuscript_elsarticle_twocol.tex",
+                 BIORXIV_LATEX_DIR / "manuscript_biorxiv.tex"):
+        tex = path.read_text(encoding="utf-8")
+        if rf"\url{{{archive[1]}}}" not in tex:
+            raise ValueError(f"{path.name} does not cite the CMPB source tag")
+        for line in abstract:
+            tex = replace_paragraph(tex, line.split("}", 1)[0] + "}", line)
+        tex = replace_paragraph(tex, correction_prefix, correction)
+        if path.parent == LATEX_DIR:
+            tex = sync_tex_table(tex, source, "tab:swap")
+            tex = replace_paragraph(tex, passive_prefix, passive + " Sensitivity across simulated doublet fractions and panel parameters appears in Supplementary Figs.~S2--S3.")
+        else:
+            validate_biorxiv_gate_table(tex, gate_rows)
+            tex = sync_biorxiv_prose(tex, source, passive)
+        targets[path] = tex
+
+    path = LATEX_DIR / "supplementary_elsarticle.tex"
+    formatted_supplement = path.read_text(encoding="utf-8")
+    for name in table_sections:
+        formatted_supplement = sync_tex_table(formatted_supplement, supplement, f"tab:{name}")
+    formatted_supplement = replace_paragraph(formatted_supplement, "Each $q$-value adjusts", paired_note)
+    seed_note = md_inline_to_latex(paragraph(supp_markdown, "The archived full-tissue"), allow_citations=False)
+    seed_prefix = "The archived full-tissue"
+    if seed_prefix not in formatted_supplement:
+        seed_prefix = "Full-tissue scDblFinder calls were left"
+    formatted_supplement = replace_paragraph(formatted_supplement, seed_prefix, seed_note)
+    targets[path] = sync_figure_files(formatted_supplement, supplement)
+    return targets
+
+
+def validate_biorxiv_gate_table(tex: str, gate_rows: list[list[str]]) -> None:
+    _, _, rows = tex_table_rows(tex, "tab:table1")
+    shared = [row for row in rows if not row[0].startswith("3-MAD QC + scDblFinder (0.50)")]
+    cells = [[table_cell(row[column]).split()[0] for column in (2, 3, 4, 5, 7)] for row in shared]
+    confirm_rows("bioRxiv Table 1 common fields", cells, [row[1:] for row in gate_rows])
+
+    csv_dir = ROOT / "benchmark_v2" / "cmpb_revision"
+    gate_labels = (
+        "No Gate (Annotator Alone)", "Conv. QC (MT>=10% or nFeat<300)", "Conv. QC (3-MAD MT/Ribo/lowFeat >=50%)",
+        "scDblFinder(C, 0.50)", "scDblFinder(C, 0.30)", "Conv. QC(3-MAD MT/Ribo) + scDblFinder(C, 0.50)",
+        "Conv. QC(3-MAD MT/Ribo) + scDblFinder(C, 0.30)", "Stage-1 Guardrail (v2.2 Frozen)",
+        "Conv. QC(3-MAD MT/Ribo) + scDbl(0.30) + Stage-1",
+    )
+    with (csv_dir / "benchmark91_gate_standalone_summary.csv").open(encoding="utf-8-sig", newline="") as stream:
+        flags = {row["gate_label"]: row for row in csv.DictReader(stream)}
+    with (csv_dir / "fixed_annotator_gate_summary_by_annotator.csv").open(encoding="utf-8-sig", newline="") as stream:
+        scores = {(row["gate_label"], row["fixed_annotator"]): row for row in csv.DictReader(stream)}
+    for table_row, label in zip(rows, gate_labels, strict=True):
+        gate = flags[label]
+        expected_counts = [gate[key] for key in ("total_flagged_of91", "doublet_caught_of22", "noise_caught_of9", "valid_false_abs_of60")]
+        expected_percents = [gate[key] for key in ("review_burden_pct", "doublet_recall_pct", "noise_recall_pct")]
+        expected_percents.append(f"{int(expected_counts[-1]) / 60:.1%}".removesuffix("%"))
+        for cell, count, percent in zip(table_row[1:5], expected_counts, expected_percents, strict=True):
+            actual = re.fullmatch(r"(\d+) \(([\d.]+)%\)", table_cell(cell))
+            if not actual or actual[1] != count or float(actual[2]) != float(percent):
+                raise ValueError(f"bioRxiv Table 1 standalone value differs from the archived {label} row")
+        for annotator, mean_col in (("Fixed_Arm1_Passive", 5), ("Fixed_Arm3_Stage2Agent", 7)):
+            score = scores[label, annotator]
+            expected = [f"{float(score[field]):.3f}" for field in ("score_mean", "score_min", "score_max")]
+            expected.extend(score[field] for field in ("valid_exact_min", "valid_exact_max"))
+            actual = re.findall(r"\d+(?:\.\d+)?", table_cell(table_row[mean_col]) + " " + table_row[mean_col + 1])
+            if actual != expected:
+                raise ValueError(f"bioRxiv Table 1 fixed-annotator value differs from the archived {label} row")
+
+
+def sync_biorxiv_prose(tex: str, source: str, passive: str) -> str:
+    advisory = paragraph(source, "With the advisory annotator fixed").replace(r"\ref{tab:swap}", r"\ref{tab:table1}")
+    comparison_prefix = r"Holding \textbf{Fixed Stage-2 Agent (Arm 3)}"
+    if comparison_prefix not in tex:
+        comparison_prefix = "With the advisory annotator fixed"
+    sensitivity = r" Sensitivity across simulated doublet fractions and panel parameters appears in Supplementary Figs.~S2--S3."
+    tex = replace_paragraph(tex, comparison_prefix, advisory + " " + passive + sensitivity)
+    review = paragraph(source, "At resolution 0.80, Stage 1 and scDblFinder").replace(
+        r"Table~\ref{tab:review}", r"Table~\ref{tab:table3}; Fig.~\ref{fig:fig4}A")
+    review_prefix = "At resolution 0.80, Stage 1 and scDblFinder"
+    if review_prefix in tex:
+        tex = replace_paragraph(tex, review_prefix, review)
+    else:
+        evidence = paragraph(tex, "Stratum-by-stratum accounting")
+        tex = tex.replace(evidence, review + "\n\n" + evidence, 1)
+    resolution = paragraph(source, "At resolution 0.50, Stage 1 and scDblFinder")
+    resolution_prefix = "At resolution 0.50, Stage 1 and scDblFinder"
+    if resolution_prefix in tex:
+        tex = replace_paragraph(tex, resolution_prefix, resolution)
+    else:
+        evidence = paragraph(tex, "Stratum-by-stratum accounting")
+        tex = tex.replace(evidence, evidence + "\n\n" + resolution, 1)
+    discussion_prefix = "Second, "
+    discussion = paragraph(source, "The fixed-output comparisons separate routing")
+    tex = replace_paragraph(tex, discussion_prefix, discussion_prefix + discussion[0].lower() + discussion[1:])
+    conclusions_prefix = "Decoupling deterministic database-mined Stage-1 gating"
+    if conclusions_prefix not in tex:
+        conclusions_prefix = "Deterministic routing prevents LLM overrides"
+    tex = replace_paragraph(tex, conclusions_prefix, paragraph(source, "Deterministic routing prevents LLM overrides"))
+    tex = tex.replace(r"Supplementary Tables S9A, S11 and Figs.~S4--S5", r"Supplementary Tables S9A, S11 and Figs.~S2--S3")
+    tex = tex.replace(r"Supplementary Tables S1B, S3, S8 and Figs.~S1--S3", r"Supplementary Tables S1B, S3, S8 and Fig.~S1")
+    tex = tex.replace(r"Table S9B, and Fig.~S6", r"Table S9B, and Fig.~S4").replace(r"Table S9B, Fig.~S6", r"Table S9B, Fig.~S4")
+    tex = tex.replace("HTO-negative high-UMI non-PBMC clusters", "HTO-negative-enriched, high-UMI clusters")
+    tex = tex.replace("HTO-Neg Non-PBMC", "HTO-Negative-Enriched").replace("excluding non-PBMC clusters", "excluding C3 and C5")
+    tex = tex.replace(r"(unhashed HEK293T non-PBMC spike-ins \cite{stoeckius2018})", r"(compatible with unlabelled spike-ins \cite{stoeckius2018})")
+    tex = tex.replace(r"consistent with unhashed HEK293T spike-in cells \cite{stoeckius2018}, \textit{not} high-MT dying cells", r"compatible with unlabelled spike-ins \cite{stoeckius2018}")
+    tex = tex.replace(r"\textit{HTO-negative, high-UMI non-PBMC clusters}", r"\textit{HTO-negative-enriched, high-UMI clusters}")
+    tex = tex.replace(r"no\_\allowbreak{}lineage\_\allowbreak{}alert", r"no\_\allowbreak{}specific\_\allowbreak{}lineage\_\allowbreak{}alert")
+    tex = tex.replace("Excluding non-PBMC C3/C5", "Excluding the HTO-negative-enriched C3 and C5")
+    tex = tex.replace(" Adding Stage 1 to the 3-MAD plus scDblFinder(C, 0.30) baseline raised review "
+                      "from 6/30 to 13/30 clusters and from 721 to 4,463 profiles.\n", "\n")
+    return tex
+
+
+def release_path(path: Path, root: Path = SUB_DIR) -> Path:
+    if (not path.is_relative_to(root) or not path.resolve().is_relative_to(root)
+            or any(part.is_symlink() or getattr(part, "is_junction", lambda: False)()
+                   for part in (*path.parents, path) if part.is_relative_to(ROOT))):
+        raise ValueError(f"Submission path leaves the repository: {path}")
+    return path
+
+
+def release_archive(path: Path, files: dict[str, bytes]) -> None:
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for name, content in sorted(files.items()):
+            archive.writestr(zipfile.ZipInfo(name), content, compress_type=zipfile.ZIP_DEFLATED)
+    with zipfile.ZipFile(path) as archive:
+        if archive.testzip() or archive.namelist() != sorted(files) or any(
+            archive.read(name) != content for name, content in files.items()
+        ):
+            raise ValueError(f"Archive verification failed for {path.name}")
+
+
+def build_release(targets: dict[Path, str]) -> dict:
     import fitz
 
-    main_blocks = parse_markdown_blocks(MAIN_MD.read_text(encoding="utf-8"))
-    supp_blocks = parse_markdown_blocks(SUPP_MD.read_text(encoding="utf-8"))
-    main_figs = extract_figure_captions(main_blocks, is_supp=False)
-    supp_figs = extract_figure_captions(supp_blocks, is_supp=True)
-    assert len(main_figs) == 7 and len(supp_figs) == 3
+    figures = r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}"
+    archive_names = {LATEX_DIR: f"elsarticle_latex_submission_{RELEASE_TAG}.zip",
+                     BIORXIV_LATEX_DIR: f"biorxiv_henriqueslab_latex_{RELEASE_TAG}.zip"}
+    assets = {
+        LATEX_DIR: {"references.bib", "Highlights.txt", "figures/Graphical_Abstract_CMPB.png"},
+        BIORXIV_LATEX_DIR: {"references.bib", "LICENSE", "zHenriquesLab-StyleBioRxiv.cls", "zHenriquesLab-StyleBib.bst"},
+    }
+    outputs = {}
+    for path, tex in targets.items():
+        referenced_figures = set(re.findall(figures, tex))
+        for name in referenced_figures:
+            rel = PurePosixPath(name)
+            if rel.parent != PurePosixPath("figures") or rel.suffix != ".png":
+                raise ValueError(f"Invalid figure path in {path.name}: {name}")
+            release_path(path.parent / name)
+        bib = release_path(path.parent / "references.bib").read_text(encoding="utf-8")
+        errors = validate_latex(tex, path.name, bib, path.parent)
+        if errors:
+            raise ValueError("\n".join(errors))
+        assets[path.parent].update(referenced_figures)
+        outputs[release_path(path)] = text_bytes(path, tex)
 
-    preprint_tex, twocol_tex, supp_tex = build_elsarticle_package(main_blocks, supp_blocks, main_figs, supp_figs)
-    biorxiv_tex = build_biorxiv_latex_package(main_blocks, main_figs)
-    build_word_package(main_blocks, supp_blocks, main_figs, supp_figs)
+    readme = LATEX_DIR / "README_COMPILE.md"
+    guide = release_path(readme).read_text(encoding="utf-8")
+    guide = re.sub(r"(Compilation Guide[^\n]*\()v\d+\.\d+\.\d+(\))", rf"\g<1>{RELEASE_TAG}\2", guide)
+    guide = re.sub(r"elsarticle_latex_submission_v\d+\.\d+\.\d+\.zip", archive_names[LATEX_DIR], guide)
+    guide = replace_paragraph(guide, "- `figures/`:",
+                              "- `figures/`: Main figures `Fig1.png`–`Fig4.png`, supplementary figures "
+                              "`FigS1.png` and `FigS4.png`–`FigS6.png`, and `Graphical_Abstract_CMPB.png`. "
+                              "The supplement captions number these four figures S1–S4.")
+    guide = replace_paragraph(guide, "- `manuscript_elsarticle_twocol.tex`:",
+                              "- `manuscript_elsarticle_twocol.tex`: Elsevier two-column proof (`final,5p,times,twocolumn`).")
+    guide = re.sub(r"^- Pre-compiled PDFs[^\n]*\n", "", guide, flags=re.M)
+    compile_note = "Tectonic compiled the manuscript and supplementary sources from this ZIP."
+    if compile_note not in guide:
+        guide = guide.replace("## Compile Locally or on Overleaf\n", f"## Compile Locally or on Overleaf\n\n{compile_note}\n\n", 1)
+    if f"({RELEASE_TAG})" not in guide.splitlines()[0] or archive_names[LATEX_DIR] not in guide:
+        raise ValueError("The Elsevier compilation guide does not identify the current archive")
+    outputs[readme] = text_bytes(readme, guide)
 
-    bib_str = (LATEX_DIR / "references.bib").read_text(encoding="utf-8")
-    tex_errors = []
-    tex_errors.extend(validate_latex(preprint_tex, "manuscript_elsarticle.tex", bib_str, LATEX_DIR))
-    tex_errors.extend(validate_latex(twocol_tex, "manuscript_elsarticle_twocol.tex", bib_str, LATEX_DIR))
-    tex_errors.extend(validate_latex(supp_tex, "supplementary_elsarticle.tex", bib_str, LATEX_DIR))
-    tex_errors.extend(validate_latex(biorxiv_tex, "manuscript_biorxiv.tex", bib_str, BIORXIV_LATEX_DIR))
-    if tex_errors:
-        print(json.dumps({"latex_errors": tex_errors}, indent=2))
-        sys.exit(2)
+    preprint_supplement = "supplementary_elsarticle.tex"
+    bio_readme = BIORXIV_LATEX_DIR / "README_COMPILE.md"
+    bio_guide = release_path(bio_readme).read_text(encoding="utf-8")
+    bio_guide = re.sub(r"(LaTeX Template \()v\d+\.\d+\.\d+(\))", rf"\g<1>{RELEASE_TAG}\2", bio_guide)
+    bio_guide = replace_paragraph(bio_guide, "- **Main source**:",
+                                  "- **Main source**: `manuscript_biorxiv.tex` (Tables 1–4, Figures 1–4). "
+                                  f"The `{archive_names[BIORXIV_LATEX_DIR]}` archive also includes "
+                                  "`supplementary_elsarticle.tex`, which uses the Elsevier `elsarticle` class.")
+    bio_guide = replace_paragraph(bio_guide, "- **Figures**:",
+                                  "- **Figures**: `figures/Fig1.png`–`Fig4.png` (main), and `FigS1.png`, "
+                                  "`FigS4.png`–`FigS6.png` (supplementary figures S1–S4).")
+    bio_guide = replace_paragraph(bio_guide, "- **Compatibility**:",
+                                  "- **Compatibility**: Tectonic compiled both sources from this ZIP.")
+    outputs[bio_readme] = text_bytes(bio_readme, bio_guide)
+    assets[BIORXIV_LATEX_DIR].update(re.findall(figures, targets[LATEX_DIR / preprint_supplement]))
 
-    # Compile all 4 genuine LaTeX documents with Tectonic
-    BIORXIV_PDF_DIR.mkdir(parents=True, exist_ok=True)
-    compile_targets = [
-        (LATEX_DIR / "manuscript_elsarticle.tex", LATEX_DIR, LATEX_DIR / "manuscript_elsarticle.pdf"),
-        (LATEX_DIR / "manuscript_elsarticle_twocol.tex", LATEX_DIR, LATEX_DIR / "manuscript_elsarticle_twocol.pdf"),
-        (LATEX_DIR / "supplementary_elsarticle.tex", LATEX_DIR, LATEX_DIR / "supplementary_elsarticle.pdf"),
-        (BIORXIV_LATEX_DIR / "manuscript_biorxiv.tex", BIORXIV_LATEX_DIR, BIORXIV_PDF_DIR / "bioRxiv_Preprint_Manuscript.pdf"),
-    ]
-    logs = {}
-    for src, odir, dst in compile_targets:
-        out = compile_tex_tectonic(src, odir, dst)
-        overfulls = len(re.findall(r"Overfull \\hbox", out))
-        logs[dst.name] = {"overfull_hbox": overfulls}
+    for path in (DIST_DIR, BIORXIV_PDF_DIR):
+        release_path(path)
+    report = {"version": RELEASE_TAG, "compile_logs": {}, "archives": {}}
+    with tempfile.TemporaryDirectory(prefix=".submission-", dir=SUB_DIR) as temp:
+        staging = Path(temp)
+        for directory, names in assets.items():
+            for name in names:
+                asset = directory / name
+                figure_source = RELEASE_FIGURES.get(asset.name) if asset.parent.name == "figures" else None
+                if figure_source:
+                    revised = release_path(ROOT / "benchmark_v2" / "cmpb_figures" / figure_source, ROOT)
+                    outputs[release_path(asset)] = revised.read_bytes()
+                    continue
+                asset = release_path(asset, ROOT)
+                staged = staging / directory.name / name
+                staged.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(asset, staged)
+        for path, content in outputs.items():
+            staged = staging / path.relative_to(SUB_DIR)
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            staged.write_bytes(content)
+        (staging / BIORXIV_LATEX_DIR.name / preprint_supplement).write_bytes(outputs[LATEX_DIR / preprint_supplement])
+        for path in targets:
+            directory = staging / path.parent.name
+            result = subprocess.run(
+                [str(TECTONIC_EXE), "-X", "compile", "--untrusted", "--keep-logs", path.name],
+                cwd=directory, env={**os.environ, "SOURCE_DATE_EPOCH": RELEASE_EPOCH},
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
+            )
+            log = result.stdout + result.stderr
+            if result.returncode != 0:
+                raise RuntimeError(f"Tectonic failed on {path.name} (exit {result.returncode})\n{log}")
+            pdf = directory / path.with_suffix(".pdf").name
+            with fitz.open(pdf) as document:
+                pages = len(document)
+                extracted = "\n".join(page.get_text() for page in document)
+                if re.search(r"\[\?\]|\(\?\)|\?\?|\*\*|\\(?:text|kappa)\{", extracted):
+                    raise ValueError(f"Unresolved reference or markup in {path.name}")
+            details = pdf.with_suffix(".log").read_text(encoding="utf-8", errors="replace")
+            if re.search(r"(?:LaTeX|(?:Package|Class) \S+) Warning:.*(?:undefined|multiply defined)", details):
+                raise ValueError(f"Unresolved reference in {path.name}\n{details}")
+            report["compile_logs"][path.name] = {"exit_code": result.returncode, "pages": pages, "log": log}
+            if path.parent == BIORXIV_LATEX_DIR:
+                output = BIORXIV_PDF_DIR / "bioRxiv_Preprint_Manuscript.pdf"
+            else:
+                output = path.with_suffix(".pdf")
+            outputs[release_path(output)] = pdf.read_bytes()
 
-    # Copy real TeX-compiled supplementary PDF to bioRxiv folder as well
-    shutil.copy2(LATEX_DIR / "supplementary_elsarticle.pdf", BIORXIV_PDF_DIR / "bioRxiv_Supplementary_Materials.pdf")
-    # Clean duplicate pdf in biorxiv_latex/ so PDF lives cleanly in biorxiv_preprint/
-    (BIORXIV_LATEX_DIR / "manuscript_biorxiv.pdf").unlink(missing_ok=True)
+        outputs[release_path(BIORXIV_PDF_DIR / "bioRxiv_Supplementary_Materials.pdf")] = outputs[
+            LATEX_DIR / "supplementary_elsarticle.pdf"]
+        for directory, name in archive_names.items():
+            filenames = assets[directory] | {"README_COMPILE.md"} | {path.name for path in targets if path.parent == directory}
+            if directory == BIORXIV_LATEX_DIR:
+                filenames.add(preprint_supplement)
+            entries = {entry: (staging / directory.name / entry).read_bytes() for entry in filenames}
+            archive = staging / name
+            release_archive(archive, entries)
+            outputs[release_path(DIST_DIR / name)] = archive.read_bytes()
+            report["archives"][name] = {
+                "bytes": archive.stat().st_size,
+                "sha256": hashlib.sha256(outputs[DIST_DIR / name]).hexdigest(),
+                "entries": sorted(entries),
+            }
 
-    build_zips_and_checklist()
+        for path, content in outputs.items():
+            release_path(path).parent.mkdir(parents=True, exist_ok=True)
+            if path.exists() and path.read_bytes() == content:
+                continue
+            temporary = staging / "output"
+            temporary.write_bytes(content)
+            os.replace(temporary, path)
+    return report
 
-    # Validate compiled PDFs & DOCX
-    report = {"latex_errors": [], "compile_logs": logs, "pdfs": {}, "docx": {}, "highlights_lengths": [len(h) for h in ELSEVIER_HIGHLIGHTS]}
-    for p in [
-        LATEX_DIR / "manuscript_elsarticle.pdf",
-        LATEX_DIR / "manuscript_elsarticle_twocol.pdf",
-        LATEX_DIR / "supplementary_elsarticle.pdf",
-        BIORXIV_PDF_DIR / "bioRxiv_Preprint_Manuscript.pdf",
-        BIORXIV_PDF_DIR / "bioRxiv_Supplementary_Materials.pdf",
-    ]:
-        doc = fitz.open(str(p))
-        txt = "\n".join(pg.get_text() for pg in doc)
-        leaks = []
-        if "**" in txt:
-            leaks.append("**")
-        if "[?]" in txt or "(?)" in txt:
-            leaks.append("unresolved_ref")
-        if r"\text{" in txt or r"\kappa" in txt:
-            leaks.append("raw_latex")
-        report["pdfs"][p.name] = {"pages": len(doc), "kb": round(p.stat().st_size / 1024, 1), "leaks": leaks}
-        doc.close()
 
-    for dname in ("Title_Page.docx", "Highlights.docx", "Cover_Letter_CBM.docx", "Manuscript_Elsevier.docx", "Supplementary_Materials_Elsevier.docx"):
-        p = WORD_DIR / dname
-        d = Document(str(p))
-        txt = "\n".join(x.text for x in d.paragraphs)
-        for tbl in d.tables:
-            for r in tbl.rows:
-                for c in r.cells:
-                    txt += "\n" + c.text
-        leaks = [k for k in ("**", "$", r"\text{", r"\kappa") if k in txt]
-        report["docx"][dname] = {"kb": round(p.stat().st_size / 1024, 1), "tables": len(d.tables), "shapes": len(d.inline_shapes), "leaks": leaks}
+def text_bytes(path: Path, text: str) -> bytes:
+    if b"\r\n" in path.read_bytes():
+        text = text.replace("\n", "\r\n")
+    return text.encode("utf-8")
 
-    print(json.dumps(report, indent=2))
+
+def main():
+    targets = sync_release_tex(MAIN_MD.read_text(encoding="utf-8"), SUPP_MD.read_text(encoding="utf-8"))
+    print(json.dumps(build_release(targets), indent=2))
 
 
 if __name__ == "__main__":

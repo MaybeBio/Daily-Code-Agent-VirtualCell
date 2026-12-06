@@ -1,0 +1,274 @@
+# POMA Benchmark & Experiment Configuration
+# Single source of truth for endpoints, canonical coordinate transformations,
+# split seeds, decontamination thresholds, and language prompt semantics.
+
+seeds: [1, 2, 3, 4, 5]
+
+models:
+  compound_encoder: "HUBioDataLab/SELFormer"
+  antibody_encoder: "facebook/esm2_t30_150M_UR50D"
+  antibody_encoder_fast: "facebook/esm2_t12_35M_UR50D"
+  llm_contextualizer: "Qwen/Qwen3-0.6B"
+  covariance_rank: 8
+  ranking_temperature: 0.10
+
+decontamination:
+  antibody_max_fv_identity: 0.85
+  antibody_max_cdrh3_identity: 0.90
+
+tdc_admet:
+  dataverse_id: 4426004
+  val_fraction_of_train_val: 0.125
+  endpoints:
+    # --- Absorption (6) ---
+    caco2_wang:
+      display_name: "Caco-2"
+      category: "Absorption"
+      task_type: "regression"
+      metric: "mae"
+      units: "log(10^-6 cm/s)"
+      direction: "higher_favorable"
+      bounds: null
+      description: "Effective apparent permeability rate across human colon epithelial cancer (Caco-2) cell monolayers measuring passive intestinal absorption."
+    hia_hou:
+      display_name: "HIA"
+      category: "Absorption"
+      task_type: "binary"
+      metric: "roc-auc"
+      units: "binary (>30% absorbed)"
+      direction: "higher_favorable"
+      bounds: [0, 1]
+      description: "Human intestinal absorption classification indicating whether an orally administered small molecule achieves active/high fractional absorption across the gut wall."
+    pgp_broccatelli:
+      display_name: "Pgp"
+      category: "Absorption"
+      task_type: "binary"
+      metric: "roc-auc"
+      units: "binary (inhibitor)"
+      direction: "context_dependent"
+      bounds: [0, 1]
+      description: "Inhibition of P-glycoprotein (ABCB1/MDR1) ATP-dependent efflux transporter governing intestinal absorption and blood-brain barrier efflux."
+    bioavailability_ma:
+      display_name: "Bioavailability"
+      category: "Absorption"
+      task_type: "binary"
+      metric: "roc-auc"
+      units: "binary (F >= 20%)"
+      direction: "higher_favorable"
+      bounds: [0, 1]
+      description: "Human oral systemic bioavailability indicator measuring the fraction of orally dosed compound reaching systemic circulation unchanged."
+    lipophilicity_astrazeneca:
+      display_name: "Lipophilicity"
+      category: "Absorption"
+      task_type: "regression"
+      metric: "mae"
+      units: "logD7.4"
+      direction: "window_optimal"
+      bounds: null
+      description: "Octanol-buffer distribution coefficient at physiological pH 7.4 (logD7.4) governing membrane permeability and hydrophobic partitioning."
+    solubility_aqsoldb:
+      display_name: "AqSolDB"
+      category: "Absorption"
+      task_type: "regression"
+      metric: "mae"
+      units: "logS (log10 mol/L)"
+      direction: "higher_favorable"
+      bounds: null
+      description: "Thermodynamic aqueous solubility expressed in log10 molar concentration (mol/L) at room temperature."
+
+    # --- Distribution (3) ---
+    bbb_martins:
+      display_name: "BBB"
+      category: "Distribution"
+      task_type: "binary"
+      metric: "roc-auc"
+      units: "binary (logBB >= -1)"
+      direction: "context_dependent"
+      bounds: [0, 1]
+      description: "Blood-brain barrier penetration ability indicating central nervous system exposure."
+    ppbr_az:
+      display_name: "PPBR"
+      category: "Distribution"
+      task_type: "regression"
+      metric: "mae"
+      units: "% bound"
+      direction: "lower_moderate_favorable"
+      bounds: [0.0, 100.0]
+      description: "Human plasma protein binding rate (% bound in plasma), determining free unbound drug fraction available for target engagement."
+    vdss_lombardo:
+      display_name: "VDss"
+      category: "Distribution"
+      task_type: "regression"
+      metric: "spearman"
+      units: "L/kg"
+      direction: "window_optimal"
+      bounds: [0.0, null]
+      preferred_transform: "log10"
+      description: "Steady-state volume of distribution in humans (L/kg) quantifying tissue versus plasma partitioning."
+
+    # --- Metabolism (6) ---
+    cyp2c9_veith:
+      display_name: "CYP2C9 inhibition"
+      category: "Metabolism"
+      task_type: "binary"
+      metric: "pr-auc"
+      units: "binary (inhibitor)"
+      direction: "lower_favorable"
+      bounds: [0, 1]
+      description: "Inhibition of hepatic cytochrome P450 2C9 enzyme, a major driver of metabolic drug-drug interactions."
+    cyp2d6_veith:
+      display_name: "CYP2D6 inhibition"
+      category: "Metabolism"
+      task_type: "binary"
+      metric: "pr-auc"
+      units: "binary (inhibitor)"
+      direction: "lower_favorable"
+      bounds: [0, 1]
+      description: "Inhibition of hepatic cytochrome P450 2D6 monooxygenase responsible for oxidative clearance of basic drugs."
+    cyp3a4_veith:
+      display_name: "CYP3A4 inhibition"
+      category: "Metabolism"
+      task_type: "binary"
+      metric: "pr-auc"
+      units: "binary (inhibitor)"
+      direction: "lower_favorable"
+      bounds: [0, 1]
+      description: "Inhibition of cytochrome P450 3A4, the predominant human hepatic and intestinal xenobiotic-metabolizing enzyme."
+    cyp2c9_substrate_carbonmangels:
+      display_name: "CYP2C9 substrate"
+      category: "Metabolism"
+      task_type: "binary"
+      metric: "pr-auc"
+      units: "binary (substrate)"
+      direction: "context_dependent"
+      bounds: [0, 1]
+      description: "Metabolic substrate recognition and turnover by human cytochrome P450 2C9."
+    cyp2d6_substrate_carbonmangels:
+      display_name: "CYP2D6 substrate"
+      category: "Metabolism"
+      task_type: "binary"
+      metric: "pr-auc"
+      units: "binary (substrate)"
+      direction: "context_dependent"
+      bounds: [0, 1]
+      description: "Metabolic substrate recognition and turnover by polymorphic human cytochrome P450 2D6."
+    cyp3a4_substrate_carbonmangels:
+      display_name: "CYP3A4 substrate"
+      category: "Metabolism"
+      task_type: "binary"
+      metric: "roc-auc"
+      units: "binary (substrate)"
+      direction: "context_dependent"
+      bounds: [0, 1]
+      description: "Metabolic substrate recognition and oxidative biotransformation by human cytochrome P450 3A4."
+
+    # --- Excretion (3) ---
+    half_life_obach:
+      display_name: "Half-life"
+      category: "Excretion"
+      task_type: "regression"
+      metric: "spearman"
+      units: "hours"
+      direction: "higher_favorable"
+      bounds: [0.0, null]
+      preferred_transform: "log10"
+      description: "Terminal elimination half-life (t1/2, hours) in humans following systemic administration."
+    clearance_hepatocyte_az:
+      display_name: "Clearance, hepatocyte"
+      category: "Excretion"
+      task_type: "regression"
+      metric: "spearman"
+      units: "uL/min/10^6 cells"
+      direction: "lower_favorable"
+      bounds: [0.0, null]
+      preferred_transform: "log10"
+      description: "Intrinsic metabolic clearance measured in human primary hepatocytes (uL/min/10^6 cells)."
+    clearance_microsome_az:
+      display_name: "Clearance, microsome"
+      category: "Excretion"
+      task_type: "regression"
+      metric: "spearman"
+      units: "mL/min/g"
+      direction: "lower_favorable"
+      bounds: [0.0, null]
+      preferred_transform: "log10"
+      description: "Intrinsic hepatic microsomal metabolic clearance rate (mL/min/g liver)."
+
+    # --- Toxicity (4) ---
+    ld50_zhu:
+      display_name: "LD50"
+      category: "Toxicity"
+      task_type: "regression"
+      metric: "mae"
+      units: "log(1/(mol/kg))"
+      direction: "lower_favorable"
+      bounds: null
+      description: "Acute oral median lethal dose potency in rodents expressed as log(1/(mol/kg)), where higher values indicate higher acute lethality."
+    herg:
+      display_name: "hERG"
+      category: "Toxicity"
+      task_type: "binary"
+      metric: "roc-auc"
+      units: "binary (IC50 < 10 uM blocker)"
+      direction: "lower_favorable"
+      bounds: [0, 1]
+      description: "Blockade of the cardiac hERG (Kv11.1) potassium ion channel associated with QT prolongation and arrhythmia risk."
+    ames:
+      display_name: "Ames"
+      category: "Toxicity"
+      task_type: "binary"
+      metric: "roc-auc"
+      units: "binary (mutagenic)"
+      direction: "lower_favorable"
+      bounds: [0, 1]
+      description: "Bacterial reverse-mutation (Ames Salmonella typhimurium) genotoxicity and mutagenicity liability."
+    dili:
+      display_name: "DILI"
+      category: "Toxicity"
+      task_type: "binary"
+      metric: "roc-auc"
+      units: "binary (hepatotoxic)"
+      direction: "lower_favorable"
+      bounds: [0, 1]
+      description: "Clinical drug-induced liver injury (hepatotoxicity) risk in humans."
+
+pmo:
+  oracle_budget: 10000
+  top_k: 10
+  dataverse_ids:
+    zinc: 4170963
+    fpscores: 4170416
+    drd2_current: 6413411
+    jnk3_current: 6413420
+    gsk3b_current: 6413412
+  oracles:
+    - qed
+    - drd2
+    - gsk3b
+    - jnk3
+    - albuterol_similarity
+    - amlodipine_mpo
+    - celecoxib_rediscovery
+    - deco_hop
+    - fexofenadine_mpo
+    - isomers_c7h8n2o2
+    - isomers_c9h10n2o2pf2cl
+    - median1
+    - median2
+    - mestranol_similarity
+    - osimertinib_mpo
+    - perindopril_mpo
+    - ranolazine_mpo
+    - scaffold_hop
+    - sitagliptin_mpo
+    - thiothixene_rediscovery
+    - troglitazone_rediscovery
+    - valsartan_smarts
+    - zaleplon_mpo
+
+antibodies:
+  few_shot_sizes: [8, 16, 32, 64]
+  gdpa1_repo: "ginkgo-datapoints/GDPa1"
+  gdpa1_csv: "GDPa1_v1.4_20260819.csv"
+  flab_repo: "https://github.com/Graylab/FLAb.git"
+  bashour_base_media: "https://media.githubusercontent.com/media/csi-greifflab/developability_profiling/main/data"

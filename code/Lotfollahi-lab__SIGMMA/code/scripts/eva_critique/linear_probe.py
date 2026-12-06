@@ -65,7 +65,6 @@ def _decision_scores(clf, X):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sigmma_config", required=True)
-    ap.add_argument("--scale", type=int, default=0)
     ap.add_argument("--data_root", required=True)
     ap.add_argument("--out_dir", required=True)
     ap.add_argument("--alpha", type=float, default=1.0)
@@ -86,7 +85,7 @@ def main():
         if model_name == "uni":
             encoder = load_uni(args.sigmma_config, device)
         else:
-            encoder = load_sigmma(args.sigmma_config, device, scale_idx=args.scale)
+            encoder = load_sigmma(args.sigmma_config, device)
         print(f"[probe] extracting {model_name} features...")
         X_tr, y_tr, g_tr = _extract_features(encoder, train_loader, device)
 

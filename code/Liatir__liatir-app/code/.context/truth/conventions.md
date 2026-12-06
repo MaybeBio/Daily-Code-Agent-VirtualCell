@@ -73,7 +73,11 @@ Comments, UI text, code, CLI output, and developer-facing docs are always in
 
 - `.context/` — internal: how Liatir is built and maintained. May go as deep as
   implementation details, state ownership and engineering constraints.
-- `docs/` — public: how to *use* Liatir, written for no-code users.
+- `docs/` — public: how to *use* Liatir, written for no-code users. **Every page opens with a
+  part a complete beginner understands** (the owner, 2026-12-05): what the thing is and when it
+  helps, in everyday words, every term explained where it first appears, and for anything typed
+  a first try step by step with each word of the command explained. The technical detail comes
+  after that part, never before it.
 - `quenta-knowledge/` — curated scientific content.
 
 Plugin documentation is organized by the common authoring and execution
@@ -163,6 +167,11 @@ Verify the built site with `npm run docs:build` and `npm run docs:preview`: deve
 serving exposes source Markdown rather than the generated copies. The public site is a
 browser-only surface, so headless browser checks cover its menus, clipboard, navigation
 and narrow viewports; native desktop UI suites cover the app instead.
+
+The Cloudflare Pages project `liatir-docs` is connected to GitHub and publishes the site on
+every push to `main`; there is no manual deploy step. `npm run docs:deploy` uploads the local
+folder, unsaved files included, and from any branch other than `main` it only makes a Preview
+behind Cloudflare Access, as it did on 2026-12-04.
 
 Cloudflare Pages installs only the independent `docs/package.json` and its lockfile.
 Every package the docs build needs belongs there, including `markdown-it-mathjax3` while

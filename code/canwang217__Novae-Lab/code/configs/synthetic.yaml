@@ -1,0 +1,11 @@
+# Prespecified controlled benchmark. No biological or foundation-model claims.
+seeds: [0, 1, 2]
+side: 24
+n_slides: 3
+n_genes: 96
+rare_fractions: [0.02, 0.05, 0.10]
+batch_strengths: [0.0, 0.6, 1.2]
+spatial_hops: [0, 1, 2, 4, 8]
+n_clusters: 4
+pca_dim: 16
+

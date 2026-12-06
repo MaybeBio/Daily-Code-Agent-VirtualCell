@@ -1,0 +1,403 @@
+\documentclass{article}
+
+\usepackage[fontsize=12.0pt]{fontsize}
+\usepackage{times}
+\usepackage[T1]{fontenc}
+\usepackage[square,sort,comma,numbers]{natbib}
+\bibliographystyle{abbrvnat}
+
+\usepackage[margin=0.8in]{geometry}
+\setlength{\parskip}{5pt}%
+
+\setlength{\parindent}{0pt}
+\usepackage[compact]{titlesec}
+
+\usepackage{enumitem}
+\usepackage{url}
+
+\usepackage{mathtools, amsmath, amssymb, commath, fixmath}
+
+\usepackage{titling}
+
+\makeatletter
+  \newcommand\tinyv{\@setfontsize\tinyv{12pt}{12}}
+\makeatother
+
+% additions to the course scribe template: figures, tables, cross-references, research-question boxes
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{12pt plus 2pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
+
+%----------------------------------------------------------------------------------------
+\begin{document}
+
+\begin{flushleft}
+\textbf{Title: What Do the Layers Add? Layer-wise Probing of Single-Cell Foundation Models against PCA-based Baselines} \\
+Names: George Cao (jtcao7@cs.ubc.ca), Jie Lin (jlin3@student.ubc.ca), Wenjie Sun (wenjie05@cs.ubc.ca) \\
+Code: \url{https://github.com/jaylin0418/CPSC-545-Final-Project} \\
+\today
+\end{flushleft}
+
+\section*{Abstract}
+
+Single-cell foundation models (scFMs) are pretrained on millions of transcriptomes and are increasingly used to embed cells for downstream analysis. Their benchmarks, however, usually score only the last-layer embedding and compare it with baselines that read fewer genes or use fewer dimensions, so it remains unclear what the layers add and whether an apparent advantage reflects pretraining. Here we train linear probes on every layer of frozen scGPT, Geneformer and UCE to predict cell type, protein variation beyond cell-type averages and sequencing depth, and evaluate them on held-out donors in blood and a held-out site in bone marrow. In scGPT and Geneformer, cell type is largely available before any transformer block. In blood, their input embeddings reach macro-F1 scores of 0.63 and 0.75 (83\% and 90\% of their last-layer scores) and come within 0.02 of the last layer by block 4 of 12, whereas UCE starts lower and needs 11 of its 33 blocks. Against 50 principal components of 2{,}000 highly variable genes (PCA-50), with linear last-layer probes scGPT is worse, UCE is not better and Geneformer is ahead only in leave-one-donor-out cross-validation ($+0.024$ macro-F1) or when probes see fewer labels. On within-type protein all three models exceed PCA-50, but with linear probes most of this advantage disappears against \mbox{PCA-768+D}, which uses 768 principal components of commonly detected genes plus two sequencing-depth features. In cross-validation in blood, Geneformer's lead in mean Pearson correlation (mean pooling) falls from 0.056 to 0.018 but stays positive in all eight held-out donors and after technical covariates are regressed out, while UCE keeps 0.008 and scGPT none (on the fixed split in bone marrow scGPT leads PCA-768+D by 0.019). Sequencing depth, by contrast, is linearly predictable from every layer (last-layer $R^2$ 0.92 to 0.99 in blood, against 0.52 for PCA-50). Apparent scFM advantages therefore depend strongly on how the baseline is built. Before gains are attributed to pretraining, baselines should match the models in gene coverage, dimension and depth information, and donors should be treated as replicates.
+
+\section*{Introduction}
+
+Representations learned by single-cell foundation models (scFMs) are widely used for downstream tasks, in zero-shot analyses or after finetuning, on the expectation that pretraining on millions of cells yields embeddings that transfer across tissues, conditions and datasets. Yet benchmarks find that scFM embeddings, particularly in zero-shot settings, do not consistently outperform PCA or scVI, with results that depend on the task, the dataset and the supervision available~\citep{kedzierska2025zero,liu2026evaluating,hou2026accessible}, and deep models do not beat linear baselines for perturbation prediction~\citep{ahlmann2025deep}.
+
+Nearly all of these comparisons, however, rely on last-layer embeddings and assess only downstream task performance. In language models, intermediate layers can transfer better than the last~\citep{liu-etal-2019-linguistic,pmlr-v267-skean25a}, and different linguistic features become accessible at different depths~\citep{peters-etal-2018-dissecting,tenney-etal-2019-bert}. If the same holds for scFMs, last-layer benchmarks may underestimate them. The comparisons also use baselines with fewer genes or fewer dimensions than the models, built from depth-normalised counts, so an apparent advantage may reflect gene coverage or sequencing depth rather than pretraining. Three questions therefore remain open: how much biological information the representations encode, how that information changes across layers, and how tokenisation and embedding choices shape it.
+
+We address the first two questions directly and the third only partly, by extracting embeddings from every layer of three scFMs and training linear probes on them. We use CITE-seq data, in which every cell carries RNA counts, an expert cell-type label and measured surface-protein abundance, so that one set of cells gives a coarse target (cell type), a fine target (protein variation among cells of the same type) and a technical target (sequencing depth). Scores are computed on held-out donors (blood) or a held-out site (bone marrow). They are compared with the same architectures at random initialisation and with 50 principal components of 2{,}000 highly variable genes (PCA-50), scVI~\cite{lopez2018deep} and a 768-component PCA of commonly detected genes (PCA-768), closer to the models in gene coverage and width. We also exchange the gene-embedding table and remove attention after a given block. Our findings are as follows.
+\begin{itemize}[itemsep=1pt,topsep=2pt]
+\item \textbf{The input-embedding (layer-0) cell-type score differs by model.} In blood, the layer-0 macro-F1 of scGPT and Geneformer is 83\% and 90\% of their last-layer macro-F1, and both are within 0.02 of it by block 4. UCE starts lower (0.42 against 0.80) and first comes within 0.02 at block 11 of 33. Removing attention after these blocks lowers the later scores, so later attention helps to maintain them. With linear last-layer probes, against PCA-50, scGPT is worse, UCE is not better, and Geneformer is ahead only in leave-one-donor-out cross-validation ($+0.024$ macro-F1) or when probes see fewer labels.
+\item \textbf{The layers add within-type protein variation, but a stronger baseline removes most of the advantage over PCA-50.} In cross-validation in blood, against PCA-768 plus log total RNA counts and log detected-gene counts (PCA-768+D), Geneformer keeps a small advantage in all eight held-out donors ($+0.018$ in mean Pearson $r$, mean pooling), UCE a smaller one (0.008) and scGPT none. On the fixed split in bone marrow scGPT leads PCA-768+D by 0.019.
+\item \textbf{Sequencing depth can be predicted from every layer.} At the last layer, $R^2$ is 0.92 to 0.99. Within cell types in blood, depth is the main axis of variation in blocks 4 to 11 of Geneformer (linear centred kernel alignment, CKA~\cite{kornblith2019similarity}, of 0.91 to 0.94 with depth).
+\item \textbf{A layer chosen on validation cells does not meaningfully beat the last layer.} On biological targets, with mean pooling, it is never significantly better by over 0.006, unlike in language models.
+\end{itemize}
+
+\section*{Revisiting Architectural Choices in Single-Cell Foundation Models}
+Single-cell RNA sequencing (scRNA-seq) data are sparse and lack a natural gene order, and there is no consensus yet on the most effective scFM architecture. Most scFMs are transformers that differ along four design axes: how they encode gene identity, how they encode expression magnitude, how they order genes, and which backbone and training objective they adopt.
+%\vspace{-1em}
+\paragraph{Gene identity.} How scFMs encode gene identity depends largely on the species they support. Single-species scFMs map each gene identifier (a symbol in scGPT, an Ensembl ID in Geneformer) to an index in a fixed vocabulary and learn its embedding, initialised at random, jointly with the model. Cross-species models instead derive gene embeddings from protein language models applied to each gene's protein product, which aligns homologous genes across species without an explicit orthologue map and keeps apart genes that share a symbol but differ biologically. Whether single-species scFMs would also benefit from such protein-based gene encodings remains open.
+\paragraph{Expression magnitude.} Raw counts are not directly comparable across cells because sequencing depth and other technical factors differ, so how to encode expression is a central design choice. scFoundation~\citep{hao2024large} retains continuous values, and scGPT~\citep{cui2024scgpt} discretises them into bins computed within each cell, which reduces sensitivity to technical scale. The most aggressive approaches discard expression magnitudes: Geneformer~\citep{theodoris2023transfer} and tGPT~\citep{SHEN2023106536} keep only the rank order of genes within each cell. UCE~\citep{rosen_2026} keeps magnitude only indirectly, by sampling genes with probability proportional to their log expression. 
+The encoding bounds how faithfully expression can be recovered from the representations, which a recent reconstruction benchmark does not account for~\cite{Fu2026.06.15.731445}. Binarised data suffice to recover cell identity~\cite{qiu2020embracing, bouland2023consequences}, but whether other tasks are equally insensitive to magnitude has not been evaluated systematically.
+\paragraph{Gene ordering.} A transcriptome is an unordered set of genes, but positional embeddings or causal masks make transformers order-sensitive, most of all autoregressive ones. In rank-based models the expression ranking defines the sequence. scGPT removes order altogether, using no positional embeddings and a generative attention mask that distinguishes observed from masked genes instead of left-to-right prediction. UCE instead imposes a biological order, sorting genes by genomic position within chromosomes, shuffling chromosome order, and adding sinusoidal positional embeddings. Whether imposed orderings benefit learning over order-invariant designs remains an open question.
+
+\paragraph{Backbone and training objectives.}
+Many models adopt BERT-style bidirectional transformers trained by masked reconstruction~\citep{devlin-etal-2019-bert}, and others GPT-style decoders trained by next-token prediction~\citep{radford2019language} of gene tokens alone or with their expression. scGPT adopts a GPT-inspired generative design but replaces next-token prediction with masked expression reconstruction to avoid the ordering issue. 
+% More broadly, the additive combination of gene and expression embeddings common to many scFMs may be prone to embedding collapse, a phenomenon observed when scaling recommendation models~\citep{guo2024embedding}, which could limit effective parameter usage and downstream performance.
+
+None of the three models passes library-size-normalised values to the network as classical pipelines do, so how they represent sequencing depth is an empirical question that we return to below.
+
+\section*{Experimental Design}
+
+\paragraph{Models.}
+scGPT (whole-human checkpoint, 12 blocks, width 512, up to 1{,}199 sampled expressed genes), Geneformer (V2-104M, 12 blocks, width 768, up to 4{,}094 genes in 4{,}096 tokens) and UCE (33 blocks, width 1{,}280, 1{,}024 genes drawn with replacement) are used with frozen weights. For each cell we store the hidden state after the input embedding (layer 0) and after every block, averaged over gene tokens (mean pooling). In blood, reading the \texttt{<cls>} token gives the same last-layer comparisons with PCA-50 on the fixed split described below, but on protein Geneformer's \texttt{<cls>} token falls below UCE. Supplementary Section~A shows this and checks our extraction code against the released code.
+
+\paragraph{Datasets and splits.}
+The main dataset is the NYGC peripheral blood CITE-seq~\cite{stoeckius2017simultaneous} atlas~\cite{hao2021integrated}, from which we sample 6{,}250 cells from each of eight donors. The cells of six donors are split at random into 30{,}072 training, 3{,}740 validation and 3{,}688 test cells, and the 12{,}500 cells of the two remaining donors are held out. The main experiment is repeated on 40{,}000 bone marrow cells of the NeurIPS 2021 multimodal benchmark~\cite{luecken2021sandbox}, split in the same way within three sites, with the 10{,}000 cells of the fourth site held out. We call these partitions the fixed split. One of the three donors at the fourth site was also sampled at the training sites. Validation cells choose penalties, layers and thresholds, and test cells of the training donors serve only to probe donor identity.
+
+\paragraph{Probing targets.}
+\emph{Cell type} is the annotation of the dataset authors (31 types in blood, including a doublet label, and 45 in bone marrow, 40 of them at the held-out site), scored by macro-F1. \emph{Within-type protein} is the centred-log-ratio abundance of each surface protein (224 in blood, 134 in bone marrow) minus its mean in the cell's type, computed on training cells. We report the Pearson correlation between prediction and measurement, averaged over proteins. This target measures protein variation beyond what cell-type means explain. \emph{Sequencing depth} is the logarithm of the cell's total RNA count, scored by $R^2$.
+
+\paragraph{Probes.}
+Features are standardised with training statistics. Categorical targets use multinomial logistic regression and continuous targets ridge regression, with the penalty chosen on validation cells from one grid shared by all representations. Each linear probe is fitted once, without random initialisation or mini-batches. Probes are linear by design~\cite{alain2017understanding}: the question is what a user can read from an embedding without further training~\cite{hewitt-liang-2019-designing}. As a check, a one-hidden-layer network repeats the last-layer comparisons.
+
+\paragraph{Baselines and controls.}
+(i) \emph{Standard baselines}: 50 principal components of 2{,}000 highly variable genes (PCA-50), the genes themselves (HVG-2000) and a 30-dimensional scVI latent, each fitted once on training cells. Like the scFMs, these baselines are not batch-corrected. To show what correction changes, scVI is also trained with the donor (in bone marrow, the site--donor combination) as batch covariate. (ii) \emph{Common-gene baseline} (PCA-768): 768 principal components of the genes detected in at least 0.5\% of training cells (13{,}131 in blood, 13{,}057 in bone marrow). PCA-768 augmented with log total RNA counts and log detected-gene counts is called PCA-768+D. These genes differ from those the models read, which are limited by each vocabulary and truncated (Geneformer) or sampled (scGPT, UCE) per cell. (iii) The same architectures at three random initialisations, with UCE keeping its frozen ESM-2 gene embeddings. (iv) Probes trained on shuffled labels (macro-F1 below 0.04).
+
+\paragraph{Interventions.}
+\emph{Embedding-table swap}: a cell is represented by the mean embedding of its expressed genes, and only the table is changed (pretrained, random with three draws, or the loadings of a PCA of the training cells at the model's width). \emph{Attention knockout}: every token attends only to itself in all blocks after block $K$, so later blocks can transform a token but cannot move information between genes. \emph{Count thinning}: RNA counts of 3{,}000 held-out-donor cells are binomially thinned once to 50, 25 or 10\%, and probes trained on unthinned cells are applied. All interventions are run in blood on the fixed split.
+
+\paragraph{Statistics.}
+Unless stated otherwise, a result is one linear-probe fit on the fixed split, and its 95\% interval comes from 200 paired bootstrap resamples of the held-out cells with the probes held fixed. Because cells of one donor are not independent, the main contrasts are repeated with leave-one-donor-out cross-validation in blood. Each of the eight donors is held out in turn. Cell-type means, highly variable genes, principal components and probes are refitted on the cells of the other seven, with a random 10\% of them as validation cells, and intervals are $t$-intervals over the eight per-donor differences. Untrained initialisations, random embedding tables and label subsets were repeated and are reported as means, scGPT's gene sampling was repeated only to measure its effect, and everything else was fitted once (Supplementary \cref{tab:design}). In cross-validation, the layer chosen on validation cells is tested for equivalence with the last layer within $\pm0.02$ macro-F1, the smallest difference we would act on. Other statements that one layer is within 0.02 of another compare point estimates. Intervals are not corrected for multiple comparisons.
+
+\section*{Results}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.86\linewidth]{figs/fig_depth.pdf}
+    \caption{\textbf{Linear-probe scores per layer} on held-out donors (top) and a held-out site (bottom), one probe per layer on the fixed split. The $x$-axis is the layer divided by the number of blocks. Bands are 95\% bootstrap intervals. Horizontal lines: PCA-50 (dashed) and HVG-2000 (dotted). Thin coloured dashed curves: untrained models, mean of three initialisations (four layers in bone marrow).}
+    \label{fig:depth}
+\end{figure}
+
+\begin{table}[t]
+\begin{minipage}[c]{0.63\linewidth}
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\input{tables/main}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.34\linewidth}
+\caption{Probe scores on the fixed split, held-out donors (blood) and a held-out site (bone marrow). F1: cell-type macro-F1. $r$: within-type protein correlation. $R^2$: sequencing depth. Best: layer with the highest validation score, chosen for each column (layer in parentheses below). Bold: highest in each column. Bootstrap 95\% intervals extend at most 0.044 (F1), 0.006 ($r$) and 0.025 ($R^2$) from the estimate. Untrained: last layer, mean of three initialisations, no intervals. Bone-marrow scVI batch: site--donor combination.}
+\label{tab:main}
+\end{minipage}
+\end{table}
+
+\subsection*{Where cell-type information comes from}
+
+\paragraph{scGPT and Geneformer start close to their last-layer score, and UCE starts lower.}
+In blood, before any transformer block runs, the input embedding (layer 0) gives a macro-F1 of 0.75 in Geneformer and 0.63 in scGPT, which is 90\% and 83\% of their last-layer macro-F1 (\cref{fig:depth}, \cref{tab:main}). At block 4 both are within 0.02 of the last layer (0.830 against 0.831, 0.747 against 0.756). In bone marrow Geneformer's last layer is not significantly above its layer 0 (0.548 against 0.543), although block 6 reaches 0.591. In blood, UCE starts at 0.42, half its last-layer score of 0.80, and first comes within 0.02 of it at block 11 (0.783). In cross-validation, the last layer beats layer 0 in every held-out donor for every model (\cref{tab:lodo}).
+
+\paragraph{On cell type, only Geneformer's last layer is significantly ahead of PCA-50, and only in cross-validation.}
+On the fixed split in blood the last layer of scGPT is below PCA-50 (difference $-0.077$, 95\% interval $[-0.099,-0.053]$), and those of Geneformer and UCE are indistinguishable from it. In leave-one-donor-out cross-validation (\cref{tab:lodo}), scGPT scores below PCA-50 in all eight held-out donors, while Geneformer scores above it in all eight (mean difference in macro-F1 $+0.024$, 95\% interval $[0.006, 0.041]$), and UCE scores 0.030 below it ($[-0.056, -0.003]$). In bone marrow all three fall below HVG-2000 by 0.03 to 0.07. With a non-linear probe (\cref{tab:strong}, not tested for significance) scGPT stays below PCA-50 and all three stay below HVG-2000 in bone marrow, whereas in blood Geneformer scores 0.018 above PCA-50. This agrees with zero-shot benchmarks~\cite{kedzierska2025zero} at every layer: on the fixed split, no layer of any model is significantly above the strongest standard baseline of each dataset (PCA-50 in blood, HVG-2000 in bone marrow). For every target, the layer chosen on validation cells scores within 0.015 of the last layer (\cref{tab:main}). In cross-validation, the layer chosen on validation cells is equivalent to the last layer within $\pm0.02$ for scGPT and UCE, and for Geneformer it is 0.013 lower on average ($[-0.030, 0.005]$, \cref{tab:lodo}). With 100 to 10{,}000 labelled training cells Geneformer is ahead of PCA-50 by 0.02 to 0.04 in blood, and in bone marrow by 0.01 to 0.03 up to 1{,}000 cells only (\cref{fig:labels}).
+
+\begin{table}[t]
+\caption{Leave-one-donor-out cross-validation in blood: last layer minus reference, mean over eight donors with 95\% $t$-interval below. Best: layer chosen on validation cells in each fold. Against layer 0 and the baselines, every per-donor difference has the sign of the mean, except UCE against PCA-50 (two of eight positive) and scGPT against PCA-768+D (four of eight).}
+\label{tab:lodo}
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\input{tables/lodo}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.76\linewidth]{figs/fig_mechanism.pdf}
+    \caption{\textbf{Where cell-type information comes from.} Cell-type macro-F1 on held-out donors in blood. (a) A cell is represented by the mean embedding of its expressed genes and only the embedding table is exchanged (random table: mean of three draws). UCE's pretrained table is its learned projection of ESM-2 embeddings. The two model rows are the probes of \cref{tab:main}. (b--d) Attention is intact in the first $K$ blocks and restricted to the token itself afterwards, so each curve starts from the intact curve at block $K$ (Supplementary Section~C). The dashed curve is the untrained model (mean of three initialisations).}
+    \label{fig:mechanism}
+\end{figure}
+
+\paragraph{Only Geneformer's embedding table beats a PCA-loading table.}
+We represent each cell by the mean embedding of its expressed genes and exchange the table (\cref{fig:mechanism}a). A random table already gives 0.52 to 0.57, so the identity of the expressed genes alone supports substantial classification. Geneformer's pretrained table adds 0.24 and beats a table of PCA loadings of the training cells (0.78 against 0.70), whereas scGPT's is worse than it (0.70 against 0.74). UCE has no learned lookup table. Its tokens are frozen ESM-2 protein-language-model embeddings, which give 0.66 as a 5{,}120-dimensional bag (not drawn), and the 1{,}280-dimensional projection that UCE learns on top of them lowers this to 0.55, no higher than a random table of that width (0.57). PCA-50 (0.83) still scores above every bag.
+
+\paragraph{In the 12-block models, early attention nears the intact score and later attention maintains it.}
+Restricting attention to the token itself in all blocks lowers the last-layer score below that of layer 0 in Geneformer (0.68 against 0.75) and scGPT (0.46 against 0.63, \cref{fig:mechanism}b,c), and so do untrained blocks after the pretrained embeddings (0.72 and 0.53, not drawn). Attention in the first four blocks brings the score to 0.830 in Geneformer and 0.747 in scGPT at layer 4. By the last layer the score falls to 0.782 in Geneformer and 0.721 in scGPT (intact: 0.831 and 0.756). Keeping attention in eight blocks costs at most 0.02 at the last layer. Later attention therefore helps to maintain the score reached by block 4.
+
+\paragraph{UCE needs more blocks of attention, but a similar fraction of its depth.}
+In UCE, attention in four blocks peaks at 0.64 (layer 11) and ends at 0.60, and attention in eleven blocks reaches 0.783 at layer 11 but ends at 0.760 (\cref{fig:mechanism}d). Of the values tested (4, 11 and 22), only 22 blocks keep the intact last-layer score (0.797). As in the 12-block models, attention in the first third of the blocks brings the score within 0.02 of the intact last layer, and with attention in two thirds it ends there.
+
+\subsection*{A stronger baseline removes most of the advantage on within-type protein}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.88\linewidth]{figs/fig_protein.pdf}
+    \caption{\textbf{The advantage on within-type protein shrinks as the baseline gets stronger.} (a, b) Last layer minus baseline in leave-one-donor-out cross-validation in blood (mean and 95\% $t$-interval over eight donors, shared $y$-axis). In (b) the target is the residual against the 58-type annotation, with log RNA depth, log genes detected and log total protein count regressed out. (c) Within-type protein correlation of the last layers on held-out donors against the number of labelled training cells, mean of five random subsets (one fit with all cells). Bands (models only) are s.d.}
+    \label{fig:protein}
+\end{figure}
+
+\paragraph{The signal grows with layer and exceeds the standard baselines.}
+In blood, within-type protein correlation starts further below its last-layer value than cell type does (\cref{fig:depth}, middle). It rises from 0.120 to 0.162 in Geneformer, 0.082 to 0.120 in scGPT and 0.049 to 0.152 in UCE, so layer 0 gives 74\%, 69\% and 32\% of the last-layer value (cell type: 90\%, 83\% and 52\%). PCA-50 reaches 0.090 and HVG-2000 0.104, and Geneformer's last layer leads PCA-50 for 83\% of the 224 proteins. Without attention, Geneformer ends at 0.098, below its layer 0 (Supplementary \cref{tab:knockout}). The signal is not explained by the finer 58-type annotation of the dataset authors either: computing the residual against it lowers all scores by a similar amount (cross-validated, Geneformer 0.167 to 0.149, PCA-50 0.111 to 0.095). In bone marrow, too, every model ends above both baselines (\cref{tab:main}).
+
+\begin{table}[t]
+\caption{Stronger references on the fixed split, with linear and one-hidden-layer (MLP) probes, one fit each. Linear scores of the models, PCA-50 and HVG-2000 are those of \cref{tab:main}. Common genes: log-normalised expression of the 13{,}131 (blood) and 13{,}057 (bone marrow) genes from which PCA-768 is computed. PCA-768+D adds log total RNA counts and log detected-gene counts. Bootstrap 95\% intervals extend at most 0.048 (F1) and 0.007 ($r$) from the estimate.}
+\label{tab:strong}
+\centering
+\footnotesize
+\input{tables/strong}
+\end{table}
+
+\paragraph{A baseline closer in gene coverage and width removes most of the advantage.}
+Against PCA-768, which uses more genes and dimensions than PCA-50, the difference in mean $r$ in cross-validation in blood falls from 0.056 to 0.021 for Geneformer and from 0.046 to 0.012 for UCE, and disappears for scGPT (\cref{fig:protein}a). PCA-768+D shrinks them slightly more (0.018, 0.008 and $-0.003$), and the remainders for Geneformer and UCE are positive in every donor. On the fixed split in bone marrow, PCA-768 leaves 0.040 for Geneformer, 0.028 for scGPT and 0.024 for UCE (all lower interval limits above 0.02), and PCA-768+D leaves 0.031, 0.019 and 0.015 (lower limits above 0.01). On the fixed split in blood, Geneformer and UCE lead PCA-768+D by 0.027 and 0.017, whereas scGPT is 0.009 $[0.007, 0.011]$ below PCA-768 and 0.015 below PCA-768+D (\cref{tab:strong}), so scGPT's result depends on the dataset.
+
+\paragraph{What remains for Geneformer is robust.}
+Three checks leave this advantage in place, and a fourth ties the signal to reproducible targets. (i) In cross-validation in blood, regressing RNA depth, genes detected and total protein count out of the 58-type residual leaves $+0.014$ $[0.012, 0.017]$ over PCA-768+D. UCE keeps $+0.004$ $[0.000, 0.007]$ and scGPT nothing (\cref{fig:protein}b). (ii) With a non-linear probe, Geneformer's lead over PCA-768 and PCA-768+D widens (0.184 against 0.118 and 0.131 in blood, 0.287 against 0.224 and 0.236 in bone marrow, \cref{tab:strong}), although in blood the MLP fits both worse than the linear probe (0.128 and 0.135), and its lead over PCA-50 stays at 0.07 to 0.08. (iii) On the target of (i), Geneformer leads PCA-768 in 20 of the 21 cell types with at least 50 cells in a held-out donor, most clearly in B cells. (iv) In blood, on the six proteins whose two antibody clones replicate (clone correlation above 0.4), Geneformer and UCE reach 0.33 against 0.27 for PCA-50 and scGPT, whereas five other proteins measured with two clones replicate poorly (Supplementary Section~D).
+
+\paragraph{In blood, Geneformer reaches the baselines with fewer labels.}
+With 1{,}000 labelled training cells Geneformer reaches 0.102, above PCA-50 and close to HVG-2000, both trained on all 30{,}072 cells (0.090 and 0.104, \cref{fig:protein}c). With up to 3{,}000 labelled cells, scGPT and UCE stay within 0.015 of PCA-50 trained on the same cells. In bone marrow scGPT does as well as Geneformer with few labels (Supplementary \cref{fig:labels}).
+
+\subsection*{Sequencing depth, similarity and donor effects}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.74\linewidth]{figs/fig_similarity.pdf}
+    \caption{\textbf{What the layers resemble.} Linear CKA on 6{,}000 randomly chosen held-out-donor cells in blood (every third layer for UCE). (a) Similarity of each layer to log-normalised highly variable genes (HVG-2000). (b) Similarity to sequencing depth after cell-type means are removed from both. (c) Similarity between the last layers of two models, on all variation and after cell-type means are removed.}
+    \label{fig:similarity}
+\end{figure}
+
+
+\paragraph{Depth can be predicted from every layer.}
+In blood, the log total count is predicted with $R^2$ of 0.99 (Geneformer), 0.97 (scGPT) and 0.92 (UCE) at the last layer, against 0.52 for PCA-50 and 0.87 for PCA-768 (\cref{fig:depth}, \cref{tab:main}). Layer 0 already gives 0.70 to 0.97. Cell-type composition does not explain this: in cross-validation, with prediction and truth centred within each cell type, $R^2$ is still 0.99, 0.94 and 0.85, whereas PCA-50 falls to 0.31. For Geneformer much of it is an input property: the untrained model already reaches 0.91 (scGPT 0.57, UCE 0.48), probably because a ranked list of expressed genes reveals how many were detected. When counts are thinned to a quarter (true shift of log depth $-1.39$), the probes of Geneformer, scGPT and UCE report $-1.34$, $-1.26$ and $-1.16$, against $-0.29$ for PCA-50 on normalised counts, and cell-type macro-F1 falls for every representation (\cref{fig:depthleak}a,b).
+
+\paragraph{Within a cell type, Geneformer's main axis of variation is depth.}
+After cell-type means are removed, blocks 4 to 11 of Geneformer have a CKA of 0.91 to 0.94 with the single variable sequencing depth, so their largest direction of within-type variation tracks depth. scGPT has 0.52 to 0.66 across its layers and UCE 0.15 to 0.40 after layer 0 (\cref{fig:similarity}b). Projecting out the direction of the depth probe does not remove depth, which stays decodable from the remaining dimensions ($R^2$ 0.90 to 0.98), whereas the same operation removes it from PCA-50. Linear concept erasure~\cite{belrose2023leace} of log total count and log genes detected removes it and lowers within-type protein correlation by 0.02 in every model (Geneformer 0.162 to 0.139, Supplementary \cref{fig:depthleak}c), so part of the protein signal lies along the depth directions.
+
+\paragraph{The three models take different paths through their layers.}
+Over its layers scGPT moves towards the HVG-2000 representation (CKA 0.71 at the input and 0.94 at the last layer, \cref{fig:similarity}a), and Geneformer's last layer is almost as close (0.89). UCE moves away from it after its first fifth (block 6). Geneformer drifts away and returns in its final block, which reorganises the representation (CKA between layers 11 and 12 is 0.82, against 0.99 in scGPT). The last layers agree across models on all variation (CKA 0.74 to 0.92) and less on within-type variation (0.51 to 0.66, \cref{fig:similarity}c), the variation that the protein target measures. Removing cell-type means lowers CKA even between HVG-2000 and its own PCA-50 (0.95 to 0.72), so part of this drop comes from the centring itself.
+
+\paragraph{No model removes donor effects.} On test cells of the training donors, a probe identifies the donor from the last layer of every model (accuracy 0.62 to 0.78 in blood, 0.75 to 0.88 in bone marrow), and a batch-corrected scVI changes only cell-type comparisons (Supplementary Section~B).
+
+
+\section*{Related Work}
+
+Zero-shot evaluations find that last-layer embeddings of scGPT and Geneformer do not reliably outperform highly variable genes or scVI~\cite{kedzierska2025zero}, and later benchmarks reach similar, task-dependent conclusions~\cite{liu2026evaluating,hou2026accessible}. These benchmarks score one embedding per model, against baselines with fewer genes or dimensions. CITE-seq measures surface proteins and RNA in the same cells~\cite{stoeckius2017simultaneous,hao2021integrated}, and RNA-to-protein prediction was a NeurIPS 2021 benchmark task~\cite{luecken2021sandbox}. Because even binarised expression recovers cell identity~\cite{qiu2020embracing,bouland2023consequences}, cell type is an easy target, so we also predict protein variation within cell types. We keep these baselines, add one closer to the models in gene coverage, width and depth information, and ask what each layer contains and what the embedding table and attention contribute.
+
+\section*{Discussion}
+
+We asked what frozen scFMs encode, how this changes across layers and how tokenisation and embedding choices shape it. All three models make cell type linearly accessible, but their advantage over PCA-50 is small at best. scGPT falls below it, UCE is not better, and, with linear probes, Geneformer leads only in cross-validation (by 0.024 macro-F1) or with fewer labels. The embeddings also predict protein abundance within cell types, which no model saw in pretraining, better than PCA-50 (by 0.036 to 0.056 in mean $r$ in cross-validation in blood). PCA-768+D removes most of this advantage but leaves Geneformer, with mean pooling, a margin positive in every held-out donor (0.018, and 0.014 on the 58-type residual with technical covariates regressed out) and UCE a smaller one (0.008). Only adding the total protein count, which an RNA model cannot see, removes Geneformer's margin.
+
+In scGPT and Geneformer, cell identity is largely present before any transformer block, whereas in blood UCE needs 11 of 33 blocks to come within 0.02 of its last layer. Later attention maintains rather than creates this information, since removing it lowers later scores. Within-type protein starts further from its final level (32 to 74\% of the last-layer $r$ in blood). Unlike in language models~\cite{liu-etal-2019-linguistic,pmlr-v267-skean25a}, the layer chosen on validation cells scores at most 0.015 above the last layer (\cref{tab:main,tab:lodo}). Because cell type saturates early, confident cells can skip most blocks at nearly the same accuracy (Supplementary Section~F).
+
+Tokenisation and embedding choices track these profiles, although our design cannot isolate them. Geneformer, which reads a rank-ordered gene list through a learned table, has the strongest input embedding, the only table that beats PCA loadings on cell type, the largest remaining protein advantage and sequencing depth as its main within-type axis. UCE, built on protein-derived gene embeddings, starts lowest (0.42 at layer 0 in blood) and needs the most blocks. The models also differ in architecture, objective and training data, so these associations are hypotheses for controlled ablations rather than established causes.
+
+Our study has several limitations. Both datasets are immune tissues from healthy donors, and the cross-validation and interventions were run in blood only. Attention knockout takes a model off its training distribution, so it shows what later blocks need rather than how the intact model computes. scGPT and UCE embed each cell from one sample of its genes, and two further samples of scGPT's input genes lower its macro-F1 by about 0.01 at the last layer and 0.04 at layer 0. UCE's tokenisation was not verified token by token, and the pretraining corpora of all three models may include our datasets.
+
+For evaluation, the choice of baseline mattered more than the choice of model. On within-type protein, giving PCA the models' advantages in gene coverage, width and depth information (PCA-768+D instead of PCA-50) changes each model's cross-validated lead by 0.038 in $r$, nearly twice the spread between the models (0.020). We therefore recommend that scFM comparisons add such a baseline to PCA-50 and HVG-2000, leave baselines uncorrected for batch when the scFM sees no batch labels, treat donors as replicates and include a target that cell-type labels do not explain.
+
+\newpage
+\bibliography{ref}
+
+\newpage
+\appendix
+\renewcommand{\thefigure}{S\arabic{figure}}\setcounter{figure}{0}
+\renewcommand{\thetable}{S\arabic{table}}\setcounter{table}{0}
+\section*{\Large Supplementary Material}
+
+\section*{A. Extraction and readout}
+\label{app:fidelity}
+\paragraph{Agreement with released implementations.} We extracted embeddings with our own code so that every hidden state can be read and the interventions applied. For scGPT and UCE this code re-implements the encoder, and for Geneformer it runs the released model. Geneformer's released tokeniser reads a directory of files and writes a tokenised dataset to disk, so we re-implemented its rank encoding to compute the same tokens directly from each count matrix, including the thinned copies. \Cref{tab:fidelity} compares our code with the released code. The forward passes agree to numerical precision. One deviation exists in the scGPT input pipeline: the released code bins expression values over all expressed genes and then samples 1{,}199 of them (1{,}200 tokens with \texttt{<cls>}), whereas ours samples first. The mean centred cosine similarity between mean-pooled embeddings of the two pipelines (0.923) equals that between two samplings within either pipeline (0.923 and 0.924), so the deviation is within sampling noise. The gene sampling and chromosome ordering of UCE were not compared token by token.
+
+\begin{table}[!ht]
+\caption{Comparison of our extraction code with the released implementations. Centred cosine: cosine between a cell's two mean-pooled embeddings after each set is centred, averaged over cells, one value per pipeline in the last row.}
+\label{tab:fidelity}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\input{tables/fidelity}
+\end{table}
+
+\paragraph{Pooling.} In blood, reading the \texttt{<cls>} token instead of averaging over gene tokens gives the same last-layer comparisons with PCA-50 on cell type and sequencing depth on the fixed split (\cref{fig:pooling}), although for scGPT and UCE cell type comes within 0.02 of the last layer later (blocks 5 and 15, against 4 and 11 with mean pooling). On within-type protein the last-layer \texttt{<cls>} token of every model is above PCA-50 (0.090), but Geneformer's peaks at block 7 (0.159) and ends at 0.144, below UCE (0.163). Geneformer's lead on protein therefore holds for mean pooling only.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figs/fig_supp_pooling.pdf}
+    \caption{Mean pooling over gene tokens (solid) against the \texttt{<cls>} token (dashed) on held-out donors in blood, fixed split. The $x$-axis is the layer divided by the number of blocks. Bands are 95\% bootstrap intervals, and the horizontal dashed line is PCA-50. Layer 0 is omitted for both poolings because the \texttt{<cls>} token is constant there.}
+    \label{fig:pooling}
+\end{figure}
+
+\section*{B. Probe and analysis details}
+
+\paragraph{Evaluation design.} \Cref{tab:design} lists, for every analysis, the data it uses, which cells fit and score it, how often it was repeated and what is reported. Linear probe fits have no random component, so only random steps (initialisations, gene samples, tables, subsets and thinning draws) can be repeated. The MLP probe is initialised at random. In bone marrow the three training sites give 24{,}042 training and 3{,}007 validation cells, and 2{,}951 test cells that serve only to probe donor identity.
+
+\begin{table}[p]
+\caption{Evaluation design of every analysis. \emph{Fixed split}: probes fitted on training cells with the penalty chosen on validation cells, scored on held-out donors (blood, 12{,}500 cells) or the held-out site (bone marrow, 10{,}000 cells). \emph{Bootstrap}: 200 paired resamples of the held-out cells, probes fixed.}
+\label{tab:design}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+\textbf{Analysis} & \textbf{Shown in} & \textbf{Data} & \textbf{Fitted on $\rightarrow$ scored on} & \textbf{Repeats} & \textbf{Reported} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Probes on the fixed split}} \\
+Layer-wise probes (\texttt{<cls>}: blood only) & Figs.~\ref{fig:depth}, \ref{fig:pooling}, Tab.~\ref{tab:main} & Both & Fixed split & 1 fit per layer, 1 gene sample (scGPT, UCE) & Score, bootstrap interval \\
+\rowcolor{black!6}Baselines (PCA, HVG, scVI) & Tab.~\ref{tab:main}, Fig.~\ref{fig:depth} (no scVI) & Both & Fixed split & 1 fit & Score, bootstrap interval \\
+Untrained models & Figs.~\ref{fig:depth}, \ref{fig:mechanism}, Tab.~\ref{tab:main} & Both & Fixed split & 3 initialisations & Mean \\
+\rowcolor{black!6}Shuffled labels & Text & Both & Fixed split & 1 permutation & Macro-F1 \\
+Layer chosen on validation cells & Tab.~\ref{tab:main}, text & Both & Fixed split & 1 fit & Score, bootstrap interval \\
+\rowcolor{black!6}Stronger references, MLP probe & Tab.~\ref{tab:main}, \ref{tab:strong}, text & Both & Fixed split & 1 fit (MLP: 1 start per weight decay) & Score, bootstrap interval \\
+Donor identity & Text & Both & Training $\rightarrow$ test cells of training donors & 1 fit & Accuracy \\
+\rowcolor{black!6}Label efficiency & Fig.~\ref{fig:protein}c, \ref{fig:labels} & Both & Subsets of training cells $\rightarrow$ held-out cells & 5 subsets per size, 1 fit with all cells & Mean and s.d. \\
+Annotation levels & Tab.~\ref{tab:hierarchy} & Blood & Training $\rightarrow$ validation cells & 1 fit & First layer within 2\% of best \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Leave-one-donor-out cross-validation}} \\
+Last layer against layer 0 and baselines & Tab.~\ref{tab:lodo}, Fig.~\ref{fig:protein}a,b, text & Blood & 7 donors, all refitted $\rightarrow$ 8th donor & 8 folds & Mean difference, $t$-interval \\
+\rowcolor{black!6}Layer chosen on validation cells & Tab.~\ref{tab:lodo}, text & Blood & As above, 7 or 8 candidate layers & 8 folds & $t$-interval, equivalence test \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Interventions and other analyses}} \\
+Embedding-table swap & Fig.~\ref{fig:mechanism}a & Blood & Fixed split & Random table: 3 draws. Others: 1 & Mean (s.d.\ $\le$ 0.02) \\
+\rowcolor{black!6}Attention knockout, untrained blocks & Fig.~\ref{fig:mechanism}b--d, Tab.~\ref{tab:knockout}, text & Blood & Fixed split & 1 run per $K$ & Score \\
+Similarity & Fig.~\ref{fig:similarity} & Blood & 6{,}000 random held-out cells & 1 draw & Linear CKA \\
+\rowcolor{black!6}Single proteins, antibody clones & Text, Tab.~\ref{tab:clones} & Blood & Fixed split & 1 fit & Correlation \\
+Count thinning & Fig.~\ref{fig:depthleak}a,b & Blood & Fixed-split probes $\rightarrow$ 3{,}000 thinned cells & 1 draw per fraction & Score \\
+\rowcolor{black!6}Depth erasure & Fig.~\ref{fig:depthleak}c & Blood & Eraser and probes refitted, fixed split & 1 fit & Score \\
+Depth projection & Section~E & Blood & Thinned training cells $\rightarrow$ 3{,}000 thinned cells & 1 run per number of directions & Gain, bootstrap interval \\
+\rowcolor{black!6}Hidden-state alignment & Section~E & Blood & Training and unlabelled thinned cells $\rightarrow$ same cells & 1 run per placement & Accuracy, macro-F1 \\
+Early exit & Fig.~\ref{fig:exit}, Tab.~\ref{tab:exit} & Blood & Training, $\tau$ on validation $\rightarrow$ held-out, thinned cells & 1 run & Accuracy, disagreement, binomial interval \\
+\rowcolor{black!6}Shorter input & Tab.~\ref{tab:tokens} & Blood & Fixed split & 1 fit, speed median of 5 runs & Score, speed-up \\
+scGPT gene resampling & Text & Blood & Fixed split (layers 0, 4, 8, 12) & 3 gene samples & Range \\
+\rowcolor{black!6}Extraction fidelity & Tab.~\ref{tab:fidelity} & Blood & 500 cells (UCE: 8 sequences) & 2 samplings (scGPT input) & Difference, cosine \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Probes.} All logistic probes, in every analysis and every cross-validation fold, are fitted in one way. For each candidate $\lambda\in\{10^{-5},10^{-4},10^{-3},10^{-2}\}$, L-BFGS starts from zero and minimises mean cross-entropy plus $\lambda\lVert W\rVert^2$ for at most 300 iterations, and the $\lambda$ with the highest macro-F1 on validation cells is kept. The early-exit analysis (Section F) refits each layer's probe, and the alignment analysis (Section E) the last layer's probe, at the $\lambda$ chosen for that layer. Ridge probes are solved in closed form, with $\lambda\in\{10^{-2},\dots,10^{3}\}\times n_\text{train}$ chosen by mean validation $R^2$. Validation cells are those of the fixed split, or in cross-validation a random 10\% of the training donors' cells. The non-linear probe has one hidden layer of 1{,}024 GELU units with dropout 0.1 on its input and hidden layer. It is trained with AdamW (learning rate $5\times10^{-4}$ with a one-cycle schedule, batch size 256, weight decay $10^{-4}$ or $10^{-2}$) for 30 epochs, and the epoch and weight decay with the best validation score are kept.
+
+\paragraph{Baselines.} Counts are normalised to $10^4$ per cell and log-transformed, and the 2{,}000 highly variable genes are selected on training cells. For PCA each gene is standardised with training statistics and clipped at $\pm10$, and 768 principal components are fitted on training cells with a randomised solver. PCA-50 keeps the first 50 of them, in every analysis and every cross-validation fold. scVI (scvi-tools 1.5.2) is trained on raw counts of the same genes in training cells, with 30 latent dimensions, two layers and a negative binomial likelihood, once without a batch covariate and once with the donor as batch covariate. With the default \texttt{encode\_covariates=False} the encoder does not read the batch label, so cells of held-out donors can be embedded with any training donor's label, and two different labels give identical latents. PCA-768 standardises the log-normalised expression of all genes detected in at least 0.5\% of training cells and keeps 768 principal components. In cross-validation in blood, adding the total protein count to PCA-768+D as a third covariate lets it exceed every model on within-type protein, but this count comes from the protein assay, which an RNA model does not see, so it is not used as a feature.
+
+\paragraph{Cross-validation.} \Cref{tab:lodo} draws on two leave-one-donor-out runs that share folds, validation cells, probes and the PCA-50 baseline. The cell-type columns and the protein column against the best layer come from a run that also chooses a layer on validation cells. The other protein columns and \cref{fig:protein}a,b come from a run that, in each fold, also refits PCA-768 and the regression of technical covariates out of the target. Scores computed by both runs agree to within $10^{-6}$.
+
+\paragraph{Donor identity and batch correction.} In blood, on test cells of the six training donors, a probe identifies the donor with accuracy 0.62 to 0.78 at the last layer of the scFMs, against 0.76 to 0.87 for the uncorrected baselines (majority-class rate 0.18). Donor differences cannot inflate the protein results of \cref{tab:lodo}, where correlations are computed within each held-out donor. In bone marrow, where the nine training batches are site--donor combinations, scGPT and Geneformer keep more donor information (accuracy 0.85 and 0.88) than every uncorrected baseline (0.64 to 0.79), and UCE keeps 0.75 (majority-class rate 0.16). Giving scVI the donor as batch covariate lowers donor accuracy to 0.30 (0.43 in bone marrow). In blood it does not change cell-type F1 on held-out donors significantly (0.808 against 0.796, difference $+0.012$ $[-0.014, 0.045]$) and raises within-type protein correlation from 0.060 to 0.089. Geneformer's cell-type lead over scVI ($+0.035$ $[0.006, 0.077]$) is no longer significant against the corrected scVI ($+0.023$ $[-0.010, 0.058]$). In bone marrow scGPT's cell-type deficit against scVI ($-0.022$ $[-0.056, -0.007]$) likewise loses significance against the corrected scVI ($-0.018$ $[-0.042, 0.008]$), whereas every protein and depth comparison keeps its sign and significance in both datasets. In blood, on the fixed split, the layer chosen on validation cells is clearly better than the last only for donor identity (by 0.018 to 0.027, the targets of \cref{tab:main} by at most 0.006).
+
+\paragraph{Similarity.} Linear CKA is computed on 6{,}000 randomly chosen held-out-donor cells, at every layer of scGPT and Geneformer and every third layer of UCE. For the within-type version, the mean of each cell type is first subtracted within each representation.
+
+\paragraph{Label efficiency.} Probes are also fitted on 100, 300, 1{,}000, 3{,}000 and 10{,}000 random training cells (five subsets per size) and once on all training cells, which reproduces \cref{tab:main}. PCA, the highly variable genes and the scFMs are not refitted, penalties are still chosen on all validation cells, and the cell-type means that define the protein target use all training cells, so only the training labels are limited (\cref{fig:labels}).
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figs/fig_supp_labels.pdf}
+    \caption{Label efficiency. Linear probes fitted on random subsets of the labelled training cells (mean of five subsets, one fit with all cells) and scored on held-out donors or the held-out site. Bands are s.d.\ over the five subsets.}
+    \label{fig:labels}
+\end{figure}
+
+\section*{C. Cell type}
+
+\paragraph{Saturation across annotation levels.} The coarsest annotation (8 types) saturates earlier than the two finer ones in every model (\cref{tab:hierarchy}). This criterion uses validation cells and a margin relative to the best layer, so for the 31 types it gives later layers than the main-text criterion (held-out donors, within 0.02 of the last layer).
+
+\begin{table}[!ht]
+\caption{First layer whose validation macro-F1 is within 2\% of the best layer, for three levels of cell-type annotation in blood. Probes are fitted on training cells and scored on validation cells.}
+\label{tab:hierarchy}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\input{tables/hierarchy}
+\end{table}
+
+\paragraph{Attention knockout.} When a token attends only to itself its attention weight is one, so a block reduces to the value and output projections and the feed-forward sublayer, with their residual connections and layer norms, applied to each token independently. In every knockout run the layers up to block $K$ match the intact model (the cosine between each cell's knockout and intact embedding is above 0.9999). \Cref{tab:knockout} gives the last-layer scores. Within-type protein also falls when attention is removed. With attention in two thirds of the blocks Geneformer ends at 0.147 and UCE at 0.142, below their intact scores (0.162 and 0.152), while scGPT reaches 0.125 (intact 0.120).
+
+\begin{table}[!ht]
+\caption{Attention knockout on held-out donors in blood (fixed split, one run per $K$). Last-layer scores when attention is kept only in the first $K$ blocks ($K=0$: no attention, $K$ = all blocks: intact model). F1: cell-type macro-F1. $r$: within-type protein correlation.}
+\label{tab:knockout}
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\input{tables/knockout}
+\end{table}
+
+
+
+\section*{D. Within-type protein target}
+
+\paragraph{Reproducibility of the target.} Eleven proteins of the panel were measured with two antibody clones, and the correlation between the residuals of the two clones on held-out donors shows how reproducible the target is (\cref{tab:clones}). Six of them replicate (clone correlation above 0.4, mean 0.54), and for these Geneformer and UCE reach a mean of 0.33, against 0.27 for scGPT and PCA-50. The other five replicate poorly (clone correlation 0.26 for CD45 and at most 0.05 for the other four). For one of them (CD26) the clones are uncorrelated while Geneformer predicts each clone with $r$ of 0.35 and 0.33, so what the models predict there is not a component that the two clones share.
+
+\begin{table}[!ht]
+\caption{Reliability of the within-type protein target in blood. Clone--clone: correlation between the residuals of two antibody clones against the same protein on held-out donors (how reproducible the target is). Other columns: correlation between each clone and its own prediction from PCA-50 or the last layer of a model (fixed split), averaged over the two clones.}
+\label{tab:clones}
+\centering
+\small
+\input{tables/clones}
+\end{table}
+
+\section*{E. Sequencing depth}
+
+\paragraph{Thinning and erasure.} \Cref{fig:depthleak} shows how the representations respond when the counts of held-out-donor cells in blood are thinned, and what linear erasure of depth costs on the protein target.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figs/fig_depthleak.pdf}
+    \caption{\textbf{Embeddings follow sequencing depth, and part of the protein signal travels with it.} (a, b) RNA counts of 3{,}000 held-out-donor cells are binomially thinned once, and the last-layer probes trained on unthinned cells are applied, so the values at 100\% refer to these 3{,}000 cells. (a) Cell-type macro-F1. (b) Shift of the predicted log depth, with the true shift dotted. (c) Within-type protein correlation on held-out donors before and after sequencing depth (log total count and log genes detected) is linearly erased from the embedding, with probes refitted. The diamond adds depth covariates to PCA-50.}
+    \label{fig:depthleak}
+\end{figure}
+
+\paragraph{Label-free depth corrections.} We estimated the directions along which last-layer embeddings move under thinning from 3{,}000 training-donor cells thinned to 25\% and 10\% (the top 1, 5, 10, 20 or 50 right singular vectors of the displacements, which need no labels), projected them out of all embeddings and refitted the probes. On the 3{,}000 held-out cells at 10\% depth, this raises cell-type macro-F1 in 12 of the 15 combinations of model and number of directions (95\% bootstrap interval of the gain above zero), by up to 0.13 (Geneformer). Gains are differences of single fits. The gain does not grow steadily with the number of directions (UCE with 10 or 20 directions: $-0.02$). The same projection raises PCA-50 by up to 0.07. On all held-out-donor cells at full depth it changes cell-type macro-F1 by up to 0.022 and lowers within-type protein correlation by up to 0.025 in the models and 0.030 in PCA-50. We also aligned the mean and covariance of Geneformer's gene-token hidden states (target covariance shrunk by 10\% towards the source) at one of eight placements (after the embedding or after block 1, 2, 4, 6, 8, 10 or 12), from the 3{,}000 held-out cells at each depth to those of 3{,}000 full-depth training cells, with the probe unchanged. This changes accuracy at full depth by at most 0.007 and lowers it at 25\% and 10\% depth at every placement, although macro-F1 rises by up to 0.015 at some placements.
+
+\section*{F. Early exit and input length}
+
+\paragraph{Early exit.} The per-layer cell-type probes are those of \cref{fig:depth}, so the prediction after all blocks is that of \cref{tab:main} (\cref{tab:exit} and \cref{fig:exit} report its accuracy, \cref{tab:main} its macro-F1). A cell leaves at the first layer (the input embedding or a block output) whose probe gives a maximum class probability of at least $\tau$, and otherwise runs all blocks. $\tau$ is the smallest value on a grid (0.50 to 0.99 in steps of 0.01, then 0.995, 0.998, 0.999, 0.9995 and 0.9999) such that it and every larger grid value have a one-sided 90\% Clopper--Pearson upper bound on disagreement with the prediction after all blocks, on validation cells of the training donors, of at most 2\%. On held-out donors the calibrated rule runs a fifth to two fifths of the blocks, with accuracy within 0.003 of running all of them. On 3{,}000 held-out cells thinned to a quarter or a tenth of their counts the disagreement exceeds the 2\% target (4 to 8\% and 7 to 31\%), and at half depth it does for Geneformer (3.2\%) but not clearly for UCE (2.2\%, 95\% interval 1.7 to 2.8\%) or scGPT (1.5\%), so a threshold calibrated at one sequencing depth does not carry over to shallower data.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figs/fig_supp_exit.pdf}
+    \caption{\textbf{Early exit on held-out donors in blood.} (a--c) Cell-type accuracy against the mean number of transformer blocks run, when every cell leaves after the same block (fixed block) or at the first layer whose probe gives a maximum class probability of at least $\tau$ (confidence exit, $\tau$ from 0.5 to 0.999). The star is the threshold calibrated on validation cells of the training donors: the smallest $\tau$ such that it and every larger threshold have a 90\% upper confidence bound on disagreement with the prediction after all blocks of at most 2\%. (d) Disagreement of the calibrated rule with the prediction after all blocks on 3{,}000 held-out cells at 100, 50, 25 and 10\% of their counts (log scale), with exact binomial 95\% intervals. The dotted line is the 2\% target.}
+    \label{fig:exit}
+\end{figure}
+
+\begin{table}[!ht]
+\caption{Calibrated confidence exit on held-out donors in blood. Blocks run (exit): mean over cells. Disagreement is the share of cells whose prediction differs from the prediction after all blocks (target at most 2\%), on all 12{,}500 held-out cells (unthinned) and on 3{,}000 of them thinned to 10\% of their counts.}
+\label{tab:exit}
+\centering
+\small
+\input{tables/exit}
+\end{table}
+
+\paragraph{Shorter input.} Truncating Geneformer's input from 4{,}096 to 2{,}048 tokens leaves cell-type F1 at the same level (0.834 against 0.831) but lowers within-type protein correlation from 0.162 to 0.150 (\cref{tab:tokens}). A forward pass over 2{,}048 tokens is 2.2 times faster than one over 4{,}096 when the input fills the budget. Almost all cells have fewer than 4{,}094 genes in Geneformer's vocabulary and many have fewer than 2{,}046, which truncation to 2{,}048 tokens leaves unchanged, so the saving on real cells is smaller.
+
+\begin{table}[!ht]
+\caption{Geneformer with a shorter input: each cell's input is cut to $k$ tokens (\texttt{<cls>}, its $k-2$ top-ranked genes and \texttt{<eos>}), and shorter inputs are unchanged. Last-layer scores on held-out donors in blood, fixed split. Speed-up: median of five timed forward passes through all 12 blocks on batches of 16 random sequences of exactly $k$ tokens, relative to 4{,}096 tokens.}
+\label{tab:tokens}
+\centering
+\small
+\input{tables/tokens}
+\end{table}
+
+\end{document}

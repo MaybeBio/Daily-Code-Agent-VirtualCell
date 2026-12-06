@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyscprior"
+version = "1.0.0"
+description = "CellPrior: a simulator of single-cell RNA-seq experiments and the few-shot task prior of CellPFN"
+license = "BSD-3-Clause"
+requires-python = ">=3.10"
+# Bit-identical banks and tasks were verified with numpy 2.4.4, scipy 1.17.1, pyvinecopulib 0.7.5 and pyyaml 6.0.3.
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pyvinecopulib>=0.7",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+anndata = ["anndata>=0.10", "pandas>=2"]
+test = ["pytest>=8"]
+
+[project.scripts]
+pyscprior = "pyscprior.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pyscprior = ["simulator/*.json"]

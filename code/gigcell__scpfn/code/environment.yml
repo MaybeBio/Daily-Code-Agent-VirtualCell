@@ -1,0 +1,28 @@
+# Tested environment (the versions the paper's models were trained with).
+#   conda env create -f environment.yml && conda activate scpfn
+#   pip install -e pyscprior -e "scpfn[anndata,train]"
+# The compilers, Eigen 3.4 and Boost headers are needed only where pyvinecopulib has no wheel (Linux aarch64).
+name: scpfn
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - eigen=3.4.0
+  - libboost-headers
+  - cmake
+  - ninja
+  - cxx-compiler
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu130
+      - torch==2.11.0
+      - numpy==2.4.4
+      - pandas==2.3.3
+      - scipy==1.17.1
+      - omegaconf==2.3.0
+      - pyyaml==6.0.3
+      - pyvinecopulib==0.7.5
+      - anndata==0.12.10
+      - h5py
+      - safetensors
+      - pytest

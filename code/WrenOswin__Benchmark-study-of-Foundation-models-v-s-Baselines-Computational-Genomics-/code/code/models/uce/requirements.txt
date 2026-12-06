@@ -1,0 +1,11 @@
+# UCE has no package; post_install.py clones snap-stanford/UCE into the cache dir.
+anndata==0.12.19
+scanpy==1.11.5
+numpy==2.4.6
+pandas==2.3.3
+scipy==1.17.1
+tqdm==4.70.1
+accelerate==1.16.0
+requests==2.34.2
+h5py==3.16.0
+pyarrow==26.0.1
