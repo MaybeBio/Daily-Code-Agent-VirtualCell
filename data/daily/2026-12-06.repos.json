@@ -1,0 +1,337 @@
+[
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "amoai-tech",
+      "cyril-corbon",
+      "hsiaray",
+      "kim-thub",
+      "maxtokens",
+      "octavioturratech",
+      "rennanbastosc-source",
+      "ruanhou23",
+      "summeney",
+      "wadv-code"
+    ],
+    "event": "mixed",
+    "stars": 58378,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/nacos",
+    "who": [
+      "dependabot",
+      "linghengqian"
+    ],
+    "event": "mixed",
+    "stars": 33557,
+    "language": "Java",
+    "description": "an easy-to-use dynamic service discovery, configuration and service management platform for building AI cloud native applications.",
+    "url": "https://github.com/alibaba/nacos"
+  },
+  {
+    "full_name": "alibaba/page-agent",
+    "who": [
+      "zhicwu"
+    ],
+    "event": "star",
+    "stars": 29790,
+    "language": "TypeScript",
+    "description": "JavaScript in-page GUI agent. Control web interfaces with natural language.",
+    "url": "https://github.com/alibaba/page-agent"
+  },
+  {
+    "full_name": "NixOS/nixpkgs",
+    "who": [
+      "mweinelt"
+    ],
+    "event": "other",
+    "stars": 27067,
+    "language": "Nix",
+    "description": "Nix Packages collection & NixOS",
+    "url": "https://github.com/NixOS/nixpkgs"
+  },
+  {
+    "full_name": "alibaba/MNN",
+    "who": [
+      "513808"
+    ],
+    "event": "star",
+    "stars": 16721,
+    "language": "C++",
+    "description": "MNN: A blazing-fast, lightweight inference engine battle-tested by Alibaba, powering high-performance on-device LLMs and Edge AI.",
+    "url": "https://github.com/alibaba/MNN"
+  },
+  {
+    "full_name": "alibaba/zvec",
+    "who": [
+      "git-karandeep",
+      "kaangiray26"
+    ],
+    "event": "star",
+    "stars": 16319,
+    "language": "C++",
+    "description": "A lightweight, lightning-fast, in-process vector database",
+    "url": "https://github.com/alibaba/zvec"
+  },
+  {
+    "full_name": "alibaba/formily",
+    "who": [
+      "JeffLiuHollan"
+    ],
+    "event": "star",
+    "stars": 12595,
+    "language": "TypeScript",
+    "description": "📱🚀 🧩 Cross Device & High Performance Normal Form/Dynamic(JSON Schema) Form/Form Builder -- Support React/React Native/Vue 2/Vue 3",
+    "url": "https://github.com/alibaba/formily"
+  },
+  {
+    "full_name": "THUDM/slime",
+    "who": [
+      "zhangyuan0102"
+    ],
+    "event": "star",
+    "stars": 8914,
+    "language": "Python",
+    "description": "slime is an LLM training framework for RL Scaling.",
+    "url": "https://github.com/THUDM/slime"
+  },
+  {
+    "full_name": "alibaba/fastjson2",
+    "who": [
+      "JohnnyGitAccount"
+    ],
+    "event": "star",
+    "stars": 4436,
+    "language": "Java",
+    "description": "🚄 FASTJSON2 is a Java JSON  library with excellent performance.",
+    "url": "https://github.com/alibaba/fastjson2"
+  },
+  {
+    "full_name": "scverse/scanpy",
+    "who": [
+      "raagakarumanchi"
+    ],
+    "event": "fork",
+    "stars": 2634,
+    "language": "Python",
+    "description": "Single-cell analysis in Python. Scales to >100M cells.",
+    "url": "https://github.com/scverse/scanpy"
+  },
+  {
+    "full_name": "sgl-project/sglang-omni",
+    "who": [
+      "zhaochenyang20"
+    ],
+    "event": "mixed",
+    "stars": 2013,
+    "language": "Python",
+    "description": "High Performance Serving Runtime For Interactive Super Intelligence System",
+    "url": "https://github.com/sgl-project/sglang-omni"
+  },
+  {
+    "full_name": "alibaba/rtp-llm",
+    "who": [
+      "rtp-llm-review-bot"
+    ],
+    "event": "pr",
+    "stars": 1407,
+    "language": "Python",
+    "description": "RTP-LLM: Alibaba's high-performance LLM inference engine for diverse applications.",
+    "url": "https://github.com/alibaba/rtp-llm"
+  },
+  {
+    "full_name": "scverse/PyDESeq2",
+    "who": [
+      "codecov-commenter",
+      "dependabot",
+      "kf120"
+    ],
+    "event": "mixed",
+    "stars": 774,
+    "language": "Python",
+    "description": "A Python implementation of the DESeq2 pipeline.",
+    "url": "https://github.com/scverse/PyDESeq2"
+  },
+  {
+    "full_name": "scverse/anndataR",
+    "who": [
+      "ZuolinCheng",
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 201,
+    "language": "R",
+    "description": "AnnData interoperability in R",
+    "url": "https://github.com/scverse/anndataR"
+  },
+  {
+    "full_name": "gaissmai/bart",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 178,
+    "language": "Go",
+    "description": "The Balanced Routing Table (BART) adapts D.E. Knuth's Allotment Routing Table (ART) algorithm to deliver comparable lookup speeds with superior update efficiency and a significantly smaller memory footprint.",
+    "url": "https://github.com/gaissmai/bart"
+  },
+  {
+    "full_name": "bowang-lab/scGPT-spatial",
+    "who": [
+      "p-gueguen"
+    ],
+    "event": "star",
+    "stars": 146,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/bowang-lab/scGPT-spatial"
+  },
+  {
+    "full_name": "alibaba/seckit",
+    "who": [
+      "hopeqpy"
+    ],
+    "event": "star",
+    "stars": 117,
+    "language": "Java",
+    "description": "阿里巴巴安全SDK，提供SSRF、JDBC、XXE防护能力",
+    "url": "https://github.com/alibaba/seckit"
+  },
+  {
+    "full_name": "scverse/spatialdata-io",
+    "who": [
+      "ZuolinCheng",
+      "codecov-commenter"
+    ],
+    "event": "mixed",
+    "stars": 108,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/scverse/spatialdata-io"
+  },
+  {
+    "full_name": "334456777/WeFlow",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 65,
+    "language": "Rust",
+    "description": "WeChat data export & analysis tool with Rust CLI（WeFlow Fork）",
+    "url": "https://github.com/334456777/WeFlow"
+  },
+  {
+    "full_name": "nickberardi/familyfi",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 46,
+    "language": "TypeScript",
+    "description": "Family internet controls for a UniFi gateway",
+    "url": "https://github.com/nickberardi/familyfi"
+  },
+  {
+    "full_name": "scverse/scverse-tutorials",
+    "who": [
+      "flying-sheep"
+    ],
+    "event": "pr",
+    "stars": 24,
+    "language": "Python",
+    "description": "Tutorials for learning scverse",
+    "url": "https://github.com/scverse/scverse-tutorials"
+  },
+  {
+    "full_name": "COMBINE-lab/rapidgzip-rust",
+    "who": [
+      "rob-p"
+    ],
+    "event": "push",
+    "stars": 23,
+    "language": "Rust",
+    "description": "A pure rust reimplementation of rapid-gzip by Maximilian Knespel and Holger Brunst",
+    "url": "https://github.com/COMBINE-lab/rapidgzip-rust"
+  },
+  {
+    "full_name": "scverse/mantispy",
+    "who": [
+      "review-notebook-app"
+    ],
+    "event": "issue",
+    "stars": 18,
+    "language": "Python",
+    "description": "Analysis framework for morphological profiling data",
+    "url": "https://github.com/scverse/mantispy"
+  },
+  {
+    "full_name": "hyparam/hypaware",
+    "who": [
+      "HypForge",
+      "platypii"
+    ],
+    "event": "mixed",
+    "stars": 17,
+    "language": "JavaScript",
+    "description": "The improvement loop for all your agents",
+    "url": "https://github.com/hyparam/hypaware"
+  },
+  {
+    "full_name": "libscran/scranpy",
+    "who": [
+      "LTLA"
+    ],
+    "event": "branch",
+    "stars": 10,
+    "language": "Python",
+    "description": "Single-cell data analysis, from C++ to Python",
+    "url": "https://github.com/libscran/scranpy"
+  },
+  {
+    "full_name": "alibaba/gc-moe",
+    "who": [
+      "Bruce-Lee-LY"
+    ],
+    "event": "mixed",
+    "stars": 5,
+    "language": "Python",
+    "description": "GC MoE accelerates mixture-of-experts inference with low-precision decode and real-time load balance for NVIDIA GPUs and Sail PPUs.",
+    "url": "https://github.com/alibaba/gc-moe"
+  },
+  {
+    "full_name": "EyevinnOSC/community",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 3,
+    "language": "",
+    "description": "Open Source Cloud User Documentation and Forum",
+    "url": "https://github.com/EyevinnOSC/community"
+  },
+  {
+    "full_name": "Team-6220/team6220.org",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "TypeScript",
+    "description": "team6220.org - Main Public Website & Team Apps (some public, some private)",
+    "url": "https://github.com/Team-6220/team6220.org"
+  },
+  {
+    "full_name": "imartayan/rapidgzip-rust",
+    "who": [
+      "rob-p"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "A pure rust reimplementation of rapid-gzip by Maximilian Knespel and Holger Brunst",
+    "url": "https://github.com/imartayan/rapidgzip-rust"
+  }
+]
