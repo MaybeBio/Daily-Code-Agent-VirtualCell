@@ -1,0 +1,385 @@
+[
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "Serenaishere",
+      "gengwg",
+      "janesun-weng",
+      "jing-nmg"
+    ],
+    "event": "mixed",
+    "stars": 58472,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/spring-cloud-alibaba",
+    "who": [
+      "aaajcwzx"
+    ],
+    "event": "star",
+    "stars": 29151,
+    "language": "Java",
+    "description": "Spring Cloud Alibaba provides a one-stop solution for application development for the distributed solutions of Alibaba middleware.",
+    "url": "https://github.com/alibaba/spring-cloud-alibaba"
+  },
+  {
+    "full_name": "alibaba/MNN",
+    "who": [
+      "YunXian-Ma"
+    ],
+    "event": "star",
+    "stars": 16727,
+    "language": "C++",
+    "description": "MNN: A blazing-fast, lightweight inference engine battle-tested by Alibaba, powering high-performance on-device LLMs and Edge AI.",
+    "url": "https://github.com/alibaba/MNN"
+  },
+  {
+    "full_name": "alibaba/zvec",
+    "who": [
+      "egolearner"
+    ],
+    "event": "mixed",
+    "stars": 16322,
+    "language": "C++",
+    "description": "A lightweight, lightning-fast, in-process vector database",
+    "url": "https://github.com/alibaba/zvec"
+  },
+  {
+    "full_name": "alibaba/skill-up",
+    "who": [
+      "karanb192"
+    ],
+    "event": "pr",
+    "stars": 1549,
+    "language": "Go",
+    "description": "Evaluate Agent Skills and environments. Evolve Skills with evidence.",
+    "url": "https://github.com/alibaba/skill-up"
+  },
+  {
+    "full_name": "bowang-lab/MedRAX",
+    "who": [
+      "bwcummings1"
+    ],
+    "event": "star",
+    "stars": 1257,
+    "language": "Python",
+    "description": "MedRAX: Medical Reasoning Agent for Chest X-ray - ICML 2025",
+    "url": "https://github.com/bowang-lab/MedRAX"
+  },
+  {
+    "full_name": "alibaba/PhotonLibOS",
+    "who": [
+      "Moonpuck",
+      "han-ian",
+      "lihuiba",
+      "photonlibos",
+      "xiaoyang-hhh"
+    ],
+    "event": "mixed",
+    "stars": 1248,
+    "language": "C++",
+    "description": "Probably the fastest coroutine lib in the world!",
+    "url": "https://github.com/alibaba/PhotonLibOS"
+  },
+  {
+    "full_name": "hyparam/hyparquet",
+    "who": [
+      "platypii"
+    ],
+    "event": "pr",
+    "stars": 984,
+    "language": "JavaScript",
+    "description": "parquet file parser for javascript",
+    "url": "https://github.com/hyparam/hyparquet"
+  },
+  {
+    "full_name": "macs3-project/MACS",
+    "who": [
+      "ZuolinCheng"
+    ],
+    "event": "mixed",
+    "stars": 791,
+    "language": "Python",
+    "description": "MACS -- Model-based Analysis of ChIP-Seq",
+    "url": "https://github.com/macs3-project/MACS"
+  },
+  {
+    "full_name": "scverse/anndata",
+    "who": [
+      "NginxL",
+      "codecov",
+      "read-the-docs-community"
+    ],
+    "event": "mixed",
+    "stars": 790,
+    "language": "Python",
+    "description": "Annotated data.",
+    "url": "https://github.com/scverse/anndata"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM2",
+    "who": [
+      "drdakshakumar"
+    ],
+    "event": "star",
+    "stars": 747,
+    "language": "Python",
+    "description": "MedSAM2: Segment Anything in 3D Medical Images and Videos",
+    "url": "https://github.com/bowang-lab/MedSAM2"
+  },
+  {
+    "full_name": "OmicsML/awesome-foundation-model-single-cell-papers",
+    "who": [
+      "hrybiollm"
+    ],
+    "event": "star",
+    "stars": 615,
+    "language": "",
+    "description": "",
+    "url": "https://github.com/OmicsML/awesome-foundation-model-single-cell-papers"
+  },
+  {
+    "full_name": "scverse/rapids-singlecell",
+    "who": [
+      "Intron7",
+      "dependabot",
+      "edtim8"
+    ],
+    "event": "mixed",
+    "stars": 413,
+    "language": "Python",
+    "description": "rapids-singlecell: GPU-accelerated framework for scRNA analysis",
+    "url": "https://github.com/scverse/rapids-singlecell"
+  },
+  {
+    "full_name": "scverse/spatialdata",
+    "who": [
+      "ZuolinCheng",
+      "codecov"
+    ],
+    "event": "mixed",
+    "stars": 412,
+    "language": "Python",
+    "description": "An open and interoperable data framework for spatial omics data",
+    "url": "https://github.com/scverse/spatialdata"
+  },
+  {
+    "full_name": "alibaba/loongsuite-pilot",
+    "who": [
+      "linrunqi08",
+      "ralf0131",
+      "sipercai",
+      "yu501954162"
+    ],
+    "event": "mixed",
+    "stars": 276,
+    "language": "TypeScript",
+    "description": "Local-first telemetry collector for AI coding agents — unified OpenTelemetry events for Claude Code, Codex, Cursor and more. Token usage, cost, traces and security audit, exported anywhere.",
+    "url": "https://github.com/alibaba/loongsuite-pilot"
+  },
+  {
+    "full_name": "scverse/anndataR",
+    "who": [
+      "ZuolinCheng",
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 200,
+    "language": "R",
+    "description": "AnnData interoperability in R",
+    "url": "https://github.com/scverse/anndataR"
+  },
+  {
+    "full_name": "scverse/spatialdata-io",
+    "who": [
+      "ZuolinCheng",
+      "codecov-commenter"
+    ],
+    "event": "mixed",
+    "stars": 108,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/scverse/spatialdata-io"
+  },
+  {
+    "full_name": "Fighter90/career-ops-ui",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 102,
+    "language": "JavaScript",
+    "description": "Clean, docs-style web UI for the career-ops AI job-search pipeline. Search ATS adapters (Greenhouse/Ashby/Lever) + regional portals (hh.ru/Habr Career), evaluate JDs, track applications — all from the browser.",
+    "url": "https://github.com/Fighter90/career-ops-ui"
+  },
+  {
+    "full_name": "hyparam/squirreling",
+    "who": [
+      "platypii"
+    ],
+    "event": "issue",
+    "stars": 41,
+    "language": "JavaScript",
+    "description": "Squirreling Async SQL Engine",
+    "url": "https://github.com/hyparam/squirreling"
+  },
+  {
+    "full_name": "Lotfollahi-lab/tripso",
+    "who": [
+      "loversaber"
+    ],
+    "event": "star",
+    "stars": 28,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Lotfollahi-lab/tripso"
+  },
+  {
+    "full_name": "hyparam/hypaware",
+    "who": [
+      "HypForge",
+      "philcunliffe",
+      "platypii"
+    ],
+    "event": "mixed",
+    "stars": 17,
+    "language": "JavaScript",
+    "description": "The improvement loop for all your agents",
+    "url": "https://github.com/hyparam/hypaware"
+  },
+  {
+    "full_name": "scverse/rapids-singlecell-tutorials",
+    "who": [
+      "Intron7",
+      "review-notebook-app"
+    ],
+    "event": "mixed",
+    "stars": 12,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/scverse/rapids-singlecell-tutorials"
+  },
+  {
+    "full_name": "bowang-lab/dsh-medomni",
+    "who": [
+      "adrenolitik"
+    ],
+    "event": "fork",
+    "stars": 11,
+    "language": "Python",
+    "description": "deepseek harness plugin for medical image analysis",
+    "url": "https://github.com/bowang-lab/dsh-medomni"
+  },
+  {
+    "full_name": "acidgenomics/koopa",
+    "who": [
+      "mjsteinbaugh"
+    ],
+    "event": "push",
+    "stars": 11,
+    "language": "Python",
+    "description": "Shell bootloader for data science.",
+    "url": "https://github.com/acidgenomics/koopa"
+  },
+  {
+    "full_name": "Lotfollahi-lab/terra-reproducibility",
+    "who": [
+      "sebastianbirk"
+    ],
+    "event": "push",
+    "stars": 8,
+    "language": "Jupyter Notebook",
+    "description": "Reproducible analyses for the TERRA manuscript",
+    "url": "https://github.com/Lotfollahi-lab/terra-reproducibility"
+  },
+  {
+    "full_name": "Lotfollahi-lab/MUSS_neurips26",
+    "who": [
+      "zhangye-zoe"
+    ],
+    "event": "star",
+    "stars": 7,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Lotfollahi-lab/MUSS_neurips26"
+  },
+  {
+    "full_name": "deepforestsci/physika",
+    "who": [
+      "rbharath"
+    ],
+    "event": "push",
+    "stars": 7,
+    "language": "Python",
+    "description": "A physical programming language",
+    "url": "https://github.com/deepforestsci/physika"
+  },
+  {
+    "full_name": "rbind/DivingIntoGeneticsAndGenomics",
+    "who": [
+      "crazyhottommy"
+    ],
+    "event": "mixed",
+    "stars": 4,
+    "language": "HTML",
+    "description": "personal website of Ming Tang",
+    "url": "https://github.com/rbind/DivingIntoGeneticsAndGenomics"
+  },
+  {
+    "full_name": "theislab/datasets-pancreas-atlases",
+    "who": [
+      "theislab"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "Human PDAC atlas and HPCA pancreas atlas as Cellucid-ready AnnData Zarr stores",
+    "url": "https://github.com/theislab/datasets-pancreas-atlases"
+  },
+  {
+    "full_name": "JustinGOrefice/NoNews",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "News that matters, without the noise.",
+    "url": "https://github.com/JustinGOrefice/NoNews"
+  },
+  {
+    "full_name": "scverse/202611_workshop_SBI2",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 0,
+    "language": "Jupyter Notebook",
+    "description": "Materials for the scverse workshop at SBI2 2026: deep learning on morphology data",
+    "url": "https://github.com/scverse/202611_workshop_SBI2"
+  },
+  {
+    "full_name": "gaelgael5/ossie-studio",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/gaelgael5/ossie-studio"
+  },
+  {
+    "full_name": "Kranzes/iets",
+    "who": [
+      "Mic92"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "Fast Nix evaluator and remote-build client in Rust",
+    "url": "https://github.com/Kranzes/iets"
+  }
+]

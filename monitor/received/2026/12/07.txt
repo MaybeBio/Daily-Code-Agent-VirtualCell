@@ -1,0 +1,109 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-07 10:10:41 | 🔀 platypii opened PR in hyparam/hyparquet
+2026-12-07 10:09:33 | 🔹 linrunqi08 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-07 10:09:16 | 🔹 yu501954162 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-07 10:09:15 | 🔹 yu501954162 performed PullRequestReviewCommentEvent on alibaba/loongsuite-pilot
+2026-12-07 10:08:52 | 🔹 linrunqi08 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-07 10:08:51 | 🔹 linrunqi08 performed PullRequestReviewCommentEvent on alibaba/loongsuite-pilot
+2026-12-07 10:08:41 | 🔀 egolearner closed PR in alibaba/zvec
+2026-12-07 10:08:41 | 💬 egolearner created issue 'feat(fts): add code tokenizer' in alibaba/zvec
+2026-12-07 10:08:31 | 💬 linrunqi08 created issue 'feat(trae-agent): onboard bytedance/trae-agent via log-watch trajectory polling' in alibaba/loongsuite-pilot
+2026-12-07 10:07:12 | 🔀 photonlibos labeled PR in alibaba/PhotonLibOS
+2026-12-07 10:07:12 | 🔀 photonlibos opened PR in alibaba/PhotonLibOS
+2026-12-07 10:06:43 | 🔀 sipercai merged PR in alibaba/loongsuite-pilot
+2026-12-07 10:06:26 | 🔀 photonlibos opened PR in alibaba/PhotonLibOS
+2026-12-07 10:06:26 | 🔀 photonlibos labeled PR in alibaba/PhotonLibOS
+2026-12-07 10:06:18 | 🔀 karanb192 merged PR in alibaba/skill-up
+2026-12-07 10:06:06 | ⭐️ YunXian-Ma starred alibaba/MNN
+2026-12-07 10:06:04 | 🔹 ralf0131 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-07 10:05:48 | 🔀 han-ian merged PR in alibaba/PhotonLibOS
+2026-12-07 10:05:47 | 🔀 photonlibos labeled PR in alibaba/PhotonLibOS
+2026-12-07 10:05:47 | 🔀 photonlibos opened PR in alibaba/PhotonLibOS
+2026-12-07 10:05:41 | 🔀 gengwg opened PR in alibaba/open-code-review
+2026-12-07 10:05:28 | 🔹 lihuiba performed PullRequestReviewEvent on alibaba/PhotonLibOS
+2026-12-07 10:05:27 | 🔀 lihuiba labeled PR in alibaba/PhotonLibOS
+2026-12-07 10:04:54 | ⭐️ Serenaishere starred alibaba/open-code-review
+2026-12-07 10:04:42 | 🔀 xiaoyang-hhh merged PR in alibaba/PhotonLibOS
+2026-12-07 10:04:33 | 🔹 lihuiba performed PullRequestReviewEvent on alibaba/PhotonLibOS
+2026-12-07 10:03:59 | ⭐️ jing-nmg starred alibaba/open-code-review
+2026-12-07 10:03:57 | ⭐️ janesun-weng starred alibaba/open-code-review
+2026-12-07 10:03:09 | 💬 linrunqi08 created issue 'feat(hermes): deploy and attribute Pilot telemetry per profile' in alibaba/loongsuite-pilot
+2026-12-07 10:02:55 | 🔀 Moonpuck merged PR in alibaba/PhotonLibOS
+2026-12-07 10:02:49 | ⭐️ aaajcwzx starred alibaba/spring-cloud-alibaba
+2026-12-07 09:58:28 | 💬 HypForge created issue 'Say in the import log where the time went' in hyparam/hypaware
+2026-12-07 09:48:58 | 🔀 philcunliffe merged PR in hyparam/hypaware
+2026-12-07 09:45:31 | 🔹 claude performed GollumEvent on Fighter90/career-ops-ui
+2026-12-07 09:45:31 | 🔹 claude performed GollumEvent on Fighter90/career-ops-ui
+2026-12-07 09:43:24 | 💬 HypForge created issue 'Say in the import log where the time went' in hyparam/hypaware
+2026-12-07 09:42:24 | 🔹 HypForge performed PullRequestReviewEvent on hyparam/hypaware
+2026-12-07 09:35:22 | 💬 HypForge created issue 'Say in the import log where the time went' in hyparam/hypaware
+2026-12-07 09:30:53 | 💬 HypForge created issue 'Load a core command's module only when that command runs' in hyparam/hypaware
+2026-12-07 09:23:30 | 🔀 platypii merged PR in hyparam/hypaware
+2026-12-07 09:23:20 | 💬 HypForge created issue 'Say in the import log where the time went' in hyparam/hypaware
+2026-12-07 09:21:04 | 🔀 HypForge labeled PR in hyparam/hypaware
+2026-12-07 09:21:03 | 🔀 philcunliffe labeled PR in hyparam/hypaware
+2026-12-07 09:21:03 | 🔀 philcunliffe opened PR in hyparam/hypaware
+2026-12-07 09:18:15 | 💬 HypForge created issue 'Load a core command's module only when that command runs' in hyparam/hypaware
+2026-12-07 09:17:40 | 💬 HypForge created issue 'Load a core command's module only when that command runs' in hyparam/hypaware
+2026-12-07 09:16:21 | ⭐️ edtim8 starred scverse/rapids-singlecell
+2026-12-07 09:15:52 | 💬 github-actions created issue 'Add a copy method for AnnData objects' in scverse/anndataR
+2026-12-07 09:14:51 | 🔹 HypForge performed PullRequestReviewEvent on hyparam/hypaware
+2026-12-07 09:02:56 | 💬 HypForge created issue 'Load a core command's module only when that command runs' in hyparam/hypaware
+2026-12-07 08:57:49 | 🔀 HypForge labeled PR in hyparam/hypaware
+2026-12-07 08:48:51 | 🔀 ZuolinCheng opened PR in scverse/anndataR
+2026-12-07 08:44:20 | 💬 codecov-commenter created issue 'Remove Xenium dummy channel padding' in scverse/spatialdata-io
+2026-12-07 08:42:36 | 🔀 ZuolinCheng opened PR in scverse/spatialdata-io
+2026-12-07 08:17:34 | 💬 HypForge created issue 'Bump squirreling, icebird, hyparquet, and AWS SDK' in hyparam/hypaware
+2026-12-07 08:07:04 | 🔀 platypii merged PR in hyparam/hypaware
+2026-12-07 08:00:59 | 💬 HypForge created issue 'Bump squirreling, icebird, hyparquet, and AWS SDK' in hyparam/hypaware
+2026-12-07 07:55:40 | 💬 codecov created issue 'docs: handle Python lists in Zarr sharding example' in scverse/anndata
+2026-12-07 07:55:27 | 🔹 claude performed GollumEvent on JustinGOrefice/NoNews
+2026-12-07 07:55:05 | 💬 read-the-docs-community created issue 'docs: handle Python lists in Zarr sharding example' in scverse/anndata
+2026-12-07 07:53:51 | 🔀 NginxL opened PR in scverse/anndata
+2026-12-07 07:53:45 | 🍴 NginxL forked scverse/anndata
+2026-12-07 07:46:19 | 🔹 claude performed GollumEvent on JustinGOrefice/NoNews
+2026-12-07 07:39:34 | 🔹 HypForge performed PullRequestReviewEvent on hyparam/hypaware
+2026-12-07 07:39:26 | 💬 HypForge created issue 'Bump squirreling, icebird, hyparquet, and AWS SDK' in hyparam/hypaware
+2026-12-07 07:33:07 | 🐛 platypii closed issue in hyparam/squirreling: 'DATE_TRUNC('week', ...) and other unsupported date units fail silently'
+2026-12-07 07:33:06 | 💬 platypii created issue 'DATE_TRUNC('week', ...) and other unsupported date units fail silently' in hyparam/squirreling
+2026-12-07 07:28:48 | 💬 HypForge created issue 'Bump squirreling, icebird, hyparquet, and AWS SDK' in hyparam/hypaware
+2026-12-07 07:07:48 | 🔀 platypii labeled PR in hyparam/hypaware
+2026-12-07 07:01:28 | ⭐️ loversaber starred Lotfollahi-lab/tripso
+2026-12-07 07:01:28 | ⭐️ loversaber starred Lotfollahi-lab/tripso
+2026-12-07 07:01:28 | ⭐️ loversaber starred Lotfollahi-lab/tripso
+2026-12-07 06:45:12 | 🔀 dependabot merged PR in scverse/rapids-singlecell
+2026-12-07 06:38:02 | 🔀 dependabot labeled PR in scverse/202611_workshop_SBI2
+2026-12-07 06:38:02 | 🔀 dependabot labeled PR in scverse/202611_workshop_SBI2
+2026-12-07 06:38:02 | 🔀 dependabot opened PR in scverse/202611_workshop_SBI2
+2026-12-07 06:22:25 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-07 06:22:23 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-07 06:22:23 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-07 06:22:23 | 🔀 dependabot opened PR in scverse/rapids-singlecell
+2026-12-07 06:17:25 | 💬 codecov created issue 'Reject mixed point and polygon geometries when parsing shapes' in scverse/spatialdata
+2026-12-07 06:13:21 | 🔹 claude performed GollumEvent on JustinGOrefice/NoNews
+2026-12-07 06:11:50 | 🔀 ZuolinCheng opened PR in scverse/spatialdata
+2026-12-07 06:00:08 | 🔹 claude performed GollumEvent on JustinGOrefice/NoNews
+2026-12-07 05:29:22 | 💬 review-notebook-app created issue 'Update out-of-core and multi-GPU notebooks to rsc.dask and rsc.io helpers' in scverse/rapids-singlecell-tutorials
+2026-12-07 05:29:16 | 🔀 Intron7 opened PR in scverse/rapids-singlecell-tutorials
+2026-12-07 05:16:34 | 🔹 claude performed GollumEvent on gaelgael5/ossie-studio
+2026-12-07 05:06:46 | 🔹 claude performed GollumEvent on JustinGOrefice/NoNews
+2026-12-07 03:43:35 | 🚀 mjsteinbaugh pushed to acidgenomics/koopa
+    - [8ddf54f] (expanded) Fix typos
+2026-12-07 03:06:41 | 🔀 crazyhottommy opened PR in rbind/DivingIntoGeneticsAndGenomics
+2026-12-07 02:50:25 | 🆕 crazyhottommy created branch 'analytics-ga4-inline-signup' at rbind/DivingIntoGeneticsAndGenomics
+2026-12-07 02:44:05 | 🚀 sebastianbirk pushed to Lotfollahi-lab/terra-reproducibility
+    - [9ce3697] (expanded) xhs1022 evaluation: checkpoint times compared in epoch seconds; benchmark-table checks
+2026-12-06 23:03:12 | 🚀 Mic92 pushed to Kranzes/iets
+    - [907f09f] (expanded) netrc: take the host from the parsed URL
+2026-12-06 22:29:06 | ⭐️ zhangye-zoe starred Lotfollahi-lab/MUSS_neurips26
+2026-12-06 22:29:06 | ⭐️ zhangye-zoe starred Lotfollahi-lab/MUSS_neurips26
+2026-12-06 21:05:13 | ⭐️ hrybiollm starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-06 11:51:08 | 🔀 ZuolinCheng opened PR in macs3-project/MACS
+2026-12-06 11:51:03 | 🍴 ZuolinCheng forked macs3-project/MACS
+2026-12-06 04:20:01 | 🚀 rbharath pushed to deepforestsci/physika
+    - [1ef8fca] (expanded) Merge pull request #269 from a-b-h-a-y-s-h-i-n-d-e/book_v1
+2026-12-06 04:17:00 | 🚀 rbharath pushed to deepforestsci/physika
+    - [b6eb780] (expanded) Merge pull request #270 from a-b-h-a-y-s-h-i-n-d-e/for_loop_fix
+2026-12-06 04:14:02 | 🚀 rbharath pushed to deepforestsci/physika
+    - [269c47e] (expanded) Merge pull request #271 from deepforestsci/macros
