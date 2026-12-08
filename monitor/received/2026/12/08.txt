@@ -1,0 +1,189 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-08 14:56:30 | 🍴 nikolaospapagiannis forked alibaba/open-code-review
+2026-12-08 14:55:08 | ⭐️ budiantotan starred alibaba/open-code-review
+2026-12-08 14:54:31 | 💬 XiaoyuanWang111 created issue 'fix(sglang): return log-probs before temperature scaling' in alibaba/ROLL
+2026-12-08 14:52:58 | 🔀 jules-ai opened PR in alibaba/MNN
+2026-12-08 14:50:06 | 🔹 LLLLKKKK performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-08 14:50:02 | 💬 zakdokoni-lgtm created issue 'got error message : 'fromIndex > toIndex' after calling '/service/list'' in alibaba/nacos
+2026-12-08 14:49:59 | 🔀 platypii merged PR in hyparam/hypaware
+2026-12-08 14:49:58 | 🍴 lspinheiro forked THUDM/slime
+2026-12-08 14:49:54 | 🔹 Yanmei-Liu performed PullRequestReviewEvent on alibaba/xquic
+2026-12-08 14:49:50 | 🔹 xqc-xiong performed PullRequestReviewEvent on alibaba/PhotonLibOS
+2026-12-08 14:49:48 | 🔹 xqc-xiong performed PullRequestReviewCommentEvent on alibaba/PhotonLibOS
+2026-12-08 14:48:35 | 🔀 pylaterreur merged PR in alibaba/xquic
+2026-12-08 14:48:33 | 💬 btpka3 created issue 'fix(qoder): content policy, StopFailure turns and per-turn caller trace context' in alibaba/loongsuite-pilot
+2026-12-08 14:48:28 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-08 14:48:24 | 🔹 Yanmei-Liu performed PullRequestReviewEvent on alibaba/xquic
+2026-12-08 14:48:01 | 🔹 netaddi performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-08 14:46:54 | 💬 Yanmei-Liu created issue '[~]: Destroy the transport stream when xqc_h3_request_create() fails' in alibaba/xquic
+2026-12-08 14:46:17 | 🔹 yangfurong performed PullRequestReviewEvent on alibaba/xquic
+2026-12-08 14:45:44 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-08 14:45:41 | 💬 smallmou created issue 'feat(eval,ray_data): opt-in cudaProfiler forward range and interleaved shape sharding' in alibaba/atrex-bench
+2026-12-08 14:45:13 | 💬 smallmou created issue 'feat(light): vendor-pinned performance mode DSL, distributed eval sharding, ACU profile projection, and non-improving review gate' in alibaba/atrex-kernel-agent
+2026-12-08 14:45:12 | 🔹 smallmou performed PullRequestReviewEvent on alibaba/atrex-kernel-agent
+2026-12-08 14:45:10 | 🔹 smallmou performed PullRequestReviewEvent on alibaba/atrex-kernel-agent
+2026-12-08 14:45:09 | 🔹 smallmou performed PullRequestReviewCommentEvent on alibaba/atrex-kernel-agent
+2026-12-08 14:45:08 | 🔹 smallmou performed PullRequestReviewEvent on alibaba/atrex-kernel-agent
+2026-12-08 14:45:06 | 🔹 smallmou performed PullRequestReviewEvent on alibaba/atrex-kernel-agent
+2026-12-08 14:45:05 | 🔹 smallmou performed PullRequestReviewCommentEvent on alibaba/atrex-kernel-agent
+2026-12-08 14:44:55 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-08 14:44:55 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-08 14:44:46 | 💬 HypForge created issue 'Remove two empty message columns, drop them from existing tables, and record Claude compaction metadata' in hyparam/hypaware
+2026-12-08 14:43:16 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-08 14:40:57 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-08 14:36:19 | 💬 HypForge created issue 'On Windows a cache lock claim can lose to a claimant that arrived after it' in hyparam/hypaware
+2026-12-08 14:30:54 | 🔹 HypForge performed PullRequestReviewEvent on hyparam/hypaware
+2026-12-08 14:26:02 | 💬 HypForge created issue 'On Windows a cache lock claim can lose to a claimant that arrived after it' in hyparam/hypaware
+2026-12-08 14:25:51 | 💬 codecov created issue 'build(deps): bump https://github.com/biomejs/pre-commit from v2.6.8 to 2.6.9 in the pre-commit group' in scverse/pandas-uuid
+2026-12-08 14:24:20 | 🔀 dependabot labeled PR in scverse/pandas-uuid
+2026-12-08 14:24:20 | 🔀 dependabot labeled PR in scverse/pandas-uuid
+2026-12-08 14:24:18 | 🔀 dependabot labeled PR in scverse/pandas-uuid
+2026-12-08 14:24:18 | 🔀 dependabot labeled PR in scverse/pandas-uuid
+2026-12-08 14:24:18 | 🔀 dependabot opened PR in scverse/pandas-uuid
+2026-12-08 14:18:50 | 🔹 claude performed GollumEvent on ezexe/p4
+2026-12-08 14:18:50 | 🔹 claude performed GollumEvent on ezexe/p4
+2026-12-08 14:14:00 | 💬 HypForge created issue 'Remove two empty message columns, drop them from existing tables, and record Claude compaction metadata' in hyparam/hypaware
+2026-12-08 14:04:13 | 🔹 HypForge performed PullRequestReviewEvent on hyparam/hypaware
+2026-12-08 13:58:45 | 💬 HypForge created issue 'Remove two empty message columns, drop them from existing tables, and record Claude compaction metadata' in hyparam/hypaware
+2026-12-08 13:56:33 | 💬 HypForge created issue 'Remove two empty message columns, drop them from existing tables, and record Claude compaction metadata' in hyparam/hypaware
+2026-12-08 13:54:47 | 💬 platypii created issue 'Drop retired columns from cache tables with a metadata-only commit' in hyparam/hypaware
+2026-12-08 13:53:57 | 🔀 platypii closed PR in hyparam/hypaware
+2026-12-08 13:53:57 | 🔀 platypii opened PR in hyparam/hypaware
+2026-12-08 13:52:26 | 💬 HypForge created issue 'Remove two empty message columns, drop them from existing tables, and record Claude compaction metadata' in hyparam/hypaware
+2026-12-08 13:51:07 | 🔹 HypForge performed PullRequestReviewEvent on hyparam/hypaware
+2026-12-08 13:40:57 | 💬 HypForge created issue 'Remove two empty message columns, drop them from existing tables, and record Claude compaction metadata' in hyparam/hypaware
+2026-12-08 13:39:00 | 💬 HypForge created issue 'Remove two empty message columns, drop them from existing tables, and record Claude compaction metadata' in hyparam/hypaware
+2026-12-08 13:37:36 | 🔀 HypForge labeled PR in hyparam/hypaware
+2026-12-08 13:28:34 | 🔀 platypii labeled PR in hyparam/hypaware
+2026-12-08 13:28:34 | 🔀 platypii opened PR in hyparam/hypaware
+2026-12-08 13:25:24 | 💬 github-actions created issue 'Bump the pre-commit group with 2 updates' in scverse/cookiecutter-scverse-presentation
+2026-12-08 13:24:16 | 🔀 dependabot labeled PR in scverse/cookiecutter-scverse-presentation
+2026-12-08 13:24:16 | 🔀 dependabot labeled PR in scverse/cookiecutter-scverse-presentation
+2026-12-08 13:24:15 | 🔀 dependabot labeled PR in scverse/cookiecutter-scverse-presentation
+2026-12-08 13:24:15 | 🔀 dependabot labeled PR in scverse/cookiecutter-scverse-presentation
+2026-12-08 13:24:15 | 🔀 dependabot opened PR in scverse/cookiecutter-scverse-presentation
+2026-12-08 13:11:08 | 💬 brentp created issue 'Keep a reference to the file object a VCF reads from' in brentp/cyvcf2
+2026-12-08 12:52:27 | 💬 HypForge created issue 'Add is_user_input to ai_gateway_messages' in hyparam/hypaware
+2026-12-08 12:46:45 | 💬 codecov-commenter created issue 'Clarify when Visium HD segmentations are loaded' in scverse/spatialdata-io
+2026-12-08 12:44:21 | 🔀 ZuolinCheng opened PR in scverse/spatialdata-io
+2026-12-08 12:43:28 | 🔀 platypii merged PR in hyparam/hypaware
+2026-12-08 12:37:16 | 💬 HypForge created issue 'Add is_user_input to ai_gateway_messages' in hyparam/hypaware
+2026-12-08 12:32:21 | 🔹 HypForge performed PullRequestReviewEvent on hyparam/hypaware
+2026-12-08 12:30:46 | 💬 HypForge created issue 'Add is_user_input to ai_gateway_messages' in hyparam/hypaware
+2026-12-08 11:54:12 | 🐛 github-actions labeled issue in stanford-star/relbench: 'Leaderboard submission'
+2026-12-08 11:54:07 | 🐛 github-actions labeled issue in stanford-star/relbench: 'Leaderboard submission'
+2026-12-08 11:54:06 | 💬 github-actions created issue 'Leaderboard submission' in stanford-star/relbench
+2026-12-08 11:53:18 | 🐛 chdine2026 opened issue in stanford-star/relbench: 'Leaderboard submission'
+2026-12-08 11:31:59 | 🔀 Mic92 opened PR in Mic92/dotfiles
+2026-12-08 11:26:11 | ⭐️ cvduffy starred scverse/irlba
+2026-12-08 11:23:24 | 🔀 Mic92 opened PR in Mic92/dotfiles
+2026-12-08 10:59:01 | 💬 codecov created issue 'fix(types): pass mypy with anndata 0.14' in scverse/spatialdata
+2026-12-08 10:57:00 | 🔀 Mic92 opened PR in Mic92/dotfiles
+2026-12-08 10:56:49 | 🔀 ilan-gold merged PR in scverse/rustar-aligner
+2026-12-08 10:53:58 | 🔀 timtreis opened PR in scverse/spatialdata
+2026-12-08 10:26:40 | 💬 codecov-commenter created issue 'Bump the pre-commit group across 1 directory with 5 updates' in scverse/spatialdata-io
+2026-12-08 10:23:43 | 🔀 dependabot labeled PR in scverse/spatialdata-io
+2026-12-08 10:23:43 | 🔀 dependabot labeled PR in scverse/spatialdata-io
+2026-12-08 10:23:43 | 🔀 dependabot labeled PR in scverse/spatialdata-io
+2026-12-08 10:06:00 | 🔹 claude performed GollumEvent on debussy-labs/debussy
+2026-12-08 10:03:17 | 🔀 mweinelt labeled PR in NixOS/nixpkgs
+2026-12-08 10:03:17 | 🔀 mweinelt opened PR in NixOS/nixpkgs
+2026-12-08 09:31:52 | 🔹 selmanozleyen performed PullRequestReviewCommentEvent on scverse/fast-array-utils
+2026-12-08 09:10:36 | 🔀 Mic92 opened PR in Mic92/dotfiles
+2026-12-08 08:20:19 | 🔀 Mic92 merged PR in numtide/llm-agents.nix
+2026-12-08 08:17:05 | 🔹 claude performed GollumEvent on BigBrainDevBros/RenYing
+2026-12-08 08:03:38 | 🔀 Mic92 opened PR in numtide/llm-agents.nix
+2026-12-08 07:40:12 | 💬 Mic92 created issue 'tests: wait for a VM's port until something listens on it' in Mic92/nix-grpc-store
+2026-12-08 06:49:43 | 🔹 coderabbitai performed PullRequestReviewCommentEvent on scverse/rapids-singlecell
+2026-12-08 06:49:43 | 🔹 coderabbitai performed PullRequestReviewCommentEvent on scverse/rapids-singlecell
+2026-12-08 06:49:43 | 🔹 coderabbitai performed PullRequestReviewCommentEvent on scverse/rapids-singlecell
+2026-12-08 06:49:43 | 🔹 coderabbitai performed PullRequestReviewCommentEvent on scverse/rapids-singlecell
+2026-12-08 06:49:43 | 🔹 coderabbitai performed PullRequestReviewCommentEvent on scverse/rapids-singlecell
+2026-12-08 05:58:11 | ⭐️ its-peih starred bowang-lab/scGPT
+2026-12-08 04:02:59 | 🔹 Mic92 performed PullRequestReviewCommentEvent on numtide/iets
+2026-12-08 04:01:27 | 🔹 Mic92 performed PullRequestReviewCommentEvent on numtide/iets
+2026-12-08 04:00:00 | 🔹 Mic92 performed PullRequestReviewCommentEvent on numtide/iets
+2026-12-08 03:59:28 | 🔹 Mic92 performed PullRequestReviewCommentEvent on numtide/iets
+2026-12-08 03:58:06 | 🔹 Mic92 performed PullRequestReviewCommentEvent on numtide/iets
+2026-12-08 03:57:12 | 🚀 Mic92 pushed to numtide/iets
+    - [9c415c4] (expanded) release: v0.4.0
+2026-12-08 03:19:45 | 🚀 Mic92 pushed to Mic92/dotfiles
+    - [0c88b99] (expanded) treewide: fix the formatting check
+2026-12-08 03:03:27 | 🚀 sokrypton pushed to sokrypton/colabfold-kernels
+    - [44d9651] (expanded) transition: the wide GLU's second projection with its residual in one kernel on the A100 (256, 512 channels)
+2026-12-08 02:06:13 | 🚀 sokrypton pushed to sokrypton/colabfold-kernels
+    - [26c8417] (expanded) Row statistics select keep: padding rows may hold NaN
+2026-12-08 02:06:12 | 🚀 sokrypton pushed to sokrypton/colabfold-kernels
+    - [26c8417] (expanded) Row statistics select keep: padding rows may hold NaN
+2026-12-08 01:49:38 | 🚀 etu pushed to etu/nixconfig
+    - [b9f94d4] (expanded) chore(deps): Bump cachix/cachix-action from 17 to 18
+2026-12-08 01:29:36 | 🚀 sokrypton pushed to sokrypton/colabfold-jax
+    - [e0e5dd2] (expanded) token transformer: the transition's GLU as XLA's GEMM and one element-wise pass (to 640 rows)
+2026-12-08 01:22:53 | 🚀 sokrypton pushed to sokrypton/colabfold-jax
+    - [7b1f85f] (expanded) Boltz-2 sampler: the transition's GLU products and its up-gate as one product
+2026-12-08 01:11:53 | 🚀 sokrypton pushed to sokrypton/colabfold-jax
+    - [3c27e06] (expanded) diffusion conditioning: the noise-independent half of the single conditioning made once a fold
+2026-12-08 00:35:30 | 🚀 pre-commit-ci pushed to BiocPy/pybiocfilecache
+    - [10e24b4] (expanded)  pre-commit autoupdate
+2026-12-08 00:13:35 | 🔀 dependabot labeled PR in immcantation/dowser
+2026-12-08 00:13:35 | 🔀 dependabot labeled PR in immcantation/dowser
+2026-12-08 00:13:35 | 🔀 dependabot labeled PR in immcantation/dowser
+2026-12-08 00:13:34 | 🔀 dependabot labeled PR in immcantation/dowser
+2026-12-08 00:13:34 | 🔀 dependabot labeled PR in immcantation/dowser
+2026-12-08 00:13:34 | 🔀 dependabot labeled PR in immcantation/dowser
+2026-12-08 00:13:34 | 🔀 dependabot opened PR in immcantation/dowser
+2026-12-08 00:07:21 | 🚀 torvalds pushed to torvalds/linux
+    - [13781ef] (expanded) ath10: set 'hw_restart_disconnect' for qca6174 hw3.2
+2026-12-07 23:56:34 | 🚀 sokrypton pushed to sokrypton/colabfold-kernels
+    - [63069b0] (expanded) tri_mul: the row statistics in one kernel at 384, 320 and 448 channels (A100, H100)
+2026-12-07 23:46:47 | ⭐️ liuajian starred biomap-research/scFoundation
+2026-12-07 23:45:53 | ⭐️ liuajian starred bowang-lab/scGPT
+2026-12-07 22:56:35 | 🚀 MarwaneBourdim pushed to MarwaneBourdim/MarwaneBourdim.github.io
+    - [25b3abc] (expanded) CV
+2026-12-07 22:55:27 | 🆕 jkanche created branch 'recursive-meta' at BiocPy/summarizedexperiment
+2026-12-07 22:54:36 | 🚀 MarwaneBourdim pushed to MarwaneBourdim/MarwaneBourdim.github.io
+    - [82c8f10] (expanded) CV
+2026-12-07 22:31:25 | 🆕 sokrypton created branch 'af3-tune' at sokrypton/colabfold-kernels
+2026-12-07 22:10:42 | 🚀 mjsteinbaugh pushed to acidgenomics/koopa
+    - [b4f2105] (expanded) Add test_plugin_hooks_antigravity.py and fix zoxide activation
+2026-12-07 22:10:11 | 🚀 MarwaneBourdim pushed to MarwaneBourdim/MarwaneBourdim.github.io
+    - [2e206b6] (expanded) Tidy Bio card and update Lotfollahi lab link
+2026-12-07 22:08:46 | 🚀 MarwaneBourdim pushed to MarwaneBourdim/MarwaneBourdim.github.io
+    - [8af90cf] (expanded) Drop the old theme; add minimal 404 and CV redirects
+2026-12-07 21:59:50 | 🚀 MarwaneBourdim pushed to MarwaneBourdim/MarwaneBourdim.github.io
+    - [d814d3e] (expanded) Remove masked diffusion demo
+2026-12-07 21:59:33 | 🚀 MarwaneBourdim pushed to MarwaneBourdim/MarwaneBourdim.github.io
+    - [25e8918] (expanded) Remove DeMethify project page
+2026-12-07 21:59:02 | 🚀 MarwaneBourdim pushed to MarwaneBourdim/MarwaneBourdim.github.io
+    - [c45eee4] (expanded) Remove ovarian cancer entry and Projects section from homepage
+2026-12-07 21:56:39 | 🚀 MarwaneBourdim pushed to MarwaneBourdim/MarwaneBourdim.github.io
+    - [a15eb94] (expanded) Remove outdated pages and template samples; update nav and profile config
+2026-12-07 21:25:47 | 🚀 MarwaneBourdim pushed to MarwaneBourdim/MarwaneBourdim.github.io
+    - [68a468d] (expanded) CV
+2026-12-07 19:28:10 | 🚀 nsheff pushed to refgenie/refgenie-registry
+    - [e94248c] (expanded) Read assets from list_all by name
+2026-12-07 18:05:34 | 🚀 github-actions pushed to immcantation/scoper
+    - [d8b5e7e] (expanded)  Auto-render docs.
+2026-12-07 17:54:29 | 🚀 ssnn-airr pushed to immcantation/scoper
+    - [ea1e7cd] (expanded) change to devel version number
+2026-12-07 17:50:37 | ⭐️ AllenShow starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-07 12:16:30 | 💬 EperLuo created issue '[TASK: Biology] Predict hematopoietic descendant compositions from RNA snapshots' in harbor-framework/terminal-bench-science
+2026-12-07 12:16:07 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [5c16c41] (expanded) Apply same-well descendant targets and complete focal reporting
+2026-12-07 12:15:51 | 🔀 ZuolinCheng opened PR in macs3-project/MACS
+2026-12-07 12:01:41 | 💬 EperLuo created issue '[TASK: Biology] Ovarian spatial deconvolution and joint CD4/CD8 niche mapping' in harbor-framework/terminal-bench-science
+2026-12-07 09:24:45 | 🚀 crazyhottommy pushed to rbind/DivingIntoGeneticsAndGenomics
+    - [1f15e18] (expanded) Add Tailscale-IP-first tip to the Termius step of the Claude Code iPhone post
+2026-12-07 09:01:59 | 🚀 crazyhottommy pushed to rbind/DivingIntoGeneticsAndGenomics
+    - [f31c0e7] (expanded) Add post: Run Claude Code from Your iPhone with Tailscale, Termius and screen
+2026-12-07 07:01:28 | ⭐️ loversaber starred Lotfollahi-lab/tripso
+2026-12-07 07:01:28 | ⭐️ loversaber starred Lotfollahi-lab/tripso
+2026-12-07 03:49:06 | 🚀 mjsteinbaugh pushed to acidgenomics/koopa
+    - [1023e2b] (expanded) Rerun koopa develop cache-functions
+2026-12-07 03:06:41 | 🔀 crazyhottommy opened PR in rbind/DivingIntoGeneticsAndGenomics
+2026-12-07 02:50:25 | 🆕 crazyhottommy created branch 'analytics-ga4-inline-signup' at rbind/DivingIntoGeneticsAndGenomics
+2026-12-07 02:30:56 | 🚀 sebastianbirk pushed to Lotfollahi-lab/terra-reproducibility
+    - [0d2caa7] (expanded) xhs1022 evaluation set: record removed first on --overwrite; part folders only
+2026-12-07 01:20:43 | 🚀 lucidrains pushed to lucidrains/transfusion-pytorch
+    - [9ba6b57] (expanded) patches to self flow

@@ -1,0 +1,36 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-07 22:55:27 | 🆕 jkanche created branch 'recursive-meta' at BiocPy/summarizedexperiment
+2026-12-07 22:24:40 | 🚀 jkanche pushed to BiocPy/scrnaseq
+    - [cf14e92] (expanded) Fix version in changelog
+2026-12-07 22:24:07 | 🆕 jkanche created branch 'update-hatchit' at BiocPy/scrnaseq
+2026-12-07 13:24:31 | 🚀 jkanche pushed to BiocPy/scrnaseq
+    - [a3de7a2] (expanded) remove lower limit for dolomite-base (#29)
+2026-12-07 13:24:30 | 🔀 jkanche merged PR in BiocPy/scrnaseq
+2026-12-07 12:53:34 | 🚀 jkanche pushed to BiocPy/scrnaseq
+    - [637e3da] (expanded) Fix saving adata objects
+2026-12-07 12:43:40 | 🚀 jkanche pushed to BiocPy/scrnaseq
+    - [72cdd3d] (expanded) update python versions for tests
+2026-12-07 12:41:55 | 💬 jkanche created issue 'to_anndata() loses sample IDs when column_data has zero columns' in BiocPy/summarizedexperiment
+2026-12-07 12:41:01 | 💬 jkanche created issue 'to_anndata() passes BiocPy NamedList metadata directly to AnnData' in BiocPy/summarizedexperiment
+2026-12-07 12:38:39 | 🐛 jkanche assigned issue in BiocPy/summarizedexperiment: 'to_anndata() passes BiocPy NamedList metadata directly to AnnData'
+2026-12-07 12:30:58 | 🔹 jkanche performed DeleteEvent on BiocPy/summarizedexperiment
+2026-12-07 12:30:54 | 🐛 jkanche closed issue in BiocPy/summarizedexperiment: 'to_anndata() loses sample IDs when column_data has zero columns'
+2026-12-07 12:30:53 | 🔀 jkanche merged PR in BiocPy/summarizedexperiment
+2026-12-07 12:27:13 | 🔀 jkanche assigned PR in BiocPy/summarizedexperiment
+2026-12-07 12:27:13 | 🔀 jkanche opened PR in BiocPy/summarizedexperiment
+2026-12-07 12:18:47 | 🔀 jkanche opened PR in BiocPy/scrnaseq
+2026-12-07 12:18:47 | 🔀 jkanche assigned PR in BiocPy/scrnaseq
+2026-12-07 12:18:40 | 🆕 jkanche created branch 'update-dolomite-dep' at BiocPy/scrnaseq
+2026-12-07 12:15:01 | 💬 jkanche created issue 'to_pandas() overwrites a data column named rownames' in BiocPy/biocframe
+2026-12-07 12:12:58 | 🔹 jkanche performed DeleteEvent on BiocPy/biocframe
+2026-12-07 12:12:53 | 🚀 jkanche pushed to BiocPy/biocframe
+    - [8366f37] (expanded) Fix `to_pandas()` overwriting a data column named "rownames" when row names are set (#153)
+2026-12-07 12:12:53 | 🐛 jkanche closed issue in BiocPy/biocframe: 'to_pandas() overwrites a data column named rownames'
+2026-12-07 12:12:52 | 🔀 jkanche merged PR in BiocPy/biocframe
+2026-12-07 12:12:28 | 🔀 jkanche opened PR in BiocPy/biocframe
+2026-12-07 12:12:28 | 🔀 jkanche assigned PR in BiocPy/biocframe
+2026-12-07 12:12:20 | 🆕 jkanche created branch 'fix-codeocv' at BiocPy/biocframe
+2026-12-07 12:05:24 | 🔀 jkanche opened PR in BiocPy/biocframe
+2026-12-07 12:05:24 | 🔀 jkanche assigned PR in BiocPy/biocframe
+2026-12-07 12:05:06 | 🆕 jkanche created branch 'address-rownames' at BiocPy/biocframe
