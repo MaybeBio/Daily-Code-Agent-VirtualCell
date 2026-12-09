@@ -1,0 +1,118 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-09 13:13:54 | 💬 jahirvidrio created issue 'feat(plugins): add pi host integration' in alibaba/open-code-review
+2026-12-09 13:12:54 | ⭐️ sikenas starred alibaba/rtp-llm
+2026-12-09 13:11:39 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-09 13:11:26 | 💬 sokrypton created issue 'Prebuilt native kernels (no CUDA toolkit), install building them again, and a native-vs-JAX equivalence gate' in sokrypton/BindCraft2
+2026-12-09 13:10:55 | ⭐️ handaome starred alibaba/open-code-review
+2026-12-09 13:10:44 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-09 13:10:43 | 🔀 Vinkle-hzt merged PR in alibaba/rtp-llm
+2026-12-09 13:09:34 | 🔀 sokrypton opened PR in sokrypton/BindCraft2
+2026-12-09 13:09:11 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-09 13:09:01 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-09 13:06:52 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-09 13:06:52 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-09 13:05:46 | 💬 wht21 created issue 'feat(qwen4): Hopper SM90 serving optimizations, stateless ring PLE, and fused GDN LinearReplay' in alibaba/rtp-llm
+2026-12-09 13:05:21 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-09 13:04:49 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-09 13:04:49 | 🔀 LLLLKKKK merged PR in alibaba/rtp-llm
+2026-12-09 13:03:37 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-09 13:03:32 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-09 13:02:54 | 💬 HoniiTro19 created issue 'Support Kimi K3 and K3.1 with native MTP and PD serving' in alibaba/rtp-llm
+2026-12-09 13:02:30 | 🔹 yzyDavid performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-09 13:01:50 | 🔹 zhaochenyang20 performed PullRequestReviewEvent on sgl-project/sglang-omni
+2026-12-09 13:01:43 | 🔹 zhaochenyang20 performed PullRequestReviewEvent on sgl-project/sglang-omni
+2026-12-09 13:01:28 | 💬 wht21 created issue 'test(flexlb): make RecordingSubmissionPort.blockPreparation non-blocking' in alibaba/rtp-llm
+2026-12-09 13:00:33 | 🔹 rtp-llm-review-bot performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-09 13:00:30 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-09 13:00:21 | 🔹 zhaochenyang20 performed PullRequestReviewEvent on sgl-project/sglang-omni
+2026-12-09 12:59:52 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-09 12:56:53 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-09 12:53:29 | 🔀 dependabot labeled PR in scverse/Muon.jl
+2026-12-09 12:53:29 | 🔀 dependabot labeled PR in scverse/Muon.jl
+2026-12-09 12:53:28 | 🔀 dependabot labeled PR in scverse/Muon.jl
+2026-12-09 12:53:28 | 🔀 dependabot labeled PR in scverse/Muon.jl
+2026-12-09 12:53:28 | 🔀 dependabot opened PR in scverse/Muon.jl
+2026-12-09 12:42:49 | 💬 Jefferyjia created issue 'fix: honor control_genes in iterative size factor fitting' in scverse/PyDESeq2
+2026-12-09 12:41:55 | 🔹 tiankongdeguiji performed PullRequestReviewCommentEvent on alibaba/TorchEasyRec
+2026-12-09 12:37:38 | 🔹 rtp-llm-review-bot performed PullRequestReviewCommentEvent on alibaba/rtp-llm
+2026-12-09 12:29:28 | 💬 codecov created issue 'build(deps): bump the pre-commit group with 2 updates' in scverse/spatialdata
+2026-12-09 12:27:50 | 💬 codecov created issue 'build(deps): bump astral-sh/setup-uv from 10.4.0 to 10.4.1 in the actions-deps group' in scverse/spatialdata
+2026-12-09 12:23:47 | 🔀 dependabot labeled PR in scverse/spatialdata
+2026-12-09 12:23:47 | 🔀 dependabot labeled PR in scverse/spatialdata
+2026-12-09 12:23:47 | 🔀 dependabot labeled PR in scverse/spatialdata
+2026-12-09 12:23:47 | 🔀 dependabot labeled PR in scverse/spatialdata
+2026-12-09 12:23:47 | 🔀 dependabot opened PR in scverse/spatialdata
+2026-12-09 12:23:46 | 🔀 dependabot labeled PR in scverse/spatialdata
+2026-12-09 12:23:46 | 🔀 dependabot labeled PR in scverse/spatialdata
+2026-12-09 12:23:45 | 🔀 dependabot labeled PR in scverse/spatialdata
+2026-12-09 12:23:45 | 🔀 dependabot labeled PR in scverse/spatialdata
+2026-12-09 12:23:45 | 🔀 dependabot opened PR in scverse/spatialdata
+2026-12-09 12:18:13 | 🔹 rtp-llm-review-bot performed PullRequestReviewCommentEvent on alibaba/rtp-llm
+2026-12-09 11:39:32 | 🐛 timtreis opened issue in scverse/mantispy: 'Changing MANTISPY_PLOTTING_BACKEND after the first plot has no effect'
+2026-12-09 11:22:11 | 💬 codecov-commenter created issue 'Fix typo in contributing.md' in scverse/pertpy
+2026-12-09 11:11:05 | 🔀 RyanVarghese14 opened PR in scverse/pertpy
+2026-12-09 11:10:30 | 🍴 RyanVarghese14 forked scverse/pertpy
+2026-12-09 11:05:31 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-09 11:05:31 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-09 10:45:49 | 💬 codecov-commenter created issue 'Bump the pre-commit group with 2 updates' in scverse/pertpy
+2026-12-09 10:44:28 | 💬 codecov-commenter created issue 'Bump astral-sh/setup-uv from 10.4.0 to 10.4.1 in the actions-deps group' in scverse/pertpy
+2026-12-09 09:05:20 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-09 07:38:22 | 🔹 timtreis performed PullRequestReviewCommentEvent on scverse/fast-array-utils
+2026-12-09 07:28:41 | ⭐️ MarwaneBourdim starred hwxing3259/mtscvae
+2026-12-09 07:11:39 | 🔹 timtreis performed PullRequestReviewCommentEvent on scverse/fast-array-utils
+2026-12-09 07:11:00 | 🔹 timtreis performed PullRequestReviewCommentEvent on scverse/fast-array-utils
+2026-12-09 06:27:41 | 🔹 claude performed GollumEvent on arco2121/CucuRidu
+2026-12-09 04:58:08 | 🚀 mweinelt pushed to NixOS/infra
+    - [9393f98] (expanded) hydra: update for nixos 26.11
+2026-12-09 03:54:24 | 🚀 mweinelt pushed to NixOS/infra
+    - [3b59bce] (expanded) ofborg: update for nixos 26.11
+2026-12-09 01:42:28 | ⭐️ MarwaneBourdim starred zsteve/referencefitting
+2026-12-09 01:42:22 | ⭐️ MarwaneBourdim starred zsteve/locaTE.jl
+2026-12-09 00:38:36 | 🐛 Zethson reopened issue in scverse/pertpy: 'Mixscape and Mixscale on perturbation signature layer (X_pert)'
+2026-12-08 23:20:28 | 🔀 Zethson labeled PR in scverse/anndata
+2026-12-08 23:20:28 | 🔀 Zethson labeled PR in scverse/anndata
+2026-12-08 23:20:27 | 🔀 Zethson labeled PR in scverse/anndata
+2026-12-08 23:20:27 | 🔀 Zethson labeled PR in scverse/anndata
+2026-12-08 23:20:27 | 🔀 Zethson opened PR in scverse/anndata
+2026-12-08 22:53:02 | 🔀 Zethson labeled PR in scverse/anndata
+2026-12-08 22:51:32 | 🔀 Zethson labeled PR in scverse/anndata
+2026-12-08 22:51:32 | 🔀 Zethson opened PR in scverse/anndata
+2026-12-08 22:41:35 | 🚀 kbhoehn pushed to immcantation/dowser
+    - [913e635] (expanded) filterPartialSeqs bug fix
+2026-12-08 22:24:36 | 🔹 rtp-llm-review-bot performed PullRequestReviewCommentEvent on alibaba/rtp-llm
+2026-12-08 22:04:37 | 🔹 timtreis performed PullRequestReviewCommentEvent on scverse/fast-array-utils
+2026-12-08 21:12:33 | 🔹 timtreis performed PullRequestReviewCommentEvent on scverse/fast-array-utils
+2026-12-08 20:59:07 | 🔹 Zethson performed PullRequestReviewEvent on scverse/scanpy
+2026-12-08 20:55:46 | 🐛 Zethson closed issue in scverse/pertpy: 'Mixscape and Mixscale on perturbation signature layer (X_pert)'
+2026-12-08 20:55:42 | 🔀 Zethson merged PR in scverse/pertpy
+2026-12-08 20:38:32 | 🔀 Zethson opened PR in scverse/pertpy
+2026-12-08 20:37:53 | 🔀 Zethson merged PR in scverse/pertpy-tutorials
+2026-12-08 20:37:36 | 🔀 Zethson opened PR in scverse/pertpy-tutorials
+2026-12-08 20:37:26 | 🔹 Zethson performed PullRequestReviewEvent on scverse/scanpy
+2026-12-08 20:32:30 | 🐛 Zethson closed issue in scverse/pertpy: 'Integration Testing CI Test Failure on python 3.14 with prerelease dependencies'
+2026-12-08 20:30:40 | 💬 Zethson created issue 'Mixscape and Mixscale on perturbation signature layer (X_pert)' in scverse/pertpy
+2026-12-08 20:29:25 | 🐛 Zethson assigned issue in scverse/pertpy: 'Mixscape and Mixscale on perturbation signature layer (X_pert)'
+2026-12-08 20:13:36 | ⭐️ cvduffy starred Lotfollahi-lab/SIGMMA
+2026-12-08 20:13:36 | ⭐️ cvduffy starred Lotfollahi-lab/SIGMMA
+2026-12-08 20:12:56 | ⭐️ cvduffy starred Lotfollahi-lab/MUSS_neurips26
+2026-12-08 20:12:56 | ⭐️ cvduffy starred Lotfollahi-lab/MUSS_neurips26
+2026-12-08 19:40:43 | 🐛 Zethson labeled issue in scverse/pertpy: 'Mixscape and Mixscale on perturbation signature layer (X_pert)'
+2026-12-08 19:40:43 | 🐛 Zethson unlabeled issue in scverse/pertpy: 'Mixscape and Mixscale on perturbation signature layer (X_pert)'
+2026-12-08 19:40:27 | 🐛 Zethson unlabeled issue in scverse/pertpy: 'Mixscape and Mixscale on perturbation signature layer (X_pert)'
+2026-12-08 16:30:15 | ⭐️ okunator starred Lotfollahi-lab/MUSS_neurips26
+2026-12-08 16:22:24 | ⭐️ Zethson starred scverse/irlba
+2026-12-08 16:17:56 | ⭐️ LouChen-med starred bowang-lab/scGPT
+2026-12-08 16:17:56 | ⭐️ LouChen-med starred bowang-lab/scGPT
+2026-12-08 15:02:45 | ⭐️ xiaomin-D starred MiniMax-AI/MFlashKV
+2026-12-08 10:54:25 | 🆕 Mic92 created branch 'fix-ci-6032' at Mic92/dotfiles
+2026-12-08 10:53:36 | 🚀 Mic92 pushed to Mic92/nixpkgs
+    - [43ecf15] (expanded) iets: 0.3.0 -> 0.4.1
+2026-12-08 06:05:51 | 🚀 Mic92 pushed to numtide/iets
+    - [49fe200] (expanded) cachefs: open a lock file past a pending delete on Windows
+2026-12-08 05:58:11 | ⭐️ its-peih starred bowang-lab/scGPT
+2026-12-08 05:11:57 | 🚀 torvalds pushed to torvalds/linux
+    - [36727e3] (expanded) myri10ge: fix arm64 build error
+2026-12-08 00:13:33 | 🆕 dependabot created branch 'dependabot/pip/docs/pymdown-extensions-11.0.1' at immcantation/dowser
+2026-12-08 00:07:21 | 🚀 torvalds pushed to torvalds/linux
+    - [13781ef] (expanded) ath10: set 'hw_restart_disconnect' for qca6174 hw3.2

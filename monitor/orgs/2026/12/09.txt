@@ -1,0 +1,33 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-09 04:56:43 | 🔀 joshua-gould merged PR in Genentech/scallops
+2026-12-09 03:51:00 | 💬 biona001 created issue 'Add dasatinib to vignette' in Genentech/susieLMM
+2026-12-09 03:47:36 | 🔀 joshua-gould opened PR in Genentech/scallops
+2026-12-09 03:41:42 | 🔀 biona001 closed PR in Genentech/susieLMM
+2026-12-09 03:11:39 | 🔀 biona001 opened PR in Genentech/susieLMM
+2026-12-09 01:06:43 | 🍴 YijieK forked Genentech/regLM
+2026-12-08 23:19:14 | ⭐️ r00tnomade starred bowang-lab/ecg-fm
+2026-12-08 20:13:36 | ⭐️ cvduffy starred Lotfollahi-lab/SIGMMA
+2026-12-08 20:12:56 | ⭐️ cvduffy starred Lotfollahi-lab/MUSS_neurips26
+2026-12-08 19:32:13 | ⭐️ cvduffy starred Genentech/phase1b
+2026-12-08 18:14:01 | 🍴 Schaudge forked bowang-lab/BioReason-Pro
+2026-12-08 16:46:36 | ⭐️ gongjunling starred bowang-lab/U-Mamba
+2026-12-08 16:40:36 | 🚀 Antonio-Nappi pushed to theislab/cellink
+    - [d5fe6a9] (expanded) Merge branch 'feature/skat-with-covariates' into tutorial/biological_example
+2026-12-08 16:40:17 | 🚀 Antonio-Nappi pushed to theislab/cellink
+    - [f960c00] (expanded) test(resolver): drop the removed X= argument from the Skat HiData test
+2026-12-08 16:30:15 | ⭐️ okunator starred Lotfollahi-lab/MUSS_neurips26
+2026-12-08 16:17:56 | ⭐️ LouChen-med starred bowang-lab/scGPT
+2026-12-08 10:40:06 | 🚀 aboyounp-gne pushed to Genentech/DuckDBArray
+    - [9b37888] (expanded) DuckDBArray 1.0.7: keep a stored NA in matrix products, read unlabeled integer keys
+2026-12-08 10:32:55 | 💬 aboyounp-gne created issue 'keep stored na in matrix products' in Genentech/DuckDBArray
+2026-12-08 05:58:11 | ⭐️ its-peih starred bowang-lab/scGPT
+2026-12-08 04:02:56 | 🚀 aboyounp-gne pushed to Genentech/BiocDuckDB
+    - [c19cff7] (expanded) BiocDuckDB 1.0.8: record fillValue on a coord_array resource
+2026-12-08 03:57:20 | 🚀 sebastianbirk pushed to Lotfollahi-lab/terra-reproducibility
+    - [5d30c0b] (expanded) xhs1022 evaluation: datasets tokenized with the statistics of other files
+2026-12-08 03:57:18 | 🚀 sebastianbirk pushed to Lotfollahi-lab/terra-reproducibility
+    - [9318376] (expanded) FARM_minicorpus.md: the 54-row submission first; tiger check before removal; recovery lines
+2026-12-08 03:57:16 | 🆕 sebastianbirk created branch 'exp/minicorpus-file-statistics' at Lotfollahi-lab/terra
+2026-12-08 03:41:00 | 🚀 aboyounp-gne pushed to Genentech/BiocDuckDB
+    - [a481bad] (expanded) BiocDuckDB 1.1.8: record fillValue on a coord_array resource
