@@ -1,0 +1,120 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-10 17:07:19 | ⭐️ zijun-wei starred alibaba/skill-up
+2026-12-10 17:07:02 | 🍴 GeertvanGeest forked roloff0000/GenomesToAction
+2026-12-10 17:06:31 | 💬 chatgpt-codex-connector created issue ' align cache reclamation defaults' in alibaba/tair-kvcache
+2026-12-10 17:06:22 | 🔀 rtp-llm-review-bot unlabeled PR in alibaba/rtp-llm
+2026-12-10 17:06:20 | 🔀 lucky-zzz opened PR in alibaba/tair-kvcache
+2026-12-10 17:06:11 | 🔹 WelkinNi performed PullRequestReviewEvent on alibaba/TorchEasyRec
+2026-12-10 17:06:01 | ⭐️ milktree0330 starred alibaba/dify
+2026-12-10 17:05:31 | ⭐️ jeremy-gibrat starred alibaba/open-code-review
+2026-12-10 17:05:25 | ⭐️ Ada9io starred alibaba/gc-moe
+2026-12-10 17:04:52 | ⭐️ domonnss starred alibaba/gc-moe
+2026-12-10 17:04:09 | 🔀 rtp-llm-review-bot labeled PR in alibaba/rtp-llm
+2026-12-10 17:03:58 | 🐛 sipercai opened issue in alibaba/loongsuite-pilot: 'bug: idle collectors repeatedly rewrite the shared checkpoint'
+2026-12-10 17:03:21 | 🔀 sipercai opened PR in alibaba/loongsuite-pilot
+2026-12-10 17:03:20 | 🐛 sipercai labeled issue in alibaba/loongsuite-pilot: 'bug: idle collectors repeatedly rewrite the shared checkpoint'
+2026-12-10 17:02:58 | 🔀 dingxiaobo merged PR in alibaba/DataX
+2026-12-10 17:02:45 | ⭐️ Sam404s starred alibaba/lumenx
+2026-12-10 17:02:05 | 🔹 xiqi-lq performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-10 17:01:48 | 🔀 BenjaminDEMAILLE merged PR in scverse/rustar-aligner
+2026-12-10 17:00:52 | 🔹 xiqi-lq performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-10 17:00:50 | ⭐️ sunshinecxl starred alibaba/gc-moe
+2026-12-10 16:59:51 | 🔹 xiqi-lq performed PullRequestReviewEvent on alibaba/rtp-llm
+2026-12-10 16:59:40 | 🐛 ValiantDiligent closed issue in alibaba/MNN: 'Support of LFM3 model in Android app'
+2026-12-10 16:59:28 | 💬 ValiantDiligent created issue 'Support of LFM3 model in Android app' in alibaba/MNN
+2026-12-10 16:59:22 | 🐛 chickenlj closed issue in alibaba/spring-ai-alibaba: '[BUG] VersionedMemorySaver returns a live view of saved version IDs'
+2026-12-10 16:59:20 | 🔀 chengqiangrd merged PR in alibaba/spring-ai-alibaba
+2026-12-10 16:49:08 | 💬 flying-sheep created issue 'feat: `sc.tl.markers` and `sc.pp.de.deseq2`' in scverse/scanpy
+2026-12-10 16:41:44 | 🔀 dependabot merged PR in scverse/scanpy
+2026-12-10 16:40:44 | 🔀 dependabot merged PR in scverse/cupy-stubs
+2026-12-10 16:40:44 | 🔀 dependabot merged PR in scverse/anndata
+2026-12-10 16:40:39 | 🔀 dependabot merged PR in scverse/cupy-stubs
+2026-12-10 16:40:39 | 🔀 dependabot merged PR in scverse/scanpy
+2026-12-10 16:40:39 | 🔀 dependabot merged PR in scverse/anndata
+2026-12-10 16:28:34 | 🍴 lhhunghimself forked macs3-project/MACS
+2026-12-10 16:27:34 | 💬 codecov created issue 'Keep point transformations independent in derived frames' in scverse/spatialdata
+2026-12-10 16:24:02 | 🔀 Sizerta opened PR in scverse/spatialdata
+2026-12-10 16:19:24 | 💬 read-the-docs-community created issue 'Feat/1446 json reporting' in stjude-rust-labs/sprocket
+2026-12-10 16:17:19 | 🔀 Aryan1718 opened PR in stjude-rust-labs/sprocket
+2026-12-10 16:12:58 | 🔀 BenjaminDEMAILLE merged PR in scverse/rustar-aligner
+2026-12-10 15:54:42 | 🔹 claude performed GollumEvent on devlinjunker/train-robber
+2026-12-10 15:54:42 | 🔹 claude performed GollumEvent on devlinjunker/train-robber
+2026-12-10 14:22:29 | 🔀 sokrypton merged PR in sokrypton/localfold
+2026-12-10 14:17:51 | 🔀 sokrypton merged PR in sokrypton/colabfold-metal
+2026-12-10 14:13:37 | 💬 sokrypton created issue 'af3: summary chain_ids one entry per chain' in sokrypton/colabfold-metal
+2026-12-10 14:13:36 | 💬 sokrypton created issue 'Featuriser: catch up with colabfold-cpp f7a6a02' in sokrypton/localfold
+2026-12-10 13:49:04 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-10 13:48:55 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-10 13:48:49 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-10 13:48:20 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-10 13:48:17 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-10 13:48:05 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-10 13:47:56 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-10 13:34:33 | 🔀 dependabot labeled PR in scverse/cupy-stubs
+2026-12-10 13:34:33 | 🔀 dependabot labeled PR in scverse/cupy-stubs
+2026-12-10 13:34:33 | 🔀 dependabot labeled PR in scverse/cupy-stubs
+2026-12-10 13:34:33 | 🔀 dependabot labeled PR in scverse/cupy-stubs
+2026-12-10 13:34:33 | 🔀 dependabot opened PR in scverse/cupy-stubs
+2026-12-10 13:34:22 | 🔀 dependabot labeled PR in scverse/cupy-stubs
+2026-12-10 13:34:22 | 🔀 dependabot labeled PR in scverse/cupy-stubs
+2026-12-10 13:34:22 | 🔀 dependabot opened PR in scverse/cupy-stubs
+2026-12-10 13:26:22 | 🔀 BenjaminDEMAILLE merged PR in scverse/rustar-aligner
+2026-12-10 13:19:29 | 💬 Psy-Fer created issue 'Streamed FASTQ input: refuse two-pass, make cut streams fail' in scverse/rustar-aligner
+2026-12-10 13:02:08 | 🔀 BenjaminDEMAILLE merged PR in scverse/rustar-aligner
+2026-12-10 12:42:37 | 🔀 BenjaminDEMAILLE merged PR in scverse/rustar-aligner
+2026-12-10 12:29:08 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/material-file-encryptor
+2026-12-10 12:29:08 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/material-file-encryptor
+2026-12-10 12:01:27 | 🔀 BenjaminDEMAILLE merged PR in scverse/rustar-aligner
+2026-12-10 11:36:44 | 💬 dbdimitrov created issue 'bivariate: parallelize permutation p-values (n_jobs)' in scverse/liana
+2026-12-10 11:26:00 | 💬 codecov created issue 'test: bump the pre-commit group with 2 updates' in scverse/scanpy
+2026-12-10 11:25:47 | 💬 codecov created issue 'ci: bump astral-sh/setup-uv from 10.4.0 to 10.4.2 in the actions-deps group' in scverse/scanpy
+2026-12-10 11:25:39 | 💬 codecov-commenter created issue 'Bump astral-sh/setup-uv from 10.4.0 to 10.4.2 in the actions-deps group' in scverse/zarr-kvikio
+2026-12-10 09:11:00 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-10 08:16:51 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-10 07:14:04 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/BambuStudio
+2026-12-10 06:13:17 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-10 04:49:35 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/BambuStudio
+2026-12-10 04:03:59 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-10 04:02:41 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-10 02:27:02 | 🔹 claude performed GollumEvent on nickberardi/familyfi
+2026-12-10 02:26:41 | 🚀 sokrypton pushed to sokrypton/colabfold-metal
+    - [2c7a40c] (expanded) cpp at colabfold-cpp d33930c; a failed output write ends the job naming its path; the M2's log
+2026-12-10 02:18:20 | 🚀 sokrypton pushed to sokrypton/colabfold-metal
+    - [2c7a40c] (expanded) cpp at colabfold-cpp d33930c; a failed output write ends the job naming its path; the M2's log
+2026-12-10 01:53:18 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-10 01:40:13 | 🚀 sokrypton pushed to sokrypton/localfold
+    - [8f9fd0a] (expanded) templates: an atom at occupancy 0 is still a template atom, as AlphaFold 3 has it (colabfold-cpp#3)
+2026-12-09 23:02:34 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-09 22:23:06 | 🔹 claude performed GollumEvent on anti43/openyabs
+2026-12-09 21:31:47 | ⭐️ xinghao-1210 starred Lotfollahi-lab/MUSS_neurips26
+2026-12-09 21:31:47 | ⭐️ xinghao-1210 starred Lotfollahi-lab/MUSS_neurips26
+2026-12-09 20:38:15 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-09 19:45:48 | 🚀 sokrypton pushed to sokrypton/localfold
+    - [ec67b39] (expanded) metal: stays at e186c86 until its template-mask change (fix/template-chains dee103a) is built and gated on a Mac
+2026-12-09 16:13:25 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-09 16:05:23 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-09 16:04:46 | 🔹 ssnn-airr performed DeleteEvent on immcantation/immcantation
+2026-12-09 16:03:51 | 🚀 ssnn-airr pushed to immcantation/immcantation
+    - [0b2db3c] (expanded) bump enchantr to 0.1.26 in suite
+2026-12-09 08:57:19 | 🚀 mweinelt pushed to NixOS/infra
+    - [2375a73] (expanded) non-critical-infra: remove redundant worker_processes in nginx configs
+2026-12-09 08:06:26 | 🚀 mweinelt pushed to NixOS/infra
+    - [97cb88b] (expanded) Merge pull request #1327 from NixOS/nixos-26.11
+2026-12-09 07:28:41 | ⭐️ MarwaneBourdim starred hwxing3259/mtscvae
+2026-12-09 06:24:25 | 🚀 sokrypton pushed to sokrypton/localfold
+    - [01c7f25] (expanded) wheel.yml: the macOS wheel on macos-latest - GitHub no longer runs macos-14 ('not supported'), which cancelled v0.1.1's Mac build and so its publish
+2026-12-09 06:13:59 | 🚀 lucidrains pushed to lucidrains/direct-evolution-together
+    - [4606d8b] (expanded) have Neon put in a fix for the simulating candidates freezing on mobile focus
+2026-12-09 06:07:23 | 🚀 sokrypton pushed to sokrypton/localfold
+    - [bda7b57] (expanded) cuda/ at colabfold-cuda e219f8b: ESMFold2.1's T4 limits in its README
+2026-12-09 04:29:40 | 🔹 mjsteinbaugh performed DeleteEvent on bioconda/bioconda-recipes
+2026-12-09 03:39:09 | 🆕 mweinelt created branch 'nixos-26.11' at NixOS/ofborg
+2026-12-09 03:17:52 | 🚀 sokrypton pushed to sokrypton/colabfold-metal
+    - [abac309] (expanded) af3: deep alignments built and checked on an M2 - the MSA transition blocked, the fit check measured; OpenDDE's structural bias in every diffusion block, the MSA depth from the dialect
+2026-12-09 02:49:46 | 🚀 lucidrains pushed to lucidrains/SEA-pytorch
+    - [ae88116] (expanded) allow for testing pusht3d
+2026-12-09 02:06:04 | 🚀 torvalds pushed to torvalds/linux
+    - [a881f0a] (expanded) Merge tag 'erofs-for-7.4-rc7-fixes' of git://git.kernel.org/pub/scm/linux/kernel/git/xiang/erofs
+2026-12-09 01:42:28 | ⭐️ MarwaneBourdim starred zsteve/referencefitting
+2026-12-09 01:42:22 | ⭐️ MarwaneBourdim starred zsteve/locaTE.jl

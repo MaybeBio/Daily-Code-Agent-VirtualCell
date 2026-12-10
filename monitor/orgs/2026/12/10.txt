@@ -1,0 +1,63 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-10 16:41:27 | 🔀 dependabot merged PR in theislab/anndata2ri
+2026-12-10 16:40:39 | 🔀 dependabot merged PR in theislab/anndata2ri
+2026-12-10 16:38:48 | ⭐️ YongjieT starred theislab/cellink
+2026-12-10 16:35:40 | 🍴 hwl26 forked bowang-lab/CryoDINO
+2026-12-10 15:26:41 | ⭐️ zyllifeworld starred theislab/cellink
+2026-12-10 15:26:37 | ⭐️ zyllifeworld starred theislab/hidata
+2026-12-10 14:47:39 | ⭐️ Antidington starred theislab/cellink
+2026-12-10 14:21:58 | ⭐️ grpinto starred theislab/hidata
+2026-12-10 13:29:22 | 🔀 danielinteractive merged PR in Genentech/jmpost
+2026-12-10 12:44:13 | 🔀 dependabot labeled PR in theislab/anndata2ri
+2026-12-10 12:44:13 | 🔀 dependabot labeled PR in theislab/anndata2ri
+2026-12-10 12:44:13 | 🔀 dependabot opened PR in theislab/anndata2ri
+2026-12-10 12:42:04 | 🔀 dependabot labeled PR in theislab/anndata2ri
+2026-12-10 12:42:04 | 🔀 dependabot labeled PR in theislab/anndata2ri
+2026-12-10 12:42:03 | 🔀 dependabot labeled PR in theislab/anndata2ri
+2026-12-10 12:42:03 | 🔀 dependabot labeled PR in theislab/anndata2ri
+2026-12-10 12:42:03 | 🔀 dependabot opened PR in theislab/anndata2ri
+2026-12-10 12:05:04 | 🔀 aynemoon opened PR in theislab/cellink
+2026-12-10 10:33:46 | ⭐️ hwl26 starred bowang-lab/CryoDINO
+2026-12-10 09:53:33 | ⭐️ th86 starred theislab/cellink
+2026-12-10 09:53:29 | ⭐️ th86 starred theislab/hidata
+2026-12-10 08:21:08 | 🔀 joshua-gould opened PR in Genentech/scallops
+2026-12-10 05:50:13 | ⭐️ khadija-alfqy starred bowang-lab/MedSAM2
+2026-12-10 04:19:18 | ⭐️ rrx2 starred bowang-lab/EchoJEPA
+2026-12-10 03:31:46 | 🔀 biona001 merged PR in Genentech/susieLMM
+2026-12-10 03:29:50 | 🔀 biona001 opened PR in Genentech/susieLMM
+2026-12-10 02:19:35 | 🚀 LArnoldt pushed to theislab/cellink
+    - [548addb] (expanded) Move the unreleased changes under 0.3.0
+2026-12-10 01:24:18 | 🔹 joshua-gould performed DeleteEvent on Genentech/scallops
+2026-12-10 01:24:15 | 🔀 joshua-gould merged PR in Genentech/scallops
+2026-12-10 00:50:47 | 🚀 jan-engelmann pushed to theislab/cellink
+    - [8149844] (expanded) Merge remote-tracking branch 'origin/feature/skat-with-covariates' into tutorial/biological_example
+2026-12-10 00:19:12 | 🔀 joshua-gould opened PR in Genentech/scallops
+2026-12-09 23:36:45 | ⭐️ Falamarcao starred bowang-lab/MedSAM2
+2026-12-09 23:16:20 | ⭐️ nicolay-r starred bowang-lab/MedSAM2
+2026-12-09 21:31:47 | ⭐️ xinghao-1210 starred Lotfollahi-lab/MUSS_neurips26
+2026-12-09 20:11:09 | 🚀 github-actions pushed to theislab/gh-dashboard
+    - [c52ede2] (expanded)  2026-12-09 12:11:07 UTC
+2026-12-09 20:03:33 | 🚀 jan-engelmann pushed to theislab/cellink
+    - [a7a11c0] (expanded) docs(tutorials): StructLMM time per variant from the latest run
+2026-12-09 07:49:54 | 🚀 cgrambow pushed to Genentech/ringer
+    - [9b7abfd] (expanded) Add the checkpoint used for the paper's results
+2026-12-09 07:47:49 | 🚀 selmanozleyen pushed to theislab/boundannbatch
+    - [5aa046f] (expanded) Merge pull request #10 from theislab/remove-missing
+2026-12-09 04:56:44 | 🚀 joshua-gould pushed to Genentech/scallops
+    - [db195f2] (expanded) Merge pull request #319 from Genentech/granularity-heap-flood
+2026-12-09 03:29:45 | 🆕 joshua-gould created branch 'granularity-heap-flood' at Genentech/scallops
+2026-12-09 03:17:05 | 🔹 eroell performed DeleteEvent on theislab/ehrdata
+2026-12-09 03:17:04 | 🚀 eroell pushed to theislab/ehrdata
+    - [cc9b742] (expanded)  pre-commit autoupdate (#375)
+2026-12-09 03:16:35 | 🚀 biona001 pushed to Genentech/susieLMM
+    - [26430fd] (expanded) Show attribution calls and expandable top-gene output
+2026-12-09 03:12:11 | 🚀 eroell pushed to theislab/ehrdata
+    - [7e1d2cb] (expanded) Merge branch 'main' into pre-commit-ci-update-config
+2026-12-09 03:11:32 | 🆕 biona001 created branch 'codex/attribution-dasatinib' at Genentech/susieLMM
+2026-12-09 03:08:05 | 🔹 eroell performed DeleteEvent on theislab/ehrdata
+2026-12-09 02:59:44 | 🚀 eroell pushed to theislab/ehrapy
+    - [ef43395] (expanded) update submodule
+2026-12-09 02:58:48 | 🆕 eroell created branch 'update-ehrdata-submodule' at theislab/ehrapy
+2026-12-09 02:38:23 | 🚀 selmanozleyen pushed to theislab/sckitflow
+    - [4c65d64] (expanded) run the notebook, slow-test and lint workflows on Python 3.13
