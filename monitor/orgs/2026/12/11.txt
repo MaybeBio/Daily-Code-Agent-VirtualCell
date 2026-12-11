@@ -1,0 +1,39 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-11 18:40:28 | ⭐️ Padraig20 starred theislab/cellink
+2026-12-11 17:38:01 | ⭐️ zhipeiemomaqima starred bowang-lab/dsh-medomni
+2026-12-11 17:11:59 | ⭐️ lamdeni starred bowang-lab/MedSAM2
+2026-12-11 17:09:13 | 🍴 lamdeni forked bowang-lab/MedSAM
+2026-12-11 16:52:05 | ⭐️ lamdeni starred bowang-lab/MedSAM
+2026-12-11 16:50:33 | ⭐️ xwyj060520 starred bowang-lab/U-Mamba
+2026-12-11 16:07:31 | 🚀 danielinteractive pushed to Genentech/jmpost
+    - [7ca2877] (expanded) complete docs
+2026-12-11 15:35:01 | 🆕 danielinteractive created branch '446_packaging' at Genentech/jmpost
+2026-12-11 14:56:40 | ⭐️ xwyj060520 starred bowang-lab/scGPT
+2026-12-11 14:28:22 | 🚀 danielinteractive pushed to Genentech/jmpost
+    - [3a3a758] (expanded) custom covariate model and its custom DSLD link worked with the shared C++ adapter.
+2026-12-11 14:10:48 | 🚀 danielinteractive pushed to Genentech/jmpost
+    - [a20bb7c] (expanded) package implementation steps plan
+2026-12-11 11:09:42 | 🚀 danielinteractive pushed to Genentech/jmpost
+    - [661cd41] (expanded) cmdstanr is also an option
+2026-12-11 04:16:25 | 💬 devteamaegis created issue 'Add regression test for source zarr groups in written attrs (#197)' in Genentech/scallops
+2026-12-11 03:23:46 | 🔀 joshua-gould merged PR in Genentech/scallops
+2026-12-11 03:06:00 | ⭐️ amr-185 starred bowang-lab/MedSAM2
+2026-12-11 02:57:59 | 🔀 joshua-gould merged PR in Genentech/scallops
+2026-12-11 02:40:11 | 🔀 joshua-gould opened PR in Genentech/scallops
+2026-12-10 21:51:36 | 🔀 joshua-gould opened PR in Genentech/scallops
+2026-12-10 20:59:26 | 🔀 joshua-gould merged PR in Genentech/scallops
+2026-12-10 20:59:02 | 🔀 devteamaegis merged PR in Genentech/scallops
+2026-12-10 20:02:45 | 🔹 joshua-gould performed PullRequestReviewEvent on Genentech/scallops
+2026-12-10 19:58:18 | 🔀 joshua-gould opened PR in Genentech/scallops
+2026-12-10 18:15:20 | ⭐️ nicolay-r starred bowang-lab/MedSAM
+2026-12-10 18:10:27 | ⭐️ cvduffy starred Genentech/susieLMM
+2026-12-10 16:35:40 | 🍴 hwl26 forked bowang-lab/CryoDINO
+2026-12-10 13:45:18 | 🚀 github-actions pushed to Genentech/jmpost
+    - [1fe7f5e] (expanded) deploy: 1d1962526ee18c3fecb57f65656a461385209ecb
+2026-12-10 10:33:46 | ⭐️ hwl26 starred bowang-lab/CryoDINO
+2026-12-10 08:20:49 | 🆕 joshua-gould created branch 'carryover-correction' at Genentech/scallops
+2026-12-10 05:50:13 | ⭐️ khadija-alfqy starred bowang-lab/MedSAM2
+2026-12-10 04:19:18 | ⭐️ rrx2 starred bowang-lab/EchoJEPA
+2026-12-10 03:31:47 | 🚀 biona001 pushed to Genentech/susieLMM
+    - [a1d30c1] (expanded) Cite bioRxiv preprint in package documentation (#11)

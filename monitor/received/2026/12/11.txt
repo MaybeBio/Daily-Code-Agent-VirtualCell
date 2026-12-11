@@ -1,0 +1,160 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-11 18:43:46 | 🔀 karanb192 merged PR in alibaba/skill-up
+2026-12-11 18:41:16 | ⭐️ sahminrizvi starred alibaba/open-code-review
+2026-12-11 18:32:54 | ⭐️ re54k starred THUDM/AgentBench
+2026-12-11 18:31:27 | 🔀 leelieber2025 merged PR in scverse/ecosystem-packages
+2026-12-11 18:31:11 | 🔀 lihuiba opened PR in alibaba/PhotonLibOS
+2026-12-11 18:24:23 | 🔀 karanb192 merged PR in alibaba/skill-up
+2026-12-11 18:20:48 | 💬 codecov created issue 'Backport PR #4590 on branch 1.13.x (docs: deduplicate uns['hvg'] and fix variances_norm in pp.highly_variable_genes)' in scverse/scanpy
+2026-12-11 18:18:18 | ⭐️ 1363797161 starred alibaba/open-code-review
+2026-12-11 18:17:21 | 🔀 meeseeksmachine opened PR in scverse/scanpy
+2026-12-11 18:17:10 | 🐛 flying-sheep closed issue in scverse/scanpy: '`pp.highly_variable_genes` docs: `uns['hvg']` listed twice, `'seurat_v3_paper'` glued onto `variances_norm`'
+2026-12-11 18:17:08 | 🔀 37chengshan merged PR in scverse/scanpy
+2026-12-11 18:13:07 | ⭐️ plabonnazzia starred alibaba/open-code-review
+2026-12-11 18:11:33 | 🔹 muskanhashim performed PullRequestReviewEvent on scverse/ecosystem-packages
+2026-12-11 18:11:23 | 🔀 Frank1E666 closed PR in alibaba/ROLL
+2026-12-11 18:11:23 | 🔀 Frank1E666 closed PR in alibaba/ROLL
+2026-12-11 18:11:08 | 💬 codecov created issue 'feat(conv): add parallel `to_csc` and `to_csr`' in scverse/fast-array-utils
+2026-12-11 18:10:57 | 🐛 flying-sheep unlabeled issue in scverse/scanpy: 'pp.combat with a categorical covariate builds a singular design matrix and can leave the batch effect in place'
+2026-12-11 18:10:49 | 🐛 flying-sheep closed issue in scverse/scanpy: 'pp.combat with a categorical covariate builds a singular design matrix and can leave the batch effect in place'
+2026-12-11 18:10:44 | 💬 flying-sheep created issue 'pp.combat with a categorical covariate builds a singular design matrix and can leave the batch effect in place' in scverse/scanpy
+2026-12-11 18:10:31 | 🔀 karanb192 merged PR in alibaba/skill-up
+2026-12-11 18:09:31 | 💬 codecov created issue 'build(deps): bump the pre-commit group with 2 updates' in scverse/mudata
+2026-12-11 18:08:55 | 🔹 muskanhashim performed PullRequestReviewEvent on scverse/ecosystem-packages
+2026-12-11 18:06:10 | 💬 codecov created issue 'build(deps): bump astral-sh/setup-uv from 10.4.0 to 10.4.2 in the actions-deps group' in scverse/mudata
+2026-12-11 18:06:06 | 🔀 dependabot labeled PR in scverse/mudata
+2026-12-11 18:06:06 | 🔀 dependabot labeled PR in scverse/mudata
+2026-12-11 18:06:05 | 🔀 dependabot labeled PR in scverse/mudata
+2026-12-11 18:06:05 | 🔀 dependabot labeled PR in scverse/mudata
+2026-12-11 18:06:05 | 🔀 dependabot opened PR in scverse/mudata
+2026-12-11 18:04:51 | 🔀 dependabot opened PR in scverse/mudata
+2026-12-11 18:04:51 | 🔀 dependabot labeled PR in scverse/mudata
+2026-12-11 18:04:51 | 🔀 dependabot labeled PR in scverse/mudata
+2026-12-11 18:04:08 | 🔹 flying-sheep performed PullRequestReviewEvent on scverse/fast-array-utils
+2026-12-11 17:57:20 | 🔹 Cuiyus performed PullRequestReviewEvent on alibaba/zvec
+2026-12-11 17:56:55 | 🔹 flying-sheep performed PullRequestReviewEvent on scverse/fast-array-utils
+2026-12-11 17:56:49 | 🔀 zhourrr merged PR in alibaba/zvec
+2026-12-11 17:55:47 | 🔀 karanb192 merged PR in alibaba/skill-up
+2026-12-11 17:55:37 | 🔹 yangfurong performed PullRequestReviewEvent on alibaba/xquic
+2026-12-11 17:55:35 | 💬 codecov-commenter created issue 'fix: reject non-shortest form UTF-8 in JSONReaderUTF8 string reads' in alibaba/fastjson2
+2026-12-11 17:55:13 | 🔀 lucky-zzz merged PR in alibaba/tair-kvcache
+2026-12-11 17:53:37 | 🔹 iaojnh performed PullRequestReviewEvent on alibaba/zvec
+2026-12-11 17:44:27 | 🔀 flying-sheep labeled PR in scverse/fast-array-utils
+2026-12-11 17:41:13 | 🔹 mweinelt performed PullRequestReviewEvent on NixOS/infra
+2026-12-11 17:38:11 | 🏷️  flying-sheep published release v1.4.0 in scverse/cupy-stubs
+2026-12-11 17:36:31 | 🔀 flying-sheep merged PR in scverse/cupy-stubs
+2026-12-11 17:33:00 | 🐛 flying-sheep closed issue in scverse/cupy-stubs: '*_like creation functions missing from the stubs (zeros_like, ones_like, empty_like, full_like)'
+2026-12-11 17:32:58 | 🔀 flying-sheep merged PR in scverse/cupy-stubs
+2026-12-11 17:30:19 | 🔀 github-actions unlabeled PR in scverse/cupy-stubs
+2026-12-11 17:29:02 | 🔀 github-actions unlabeled PR in scverse/cupy-stubs
+2026-12-11 16:42:38 | ⭐️ manorjust starred stjude-rust-labs/sprocket
+2026-12-11 16:28:44 | 🚀 Mic92 pushed to Mic92/hestia
+    - [b63e385] (expanded) Merge pull request #213 from Mic92/deps-combined
+2026-12-11 16:24:29 | 🚀 zhaochenyang20 pushed to sgl-project/sglang-omni
+    - [30ca197] (expanded) Drop the Cohere ASR v2 unit tests
+2026-12-11 16:16:26 | ⭐️ Zethson starred scientific-python/spatch
+2026-12-11 16:07:27 | 🔹 csoneson performed PullRequestReviewEvent on fmicompbio/SingleMoleculeGenomicsIO
+2026-12-11 16:07:25 | 🔹 csoneson performed PullRequestReviewEvent on fmicompbio/SingleMoleculeGenomicsIO
+2026-12-11 16:04:30 | 🚀 Mic92 pushed to Mic92/hestia
+    - [40276b8] (expanded) dependabot: group updates per ecosystem
+2026-12-11 15:58:57 | 🚀 Mic92 pushed to Mic92/hestia
+    - [d65e941] (expanded) action: add the local-key-names input
+2026-12-11 15:57:54 | 🚀 LTLA pushed to libscran/scranpy
+    - [72ba729] (expanded) Expose default options from the various C++ `*Options` classes. (#97)
+2026-12-11 15:36:23 | 🐛 smorimoto opened issue in hyparam/icebird: '`bucket[N]` transform truncates negative `timestamp_ns` toward zero instead of flooring to microseconds'
+2026-12-11 15:30:23 | 🔹 xqc-xiong performed PullRequestReviewCommentEvent on alibaba/PhotonLibOS
+2026-12-11 15:21:59 | ⭐️ thesephist starred arman-bd/guppylm
+2026-12-11 15:20:53 | 🔹 qoderai performed PullRequestReviewCommentEvent on alibaba/tair-kvcache
+2026-12-11 15:20:23 | 🔹 lihuiba performed PullRequestReviewCommentEvent on alibaba/PhotonLibOS
+2026-12-11 15:20:04 | 🔹 lihuiba performed PullRequestReviewCommentEvent on alibaba/PhotonLibOS
+2026-12-11 15:18:41 | 🔹 lihuiba performed PullRequestReviewCommentEvent on alibaba/PhotonLibOS
+2026-12-11 15:18:37 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-11 15:18:37 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-11 15:18:37 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-11 15:18:37 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-11 15:18:37 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-11 15:18:37 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-11 15:18:36 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-11 15:14:03 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-11 15:12:16 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-11 15:06:35 | 🚀 LTLA pushed to libscran/scranpy
+    - [c8dfe2e] (expanded) skip doc example tests for 3.15 for the time being.
+2026-12-11 14:59:30 | 🚀 LTLA pushed to libscran/scranpy
+    - [5604b8a] (expanded) skip doc example tests for 3.15 for the time being.
+2026-12-11 14:56:40 | ⭐️ xwyj060520 starred bowang-lab/scGPT
+2026-12-11 14:56:40 | ⭐️ xwyj060520 starred bowang-lab/scGPT
+2026-12-11 14:10:35 | 🍴 agarwalvivek29 forked stjude-rust-labs/sprocket
+2026-12-11 13:52:33 | 🚀 LTLA pushed to libscran/scranpy
+    - [6cf2600] (expanded) Yet another attempt to get it to build.
+2026-12-11 13:38:21 | 🚀 github-actions pushed to BiocPy/rds2py
+    - [9ffcbee] (expanded) Deploying to gh-pages from @ BiocPy/rds2py@29f3371344ee55ab1b0b3c72da78089711f5f5af 🚀
+2026-12-11 13:36:16 | 🚀 jkanche pushed to BiocPy/rds2py
+    - [29f3371] (expanded) Fix bug with RSE/SCE where rowdata gets dropped (#83)
+2026-12-11 13:21:11 | 🚀 jkanche pushed to BiocPy/rds2py
+    - [e9a15f9] (expanded) this should be correct
+2026-12-11 13:19:43 | 💬 here-2007 created issue 'feat(test): add a workflow input validation assertion' in stjude-rust-labs/sprocket
+2026-12-11 13:10:50 | ⭐️ slowkow starred AzAvalon/lamelle
+2026-12-11 12:50:34 | 🚀 j-andrews7 pushed to j-andrews7/TS
+    - [fde2dd7] (expanded) feat(decomp): match enemyAddToPropList and specialfxCalcDistSqFromWall
+2026-12-11 12:34:44 | 🚀 j-andrews7 pushed to j-andrews7/TS
+    - [7f0d7df] (expanded) feat(decomp): match enemyOnPad and addhead across all versions
+2026-12-11 11:34:05 | 🚀 j-andrews7 pushed to j-andrews7/TS
+    - [20cb3e6] (expanded) chore(gitignore): ignore CLAUDE.md and .DS_Store
+2026-12-11 11:33:56 | 🆕 j-andrews7 created branch 'match-enemy-addto-lists' at j-andrews7/TS
+2026-12-11 11:23:50 | 💬 crazyhottommy created issue 'GA4 with consent, sampler signup box on posts, llms.txt refresh, remove dead UA tag' in rbind/DivingIntoGeneticsAndGenomics
+2026-12-11 11:23:49 | 🚀 crazyhottommy pushed to rbind/DivingIntoGeneticsAndGenomics
+    - [afd0161] (expanded) Point the first-book line in llms.txt at the course page
+2026-12-11 11:22:05 | 🔀 crazyhottommy opened PR in rbind/DivingIntoGeneticsAndGenomics
+2026-12-11 11:22:03 | 🆕 crazyhottommy created branch 'first-book-links-to-course-page' at rbind/DivingIntoGeneticsAndGenomics
+2026-12-11 11:14:12 | 🚀 nsheff pushed to refgenie/refgenie
+    - [1e16364] (expanded) Avoid ref access during render in BaseModal
+2026-12-11 11:05:59 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-11 11:04:48 | 💬 EperLuo created issue '[TASK: Biology] Budgeted discovery of erythroid RNA-program perturbations' in harbor-framework/terminal-bench-science
+2026-12-11 10:49:42 | 💬 EperLuo created issue '[TASK: Biology] Predict hematopoietic descendant compositions from RNA snapshots' in harbor-framework/terminal-bench-science
+2026-12-11 10:49:01 | 💬 EperLuo created issue '[TASK: Biology] Ovarian spatial deconvolution and joint CD4/CD8 niche mapping' in harbor-framework/terminal-bench-science
+2026-12-11 10:44:07 | 💬 EperLuo created issue 'Add RNA sister-cell pairing task' in harbor-framework/terminal-bench-science
+2026-12-11 10:08:15 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-11 09:58:10 | 🚀 mjsteinbaugh pushed to acidgenomics/koopa
+    - [1d102d3] (expanded) Improve the spinner emoji
+2026-12-11 08:54:21 | 🚀 mjsteinbaugh pushed to acidgenomics/koopa
+    - [93ceb6e] (expanded) Merge pull request #1251 from acidgenomics/develop
+2026-12-11 05:23:18 | 🔹 Aryan1718 performed PullRequestReviewCommentEvent on stjude-rust-labs/sprocket
+2026-12-11 04:57:13 | 🚀 mweinelt pushed to NixOS/infra
+    - [ebd3c8e] (expanded) Merge pull request #1325 from NixOS/revert-1169-push-upkzlupnqmmn
+2026-12-11 03:41:02 | 🚀 vjcitn pushed to vjcitn/spatialDataJourneys
+    - [c18723a] (expanded) first draft
+2026-12-11 03:29:00 | 🔹 jkanche performed DeleteEvent on BiocPy/biocutils
+2026-12-11 03:28:33 | 🚀 jkanche pushed to BiocPy/biocutils
+    - [e53ec84] (expanded) Bump actions/setup-python from 6 to 7 (#52)
+2026-12-11 03:26:59 | 🚀 jkanche pushed to BiocPy/biocframe
+    - [da40370] (expanded)  pre-commit autoupdate (#151)
+2026-12-11 02:01:48 | 🔹 a-frantz performed PullRequestReviewCommentEvent on stjude-rust-labs/sprocket
+2026-12-11 01:54:16 | 🔹 a-frantz performed PullRequestReviewCommentEvent on stjude-rust-labs/sprocket
+2026-12-11 00:38:09 | 🚀 torvalds pushed to torvalds/linux
+    - [15e8f96] (expanded) Merge tag 's390-7.4-4' of git://git.kernel.org/pub/scm/linux/kernel/git/s390/linux
+2026-12-11 00:05:10 | 🚀 Zethson pushed to scverse/pertpy
+    - [2cc4893] (expanded) Address scanpy, pandas, seaborn and sklearn deprecations and drop dead compat code (#1247)
+2026-12-11 00:05:10 | 🐛 Zethson closed issue in scverse/pertpy: 'Integration Testing CI Test Failure on python 3.14 with prerelease dependencies'
+2026-12-11 00:05:08 | 🔀 Zethson merged PR in scverse/pertpy
+2026-12-11 00:04:42 | 💬 Zethson created issue 'fix: fall back to the mean dispersion trend when the local regression cannot be fitted' in scverse/PyDESeq2
+2026-12-11 00:01:15 | 🔹 torvalds performed DeleteEvent on torvalds/linux
+2026-12-10 23:16:19 | 🔀 Zethson opened PR in scverse/pertpy
+2026-12-10 22:41:21 | 🔀 Zethson closed PR in scverse/PyDESeq2
+2026-12-10 22:38:36 | 🔀 Zethson opened PR in scverse/PyDESeq2
+2026-12-10 21:04:51 | 🔹 Zethson performed PullRequestReviewEvent on scverse/rustar-aligner
+2026-12-10 18:07:26 | 🔹 Zethson performed PullRequestReviewCommentEvent on scverse/anndata
+2026-12-10 18:07:08 | 🔹 Zethson performed PullRequestReviewCommentEvent on scverse/anndata
+2026-12-10 16:28:34 | 🍴 lhhunghimself forked macs3-project/MACS
+2026-12-10 14:28:50 | 🚀 LTLA pushed to libscran/scranpy
+    - [501cf57] (expanded) Bring score_markers online.
+2026-12-10 09:17:22 | 🚀 sokrypton pushed to sokrypton/colabfold-jax
+    - [d6e2208] (expanded) featurise: name the chain when its alignment's query or row width is wrong
+2026-12-10 05:10:15 | 🚀 torvalds pushed to torvalds/linux
+    - [a05103f] (expanded) Merge tag 'xsa544-tag' of git://git.kernel.org/pub/scm/linux/kernel/git/xen/tip
+2026-12-10 05:07:14 | 🔹 schristley performed DeleteEvent on airr-community/airr-standards
+2026-12-10 05:07:06 | 🚀 schristley pushed to airr-community/airr-standards
+    - [6c9bbe9] (expanded) add class identifier (#890)
+2026-12-10 04:40:48 | 🔹 schristley performed DeleteEvent on airr-community/airr-standards
+2026-12-10 04:09:05 | 🚀 schristley pushed to airr-community/airr-standards
+    - [ec6b148] (expanded) Update python
