@@ -1,0 +1,329 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257816,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "Svenzhan",
+      "ccchen129",
+      "hy08250816",
+      "pokereva",
+      "rezian33"
+    ],
+    "event": "star",
+    "stars": 59330,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/canal",
+    "who": [
+      "Jayzbao",
+      "luboyan6"
+    ],
+    "event": "star",
+    "stars": 29752,
+    "language": "Java",
+    "description": "阿里巴巴 MySQL binlog 增量订阅&消费组件 ",
+    "url": "https://github.com/alibaba/canal"
+  },
+  {
+    "full_name": "alibaba/zvec",
+    "who": [
+      "rezian33"
+    ],
+    "event": "star",
+    "stars": 16343,
+    "language": "C++",
+    "description": "A lightweight, lightning-fast, in-process vector database",
+    "url": "https://github.com/alibaba/zvec"
+  },
+  {
+    "full_name": "alibaba/AliSQL",
+    "who": [
+      "rezian33"
+    ],
+    "event": "star",
+    "stars": 5995,
+    "language": "C++",
+    "description": "AliSQL is a MySQL branch originated from Alibaba Group. Fetch document from Release Notes at bottom.",
+    "url": "https://github.com/alibaba/AliSQL"
+  },
+  {
+    "full_name": "scverse/scvi-tools",
+    "who": [
+      "ori-kron-wis"
+    ],
+    "event": "issue",
+    "stars": 1743,
+    "language": "Python",
+    "description": "Deep probabilistic analysis of single-cell and spatial omics data",
+    "url": "https://github.com/scverse/scvi-tools"
+  },
+  {
+    "full_name": "bowang-lab/scGPT",
+    "who": [
+      "gmorso"
+    ],
+    "event": "star",
+    "stars": 1689,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/bowang-lab/scGPT"
+  },
+  {
+    "full_name": "harbor-framework/terminal-bench-science",
+    "who": [
+      "EperLuo"
+    ],
+    "event": "issue",
+    "stars": 1034,
+    "language": "Python",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/harbor-framework/terminal-bench-science"
+  },
+  {
+    "full_name": "scverse/PyDESeq2",
+    "who": [
+      "codecov-commenter",
+      "dependabot"
+    ],
+    "event": "mixed",
+    "stars": 774,
+    "language": "Python",
+    "description": "A Python implementation of the DESeq2 pipeline.",
+    "url": "https://github.com/scverse/PyDESeq2"
+  },
+  {
+    "full_name": "OmicsML/awesome-foundation-model-single-cell-papers",
+    "who": [
+      "xfchen0912"
+    ],
+    "event": "star",
+    "stars": 617,
+    "language": "",
+    "description": "",
+    "url": "https://github.com/OmicsML/awesome-foundation-model-single-cell-papers"
+  },
+  {
+    "full_name": "scverse/spatialdata",
+    "who": [
+      "aelde",
+      "codecov"
+    ],
+    "event": "mixed",
+    "stars": 413,
+    "language": "Python",
+    "description": "An open and interoperable data framework for spatial omics data",
+    "url": "https://github.com/scverse/spatialdata"
+  },
+  {
+    "full_name": "stjude-rust-labs/sprocket",
+    "who": [
+      "claymcleod"
+    ],
+    "event": "pr",
+    "stars": 223,
+    "language": "Rust",
+    "description": "A bioinformatics workflow engine built on top of the Workflow Description Language (WDL).",
+    "url": "https://github.com/stjude-rust-labs/sprocket"
+  },
+  {
+    "full_name": "sokrypton/colabfold-cuda",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "push",
+    "stars": 150,
+    "language": "Cuda",
+    "description": "LocalFold's native CUDA ports (AF2, the AF3 lineage, ESMFold2, BioEmu2, RFD4-Proteina) and their training, standalone",
+    "url": "https://github.com/sokrypton/colabfold-cuda"
+  },
+  {
+    "full_name": "Nanostring-Biostats/CosMx-Analysis-Scratch-Space",
+    "who": [
+      "lidanwu"
+    ],
+    "event": "mixed",
+    "stars": 121,
+    "language": "HTML",
+    "description": "This repository is an exploratory resource to accelerate opensource analysis of CosMx® Spatial Molecular Imager (SMI) data. Contained here are and writeups and vignettes addressing a variety of topics discussed when analyzing single-cell spatial data.",
+    "url": "https://github.com/Nanostring-Biostats/CosMx-Analysis-Scratch-Space"
+  },
+  {
+    "full_name": "scverse/rustar-aligner",
+    "who": [
+      "ewels"
+    ],
+    "event": "pr",
+    "stars": 100,
+    "language": "Rust",
+    "description": "A rust implementation of STAR",
+    "url": "https://github.com/scverse/rustar-aligner"
+  },
+  {
+    "full_name": "scverse/ecosystem-packages",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 43,
+    "language": "Python",
+    "description": "Registry for scverse ecosystem packages",
+    "url": "https://github.com/scverse/ecosystem-packages"
+  },
+  {
+    "full_name": "Lotfollahi-lab/Perturbgen",
+    "who": [
+      "dbw2766"
+    ],
+    "event": "fork",
+    "stars": 37,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Lotfollahi-lab/Perturbgen"
+  },
+  {
+    "full_name": "weili-lab/scMAGeCK",
+    "who": [
+      "Copilot",
+      "davidliwei"
+    ],
+    "event": "mixed",
+    "stars": 16,
+    "language": "R",
+    "description": "The R Bioconductor package for scMAGeCK.",
+    "url": "https://github.com/weili-lab/scMAGeCK"
+  },
+  {
+    "full_name": "Bioconductor/BiocContributions",
+    "who": [
+      "davidliwei"
+    ],
+    "event": "issue",
+    "stars": 11,
+    "language": "Python",
+    "description": "Bioconductor new package submission using GitHub Actions and R-universe",
+    "url": "https://github.com/Bioconductor/BiocContributions"
+  },
+  {
+    "full_name": "Lotfollahi-lab/MUSS_neurips26",
+    "who": [
+      "shobhitagrawal1"
+    ],
+    "event": "star",
+    "stars": 11,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Lotfollahi-lab/MUSS_neurips26"
+  },
+  {
+    "full_name": "libscran/scranpy",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 11,
+    "language": "Python",
+    "description": "Single-cell data analysis, from C++ to Python",
+    "url": "https://github.com/libscran/scranpy"
+  },
+  {
+    "full_name": "Lotfollahi-lab/terra-reproducibility",
+    "who": [
+      "sebastianbirk"
+    ],
+    "event": "push",
+    "stars": 8,
+    "language": "Jupyter Notebook",
+    "description": "Reproducible analyses for the TERRA manuscript",
+    "url": "https://github.com/Lotfollahi-lab/terra-reproducibility"
+  },
+  {
+    "full_name": "daqifi/daqifi-nyquist-firmware",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 5,
+    "language": "C",
+    "description": "Firmware that runs on DAQiFi Devices",
+    "url": "https://github.com/daqifi/daqifi-nyquist-firmware"
+  },
+  {
+    "full_name": "EyevinnOSC/community",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 3,
+    "language": "",
+    "description": "Open Source Cloud User Documentation and Forum",
+    "url": "https://github.com/EyevinnOSC/community"
+  },
+  {
+    "full_name": "sparkycz1/debcontrol",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 3,
+    "language": "Python",
+    "description": "Self-hosted web app for your Debian, Ubuntu and Proxmox fleet over SSH, no agents: updates with rollback, monitoring, Docker, Lynis security audits, uptime checks and status page, browser terminal, full REST API.",
+    "url": "https://github.com/sparkycz1/debcontrol"
+  },
+  {
+    "full_name": "meryl-beep/wapa-box",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "JavaScript",
+    "description": "wapa-box: a home media server on Jellyfin for Arch Linux, with a USB installer for TV boxes",
+    "url": "https://github.com/meryl-beep/wapa-box"
+  },
+  {
+    "full_name": "ChennyZEN/catch-the-coin-",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "JavaScript",
+    "description": "Browser arcade game: collect coins, dodge the bats. One life only!",
+    "url": "https://github.com/ChennyZEN/catch-the-coin-"
+  },
+  {
+    "full_name": "yuchenwang3/terminal-bench-science",
+    "who": [
+      "yuchenwang3"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/yuchenwang3/terminal-bench-science"
+  },
+  {
+    "full_name": "Hebbe1234/HomeServer",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Hebbe1234/HomeServer"
+  }
+]

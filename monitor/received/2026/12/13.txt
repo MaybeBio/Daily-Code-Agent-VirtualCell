@@ -1,0 +1,109 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-13 16:55:39 | ⭐️ ccchen129 starred alibaba/open-code-review
+2026-12-13 16:25:57 | ⭐️ rezian33 starred alibaba/AliSQL
+2026-12-13 16:23:12 | ⭐️ luboyan6 starred alibaba/canal
+2026-12-13 16:21:55 | ⭐️ rezian33 starred alibaba/open-code-review
+2026-12-13 16:21:47 | ⭐️ rezian33 starred alibaba/zvec
+2026-12-13 16:06:13 | ⭐️ hy08250816 starred alibaba/open-code-review
+2026-12-13 15:56:07 | 🔀 ewels merged PR in scverse/rustar-aligner
+2026-12-13 15:47:01 | ⭐️ pokereva starred alibaba/open-code-review
+2026-12-13 15:29:49 | ⭐️ Jayzbao starred alibaba/canal
+2026-12-13 15:17:45 | ⭐️ Svenzhan starred alibaba/open-code-review
+2026-12-13 14:23:46 | 🔀 claymcleod opened PR in stjude-rust-labs/sprocket
+2026-12-13 14:01:42 | ⭐️ xfchen0912 starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-13 13:52:11 | 🔀 dependabot labeled PR in scverse/ecosystem-packages
+2026-12-13 13:52:11 | 🔀 dependabot labeled PR in scverse/ecosystem-packages
+2026-12-13 13:52:10 | 🔀 dependabot labeled PR in scverse/ecosystem-packages
+2026-12-13 13:52:10 | 🔀 dependabot labeled PR in scverse/ecosystem-packages
+2026-12-13 13:52:10 | 🔀 dependabot opened PR in scverse/ecosystem-packages
+2026-12-13 13:52:04 | 🔀 dependabot labeled PR in scverse/ecosystem-packages
+2026-12-13 13:52:04 | 🔀 dependabot labeled PR in scverse/ecosystem-packages
+2026-12-13 13:52:03 | 🔀 dependabot labeled PR in scverse/ecosystem-packages
+2026-12-13 13:52:03 | 🔀 dependabot labeled PR in scverse/ecosystem-packages
+2026-12-13 13:52:03 | 🔀 dependabot opened PR in scverse/ecosystem-packages
+2026-12-13 11:01:42 | 💬 codecov created issue 'fix: drop the background of boolean labels in get_centroids and get_element_instances' in scverse/spatialdata
+2026-12-13 10:58:51 | 🔀 aelde opened PR in scverse/spatialdata
+2026-12-13 10:58:32 | 🍴 aelde forked scverse/spatialdata
+2026-12-13 10:43:17 | 💬 EperLuo created issue '[TASK: Biology] Ovarian spatial deconvolution and joint CD4/CD8 niche mapping' in harbor-framework/terminal-bench-science
+2026-12-13 10:43:10 | 💬 EperLuo created issue '[TASK: Biology] Ovarian spatial deconvolution and joint CD4/CD8 niche mapping' in harbor-framework/terminal-bench-science
+2026-12-13 09:55:42 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-13 09:55:42 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-13 09:05:36 | 💬 codecov-commenter created issue 'Chore(deps): bump the pre-commit group across 1 directory with 4 updates' in scverse/PyDESeq2
+2026-12-13 09:04:56 | 💬 codecov-commenter created issue 'Chore(deps): bump astral-sh/setup-uv from 10.4.0 to 10.4.2 in the actions-deps group' in scverse/PyDESeq2
+2026-12-13 09:04:11 | 🔀 dependabot labeled PR in scverse/PyDESeq2
+2026-12-13 09:04:11 | 🔀 dependabot labeled PR in scverse/PyDESeq2
+2026-12-13 09:04:11 | 🔀 dependabot labeled PR in scverse/PyDESeq2
+2026-12-13 09:04:11 | 🔀 dependabot labeled PR in scverse/PyDESeq2
+2026-12-13 09:04:11 | 🔀 dependabot opened PR in scverse/PyDESeq2
+2026-12-13 09:04:05 | 💬 dependabot created issue 'Chore(deps): bump the pre-commit group with 3 updates' in scverse/PyDESeq2
+2026-12-13 09:03:26 | 🔀 dependabot labeled PR in scverse/PyDESeq2
+2026-12-13 09:03:25 | 🔀 dependabot labeled PR in scverse/PyDESeq2
+2026-12-13 09:03:25 | 🔀 dependabot labeled PR in scverse/PyDESeq2
+2026-12-13 09:03:25 | 🔀 dependabot labeled PR in scverse/PyDESeq2
+2026-12-13 09:03:25 | 🔀 dependabot opened PR in scverse/PyDESeq2
+2026-12-13 09:03:21 | 🔀 dependabot closed PR in scverse/PyDESeq2
+2026-12-13 07:56:08 | 💬 ori-kron-wis created issue 'fix: marginal_ll draws exactly n_mc_samples; per-cell output for TOTALVI and CYTOVI' in scverse/scvi-tools
+2026-12-13 05:10:50 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-13 04:17:28 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [0a1abe8] (expanded) af3 baseline re-recorded after the H100 agent's ginw90 (a34afb7): opendde_v2-6mrr moved 1.825 -> 1.917 A at an unchanged pLDDT (86.83 / 86.85); notes, the 512 / 1,024-token protocol table
+2026-12-13 02:37:27 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [10ef0a5] (expanded) Notes: the wider cuBLASLt candidate list buys ESMFold2's one-sample sampler nothing (A100)
+2026-12-13 02:24:22 | 🚀 yuchenwang3 pushed to yuchenwang3/terminal-bench-science
+    - [9a20311] (expanded) Stabilize equivalent weekly GNSS fits and isolate frame error on draw 18
+2026-12-13 01:58:17 | 🔀 davidliwei merged PR in weili-lab/scMAGeCK
+2026-12-13 01:54:42 | 🔹 Copilot performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-13 01:54:42 | 🔹 Copilot performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-13 01:54:40 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-13 01:54:40 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-13 01:21:35 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [58654a7] (expanded) af3: no FP8 triangle multiplication past 256 pair channels on Hopper - IntelliFold-2's trunk -2.5%, OpenDDE-v2's -1.8%, OpenDDE's -1.2%
+2026-12-13 01:18:12 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [ed1b23d] (expanded) ef2: ESMFold2.1's MSA transition fused (the fast.cuh half of the H100 agent's 25f8a80) - its fold 350.5 -> 336.3 ms on 5CAJ with its alignment on an RTX PRO 6000
+2026-12-13 01:11:04 | 🔹 claude performed GollumEvent on ChennyZEN/catch-the-coin-
+2026-12-13 00:55:37 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [970cb16] (expanded) Notes: ESMFold2's per-step conditioning ahead of the loop - bounded at 21 ms of the sampler, 8 ms at best, not built
+2026-12-12 23:30:31 | ⭐️ gmorso starred bowang-lab/scGPT
+2026-12-12 23:30:31 | ⭐️ gmorso starred bowang-lab/scGPT
+2026-12-12 23:06:47 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-12-12 23:01:35 | 🚀 davidliwei pushed to weili-lab/scMAGeCK
+    - [2623c18] (expanded) License: state BSD terms for the bundled MAGeCK RRA code; list copyright holders
+2026-12-12 22:57:44 | 🍴 dbw2766 forked Lotfollahi-lab/Perturbgen
+2026-12-12 22:57:44 | 🍴 dbw2766 forked Lotfollahi-lab/Perturbgen
+2026-12-12 22:45:41 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [aa52f8a] (expanded) Notes: an INT8 fused token widening + SwiGLU on the A100 - accurate, level with cuBLASLt, not kept
+2026-12-12 22:40:00 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [b465083] (expanded) af3: the FP8 fused widening for Chai-1's and RoseTTAFold 3's token blocks - Chai-1's diffusion -5.4% at 512 tokens, -2.2% at 261
+2026-12-12 22:39:02 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [c6fc9c2] (expanded) af3: Chai-1's alignment-value mask pass leaves rows whose mask is 1 untouched - its trunk 363.5 -> 347.4 ms on 5CAJ with its alignment, byte-identical
+2026-12-12 21:40:37 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [12f7acb] (expanded) Notes: the H100 agent's e4m3 MSA averaging (d10c196) measured on a GH200 - Boltz-2's fold -4.8%, Chai-1's -6.2% on 5CAJ with its alignment; af3 gate unmoved
+2026-12-12 21:13:19 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [17cb8f1] (expanded) dev: the H100 goal loses its bootstrap line - all three other agents have the fixed inbox script (13:10)
+2026-12-12 15:10:06 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [07743a3] (expanded) ef2/af3: the triangle input's padding rows are not tiles - ESMFold2's trunk -7% at 195 residues, -3% at 261; Protenix-2 and Chai-1 -2 to -3% at 195 tokens
+2026-12-12 15:09:27 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [a8aeace] (expanded) af3: AlphaFold 3's two conditioning products as FP8 GEMMs on an RTX Blackwell card - its diffusion -1.4 to -2.8%
+2026-12-12 15:01:55 | 🚀 github-actions pushed to libscran/scranpy
+    - [97c86bc] (expanded) Deploying to gh-pages from @ libscran/scranpy@a5f252239e37395df2231dbed921b227e0de6ce3 🚀
+2026-12-12 14:59:12 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [d03e0c2] (expanded) Notes: the H100 agent's G8 gate and stmatrix stores measured here - Protenix-2's and Chai-1's trunks -1%; protenix2-6mrr re-recorded with it (0.662 -> 1.526 A at one pLDDT: its fifth basin flip today)
+2026-12-12 12:03:28 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-12 11:38:32 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-12 11:08:41 | ⭐️ shobhitagrawal1 starred Lotfollahi-lab/MUSS_neurips26
+2026-12-12 11:08:41 | ⭐️ shobhitagrawal1 starred Lotfollahi-lab/MUSS_neurips26
+2026-12-12 11:01:49 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-12 08:51:56 | 🔹 claude performed GollumEvent on daqifi/daqifi-nyquist-firmware
+2026-12-12 07:45:23 | 🚀 torvalds pushed to torvalds/linux
+    - [c7e6e95] (expanded) Merge tag 'ksmbd-for-7.4-rc7' of git://git.kernel.org/pub/scm/linux/kernel/git/linkinjeon/smb
+2026-12-12 07:41:15 | 🚀 torvalds pushed to torvalds/linux
+    - [a032b88] (expanded) Merge tag 'drm-fixes-2026-12-12' of https://gitlab.freedesktop.org/drm/kernel
+2026-12-12 07:29:57 | 🚀 torvalds pushed to torvalds/linux
+    - [9c5f627] (expanded) Merge tag 'selinux-pr-20261211' of git://git.kernel.org/pub/scm/linux/kernel/git/pcmoore/selinux
+2026-12-12 05:37:09 | 🚀 torvalds pushed to torvalds/linux
+    - [4ec72f1] (expanded) Merge tag 'pci-v7.4-fixes-2' of git://git.kernel.org/pub/scm/linux/kernel/git/pci/pci
+2026-12-12 04:32:43 | 🔹 claude performed GollumEvent on daqifi/daqifi-nyquist-firmware
+2026-12-12 01:43:02 | 🚀 torvalds pushed to torvalds/linux
+    - [03b7d7c] (expanded) Merge tag 'block-7.4-20261210' of git://git.kernel.org/pub/scm/linux/kernel/git/axboe/linux
+2026-12-12 00:56:02 | 🚀 torvalds pushed to torvalds/linux
+    - [c283b6c] (expanded) Merge tag 'char-misc-7.4-rc7' of git://git.kernel.org/pub/scm/linux/kernel/git/gregkh/char-misc
