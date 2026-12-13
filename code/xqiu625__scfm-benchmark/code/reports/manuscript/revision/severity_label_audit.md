@@ -26,7 +26,7 @@ Combes 池未剔、Wilk/Lee 待并）。
   混合——draw 日状态，非病人结局；y 全 0 不受影响。印证 severity 在该队列为
   draw-level，论文写作时勿当作病人级结局描述。
 
-## 🔴 无法从仓库验证，需查原文 supplement（建议 Task 4 给 claude science）
+## 🔴 无法从仓库验证，需查原文 supplement（建议 Task 4 做外部文献检索）
 
 | 队列 | 我们的 fatal sid | 问题 |
 |---|---|---|
@@ -46,7 +46,7 @@ Combes 池未剔、Wilk/Lee 待并）。
 - **已验证 21/33 fatal sid（64%）**：Ren 9 + Stephenson 8 + Qiu 4，与仓库记录
   100% 一致，零错配。
 - **待验证 12/33**：Schulte-Schrepping 4 + Liu 4 + Bernardes 2 + Combes 2，
-  需用各原文 supplement 关闭（建议作为 Task 4 发给 claude science）。
+  需用各原文 supplement 关闭（建议作为 Task 4 做外部文献检索）。
 - y 的构造逻辑（severity=='fatal'）与跨 draw 一致性：全部通过。
 
 ---

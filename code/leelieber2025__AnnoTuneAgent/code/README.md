@@ -24,7 +24,7 @@ the check result, and the reason.
 ## What is fine-tuned
 
 The current name model is one Q6_K GGUF,
-`Qwen3.5-4B-annotune-v9k-name.Q6_K.gguf`. It is loaded with `-m` and no
+`Qwen3.5-4B-annotune.Q6_K.gguf`. It is loaded with `-m` and no
 LoRA. If that server was started with `--api-key`, set `ANNOTUNE_API_KEY`.
 The same value is sent as a bearer token.
 
@@ -33,15 +33,7 @@ The same value is sent as a bearer token.
 | **name** | Choose a cell-type name from the marker dictionary | Cluster marker evidence and `dictionary_hits` | A name copied from `dictionary_hits` |
 | **check** | A fixed rule, not a model | The proposed name and each candidate's marker measurements | Keep the name, replace it with the one supported candidate, or drop it |
 
-The name model is trained to **copy** a name from `dictionary_hits`, not to
-free-write one. A positive marker supports a type when its log fold change is
-above 0.5 and it is detected in at least 25% of the cluster. A negative
-marker blocks a type only when it is that common and its log fold change is
-at least 1. The proposal stays when at least two markers support it and none
-block it. It is replaced only when it is not supported and exactly one other
-candidate is. Otherwise it is dropped, and the marker score can still name
-the cluster. A name with no marker that passes expression and specificity
-validation is flagged (`no_marker_passed`) instead of being trusted silently.
+The name model copies a name from `dictionary_hits`, or replies `escalate`.
 
 The weights are on the Hugging Face Hub:
 [lieberlee/annotune-qwen3.5-4b-gguf](https://huggingface.co/lieberlee/annotune-qwen3.5-4b-gguf)
@@ -83,7 +75,10 @@ pip install annotuneagent
 ```
 
 Local GGUF models need `pip install 'annotuneagent[models]'`, which installs
-the tokenizer stack (`transformers` and `jinja2`). Optional methods:
+the tokenizer stack (`transformers` and `jinja2`). On Linux (NVIDIA) and
+macOS, `run` starts `llama-server` for you. On Windows, start
+[AnnoTuneLoader](https://github.com/leelieber2025/AnnoTuneLoader) first.
+Without a model, `run` still works from the marker score alone. Optional methods:
 AmbiDose (`denoise=True`, [install](https://github.com/leelieber2025/AmbiDose)),
 scVI and SOLO (`annotuneagent[scvi]`), scFair (`annotuneagent[scfair]`),
 Harmony, and Scanorama. If you select one that is missing, `prepare` prints
@@ -99,6 +94,12 @@ pip install -e ".[dev]"
 ```
 
 ## First run
+
+The steps are: install, `prepare`, `run`, and (optionally) add the name model
+([how to load it](https://github.com/leelieber2025/AnnoTuneAgent/blob/HEAD/docs/tutorials/load_model.ipynb)). Then read
+`adata.obs["annotune_label"]` and the report. The
+[Quickstart](https://github.com/leelieber2025/AnnoTuneAgent/blob/HEAD/docs/quickstart.md) walks through it, and
+[naming rules](https://github.com/leelieber2025/AnnoTuneAgent/blob/HEAD/docs/naming_rules.md) explains how each title is chosen.
 
 `prepare` expects raw integer counts. `run` expects finite, nonnegative,
 library-size-normalized natural log1p expression with Scanpy's
@@ -116,6 +117,8 @@ report = ata.run(adata, "leiden", species="human", subcluster=False)
 directory when there is no h5). Scrublet and SOLO run per sample on those
 filtered counts. `doublet_chip="10k"` (default) uses 0.8% multiplets per
 1,000 recovered cells, and `"20k"` uses 0.4%.
+[docs/tutorials/read_10x_local.ipynb](https://github.com/leelieber2025/AnnoTuneAgent/blob/HEAD/docs/tutorials/read_10x_local.ipynb)
+reads two local 10x samples, one h5 and one mtx, and annotates them.
 
 `geo_info("GSE341410")` lists the samples in a GEO series. `read_geo` then
 downloads the ones you name. `groups` sets `obs["group"]`. Characteristics
@@ -151,7 +154,8 @@ cells. Scores are operational, not probabilities.
 
 The built-in table is `markers.tsv`: human and mouse, each with a
 tissue-agnostic core and organ pages. Tissue rows stay hidden until `tissue`
-matches. Symbols are not translated across species. `evaluate` compares
+names their page. `tissue=["bone", "muscle"]` adds both pages. Symbols are
+not translated across species. `evaluate` compares
 records with a per-cell author label: the reference for a cluster is the
 majority label, a tied majority is left unmatched, and a parent name counts
 as a coarse match.
@@ -168,17 +172,22 @@ annotuneagent \
 requires `--output-h5ad`. The check rule then reads the marker measurements.
 The weights are on the Hugging
 Face Hub: [lieberlee/annotune-qwen3.5-4b-gguf](https://huggingface.co/lieberlee/annotune-qwen3.5-4b-gguf).
-The tokenizer is installed with the package. See
+The tokenizer loader comes from `annotuneagent[models]`. See
 [docs/tutorials/load_model.ipynb](https://github.com/leelieber2025/AnnoTuneAgent/blob/HEAD/docs/tutorials/load_model.ipynb).
+
+For targeted gene panels, pass `targeted_panel=True` to `run()` or use
+`--targeted-panel` in the CLI. This normalizes marker scores by measured
+positive markers (with a minimum denominator of two), including during
+retests and subclustering. The default remains full-panel scoring.
 
 ## Status
 
-**0.1.8 (Alpha).** Import as `import annotuneagent as ata`.
+**0.2.3 (Beta).** Import as `import annotuneagent as ata`.
 
 ## Citation
 
 For the software record, cite the [Zenodo DOI](https://doi.org/10.5281/zenodo.24092828).
-Pin the package version used in the analysis, for example `annotuneagent==0.1.8`.
+Pin the package version used in the analysis, for example `annotuneagent==0.2.3`.
 
 ## License
 

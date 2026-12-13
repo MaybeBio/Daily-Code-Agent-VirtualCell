@@ -1,0 +1,18 @@
+# TexMap reference built from scGPT fine-tune run full_5734617 (10000-cell random downsample of 97419)
+input:
+  counts: query_counts.csv
+  metadata: query_metadata.csv
+  format: csv
+
+reference:
+  embedding: reference_embedding.csv
+  metadata: reference_metadata.csv
+  label_column: cell_type
+  layout: user_embedding
+
+analysis:
+  pathway_sets: tex_pathways.tsv
+
+output:
+  directory: ../../outputs/lcmv_atlas
+  project_name: TexMap CD8 Exhaustion Atlas (LCMV, 7 studies, scGPT)

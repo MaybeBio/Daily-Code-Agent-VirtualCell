@@ -23,6 +23,13 @@ Columns: `pert, gene, cell_line, lfc, padj, label, neg_type, split_1 … split_1
 — `label` is 1 if `gene` is differentially expressed under `pert`; `split_N`
 is one of `train` / `val` / `test` (/ `exclude`, dropped for that fold).
 
+Every perturbation and every gene has exactly two negatives per positive, so the
+positive rate is 1/3 (chance AUPRC 0.333). Negatives are tested non-hits; their
+`lfc` / `padj` are placeholders (0 / 1), so use only `label` for those rows.
+
+Models are selected on validation macro-pert AUPRC, and the headline test metric
+is `macro_pert_auprc` in the summary: AUPRC per test perturbation, averaged.
+
 ## Run
 
 ```bash

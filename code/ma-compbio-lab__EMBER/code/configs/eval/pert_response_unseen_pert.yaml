@@ -44,17 +44,18 @@ hidden_dim: 128
 n_layers: 2
 
 # Training: per fold, every sweep combination is trained with early stopping
-# on validation AUROC and the best-val model is scored on the test set.
+# on validation macro-pert AUPRC (mean per-perturbation AUPRC) and the
+# best-val model is scored on the test set.
 max_epochs: 200
 patience: 10
 tol: 1e-4
 seed: 42
 max_folds: null               # e.g. max_folds=2 runs only the first two folds
-val_selection_criteria: auroc
+val_selection_criteria: macro_pert_auprc   # mean per-perturbation AUPRC on val
 optimizer: adamw
 
 sweep:
-  lr: [1e-2, 1e-3, 1e-4]
+  lr: [1e-2, 1e-3]
   batch_size: [256, 512]
   weight_decay: [0.0, 0.01]
-  dropout: [0.0, 0.1]
+  dropout: [0.1]

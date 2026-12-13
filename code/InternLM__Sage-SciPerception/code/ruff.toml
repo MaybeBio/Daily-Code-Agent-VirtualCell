@@ -1,0 +1,12 @@
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[lint.isort]
+force-sort-within-sections = true
+known-first-party = ["evalkit", "trainkit"]
+
+[lint.per-file-ignores]
+"modeling_projector.py" = ["E501", "B905"]

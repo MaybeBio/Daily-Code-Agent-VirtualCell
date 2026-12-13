@@ -1,0 +1,7 @@
+torch
+safetensors
+huggingface_hub
+numpy
+pandas
+matplotlib
+jupyter

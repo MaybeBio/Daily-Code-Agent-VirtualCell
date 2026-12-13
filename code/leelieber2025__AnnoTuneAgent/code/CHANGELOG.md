@@ -4,6 +4,108 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Name model is `Qwen3.5-4B-annotune.Q6_K.gguf`.
+
+## [0.2.3] - 2026-12-06
+
+### Changed
+
+- Batch `select_marker_panels` into a single `marker_statistics` pass across written labels.
+- Scale local `llama-server` slots (`-np`) and context (`-c`) with `ANNOTUNE_MODEL_WORKERS`, and accept `--abstain-threshold none` on the CLI.
+- Request structured JSON and `logprobs` on OpenAI-compatible chat endpoints, and strip code fences in `parse_decision`.
+- Remove legacy `local_models`, `Decision.markers`, and unused v8/v9 payload helpers; rename matrix organ sniffing to `workflow.sniff_tissues`.
+- Point local-model docs at `annotuneagent[models]` and `~/annotune-models`.
+
+### Fixed
+
+- Omit the `lora` field and cache empty `/lora-adapters` lists when `complete_url` calls a merged GGUF server.
+- Resolve legacy gene aliases in `gene_vote` (including `requires_any`).
+- Guard `load_tokenizer` with a lock under concurrent model workers.
+- Pass `spmatrix=False` to `scipy.io.mmread` when supported.
+
+## [0.2.2] - 2026-12-05
+
+### Changed
+
+- Multithread sparse cluster sums. Columns are split by stored counts, and `OMP_THREAD_LIMIT` caps the threads.
+- Write mature NK T cell when that panel is specific and the NK leads have no `Ncr1` or `KLRF1`.
+- Write immature neutrophil when the model abstains and mature neutrophil genes are absent.
+- Omit closed clusters and unsupported names from `cluster_choices`.
+- Require kNN share 0.75 when two names are supported.
+
+### Fixed
+
+- Keep `abstain_threshold=None` so URL workflows skip calibration.
+- Pass `targeted_panel` through scoring, retests, and subclusters.
+- Resolve gene aliases in marker validation and dotplots.
+
+## [0.2.1] - 2026-12-04
+
+### Changed
+
+- Name model is `Qwen3.5-4B-annotune-v10.2-name.Q6_K.gguf`. The prompt schema stays `v10.1`.
+- `--abstain-threshold` defaults to 0.5. A moderate negative keeps the model name when one marker supports it.
+- `logfc` follows the normalization target. `fit_ranker`, `conformal_quantile`, and `mltools` are removed.
+
+## [0.2.0] - 2026-12-04
+
+### Added
+
+- New `v10.1` name model (`Qwen3.5-4B-annotune-v10.1-name.Q6_K.gguf`), trained on 6,828 clusters across 180 datasets and 283 cell types.
+- `v10.1` name prompt (`maxlen=3072`, compact JSON) with `pct_in`/`pct_out`, `low_pos`, `absent_pos`, `unmeasured_pos`, `neg_high`, and `neg_low`.
+- Multi-page `tissue` input (e.g. `["bone", "muscle"]` or `"bone, muscle"`).
+- Support markers `Bglap2` and `Pth1r` for mouse bone `osteoblast`, and add `immature neutrophil` (`bone` page, `CL:0000582`).
+
+### Changed
+
+- Settlement now trusts model proposals with verified support and respects explicit `escalate` abstentions, with rules acting as guardrails.
+- `check_proposal` filters ambient negative markers (`pct_in - pct_out >= 0.05`) and counts `low_pos` toward `proposal_support`.
+- Lower rule negative-marker score weight from `0.5` to `0.25`, and restrict rule veto on model proposals to severe negatives (`pct_in >= 0.50`, `logfc >= 2.0`) or fewer than two positive markers.
+- Score initial subclusters against all cells, run the `v10.1` model on kept subclusters, and write labeled subclusters when multiple types resolve even if some sibling subclusters remain unlabeled.
+- Expand `cytotoxic_mixture` to catch partial T+NK mixtures (e.g. ~60% T + ~40% NK) without flagging high-CD3 cytotoxic T cells.
+- Replace 2D UMAP hard label copying on blank clusters with read-only high-dimensional kNN neighbor hints.
+- Upgrade package status from Alpha to Beta.
+
+### Fixed
+
+- Replace `MZB1` with `TNFRSF17` in human `plasmacytoid dendritic cell` negative markers, and remove `CTSK`/`Ctsk` from `osteoblast` negative markers.
+- Fix `<40`-cell unanimous check that still referenced the removed `ml` endpoint.
+- Skip `eligible is False` candidates in `_detected_programs` and `_marker_judgment`.
+- Prevent `ribosomal genes only` removal on clusters with a detected dictionary program.
+
+## [0.1.10] - 2026-12-02
+
+### Changed
+
+- `uns["annotune_prep"]` keeps only the settings needed to read the matrix.
+  QC thresholds, per-sample doublet rows, and cell and gene counts stay off
+  the object. `write_h5ad` writes them to `<stem>_annotune_prep.json`.
+
+### Added
+
+- Tutorial `read_10x_local`: reads two local 10x samples (one h5, one mtx)
+  with `read_10x`, runs `prepare` with one batch per sample, then annotates
+  with `run` and splits the labels by sample.
+
+## [0.1.9] - 2026-12-01
+
+### Changed
+
+- `ModelChain` holds the name endpoint only. `--ml-url` and `--ml-adapter`
+  are removed. The check rule still keeps, replaces, or drops the name.
+- A CLI run with `--species` and neither `--types` nor `--hypotheses` uses
+  the built-in dictionary. `--cluster-key` is checked before the input is
+  read. A missing optional package exits 2.
+- Samples that share one GEO condition are reported with a warning.
+  A saved marker dot plot closes its figure.
+- The cluster workflow is the `annotuneagent.workflow` package. The public
+  names also include `attach`, `dictionary_hypotheses`,
+  `hypotheses_from_names`, `marker_names`, `suggest_tissues`,
+  `tissue_pages`, `fit_ranker`, and `conformal_quantile`.
+- Lint runs mypy, and ruff also checks bugbear and pyupgrade.
+
 ## [0.1.8] - 2026-11-20
 
 ### Changed

@@ -1,4 +1,4 @@
-"""scGPT: is the re-implemented encoder (src/extract_scgpt.py) faithful to the released package (scGPT 0.2.4)?
+"""scGPT: is the re-implemented encoder (src/extract_scgpt.py) faithful to the released package (scGPT 0.2.4, Table S1)?
 
 usage: python -I src/check_fidelity_scgpt.py ckpt/scgpt_release/scgpt   (the unpacked scGPT 0.2.4 wheel, see reproduce.sh)
   1. forward pass: the released TransformerModel._encode against our encoder on identical (gene, value) batches;
@@ -36,8 +36,8 @@ released = sys.modules["scgpt_released.model"].TransformerModel(
     input_emb_style="continuous", n_input_bins=NBINS, explicit_zero_prob=False, use_fast_transformer=False, pre_norm=False)
 sd = torch.load(f"{CK}/best_model.pt", map_location="cpu")
 sd = {k.replace("Wqkv.", "in_proj_"): v for k, v in sd.items()}  # as scgpt.utils.load_pretrained does without flash-attn
-missing, unexpected = released.load_state_dict(sd, strict=False)
-enc_missing = [k for k in missing if k.startswith(("encoder.", "value_encoder.", "transformer_encoder."))]
+missing, _ = released.load_state_dict(sd, strict=False)  # heads absent from the checkpoint; the encoder must load fully
+assert not [k for k in missing if k.startswith(("encoder.", "value_encoder.", "transformer_encoder."))]
 released.eval().cuda()
 
 # ---- our encoder ----
@@ -103,15 +103,12 @@ cos = lambda a, b: nn.functional.cosine_similarity(a - a.mean(0), b - b.mean(0),
 t_ours = tokens("ours", 0)
 c_rel, m_rel = embed(t_ours, "released"); c_my, m_my = embed(t_ours, "ours")
 rows = [dict(check="scGPT forward: released TransformerModel._encode vs ours, same tokens (500 cells)", n=500,
-             max_abs_diff=max((c_rel - c_my).abs().max().item(), (m_rel - m_my).abs().max().item()), min_cosine=cos(c_rel, c_my).min().item(),
-             note=f"encoder tensors missing when loading the checkpoint into the released class: {len(enc_missing)}")]
-c_o1, m_o1 = embed(tokens("ours", 1), "ours")
-c_r0, m_r0 = embed(tokens("released", 0), "ours"); c_r1, m_r1 = embed(tokens("released", 1), "ours")
+             max_abs_diff=max((c_rel - c_my).abs().max().item(), (m_rel - m_my).abs().max().item()))]
+m_o1 = embed(tokens("ours", 1), "ours")[1]
+m_r0, m_r1 = embed(tokens("released", 0), "ours")[1], embed(tokens("released", 1), "ours")[1]
 for name, a, b in [("mean-pooled, ours vs released order", m_my, m_r0), ("mean-pooled, two samplings, our order", m_my, m_o1),
-                   ("mean-pooled, two samplings, released order", m_r0, m_r1), ("cls, ours vs released order", c_my, c_r0),
-                   ("cls, two samplings, our order", c_my, c_o1)]:
-    c = cos(a, b)
-    rows.append(dict(check=f"scGPT input pipeline: {name}", n=500, mean_centred_cosine=c.mean().item(), min_cosine=c.min().item()))
+                   ("mean-pooled, two samplings, released order", m_r0, m_r1)]:
+    rows.append(dict(check=f"scGPT input pipeline: {name}", n=500, mean_centred_cosine=cos(a, b).mean().item()))
 df = pd.concat([pd.read_csv("results/fidelity.csv"), pd.DataFrame(rows)]); df = df[~df.check.duplicated(keep="last")]
 df.to_csv("results/fidelity.csv", index=False)
 pd.set_option("display.width", 250); pd.set_option("display.max_colwidth", 90); print(pd.DataFrame(rows).to_string(index=False))

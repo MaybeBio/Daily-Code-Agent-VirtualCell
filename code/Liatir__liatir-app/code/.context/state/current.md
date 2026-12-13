@@ -1,11 +1,39 @@
 # Current project status
 
-Last updated 2026-12-05. This page says where Liatir stands and what comes next. How each piece got
+Last updated 2026-12-10. This page says where Liatir stands and what comes next. How each piece got
 here is in the [status log, July to September 2026](https://github.com/Liatir/liatir-app/blob/HEAD/.context/history/status-log-2026-07-to-2026-09.md)
 and in the plans under `history/`; the readiness of each product area, with its evidence, is in
 [Beta 1 readiness](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/beta-readiness.md).
 
 ## Active implementation
+
+**Pipelines on a server, from the app** — the owner asked for it on 2026-12-08. The app sends a
+pipeline to a Linux server over SSH, the run goes on there with the laptop off, and the Result comes
+back. Implemented: all eight cases of its test, the app on Linux, Windows and macOS against a real
+server, passed on GitHub on 2026-12-09 (run 48216017792, commit `dabc703d`). Released in 1.2.0. See
+[the decision](https://github.com/Liatir/liatir-app/blob/HEAD/.context/decisions/remote-runs.md) and
+[what comes next for the command line](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/command-line-next.md).
+
+**The app's UI tests on every system** — the `App UI tests` workflow (`.github/workflows/ui.yml`),
+started by hand, runs every suite of `npm run test:ui` on GitHub's Linux, Windows and macOS. All
+passed on 2026-12-09 (run 48403343040, commit `9661d8e8`), and the server tests again on all three
+(run 48387414567). On the way they found two faults of the app, both fixed: on Windows the bridge
+reached the sandboxed frames of a page, and on Linux the app could abort under X11.
+
+**The Microsoft Store package, tested** — since 2026-12-09 both workflows also install the app from
+a signed test MSIX and drive that installed copy. Its first run showed 1.1.0's MSIX cannot work on
+Windows: WSL2 cannot reach the Store's install folder, and Windows hid the app's files from every
+other program. Fixed in `2879894a` and passed on the Store package (UI run 48439149246, server run
+48439151771). The owner pastes one justification in Partner Center at the next submission; see
+[the release ledger](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/release-signed-distribution.md#the-windows-decision-microsoft-store-2026-08-20).
+
+**Liatir 1.2.0** — authorized on 2026-12-10 only once every test suite had run, which they did,
+green, at the release revision `b3efc521`; **published for macOS and Linux on 2026-12-10** (GitHub
+release v1.2.0, the update feed, and the Linux package archive); the MSIX is handed to the owner
+for Partner Center. It ships pipelines run on a server, several terminal commands at once, AI
+Models one at a time, and the Store package fixed. By the owner's decision it shipped without a
+real AI Model install on a Mac, which GitHub's free Mac cannot run. Evidence: the
+[1.2.0 release checkpoint](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/release-signed-distribution.md#120-release-checkpoint-2026-12-10).
 
 **Liatir 1.1.0** — authorized and **published for macOS and Linux on 2026-12-05** (GitHub release
 v1.1.0, the update feed, and the first [Linux package archive](https://github.com/Liatir/liatir-app/blob/HEAD/.context/decisions/linux-package-archive.md)
@@ -277,6 +305,38 @@ See the [runtime plan](https://github.com/Liatir/liatir-app/blob/HEAD/.context/s
   AppImage), `dnf` on Fedora and `zypper` on openSUSE, all passing. On a bare
   server the AppImage cannot load `libEGL.so.1`; the guide sends servers to the
   packages.
+- **`--json` on every command, 2026-12-07, not released yet.** The first of the
+  owner's [three command-line upgrades](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/command-line-next.md): one JSON
+  document on standard output, whatever happens, with the exit status in it
+  (see the [decision](https://github.com/Liatir/liatir-app/blob/HEAD/.context/decisions/headless-cli-linux-only.md#json-output)).
+  `npm run test:cli` passed 36 of 36 in WSL2, ten `--json` cases included, and
+  the `Command line (Linux)` workflow passed on the pushed commit `de8cf34e`
+  ([run 47740453760](https://github.com/Liatir/liatir-app/actions/runs/47740453760):
+  Ubuntu from apt, Fedora from dnf, openSUSE from zypper).
+- **Several commands at once, 2026-12-07, not released yet.** The second upgrade:
+  every command hands its work to one background Liatir, which runs one command
+  at a time by default; the owner can raise the limit in Settings or with
+  `liatir settings --parallel-runs <n>`
+  (see the [decision](https://github.com/Liatir/liatir-app/blob/HEAD/.context/decisions/headless-cli-linux-only.md#several-commands-at-once)).
+  On the owner's request, the same day: AI Models run one at a time in the app
+  too, a command that waits for one says so, and `liatir status` shows what runs
+  and what waits. `npm run test:cli` passed 50 of 50 in WSL2 and `test:verify`
+  passed. The app's UI suite there passed but for two Python cases (that machine
+  has no `python3-venv`) and a Quenta case whose test clicked too early, now
+  fixed. `npm run test:cli -- --models` passed 7 of 7 on 2026-12-08 with real
+  MHCflurry runs, the second waiting for the first.
+  Pushed as `4eb0d442` on 2026-12-08. Its `Command line (Linux)` run
+  ([48075028867](https://github.com/Liatir/liatir-app/actions/runs/48075028867))
+  passed from apt (50 of 50), dnf and zypper; from the AppImage 49 of 50.
+  The failing case: when the background Liatir was killed by force, the tool it
+  was running went on, and from the AppImage so did the process serving its
+  mount, which waits for the tool. **Fixed on 2026-12-08:** the
+  command now stops what is left
+  (see the [decision](https://github.com/Liatir/liatir-app/blob/HEAD/.context/decisions/headless-cli-linux-only.md#several-commands-at-once)).
+  In WSL2 the stricter case failed before the fix and passes after it, with
+  `test:cli` 50 of 50, `test:verify` passed, and the same checked by hand from an
+  AppImage of the debug binary. **Still open:** the desktop app, killed by force,
+  leaves its tool running too, as in 1.1.0.
 
 ## Website sharing
 

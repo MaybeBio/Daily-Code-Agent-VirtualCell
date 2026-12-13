@@ -1,7 +1,7 @@
 # Job 2 (SLURM 29868753) — provisional result interpretation, v1 (2026-10-11)
 
 Read-only interpretation of an already-executed, already-accepted run. Produced in response to a
-review (`codex_output/20261011_183017.md`) of `claude-code_output/20261011_153652.md`, which found
+review (`codex_output/20261011_183017.md`) of `session_output/20261011_153652.md`, which found
 that handoff's prose (a) reported only `neighbor_batch_mixing`'s improvement and omitted that
 Platelet's stratified batch ASW got slightly *worse* post-Harmony, (b) rounded the mixing
 improvement to "roughly quadrupled in both lineages" when the two lineages' ratios differ

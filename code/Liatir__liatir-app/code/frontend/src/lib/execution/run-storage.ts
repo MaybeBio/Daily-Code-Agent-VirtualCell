@@ -31,7 +31,8 @@ import type {
 
 const RUNS_DIR = 'runs';
 
-function runsRoot(runId: string): string {
+/** The folder that holds this run's folder and its steps'. */
+export function runsRoot(runId: string): string {
   return `${runWorkspacePrefix(runId)}${RUNS_DIR}`;
 }
 
@@ -59,6 +60,11 @@ async function dataRoot(): Promise<string> {
  */
 export async function runDirPath(runId: string): Promise<string> {
   return `${await dataRoot()}/${runDirRel(runId)}`;
+}
+
+/** Absolute path of {@link runsRoot}. */
+export async function runsRootPath(runId: string): Promise<string> {
+  return `${await dataRoot()}/${runsRoot(runId)}`;
 }
 
 /**
@@ -112,6 +118,18 @@ export async function ensureRunOutputDir(runId: string): Promise<string> {
   await api.invoke('lia_fs_mkdir', { rel: runDirRel(runId), permanent: true });
   await api.invoke('lia_fs_mkdir', { rel: runOutputRel(runId), permanent: true });
   return `${await dataRoot()}/${runOutputRel(runId)}`;
+}
+
+/** Save a file that a Plugin or a Script returned as content in its run's `output/`; returns its path. */
+export async function saveRunOutput(
+  runId: string,
+  fileName: string,
+  content: string,
+  isBase64: boolean,
+): Promise<string> {
+  const api = liatir();
+  if (!api) throw new Error('Liatir API not available');
+  return await api.invoke('lia_plugin_save_output', { dir: runOutputRel(runId), fileName, content, isBase64 }) as string;
 }
 
 export type { RunOutputEntry } from '$lib/execution/run-output-entries';

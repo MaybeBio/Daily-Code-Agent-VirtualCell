@@ -1,17 +1,17 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/athenabio/athenabio-technical-brief
-- 快照日期: 2026-11-22
-- 快照 commit: [`0cad2111b65f`](https://github.com/athenabio/athenabio-technical-brief/commit/0cad2111b65fc6ecccf933ef2db2c9619892e7e6)
+- 快照日期: 2026-12-13
+- 快照 commit: [`b3a66a50e89c`](https://github.com/athenabio/athenabio-technical-brief/commit/b3a66a50e89ccf181292329eff8e315c88fab7f8)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (1 个文件, 16.5 KB)
+## 保留 (1 个文件, 16.6 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| README | 1 | 16.5 KB |
+| README | 1 | 16.6 KB |
 
-按后缀: `.md` 1 (16.5 KB)
+按后缀: `.md` 1 (16.6 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

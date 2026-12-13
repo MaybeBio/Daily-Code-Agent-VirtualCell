@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Roadmap & Open Tasks (v0.3.0)
+    url: https://github.com/InternLM/Sage-SciPerception/issues/17
+    about: Check current community milestones, Qwen3.8-27B support, and frontier modalities.
+  - name: Contributing Guide & Fixtures
+    url: https://github.com/InternLM/Sage-SciPerception/blob/main/CONTRIBUTING.md
+    about: 3-step guide and minimal CPU test fixtures for adding a dataset, encoder, or backbone.

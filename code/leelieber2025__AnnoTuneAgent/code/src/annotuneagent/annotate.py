@@ -16,6 +16,7 @@ from .evidence import (
     cluster_mask,
     evidence_from_stats,
     marker_statistics,
+    resolve_gene_aliases,
     undeclared_groups,
     validate_expression,
 )
@@ -23,7 +24,7 @@ from .hypotheses import Hypothesis
 
 
 def _absent_gene(name: str) -> GeneEvidence:
-    return GeneEvidence(name, "positive", 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, False)
+    return GeneEvidence(name, "positive", 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, False, measured=False)
 
 
 def annotate(
@@ -32,9 +33,8 @@ def annotate(
     hypotheses: list[Hypothesis],
     *,
     min_margin: float = DEFAULT_MIN_MARGIN,
-    ranker: object | None = None,
-    conformal_q: float | None = None,
     clusters: Collection[str] | None = None,
+    targeted_panel: bool = False,
 ) -> list[dict[str, object]]:
     """Score each cluster against ``hypotheses`` and return one record per cluster.
 
@@ -58,7 +58,7 @@ def annotate(
         ids = [item for item in ids if item in wanted]
     masks = [cluster_mask(adata, cluster_key, cluster) for cluster in ids]
     present = set(map(str, adata.var_names))
-    genes = list(
+    declared_genes = list(
         dict.fromkeys(
             gene
             for hypothesis in hypotheses
@@ -68,11 +68,16 @@ def annotate(
                 *hypothesis.support,
                 *hypothesis.requires_any,
             )
-            if gene in present
         )
     )
-    measured = marker_statistics(adata, masks, genes)
-    declared = set(genes)
+    alias_map = resolve_gene_aliases(declared_genes, present)
+    measured_genes = list(dict.fromkeys(alias_map.values()))
+    raw_measured = marker_statistics(adata, masks, measured_genes)
+    measured = [
+        {canon: row[actual] for canon, actual in alias_map.items() if actual in row}
+        for row in raw_measured
+    ]
+    declared = set(measured_genes)
     extras = undeclared_groups(adata, masks, declared)
     records: list[dict[str, object]] = []
     for cluster, cluster_stats, extra in zip(ids, measured, extras, strict=True):
@@ -101,18 +106,22 @@ def annotate(
                     for gene in hypothesis.requires_any
                     if gene in cluster_stats
                 ]
-            scored.append(score_hypothesis(hypothesis, positive, negative, support, required))
-        if ranker is not None:
-            from .mltools import apply_ranker
-
-            scored = apply_ranker(scored, ranker)
+            scored.append(
+                score_hypothesis(
+                    hypothesis,
+                    positive,
+                    negative,
+                    support,
+                    required,
+                    targeted_panel=targeted_panel,
+                )
+            )
         records.append(
             arbitrate(
                 cluster,
                 scored,
                 min_margin=min_margin,
                 de_not_in_markers=extra,
-                conformal_q=conformal_q,
             )
         )
     return records

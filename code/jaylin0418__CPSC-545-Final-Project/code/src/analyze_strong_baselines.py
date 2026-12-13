@@ -4,7 +4,7 @@ The main harness compares 512-1280-d embeddings of all expressed genes with line
 This script adds, on the same split and with the same probes and penalty grids:
   allgenes        log-normalised expression of every gene detected in >= 0.5 % of training cells (linear probe)
   pca768_all      768 PCs of those genes, fitted on training cells (same width as Geneformer)
-  pca768_all+D    the same plus log total RNA counts and log genes detected (PCA-768+D, as in analyze_protein_lodo.py)
+  pca768_all+D    the same plus log total RNA counts and log genes detected (PCA-768+D, as in analyze_lodo_protein.py)
 and a non-linear probe (one hidden layer of 1024 units, early stopping on validation cells) on every representation,
 so that "a linear probe on PCA" is not the only alternative to the foundation models.
 

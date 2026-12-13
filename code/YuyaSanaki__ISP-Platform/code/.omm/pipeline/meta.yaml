@@ -1,0 +1,39 @@
+created: 2026-10-11T07:24:53.043Z
+updated: 2026-10-21T09:45:00.000Z
+update_count: 6
+last_field: diagram
+git_commit: 462805a
+git_branch: release/gtc-v1.5.0
+children:
+  - finetune-stage
+  - ft-batch-calibrate
+  - isp-stage
+  - isp-umap
+  - orchestrator
+  - rank-enrichment
+  - state-feedback-isp
+  - tokenize-stage
+prev_diagram: >
+  graph LR
+      orchestrator["E2E orchestrator\ncore/run_pipeline.py, pipeline_lib.py"]
+      ft-batch-calibrate["FT batch calibration\ncore/run_ft_batch_calibrate.py"]
+      tokenize-stage["Tokenize\ncore/execute_tokenizer_pipeline.py"]
+      finetune-stage["Fine-tune\ncore/run_finetune.py"]
+      isp-stage["ISP\ncore/run_isp.py"]
+      isp-umap["ISP UMAP\ncore/run_isp_umap.py"]
+      state-feedback-isp["State-feedback ISP\nrun_state_feedback_stability.py, run_state_feedback_isp.py"]
+      orchestrator -->|"subprocess, TOKENIZE_CONFIG"| tokenize-stage
+      orchestrator -->|"subprocess, stage_configs/finetune.yaml"| finetune-stage
+      orchestrator -->|"accelerate launch, stage_configs/isp.yaml"| isp-stage
+      orchestrator -->|"TOP1 significant gene or gene list, PCA 50, seed 0"| isp-umap
+      ft-batch-calibrate -.->|"train_batch_size pasted by user"| finetune-stage
+      tokenize-stage -->|"tokenized_dataset, all shards"| finetune-stage
+      tokenize-stage -->|"tokenized dataset"| isp-stage
+      finetune-stage -->|"best finetune run + label_dict.json"| isp-stage
+      isp-stage -->|"ispstats_results/significant_genes.csv"| isp-umap
+      isp-stage -.->|"reuses run: dataset, model, start/end states"| state-feedback-isp
+      class orchestrator entry
+      classDef external fill:#585b70,stroke:#585b70,color:#cdd6f4
+      classDef concern fill:#f38ba8,stroke:#f38ba8,color:#1e1e2e
+      classDef entry fill:#89b4fa,stroke:#89b4fa,color:#1e1e2e
+      classDef store fill:#a6e3a1,stroke:#a6e3a1,color:#1e1e2e

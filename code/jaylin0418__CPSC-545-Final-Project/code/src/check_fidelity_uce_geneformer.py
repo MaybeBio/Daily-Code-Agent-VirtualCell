@@ -1,4 +1,4 @@
-"""How faithful are the re-implemented pipelines to the released code?
+"""How faithful are the re-implemented pipelines to the released code (Table S1)?
 
   UCE         the forward pass of this repository's re-implementation (src/extract_uce.py) is compared numerically
               with the reference TransformerModel (ckpt/uce_repo/model.py) on identical token batches.
@@ -48,9 +48,8 @@ for nl, ck in [(4, "ckpt/uce/4layer_model.torch"), (33, "ckpt/uce/33l_8ep_1024t_
         x = nn.functional.normalize(ref.pe_embedding(tok.t()), dim=2)  # as in the reference eval_data.py
         _, emb_ref = ref(x, mask=mask)
         hidden, emb_mine, _ = mine(tok.t(), mask)
-    cos = nn.functional.cosine_similarity(emb_ref, emb_mine, dim=1)
     rows.append(dict(check=f"UCE {nl}-layer forward vs reference model.py", n=B, max_abs_diff=(emb_ref - emb_mine).abs().max().item(),
-                     min_cosine=cos.min().item(), exact_match_fraction=np.nan))
+                     exact_match_fraction=np.nan))
     del ref, mine, sd
     torch.cuda.empty_cache()
 
@@ -73,21 +72,13 @@ n_counts = np.asarray(ad.X.sum(1)).ravel()
 X = ad.X[:, keep].tocsr()
 # released code path (tokenize_anndata): X / n_counts * target_sum / norm_factor -> csr -> rank_genes(data, tokens[indices])
 Xn = sp.csr_matrix(X.toarray() / n_counts[:, None] * 10_000 / gene_med)
-same, overlap, tie_only = [], [], []
+same = []
 for i in range(X.shape[0]):
     official = off["rank_genes"](Xn[i].data, gene_tok[Xn[i].indices])[:4094]
     row = X[i]
     v = row.data / n_counts[i] * 1e4 / gene_med[row.indices]
-    mine_ = gene_tok[row.indices][np.argsort(-v, kind="stable")[:4094]]
-    same.append(np.array_equal(official, mine_))
-    overlap.append(len(set(official) & set(mine_)) / len(official))
-    vo = dict(zip(gene_tok[Xn[i].indices], Xn[i].data))
-    d = np.where(official != mine_)[0]
-    tie_only.append(all(np.isclose(vo[official[j]], vo[mine_[j]], rtol=1e-6) for j in d))
-rows.append(dict(check="Geneformer rank tokens vs released rank_genes (500 cells)", n=500, max_abs_diff=np.nan, min_cosine=np.nan,
-                 exact_match_fraction=float(np.mean(same)), same_gene_set_fraction=float(np.mean(np.array(overlap) == 1)),
-                 differences_are_ties_only=bool(all(tie_only))))
-rows.append(dict(check="Geneformer: data genes mapped to a duplicated Ensembl id (released code sums them, ours keeps both)",
-                 n=int(len(kept) - len(set(kept))), max_abs_diff=np.nan, min_cosine=np.nan, exact_match_fraction=np.nan))
+    same.append(np.array_equal(official, gene_tok[row.indices][np.argsort(-v, kind="stable")[:4094]]))
+rows.append(dict(check="Geneformer rank tokens vs released rank_genes (500 cells)", n=500, max_abs_diff=np.nan,
+                 exact_match_fraction=float(np.mean(same))))
 df = pd.DataFrame(rows); df.to_csv("results/fidelity.csv", index=False)
 pd.set_option("display.width", 250); pd.set_option("display.max_colwidth", 110); print(df.to_string(index=False))

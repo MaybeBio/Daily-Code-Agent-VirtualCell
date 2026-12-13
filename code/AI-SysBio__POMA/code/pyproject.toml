@@ -85,6 +85,8 @@ all = [
 Homepage = "https://github.com/AI-SysBio/POMA"
 Repository = "https://github.com/AI-SysBio/POMA"
 Issues = "https://github.com/AI-SysBio/POMA/issues"
+Preprint = "https://arxiv.org/abs/2611.40569"
+Data = "https://doi.org/10.5281/zenodo.24673082"
 LogiCA = "https://github.com/AI-SysBio/LogiCA"
 
 [tool.setuptools.packages.find]

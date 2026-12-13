@@ -21,7 +21,7 @@ claims, §3's `genotype-only` claim, and §5 are corrected.
 
 Produced by `scripts/33_batch_effect_audit/code/audit_stephenson_source_identity.py`
 (commit `0932cd2` and later). Read-only; no canonical file modified. Full evidence
-in `claude-code_output/` and the timestamped `stephenson_identity_crosswalk_*` /
+in `session_output/` and the timestamped `stephenson_identity_crosswalk_*` /
 `job1_validation_addendum_v2_*` result directories this points to.
 
 ## 1. What is confirmed (no owner decision needed)

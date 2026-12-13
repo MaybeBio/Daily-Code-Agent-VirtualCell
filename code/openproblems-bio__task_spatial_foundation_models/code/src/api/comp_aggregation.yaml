@@ -1,0 +1,8 @@
+__merge__: base_aggregation.yaml
+test_resources:
+  # check_config.py only accepts methods, control methods and metrics, so like the
+  # data processors, an aggregation is only tested by running it
+  - type: python_script
+    path: /common/component_tests/run_and_check_output.py
+  - path: /resources_test/task_spatial_foundation_models/cxg_mouse_pancreas_atlas
+    dest: resources_test/task_spatial_foundation_models/cxg_mouse_pancreas_atlas

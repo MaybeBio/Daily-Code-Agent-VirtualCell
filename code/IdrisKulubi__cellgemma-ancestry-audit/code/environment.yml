@@ -1,0 +1,21 @@
+name: cellgemma-audit
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - pandas
+  - pyarrow
+  - scanpy
+  - anndata
+  - matplotlib
+  - seaborn
+  - pytest
+  - pip
+  - pip:
+      - torch
+      - transformers
+      - huggingface_hub
+      - safetensors
+      - gseapy          # Hallmark pathway enrichment
+      - accelerate

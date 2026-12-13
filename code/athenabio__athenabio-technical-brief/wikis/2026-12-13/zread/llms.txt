@@ -1,0 +1,16 @@
+# athenabio/athenabio-technical-brief
+
+- [Overview](1-overview.md)
+- [Quick Start](2-quick-start.md)
+- [Field Bottleneck Analysis](3-field-bottleneck-analysis.md)
+- [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design.md)
+- [Multi-Omics Assay Stack](5-multi-omics-assay-stack.md)
+- [Harmonization and QC Framework](6-harmonization-and-qc-framework.md)
+- [Ovarian Biology Benchmark](7-ovarian-biology-benchmark.md)
+- [AI-Ready Data Criteria](8-ai-ready-data-criteria.md)
+- [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates.md)
+- [Five Coordination Levers](10-five-coordination-levers.md)
+- [Governance and Team Structure](11-governance-and-team-structure.md)
+- [Impact Measurement Framework](12-impact-measurement-framework.md)
+- [Existing Efforts Landscape Comparison](13-existing-efforts-landscape-comparison.md)
+- [Long-Term Sustainability Plan](14-long-term-sustainability-plan.md)

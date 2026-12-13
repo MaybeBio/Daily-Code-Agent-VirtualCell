@@ -1,0 +1,26 @@
+name: New EvalKit Benchmark Adapter
+description: Propose or add a reproducible `EvalDataset` protocol to `evalkit`.
+title: "feat(evalkit): add <benchmark> EvalDataset"
+labels: ["good first issue", "help wanted", "enhancement"]
+body:
+  - type: input
+    id: dataset_url
+    attributes:
+      label: Upstream benchmark URL & license
+      placeholder: https://huggingface.co/datasets/...
+    validations:
+      required: true
+  - type: input
+    id: task_id
+    attributes:
+      label: Proposed task ID & protocol version
+      placeholder: e.g. molecule-qm9 / molecule-qm9-mae-v1
+    validations:
+      required: true
+  - type: textarea
+    id: metric
+    attributes:
+      label: Answer extraction & deterministic CPU scoring metric
+      placeholder: Describe parsing rules, missing/invalid handling, and runtime extras (if any).
+    validations:
+      required: true

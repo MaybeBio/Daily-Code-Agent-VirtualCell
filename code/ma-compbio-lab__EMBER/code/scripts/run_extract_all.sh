@@ -12,11 +12,13 @@ CKPT=${1:-checkpoints/ember_base/ember_base.pt}
 OUT="embeddings/$(basename "$CKPT" .pt)"      # embeddings/ember_base_<task>.pkl
 
 # pert-response-* (K562 / Jurkat / HepG2 / RPE1 non-targeting control cells; var has
-# Ensembl ids with symbols in var['gene_name'])
+# Ensembl ids with symbols in var['gene_name']). These files use older gene symbols for
+# some genes; the symbol map lets them enter the model under the vocabulary symbol.
 python extract_embeddings.py --checkpoint "$CKPT" \
     --h5ad data/controls/K562_controls.h5ad data/controls/Jurkat_controls.h5ad \
            data/controls/HepG2_controls.h5ad data/controls/RPE1_controls.h5ad \
     --group-const K562 Jurkat HepG2 RPE1 --gene-col gene_name \
+    --symbol-map data/symbol_maps/pert_response.tsv \
     --n-samples 1 --out "${OUT}_pert_response.pkl"
 
 # genetic-interaction (HAP1 control cells, var_names are symbols)

@@ -1,0 +1,15 @@
+[project]
+name = "evalkit"
+version = "0.2.2"
+description = "Evaluate scientific projector outputs"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+scip-eval = "evalkit.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.4,<0.13"]
+build-backend = "uv_build"

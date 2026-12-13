@@ -28,9 +28,9 @@ authorization.
 - **Fallback pin, same isolated env** (only if Python 3.11 provisioning is later found not to
   resolve cleanly — see §3's inconclusive conda check): Python `3.10`, `pydeseq2==0.5.2`, same
   `formulaic`/`formulaic-contrasts` floors.
-- **New output directory for this phase's artifacts** (not reusing `claude_de_design_20261014_210331`,
+- **New output directory for this phase's artifacts** (not reusing `de_design_20261014_210331`,
   which belongs to the already-closed counts/decoder/roster round):
-  `/bigdata/godziklab/shared/Xinru/302006/06_LOGS/gate2_capture_scoring/claude_de_backend_v1_<YYYYMMDD_HHMMSS>`,
+  `/bigdata/godziklab/shared/Xinru/302006/06_LOGS/gate2_capture_scoring/de_backend_v1_<YYYYMMDD_HHMMSS>`,
   where `<YYYYMMDD_HHMMSS>` is the real wall-clock timestamp measured with `date +%Y%m%d_%H%M%S`
   immediately before the directory is created at actual execution time — never a value invented or
   estimated in this document, per `DEVELOPMENT.md` rule 4's timestamp discipline.
@@ -46,9 +46,9 @@ this round.
 
 | Report | HPCC path | sha256 (re-verified 2026-10-15) | What it proves |
 |---|---|---|---|
-| Full closure, `--ignore-installed` | `/bigdata/godziklab/shared/Xinru/302006/06_LOGS/gate2_capture_scoring/claude_de_design_20261014_210331/scratch_dir/pip_dry_run_report_py311_full.json` | `63206dc3a326b82739907da69890b6bea5e799fa9a960476df95a3cb417c086a` | REAL 40-package closure for `pydeseq2==0.5.4`/Python 3.11, not reusing `302006_env_clean`'s already-installed packages — the AUTHORITATIVE dependency-pin evidence |
-| Incomplete, reuses installed packages (`py311`) | `/bigdata/godziklab/shared/Xinru/302006/06_LOGS/gate2_capture_scoring/claude_de_design_20261014_210331/scratch_dir/pip_dry_run_report_py311.json` | `163e99609e9154a6231fb55f6e79114f41d35351abe8fca5ef15e104257f8958` | Superseded by the full closure above; kept because it was the first pass that surfaced `narwhals`/`interface_meta`/`session_info`/`stdlib-list` |
-| Incomplete, reuses installed packages (`py310`/`0.5.2` fallback) | `/bigdata/godziklab/shared/Xinru/302006/06_LOGS/gate2_capture_scoring/claude_de_design_20261014_210331/scratch_dir/pip_dry_run_report_py310_pydeseq052.json` | `d16c85e40e0852c5ac33b3bfb36852632865d08bb70baf68023fb73babdd2c77` | Same incompleteness caveat, for the fallback pin |
+| Full closure, `--ignore-installed` | `/bigdata/godziklab/shared/Xinru/302006/06_LOGS/gate2_capture_scoring/de_design_20261014_210331/scratch_dir/pip_dry_run_report_py311_full.json` | `63206dc3a326b82739907da69890b6bea5e799fa9a960476df95a3cb417c086a` | REAL 40-package closure for `pydeseq2==0.5.4`/Python 3.11, not reusing `302006_env_clean`'s already-installed packages — the AUTHORITATIVE dependency-pin evidence |
+| Incomplete, reuses installed packages (`py311`) | `/bigdata/godziklab/shared/Xinru/302006/06_LOGS/gate2_capture_scoring/de_design_20261014_210331/scratch_dir/pip_dry_run_report_py311.json` | `163e99609e9154a6231fb55f6e79114f41d35351abe8fca5ef15e104257f8958` | Superseded by the full closure above; kept because it was the first pass that surfaced `narwhals`/`interface_meta`/`session_info`/`stdlib-list` |
+| Incomplete, reuses installed packages (`py310`/`0.5.2` fallback) | `/bigdata/godziklab/shared/Xinru/302006/06_LOGS/gate2_capture_scoring/de_design_20261014_210331/scratch_dir/pip_dry_run_report_py310_pydeseq052.json` | `d16c85e40e0852c5ac33b3bfb36852632865d08bb70baf68023fb73babdd2c77` | Same incompleteness caveat, for the fallback pin |
 
 **Prior-round caveat, carried forward unchanged (per `review:20261015_104226` §四 item 6,
 "protect existing evidence"):** these three files were previously accidentally deleted during an

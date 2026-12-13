@@ -105,7 +105,7 @@ Unless stated otherwise, a result is one linear-probe fit on the fixed split, an
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.86\linewidth]{figs/fig_depth.pdf}
+    \includegraphics[width=0.86\linewidth]{figs/fig_layer_scores.pdf}
     \caption{\textbf{Linear-probe scores per layer} on held-out donors (top) and a held-out site (bottom), one probe per layer on the fixed split. The $x$-axis is the layer divided by the number of blocks. Bands are 95\% bootstrap intervals. Horizontal lines: PCA-50 (dashed) and HVG-2000 (dotted). Thin coloured dashed curves: untrained models, mean of three initialisations (four layers in bone marrow).}
     \label{fig:depth}
 \end{figure}
@@ -115,7 +115,7 @@ Unless stated otherwise, a result is one linear-probe fit on the fixed split, an
 \centering
 \small
 \setlength{\tabcolsep}{4.5pt}
-\input{tables/main}
+\input{tables/probe_scores}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.34\linewidth}
 \caption{Probe scores on the fixed split, held-out donors (blood) and a held-out site (bone marrow). F1: cell-type macro-F1. $r$: within-type protein correlation. $R^2$: sequencing depth. Best: layer with the highest validation score, chosen for each column (layer in parentheses below). Bold: highest in each column. Bootstrap 95\% intervals extend at most 0.044 (F1), 0.006 ($r$) and 0.025 ($R^2$) from the estimate. Untrained: last layer, mean of three initialisations, no intervals. Bone-marrow scVI batch: site--donor combination.}
@@ -142,7 +142,7 @@ On the fixed split in blood the last layer of scGPT is below PCA-50 (difference 
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.76\linewidth]{figs/fig_mechanism.pdf}
+    \includegraphics[width=0.76\linewidth]{figs/fig_celltype_source.pdf}
     \caption{\textbf{Where cell-type information comes from.} Cell-type macro-F1 on held-out donors in blood. (a) A cell is represented by the mean embedding of its expressed genes and only the embedding table is exchanged (random table: mean of three draws). UCE's pretrained table is its learned projection of ESM-2 embeddings. The two model rows are the probes of \cref{tab:main}. (b--d) Attention is intact in the first $K$ blocks and restricted to the token itself afterwards, so each curve starts from the intact curve at block $K$ (Supplementary Section~C). The dashed curve is the untrained model (mean of three initialisations).}
     \label{fig:mechanism}
 \end{figure}
@@ -173,7 +173,7 @@ In blood, within-type protein correlation starts further below its last-layer va
 \label{tab:strong}
 \centering
 \footnotesize
-\input{tables/strong}
+\input{tables/strong_baselines}
 \end{table}
 
 \paragraph{A baseline closer in gene coverage and width removes most of the advantage.}
@@ -315,7 +315,7 @@ scGPT gene resampling & Text & Blood & Fixed split (layers 0, 4, 8, 12) & 3 gene
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=\linewidth]{figs/fig_supp_labels.pdf}
+    \includegraphics[width=\linewidth]{figs/fig_supp_label_efficiency.pdf}
     \caption{Label efficiency. Linear probes fitted on random subsets of the labelled training cells (mean of five subsets, one fit with all cells) and scored on held-out donors or the held-out site. Bands are s.d.\ over the five subsets.}
     \label{fig:labels}
 \end{figure}
@@ -355,7 +355,7 @@ scGPT gene resampling & Text & Blood & Fixed split (layers 0, 4, 8, 12) & 3 gene
 \label{tab:clones}
 \centering
 \small
-\input{tables/clones}
+\input{tables/clone_reliability}
 \end{table}
 
 \section*{E. Sequencing depth}
@@ -364,7 +364,7 @@ scGPT gene resampling & Text & Blood & Fixed split (layers 0, 4, 8, 12) & 3 gene
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=\linewidth]{figs/fig_depthleak.pdf}
+    \includegraphics[width=\linewidth]{figs/fig_supp_depth.pdf}
     \caption{\textbf{Embeddings follow sequencing depth, and part of the protein signal travels with it.} (a, b) RNA counts of 3{,}000 held-out-donor cells are binomially thinned once, and the last-layer probes trained on unthinned cells are applied, so the values at 100\% refer to these 3{,}000 cells. (a) Cell-type macro-F1. (b) Shift of the predicted log depth, with the true shift dotted. (c) Within-type protein correlation on held-out donors before and after sequencing depth (log total count and log genes detected) is linearly erased from the embedding, with probes refitted. The diamond adds depth covariates to PCA-50.}
     \label{fig:depthleak}
 \end{figure}
@@ -377,7 +377,7 @@ scGPT gene resampling & Text & Blood & Fixed split (layers 0, 4, 8, 12) & 3 gene
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=\linewidth]{figs/fig_supp_exit.pdf}
+    \includegraphics[width=\linewidth]{figs/fig_supp_early_exit.pdf}
     \caption{\textbf{Early exit on held-out donors in blood.} (a--c) Cell-type accuracy against the mean number of transformer blocks run, when every cell leaves after the same block (fixed block) or at the first layer whose probe gives a maximum class probability of at least $\tau$ (confidence exit, $\tau$ from 0.5 to 0.999). The star is the threshold calibrated on validation cells of the training donors: the smallest $\tau$ such that it and every larger threshold have a 90\% upper confidence bound on disagreement with the prediction after all blocks of at most 2\%. (d) Disagreement of the calibrated rule with the prediction after all blocks on 3{,}000 held-out cells at 100, 50, 25 and 10\% of their counts (log scale), with exact binomial 95\% intervals. The dotted line is the 2\% target.}
     \label{fig:exit}
 \end{figure}
@@ -387,7 +387,7 @@ scGPT gene resampling & Text & Blood & Fixed split (layers 0, 4, 8, 12) & 3 gene
 \label{tab:exit}
 \centering
 \small
-\input{tables/exit}
+\input{tables/early_exit}
 \end{table}
 
 \paragraph{Shorter input.} Truncating Geneformer's input from 4{,}096 to 2{,}048 tokens leaves cell-type F1 at the same level (0.834 against 0.831) but lowers within-type protein correlation from 0.162 to 0.150 (\cref{tab:tokens}). A forward pass over 2{,}048 tokens is 2.2 times faster than one over 4{,}096 when the input fills the budget. Almost all cells have fewer than 4{,}094 genes in Geneformer's vocabulary and many have fewer than 2{,}046, which truncation to 2{,}048 tokens leaves unchanged, so the saving on real cells is smaller.
@@ -397,7 +397,7 @@ scGPT gene resampling & Text & Blood & Fixed split (layers 0, 4, 8, 12) & 3 gene
 \label{tab:tokens}
 \centering
 \small
-\input{tables/tokens}
+\input{tables/input_length}
 \end{table}
 
 \end{document}

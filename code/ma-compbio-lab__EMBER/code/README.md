@@ -22,7 +22,7 @@ Requires [uv](https://docs.astral.sh/uv/) and, for training, a CUDA 12.6-capable
 (the evaluation and extraction scripts also run on CPU).
 
 ```bash
-git clone https://github.com/NickDST/Ember.git && cd Ember
+git clone https://github.com/ma-compbio-lab/EMBER.git && cd EMBER
 ./install.sh                     # = uv sync --extra dev --extra plot
 source .venv/bin/activate
 ```
@@ -97,6 +97,12 @@ re-samplings. The result is a pickle `embeds[group][gene_symbol] -> float32[128]
 - `--gene-col` selects a `var` column with symbols (default `var_names`);
   `--filter-col/--filter-value` keep a subset of cells (e.g. non-targeting controls).
 - Genes outside the model vocabulary are dropped before tokenisation.
+- The vocabulary uses current HGNC symbols. If your data use older symbols (AARS
+  for AARS1, H2AFZ for H2AZ1), pass `--hgnc-table hgnc_complete_set.txt` (the
+  public [HGNC download](https://www.genenames.org/download/archive/); matches by
+  Ensembl id, then unique previous symbol or alias) and/or `--symbol-map` (a
+  `dataset_symbol, vocab_symbol` table, e.g. `data/symbol_maps/pert_response.tsv`).
+  Matched genes are embedded and stored under your dataset's symbol.
 - `.X` must hold **raw counts**; a housekeeping-gene alignment check
   (`ember/alignment.py`) refuses matrices whose gene labels look scrambled.
 
@@ -155,7 +161,9 @@ drug tasks, missing test cells get the per-gene train-mean log2FC.
 
 **Outputs.** `*_summary.csv` has one row per fold (and per cell line, plus a
 pooled `all` row) with the test metrics and the selected hyperparameters;
-`*_preds.csv` has one row per test pair. The genetic-interaction run also
+`*_preds.csv` has one row per test pair. The perturbation-response tasks are
+selected on and reported as macro-pert AUPRC (`macro_pert_auprc`: AUPRC per
+test perturbation, averaged). The genetic-interaction run also
 writes `*_residual_metrics.csv` (main-effect-corrected AUPRC / AUROC for any /
 negative / positive interactions).
 

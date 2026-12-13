@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/Dr-newbie/SPAM2
-- 快照日期: 2026-11-29
-- 快照 commit: [`323a0760d7f9`](https://github.com/Dr-newbie/SPAM2/commit/323a0760d7f9248848cc3bc43c9512c668a9e08b)
+- 快照日期: 2026-12-13
+- 快照 commit: [`36719fc5105d`](https://github.com/Dr-newbie/SPAM2/commit/36719fc5105d6d16106757231b46b900252d3aaa)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (43 个文件, 1.8 MB)
@@ -10,11 +10,11 @@
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 源码 | 38 | 1.8 MB |
-| README | 2 | 14.4 KB |
+| README | 2 | 15.0 KB |
 | 构建/配置 | 2 | 9.7 KB |
 | 文档 | 1 | 1.0 KB |
 
-按后缀: `.ipynb` 1 (1.4 MB)、`.py` 35 (402.7 KB)、`.md` 2 (14.4 KB)、`.txt` 1 (5.0 KB)、`.yml` 1 (4.8 KB)、`.sh` 2 (3.4 KB)、`无后缀` 1 (1.0 KB)
+按后缀: `.ipynb` 1 (1.4 MB)、`.py` 35 (402.7 KB)、`.md` 2 (15.0 KB)、`.txt` 1 (5.0 KB)、`.yml` 1 (4.8 KB)、`.sh` 2 (3.4 KB)、`无后缀` 1 (1.0 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

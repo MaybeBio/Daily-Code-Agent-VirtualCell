@@ -170,6 +170,26 @@ def residual_auprc_any(lib, query, qgi, fdr, pred):
     return float(average_precision_score(labels, scores))
 
 
+def macro_group_auprc(group_ids, labels, scores):
+    """Mean over groups of the per-group AUPRC, skipping single-class groups.
+
+    Same rule as `compute_macro_metrics`, so selecting on 'macro_pert_auprc'
+    optimises the reported test metric.
+    """
+    g = np.asarray(group_ids)
+    lab = np.asarray(labels).astype(np.int64)
+    s = np.asarray(scores).astype(np.float64)
+    if not (len(g) == len(lab) == len(s)):
+        raise ValueError(f"val_group_ids ({len(g)}) not aligned with val rows ({len(lab)})")
+    aps = []
+    for k in np.unique(g):
+        m = g == k
+        if np.unique(lab[m]).size < 2:
+            continue
+        aps.append(float(average_precision_score(lab[m], s[m])))
+    return float(np.mean(aps)) if aps else float('nan')
+
+
 # ---------------------------------------------------------------------------
 # Training / evaluation
 # ---------------------------------------------------------------------------
@@ -177,12 +197,15 @@ def residual_auprc_any(lib, query, qgi, fdr, pred):
 def train_model(model, train_loader, val_loader, *, lr, weight_decay, max_epochs,
                 patience, tol, device, task_type='classification',
                 val_selection_criteria='loss', optimizer_name='adam',
-                val_residual_ctx=None, desc='Training'):
+                val_residual_ctx=None, val_group_ids=None, desc='Training'):
     """Train with early stopping on a validation criterion.
 
     val_selection_criteria:
         'loss'               -> validation loss (lower is better)  [default]
         'auroc' / 'auprc'    -> classification metric on val (higher is better)
+        'macro_pert_auprc'   -> classification; mean per-perturbation AUPRC on
+                                val. Needs `val_group_ids`, one perturbation id
+                                per row of the (unshuffled) val loader.
         'residual_auprc_any' -> regression; needs `val_residual_ctx`, a dict
                                 with 'lib', 'query', 'qgi', 'fdr' arrays aligned
                                 to the (unshuffled) val loader.
@@ -200,10 +223,13 @@ def train_model(model, train_loader, val_loader, *, lr, weight_decay, max_epochs
 
     vsc = str(val_selection_criteria).lower()
     use_metric = vsc in ('auroc', 'auprc') and task_type == 'classification'
+    use_macro_pert = vsc == 'macro_pert_auprc' and task_type == 'classification'
     use_residual_auprc = vsc == 'residual_auprc_any' and task_type == 'regression'
     if use_residual_auprc and val_residual_ctx is None:
         raise ValueError("val_selection_criteria='residual_auprc_any' requires val_residual_ctx")
-    higher_is_better = use_metric or use_residual_auprc
+    if use_macro_pert and val_group_ids is None:
+        raise ValueError("val_selection_criteria='macro_pert_auprc' requires val_group_ids")
+    higher_is_better = use_metric or use_macro_pert or use_residual_auprc
 
     best_val_score = float('-inf') if higher_is_better else float('inf')
     best_state = None
@@ -245,6 +271,8 @@ def train_model(model, train_loader, val_loader, *, lr, weight_decay, max_epochs
                 val_score = roc_auc_score(val_labels_all, val_probs)
             else:
                 val_score = average_precision_score(val_labels_all, val_probs)
+        elif use_macro_pert:
+            val_score = macro_group_auprc(val_group_ids, val_labels_all, val_preds_all)
         elif use_residual_auprc:
             try:
                 val_score = residual_auprc_any(
@@ -342,7 +370,7 @@ def run_fold(df_train, df_val, df_test, embeds, cfg, device, ct_col=None,
     `cfg` is a plain dict with: gene_columns, label_col, hidden_dim, n_layers,
     max_epochs, patience, tol, sweep (lr/batch_size/weight_decay[/dropout/
     hidden_dim/n_layers] lists), val_selection_criteria, optimizer,
-    residual_fdr_col.
+    residual_fdr_col, macro_group_col.
     """
     gene_columns = cfg['gene_columns']
     label_col = cfg['label_col']
@@ -356,9 +384,18 @@ def run_fold(df_train, df_val, df_test, embeds, cfg, device, ct_col=None,
     val_selection_criteria = cfg.get('val_selection_criteria', 'loss')
     vsc = str(val_selection_criteria).lower()
     use_metric = vsc in ('auroc', 'auprc') and task_type == 'classification'
+    use_macro_pert = vsc == 'macro_pert_auprc' and task_type == 'classification'
     use_residual_auprc = vsc == 'residual_auprc_any' and task_type == 'regression'
-    higher_is_better = use_metric or use_residual_auprc
+    higher_is_better = use_metric or use_macro_pert or use_residual_auprc
     criteria_label = f'val_{val_selection_criteria}' if higher_is_better else 'val_loss'
+
+    # Perturbation id per val row, aligned to df_val row order == X_val.
+    val_group_ids = None
+    if use_macro_pert:
+        group_col = cfg.get('macro_group_col') or 'pert'
+        if group_col not in df_val.columns:
+            raise ValueError(f"macro_pert_auprc: df_val has no {group_col!r} column")
+        val_group_ids = df_val[group_col].astype(str).to_numpy()
 
     # Per-val residual context (library/query ids + qGI + FDR), aligned to
     # df_val row order == X_val == the unshuffled val loader order.
@@ -405,6 +442,7 @@ def run_fold(df_train, df_val, df_test, embeds, cfg, device, ct_col=None,
             val_selection_criteria=val_selection_criteria,
             optimizer_name=cfg.get('optimizer', 'adam'),
             val_residual_ctx=val_residual_ctx,
+            val_group_ids=val_group_ids,
         )
 
         # Strict comparison: ties keep the earlier combination.

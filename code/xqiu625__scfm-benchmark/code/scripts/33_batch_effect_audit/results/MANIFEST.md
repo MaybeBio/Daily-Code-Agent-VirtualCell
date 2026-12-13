@@ -22,8 +22,8 @@ genuine missing value, and they are still present in the file, now as
 empty/`NA`. The entire 75→58 reduction is from de-duplicating the Cillo
 multi-draw rows alone.
 
-Also corrected: the previous Claude Code handoff
-(`claude-code_output/20261009_003147.md`) said "10 pairs resolved" for
+Also corrected: the previous session handoff
+(`session_output/20261009_003147.md`) said "10 pairs resolved" for
 Liu's alias normalization. The committed `donor_coverage_report_v2.csv`
 correctly reports **19** pairs in its `n_matched_by_alias_normalization`
 column; only the `note` column's *display* was truncated to the first 10
@@ -150,7 +150,7 @@ for readability. The handoff's prose, not the data, was wrong.
   proposed-component sizes above are therefore safe to read as-is regardless
   of how the `CV0201`/`CV0326` conflict is eventually resolved. **Job 1 did
   not use this grouping** and is unaffected either way. See
-  `claude-code_output/` for exact result paths
+  `session_output/` for exact result paths
   (`component_diff_sdrf_vs_local.csv`, `component_diff_summary.json`).
 
 - **Addendum (2026-10-11, 3rd pass): a review

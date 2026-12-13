@@ -1,0 +1,23 @@
+name: LLM Backbone Integration
+description: Add or verify `ProjectorSession` support for a language model backbone.
+title: "[Backbone] Verify ProjectorSession for <model>"
+labels: ["good first issue", "help wanted", "enhancement"]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Hugging Face model ID
+      placeholder: e.g. Qwen/Qwen3.8-27B
+    validations:
+      required: true
+  - type: input
+    id: embed_key
+    attributes:
+      label: Input embedding weight key & safetensors layout
+      placeholder: e.g. model.embed_tokens.weight (sharded index or model.safetensors)
+  - type: textarea
+    id: template
+    attributes:
+      label: Chat template & marker preservation notes
+      description: Document required `template_kwargs` and `eos_token_id` handling in `ProjectorSession`.
+      placeholder: "template_kwargs={...}, eos_token_id=[...]"

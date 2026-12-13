@@ -129,6 +129,8 @@ def run(cfg: DictConfig):
         'optimizer': cfg.get('optimizer', 'adam'),
         # Defaults to 'FDR', the column used for the reported results.
         'residual_fdr_col': cfg.get('residual_fdr_col', 'FDR'),
+        # Grouping column for val_selection_criteria='macro_pert_auprc'.
+        'macro_group_col': cfg.get('macro_group_col', 'pert'),
     }
 
     all_results = []

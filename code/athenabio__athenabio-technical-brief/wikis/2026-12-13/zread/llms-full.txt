@@ -1,0 +1,1972 @@
+# Overview
+
+
+This page introduces the AthenaBIO Ovarian Biology Data project — what it is, why it exists, how its parts fit together, and where to go next. It condenses the full technical brief into a single orientation for newcomers. Every claim here traces back to the repository's single source file, `README.md`, which contains the complete brief; the deeper catalog pages expand each block in detail.
+
+## What AthenaBIO Is
+AthenaBIO is a **5-year, $30M philanthropic fund** dedicated to ovarian biology data infrastructure. Its purpose is to produce the open reference data, shared standards, and validated measures that ovarian research currently lacks — the foundations needed to enable disease modeling and drug development in the AI era ([README.md](/README.md#L1-L14)). Structurally, AthenaBIO is a pending 501(c)(3) that operates as **centralized infrastructure**: it runs lab diligence, coordinates a funded network, harmonizes data, and generates open science datasets focused on ovarian biology ([README.md](/README.md#L10)).
+
+The operating model is distinctive: AthenaBIO has already conducted a private call for submissions and due diligence on **15 leading ovarian-biology labs** across the US and worldwide. It will hold these labs to shared protocols and metadata standards and run common reference samples so results can be compared across sites ([README.md](/README.md#L8)). The fund is currently seeking an anchor donor plus a coalition of co-funders, with capital milestones tied to development stage gates ([README.md](/README.md#L12)).
+
+**Why this team:** the AthenaDAO alumni behind AthenaBIO previously deployed more than $1.5M into women's health R&D, diligencing 450 projects across 4 cohorts and negotiating 4 IP deals and 1 academic spin-out ([README.md](/README.md#L14)).
+
+## The Problem This Fund Exists to Solve
+The brief states the core diagnosis plainly: ovarian biology has **no validated biomarkers, no standardized clinical endpoints, and no reference dataset** — and private markets will not build these, because no single sponsor can capture their value ([README.md](/README.md#L16-L17)). The bottleneck decomposes into four concrete gaps:
+
+| Gap | Consequence |
+|---|---|
+| No surrogate endpoints | No accepted measure of oocyte quality for ovarian aging; trials are slow, costly, hard to justify |
+| Low-quality, scarce data | Existing menopause-transition data is hard to access and of very poor quality |
+| No screening infrastructure | Funded programs (e.g., OVARIA) must build their own in vitro screening systems from scratch |
+| Misaligned incentives | Academic labs are not incentivized by current funding structures to build for open science |
+
+The economic logic that resolves this is the **public goods argument**: validated biomarkers and shared reference data are expensive to make, useful to everyone, and impossible to monetize alone — which is exactly the profile philanthropy is built to fund ([README.md](/README.md#L22)). A full analysis belongs in [Field Bottleneck Analysis](3-field-bottleneck-analysis).
+
+> [!TIP]
+> The public-goods framing is the load-bearing argument of the entire brief: it explains why a funder, not a company or a single lab, is the right owner of this infrastructure.
+
+## How the System Works: Architecture at a Glance
+The brief describes a system with three cooperating layers: a **funder/coordination layer** (AthenaBIO itself, operating five levers), a **data production layer** (the funded labs and the Genesis biobank), and an **open output layer** (FAIR datasets, a benchmark, and standards consumed by the field). Before reading the diagram, note the flow: money and standards flow *into* labs; harmonized omics data flows *out* to open release; external users then close the loop through benchmark submissions and adoption metrics.
+
+```mermaid
+flowchart TB
+    subgraph FUND["AthenaBIO — coordination layer (5-year, $30M fund)"]
+        DD["Due diligence<br/>pipeline"]
+        LEVERS["Five levers: regranting · shared standards ·<br/>pooled resources · open data release · translation bridge"]
+    end
+
+    subgraph LABS["~15 funded ovarian-biology labs"]
+        L["Lab network<br/>(autonomy retained, standards shared)"]
+    end
+
+    subgraph GENESIS["Genesis — flagship reference dataset"]
+        BIO["161 donor ovaries<br/>cryopreserved tissue biobank"]
+        OMICS["Multi-omics assays:<br/>spatial transcriptomics, sc/snRNA-seq,<br/>sn/scATAC-seq, proteomics"]
+        CCF["Common coordinate framework<br/>(donor / sample / cell level)"]
+    end
+
+    subgraph OPEN["Open outputs"]
+        DATA["FAIR-compliant,<br/>AI-ready datasets"]
+        BENCH["Ovarian Biology Benchmark<br/>(30 of 161 donors withheld)"]
+        STD["Genesis metadata standard"]
+    end
+
+    FIELD["External researchers, AI teams,<br/>trial sponsors, companies"]
+
+    DD -->|"selects"| L
+    LEVERS -->|"coordinates"| L
+    L -->|"samples & data"| BIO
+    BIO --> OMICS --> CCF
+    CCF --> DATA
+    CCF --> BENCH
+    L --> STD
+    STD -.->|"applies from day one"| L
+    DATA --> FIELD
+    BENCH -->|"model submissions"| FIELD
+```
+
+The coordination layer is concretized as **five functioning levers**, each carrying a public commitment made before any sample is collected ([README.md](/README.md#L52-L54)):
+
+| Lever | What it produces | Built-in accountability |
+|---|---|---|
+| Regranting | Omics data, biological samples, moonshot projects (~15 labs, 1–4 years) | Question, primary endpoint, power calculation stated before funding |
+| Shared standards | Poolable, comparable data across sites | One standard applies to every sample, in every lab, from day one |
+| Pooled resources | Lower cost, faster timelines (shared CROs, biobanks, Genesis) | Underpowered projects combine across labs via harmonization |
+| Open data release | AI-ready reference data for any researcher | Fixed release schedule after QC — never held for papers |
+| Translation bridge | Spinouts and licenses drawing private capital | Data/tools stay open; only discrete inventions are licensed |
+
+Condensed from [README.md](/README.md#L56-L62); the full operational analysis lives in [Five Coordination Levers](10-five-coordination-levers).
+
+## Genesis: The Flagship First Deliverable
+The fund's first project, **Genesis**, will build a uniformly processed, community-shareable **multimodal atlas of the aging human ovary**, drawing on an existing biobank of cryopreserved tissue from **161 donor ovaries** ([README.md](/README.md#L26-L27)). Tissue from post-mortem organ donors without gynecological pathology is highlighted as extremely valuable ([README.md](/README.md#L29)).
+
+Technically, samples from both cortical and medullary compartments pass through a **single standardized pipeline** to minimize batch effects: adjacent cryosections feed high-resolution single-cell spatial transcriptomics, while matched cells/nuclei undergo paired single-cell (scRNA-seq), single-nucleus (snRNA-seq), and chromatin (sn/scATAC-seq) assays plus mass-spectrometry proteomics — linking gene expression to chromatin accessibility and gene regulatory programs ([README.md](/README.md#L31-L33)). Study design balances age, batch, and compartment across runs, with shared reference controls and bridging samples under rigorous QC so all modalities register into a common coordinate framework at donor, sample, and cell level ([README.md](/README.md#L35)).
+
+The output is deposited as **open, FAIR-compliant data** with processed objects and detailed protocols, serving both hypothesis-driven biology (e.g., which cell states track ovarian reserve loss) and pretraining of multimodal foundation models ([README.md](/README.md#L37)). The full design is documented in [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design), [Multi-Omics Assay Stack](5-multi-omics-assay-stack), and [Harmonization and QC Framework](6-harmonization-and-qc-framework).
+
+> [!TIP]
+> For AI builders: Genesis deliberately withholds data from 30 of the 161 donors to form a hidden test set — the Ovarian Biology Benchmark — where external teams can submit models for tasks like predicting spatial gene expression from tissue images or estimating ovarian reserve ([README.md](/README.md#L67)). Details in [Ovarian Biology Benchmark](7-ovarian-biology-benchmark).
+
+## Roadmap at a Glance
+The fund is organized into **3 phases with 2 go/no-go gates by year**, as visualized in the brief's roadmap diagram ([README.md](/README.md#L41-L43)):
+
+![Three phases, three go/no-go gates by year](https://github.com/user-attachments/assets/0d2ac28b-6574-45fe-a7bf-7bae5f8a6485)
+
+The intended trajectory is iterative: by **year 2**, the largest single ovarian multimodal dataset available plus a first version of a common ovarian data standard ([README.md](/README.md#L39)). By **year 5**, the fund commits to five concrete deliverables ([README.md](/README.md#L45-L50)):
+
+| Deliverable | Description |
+|---|---|
+| Genesis tissue reference | Released with a hidden test set (ovarian biology benchmark) in use by outside groups |
+| Menopause-timing loci | Mapped to the ovarian cell types and regulatory regions where they act |
+| Blood biomarkers | Tissue-derived, validated in longitudinal cohorts (e.g., SWAN), qualification plan in progress |
+| Preclinical model scoring | Models scored against human ovarian aging, outcome by outcome, for predictive validity |
+| Metadata standard adoption | Adopted by funded labs and mapped to SWAN and UK Biobank standards |
+
+Phase and gate details are expanded in [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates).
+
+## What "AI-Ready" Means
+The brief defines AI-readiness as **six criteria** applied to every dataset: standardized (generated under shared protocols), fully annotated (complete metadata per sample), adequately powered (sample size set or pooled across labs), longitudinal where possible, and linked to clinical outcomes such as fertility and menopause ([README.md](/README.md#L64-L65)). These criteria are the acceptance bar for everything the fund releases; they are unpacked in [AI-Ready Data Criteria](8-ai-ready-data-criteria).
+
+## How This Repository Is Organized
+The repository itself is deliberately minimal — a single brief document:
+
+```
+athenabio-technical-brief/
+└── README.md        # the complete technical brief (126 lines, single source of truth)
+```
+
+Each section of `README.md` maps to one page in this documentation suite, so you can always trace any statement in the catalog back to its source lines:
+
+| README section | Lines | Catalog page(s) |
+|---|---|---|
+| Intro & credentials | 4–14 | Overview (this page), [Quick Start](2-quick-start) |
+| The bottleneck | 16–22 | [Field Bottleneck Analysis](3-field-bottleneck-analysis) |
+| Genesis dataset | 26–39 | [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design), [Multi-Omics Assay Stack](5-multi-omics-assay-stack), [Harmonization and QC Framework](6-harmonization-and-qc-framework), [Ovarian Biology Benchmark](7-ovarian-biology-benchmark) |
+| Roadmap image & deliverables | 41–50 | [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates) |
+| Five levers table | 52–62 | [Five Coordination Levers](10-five-coordination-levers) |
+| AI-ready criteria & benchmark | 64–67 | [AI-Ready Data Criteria](8-ai-ready-data-criteria) |
+| Landscape comparison | 71–80 | [Existing Efforts Landscape Comparison](13-existing-efforts-landscape-comparison) |
+| Roles & governance | 81–96 | [Governance and Team Structure](11-governance-and-team-structure) |
+| Impact measurement | 98–114 | [Impact Measurement Framework](12-impact-measurement-framework) |
+| After year 5 | 116–122 | [Long-Term Sustainability Plan](14-long-term-sustainability-plan) |
+
+## Your Reading Path
+For a beginner, the catalog is sequenced to move from context → data architecture → operating model. The recommended progression:
+
+1. **[Quick Start](2-quick-start)** — orient on the fund's key facts and vocabulary before diving deeper.
+2. **[Field Bottleneck Analysis](3-field-bottleneck-analysis)** — understand *why* the field is stuck and why philanthropy fits.
+3. **Genesis deep dive** — the data core, in design order: [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design) → [Multi-Omics Assay Stack](5-multi-omics-assay-stack) → [Harmonization and QC Framework](6-harmonization-and-qc-framework) → [Ovarian Biology Benchmark](7-ovarian-biology-benchmark).
+4. **[AI-Ready Data Criteria](8-ai-ready-data-criteria)** — the quality bar the data must clear.
+5. **[Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates)** — how progress is gated over 5 years.
+6. **Operating model** — [Five Coordination Levers](10-five-coordination-levers) → [Governance and Team Structure](11-governance-and-team-structure) → [Impact Measurement Framework](12-impact-measurement-framework).
+7. **Context and future** — [Existing Efforts Landscape Comparison](13-existing-efforts-landscape-comparison) and [Long-Term Sustainability Plan](14-long-term-sustainability-plan).
+
+Two closing observations from the brief round out the picture. First, on positioning: without this fund, ovarian data will keep being collected lab-by-lab on incompatible protocols and much of it will never be released — the fund's distinct contribution is coordination, validated biomarkers and endpoints, and open release ([README.md](/README.md#L69)). Second, on accountability: success is defined as *other people using what is produced* — tracked across Delivery (year 5), Uptake (years 6–8), and Adoption (years 9+) stages, with dollars spent and papers published explicitly **not** counted as success ([README.md](/README.md#L98-L106)). For inquiries and data room access, the brief lists `hello@athenabio` ([README.md](/README.md#L124-L125)).
+
+# Quick Start
+
+
+
+This page gets you productive with the **AthenaBIO Technical Brief** in about ten minutes. It explains what this repository actually contains, the core thesis of the fund it describes, the vocabulary you need as a first-time reader, and a reading path matched to why you are here — whether you are a researcher, funder, developer, or domain newcomer. No prior background in ovarian biology or bioinformatics is assumed.
+
+Sources: [README.md](/README.md#L1-L6)
+
+## What This Repository Is
+
+This is a **documentation-first repository**: it contains exactly one file, `README.md`, which holds the complete technical brief for the AthenaBIO Ovarian Biology Data project. There is no code to install, build, or run — your "quick start" here is a *reading path*, not a setup procedure. The documentation catalog splits that single brief into 14 themed pages so you can enter at whatever depth suits you.
+
+```
+athenabio-technical-brief/
+└── README.md   # The complete technical brief (single source of truth)
+```
+
+> [!TIP]
+> Because the entire brief lives in one `README.md`, every catalog page cites exact line ranges (e.g. `/README.md#L52-L62`) as its evidence trail. Treat those line-number anchors as the canonical citation format — they are what keeps the catalog synchronized with the source document.
+
+Sources: [README.md](/README.md#L1-L2)
+
+## The 3-Minute Orientation
+
+AthenaBIO is a **5-year, $30M philanthropic fund** built on a simple thesis: ovarian research lacks shared foundations — validated biomarkers, standardized clinical endpoints, and a reference dataset — and these behave like public goods: expensive to produce, useful to everyone, and impossible for any single sponsor to monetize alone. The fund's answer is coordination: it has diligenced and selected 15 leading ovarian-biology labs, keeps them on shared protocols and metadata standards, harmonizes their data through a centralized infrastructure (a 501(c)(3), pending), and releases open, AI-ready reference datasets that private markets will not build.
+
+The concept map below shows how the major ideas in this brief connect, from problem to outcome:
+
+```mermaid
+graph TD
+    P["Field Bottleneck:<br>no validated biomarkers · no reference dataset ·<br>no screening infrastructure · misaligned incentives"]
+    A["AthenaBIO Fund:<br>coordination no single lab can supply —<br>regranting · shared standards · pooled resources ·<br>open data release · translation bridge"]
+    G["Genesis (first deliverable):<br>multimodal atlas of the aging human ovary<br>from 161 donor ovaries, one standardized pipeline"]
+    S["Shared outputs:<br>common metadata standard · AI-ready datasets ·<br>benchmark with 30 of 161 donors withheld"]
+    O["Outcome:<br>AI-era disease modeling, biomarker<br>discovery and drug development"]
+
+    P --> A
+    A --> G
+    G --> S
+    S --> O
+```
+
+Sources: [README.md](/README.md#L6-L12), [README.md](/README.md#L16-L22), [README.md](/README.md#L26-L39), [README.md](/README.md#L64-L67)
+
+## How the Fund Unfolds Over Time
+
+The brief compresses five years into a roadmap of phases separated by go/no-go gates. The first deliverable is **Genesis**: a uniformly processed, community-shareable multimodal atlas of the aging human ovary, built from an existing biobank of cryopreserved tissue from **161 donor ovaries** and run through a single standardized pipeline to minimize batch effects. By year 2 the target is the largest single ovarian multimodal dataset available plus a first version of a common standard for recording ovarian data. Year-5 deliverables include the released Genesis tissue reference with a hidden test set for AI models, menopause-timing loci mapped to ovarian cell types, tissue-derived blood biomarkers validated in longitudinal cohorts, and a metadata standard adopted by all funded labs.
+
+![Fund roadmap: three phases, go/no-go gates by year](https://github.com/user-attachments/assets/0d2ac28b-6574-45fe-a7bf-7bae5f8a6485)
+
+> [!TIP]
+> Note a small discrepancy worth knowing before you quote this figure: the image's alt text says "three go/no-go gates" while the caption in the brief reads "3 phases, 2 gates." For the authoritative phase/gate structure, defer to [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates).
+
+Sources: [README.md](/README.md#L26-L39), [README.md](/README.md#L41-L51)
+
+## Key Terms for New Readers
+
+You only need this small vocabulary to read the rest of the catalog comfortably. Each term is defined in plain language and points to the page where it is treated in depth.
+
+| Term | Plain-language meaning | Deep dive |
+|---|---|---|
+| **Genesis** | The fund's first deliverable: a multimodal atlas of the aging human ovary built from cryopreserved tissue of 161 donor ovaries | [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design) |
+| **Multimodal** | One unified dataset combining several measurement types (expression, chromatin, protein, spatial) from the same tissue | [Multi-Omics Assay Stack](5-multi-omics-assay-stack) |
+| **scRNA-seq / snRNA-seq** | Single-cell / single-nucleus RNA sequencing — measures gene activity cell by cell | [Multi-Omics Assay Stack](5-multi-omics-assay-stack) |
+| **snATAC-seq / scATAC-seq** | Chromatin accessibility assays that reveal gene regulatory programs | [Multi-Omics Assay Stack](5-multi-omics-assay-stack) |
+| **Metadata standard** | A common recording format so data from every lab can be pooled and compared | [Harmonization and QC Framework](6-harmonization-and-qc-framework) |
+| **QC** | Quality control — the checks applied before any data is released | [Harmonization and QC Framework](6-harmonization-and-qc-framework) |
+| **FAIR-compliant** | Findable, Accessible, Interoperable, Reusable — the open-data principles Genesis deposits follow | [AI-Ready Data Criteria](8-ai-ready-data-criteria) |
+| **Benchmark** | A hidden test set: data from 30 of the 161 donors is withheld, and external teams submit models to defined tasks | [Ovarian Biology Benchmark](7-ovarian-biology-benchmark) |
+| **Surrogate endpoint** | A measurable stand-in for a clinical outcome that trials can use — currently missing for oocyte quality | [Field Bottleneck Analysis](3-field-bottleneck-analysis) |
+| **Go/no-go gate** | A decision checkpoint where the fund commits to the next phase or stops, based on pre-set evidence | [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates) |
+
+Sources: [README.md](/README.md#L26-L39), [README.md](/README.md#L45-L50), [README.md](/README.md#L64-L67), [README.md](/README.md#L16-L22)
+
+## Map: Brief Sections → Catalog Pages
+
+If you came from the raw `README.md`, this table tells you where each section of the source document lives in the expanded catalog. If you are starting from the catalog, it tells you which page covers which part of the brief.
+
+| Brief section (README lines) | Catalog page(s) |
+|---|---|
+| The bottleneck (#L16-L22) | [Field Bottleneck Analysis](3-field-bottleneck-analysis) |
+| Genesis project (#L26-L39) | [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design) |
+| Assay pipeline (#L31-L35) | [Multi-Omics Assay Stack](5-multi-omics-assay-stack), [Harmonization and QC Framework](6-harmonization-and-qc-framework) |
+| Benchmark (#L67) | [Ovarian Biology Benchmark](7-ovarian-biology-benchmark) |
+| AI-ready criteria (#L64-L69) | [AI-Ready Data Criteria](8-ai-ready-data-criteria) |
+| Roadmap and gates (#L41-L51) | [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates) |
+| Five levers (#L52-L62) | [Five Coordination Levers](10-five-coordination-levers) |
+| Roles and governance (#L81-L96) | [Governance and Team Structure](11-governance-and-team-structure) |
+| Measuring impact (#L98-L114) | [Impact Measurement Framework](12-impact-measurement-framework) |
+| Existing efforts (#L71-L78) | [Existing Efforts Landscape Comparison](13-existing-efforts-landscape-comparison) |
+| After year 5 (#L116-L122) | [Long-Term Sustainability Plan](14-long-term-sustainability-plan) |
+
+Sources: [README.md](/README.md#L16-L22), [README.md](/README.md#L26-L39), [README.md](/README.md#L41-L62), [README.md](/README.md#L64-L78), [README.md](/README.md#L81-L114), [README.md](/README.md#L116-L122)
+
+## Choose Your Reading Path
+
+Pick the row that matches your goal. Every path starts from this page and uses the catalog's exact navigation links.
+
+| Your goal | Path (in order) | Time |
+|---|---|---|
+| **Big picture fast** | [Overview](1-overview) → [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates) | ~10 min |
+| **Technical (omics / AI)** | [Field Bottleneck Analysis](3-field-bottleneck-analysis) → [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design) → [Multi-Omics Assay Stack](5-multi-omics-assay-stack) → [Harmonization and QC Framework](6-harmonization-and-qc-framework) → [AI-Ready Data Criteria](8-ai-ready-data-criteria) | ~40 min |
+| **Funder or partner** | [Overview](1-overview) → [Five Coordination Levers](10-five-coordination-levers) → [Governance and Team Structure](11-governance-and-team-structure) → [Impact Measurement Framework](12-impact-measurement-framework) → [Existing Efforts Landscape Comparison](13-existing-efforts-landscape-comparison) | ~30 min |
+| **Building AI models** | [AI-Ready Data Criteria](8-ai-ready-data-criteria) → [Ovarian Biology Benchmark](7-ovarian-biology-benchmark) | ~15 min |
+
+The technical path, visualized:
+
+```mermaid
+graph LR
+    QS["Quick Start<br>(this page)"] --> FBA["Field Bottleneck<br>Analysis"]
+    FBA --> MOA["Multimodal Ovarian<br>Atlas Design"]
+    MOA --> MO["Multi-Omics<br>Assay Stack"]
+    MO --> HQC["Harmonization<br>and QC Framework"]
+    HQC --> AIC["AI-Ready Data<br>Criteria"]
+```
+
+Sources: [README.md](/README.md#L1-L2)
+
+## Get Involved or Go Deeper
+
+AthenaBIO is seeking an **anchor donor and a coalition of co-funders**, with capital milestones tied to development-stage gates. For more information and data room access, contact `hello@athenabio`. If you want the condensed version of the full thesis before committing to a path above, the single best next step is the catalog overview.
+
+**Recommended next page:** [Overview](1-overview)
+
+
+# Field Bottleneck Analysis
+
+
+
+This page dissects the core diagnosis of the AthenaBIO Ovarian Biology Data brief: ovarian research is stalled by **field-level infrastructure gaps**, not by a shortage of scientific ideas. It covers the documented tri-fold absence (biomarkers, endpoints, reference data), the four structural bottlenecks, the public-goods economics that keep them unsolved, and how each gap maps onto the fund's response. The build plan itself is documented in later pages, starting with [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design).
+
+Sources: [README.md](/README.md#L4-L6), [README.md](/README.md#L16-L17)
+
+## The Field-Level Diagnosis
+
+The brief compresses the problem into one sentence: **ovarian biology has no validated biomarkers, no standardized clinical endpoints, and no reference dataset** — and private markets will not build these, because no single sponsor can capture their value. This is a claim about *shared infrastructure*, not individual science: each missing asset only pays off when the whole field can use it. The consequence is that no participant has a rational business case to produce it alone, so the gap persists regardless of how many labs are working in the field.
+
+Sources: [README.md](/README.md#L16-L17)
+
+Mapping the diagnosis onto the brief's four named bottlenecks reveals that they occupy distinct layers of a shared infrastructure stack — measurement, data, tooling, and coordination:
+
+```mermaid
+flowchart TD
+    subgraph MEASUREMENT["Measurement layer"]
+        B1["No validated biomarkers"]
+        B2["No standardized clinical endpoints"]
+    end
+    subgraph DATA["Data layer"]
+        B3["No reference dataset"]
+        B4["Poor-quality, hard-to-access<br/>population data"]
+    end
+    subgraph TOOLING["Tooling layer"]
+        B5["No in vitro screening infrastructure"]
+    end
+    subgraph COORDINATION["Coordination layer"]
+        B6["Academic incentives favor<br/>closed, lab-scoped work"]
+    end
+    B6 -.->|"under-produces public goods<br/>at every layer"| MEASUREMENT
+    B6 -.-> DATA
+    B6 -.-> TOOLING
+```
+
+Sources: [README.md](/README.md#L16-L22)
+
+## The Four Structural Bottlenecks
+
+| # | Bottleneck | Documented field symptom | Consequence chain |
+|---|---|---|---|
+| 1 | No surrogate endpoints | No accepted measure of oocyte quality for ovarian aging | Trials become slow, costly, hard to justify |
+| 2 | Low-quality data & scarcity | Existing menopause-transition data is poor quality and hard to access; population-scale capture will take a long time | Weak substrate for modeling and biomarker discovery |
+| 3 | No screening infrastructure | A funded program (OVARIA) must build its own in vitro screening system from scratch | Discovered targets stall before functional validation |
+| 4 | Incentive alignment | Academic institutions and labs are not incentivized to build for open science | Shared assets never get produced or released |
+
+Sources: [README.md](/README.md#L18-L21)
+
+**No surrogate endpoints.** The measurement gap is the most consequential of the four: without an accepted measure of oocyte quality for ovarian aging, every downstream trial lacks a validated thing to measure. The brief states the direct result — trials are slow, costly, and hard to justify — which suppresses clinical investment independent of scientific merit.
+
+Sources: [README.md](/README.md#L18)
+
+**Low-quality data and data scarcity.** The data gap operates on two timescales. Large population-scale menopause and transition datasets are improving but will "take a long time" to capture, while whatever exists today is both hard to access and of very poor quality. This means the field cannot currently pool what it already has — the raw input for any modern computational approach is fragmented and unreliable.
+
+Sources: [README.md](/README.md#L19)
+
+**No screening infrastructure.** This bottleneck is the brief's most concrete evidence case. OVARIA, a program the team funded, successfully mined UK Biobank data to find candidate ovarian-aging targets — and then hit a wall: it must now build its own in vitro screening system, because none exists anywhere in the field. The bottleneck here is not discovery capability; it is the missing translation tool between population-scale hits and functional validation.
+
+> [!TIP]
+> Study the OVARIA case (README L20) as the pattern proof: even a well-resourced program with population-scale data cannot convert a discovery hit into validated biology without shared tooling. It demonstrates the bottleneck is infrastructural, not scientific — which is precisely the argument that justifies field-level funding.
+
+Sources: [README.md](/README.md#L20)
+
+**Incentive alignment.** The fourth bottleneck is the root cause of the first three. Academic institutions and labs are structurally not incentivized to build for open science, because current funding and granting structures reward lab-scoped, creditable outputs. The brief draws the counterfactual explicitly: without coordinated intervention, ovarian data will keep being collected lab by lab on incompatible protocols, and much of it will never be released at all.
+
+Sources: [README.md](/README.md#L21), [README.md](/README.md#L69)
+
+## The Compounding Cascade
+
+The four bottlenecks are not merely co-present — the brief documents causal chains that link them into a self-reinforcing cycle. Missing endpoints suppress trial economics; fragmented incentives prevent data release; data that is never released cannot seed shared screening tools; absent tools leave discovered targets stranded:
+
+```mermaid
+flowchart LR
+    A["No accepted measure of<br/>oocyte quality"] --> B["Trials slow, costly,<br/>hard to justify"]
+    C["Lab-by-lab collection on<br/>incompatible protocols"] --> D["Much of the data<br/>is never released"]
+    E["Target hits mined from<br/>UK Biobank (OVARIA)"] --> F["Must self-build in vitro<br/>screening — none exists"]
+    B --> G["Weak case for<br/>private investment"]
+    D --> G
+    F --> G
+    G --> H["Field-wide stall:<br/>no biomarkers, endpoints,<br/>or reference data"]
+    H -->|"reinforces"| C
+```
+
+Sources: [README.md](/README.md#L18-L21), [README.md](/README.md#L69)
+
+## Why the Bottlenecks Persist: A Public Goods Failure
+
+The brief names the economic mechanism directly: validated biomarkers and shared reference data behave like **public goods**, because they will be released as open science tools. Their defining properties are that they are expensive to make, useful to everyone, and impossible to monetize alone. Any one of these properties alone would deter private production; together they create a stable equilibrium in which everyone benefits from the asset's existence and no one is willing to pay for it.
+
+```mermaid
+flowchart TD
+    P1["Expensive to make"] --> TRAP{{"Public-goods trap"}}
+    P2["Useful to everyone"] --> TRAP
+    P3["Impossible to monetize alone"] --> TRAP
+    TRAP --> NPV["No single sponsor<br/>captures the value"]
+    NPV --> PM["Private markets<br/>will not build"]
+    PM --> FIT["Philanthropy is<br/>the funder that fits"]
+```
+
+Sources: [README.md](/README.md#L17), [README.md](/README.md#L22)
+
+| Public-good property | What it means for ovarian biology | Funder implication |
+|---|---|---|
+| Expensive to make | Multimodal reference data and biomarker validation demand multi-year, multi-lab investment | Requires capital sized beyond any single lab or company budget |
+| Useful to everyone | Value accrues field-wide once released, not to the producer | Producer cannot recoup cost through exclusive access |
+| Impossible to monetize alone | Open licensing is the point — closed release destroys the asset's purpose | Returns are public (field capability), not private (revenue) |
+
+Sources: [README.md](/README.md#L22)
+
+> [!TIP]
+> Note the precision in the brief's framing: the market failure is not that private actors are incapable, but that the value is *non-appropriable* — "no single sponsor can capture their value" (L17). This is why the proposed remedy is funder substitution (philanthropy) rather than incentive restructuring (e.g., exclusivity), which would contradict the open-science goal itself.
+
+## The Philanthropic Fit
+
+Given the public-goods trap, the brief concludes that **philanthropy is the funder that fits** — the only capital source whose return definition aligns with assets that are expensive, shared, and unmonetizable. The instrument is scaled accordingly: a 5-year, $30M fund producing the open reference data, standards, and validated measures the field lacks, seeking an anchor donor plus a coalition of co-funders with capital milestones gated against development stage. The fund's distinct contribution, as stated in the counterfactual analysis, is coordination across labs, validated biomarkers and endpoints, and open release — none of which any single lab or atlas project is set up to deliver.
+
+Sources: [README.md](/README.md#L6), [README.md](/README.md#L12), [README.md](/README.md#L22), [README.md](/README.md#L69)
+
+## From Bottlenecks to Fund Design
+
+Each documented bottleneck has a corresponding response signature in the fund's design. The mapping below stays at the signature level; full mechanics live in their own catalog pages:
+
+| Bottleneck | Fund response signature (documented) | Deep-dive page |
+|---|---|---|
+| No surrogate endpoints | Tissue-derived blood biomarkers validated in longitudinal cohorts (e.g., SWAN) with a qualification plan; endpoints targeted for adoption by trial sponsors | [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates) |
+| Low-quality data & scarcity | A uniformly processed multimodal atlas of the aging human ovary, plus a shared standard applied to every sample in every lab from day one | [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design), [Harmonization and QC Framework](6-harmonization-and-qc-framework) |
+| No screening infrastructure | A human-tissue reference against which preclinical models are scored "outcome by outcome, for predictive validity"; withheld donor data powering an external ovarian biology benchmark | [Ovarian Biology Benchmark](7-ovarian-biology-benchmark) |
+| Incentive alignment | Coordination levers: regranting under shared protocols, fixed-schedule open data release (not held for papers), and a translation bridge that keeps data open while licensing only discrete inventions | [Five Coordination Levers](10-five-coordination-levers) |
+
+Sources: [README.md](/README.md#L45-L50), [README.md](/README.md#L54-L62)
+
+## Where to Go Next
+
+This diagnosis is the entry point to the Deep Dive section. The natural reading order follows the fund's causal logic: the reference dataset is the first deliverable that attacks the data gap, so begin with [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design) and [Multi-Omics Assay Stack](5-multi-omics-assay-stack), then see how cross-lab comparability is enforced in [Harmonization and QC Framework](6-harmonization-and-qc-framework). To evaluate how the gaps persist despite comparable efforts elsewhere, read [Existing Efforts Landscape Comparison](13-existing-efforts-landscape-comparison), which tabulates what each existing effort covers and what it leaves out. To verify whether the bottlenecks are actually closing, the measurable signals are defined in [Impact Measurement Framework](12-impact-measurement-framework).
+
+# Multimodal Ovarian Atlas Design
+
+
+
+This page specifies the architectural blueprint of **Genesis** — the foundation multimodal ovarian dataset that constitutes AthenaBIO's first deliverable. It covers the four pillars of the design: the donor cohort, the compartment-level sampling architecture, the modality matrix, and the coordinate framework that binds every measurement into one queryable resource. Assay protocols, QC implementation, and benchmark evaluation are owned by their dedicated pages and are cross-referenced here only at the design level.
+
+Sources: [README.md](/README.md#L26-L27)
+
+## Design Thesis: A Reference, Not a Study
+
+Genesis is not designed to answer a single hypothesis; it is designed to be a **uniformly processed, community-shareable multimodal atlas of the aging human ovary**. That framing drives every downstream decision in this document: processing must be uniform (one pipeline, not lab-specific variants), the artifact must be community-shareable (open and FAIR-compliant), and the modality coverage must be multimodal (expression, chromatin, protein, and spatial context measured on matched tissue). The explicit intent is that the same resource serves two constituencies at once — researchers asking hypothesis-driven questions and teams pretraining multimodal foundation models of the ovary.
+
+This is a deliberate response to a structural gap: ovarian biology has no reference dataset that private markets will build, because no single sponsor can capture the value of a public reference. Genesis is the fund's first proof that philanthropic coordination can produce one. For the full field-level diagnosis, see [Field Bottleneck Analysis](3-field-bottleneck-analysis).
+
+Sources: [README.md](/README.md#L26-L27), [README.md](/README.md#L37-L39)
+
+## The Cohort: 161 Donor Ovaries as the Sampling Frame
+
+The atlas draws on an **existing biobank of cryopreserved tissue from 161 donor ovaries**. Two properties of this sampling frame carry most of the design weight. First, the tissue comes from post-mortem organ donors **without known gynecological pathology** — the brief flags this explicitly as extremely valuable, because it yields a normal-tissue reference in which aging trajectories are not confounded by disease lesions. Second, the cohort's age structure is deliberately non-uniform: coverage begins at age 12 and is dense across the 20s, giving the atlas statistical depth where ovarian reserve decline begins to register, rather than a thin uniform spread across the whole age axis.
+
+| Design parameter | Specification | Architectural role |
+|---|---|---|
+| Tissue source | Existing cryopreserved biobank | No prospective collection delay; the atlas starts from banked, validated material |
+| Donor count | 161 donor ovaries | Single-cohort scale target for the first release |
+| Donor type | Post-mortem organ donors | Normal ovary reference, not a disease cohort |
+| Pathology filter | No known gynecological pathology | Removes confounding pathology from aging signals |
+| Age coverage | From age 12, dense across the 20s | Trajectory modeling with depth where reserve loss begins |
+| Compartments | Cortical and medullary, both sampled | Preserves compartment-specific biology end to end |
+
+The 161-donor frame also has a reserved structural role beyond the visible atlas: **30 of the 161 donors are withheld** as a hidden test set for the ovarian biology benchmark, so every model trained on the released atlas has a blind evaluation path. The benchmark scheme itself is specified in [Ovarian Biology Benchmark](7-ovarian-biology-benchmark).
+
+Sources: [README.md](/README.md#L26-L29), [README.md](/README.md#L35-L35), [README.md](/README.md#L67-L67)
+
+## Sampling Architecture: Two Compartments, One Pipeline, Adjacent Sections
+
+The tissue-level architecture resolves a core tension in multimodal atlases: spatial context and deep molecular profiling pull material in opposite directions. Genesis resolves it through three coupled mechanisms, all visible in the design text.
+
+**Compartment-level dissection.** Samples are taken from both the **cortical and medullary compartments** of each ovary, so follicle-dense cortex and stromal medulla are carried through the pipeline as separately identified materials rather than homogenized together.
+
+**A single standardized pipeline.** All tissue, from all donors and compartments, runs through **one standardized pipeline specifically to minimize batch effects**. This is a design constraint fixed before the first sample — the alternative (each site processing its own tissue) is exactly the fragmentation the fund exists to eliminate.
+
+**Adjacent-section assay assignment.** Cryosections are assigned to **adjacent-section assays**, with high-resolution **single-cell spatial transcriptomics** positioned to preserve follicular architecture on the section series. Because serial cryosections interrogate nearly the same tissue region, the dissociated single-cell modalities profile material matched to the spatially imaged section.
+
+> [!TIP]
+> Adjacent-section assignment is the linchpin of the whole design. It converts "matched tissue" from a loose biological claim into a geometric one: modalities measure the same tissue region displaced only by section thickness, which is what later makes cell-level registration between spatial and dissociated data defensible rather than aspirational.
+
+The flow from biobank to modality assignments is summarized below — each branch shows where the design fixes a decision before execution.
+
+```mermaid
+flowchart TD
+    A["Existing cryopreserved biobank<br/>161 donor ovaries · no known gynecological pathology"] --> B["Compartment dissection"]
+    B --> C["Cortical compartment"]
+    B --> D["Medullary compartment"]
+    C --> E["Single standardized pipeline<br/>batch-effect minimization by construction"]
+    D --> E
+    E --> F["Cryosectioning"]
+    F --> G["Adjacent-section series<br/>high-res single-cell spatial transcriptomics<br/>follicular architecture preserved"]
+    E --> H["Cells / nuclei from matched tissue"]
+    H --> I["scRNA-seq · snRNA-seq"]
+    H --> J["snATAC-seq · scATAC-seq"]
+    H --> K["MS-based proteomics"]
+```
+
+Sources: [README.md](/README.md#L31-L33)
+
+## The Modality Matrix
+
+The modality set is chosen so that each layer of ovarian biology is measured, and the layers are jointly interpretable. The design text is explicit about the linking intent: paired single-cell and single-nucleus methods exist **to link gene expression with chromatin accessibility and gene regulatory programs**, and the **mass spectrometry-based proteomics** layer extends the linkage to protein abundance.
+
+| Modality | Biological layer captured | Design role in the atlas |
+|---|---|---|
+| High-resolution single-cell spatial transcriptomics | Transcriptomes in intact tissue context | Anchors cell identity to follicular architecture via adjacent sections |
+| scRNA-seq / snRNA-seq (joint or paired) | Gene expression and cell states | Deep profiling of matched tissue, nuclear and whole-cell views |
+| snATAC-seq / scATAC-seq | Chromatin accessibility | Connects expression to gene regulatory programs |
+| MS-based proteomics | Protein abundance | Completes the RNA → regulation → protein chain |
+
+Note the deliberate symmetry in the assay pairs: **sc/sn** coverage on both the RNA and ATAC axes means the atlas captures biology in whole cells *and* in nuclei isolated from the same matched tissue, hedging against the dissociation biases of either preparation alone. The protocol-level details of each assay — platforms, depth, and chemistry — are out of scope here and are specified in [Multi-Omics Assay Stack](5-multi-omics-assay-stack).
+
+Sources: [README.md](/README.md#L31-L33)
+
+## Registration: The Common Coordinate Framework
+
+Measurements only become an atlas when they can be co-queried, and the design states the integration contract precisely: study design **balances age, batch, and compartment across runs**, embeds **shared reference controls and bridging samples** with **rigorous QC**, so that **modalities can be registered into a common coordinate framework at the donor, sample, and cell level**.
+
+Three design elements make that registration possible rather than nominal:
+
+| Mechanism | What it controls | Registration effect |
+|---|---|---|
+| Single standardized pipeline | Pre-analytical batch effects | All samples enter downstream analysis identically processed |
+| Age / batch / compartment balancing | Confounded study design | Aging signals separable from run and compartment effects |
+| Shared reference controls | Run-to-run drift | Cross-run comparability against common anchors |
+| Bridging samples | Modality and batch joins | Modalities and runs stitchable into one framework |
+| Rigorous QC | Data integrity before registration | Only QC-passed measurements enter the coordinate system |
+
+The coordinate framework itself is hierarchical — the design fixes identity at **three levels**, so any measurement can be addressed from coarse to fine:
+
+```mermaid
+flowchart TB
+    subgraph L1["Level 1 · Donor"]
+        D["Donor identity, age, pathology status"]
+    end
+    subgraph L2["Level 2 · Sample"]
+        S["Compartment, section ID, batch assignment"]
+    end
+    subgraph L3["Level 3 · Cell"]
+        C["Spatial coordinate + assay-specific barcode"]
+    end
+    D --> S --> C
+    M1["Spatial transcriptomics"] --> C
+    M2["sc/sn RNA-seq"] --> C
+    M3["sn/sc ATAC-seq"] --> C
+    M4["MS proteomics"] --> C
+```
+
+> [!TIP]
+> Bridging samples are the join key of this architecture. Shared controls make runs comparable, but bridging samples are what let an RNA measurement from one run and an ATAC measurement from another be attributed to the same donor–sample–cell address — without them, the coordinate framework fragments into batch-local islands that no foundation model can traverse.
+
+The operational QC protocols and metadata standards that implement this framework are detailed in [Harmonization and QC Framework](6-harmonization-and-qc-framework).
+
+Sources: [README.md](/README.md#L35-L35)
+
+## Dual Use: Hypothesis Science and Foundation-Model Pretraining
+
+The release model is engineered for two consumption modes from day one. The resource is **deposited with open, FAIR-compliant data access**, and the release includes not just raw data but **processed objects and detailed protocols** — the packaging choice that determines whether outside teams can actually reuse the atlas.
+
+**Mode 1 — hypothesis-driven research.** The design names concrete query classes the atlas is built to answer: which **cell states, regulatory programs, or stromal changes track ovarian reserve loss**. These are cross-modality questions by construction — answering any of them requires the expression–chromatin–protein–spatial linkage the modality matrix provides.
+
+**Mode 2 — foundation-model pretraining.** The same resource is explicitly framed as the corpus for **pretraining a multimodal foundation model of the ovary**. The coordinate framework is what makes this tractable: a model needs donor/sample/cell-aligned measurements across modalities, which is exactly what registration at three levels produces.
+
+```mermaid
+graph LR
+    A["Balanced design<br/>age · batch · compartment"] --> R["Registered, FAIR-open atlas<br/>processed objects + protocols"]
+    B["Common coordinate framework<br/>donor → sample → cell"] --> R
+    R --> U1["Hypothesis-driven research<br/>reserve-loss trajectories"]
+    R --> U2["Multimodal foundation model<br/>pretraining corpus"]
+    U2 -. blind evaluation .-> H["Hidden test set<br/>30 withheld donors"]
+```
+
+The evaluation path for pretrained models — task definitions and submission mechanics for the withheld-donor benchmark — is specified in [Ovarian Biology Benchmark](7-ovarian-biology-benchmark), and the six release criteria the dataset must satisfy are defined in [AI-Ready Data Criteria](8-ai-ready-data-criteria).
+
+Sources: [README.md](/README.md#L37-L37), [README.md](/README.md#L46-L46), [README.md](/README.md#L67-L67)
+
+## Delivery Milestones Within the Atlas Program
+
+Genesis is framed as a **feasibility probe for the larger vision** — a first clear deliverable that lets the fund build iteratively rather than commit to the full program on faith. The design carries two concrete early milestones: **by year 2**, the program targets the **largest single ovarian multimodal dataset available** together with a **first version of a common standard for recording ovarian data**, which turns the atlas into the de facto template the funded labs adopt. The year-5 horizon completes the arc: the Genesis tissue reference released with the hidden benchmark test set in use by outside groups.
+
+The gating logic — how these milestones map onto the fund's three phases and go/no-go decisions — is covered in [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates).
+
+Sources: [README.md](/README.md#L39-L39), [README.md](/README.md#L45-L50)
+
+## Where to Go Next
+
+The atlas design defines *what* is built; the remaining Genesis Reference Dataset pages specify *how*. Recommended progression:
+
+1. **[Multi-Omics Assay Stack](5-multi-omics-assay-stack)** — protocol-level detail on the spatial, RNA, ATAC, and proteomic assays summarized in the modality matrix above.
+2. **[Harmonization and QC Framework](6-harmonization-and-qc-framework)** — the operational QC, metadata, and harmonization machinery behind the common coordinate framework.
+3. **[Ovarian Biology Benchmark](7-ovarian-biology-benchmark)** — task definitions and evaluation scheme for the 30-donor hidden test set.
+4. **[AI-Ready Data Criteria](8-ai-ready-data-criteria)** — the six release criteria that formalize what "AI-ready" means for the deposited resource.
+
+# Multi-Omics Assay Stack
+
+
+
+This page specifies the measurement technologies that compose the Genesis reference dataset: five assay modalities organized into two physical processing streams, executed under one standardized pipeline, and registered into a common coordinate framework at the donor, sample, and cell level. It covers what each modality measures, the linkage mechanisms that bind them into a single multi-omic object, and the study-design controls that make cross-modal fusion valid. Cohort selection rationale, QC methodology, and benchmark task definitions are owned by adjacent pages and are cross-referenced, not duplicated.
+
+## Assay Stack Architecture
+
+The stack's defining pattern is **bifurcation before measurement**: each donor's cryopreserved tissue — drawn from a biobank of 161 ovaries, sampled from both cortical and medullary compartments — enters a single standardized pipeline, then splits into two physical streams. The first stream keeps tissue intact: cryosections are assigned to **adjacent-section assays**, anchored by high-resolution single-cell spatial transcriptomics that preserves follicular structure. The second stream destroys tissue architecture deliberately: cells and nuclei isolated from matched tissue feed joint or paired scRNA-seq, snRNA-seq, and sn/scATAC-seq, plus mass-spectrometry-based proteomics. Running all streams through one pipeline is itself the batch-effect mitigation strategy — the stack minimizes technical variance by construction, not by post-hoc correction.
+
+```mermaid
+flowchart TD
+    A["Cryopreserved ovarian tissue<br/>161 donors · cortical + medullary"] --> B["Single standardized pipeline"]
+    B --> C["Cryosections<br/>(architecture preserved)"]
+    B --> D["Dissociated cells / nuclei<br/>from matched tissue"]
+    C --> E["Adjacent-section assay assignment"]
+    E --> F["High-resolution single-cell<br/>spatial transcriptomics"]
+    D --> G["Joint / paired scRNA-seq<br/>+ snRNA-seq"]
+    D --> H["sn / scATAC-seq<br/>(chromatin accessibility)"]
+    D --> I["Mass-spectrometry<br/>proteomics"]
+    F --> J["Common coordinate framework<br/>donor → sample → cell"]
+    G --> J
+    H --> J
+    I --> J
+```
+
+Sources: [README.md](README.md#L27-L33)
+
+The two streams are complementary, not redundant. The spatial stream answers *where* — which cell states occupy which follicular and stromal niches. The dissociated stream answers *what regulates* — pairing expression with chromatin accessibility to recover gene regulatory programs. The proteomic layer closes the loop between transcript and protein. Registration into a common coordinate framework at the donor, sample, and cell level is what converts five parallel measurements into one queryable object.
+
+Sources: [README.md](README.md#L31-L33), [README.md](README.md#L35)
+
+> [!TIP]
+> The adjacent-section pattern is the stack's core alignment primitive. Modalities that destroy tissue (dissociation for sc/sn assays) never run on the same section as the spatial assay — they run on serial neighbors. This is why cross-modal anchoring survives: the spatial map provides the coordinate anchor while destructive assays consume adjacent material from the same donor and compartment.
+
+## Modality Composition Matrix
+
+Each modality occupies a distinct position in the measurement space. The table below maps every layer of the stack to its input material and its role in the integrated dataset.
+
+| Modality | Signal measured | Input material | Role in the stack |
+|---|---|---|---|
+| Single-cell spatial transcriptomics | Spatially-resolved gene expression at single-cell resolution | Cryosections (adjacent-section assignment) | Tissue-architecture anchor; preserves follicular structure |
+| scRNA-seq | Per-cell transcriptomes | Cells isolated from matched tissue | Cell-state resolution in dissociated material |
+| snRNA-seq | Per-nucleus transcriptomes | Nuclei isolated from matched tissue | Transcriptome capture from nuclear material |
+| sn/scATAC-seq | Chromatin accessibility | Nuclei/cells from matched tissue | Regulatory logic; links expression to gene regulatory programs |
+| Mass-spectrometry proteomics | Protein abundance | Material from matched tissue | Transcript-to-protein bridge |
+
+Sources: [README.md](README.md#L31-L33)
+
+## Tissue-Resolved Stream: Adjacent-Section Spatial Transcriptomics
+
+The spatial layer begins with cryosectioning. Sections are not consumed arbitrarily — they are **assigned to adjacent-section assays**, with high-resolution single-cell spatial transcriptomics as the architectural anchor of the stack. Because ovarian biology is organized spatially (follicles at maturation stages, cortical vs. medullary compartments), preserving that geometry while other modalities run on neighboring sections is what lets downstream analyses place dissociated cell states back into their tissue context. Both cortical and medullary compartments from post-mortem donor tissue enter this stream, ensuring the atlas covers the two structurally distinct regions of the ovary rather than a single compartment bias.
+
+Sources: [README.md](README.md#L31), [README.md](README.md#L29)
+
+## Dissociated Stream: Joint/Paired Single-Cell, Single-Nucleus, and Chromatin Assays
+
+The second stream processes cells and nuclei isolated from tissue **matched** to the sections used for spatial profiling. The design is explicitly *joint or paired*: scRNA-seq and snRNA-seq capture expression from both cellular and nuclear material, while sn/scATAC-seq captures chromatin accessibility from the same matched material. This pairing is what enables the stack's central analytical claim — linking gene expression with chromatin accessibility and gene regulatory programs. Single-modality atlases can cluster cell states; paired expression–accessibility data can attribute those states to regulatory mechanisms, which is the prerequisite for the Year-5 deliverable of mapping menopause-timing loci to the ovarian cell types and regulatory regions where they act.
+
+```mermaid
+flowchart LR
+    S["Spatial transcriptomics<br/>tissue architecture"] --- R["Cross-modal registration"]
+    E["scRNA-seq / snRNA-seq<br/>expression"] --- R
+    A["sn / scATAC-seq<br/>chromatin accessibility"] --- R
+    P["Mass-spec proteomics<br/>protein abundance"] --- R
+    R --> G["Gene regulatory programs<br/>linked across modalities"]
+```
+
+Sources: [README.md](README.md#L33), [README.md](README.md#L47)
+
+## Proteomics Layer
+
+The fifth modality applies **mass-spectrometry-based proteomics** to material from the matched tissue, sitting alongside the sequencing assays in the dissociated stream. Its function is to make protein abundance a first-class dimension of the dataset rather than an inferred quantity — a bridge from transcriptome to functional molecule. This layer is consumed directly by downstream benchmark tasks such as inferring protein levels, demonstrating that the stack is designed for cross-modal prediction, not just parallel description. Full benchmark task definitions are covered in [Ovarian Biology Benchmark](7-ovarian-biology-benchmark).
+
+Sources: [README.md](README.md#L33), [README.md](README.md#L67)
+
+## Cross-Modal Registration and Study-Design Controls
+
+Fusion of five modalities is only valid if technical variance is controlled at the design stage. The Genesis study design **balances age, batch, and compartment across runs**, and introduces two control mechanisms into every run: **shared reference controls** (identical material processed alongside donor samples, providing a common technical baseline across batches and sites) and **bridging samples** (samples that appear in multiple runs, allowing run-to-run calibration). These controls, combined with rigorous QC, are the stated precondition for registering all modalities into the common coordinate framework at the donor, sample, and cell level. QC methodology itself is owned by [Harmonization and QC Framework](6-harmonization-and-qc-framework); here it matters only as the gate through which registration occurs.
+
+```mermaid
+flowchart LR
+    D["Donor samples"] --> B["Balance design<br/>age · batch · compartment"]
+    B --> R["Shared reference controls<br/>in every run"]
+    B --> BR["Bridging samples<br/>across runs"]
+    R --> Q["Rigorous QC"]
+    BR --> Q
+    Q --> C["Registration into common<br/>coordinate framework<br/>donor · sample · cell"]
+```
+
+Sources: [README.md](README.md#L35)
+
+> [!TIP]
+> Note the three granularities of the coordinate framework — donor, sample, and cell. Cell-level registration means a spatial transcriptomic cell can be co-located with its paired expression/accessibility profile and protein measurement; donor-level registration means age-balanced batches remain comparable years later. This is the structural guarantee that makes the dataset fusable rather than merely collocated.
+
+## Cross-Modal Linkage Mechanisms
+
+The stack achieves integration through physical design rather than purely computational alignment. Every linkage in the table below exists before data analysis begins.
+
+| Linkage mechanism | Physical basis | What it enables |
+|---|---|---|
+| Adjacent sections | Spatial assay and destructive assays on serial cryosections of the same tissue | Cell states in dissociated data placed back into follicular context |
+| Joint / paired assays | Expression and ATAC from matched cells/nuclei | Expression linked to chromatin accessibility and regulatory programs |
+| Matched tissue | Proteomics material drawn from the same donor tissue | Transcript-to-protein correspondence |
+| Shared reference controls | Common control material across all runs | Technical baseline for cross-batch comparability |
+| Bridging samples | Samples shared between runs | Run-to-run calibration |
+| Compartment coverage | Cortical and medullary sampling per donor | Region-resolved integration across both ovarian compartments |
+
+Sources: [README.md](README.md#L31-L35)
+
+## Data Products: From Assays to FAIR Release
+
+The assay stack's output contract is defined at deposit time: open, **FAIR-compliant data access**, **processed objects** for every modality, and **detailed protocols** for how each assay was run. This makes the stack reproducible and directly consumable by both audiences the brief identifies — hypothesis-driven researchers asking which cell states, regulatory programs, or stromal changes track ovarian reserve loss, and teams pretraining multimodal foundation models of the ovary. Every downstream AI-readiness requirement that the stack must satisfy (standardization, annotation, power, outcome linkage) is specified in [AI-Ready Data Criteria](8-ai-ready-data-criteria), and the withheld-donor evaluation set that consumes these same assay outputs is defined in [Ovarian Biology Benchmark](7-ovarian-biology-benchmark).
+
+Sources: [README.md](README.md#L37), [README.md](README.md#L45-L46), [README.md](README.md#L67)
+
+## Where This Page Sits in the Catalog
+
+The assay stack is the middle layer of the Genesis reference dataset trilogy. Upstream, the cohort, biobank, and donor-selection rationale that feed the stack are covered in [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design). Downstream, the QC gates applied to every run and the pooling rules across labs are specified in [Harmonization and QC Framework](6-harmonization-and-qc-framework), and the hidden test set built from withheld donors of this same stack is defined in [Ovarian Biology Benchmark](7-ovarian-biology-benchmark). To see how the stack's outputs roll up into the fund's multi-year milestones, continue to [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates).
+
+# Harmonization and QC Framework
+
+
+
+This page explains how AthenaBIO converts output from ~15 independently operated ovarian-biology labs into a single, coherent, analyzable dataset. Harmonization is not a post-processing step in the Genesis project — it is the organizing constraint applied to the study design before the first sample is collected. The framework spans four layers: physical sampling strategy, cross-run statistical controls, contractual enforcement across the lab network, and QC-gated open release. This page sits between the assay design ([Multi-Omics Assay Stack](5-multi-omics-assay-stack)) and the evaluation layer ([Ovarian Biology Benchmark](7-ovarian-biology-benchmark)) within the Genesis Reference Dataset track.
+
+Sources: [README.md](README.md#L6-L10), [README.md](README.md#L26-L39)
+
+## Why Harmonization Is the Core Engineering Problem
+
+The field-level bottleneck that motivates this framework is stated plainly in the brief: ovarian biology has no validated biomarkers, no standardized clinical endpoints, and no reference dataset; existing data is scarce, poor quality, and collected "lab by lab, on incompatible protocols," with much of it never released. Because no single sponsor can capture the value of reference data, private markets will not build it — which is why the fund's distinct contribution is framed as coordination, harmonization, and open release rather than novel data generation alone.
+
+The design response is a **pre-commitment principle**: each of the five operating levers "comes with a commitment we can be held to before the first sample is collected." For harmonization specifically, this means one shared standard applies to every sample in every lab "from day one," rather than attempting retrospective integration of heterogeneous datasets — the failure mode that has kept existing ovarian data incompatible.
+
+Sources: [README.md](README.md#L16-L22), [README.md](README.md#L54-L61), [README.md](README.md#L69)
+
+## Architecture Overview: The Harmonization Pipeline
+
+The Genesis dataset is built from an existing biobank of cryopreserved tissue from **161 donor ovaries spanning ages 12–19**, restricted to organ donors without known gynecological pathology. That donor-selection filter is the first QC control in the chain: it constrains the input distribution before any processing occurs.
+
+The processing model is deliberately centralized — all tissue passes through **a single standardized pipeline** to minimize batch effects, with cryosections assigned to adjacent-section assays and matched cells/nuclei from the same tissue undergoing joint or paired sequencing and proteomics. Study design then balances runs across three axes, applies shared controls, and gates release behind rigorous QC before registration into a common coordinate framework.
+
+The diagram below shows the full pipeline as a directed flow. The QC gate is the branch point: material and data that fail re-enter run balancing; only QC-passed output proceeds to coordinate registration and release.
+
+```mermaid
+flowchart LR
+    A["Donor tissue bank<br/>161 ovaries · ages 12–19<br/>no gynecological pathology"] --> B["Single standardized pipeline<br/>cortical + medullary compartments"]
+    B --> C["Adjacent-section<br/>assay assignment"]
+    B --> D["Matched cell/nucleus<br/>sequencing + proteomics"]
+    C --> E["Run design balancing<br/>age · batch · compartment"]
+    D --> E
+    E --> F["Shared reference controls<br/>+ bridging samples"]
+    F --> G{"Rigorous<br/>QC gate"}
+    G -- pass --> H["Common coordinate framework<br/>donor → sample → cell"]
+    G -- fail --> E
+    H --> I["FAIR-compliant release<br/>processed objects + protocols<br/>fixed schedule"]
+```
+
+| Stage | Function | Invariant maintained |
+|---|---|---|
+| Donor selection | Filter input tissue to pathology-free organ donors | Uniform biological baseline |
+| Standardized pipeline | Process all samples through one pipeline | Minimal batch effects at the source |
+| Assay assignment | Adjacent-section and matched isolation strategies | Cross-modality traceability per tissue |
+| Run balancing | Balance age, batch, compartment across runs | Poolability across sites and runs |
+| Cross-run controls | Shared reference controls and bridging samples | Comparable measurement baselines |
+| QC gate | Rigorous QC before any release step | No unvetted data enters the framework |
+| Registration | Map modalities into common coordinate framework | Donor-, sample-, cell-level linkage |
+| Release | FAIR-compliant deposit on a fixed schedule | Open access decoupled from publication |
+
+Sources: [README.md](README.md#L26-L37), [README.md](README.md#L29-L31)
+
+## The Three Balancing Axes
+
+The brief specifies three explicit balancing axes in the study design: **age**, **batch**, and **compartment**, balanced "across runs, including shared reference controls and bridging samples with rigorous QC." This is a run-design-level control: it is applied when allocating samples to assay runs, not corrected afterward in analysis.
+
+| Axis | What is balanced | Harmonization role |
+|---|---|---|
+| Age | Donor age distribution across runs | Preserves the cohort's density across the age range as a biological variable rather than confounding it with run effects |
+| Batch | Processing/sequencing batch membership | Keeps technical drift orthogonal to biology so runs remain poolable |
+| Compartment | Cortical vs. medullary tissue across runs | Ensures both ovarian compartments are represented comparably in every stratum of the atlas |
+
+The stated purpose of this balancing is explicit: "so that modalities can be registered into a common coordinate framework at the donor, sample, and cell level." Balancing is therefore upstream of, and load-bearing for, the registration layer described below.
+
+Sources: [README.md](README.md#L35)
+
+## Cross-Run Control System: Reference Controls and Bridging Samples
+
+Where balancing controls how samples are allocated, the cross-run control system anchors what the instruments actually measure. The brief names two mechanisms, deployed together with rigorous QC:
+
+| Mechanism | Function in the framework |
+|---|---|
+| **Shared reference controls** | Common reference material run alongside study samples, giving every run a shared measurement baseline against which site- and run-specific effects can be detected |
+| **Bridging samples** | Samples that appear across separate runs, linking them into one integrated structure so that runs processed at different times or sites can be joined |
+
+These mechanisms matter because the framework extends beyond a single lab: projects that "can't reach power alone, can be combined across labs under the shared protocol (harmonization)." Cross-lab pooling is only valid if every contributing run can be tied back to a common reference scale — which is exactly what the reference-control/bridging-sample pair provides.
+
+Sources: [README.md](README.md#L35), [README.md](README.md#L60)
+
+## Cross-Modality Registration: The Common Coordinate Framework
+
+The registration layer resolves the central technical challenge of a multimodal atlas: making spatial, transcriptomic, chromatin, and proteomic measurements — generated from physically adjacent but separately processed material — refer to the same underlying biology.
+
+The brief states the target precisely: modalities "can be registered into a common coordinate framework **at the donor, sample, and cell level**." This yields a three-level identity hierarchy:
+
+| Level | Registration granularity |
+|---|---|
+| **Donor** | All modalities from one donor resolve to a single donor identity across the atlas |
+| **Sample** | Assays on adjacent sections of the same tissue block resolve to the same sample origin |
+| **Cell** | Expression, chromatin, and protein measurements resolve to matched cells or nuclei isolated from the same tissue |
+
+> [!TIP]
+> The registration capability is engineered into the *physical sampling* itself, not recovered computationally downstream. Cryosections are assigned to adjacent-section assays, and cells/nuclei are isolated from matched tissue — meaning each modality carries a physical chain of custody back to the same donor and tissue block. The common coordinate framework formalizes a correspondence that the sampling strategy guarantees at the source. This is why the pipeline stage precedes the QC gate in the architecture: registration would be impossible to retrofit onto unmatched assays.
+
+Sources: [README.md](README.md#L31-L35)
+
+## Network-Level Harmonization Across the Lab Federation
+
+The framework's scope exceeds Genesis: it is the mechanism by which ~15 funded labs — which "keep their autonomy and stay where they are" — produce mutually combinable data. The operating-levers table defines three harmonization-relevant commitments:
+
+| Lever | Harmonization function | Accountability hook |
+|---|---|---|
+| **Shared standards** | Sets common collection, annotation, and QC protocols across all labs | One standard applies to every sample, in every lab, from day one |
+| **Pooled resources** | Enables labs that cannot reach statistical power alone to combine across labs under the shared protocol | Harmonization is the precondition for pooling |
+| **Open data release** | Hosts and releases harmonized datasets under one open license | Release on a fixed schedule after QC; data is not held pending a paper |
+
+The shared-standards lever produces the property the whole framework depends on: "data that can be pooled and compared across sites." A first version of the common standard for recording ovarian data is scheduled within year 2 of the fund.
+
+Sources: [README.md](README.md#L54-L61), [README.md](README.md#L39)
+
+## QC as an Enforceable Contract
+
+QC in this framework is enforced through funding mechanics rather than voluntary compliance. Each funded lab "signs onto the shared data protocol as a condition of funding," and every lab carries annual milestones where "funding continues only when milestones are met." Enforcement therefore occurs continuously across the funding lifecycle, not only at data delivery.
+
+| Enforcement point | Commitment | When it binds |
+|---|---|---|
+| Protocol signature | Shared data protocol signed as a condition of funding | Before money is released |
+| Pre-registration | Every funded project states its question, primary endpoint, and power calculation | Before money is released |
+| Annual milestones | Funding continues only when milestones are met | Every year of the award |
+| Release gate | Data released after QC on a fixed schedule | At each release cycle |
+
+> [!TIP]
+> The release policy deliberately decouples data availability from academic publication: data "is released on a fixed schedule after QC, and is not held until a paper/report comes out." This inverts the customary embargo model — the QC gate, not a manuscript, is the sole precondition for public release. For downstream consumers, it means the harmonized corpus grows on a predictable cadence.
+
+Sources: [README.md](README.md#L58-L61), [README.md](README.md#L94-L95)
+
+## Release Governance: FAIR Objects on a Fixed Schedule
+
+Once data passes the QC gate, the release layer specifies both format and cadence. Genesis data is "deposited with open, FAIR-compliant data access, processed objects, and detailed protocols" — meaning consumers receive processed objects plus the protocol documentation needed to interpret them, not raw deposits without context.
+
+The metadata standard that carries annotation through this layer is itself subject to external mapping: by year 5, the deliverable is a "metadata standard adopted by funded labs and **mapped to SWAN and UK Biobank standards**." This mapping is what makes the Genesis corpus crosswalkable with the two largest existing longitudinal and genetic resources in the field, rather than an isolated silo — a direct answer to the landscape gap where existing efforts (SWAN, UK Biobank/ReproGen) lack tissue-level or harmonized molecular data.
+
+Sources: [README.md](README.md#L37), [README.md](README.md#L50), [README.md](README.md#L71-L78)
+
+## How the Framework Is Measured
+
+Harmonization and QC outcomes are tracked as pre-registered, publicly reported metrics — and the brief is explicit that inputs like dollars spent and samples collected "are inputs, not results, and we will not count them as success."
+
+| Metric | Tracked under | Timeframe |
+|---|---|---|
+| Share of funded projects meeting their pre-registered power target | Delivery | Year 5 |
+| Time from collection to public release | Delivery / data quality | Year 5, ongoing |
+| Share QC (pass rate) | Data quality and coverage | Ongoing |
+| Labs and datasets using the Genesis metadata standard | Standards adoption | Year 5, ongoing |
+| External teams submitting to the benchmark | Standards adoption | Year 5, ongoing |
+| Cross-lab pooled analyses by unfunded groups | Uptake | Years 6–8 |
+
+These numbers are published annually against targets set in advance — including projects that missed prior targets — making QC performance itself an auditable, open record rather than an internal claim.
+
+Sources: [README.md](README.md#L102-L110), [README.md](README.md#L106)
+
+## Position in the Genesis Data Lifecycle
+
+The diagram below places this framework in context. The [Multi-Omics Assay Stack](5-multi-omics-assay-stack) produces raw multimodal data; this framework registers and gates it; the output feeds both the [AI-Ready Data Criteria](8-ai-ready-data-criteria) and the hidden evaluation set in the [Ovarian Biology Benchmark](7-ovarian-biology-benchmark). Two external constructs constrain the framework: the shared protocol contract binding the lab network, and the metadata standard crosswalked to SWAN and UK Biobank.
+
+```mermaid
+flowchart TD
+    S["Multi-Omics Assay Stack<br/>raw modality data"] --> H["Harmonization & QC Framework<br/>this page"]
+    N["15 funded labs<br/>shared protocol as funding condition"] -. enforces .-> H
+    M["Metadata standard<br/>mapped to SWAN / UK Biobank"] -. defines schema .-> H
+    H --> R["Genesis Reference Dataset<br/>registered, QC-passed objects"]
+    R --> A["AI-Ready Data Criteria<br/>standardized · annotated · powered"]
+    R --> B["Ovarian Biology Benchmark<br/>30 of 161 donors withheld<br/>as hidden test set"]
+```
+
+One structural decision belongs to this framework's governance: **30 of the 161 Genesis donors are withheld** from the released corpus to form the benchmark's hidden test set. QC-gated release and benchmark isolation are therefore two faces of the same release policy — everything that passes QC flows out on schedule, except the reserved evaluation partition, which external teams can only access by submitting models for scoring.
+
+Sources: [README.md](README.md#L45-L50), [README.md](README.md#L65-L67)
+
+## Reading Progression
+
+This page completes the framework layer of the Genesis Reference Dataset. Continue with:
+
+- **Previous**: [Multi-Omics Assay Stack](5-multi-omics-assay-stack) — how the raw modalities feeding this framework are generated
+- **Next**: [Ovarian Biology Benchmark](7-ovarian-biology-benchmark) — how the withheld 30-donor partition is used to score external models
+- **Then**: [AI-Ready Data Criteria](8-ai-ready-data-criteria) — the six-criteria standard this framework's outputs must satisfy
+- **Broader context**: [Field Bottleneck Analysis](3-field-bottleneck-analysis) for the problem framing, and [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates) for delivery timelines
+
+
+# Ovarian Biology Benchmark
+
+
+
+The Ovarian Biology Benchmark is the evaluation arm of the **Genesis Reference Dataset**: a hidden test set constructed by withholding data from 30 of the 161 Genesis donors, against which external teams can submit AI models for scoring on defined ovarian-biology tasks. Where the preceding pages cover how Genesis data is *designed* ([Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design)), *generated* ([Multi-Omics Assay Stack](5-multi-omics-assay-stack)), and *normalized* ([Harmonization and QC Framework](6-harmonization-and-qc-framework)), this page covers how that data becomes a **measurable, contamination-controlled yardstick** for the field's models.
+
+Sources: [README.md](README.md#L64-L67), [README.md](README.md#L26-L39)
+
+## Architectural Position Within Genesis
+
+The benchmark is not a separate dataset — it is a **partitioning policy and task definition layer** applied on top of the Genesis multimodal atlas. Every upstream property of Genesis is load-bearing for the benchmark's validity: the adjacent-section assay design enables cross-modal prediction tasks, the shared reference controls and bridging samples prevent batch artifacts from leaking into task labels, and the common coordinate framework at donor, sample, and cell level is what makes a single scoring harness meaningful across sites.
+
+The following diagram shows the dependency chain from atlas construction to benchmark operation:
+
+```mermaid
+flowchart TB
+    subgraph GEN["Genesis Multimodal Atlas — 161 donors"]
+        A1["Adjacent-section spatial transcriptomics"]
+        A2["scRNA-seq / snRNA-seq"]
+        A3["sn/scATAC-seq chromatin"]
+        A4["Mass-spectrometry proteomics"]
+        Q["Shared QC + common coordinate framework<br/>donor · sample · cell level"]
+        A1 --> Q
+        A2 --> Q
+        A3 --> Q
+        A4 --> Q
+    end
+    subgraph PART["Partitioning Policy"]
+        SPLIT{"30 / 161 donor holdout"}
+        Q --> SPLIT
+    end
+    subgraph BENCH["Ovarian Biology Benchmark"]
+        T1["Task: image → spatial expression"]
+        T2["Task: protein-level inference"]
+        T3["Task: ovarian reserve estimation"]
+        H["Hidden test set — withheld donors"]
+    end
+    SPLIT -->|"public training release"| TRAIN["Open FAIR-compliant training data"]
+    SPLIT -->|"withheld"| H
+    H --> T1 & T2 & T3
+    EXT["External team models"] --> T1 & T2 & T3
+```
+
+Because Genesis deposits data with open, FAIR-compliant access, processed objects, and detailed protocols, the same resource serves both hypothesis-driven science and the pretraining of a multimodal foundation model — and the benchmark is the instrument that tells the field whether such models actually generalize.
+
+Sources: [README.md](README.md#L26-L39), [README.md](README.md#L37-L38)
+
+## Hidden Test Set: The 30-Donor Holdout
+
+The core design decision is stark and simple: **data from 30 of the 161 donors is withheld** from public release and reserved as the hidden test set. The remaining ~131 donors form the open, reusable training corpus. This is a donor-level split, not a sample-level split — a critical distinction, because splitting at the section or cell level would allow near-duplicate tissue from the same donor to appear on both sides of the partition and silently invalidate every reported score.
+
+> [!TIP]
+> Donor-level partitioning is the contamination-control primitive here: the brief specifies that modalities are registered into a common coordinate framework **at the donor, sample, and cell level**, which means a model that memorizes donor-specific tissue morphology cannot pass the holdout. The holdout donor set must never intersect the public release — otherwise the benchmark degrades into a train-set leaderboard.
+
+| Design property | Specification | Engineering consequence |
+|---|---|---|
+| Total donor pool | 161 donor ovaries (biobank of cryopreserved tissue, ages from 12 upward, dense through the reproductive years) | Sufficient density for stratified age-balanced splits |
+| Withheld test donors | 30 of 161 | ~19% of donors reserved for hidden evaluation |
+| Partition unit | Donor (not section, not cell) | Prevents donor-level memorization leakage |
+| Age/batch/compartment balance | Balanced across runs with shared reference controls and bridging samples | Task labels are not confounded by batch effects |
+| Release status of holdout | Withheld; test set "for AI models in use by outside groups" | Scores measure generalization, not retraining |
+
+The delivery milestone for this design is explicit in the Year-5 deliverables: *"Genesis tissue reference released, with a hidden test set for AI models (ovarian biology benchmark) in use by outside groups."* The fund roadmap image below shows the phased structure in which that deliverable lands (gate mechanics are covered in [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates)).
+
+![Fund roadmap · 3 phases, 2 gates](https://github.com/user-attachments/assets/0d2ac28b-6574-45fe-a7bf-7bae5f8a6485)
+
+Sources: [README.md](README.md#L64-L67), [README.md](README.md#L26-L39), [README.md](README.md#L35-L36), [README.md](README.md#L45-L47), [README.md](README.md#L41-L43)
+
+## Benchmark Tasks
+
+Three task families are named in the brief, each exercising a different axis of the multimodal stack. Together they force models to demonstrate cross-modal integration rather than single-modality curve-fitting:
+
+| # | Task | Input modality | Prediction target | Capability under test |
+|---|---|---|---|---|
+| 1 | Predicting spatial gene expression from tissue images | H&E / tissue morphology images | Spatially resolved gene expression maps | Vision-language-of-biology: can a model infer molecular state from morphology alone? |
+| 2 | Inferring protein levels | Transcriptomic measurements (scRNA/snRNA) | Mass-spectrometry-measured protein abundance | Cross-omic translation: does the model capture the transcription→protein relationship? |
+| 3 | Estimating ovarian reserve | Multimodal donor data | Ovarian reserve (the field's missing surrogate endpoint) | Clinical abstraction: can molecular data predict the phenotype the field cares about? |
+
+Task 1 is enabled by the **adjacent-section assay design**: cryosections are assigned to neighboring-section assays, so image and spatial-transcriptomics measurements come from physically adjacent tissue — the pairing that makes image→expression prediction a well-posed supervised problem. Task 2 exploits the joint sequencing-plus-proteomics design that links gene expression with chromatin accessibility and protein-level readouts. Task 3 is the most strategically loaded: the brief identifies the absence of any accepted measure of oocyte quality as a primary field bottleneck, and a reproducible computational estimate of ovarian reserve is a direct attack on that gap.
+
+> [!TIP]
+> These three tasks form an implicit difficulty gradient: task 1 is within-sample cross-modal prediction, task 2 is cross-omic mapping across assay platforms, and task 3 requires integrating everything into a clinical-scale estimate. A leaderboard over this gradient functions as a diagnostic instrument for *where* a model's ovarian-biology understanding breaks down — not just a single scalar score.
+
+Sources: [README.md](README.md#L64-L67), [README.md](README.md#L31-L33), [README.md](README.md#L18-L20)
+
+## Submission Protocol and Evaluation Loop
+
+The evaluation model is **external submission against a withheld ground truth** — the same pattern that transformed fields like protein structure prediction. External teams can submit models to the benchmark, and the hidden test set is explicitly designed to be "in use by outside groups" as a Year-5 delivery outcome. The loop is closed by the open-data-release lever: harmonized datasets are released on a fixed schedule after QC and are *not* held hostage to paper publication, which guarantees a stable, predictable public training corpus that submission teams can build against.
+
+```mermaid
+sequenceDiagram
+    participant F as AthenaBIO Fund
+    participant R as Genesis Public Release
+    participant E as External Team
+    participant B as Hidden Test Set (30 donors)
+    F->>R: Release training donors (~131) on fixed schedule post-QC
+    F->>B: Withhold 30 donors (never released)
+    E->>R: Download open FAIR-compliant data, train model
+    E->>B: Submit model / predictions for scoring
+    B->>F: Score against withheld ground truth
+    F->>E: Return benchmark results
+    Note over F,E: Submissions tracked as a fund KPI:<br/>"external teams submitting to the benchmark"
+```
+
+Sources: [README.md](README.md#L64-L67), [README.md](README.md#L45-L47), [README.md](README.md#L56-L62)
+
+## The Benchmark as a Measured Adoption Signal
+
+The benchmark is wired directly into the fund's impact measurement framework — it is not a research side-project but a tracked success metric. Under the **Standards adoption** measurement category, the fund explicitly counts "external teams submitting to the benchmark" as a measured quantity, published annually against pre-set targets. This matters because it shifts the definition of success from *data produced* (an input, which the fund explicitly refuses to count as success) to *models evaluated* (a use signal).
+
+| Measurement stage | Timeframe | Benchmark-related signal |
+|---|---|---|
+| Delivery | Year 5 | Hidden test set released and "in use by outside groups" |
+| Uptake | Years 6–8 | Models trained on Genesis data by unfunded groups; submissions to the benchmark |
+| Adoption | Years 9+ | Benchmark-validated models feeding biomarker qualification and trial endpoint adoption |
+
+The same external-use telemetry that governs the benchmark — downloads, access requests, publications by unfunded groups, models trained — feeds the broader impact accounting described in [Impact Measurement Framework](12-impact-measurement-framework), and the metadata standard the benchmark depends on is detailed in [AI-Ready Data Criteria](8-ai-ready-data-criteria).
+
+Sources: [README.md](README.md#L100-L114), [README.md](README.md#L108-L114), [README.md](README.md#L45-L47)
+
+## Why the Benchmark Must Be Philanthropy-Built
+
+The brief's bottleneck analysis explains why this artifact cannot emerge from the existing ecosystem. Ovarian biology has **no validated biomarkers, no standardized clinical endpoints and no reference dataset** — and private markets will not build these because no single sponsor can capture their value. Validated reference data and the benchmarks built on it behave like **public goods**: expensive to make, useful to everyone, impossible to monetize alone. A hidden test set is the purest expression of this logic — its entire value depends on being open enough for anyone to enter and guarded enough that entry means something.
+
+Without this coordination layer, ovarian data keeps being collected lab by lab on incompatible protocols, much of it never released, and no comparable model evaluation is possible. The benchmark is therefore the fund's mechanism for converting a one-time tissue investment into a **standing field-wide scoreboard** — the infrastructure no individual lab or atlas project is set up to deliver.
+
+Sources: [README.md](README.md#L16-L22), [README.md](README.md#L69)
+
+## Reading Path
+
+This page completes the Genesis Reference Dataset track. Recommended progression:
+
+- **Prerequisites**: [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design) → [Multi-Omics Assay Stack](5-multi-omics-assay-stack) → [Harmonization and QC Framework](6-harmonization-and-qc-framework) — the data-generation machinery the benchmark partitions
+- **Next**: [AI-Ready Data Criteria](8-ai-ready-data-criteria) — the six-criteria standard every released Genesis dataset (including benchmark-adjacent data) must meet
+- **Then**: [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates) — the phase/gate structure in which the Year-5 benchmark deliverable is scored
+
+
+# AI-Ready Data Criteria
+
+
+
+This page documents the six-criterion **AI-ready data standard** that every dataset produced by the AthenaBIO Ovarian Biology fund must satisfy. Rather than fixing a sample count, the fund defines readiness through verifiable data properties — standardization, annotation, power, longitudinality, and clinical linkage — and enforces them through protocol commitments, fixed-schedule open release, and a withheld-data benchmark. Here you will learn what each criterion means, how it is enforced across the fund's operating model, and how adherence is measured. The scope is the criteria themselves; the underlying harmonization machinery and the benchmark's task design are covered in depth by their dedicated pages.
+
+The fund that produces this data is a 5-year, $30M philanthropic program whose stated purpose is to generate "the open reference data, standards and validated measures that are lacking in ovarian research," explicitly so these foundations can "enable disease modeling and drug development for the era of AI." The AI-ready criteria are the concrete definition of what "open reference data" means in that sentence.
+Sources: [README.md](README.md#L6), [README.md](README.md#L10)
+
+## Why "AI-Ready" Is Defined as Criteria, Not a Sample Count
+
+The source brief titles this section **"What AI-ready means, without fixing a sample count"** — a deliberate design choice that shifts the definition of quality from *volume* to *properties*. This matters because ovarian biology's core data problem is not just scarcity but quality: existing data is described as "very poor quality," hard to access, and collected "lab by lab, on incompatible protocols." A raw dataset-size target could be gamed with unstructured, incompatible samples; a property-based standard cannot. For intermediate developers, the practical implication is that any dataset emerging from this fund arrives pre-structured for downstream modeling — pooled, annotated, and comparable across sites — rather than requiring per-lab reverse engineering.
+Sources: [README.md](README.md#L64-L65), [README.md](README.md#L19), [README.md](README.md#L69)
+
+If you want the full diagnosis of why the field lacks this data, see [Field Bottleneck Analysis](3-field-bottleneck-analysis); this page focuses on the standard that answers it.
+
+## The Six-Criterion Standard
+
+The brief declares that **every dataset will meet six criteria**. Five are explicitly enumerated with inline definitions in the source; each pairs a property with its operational meaning:
+
+| # | Criterion | Inline definition from the brief | What it guarantees downstream |
+|---|---|---|---|
+| 1 | **Standardized** | Generated under the shared protocols | Samples are poolable and comparable across all labs and sites |
+| 2 | **Fully annotated** | Every sample carries the complete metadata | No missing-context gaps when joining samples or training models |
+| 3 | **Adequately powered** | Sample size set — or samples pooled — across labs | Statistical conclusions are valid per project or per pooled analysis |
+| 4 | **Longitudinal where possible** | Named as a criterion without further inline definition | Temporal structure is captured where the sample design permits it |
+| 5 | **Linked to clinical outcomes** | Fertility, menopause (enumeration continues in the source) | Molecular data connects to real-world endpoints, not just assays |
+
+The sixth criterion is part of the declared six-part standard in the canonical brief; the complete enumeration is maintained in the source document itself.
+Sources: [README.md](README.md#L64-L65)
+
+> [!TIP]
+> The brief's power criterion is unique among open-data standards: it is satisfied **either** by a single lab's sample size **or** by pooling samples across labs under the shared protocol. This makes "adequately powered" a coordination property, not just a study-design property — small labs can contribute AI-eligible data they could never make powerful alone.
+
+The criteria do not float freely — each one is anchored to a commitment already visible in the fund's design. The metadata dimension is backed by a Year-5 deliverable that the metadata standard be "adopted by funded labs and mapped to SWAN and UK Biobank standards," meaning the annotation layer is designed to interoperate with the field's largest existing longitudinal cohorts from day one.
+Sources: [README.md](README.md#L50), [README.md](README.md#L64-L65)
+
+## How the Criteria Are Enforced: From Protocol to Public Release
+
+The criteria are enforced through commitments that are "held to before the first sample is collected," embedded in the fund's five operating levers. The enforcement pipeline runs as follows:
+
+```mermaid
+flowchart LR
+    A["~15 funded<br/>ovarian-biology labs"] --> B["Shared standards lever<br/>one protocol per sample,<br/>every lab, from day one"]
+    B --> C["Regranting commitment<br/>question + primary endpoint +<br/>power calculation declared<br/>before money is released"]
+    C --> D["Harmonization & QC<br/>adjacent-section assays,<br/>shared reference controls"]
+    D --> E["Open data release lever<br/>released on a fixed schedule<br/>after QC passes"]
+    E --> F["AI-ready dataset<br/>open license, any researcher"]
+```
+
+Three enforcement points in this chain deserve attention. First, the **standardized** criterion is enforced by the shared-standards lever's accountability rule: "One standard applies to every sample, in every lab (from day one)" — there is no grandfathering of legacy protocols. Second, the **adequately powered** and outcome-linked criteria are enforced at the money-release gate: every funded project "states its question, its primary endpoint and its power calculation before money is released." Third, the **fully annotated** criterion is enforced structurally rather than by exhortation, because the shared metadata standard is a condition of funding — "Each lab signs onto the shared data protocol as a condition of funding."
+Sources: [README.md](README.md#L54-L62), [README.md](README.md#L94)
+
+The release mechanism is the criteria's final safeguard. The open-data-release lever commits to hosting and releasing harmonized datasets "under one open license" as "AI-ready reference data for any researcher," with the binding rule that "Data is released on a fixed schedule after QC, and is not held until a paper/report comes out." This release rule is what converts the six properties from paper promises into enforceable behavior — data that fails QC or annotation cannot enter the fixed-schedule pipeline.
+Sources: [README.md](README.md#L61)
+
+> [!TIP]
+> The anti-hoarding clause — release on a fixed schedule, *not* contingent on publication — inverts the default academic incentive. In the standard academic workflow, data release is the last step after papers; here it is a scheduled, QC-gated event, which is the only release model that makes "AI-ready for any researcher" literally true rather than aspirational.
+
+On the technical substrate side, Genesis — the fund's first deliverable — deposits data "with open, FAIR-compliant data access, processed objects, and detailed protocols," meaning the criteria are implemented on top of FAIR-aligned infrastructure with processed analysis objects, not just raw files. The harmonization details of that pipeline are documented in [Harmonization and QC Framework](6-harmonization-and-qc-framework).
+Sources: [README.md](README.md#L37)
+
+## Validation Layer: The Ovarian Biology Benchmark
+
+A criteria standard is only credible if it can be falsified. The fund adds a validation layer: an **ovarian biology benchmark** built from Genesis, in which "Data from 30 of the 161 donors will be withheld" — creating a hidden test set that no external team has seen — while the remaining 131 donors form the publicly released, AI-ready training resource. External teams can submit models against this held-out set, making the benchmark the empirical check on whether the criteria actually produce model-usable data.
+Sources: [README.md](README.md#L67), [README.md](README.md#L46)
+
+```mermaid
+flowchart TD
+    A["Genesis atlas<br/>161 donor ovaries, ages 12–19+"] --> B["30 donors withheld"]
+    A --> C["131 donors released<br/>AI-ready, open license"]
+    B --> D["Hidden test set<br/>never publicly visible"]
+    C --> E["External teams<br/>train models"]
+    E --> F["Submit predictions"]
+    D --> G["Scoring against<br/>withheld ground truth"]
+    F --> G
+```
+
+The benchmark defines representative task types that probe exactly the properties the criteria guarantee — multimodal linkage, annotation completeness, and clinical relevance:
+
+| Task | Direction | Property under test |
+|---|---|---|
+| Predicting spatial gene expression | From tissue images → spatial expression | Cross-modal linkage preserved by the standardized adjacent-section pipeline |
+| Inferring protein levels | From omics data → protein abundance | Annotation completeness enabling modality integration |
+| Estimating ovarian reserve | From molecular/tissue data → reserve estimate | Linkage to clinically meaningful biology |
+
+These are explicitly "tasks such as" — exemplars of a task family rather than a closed list. The benchmark is a Year-5 deliverable in its own right: the Genesis tissue reference is released "with a hidden test set for AI models (ovarian biology benchmark) in use by outside groups," so by the fund's fifth year the validation loop must be demonstrably operating with external participants.
+Sources: [README.md](README.md#L67), [README.md](README.md#L45-L46)
+
+The benchmark's task construction, scoring methodology, and donor-splitting rationale are documented in full in [Ovarian Biology Benchmark](7-ovarian-biology-benchmark).
+
+## Measuring Adherence Against Pre-Set Targets
+
+Because the criteria are property-based, adherence is measurable — and the fund commits to measuring it. The impact framework tracks each criterion through specific indicators, published annually against targets set in advance:
+
+| Criterion dimension | Tracked indicator | Framework stage |
+|---|---|---|
+| Adequately powered | Share of funded projects meeting their pre-registered power target | Delivery (Year 5) |
+| Standardized + fully annotated | Labs and datasets using the Genesis metadata standard | Delivery / Uptake |
+| Longitudinal + outcome-linked | Datasets released; life stages and clinical outcomes they cover | Delivery |
+| Release discipline | Share with QC passed; time from collection to public release | Delivery |
+| Benchmark viability | External teams submitting to the benchmark | Uptake |
+| External model reuse | Models trained by groups the fund did not finance | Uptake (Years 6–8) |
+
+Sources: [README.md](README.md#L100-L104), [README.md](README.md#L108-L114)
+
+Two framing rules govern how these numbers may be read. First, the fund publishes its metrics "every year against targets set in advance, including projects that missed their prior target" — misses are reported, not buried. Second, a strict inputs/outputs boundary applies: "Dollars spent, samples collected and papers published by funded labs are inputs, not results, and we will not count them as success." For the criteria page specifically, this means sample counts can never substitute for the six properties — consistent with the "without fixing a sample count" framing at the top of this page.
+Sources: [README.md](README.md#L106)
+
+The full measurement architecture, including the Years 9+ adoption stage, is detailed in [Impact Measurement Framework](12-impact-measurement-framework).
+
+## Why These Criteria Need a Coordinating Fund
+
+The brief is explicit that the six-criterion standard is not achievable by the status quo: "Without this fund, ovarian data will keep being collected lab by lab, on incompatible protocols, and much of it will never be released." The underlying economics are public-goods economics — validated standards and reference data are "expensive to make, useful to everyone, and impossible to monetize alone," which is precisely why no private or single-lab actor produces them. The fund's distinct contribution is therefore named as coordination across labs, validated biomarkers and endpoints, and open release.
+Sources: [README.md](README.md#L69), [README.md](README.md#L22)
+
+The contrast between the two models maps directly onto the criteria:
+
+| Criterion at risk | Lab-by-lab status quo | Fund-coordinated model |
+|---|---|---|
+| Standardized | Incompatible protocols per lab | One standard per sample, per lab, from day one |
+| Fully annotated | Incomplete, heterogeneous metadata | Complete metadata as a funding condition |
+| Adequately powered | Sub-powered studies that cannot be pooled | Cross-lab pooling under the shared protocol |
+| Release discipline | Much data never released | Fixed-schedule release after QC, license-open |
+| Clinical linkage | Molecular data disconnected from outcomes | Outcome linkage enforced at the funding gate |
+
+Sources: [README.md](README.md#L19-L21), [README.md](README.md#L58-L61), [README.md](README.md#L69)
+
+No single existing effort — from the Human Cell Atlas reproductive work to UK Biobank, SWAN, and private companies — currently delivers tissue-level, harmonized, openly released ovarian data, which is why the criteria page exists as a specification rather than a description of existing practice. The full competitive analysis belongs to [Existing Efforts Landscape Comparison](13-existing-efforts-landscape-comparison).
+
+## Criteria as a Lasting Standard
+
+The AI-ready standard is designed to outlive the fund itself. The post-Year-5 goal states it directly: to leave "a lasting open-science resource for female biology, starting with the ovary, that meets the AI-ready standard and improves both disease modeling and biomarker discovery." Persistence is engineered at three levels — the data transfers to a long-term open repository with maintenance funded for at least 5 years and a standing data access committee; the standards are handed to a professional society or consortium to keep current; and the network continues on government and industry funding using the fund data as a base for new grants.
+Sources: [README.md](README.md#L118-L122)
+
+In other words, the six criteria are not a one-project checklist but the permanent acceptance test for any ovarian dataset entering the open ecosystem — a specification future contributors inherit rather than renegotiate.
+
+## Continue the Brief
+
+- **Previous**: [Ovarian Biology Benchmark](7-ovarian-biology-benchmark) — the withheld-data validation layer introduced above, documented in full.
+- **Related mechanics**: [Harmonization and QC Framework](6-harmonization-and-qc-framework) for the pipeline that makes the *standardized* criterion technically real, and [Five Coordination Levers](10-five-coordination-levers) for the lever commitments that enforce the criteria.
+- **Next**: [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates) — the phase and gate structure that schedules when AI-ready deliverables ship.
+- **Later**: [Existing Efforts Landscape Comparison](13-existing-efforts-landscape-comparison) — why no current initiative meets this standard.
+
+# Fund Roadmap and Milestone Gates
+
+
+
+This page documents the roadmap architecture of the AthenaBIO Ovarian Biology Data fund: how a 5-year, $30M philanthropic deployment is organized into phases separated by go/no-go gates, what evidence each gate demands, and which deliverables define the terminal Year-5 commitment. Unlike the surrounding pages — which describe *what* the fund builds (datasets, standards, benchmarks) — this page describes *when* capital converts to evidence, and how that conversion is made checkable by outsiders. For the scientific substance behind each milestone, follow the cross-references into the Genesis Reference Dataset section.
+
+Sources: [README.md](/README.md#L4-L12)
+
+## The Capital-Gate Contract
+
+The fund is structurally defined by four parameters: **$30M in philanthropic capital**, a **5-year horizon**, a raise built on an **anchor donor plus a coalition of co-funders**, and a discipline the README states explicitly: *"Capital milestone against development stage gates below."* This inverts the conventional grant dynamic. Rather than releasing funds against proposals and hoping for outcomes, the fund releases capital tranches against pre-defined evidence of development stage — each tranche of capital is contractually paired with a stage gate the fund must pass.
+
+| Parameter | Commitment | Role in the gate system |
+|---|---|---|
+| Capital | $30M philanthropic fund | Sizing of the total deployment envelope |
+| Horizon | 5 years | Bounds the gate schedule and terminal deliverables |
+| Raise structure | Anchor donor + coalition of co-funders | Distributes gate risk across the funding coalition |
+| Operator | AthenaBIO, 501(c)(3) (pending) | Centralized infrastructure running diligence, coordination, harmonization, and open-data generation |
+| Gate discipline | Capital milestones tied to development stage gates | Converts spending into staged, verifiable progress |
+
+Sources: [README.md](/README.md#L6-L12)
+
+The mechanism is easiest to read as a flow: the funding coalition capitalizes the fund, the fund advances through three phases, and **gates sit between the phases** — which is why the roadmap carries *two* gates for *three* phases. Capital does not flow past a gate until the evidence at that gate exists.
+
+```mermaid
+flowchart LR
+    A["Anchor donor<br/>+ co-funder coalition"] --> B["$30M fund<br/>5-year horizon"]
+    B --> C["Capital milestone<br/>vs. development stage gate"]
+    C --> P1["Phase 1<br/>Genesis — foundation<br/>multimodal ovarian dataset"]
+    P1 --> G1{"Gate 1 · go/no-go"}
+    G1 -->|go| P2["Phase 2"]
+    P2 --> G2{"Gate 2 · go/no-go"}
+    G2 -->|go| P3["Phase 3"]
+    P3 --> Y5["Year-5 deliverables<br/>5 externally verifiable outcomes"]
+```
+
+In the diagram above, only Phase 1 and the terminal outcomes are spelled out in the source text; the intermediate phases are encoded in the roadmap graphic itself (embedded in the next section) rather than in prose.
+
+Sources: [README.md](/README.md#L6-L12), [README.md](/README.md#L41-L43)
+
+> [!TIP]
+> The phase-gate structure is documented in two places with complementary semantics: the rendered caption fixes the count at **"Fund roadmap · 3 phases, 2 gates"** (line 43), while the graphic's alt text — *"Three phases, three go/no-go gates by year"* — emphasizes the gate *semantics*: each gate is a go/no-go decision anchored to a calendar year. Read together, the gates are year-anchored checkpoints positioned between capital tranches.
+
+## Roadmap at a Glance: 3 Phases, 2 Gates
+
+The repository embeds the canonical roadmap graphic — the single authoritative artifact for the phase sequence — directly inside the "Goal and milestones" section, positioned immediately after the Genesis description and its staged commitments:
+
+![Fund roadmap · 3 phases, 2 gates](https://github.com/user-attachments/assets/0d2ac28b-6574-45fe-a7bf-7bae5f8a6485)
+
+Two structural observations follow from how the graphic is placed. First, it sits **inside** the milestones narrative, not as decoration: the prose commitments that precede it (Genesis scope, Year-2 evidence) feed directly into the phase structure it depicts. Second, its gate-count framing (2 gates between 3 phases) means the go/no-go decisions are *sequencing mechanisms* — they decide whether the fund advances from one capital deployment phase to the next — rather than terminal pass/fail judgments on the whole program.
+
+Sources: [README.md](/README.md#L24-L43)
+
+## Phase 1 — Genesis as the Founding Milestone
+
+The roadmap deliberately front-loads a **falsifiable founding milestone**: Genesis, the first project, would build a uniformly processed, community-shareable multimodal atlas of the aging human ovary, drawing on an existing biobank of cryopreserved tissue from **161 donor ovaries** — tissue the README flags as *"extremely valuable"* precisely because it comes from organ donors without known gynecological pathology. Genesis is sized to be achievable early, which is what makes it usable as a gate: it is the smallest complete test of the fund's core thesis that a coordinated, standardized dataset can exist at all.
+
+Sources: [README.md](/README.md#L24-L29)
+
+The README states the gate logic for Phase 1 explicitly: the first Genesis deliverable exists *"to test the feasibility of the larger vision and to build iteratively."* The evidence demanded by **Year 2** is precisely specified — the **largest single ovarian multimodal dataset available** and a **first version of a common standard for recording ovarian data**. Note that both artifacts are externally checkable: dataset scale can be independently compared against the field, and a standard is either published and adopted or it is not.
+
+> [!TIP]
+> Gate 1 is an *epistemic* gate, not merely a schedule checkpoint. By committing to "test the feasibility of the larger vision" *and* "build iteratively," the fund binds itself to revising the plan based on Genesis evidence — the gate output isn't just go/no-go, it's a required learning input into Phase 2's design.
+
+The scientific machinery behind these two Year-2 artifacts is documented elsewhere in this brief — the atlas design in [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design), the assay pipeline in [Multi-Omics Assay Stack](5-multi-omics-assay-stack), and the protocol/QC substrate that the v1 standard governs in [Harmonization and QC Framework](6-harmonization-and-qc-framework).
+
+Sources: [README.md](/README.md#L39), [README.md](/README.md#L37-L39)
+
+## Milestone Timeline: Year 2 Evidence → Year 5 Outcomes
+
+The verifiable roadmap text concentrates its commitments at two anchor points — **Year 2** (gate evidence) and **Year 5** (terminal deliverables). Mapping them on one axis makes the fund's intended trajectory readable as a dependency chain: the Year-2 dataset and standard are the substrate from which every Year-5 deliverable is derived.
+
+```mermaid
+flowchart LR
+    subgraph Y2["By Year 2 · Gate evidence"]
+        D1["Largest single ovarian<br/>multimodal dataset available"]
+        D2["v1 common standard for<br/>recording ovarian data"]
+    end
+    subgraph Y5["By Year 5 · Terminal deliverables"]
+        D3["Genesis tissue reference released<br/>hidden test set in external use"]
+        D4["Menopause-timing loci mapped to<br/>cell types and regulatory regions"]
+        D5["Blood biomarkers validated in<br/>longitudinal cohorts, e.g., SWAN"]
+        D6["Preclinical models scored against<br/>human ovarian aging, outcome by outcome"]
+        D7["Metadata standard adopted by funded labs<br/>mapped to SWAN and UK Biobank"]
+    end
+    Y2 -->|"Gates 1–2 passed,<br/>capital deployed"| Y5
+```
+
+Sources: [README.md](/README.md#L39), [README.md](/README.md#L45-L50)
+
+## Terminal Commitments — The Year-5 Deliverables
+
+The roadmap terminates in five deliverables, each written as an observable state of the world rather than an activity. This phrasing is the gate discipline carried to the end of the fund: *"released… in use by outside groups"*, *"mapped to…"*, *"validated in…"*, *"scored against…"*, *"adopted… and mapped to…"* — every verb demands an external referent that a third party could verify.
+
+| # | Year-5 deliverable | What it establishes | Deep dive |
+|---|---|---|---|
+| 1 | Genesis tissue reference released, with a hidden test set (ovarian biology benchmark) in use by outside groups | The dataset is not merely published — it is *consumed* by external teams via a withheld evaluation set | [Ovarian Biology Benchmark](7-ovarian-biology-benchmark) |
+| 2 | Menopause-timing loci mapped to the ovarian cell types and regulatory regions where they act | Genetic signals from population cohorts acquire tissue-level mechanistic context | — |
+| 3 | Tissue-derived blood biomarkers validated in longitudinal cohorts (e.g., SWAN), with a qualification plan in progress | First clinically legible, longitudinally validated measures of ovarian aging | — |
+| 4 | Preclinical models scored against human ovarian aging, outcome by outcome | A predictive-validity benchmark for disease modeling built on the human reference | — |
+| 5 | Metadata standard adopted by funded labs and mapped to SWAN and UK Biobank standards | Interoperability between the fund's data and the field's largest existing cohorts | [Harmonization and QC Framework](6-harmonization-and-qc-framework) |
+
+Sources: [README.md](/README.md#L45-L50)
+
+Deliverables 1 and 5 close the loop opened at Year 2: the dataset that proved feasibility at Gate 1 matures into a released reference with a hidden test set (the benchmark design is specified in [Ovarian Biology Benchmark](7-ovarian-biology-benchmark)), and the v1 data-recording standard matures into an adopted standard *bridged* to external cohorts — meaning the fund's internal protocol regime becomes externally interoperable rather than a private convention.
+
+Sources: [README.md](/README.md#L46-L50)
+
+## How the Gates Hold the Fund Accountable
+
+Three properties make this roadmap enforceable rather than aspirational. **Evidence-before-capital**: each gate is paired with a capital milestone (line 12), so advancing the roadmap is the funding event. **Externally verifiable gate evidence**: the Year-2 commitments (dataset scale, published standard) and the Year-5 deliverables are all phrased so an outside observer — including the co-funder coalition — can check them without access to internal metrics. **Iterative revision as an obligation**: the fund commits to building iteratively on Genesis results (line 39), which means gate outcomes are contractually expected to change downstream plans, not just rubber-stamp them.
+
+Sources: [README.md](/README.md#L12), [README.md](/README.md#L39), [README.md](/README.md#L45-L50)
+
+For the accountability apparatus that operates *between* gates — lab-level annual milestones, portfolio reporting to donors, and the coordination levers that generate the gate evidence — continue to [Five Coordination Levers](10-five-coordination-levers) and [Governance and Team Structure](11-governance-and-team-structure). For what happens to these assets after the roadmap terminates, see [Long-Term Sustainability Plan](14-long-term-sustainability-plan).
+
+Sources: [README.md](/README.md#L94-L96)
+
+## Suggested Reading Progression
+
+This page sits at the hinge of the Deep Dive section: it consumes the *Genesis Reference Dataset* pages as gate evidence and hands off to the *Operating Model* pages as the delivery machinery. A coherent reading path:
+
+1. [Overview](1-overview) — the fund thesis and why the field needs public-goods infrastructure
+2. [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design) → [Multi-Omics Assay Stack](5-multi-omics-assay-stack) → [Harmonization and QC Framework](6-harmonization-and-qc-framework) → [Ovarian Biology Benchmark](7-ovarian-biology-benchmark) — the technical substance behind the Year-2 and Year-5 gate evidence
+3. [AI-Ready Data Criteria](8-ai-ready-data-criteria) — the six criteria every gate-passing dataset must meet
+4. **Fund Roadmap and Milestone Gates** (this page) — how capital converts to evidence
+5. [Five Coordination Levers](10-five-coordination-levers) → [Governance and Team Structure](11-governance-and-team-structure) → [Impact Measurement Framework](12-impact-measurement-framework) — the operating model that produces the gate evidence
+
+
+# Five Coordination Levers
+
+
+
+本页记录了 AthenaBIO 的运行模型：五个运作中的杠杆，通过这些杠杆，一个集中的基础设施能够在不吸收它所资助的约 15 个实验室的情况下，协调一个分散的研究网络。对于每个杠杆，您将找到该资金的具体操作、每个杠杆产生的产物，以及——每个杠杆最重要的一点——在采集第一个样本*之前*做出的承诺，这使得每个杠杆在交付前都是可证伪的。本页属于 Deep Dive（深度探讨）部分的 Operating Model（运行模型）集群；它描述了*如何*进行协调，而[治理与团队架构](11-governance-and-team-structure)则描述了*谁*来运营它，而 [Impact Measurement Framework](12-impact-measurement-framework)（影响衡量框架）则描述了*如何*进行评分。
+
+来源：[README.md](README.md#L52-L54)
+
+## 为什么选择协调，而不是合并
+
+该模型建立在一个明确的架构前提之上：**实验室保持其自主性并留在原地；AthenaBIO 增加了没有任何单个实验室能独立提供的协调功能**。该基金既不迁移实验室，也不吸收实验室，也不拥有它们的科学议程——它插入了一个横向层，用于协调协议、资源和发布时间表。这不是慈善虚荣心问题；这是对已记录的领域默认状态的反制，即卵巢数据是逐个实验室收集的、基于不兼容的协议，并且其中大部分从未发布。README 明确指出，本基金的独特贡献恰恰是**跨实验室的协调、经过验证的生物标志物和终点，以及开放发布**——简而言之，就是这五个杠杆所提供的全部功能。
+
+来源：[README.md](README.md#L52-L54), [README.md](README.md#L69)
+
+第二个设计规则在结构上同样重要：**每个杠杆都附有在采集第一个样本之前可以对此做出的承诺**。在系统术语中，每个杠杆都是一个接口，其契约（成功后置条件）是预先编写的，而不是在部署后重构的。这转化为杠杆的可审计性——资金可以在不科学解释的情况下，根据预注册的问题、固定的发布时间表或许可边界等条款进行评估。
+
+来源：[README.md](README.md#L54)
+
+## 五大杠杆概览
+
+下表是权威参考。每行遵循相同的三列模式——**行动**（基金做什么）、**产物**（它产生什么）以及**承诺**（该基金如何履行责任）。这种重复模式是刻意为之的：它使得每个杠杆的问责维度都是一等公民，而不是事后的想法。
+
+| 杠杆 | 基金的作用 | 它产生什么 | 基金如何履行责任 |
+|---|---|---|---|
+| **Regranting** | 资助约 15 个卵巢生物学实验室 1–4 年，通过我们的尽职调查管道进行筛选 | 组学数据、生物样本、定向登月项目 | 在资金发放前，每个受资助项目都需说明其问题、主要终点和效能计算 |
+| **Shared standards** | 在所有实验室中设定共同的采集、注释和 QC 协议 | 数据可以在不同地点进行合并和比较 | 一套标准适用于每个实验室的每个样本（从第一天起） |
+| **Pooled resources** | 谈判共享 CRO、生物样本库和模型系统的使用权。Genesis 项目。 | 每个实验室的成本更低且时间表更快 | 无法单独达到效能的项目，可以在共享协议下跨实验室合并（协调） |
+| **Open data release** | 在一个开放许可下托管并发布协调后的数据集 | 为任何研究人员提供 AI-ready 的参考数据 | 数据在 QC 后按固定时间表发布，且不会因等待论文/报告发表而扣留 |
+| **Translation bridge** | 为下游公司标记资产和 IP，同时保持数据和工具的开放 | 吸引私人资本的衍生公司和许可证 | 数据和工具保持开放，仅对特定发明进行许可 |
+
+来源：[README.md](README.md#L56-L62)
+
+## 输入杠杆：塑造数据如何产生
+
+前三个杠杆作用于网络的**输入端**——它们决定了在数据集中采集样本时会发生什么。这三个杠杆是使合并成为可能的原因。
+
+**杠杆 1 — Regranting** 是资本分配机制，同时兼作入口控制。约 15 个实验室将获得 1–4 年的资助，筛选完全通过基金的尽职调查管道进行，其预期的产物是组学数据、生物样本以及定向的登月项目。其承诺将发放资助的条件转化为研究契约：在释放任何资金之前，每个项目必须说明其问题、其主要终点及其效能计算。这与下游的问责钩子（accountability hooks）密不可分——实验室进入尽职调查管道，然后由没有利益冲突的顾问进行外部审查，并**将签署共享数据协议作为获得资助的条件**，随后的继续资助则取决于年度里程碑的达成。
+
+来源：[README.md](README.md#L58), [README.md](README.md#L94), [README.md](README.md#L95)
+
+**杠杆 2 — Shared standards** 是网络中的接口契约。该基金在所有实验室中设定共同的采集、注释和 QC 协议，其产物是可以在不同地点进行合并和比较的数据。该承诺在范围和时机上都非常绝对：**一套标准适用于每个实验室的每个样本，从第一天起**。这意味着协调是一种预采集属性，而不是事后的批处理效应校正练习——这一区别决定了下游的每一个合并分析。值得注意的是，即使是对那些失去了 NIH 资助的实验室的延展性资格认定，也是由这一杠杆限制的：只有在工作符合共享标准和数据计划的情况下，它们才有资格获得资助。
+
+来源：[README.md](README.md#L59), [README.md](README.md#L80)
+
+**杠杆 3 — Pooled resources** 通过集中采购和跨实验室合并解决了规模问题。在采购方面，该基金谈判共享 CRO、生物样本库和模型系统的使用权，降低了每个实验室的成本并缩短了时间表；Genesis Project——多模式卵巢图谱——是其旗舰部署（旨在 [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design) 中详细设计）。在统计方面，其承诺扩大了合格研究的集合：**那些无法单独达到效能的项目，可以在共享协议下跨实验室合并**（协调）。杠杆 2 使杠杆 3 成为可能——只有当所有实验室已经按照相同的协议运行时，跨实验室合并才是有效的。
+
+来源：[README.md](README.md#L60)
+
+## 输出杠杆：塑造价值如何离开网络
+
+最后两个杠杆作用于网络的**输出端**——它们决定了数据集成熟后会发生什么。它们的联合约束是精妙的非对称性：*数据*必须完全自由地离开网络，而*商业*价值则通过受控通道离开。
+
+**杠杆 4 — Open data release** 是该基金的发布管道。它在一个开放许可下托管并发布协调后的数据集，产生任何研究人员都可以使用的 AI-ready 参考数据（在 [AI-Ready Data Criteria](8-ai-ready-data-criteria) 中形式化为六项标准）。其承诺包含了资助者可以发出的最强烈的时间表保证：**数据在 QC 后按固定时间表发布，且不会因等待论文/报告发表而扣留**。这有意将数据管道与学术发表管道解耦——这是一个设计决策，需要充分理解。
+
+来源：[README.md](README.md#L61), [README.md](README.md#L64-L65)
+
+**杠杆 5 — Translation bridge** 是刻意受限的商业化通道。该基金为下游公司标记资产和 IP，产生吸引私人资本的衍生公司和许可证——但其承诺划定了精确的边界：**数据和工具保持开放，仅对特定发明进行许可**。开放语料库保持完整；只有定义明确的、特定的发明才进入许可轨道。杠杆 4 依赖于此杠杆来保持可信——开放发布的承诺之所以站得住脚，正是因为翻译路径无法回溯性地收回它。
+
+来源：[README.md](README.md#L62)
+
+## 杠杆是如何互锁的
+
+<CgxTip>所有五个杠杆形成了顺序施加的约束，而不是独立的倡议。一套标准（杠杆 2）是跨实验室合并（杠杆 3）的先决条件；协调后的 QC 通过采集是按时间表发布（杠杆 4）的先决条件；开放式发布（杠杆 4）是可信的翻译（杠杆 5）的先决条件。移除或弱化任何单个杠杆，都会级联导致下游杠杆的可审计性失效。</cgx-tip>
+
+在阅读下面的图表之前，请注意它的形状：实线表示资本和数据的强制流；虚线表示施压于实验室节点但未吸收它们的协调约束。所有三个输入杠杆都汇聚在自主实验室集群上；两个输出杠杆管理价值离开网络的方式。
+
+```mermaid
+flowchart LR
+    DP["Diligence pipeline +<br/>external conflict-free review"] -->|"selects"| L1
+
+    subgraph LEVERS["Five coordination levers"]
+        direction LR
+        L1["1 · Regranting"] --> L2["2 · Shared<br/>standards"] --> L3["3 · Pooled<br/>resources"] --> L4["4 · Open data<br/>release"] --> L5["5 · Translation<br/>bridge"]
+    end
+
+    L1 -->|"funds ≈15 labs<br/>for 1–4 years"| LABS
+    L2 -.->|"binds every sample,<br/>every lab, day one"| LABS
+    L3 -.->|"shared CROs and biobanks;<br/>cross-lab pooling for power"| LABS
+
+    subgraph LABS["Autonomous labs — they stay where they are"]
+        direction TB
+        A["Lab 1"] ~~~ B["Lab 2"] ~~~ C["… Lab ≈15"]
+    end
+
+    LABS -->|"QC-passed data<br/>on a fixed schedule"| L4
+    L4 -->|"one open license,<br/>no publication embargo"| PUB["Any researcher,<br/>any AI model"]
+    L4 -->|"flags assets and IP"| L5
+    L5 -->|"open data stays open;<br/>only discrete inventions licensed"| SPIN["Spinouts, licenses,<br/>private capital"]
+```
+
+从架构角度解读图表：**实验室是节点；AthenaBIO 是协调层**。实验室永远不会成为编排器的下属——根据设计，杠杆 1 分配资本，杠杆 2 和 3 施加接口和池化约束，但科学自主性在所有五个阶段都得到保留。这种拓扑结构就是“协调而不合并”的具体含义。
+
+来源：[README.md](README.md#L52-L62), [README.md](README.md#L94)
+
+## 作为可验证契约的承诺
+
+本页的操作核心是每个承诺都是**预先注册且按杠杆绑定的**——而不是会在机构记忆中消失的愿望声明。下表将每个杠杆的承诺与其执行机制配对，展示了契约如何从第一天起就具有约束力。
+
+| 杠杆 | 预样本承诺 | 执行机制 |
+|---|---|---|
+| Regranting | 问题 + 主要终点 + 效能计算在资金释放前说明 | 共享数据协议签署是资助的条件；继续资助取决于年度里程碑 |
+| Shared standards | 一套标准，适用于所有实验室的所有样本，从第一天起 | 作为资助条件签署协议 |
+| Pooled resources | 无法单独达到效能的项目在共享协议下合并 | 共享协议加上谈判的共享 CRO/生物样本库访问权 |
+| Open data release | QC 后固定时间表发布；无论文前扣留 | 每个实验室的年度里程碑包括从采集到发布的时间 |
+| Translation bridge | 开放的数据和工具；仅许可特定发明 | 随资金形成的许可边界 |
+
+来源：[README.md](README.md#L58-L62), [README.md](README.md#L94-L95)
+
+<cgx-tip>两个承诺设计决策为下游的一切提供了支持。首先，**“第一天”标准规则**意味着协调是预采集的，因此数据合并永远不需要重写历史或校正不兼容协议之间的批处理效应。其次，**“固定时间表，无论发表与否”的发布规则**将数据管道与发表激励解耦，这直接反转了先前未发布数据的领域默认状态。</cgx-tip>
+
+请注意这些承诺与绩效跟踪之间的边界。上述执行机制属于 Operating Model（运行模型）；杠杆性能在交付、吸收和采纳阶段如何*测量*，[Impact Measurement Framework](12-impact-measurement-framework) 有其自身的方法论——例如，发布时间表承诺在交付阶段通过从采集到发布的时间指标来体现。
+
+来源：[README.md](README.md#L95), [README.md](README.md#L102)
+
+## 后续步骤
+
+本页完成了运行模型集群的中间位置。逻辑上的延续如下：
+
+- **[Governance and Team Structure](11-governance-and-team-structure)** —— 杠杆背后的角色：尽职调查负责人管理 Regranting 管道，科学主席领导 Genesis，以及将基金作为 501(c)(3) 建立的治理结构。
+- **[Impact Measurement Framework](12-impact-measurement-framework)** —— 五个杠杆的输出如何在多年跨度内跨越交付、吸收和采纳阶段进行测量和发布。
+- **[Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design)** —— Genesis Project，它是 Pooled-resources（汇聚资源）杠杆的旗舰部署，也是第一个对开放发布管道进行端到端测试的数据集。
+- **[AI-Ready Data Criteria](8-ai-ready-data-criteria)** —— 六项标准，每个数据集必须满足这些标准才能有资格作为 Open-data-release（开放数据发布）杠杆的产物。
+
+来源：[README.md](README.md#L60), [README.md](README.md#L83-L96), [README.md](README.md#L98-L104)
+
+# Governance and Team Structure
+
+
+
+Governance in an open-science fund is not administrative overhead — it is the enforcement mechanism that turns voluntary coordination into binding commitments. This page documents the organizational architecture of AthenaBIO: the legal identity and capital model, the eight core team roles, the three-gate lab selection pipeline, the accountability mechanisms that keep funded labs and the central team answerable, and the structures designed to let governance outlive the fund itself. For the five programmatic commitments this structure holds, read [Five Coordination Levers](10-five-coordination-levers) first; this page explains the people and processes behind them.
+
+## Organizational Foundation and Legal Status
+
+AthenaBIO is structured as a centralized infrastructure organization — a 501(c)(3) nonprofit (pending) that concentrates three functions no single funded lab can supply: due diligence, coordination, and data harmonization, culminating in open science datasets focused on ovarian biology. The underlying vehicle is a 5-year, $30M philanthropic fund, capitalized through an anchor donor plus a coalition of co-funders, with capital released against development stage gates rather than as an undifferentiated grant.
+
+Sources: [README.md](/README.md#L6-L12)
+
+The governing team's credibility rests on a documented track record. The core is the AthenaDAO alumni team, which previously implemented a novel funding mechanism and deployed more than $1.5M into women's health R&D: 450 projects diligenced across 4 cohorts, 4 IP deals negotiated, 1 academic spin-out produced, and a global academic and industry network in the field. In governance terms, this history is the qualification evidence for the roles defined below — selection judgment, IP handling, and cross-institution coordination are all functions this team has already executed.
+
+Sources: [README.md](/README.md#L14)
+
+## Core Team Composition
+
+The operating team comprises **eight roles organized across three functional layers**: executive/operational, scientific leadership, and data infrastructure. The table below records each role exactly as specified in the brief, alongside the functional layer it occupies.
+
+| Role | Stated Profile | Functional Layer |
+|---|---|---|
+| General Manager | Founder and operating lead | Executive |
+| Scientific Chair | Genesis Lead | Scientific leadership — flagship program |
+| Scientific Lead | RNA biologist with specialized training in neuroscience and computational biology | Scientific leadership |
+| Ovarian Biology Lead | Reproductive genetics | Scientific leadership — domain science |
+| Due Diligence Lead | Cardiovascular pharmacology | Selection operations |
+| Software Engineer | — | Data infrastructure |
+| Computational Biologist / Data Scientist | — | Data infrastructure |
+| Project Manager | — | Coordination |
+
+Sources: [README.md](/README.md#L83-L91)
+
+The three-layer composition maps directly onto the organization's stated function. Scientific leadership anchors domain authority over a portfolio of roughly 15 funded labs; the Due Diligence Lead operationalizes selection; and the infrastructure trio carries the harmonization and coordination workload. This pairing is deliberate: scientific authority on one side, neutral infrastructure on the other, is what allows labs to keep their autonomy and stay where they are while still conforming to shared protocols — the design principle stated before the first sample is ever collected.
+
+Sources: [README.md](/README.md#L10), [README.md](/README.md#L54), [README.md](/README.md#L58), [README.md](/README.md#L83-L91)
+
+## Governance Architecture
+
+To read the diagram below: it shows the four stakeholder groups and how authority, capital, and information move between them. **Solid arrows** are direct authority or reporting relationships; **dashed arrows** are advisory or enabling relationships. Note the two closed loops — capital flows down through the General Manager and returns up as quarterly reporting, while lab outputs flow through the central team and back as milestone reviews.
+
+```mermaid
+flowchart TD
+    subgraph FUND["Funding Coalition"]
+        AD["Anchor Donor"]
+        CF["Co-Funder Coalition"]
+    end
+
+    subgraph CORE["AthenaBIO Central Team - 501 c3 pending"]
+        GM["General Manager<br/>Founder and Operating Lead"]
+        DDL["Due Diligence Lead"]
+        SCL["Scientific Chair - Scientific Lead -<br/>Ovarian Biology Lead"]
+        INF["Software Engineer - Computational Biologist -<br/>Project Manager"]
+    end
+
+    subgraph EXT["Independent Layers"]
+        ADV["External Advisors<br/>no conflicts of interest"]
+        LGL["Orrick, Herrington and Sutcliffe LLP<br/>governance counsel"]
+    end
+
+    subgraph LABS["Funded Lab Network"]
+        LB["~15 ovarian-biology labs"]
+    end
+
+    AD --> GM
+    CF --> GM
+    LGL -.->|"501 c3 formation guidance"| GM
+    GM --> DDL
+    GM --> SCL
+    DDL -->|"diligence pipeline"| ADV
+    ADV -->|"selection verdict"| LB
+    SCL -.->|"scientific oversight"| LB
+    INF -.->|"harmonization and coordination"| LB
+    LB -->|"annual milestones"| GM
+    GM -->|"quarterly portfolio report"| AD
+```
+
+Sources: [README.md](/README.md#L10-L12), [README.md](/README.md#L58), [README.md](/README.md#L83-L96)
+
+The critical structural feature is the separation between the internal diligence pipeline and the external advisor review. Selection authority is split: the central team builds the case, but the verdict passes through advisors with no conflict of interest before funding is decided. This two-stage design prevents the most common failure mode of regranting funds — selection capture by the funder's own preferences.
+
+Sources: [README.md](/README.md#L94)
+
+## Lab Selection Pipeline
+
+Selection is a **three-gate sequential process**, and the lifecycle continues past selection through annual milestone review, which feeds back into the funding decision:
+
+```mermaid
+flowchart LR
+    A["Gate 1: Entry via<br/>diligence pipeline"] --> B["Gate 2: External advisor review<br/>conflict-free"]
+    B -->|approved| C["Gate 3: Shared data protocol<br/>signed as condition of funding"]
+    B -->|not approved| X["Declined"]
+    C --> D["Funding released"]
+    D --> E["Annual milestone review"]
+    E -->|met| D
+    E -->|not met| F["Funding stops"]
+    E -.-> G["Quarterly portfolio<br/>report to donors"]
+```
+
+Sources: [README.md](/README.md#L94-L95)
+
+> [!TIP]
+> Gate 3 is the load-bearing detail: signing the shared data protocol is a **condition of funding**, not a post-hoc commitment. This single clause is what makes the "Shared standards" lever in [Five Coordination Levers](10-five-coordination-levers) self-executing — one standard applies to every sample in every lab from day one, because non-signature blocks money rather than requiring later retrofitting.
+
+Sources: [README.md](/README.md#L59), [README.md](/README.md#L94)
+
+## Accountability Mechanisms
+
+Accountability operates on two axes — lab-to-fund and fund-to-donor — with distinct cadences and consequences:
+
+| Mechanism | Cadence | Decision Consequence |
+|---|---|---|
+| Annual lab milestones | Yearly | Funding continues only when milestones are met |
+| Quarterly portfolio report | Quarterly | Donor transparency; no additional gate |
+| Pre-registration of question, primary endpoint, and power calculation | Before money is released | Commitment fixed and holdable from day one |
+| Conflict-free external review | At selection | Independent check on portfolio construction |
+
+Sources: [README.md](/README.md#L58), [README.md](/README.md#L94-L95)
+
+> [!TIP]
+> Funding is managed **dynamically, not as block grants**: the annual milestone gate means underperforming projects lose continuation while the portfolio report keeps donors informed on a quarterly rhythm. Combined with the pre-registration requirement — each funded project states its question, primary endpoint, and power calculation before money moves — every funding relationship carries a verifiable, pre-committed success criterion. The impact consequences of these mechanisms are tracked in the [Impact Measurement Framework](12-impact-measurement-framework).
+
+Sources: [README.md](/README.md#L58), [README.md](/README.md#L95)
+
+## Legal Establishment and Long-Term Structural Continuity
+
+Formal governance will be established with strategic input from Orrick, Herrington & Sutcliffe LLP during 501(c)(3) formation, following established best practices and standards. This anchors the organizational chart above in a conventional nonprofit legal structure rather than an ad hoc arrangement — the pending status is disclosed, and the counsel engagement signals formation on standard terms.
+
+Sources: [README.md](/README.md#L96)
+
+Governance is also designed to **outlast the fund**. Four continuity structures are defined for the post-Year-5 horizon: data moves to a long-term open repository with maintenance funded for at least five years and a standing data access committee for controlled-access data; standards are handed to a professional society or consortium to keep current; the lab network continues on government and industry funding, using fund data as a base for new grants; and AthenaBIO itself holds three defined end-states — set up the open-access structure and wind down operations, establish an endowment for infrastructure upkeep, or continue only if a new thesis justifies it. The full rationale for these choices is developed in the [Long-Term Sustainability Plan](14-long-term-sustainability-plan).
+
+Sources: [README.md](/README.md#L116-L122)
+
+## Reading Progression
+
+This page completes the people-and-process layer of the Operating Model. The recommended path from here:
+
+- **Backward prerequisite**: [Five Coordination Levers](10-five-coordination-levers) — the programmatic commitments that this governance structure enforces.
+- **Forward**: [Impact Measurement Framework](12-impact-measurement-framework) — how the accountability mechanisms above convert into measurable outcomes across delivery, uptake, and adoption stages.
+- **Related**: [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates) — the capital-release schedule that the General Manager administers, and [Long-Term Sustainability Plan](14-long-term-sustainability-plan) — the post-fund end-state options in depth.
+
+# Impact Measurement Framework
+
+
+
+This page documents how AthenaBIO defines, tracks, and publicly reports success for the Ovarian Biology Data fund. The framework treats impact measurement like an observability system: outputs are instrumented at three lifecycle stages (Delivery → Uptake → Adoption), metrics are pre-registered before money moves, and inputs are explicitly excluded from the success channel. It is the accountability layer that sits on top of the coordination mechanisms described in [Five Coordination Levers](10-five-coordination-levers) and [Governance and Team Structure](11-governance-and-team-structure).
+
+Sources: [README.md](README.md#L98-L99), [README.md](README.md#L106)
+
+## Why Uptake, Not Output: The Measurement Thesis
+
+The framework rests on a single falsifiable success criterion: **AthenaBIO succeeds if other people use what it produces** — researchers download and reuse the data, trials adopt the endpoints, and companies build on the biomarkers. The brief states this bluntly: *producing data is not enough*. This thesis exists because the fund's core deliverables (validated biomarkers, shared reference data) are public goods — expensive to make, useful to everyone, impossible to monetize alone — so their value is only realized when the field consumes them, not when they exist.
+
+Sources: [README.md](README.md#L98-L99), [README.md](README.md#L22)
+
+Because biological and regulatory uptake lag production by years, the framework is deliberately **stage-gated by time horizon** rather than a single point-in-time audit. Uptake signals take time to appear, and early signs are weighted accordingly across a three-stage model that extends well beyond the fund's five-year operating window.
+
+Sources: [README.md](README.md#L99), [README.md](README.md#L103-L104)
+
+## The Three-Stage Impact Model
+
+The core architecture is a three-stage cascade, each stage with its own timeframe, definition of success, and instrumentation:
+
+```mermaid
+flowchart LR
+    subgraph D["Stage 1 · Delivery · Year 5"]
+        direction TB
+        D1["Pre-registered power targets met"]
+        D2["Samples shared across labs"]
+        D3["Collection → public release latency"]
+    end
+    subgraph U["Stage 2 · Uptake · Years 6–8"]
+        direction TB
+        U1["External downloads & access requests"]
+        U2["Publications by unfunded groups"]
+        U3["Models trained on released data"]
+        U4["Cross-lab pooled analyses"]
+    end
+    subgraph A["Stage 3 · Adoption · Years 9+"]
+        direction TB
+        A1["Biomarkers entering formal qualification"]
+        A2["Trial / registry endpoint adoption"]
+        A3["Licenses"]
+        A4["Follow-on capital"]
+    end
+    D -->|"data + standards reach the public"| U
+    U -->|"field builds on the resource"| A
+```
+
+| Stage | Timeframe | What it means | How we measure it |
+|---|---|---|---|
+| **Delivery** | Year 5 | Standards work and the data is reaching the public | Share of funded projects meeting their pre-registered power target; share of samples shared; time from collection to public release |
+| **Uptake** | Years 6–8 | Data is useful beyond the people who generated it | Downloads and access requests from outside; publications and preprints using data by groups the fund did not support; models trained; cross-lab pooled analyses |
+| **Adoption** | Years 9+ | Field and industry are building on what we made | Candidate biomarkers entering formal qualification; reports on trials or registries adopting them; licenses; follow-on capital |
+
+Sources: [README.md](README.md#L100-L104)
+
+The Delivery stage is anchored to the fund's operating roadmap — its Year-5 deliverables (released Genesis reference with a hidden AI benchmark, mapped menopause-timing loci, longitudinally validated blood biomarkers, and the adopted metadata standard) define exactly what "delivered" means at the gate. The Uptake and Adoption stages then operate as **lagging indicators**: they measure whether the delivered public goods are actually consumed by actors with no relationship to the fund. For context on how these deliverables gate capital deployment, see [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates).
+
+Sources: [README.md](README.md#L45-L50), [README.md](README.md#L103-L104)
+
+```mermaid
+timeline
+    title Impact measurement horizon relative to the fund's 5-year window
+    Year 5 : Delivery stage active : Release + power-target metrics
+    Years 6-8 : Uptake stage active : External reuse metrics
+    Years 9+ : Adoption stage active : Qualification + capital metrics
+```
+
+> [!TIP]
+> Delivery metrics are verifiable *before* interpretation is possible because every funded project must state its question, primary endpoint, and power calculation **before money is released**. Pre-registration turns "did we hit the target?" into a binary check against a fixed reference — the measurement equivalent of writing the test before the implementation.
+
+Sources: [README.md](README.md#L58), [README.md](README.md#L102)
+
+## Reporting Cadence and Pre-Set Target Discipline
+
+The framework commits to an annual public reporting loop with two properties that make it audit-resistant:
+
+1. **Targets are set in advance** — metrics are published every year *against targets fixed before results exist*, eliminating the ability to retroactively define success.
+2. **Misses are included** — reporting explicitly covers *projects that missed their prior target selection*, so negative results enter the public record alongside wins.
+
+| Property | Commitment | Anti-gaming effect |
+|---|---|---|
+| Fixed targets | Numbers published annually against targets set in advance | Prevents moving the goalposts after results arrive |
+| Full disclosure | Missed prior targets included in reports | Removes survivorship bias from the portfolio narrative |
+| External comparability | Same three-stage metrics every year | Enables longitudinal tracking by donors and the field |
+
+Sources: [README.md](README.md#L106)
+
+> [!TIP]
+> For developers, the closest analogue is SLO reporting: targets are declared up front, error budgets are published even when breached, and the dashboard is public. The framework applies the same discipline to philanthropic capital deployment — every metric has a pre-committed threshold and a fixed publication schedule.
+
+Sources: [README.md](README.md#L106)
+
+## The Six-Domain Metric Catalog
+
+Beneath the three-stage model, the framework specifies six measurement domains — the concrete metric families that feed the annual reports:
+
+| # | Domain | What is tracked | Dominant stage |
+|---|---|---|---|
+| 1 | **Data quality and coverage** | Datasets released; life stages and clinical outcomes covered; share passing QC; time from collection to public release | Delivery |
+| 2 | **Standards adoption** | Labs and datasets using the Genesis metadata standard; external teams submitting to the benchmark | Delivery → Uptake |
+| 3 | **Biomarker qualification** | Candidates at each regulatory stage; count of qualified biomarkers | Adoption |
+| 4 | **Endpoints** | Endpoints adopted by trial sponsors or proposed to regulators | Adoption |
+| 5 | **External use** | Reuse by unfunded groups: data downloads, citations, models trained, access requests | Uptake |
+| 6 | **Downstream capital** | Spinouts, licenses, and private capital raised on fund-generated IP | Adoption |
+
+Sources: [README.md](README.md#L108-L114)
+
+```mermaid
+flowchart TD
+    M["Annual public impact report"] --> Q1["1 · Data quality & coverage"]
+    M --> Q2["2 · Standards adoption"]
+    M --> Q3["3 · Biomarker qualification"]
+    M --> Q4["4 · Endpoints"]
+    M --> Q5["5 · External use"]
+    M --> Q6["6 · Downstream capital"]
+    Q1 & Q2 --> D["Delivery metrics · Year 5"]
+    Q2 & Q5 --> U["Uptake metrics · Years 6–8"]
+    Q3 & Q4 & Q6 --> A["Adoption metrics · Years 9+"]
+```
+
+Note that Domain 2 (standards adoption) deliberately bridges stages: internal adoption by funded labs is a Delivery signal, while *external* teams submitting to the ovarian biology benchmark is an Uptake signal — the domain is instrumented to detect both.
+
+Sources: [README.md](README.md#L110), [README.md](README.md#L67)
+
+## The Input-Exclusion Rule
+
+The framework draws a hard line between inputs and results. **Dollars spent, samples collected, and papers published by funded labs are inputs, not results, and will not be counted as success.** This rule prevents the most common measurement failure in science funding — equating activity with impact — by keeping the success channel reserved exclusively for downstream consumption signals.
+
+| Input (explicitly not success) | Result (counts toward success) |
+|---|---|
+| Dollars spent | Datasets released on schedule and passing QC |
+| Samples collected | Reuse by groups the fund did not support |
+| Papers published by funded labs | Biomarkers entering formal qualification; endpoints adopted by sponsors |
+
+Sources: [README.md](README.md#L106)
+
+This rule also disciplines internal reporting honesty: where full external-use attribution is not yet possible, the fund commits to reporting what it can, when it can — partial visibility is disclosed rather than papered over with input counts.
+
+Sources: [README.md](README.md#L106)
+
+## How the Framework Wires Into Fund Operations
+
+The measurement framework is not a bolt-on report; it is wired into the fund's operating loop at three points:
+
+- **At funding time** — every lever commitment (e.g., pre-registered endpoints under the Regranting lever, fixed-schedule open data release under the Open Data lever) generates the raw metrics that the Delivery stage later audits. See [Five Coordination Levers](10-five-coordination-levers).
+- **During operation** — every funded lab carries annual milestones, and funding continues only when milestones are met; donors additionally receive a portfolio report each quarter. See [Governance and Team Structure](11-governance-and-team-structure).
+- **At the gate** — Year-5 deliverables define the Delivery-stage acceptance criteria that coincide with the fund's capital go/no-go gates, and post-Year-5 continuity plans (repository transfer, standards handoff to a consortium) extend measurement into the Uptake and Adoption horizons. See [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates) and [Long-Term Sustainability Plan](14-long-term-sustainability-plan).
+
+Sources: [README.md](README.md#L54-L62), [README.md](README.md#L94-L96), [README.md](README.md#L45-L50), [README.md](README.md#L116-L122)
+
+```mermaid
+flowchart LR
+    L["Levers<br/>(commitments at funding)"] -->|"pre-registered endpoints,<br/>fixed release schedule"| G["Governance<br/>(annual milestones,<br/>quarterly donor reports)"]
+    G --> M["Impact Measurement Framework<br/>(annual public report,<br/>pre-set targets, misses included)"]
+    M -->|"'Delivered' verdict"| R["Fund roadmap gates<br/>(capital deployment)"]
+```
+
+## Where to Go Next
+
+To see where the Delivery-stage metrics originate, read [Five Coordination Levers](10-five-coordination-levers), which defines the pre-commitments each lever makes "before the first sample is collected." For the operational loop that enforces lab-level milestones between annual impact reports, see [Governance and Team Structure](11-governance-and-team-structure). To understand what the Uptake stage is measuring adoption *of* — the AI-ready data standard and the benchmark — continue to [AI-Ready Data Criteria](8-ai-ready-data-criteria) and [Ovarian Biology Benchmark](7-ovarian-biology-benchmark). For how the Year-5 deliverables gate capital deployment against this framework, see [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates).
+
+
+# Existing Efforts Landscape Comparison
+
+
+
+This page maps the ovarian-biology data landscape exactly as the AthenaBIO technical brief defines it: six existing efforts that already generate reproductive data, and the specific structural gap each one leaves open. The comparison answers the question an anchor donor will ask first — *if these datasets and programs already exist, what does this fund actually add?* The brief's answer is architectural rather than incremental: existing efforts cover valuable but partial slices of the problem, and no single lab or atlas project is set up to deliver the combination the fund is built around.
+
+Sources: [README.md](/README.md#L1-L6), [README.md](/README.md#L69)
+
+## Why the Brief Draws a Landscape Boundary
+
+The comparison section is not a survey for its own sake — it is the evidence base for a single claim made immediately before the table: without this fund, ovarian data will keep being collected lab by lab, on incompatible protocols, and much of it will never be released, whereas the fund's distinct contribution is **coordination across labs, validated biomarkers and endpoints, and open release**. Each row of the landscape table is constructed to stress-test that claim against the strongest existing player in its slice. This framing connects directly to the public-goods argument in the brief's bottleneck analysis: validated biomarkers and shared reference data are expensive to make, useful to everyone, and impossible to monetize alone — which is why the brief expects none of the listed efforts to fill the gap voluntarily.
+
+Sources: [README.md](/README.md#L16-L22), [README.md](/README.md#L69)
+
+The concept map below shows how the six efforts relate to the three named gap patterns and the fund's three-part contribution. Solid links mark gaps the brief states explicitly; the two efforts whose gap text truncates in the source (Human Cell Atlas, ARPA-H) are deliberately left unlinked rather than speculated about.
+
+```mermaid
+flowchart LR
+    subgraph E["Existing efforts"]
+        HCA["Human Cell Atlas<br/>reproductive work"]
+        GEN["UK Biobank + ReproGen<br/>genetics, self-report"]
+        SWAN["SWAN<br/>serum hormones, outcomes"]
+        CO["Private companies<br/>Gameto, Oviva, Celmatix, apps"]
+        ARPAH["ARPA-H<br/>Sprint for Women's Health"]
+        PRISM["PRiSM at MIT<br/>model on existing data"]
+    end
+
+    subgraph G["Named gap patterns"]
+        G1["No ovarian tissue<br/>or molecular data"]
+        G2["Not open,<br/>not harmonized"]
+        G3["No new data capture"]
+    end
+
+    subgraph F["Fund's distinct contribution"]
+        D1["Coordination across labs"]
+        D2["Validated biomarkers<br/>and endpoints"]
+        D3["Open release"]
+    end
+
+    GEN --> G1
+    SWAN --> G1
+    CO --> G1
+    CO --> G2
+    PRISM --> G3
+
+    G1 -.-> F
+    G2 -.-> F
+    G3 -.-> F
+```
+
+Sources: [README.md](/README.md#L69-L78)
+
+## The Six Existing Efforts
+
+The brief organizes the landscape along data-type lines. The mindmap shows the natural taxonomy before the row-by-row comparison: cell-scale atlases, population-scale genetics, longitudinal cohorts, proprietary industry data, and public initiatives.
+
+```mermaid
+mindmap
+  root((Ovarian data landscape))
+    Cell scale atlases
+      Human Cell Atlas reproductive work
+    Population genetics
+      UK Biobank
+      ReproGen consortium
+    Longitudinal cohorts
+      SWAN
+    Proprietary industry data
+      Gameto
+      Oviva
+      Celmatix
+      Cycle tracking apps
+    Public initiatives
+      ARPA-H
+      PRiSM at MIT
+```
+
+Sources: [README.md](/README.md#L71-L78)
+
+The full comparison, reproduced with the brief's own two-column framing — *what it covers* versus *what it leaves out that this fund delivers*:
+
+| Existing effort | What it covers | What it leaves out that this fund delivers | Brief reference |
+|---|---|---|---|
+| **Human Cell Atlas reproductive work** (female reproductive system cell atlas v1; young vs aged ovary atlases) | Over 2M cells across ovary, fallopian tube, uterus, cervix and vagina, integrated with spatial and chromatin data | Begins "Ovary-spe…" — source line truncates here | L73 |
+| **UK Biobank + ReproGen consortium** | Genetics and self-reported reproductive history at scale; ReproGen meta-analysed over 200,000 women and found 290 loci linked to menopause timing | Ovarian tissue or molecular data | L74 |
+| **SWAN** (Study of Women's Health Across the Nation) | NIH-funded longitudinal cohort following women through the menopause transition, with serum hormones and health outcomes | Blood and survey data only; no ovarian tissue (source line truncates mid-gap) | L75 |
+| **Private women's health companies** (Gameto, Oviva, Celmatix, cycle-tracking apps) | Proprietary preclinical, clinical, genetic and wearable data | Not open, mostly not tissue-level, and not harmonized across sources | L76 |
+| **ARPA-H** (Sprint for Women's Health; includes the Celmatix $3.5M award) | Includes a topic on prioritizing ovarian health — source line truncates here | Not stated in the readable source | L77 |
+| **PRiSM** (Precision, Sex-Based Medicine) at MIT | Multi-scale, multi-modal project integrating available datasets; first ovary-focused model targeted for early 2027 | Working with existing datasets rather than capturing any new data | L78 |
+
+Sources: [README.md](/README.md#L71-L78)
+
+Two facts deserve anchoring because they quantify the scale asymmetry the brief is exploiting. At the **molecular scale**, the most complete existing resource — the Human Cell Atlas reproductive work — spans over 2M cells across five reproductive organs, meaning ovary-specific depth is diluted by breadth; the fund's Genesis project, by contrast, is a single-organ, tissue-level atlas (see [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design)). At the **population scale**, ReproGen's 290 menopause-timing loci across 200,000+ women and SWAN's longitudinal hormone series are powerful but abstracted one or more levels away from ovarian tissue itself — genetics and blood, not cells.
+
+Sources: [README.md](/README.md#L73-L75), [README.md](/README.md#L27)
+
+## Reading the Gaps: A Gap-to-Lever Matrix
+
+The landscape table becomes actionable when each named gap is mapped to the fund mechanism designed to close it. Three gap patterns recur across the six rows, and each maps cleanly onto a lever from the operating model:
+
+| Gap pattern (stated in brief) | Named against | Fund mechanism that closes it |
+|---|---|---|
+| No ovarian tissue or molecular data | UK Biobank/ReproGen, SWAN, private companies (mostly) | Genesis tissue-level multimodal reference atlas — [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design), [Multi-Omics Assay Stack](5-multi-omics-assay-stack) |
+| Not open, not harmonized across sources | Private companies; lab-by-lab collection generally | Shared standards ("one standard applies to every sample, in every lab, from day one") + open data release on a fixed schedule |
+| No new data capture | PRiSM at MIT | Regranting + pooled resources across ~15 funded labs |
+
+Sources: [README.md](/README.md#L69-L78), [README.md](/README.md#L56-L62)
+
+> [!TIP]
+> Notice the table's rhetorical structure: every row pairs a *strength* with a *residual*, never a weakness alone. This is deliberate boundary-setting — it positions the fund as complementary to (not competing with) HCA, SWAN, and UK Biobank, which matters for partnership and co-funding conversations. When auditing this comparison, check each row against the fund's actual deliverables, not against the listed efforts' weaknesses.
+
+## The Fund's Three Differentiators
+
+The brief distills the entire landscape comparison into a three-part contribution that no row of the table provides in combination: **coordination across labs** (one shared protocol and metadata standard applied from day one across all funded labs), **validated biomarkers and endpoints** (the missing surrogate endpoints that make trials justifiable), and **open release** (data released on a fixed schedule after QC, explicitly not held until a paper or report comes out). The open-release commitment is the sharpest contrast with the landscape: it directly counters the proprietary model of the private companies and the paper-timed release habits of academic data collection.
+
+Sources: [README.md](/README.md#L69), [README.md](/README.md#L56-L62)
+
+This differentiation claim is testable by construction — the AI-ready criteria (standardized, fully annotated, adequately powered, longitudinal where possible, linked to clinical outcomes, and openly released) are precisely the properties the gap column shows are absent from every existing effort. That is why the landscape section is placed directly after the criteria definition in the brief: the criteria define the standard, and the table proves the standard is currently unmet.
+
+Sources: [README.md](/README.md#L64-L67), [README.md](/README.md#L8)
+
+## Position in the Brief's Argument
+
+Editorially, this section is the pivot of the document. It sits immediately after the levers table and AI-ready criteria (the *what*), and immediately before the governance and eligibility notes (the *who*): "we will also fund work that would not happen otherwise — labs that lost NIH funding are eligible, but only for work that fits the shared standards and data plan." The landscape comparison therefore does double duty — it justifies the fund's existence to donors *and* sets the admission criteria for the labs that will populate it. Accountability for the claims made here is tracked downstream through the delivery, uptake, and adoption stages described in [Impact Measurement Framework](12-impact-measurement-framework).
+
+Sources: [README.md](/README.md#L64-L80)
+
+> [!TIP]
+> Two rows of the source table truncate mid-sentence (the Human Cell Atlas gap analysis and the entire ARPA-H row beyond "prioritizing ovarian health"). If you cite this comparison externally, verify those two rows against the primary sources linked in the brief itself — the biorxiv atlas preprint and the ARPA-H sprint page — rather than relying on the truncated brief text.
+
+## Where to Go Next
+
+Recommended reading progression through the catalog:
+
+1. **Upstream — why the gaps exist**: [Field Bottleneck Analysis](3-field-bottleneck-analysis) explains the public-goods economics and incentive misalignment that keep these six efforts from closing the gaps themselves.
+2. **Downstream — how the gaps get closed**: [Multimodal Ovarian Atlas Design](4-multimodal-ovarian-atlas-design) and [Multi-Omics Assay Stack](5-multi-omics-assay-stack) detail the tissue-level answer to the "no molecular data" gap; [Ovarian Biology Benchmark](7-ovarian-biology-benchmark) covers the withheld hidden test set built from Genesis.
+3. **The standard the landscape lacks**: [AI-Ready Data Criteria](8-ai-ready-data-criteria) formalizes the six properties that none of the six existing efforts delivers in combination.
+4. **Who executes against the gap**: [Five Coordination Levers](10-five-coordination-levers) and [Governance and Team Structure](11-governance-and-team-structure) translate the differentiation claim into enforceable commitments.
+5. **What persists after the fund**: [Long-Term Sustainability Plan](14-long-term-sustainability-plan) explains where the open resource lives once operations wind down.
+
+
+# Long-Term Sustainability Plan
+
+
+
+This page documents how AthenaBIO's outputs are designed to outlive the fund itself. The fund runs for five years on $30M of philanthropic capital, but its products — open reference data, standards, validated measures, and a coordinated lab network — are only valuable if they persist long after the final grant closes. Here we cover the explicit goal, the four handoff pathways (data, standards, network, and the organization itself), the economic engines that keep each asset alive, and the accountability that makes the plan verifiable rather than aspirational.
+
+Sources: [README.md](/README.md#L4-L12)
+
+## Why Sustainability Must Be Engineered, Not Hoped For
+
+The fund's core outputs behave like **public goods**: validated biomarkers and shared reference data are expensive to create, useful to everyone, and impossible for any single sponsor to monetize alone. This is precisely why private markets will not build them — and it is also why they cannot be left to market forces to maintain. The same logic that justifies philanthropic funding at the start applies to the finish: someone must deliberately own the stewardship problem after the fund winds down.
+
+The brief is blunt about the alternative. Without coordinated sustainability, ovarian data continues to be collected lab by lab on incompatible protocols, and much of it is never released at all. A resource that decays into scattered, incompatible fragments would replicate the exact field-wide bottleneck the fund was created to fix.
+
+Sources: [README.md](/README.md#L16-L22), [README.md](/README.md#L69)
+
+## The Sustainability Goal
+
+The plan's objective is stated as a single commitment: **to leave a lasting open-science resource for female biology, starting with the ovary, that meets the AI-ready standard and improves both disease modeling and biomarker discovery.** Two properties of this goal matter for beginners. First, "lasting" is a design requirement, not a hope — every asset has a named steward and a named funding mechanism (covered below). Second, the resource must keep meeting the AI-ready criteria even in maintenance mode, meaning harmonization and annotation quality do not lapse when active funding ends.
+
+Sources: [README.md](/README.md#L116-L118), [README.md](/README.md#L64-L65)
+
+## The Sustainability Horizon
+
+Sustainability is verified over a horizon that extends years beyond the fund itself. The fund's accountability framework tracks three stages, and the final two — **Uptake** (Years 6–8, when groups the fund never financed begin reusing the data) and **Adoption** (Years 9+, when the field builds on it) — exist entirely after the fund's operating window. This is the timeline over which the sustainability plan must hold.
+
+```mermaid
+timeline
+    title Sustainability horizon after the five-year fund
+    Year 5 (Delivery) : Data and standards reach the public : Repository handoff complete
+    Years 6-8 (Uptake) : External reuse by unfunded groups : Network raises government and industry grants
+    Years 9+ (Adoption) : Biomarkers enter formal qualification : Licenses and follow-on capital materialize
+```
+
+Sources: [README.md](/README.md#L98-L104)
+
+## Four Handoff Pathways
+
+At the end of Year 5, four distinct assets must each land in a durable home. The brief names the destination and the funding mechanism for every one of them:
+
+```mermaid
+flowchart TD
+    F["AthenaBIO 5-Year Fund"]
+    F --> A["Data asset<br/>Genesis multimodal atlas"]
+    F --> B["Standards asset<br/>shared metadata standard"]
+    F --> C["Network asset<br/>15 coordinated labs"]
+    F --> D["Organization asset<br/>AthenaBIO itself"]
+
+    A --> A1["Long-term open repository<br/>maintenance funded for 5+ years"]
+    A --> A2["Standing data access committee"]
+    B --> B1["Professional society or consortium<br/>keeps the standard current"]
+    C --> C1["Government and industry funding<br/>fund data anchors new grants"]
+    D --> D1["Wind down operations"]
+    D --> D2["Endowment for infrastructure upkeep"]
+    D --> D3["Continue only with a new thesis"]
+```
+
+| Asset | Handoff destination | Sustainability mechanism | What it protects |
+|---|---|---|---|
+| **Data** | A long-term open repository | Maintenance funded for at least 5 years; standing data access committee for controlled-access requests | The Genesis atlas remains downloadable and properly governed |
+| **Standards** | A professional society or consortium | External stewardship keeps the metadata standard current as the field evolves | Datasets collected later stay compatible with Genesis-era data |
+| **Network** | The labs themselves, on external funding | Government and industry grants use fund data as the base for new proposals | The 15-lab coordination network becomes self-funding |
+| **AthenaBIO** | One of three explicit endgames | Wind-down, endowment, or continuation under a new thesis (see below) | The organization does not linger without purpose |
+
+Sources: [README.md](/README.md#L116-L122)
+
+> [!TIP]
+> Notice that the data pathway pairs openness with governance: the repository is open-access, but controlled-access data still runs through a standing data access committee. This is the standard mechanism (familiar from genomics repositories) that lets sensitive donor-derived tissue data stay broadly usable without giving up oversight.
+
+### AthenaBIO's Three Endgames
+
+Unusually for a nonprofit, the brief treats **its own dissolution as a success state** rather than an organizational failure. Three mutually exclusive options are on the table after Year 5:
+
+| Endgame | What happens | When it is the right choice |
+|---|---|---|
+| **Wind down** | Open-access structures are set up, then operations end | The assets are self-sustaining in their new homes and no remaining gap matches the fund's capabilities |
+| **Endowment** | A permanent fund is set up whose returns pay for infrastructure upkeep and management | The repository or coordination infrastructure needs ongoing stewardship no external party will fund |
+| **Continue** | Work continues only if a new thesis justifies it | A new bottleneck has been identified that this team and network are uniquely positioned to address |
+
+Sources: [README.md](/README.md#L122)
+
+> [!TIP]
+> The "continue only if a new thesis justifies it" clause is the key anti-zombie provision. Many nonprofits persist by inertia, consuming donations without a current reason to exist. By pre-committing to wind down or endow, AthenaBIO converts organizational survival into something that must be re-earned with evidence, which donors can evaluate up front.
+
+## Economic Engines That Keep the Assets Alive
+
+Each pathway is paired with a funding source, so sustainability does not depend on any single mechanism:
+
+| Engine | How it works | Which asset it sustains |
+|---|---|---|
+| **Repository maintenance funding** | The fund finances at least 5 years of repository upkeep as part of the data handoff | Data |
+| **External stewardship** | A society or consortium absorbs the standards at no recurring cost to the fund | Standards |
+| **Follow-on grants** | The 15-lab network uses fund-generated data as the foundation for new government and industry proposals | Network |
+| **Endowment returns** | A permanent invested fund pays infrastructure costs indefinitely if chosen as the endgame | Data and infrastructure |
+| **Licenses and spinouts** | The translation bridge licenses discrete inventions to downstream companies, drawing private capital while data and tools remain open | Downstream ecosystem and potential endowment capital |
+
+The last engine deserves emphasis: it is the only mechanism that brings private money into the system, and it is deliberately constrained so it cannot undermine the open-science commitment.
+
+Sources: [README.md](/README.md#L116-L122), [README.md](/README.md#L62)
+
+> [!TIP]
+> The brief resolves the classic open-versus-commercial tension with a clean split — **data and tools stay open; only discrete inventions are licensed**. A dataset or a protocol remains free for any researcher forever, while a specific patentable invention (for example, a validated biomarker assay) can generate license revenue. This is what allows the "Translation bridge" lever and the "Open data release" lever to coexist without one eating the other.
+
+## Accountability: How the Plan Stays Honest
+
+A sustainability plan is only credible if its success conditions are published against pre-set targets. The fund commits to releasing these numbers annually — including projects that missed their targets — and explicitly refuses to count inputs (dollars spent, samples collected, papers published) as success. For the sustainability horizon specifically, the proof points arrive in the Uptake stage (external downloads, publications by unfunded groups, models trained) and the Adoption stage (biomarkers entering formal qualification, endpoints adopted by trial sponsors, licenses and follow-on capital raised).
+
+The full stage-by-stage measurement design, with its Delivery/Uptake/Adoption table and the complete metric list, is documented on the dedicated measurement page — see [Impact Measurement Framework](12-impact-measurement-framework).
+
+Sources: [README.md](/README.md#L100-L114)
+
+## Governance Foundations for the Handoff
+
+The legal scaffolding for these endgames is laid early rather than improvised late: governance is established with strategic input from Orrick, Herrington & Sutcliffe LLP during 501(c)(3) formation, following best practices and standards. Getting this structure right at incorporation is what makes a clean wind-down or endowment legally executable five years later. For the full roles-and-governance picture, see [Governance and Team Structure](11-governance-and-team-structure).
+
+Sources: [README.md](/README.md#L96), [README.md](/README.md#L10)
+
+## Where to Go Next
+
+This page closes the catalog's arc from problem to permanence. Recommended paths from here:
+
+- **If you want the financing context behind the gates mentioned above**, read [Fund Roadmap and Milestone Gates](9-fund-roadmap-and-milestone-gates) — the capital milestones and go/no-go gates that precede the sustainability handoff.
+- **If you want the measurement detail behind the Delivery → Uptake → Adoption stages**, read [Impact Measurement Framework](12-impact-measurement-framework).
+- **If you want to understand the coordination machinery whose outputs get handed off**, read [Five Coordination Levers](10-five-coordination-levers).
+- **If you have just arrived**, start at [Overview](1-overview) and follow the catalog top-to-bottom — sustainability decisions make far more sense once the Genesis dataset and benchmark they protect are clear ([Genesis Reference Dataset](4-multimodal-ovarian-atlas-design)).
+
+For data room access and further information, the fund can be reached at hello@athenabio.
+

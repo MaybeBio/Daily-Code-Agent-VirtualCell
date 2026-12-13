@@ -1,0 +1,84 @@
+---
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+```
+
+# CBBBioc
+
+This package experimentally defines a Bioconductor interface to Genentech's
+[CompBioBench](https://github.com/genentech/compbiobench-runner).  CompBioBench
+is a framework for evaluating agentic solutions to
+computational biology questions.
+
+`CBBBioc` includes a snapshot of the question set (`v1qs`)
+available around October 2026. The package includes
+tooling to
+
+- locate in cloud storage the input files each question needs (`cbb_url()`),
+- stages per-question agent workspaces (`cbb_setup_workspace()`) in the same `workspace/` 
+- set up the `prompt.md` needed by [`compbiobench-runner`](https://github.com/genentech/compbiobench-runner).
+
+See the package vignette for a worked example.
+
+A fork, [vjcitn/compbiobench-runner](https://github.com/vjcitn/compbiobench-runner),
+adds a `PiProvider` so the question set can also drive the
+[Pi](https://pi.dev) coding agent (`@earendil-works/pi-coding-agent`)
+against locally-served models; `CBBBioc::cbb_run_question()` is the
+R-side counterpart to that provider -- see `vignette("run_benchmark_claude")`.
+
+## Installation
+
+```r
+# install.packages("remotes")
+remotes::install_github("vjcitn/CBBBioc")
+```
+
+## Question catalog
+
+```{r load}
+suppressPackageStartupMessages({
+  library(CBBBioc)
+  library(DT)
+})
+data(v1qs)
+```
+
+`v1qs` currently holds `r nrow(v1qs)` questions across these domains:
+
+```{r domtab, results="asis"}
+dom_summary = do.call(rbind, lapply(sort(unique(v1qs$domain)), function(d) {
+  sub = v1qs[v1qs$domain == d, ]
+  exts = unique(unlist(lapply(
+    strsplit(sub$file_paths[sub$file_paths != ""], ", "),
+    function(z) tools::file_ext(gsub(" ", "", z))
+  )))
+  exts = exts[exts != ""]
+  ex_q = sub$question[1]
+  data.frame(
+    Domain = d,
+    Freq = nrow(sub),
+    `File types used` = if (length(exts)) paste(sort(exts), collapse = ", ") else "(none)",
+    `Example question` = ex_q,
+    check.names = FALSE
+  )
+}))
+knitr::kable(dom_summary, row.names = FALSE)
+```
+
+`r sum(v1qs$file_paths != "")` of the `r nrow(v1qs)` questions have one or
+more associated input files, retrievable via `cbb_url()` and stageable with
+`cbb_setup_workspace()`.
+
+**[Browse all questions (interactive table)](https://vjcitn.github.io/CBBBioc/articles/question-catalog.html)**
+
+
+See package vignettes for more details.
+
+
+Production of README.md:
+```
+rmarkdown::render("README.Rmd", output_format = "github_document", output_file = "README.md", quiet = TRUE)
+```

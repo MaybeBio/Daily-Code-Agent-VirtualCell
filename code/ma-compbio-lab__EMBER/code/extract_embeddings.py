@@ -7,6 +7,12 @@ group (typically a cell line / cell type) and over ``--n-samples`` independent
 context samplings. Genes absent from the model vocabulary are dropped before
 tokenisation and never embedded.
 
+The model vocabulary uses current HGNC symbols. If your data use older symbols
+(AARS for AARS1, H2AFZ for H2AZ1, ...), pass ``--hgnc-table`` (the public HGNC
+complete-set download) and/or ``--symbol-map`` (a ``dataset_symbol, vocab_symbol``
+table): those genes then enter the model under the vocabulary symbol and are
+stored under your dataset's symbol, so downstream lookups are unchanged.
+
 Output: a pickle ``embeds[group][gene_symbol] -> np.float32[embed_dim]``, the
 format consumed by ``evaluate.py``.
 
@@ -21,6 +27,7 @@ python extract_embeddings.py --checkpoint checkpoints/ember_base/ember_base.pt \
 python extract_embeddings.py --checkpoint ... \\
     --h5ad data/controls/K562_controls.h5ad data/controls/Jurkat_controls.h5ad \\
     --group-const K562 Jurkat --gene-col gene_name \\
+    --symbol-map data/symbol_maps/pert_response.tsv \\
     --out embeddings/ember_base_pert_response.pkl
 """
 
@@ -38,6 +45,7 @@ from tqdm import tqdm
 from ember.alignment import check_gene_alignment
 from ember.checkpoint import load_checkpoint
 from ember.data import SCDataset, collate_fn
+from ember.symbols import load_hgnc, load_symbol_map, resolve_model_symbols, summarize_rules
 
 
 @torch.no_grad()
@@ -67,18 +75,28 @@ def accumulate_embeddings(model, dataloader, col_to_model_idx, gene_names, row_g
 
 
 def extract(model, gene_to_idx, data_cfg, adata, row_groups, n_samples, batch_size, device,
-            sums, counts):
-    """Tokenise ``adata`` ``n_samples`` times and accumulate embeddings per group."""
+            sums, counts, model_symbols=None):
+    """Tokenise ``adata`` ``n_samples`` times and accumulate embeddings per group.
+
+    ``model_symbols`` (optional, aligned with ``adata.var_names``) gives the
+    vocabulary symbol each gene enters the model under; embeddings are still
+    keyed by ``adata.var_names``.
+    """
+    if model_symbols is None:
+        model_symbols = np.asarray(adata.var_names, dtype=object)
     model_genes = set(gene_to_idx)
-    in_vocab = np.array([g in model_genes for g in adata.var_names])
+    in_vocab = np.array([g in model_genes for g in model_symbols])
+    n_renamed = int((model_symbols != np.asarray(adata.var_names, dtype=object)).sum())
     print(f"  Genes: {adata.n_vars} in data, {int(in_vocab.sum())} in model vocabulary "
-          f"(dropping {int((~in_vocab).sum())} out-of-vocabulary genes)")
+          f"({n_renamed} matched by symbol mapping; "
+          f"dropping {int((~in_vocab).sum())} out-of-vocabulary genes)")
     adata = adata[:, in_vocab].copy()
+    model_symbols = model_symbols[in_vocab]
     if sp.issparse(adata.X) and not sp.isspmatrix_csr(adata.X):
         adata.X = adata.X.tocsr()
 
     gene_names = list(adata.var_names)
-    col_to_model_idx = np.array([gene_to_idx[g] for g in gene_names])
+    col_to_model_idx = np.array([gene_to_idx[g] for g in model_symbols])
 
     # Accumulators are keyed by adata column; keep a per-call view then fold into
     # the global per-gene dicts at the end.
@@ -119,6 +137,15 @@ def main():
     group.add_argument("--group-const", nargs="+", help="One constant group label per --h5ad file")
     parser.add_argument("--gene-col", default=None,
                         help="var column holding gene symbols (default: var_names)")
+    parser.add_argument("--hgnc-table", default=None,
+                        help="HGNC complete-set table (hgnc_complete_set.txt); genes whose symbol is not in "
+                             "the model vocabulary are matched to it by Ensembl id, then by unique previous "
+                             "symbol / alias")
+    parser.add_argument("--symbol-map", default=None,
+                        help="Table with columns dataset_symbol, vocab_symbol (TSV/CSV); tried before --hgnc-table")
+    parser.add_argument("--ensembl-col", default=None,
+                        help="var column with Ensembl gene ids for --hgnc-table (default: the var index, "
+                             "when it holds ENSG ids)")
     parser.add_argument("--filter-col", default=None, help="Keep only cells where obs[filter-col] == filter-value")
     parser.add_argument("--filter-value", default=None)
     parser.add_argument("--n-samples", type=int, default=1, help="Independent context samplings per cell")
@@ -142,6 +169,9 @@ def main():
     print(f"  vocabulary: {len(gene_to_idx)} genes; context_length={data_cfg['context_length']}, "
           f"zero_genes={data_cfg['zero_genes']}, prioritize_high_expr={data_cfg['prioritize_high_expr']}")
 
+    hgnc = load_hgnc(args.hgnc_table) if args.hgnc_table else None
+    symbol_map = load_symbol_map(args.symbol_map) if args.symbol_map else None
+
     sums, counts = {}, {}
     for file_idx, path in enumerate(args.h5ad):
         print(f"\nLoading {path}...")
@@ -150,6 +180,11 @@ def main():
             keep = adata.obs[args.filter_col].astype(str).values == args.filter_value
             adata = adata[keep].copy()
             print(f"  kept {adata.n_obs} cells with {args.filter_col} == {args.filter_value!r}")
+        ensembl_ids = None
+        if args.ensembl_col is not None:
+            ensembl_ids = adata.var[args.ensembl_col].astype(str).values
+        elif adata.n_vars and str(adata.var_names[0]).startswith("ENSG"):
+            ensembl_ids = np.asarray(adata.var_names.astype(str))
         if args.gene_col is not None:
             adata.var_names = adata.var[args.gene_col].astype(str).values
         adata.var_names_make_unique()
@@ -164,8 +199,14 @@ def main():
         for g in sorted(set(row_groups)):
             print(f"  group {g}: {row_groups.count(g)} cells")
 
+        model_symbols = None
+        if hgnc is not None or symbol_map is not None:
+            model_symbols, rules = resolve_model_symbols(
+                adata.var_names, gene_to_idx, ensembl_ids=ensembl_ids, hgnc=hgnc, symbol_map=symbol_map)
+            print(f"  symbol mapping: {summarize_rules(rules)}")
+
         extract(model, gene_to_idx, data_cfg, adata, row_groups, args.n_samples, args.batch_size,
-                args.device, sums, counts)
+                args.device, sums, counts, model_symbols=model_symbols)
 
     embeds = {
         group: {gene: (sums[group][gene] / counts[group][gene]).astype(np.float32) for gene in sums[group]}

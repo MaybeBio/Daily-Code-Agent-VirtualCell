@@ -1,23 +1,21 @@
-"""Label-free depth-robust read-out: project out the directions along which embeddings move when cells are thinned.
+"""Label-free depth correction (Supplementary E, blood): project out the directions along which last-layer embeddings
+move when cells are thinned.
 
-Directions are estimated without labels from 3000 *training-donor* cells embedded at full, 25 % and 10 % depth
-(binomial thinning is something one can apply to any unlabeled data): the top-k right singular vectors of the
-stacked displacements. The projection is then applied to everything, the cell-type probe is refitted on the
-projected training embeddings, and evaluated on the 3000 held-out-donor cells at 100 / 50 / 25 / 10 % depth
-(50 % was not used to estimate the directions) and on all held-out-donor cells at full depth.
-
-Differences to k = 0 come with 95 % intervals from 200 paired bootstrap resamples of the evaluation cells.
-Writes results/thin_projection.csv.
+The directions are estimated without labels from 3,000 training-donor cells embedded at full, 25 % and 10 % depth: the
+top-k right singular vectors of the stacked displacements. The projection is applied to all embeddings, the probes are
+refitted on the projected training embeddings, and they are scored on the 3,000 held-out-donor cells thinned to 10 %
+(f1_010, with a 95 % interval of the gain over k = 0 from 200 paired bootstrap resamples of these cells) and on all
+held-out-donor cells at full depth (full_test_*). Writes results/thin_projection.csv.
 """
 import numpy as np
 import pandas as pd
 import scanpy as sc
 import torch
 
-from common import DEV as dev, FRACS as EVAL, MODELS, fit_cls, hvg2000, load, lognorm, macro_f1 as mf1, pca50, \
-    pearson_cols, ridge
+from common import DEV as dev, MODELS, fit_cls, hvg2000, load, lognorm, macro_f1 as mf1, pca50, pearson_cols, ridge
 
 KS = [0, 1, 5, 10, 20, 50]
+EVAL = ["010"]  # thinned held-out cells that are scored
 D = load()
 ad, S, y = D.ad, D.S, D.y
 cells = np.load("data/thin/cell_index.npy")
@@ -32,7 +30,7 @@ def run(model, full, thin, thin_tr):
     z = lambda a: ((torch.as_tensor(np.asarray(a, dtype=np.float32), device=dev) - mu) / (sd + 1e-6))[:, keep]
     Z, Zt, Ztr = z(full), {f: z(v) for f, v in thin.items()}, {f: z(v) for f, v in thin_tr.items()}
     disp = torch.cat([Ztr[f] - Ztr["100"] for f in ["025", "010"]])
-    _, sv, Vt = torch.linalg.svd(disp, full_matrices=False)
+    Vt = torch.linalg.svd(disp, full_matrices=False)[2]
     yc, te = y[cells], S["test_ood"]
     rows, base = [], {}
     for k in KS:
@@ -42,8 +40,7 @@ def run(model, full, thin, thin_tr):
         Zk = Z @ M
         W, b, _, _ = fit_cls(Zk, y, D.n_cls, S["train"], S["val"])
         Wp, pmu, _ = ridge(Zk, P, S["train"], S["val"])
-        r = dict(model=model, k=k, var_explained=float((sv[:k] ** 2).sum() / (sv ** 2).sum()),
-                 full_test_f1=mf1(y[te], (Zk[te] @ W + b).argmax(1)),
+        r = dict(model=model, k=k, full_test_f1=mf1(y[te], (Zk[te] @ W + b).argmax(1)),
                  full_test_protein_resid_r=pearson_cols(Zk[te] @ Wp + pmu, P[te]).mean().item())
         for f in EVAL:
             pred = ((Zt[f] @ M) @ W + b).argmax(1).cpu().numpy()
@@ -52,8 +49,7 @@ def run(model, full, thin, thin_tr):
                 base[f] = bs
             d = bs - base[f]
             r[f"f1_{f}"] = mf1(yc, pred)
-            r[f"acc_{f}"] = float((pred == yc)[yc >= 0].mean())
-            r[f"gain_{f}"], r[f"gain_{f}_lo"], r[f"gain_{f}_hi"] = d.mean(), np.percentile(d, 2.5), np.percentile(d, 97.5)
+            r[f"gain_{f}_lo"], r[f"gain_{f}_hi"] = np.percentile(d, 2.5), np.percentile(d, 97.5)
         rows.append(r)
     print("done", model, flush=True)
     return rows

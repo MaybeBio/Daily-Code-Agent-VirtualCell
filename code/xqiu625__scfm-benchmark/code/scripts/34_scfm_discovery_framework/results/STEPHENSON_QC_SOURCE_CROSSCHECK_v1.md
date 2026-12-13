@@ -19,7 +19,7 @@ All commands were run directly on the HPCC login node (`bluejay`), read-only, 20
 | 6 | `scripts/31_donor_level_revision/code/build_monocyte_canonical.py`, `scripts/32_rebuild_upfront_qc/code/build_stephenson_decontx_input.py`, `qc_caveats.md`, `qc_checklist.md` | read, not executed | source/provenance of every file above |
 
 **Corrected 2026-10-16 (per `codex_output/mono_20261016_130032.md` R3): the original version
-of this line pointed to `claude_output/mono_20261016_*.md` as "the full command log" -- that
+of this line pointed to `session_output/mono_20261016_*.md` as "the full command log" -- that
 file is prose summarizing this check, not a reproducible implementation of it.** The actual
 reproducible evidence is `results/stephenson_qc_source_crosscheck.py` (a committed, tested
 script; `main()` re-derives every number in §2-3 below) and its real output,
@@ -73,7 +73,7 @@ its own upstream cell-calling, which this round did not check.
   `C1_CD16_mono` 29.9% — this is descriptive evidence relevant to a future subtype choice, not a
   subtype choice itself.
 - Gate 2 (Scrublet doublet detection) has no current, valid result for Stephenson — only a file
-  explicitly marked `INVALID`. A mechanical doublet candidate is, per `CLAUDE.md`'s standing
+  explicitly marked `INVALID`. A mechanical doublet candidate is, per `DEVELOPMENT.md`'s standing
   rule, never itself a deletion authorization even once a valid run exists.
 - The broader platelet-level QC rebuild's overall completion status (`docs/current-status.md`)
   is a separate, larger question this note does not re-litigate or need to wait on — Gate 1 and

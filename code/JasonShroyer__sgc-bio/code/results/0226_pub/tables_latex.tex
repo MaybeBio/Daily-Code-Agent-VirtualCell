@@ -1,0 +1,92 @@
+% Ready-to-paste booktabs LaTeX tables for CellGemma x sgc_sheaf (0226a-d + 0226-pub)
+% Requires \usepackage{booktabs, amsmath}
+
+% === Table 1: Axis 1 Mean & Non-Additive Epistasis ===
+\begin{table}[t]
+\centering
+\caption{Leakage-free Norman (2019) combinatorial CRISPRa generalization (All-17,169 genes / Top-20 DE Pearson $\Delta$) and Top-15 non-additive epistasis accuracy (3-seed mean $\pm$ std for \texttt{sgc\_sheaf}).}
+\label{tab:axis1}
+\begin{tabular}{lcccc}
+\toprule
+Method & Both Seen (33) & One Seen (54) & Both Unseen (11) & Top-15 Epistasis ($r$ / MSE) \\
+\midrule
+Mean shift (train) & 0.633 / 0.676 & 0.605 / 0.682 & 0.436 / 0.656 & 0.414 / 0.00405 \\
+Additive linear & 0.858 / 0.964 & 0.755 / 0.858 & 0.436 / 0.656 & 0.110 / 0.00284 \\
+Frozen \texttt{CellGemma} & 0.537 / 0.772 & 0.531 / 0.796 & 0.471 / 0.709 & 0.316 / 0.00488 \\
+Linear ridge fusion & 0.827 / 0.924 & 0.748 / 0.859 & 0.504 / 0.628 & 0.440 / 0.00223 \\
+\texttt{sgc\_k0\_only} ($K=1$) & 0.855 / 0.961 & 0.777 / 0.869 & 0.474 / 0.632 & 0.489 / 0.00204 \\
+\texttt{CellGemma} $\ltimes$ \texttt{sgc\_sheaf} ($K=8$) & \textbf{0.854}$\pm$0.001 / 0.961 & \textbf{0.774}$\pm$0.002 / 0.864 & \textbf{0.500}$\pm$0.009 / 0.683 & \textbf{0.487} / \textbf{0.00206} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% === Table 2: Axis 2 Single-Cell Distributional & Bimodal Recovery ===
+\begin{table}[t]
+\centering
+\caption{Single-cell distributional recovery on held-out Norman doubles: mean 1D Wasserstein/EMD ($\downarrow$), variance-ratio Spearman $\rho$ ($\uparrow$), and bimodal detection F1 ($\uparrow$).}
+\label{tab:axis2}
+\begin{tabular}{lccc}
+\toprule
+Method & Both Seen (EMD / VR $\rho$ / F1) & One Seen (EMD / VR $\rho$ / F1) & Both Unseen (EMD / VR $\rho$ / F1) \\
+\midrule
+Scalar \texttt{CellGemma} & 0.453 / 0.062 / 0.340 & 0.406 / 0.044 / 0.314 & 0.362 / -0.067 / 0.230 \\
+Scalar additive & 0.340 / 0.097 / 0.394 & 0.369 / 0.119 / 0.295 & 0.524 / 0.037 / 0.075 \\
+\texttt{sgc\_k0\_only} ($K=1$) & 0.341 / 0.089 / 0.356 & 0.359 / 0.079 / 0.259 & 0.479 / 0.131 / 0.075 \\
+\texttt{sgc\_sheaf} ($K=8$, v2) & \textbf{0.273} / \textbf{0.578} / 0.380 & \textbf{0.315} / \textbf{0.558} / 0.342 & \textbf{0.446} / \textbf{0.235} / 0.245 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% === Table 3: Two-Sided Zero-Label B1 Abstention Audit ===
+\begin{table}[t]
+\centering
+\caption{Zero-label two-sided $B_1$ abstention radar across all 98 held-out doubles (bottom-20\% AUROC = 0.684, $r<0.35$ AUROC = 0.622).}
+\label{tab:axis3}
+\begin{tabular}{lcccc}
+\toprule
+Named Silent Failure & \texttt{CellGemma} $r$ & Failure Mode & $B_1$ Percentile & Top-20\% Flagged \\
+\midrule
+\texttt{BCL2L11\_BAK1} & -0.182 & Silent apathy ($\alpha=50$ collapse) & 92.9\% & Yes \\
+\texttt{TGFBR2\_ETS2} & 0.188 & Silent apathy collapse & 76.5\% & No (Top 24\%) \\
+\texttt{MAP2K3\_MAP2K6} & 0.234 & Out-of-manifold OOD & 94.9\% & Yes \\
+\texttt{MAP2K3\_ELMSAN1} & 0.296 & Out-of-manifold OOD & 96.9\% & Yes \\
+\texttt{MAP2K6\_SPI1} & 0.182 & Out-of-manifold OOD & 87.8\% & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% === Table 4: 20-Seed Closed-Loop Active CEGIS Virtual Lab ===
+\begin{table}[t]
+\centering
+\caption{20-seed closed-loop Active CEGIS Virtual Lab on Norman (105 singles + $10 \to 60$ doubles; 30 stratified held-out doubles per seed). AULC reported as mean $\pm$ std [95\% bootstrap CI].}
+\label{tab:active20}
+\begin{tabular}{lcccc}
+\toprule
+Policy & 1D EMD AULC ($\downarrow$) & Var-Ratio $\rho$ AULC ($\uparrow$) & All-17k $r$ AULC ($\uparrow$) & Epistasis $r$ AULC ($\uparrow$) \\
+\midrule
+Random & 0.2744$\pm$0.0197 [0.2658, 0.2829] & 0.4163$\pm$0.0472 [0.3953, 0.4369] & 0.7847$\pm$0.0249 [0.7737, 0.7957] & 0.4145$\pm$0.0705 [0.3813, 0.4429] \\
+\texttt{CellGemma} magnitude & 0.2882$\pm$0.0257 [0.2774, 0.2997] & 0.4091$\pm$0.0531 [0.3860, 0.4319] & 0.7631$\pm$0.0291 [0.7500, 0.7753] & 0.4012$\pm$0.0746 [0.3686, 0.4339] \\
+Additive disagreement & 0.2855$\pm$0.0228 [0.2754, 0.2955] & 0.4265$\pm$0.0629 [0.3989, 0.4529] & 0.7666$\pm$0.0211 [0.7574, 0.7759] & 0.3945$\pm$0.0589 [0.3693, 0.4216] \\
+\textbf{\texttt{sgc\_active\_cegis}} & 0.2697$\pm$0.0211 [0.2606, 0.2788] & 0.4400$\pm$0.0569 [0.4148, 0.4637] & 0.7927$\pm$0.0237 [0.7822, 0.8030] & 0.4150$\pm$0.0609 [0.3879, 0.4416] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% === Table 5: Sorry-Free Lean 4 SGC.Bio Certification Map ===
+\begin{table}[t]
+\centering
+\caption{Machine-checked Lean 4 certification in \texttt{SGC/Bio/} (Lean v4.25.2 / Mathlib v4.25.2; 16/16 theorems verified sorry-free with standard axioms only).}
+\label{tab:lean}
+\begin{tabular}{lll}
+\toprule
+PyTorch Component & Lean 4 Module & Certified Theorems \\
+\midrule
+\texttt{HermiteQuantileFiber} ($K=8, M=64$) & \texttt{HermiteWasserstein.lean} & \texttt{discrete\_wasserstein\_parseval}, \texttt{mean\_and\_variance\_mode\_separation} \\
+\texttt{decode\_quantiles} (clamp + sort) & \texttt{HermiteWasserstein.lean} & \texttt{clamp\_nonexpansive}, \texttt{sort\_rearrangement\_nonexpansive}, \texttt{monotone\_nonneg\_projection\_nonexpansive} \\
+\texttt{OrthogonalSheafLayer} (Cayley $P$) & \texttt{CayleySheaf.lean} & \texttt{cayley\_one\_add\_isUnit}, \texttt{cayley\_orthogonal}, \texttt{cayley\_preserves\_norm} \\
+Sheaf coboundary \& diffusion & \texttt{CayleySheaf.lean} & \texttt{sheaf\_coboundary\_nonneg}, \texttt{zero\_iff\_flat}, \texttt{gauge\_invariant}, \texttt{laplacian\_energy\_descent} \\
+SVD projection \& pass-through & \texttt{SemidirectB1.lean} & \texttt{orthogonal\_projection\_pythagorean}, \texttt{spectral\_defect\_ratio\_mem\_unit}, \texttt{zero\_anchor\_passthrough\_orthogonal\_shrinkage} \\
+Two-sided $B_1$ apathy channel & \texttt{SemidirectB1.lean} & \texttt{twosided\_b1\_apathy\_lower\_bound} \\
+\bottomrule
+\end{tabular}
+\end{table}

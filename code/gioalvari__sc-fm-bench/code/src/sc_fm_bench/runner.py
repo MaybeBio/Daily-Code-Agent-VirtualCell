@@ -1,0 +1,1689 @@
+"""Benchmark runner: prepare data, run baselines, evaluate external predictions.
+
+Pipeline per split seed (:func:`prepare`):
+
+1. load and harmonise the dataset (labels, ``log1p(normalize_total 1e4)``);
+2. GEARS ``simulation`` split (:mod:`sc_fm_bench.tasks.split_gears`) or the
+   Ahlmann-Eltze et al. double-perturbation split
+   (:mod:`sc_fm_bench.tasks.split_ahlmann_eltze`);
+3. gene selection on training cells only: HVGs (control + train
+   perturbations) or the most expressed control genes, forcing perturbation
+   target genes present in ``var``;
+4. pseudobulk means; top-k DE genes per test perturbation computed from
+   held-out ground truth versus control (evaluation-only weighting, identical
+   for every model).
+
+Per run seed and predictor (:func:`run_benchmark`): fit on training
+pseudobulks, predict test perturbations, score (delta metrics, Systema
+metrics, DE recovery at matched size, optional cell-eval) and record compute.
+The real-cell DE table (pdex, as in cell-eval) depends only on the real cells
+of a split, so it is computed once per split and cached next to the prepared
+data (:func:`real_de_cache_path`), shared by DE recovery and cell-eval.
+"""
+
+import hashlib
+import inspect
+import json
+import re
+import shutil
+import time
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import anndata as ad
+import numpy as np
+import pandas as pd
+import scipy.sparse as sp
+from pydantic import BaseModel, ConfigDict, Field
+
+from sc_fm_bench.compute import (
+    SECONDS_PER_HOUR,
+    detect_device,
+    environment_info,
+    package_versions,
+    peak_rss_mb,
+    timed,
+)
+from sc_fm_bench.configs.schema import BenchmarkConfig, PredictorSpec
+from sc_fm_bench.data.harmonize import (
+    COUNTS_LAYER,
+    PERTURBATION_COL,
+    RAW_PERTURBATION_COL,
+    TOTAL_COUNTS_COL,
+    load_dataset,
+)
+from sc_fm_bench.data.labels import CONTROL_LABEL, is_combo, label_genes
+from sc_fm_bench.data.preprocess import (
+    normalize_log1p,
+    pseudobulk,
+    select_hvgs,
+    select_top_mean_genes,
+)
+from sc_fm_bench.logging import get_logger
+from sc_fm_bench.metrics.ahlmann_eltze import ahlmann_eltze_metrics
+from sc_fm_bench.metrics.celleval import real_de_table, run_cell_eval
+from sc_fm_bench.metrics.de_recovery import de_recovery_at_matched_size, real_de_sets
+from sc_fm_bench.metrics.perturbation import per_perturbation_metrics, top_k_de_genes
+from sc_fm_bench.metrics.statistics import bootstrap_ci
+from sc_fm_bench.metrics.systema import (
+    centroid_accuracy,
+    pearson_delta_reference,
+    perturbed_centroid_reference,
+)
+from sc_fm_bench.models.cells import synthesize_cells
+from sc_fm_bench.models.predictors import PREDICTORS, get_predictor
+from sc_fm_bench.results.schema import ALL_SUBGROUP, BenchmarkResult, ComputeRecord
+from sc_fm_bench.tasks.split_ahlmann_eltze import AE_COMPAT, ahlmann_eltze_split
+from sc_fm_bench.tasks.split_gears import (
+    EXCLUDED,
+    GEARS_COMPAT,
+    GearsCompat,
+    PerturbationSplit,
+    simulation_split,
+)
+
+logger = get_logger(__name__)
+
+SPLIT_COL = "split"
+SUBGROUP_COL = "subgroup"
+PREPARED_H5AD = "prepared.h5ad"
+SPLIT_JSON = "split.json"
+HEADLINE_METRICS = (
+    "pearson_delta",
+    "pearson_delta_top20de",
+    "de_overlap_at_k",
+    "de_average_precision",
+)
+# Source combo separators: scPerturb "A_B", GEARS "A+B" / "A+ctrl" (the
+# Ahlmann-Eltze notebook splits on the same pattern, "[+_]").
+RAW_SEPARATOR_PATTERN = re.compile(r"[+_]")
+RAW_CONTROL_TOKEN = "ctrl"
+AE_SPLIT = "ahlmann_eltze_double"
+# Config fields added after results were recorded: left out of the hash while
+# at their defaults so that existing configs keep their hash.
+HASH_OPTIONAL_DEFAULTS: dict[str, object] = {
+    "gene_selection": "hvg",
+    "ahlmann_eltze_metrics": False,
+    "ahlmann_eltze_n_genes": 1000,
+}
+ALL_COMMON_SUBGROUP = "all_common"
+CELL_EVAL_KEEP = frozenset({"results.csv", "agg_results.csv"})
+RUN_ID_TIME_FORMAT = "%Y%m%dT%H%M%SZ"
+CONFIG_HASH_LENGTH = 8
+REAL_DE_CACHE = "cell_eval_real_de.csv"
+DE_FDR = 0.05
+# de_recovery_at_matched_size column -> per-perturbation metric name.
+DE_RECOVERY_METRICS = {
+    "n_real_de": "de_n_real",
+    "overlap_at_k": "de_overlap_at_k",
+    "average_precision": "de_average_precision",
+}
+CELL_EVAL_REPORT_METRICS = (
+    "de_nsig_counts_real",
+    "de_nsig_counts_pred",
+    "overlap_at_N",
+    "precision_at_N",
+    "de_sig_genes_recall",
+    "pr_auc",
+    "pearson_edistance",
+    "discrimination_score_l1",
+)
+# cell-eval metrics computed from the real cells only.
+CELL_EVAL_REAL_ONLY = frozenset({"de_nsig_counts_real"})
+CELL_EVAL_PRED_DE_PREFIXES = ("overlap_at_", "precision_at_", "de_")
+CELL_EVAL_PRED_DE_METRICS = frozenset({"pr_auc", "roc_auc"})
+NOT_COMPARABLE = "n/c"
+
+
+@dataclass
+class PreparedData:
+    """Everything needed to fit and score predictors for one split.
+
+    Parameters
+    ----------
+    dataset
+        Dataset key.
+    split_seed
+        GEARS split seed.
+    split
+        Perturbation split in package labels.
+    adata
+        HVG-subset cells (``X`` log-normalised) with ``obs`` columns
+        ``perturbation``, ``split`` and ``subgroup``.
+    train_means
+        Pseudobulks of the perturbations predictors are fitted on (GEARS train,
+        plus val when ``fit_on="train_val"``; control excluded).
+    control_mean
+        Mean of control cells.
+    test_truth
+        Pseudobulks of test perturbations.
+    top_de
+        Evaluation-only top-k DE genes per test perturbation.
+    real_de
+        Real DE genes (FDR < :data:`DE_FDR`) per test perturbation, filled
+        lazily by :func:`real_de_genes`; ``None`` until computed.
+    real_de_note
+        Why ``real_de`` could not be computed, if it failed.
+    split_type
+        ``config.split.type`` the split was made with.
+    """
+
+    dataset: str
+    split_seed: int
+    split: PerturbationSplit
+    adata: ad.AnnData
+    train_means: pd.DataFrame
+    control_mean: pd.Series
+    test_truth: pd.DataFrame
+    top_de: dict[str, list[str]]
+    real_de: dict[str, list[str]] | None = None
+    real_de_note: str | None = None
+    split_type: str = "gears_simulation"
+
+    @property
+    def genes(self) -> list[str]:
+        """Return the selected genes in column order."""
+        return [str(gene) for gene in self.adata.var_names]
+
+    @property
+    def test_labels(self) -> list[str]:
+        """Return the test perturbations (sorted)."""
+        return list(self.split.test)
+
+
+class ExternalCompute(BaseModel):
+    """Compute sidecar supplied with external (foundation-model) predictions.
+
+    ``cell_level_model`` must be set to ``False`` when the submitted cells
+    were synthesised from a mean prediction rather than generated by the
+    model. ``cpu_hours`` and ``package_versions`` describe the model's own
+    environment and are copied to the result as given. See
+    ``docs/PREDICTION_CONTRACT.md``.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+    model: str | None = None
+    model_revision: str | None = None
+    seed: int = 0
+    gpu_hours: float | None = Field(default=None, ge=0)
+    cpu_hours: float | None = Field(default=None, ge=0)
+    n_parameters: int | None = Field(default=None, ge=0)
+    finetune_budget: dict[str, float | int | str | None] = Field(default_factory=dict)
+    cell_level_model: bool = True
+    device: str | None = None
+    fit_seconds: float | None = Field(default=None, ge=0)
+    predict_seconds: float | None = Field(default=None, ge=0)
+    peak_memory_mb: float | None = Field(default=None, ge=0)
+    package_versions: dict[str, str] = Field(default_factory=dict)
+    notes: list[str] = Field(default_factory=list)
+
+
+def split_seed_for(config: BenchmarkConfig, run_seed: int) -> int:
+    """Return the GEARS split seed used for ``run_seed``.
+
+    Parameters
+    ----------
+    config
+        Benchmark configuration.
+    run_seed
+        Run seed.
+
+    Returns
+    -------
+    int
+        ``run_seed`` if ``split.vary_with_seed`` else ``split.seed``.
+    """
+    return run_seed if config.split.vary_with_seed else config.split.seed
+
+
+def prepared_dir(config: BenchmarkConfig, split_seed: int) -> Path:
+    """Return the cache directory of prepared data for one split.
+
+    Parameters
+    ----------
+    config
+        Benchmark configuration.
+    split_seed
+        GEARS split seed.
+
+    Returns
+    -------
+    pathlib.Path
+        Directory under ``config.prepared_dir``.
+    """
+    split = config.split
+    if split.type == AE_SPLIT:
+        name = f"{split.type}_seed{split_seed}"
+    else:
+        name = (
+            f"{split.type}_seed{split_seed}_genes{split.train_gene_set_size}"
+            f"_combo{split.combo_seen2_train_frac}"
+        )
+    if config.gene_selection == "hvg":
+        name += f"_hvg{config.n_hvg}"
+    else:
+        name += f"_topmean{config.n_hvg}"
+    if gears_compat_for(config) is not None:
+        name += "_aecompat" if split.type == AE_SPLIT else "_gearscompat"
+    return config.prepared_dir / config.dataset / name
+
+
+def real_de_cache_path(config: BenchmarkConfig, split_seed: int) -> Path:
+    """Return the cache file of the real-cell DE table for one split.
+
+    The table depends only on the real control and test cells of the split
+    and the selected genes, never on the predictor, so it lives with the
+    prepared data instead of a run directory (where
+    :func:`prune_cell_eval_dir` would delete it).
+
+    Parameters
+    ----------
+    config
+        Benchmark configuration.
+    split_seed
+        GEARS split seed.
+
+    Returns
+    -------
+    pathlib.Path
+        ``prepared_dir(config, split_seed) / REAL_DE_CACHE``.
+    """
+    return prepared_dir(config, split_seed) / REAL_DE_CACHE
+
+
+def gears_compat_for(config: BenchmarkConfig) -> GearsCompat | None:
+    """Return the GEARS label adjustments applied to ``config.dataset``.
+
+    Parameters
+    ----------
+    config
+        Benchmark configuration.
+
+    Returns
+    -------
+    GearsCompat or None
+        The dataset's :data:`GEARS_COMPAT` entry (or :data:`AE_COMPAT` entry
+        for the Ahlmann-Eltze split) when ``split.gears_compat`` is true,
+        else ``None``.
+    """
+    if not config.split.gears_compat:
+        return None
+    table = AE_COMPAT if config.split.type == AE_SPLIT else GEARS_COMPAT
+    return table.get(config.dataset)
+
+
+def config_hash(config: BenchmarkConfig) -> str:
+    """Return a short, stable hash of the scientific configuration.
+
+    Output and cache locations and the cell-eval artifact flag are ignored,
+    so moving a run does not change its hash; fields in
+    :data:`HASH_OPTIONAL_DEFAULTS` are ignored while at their default, so
+    configs written before they existed keep their hash.
+
+    Parameters
+    ----------
+    config
+        Benchmark configuration.
+
+    Returns
+    -------
+    str
+        First characters of the SHA-256 of the canonical JSON dump.
+    """
+    payload = config.model_dump(
+        mode="json",
+        exclude={"output_dir", "prepared_dir", "keep_celleval_artifacts"},
+    )
+    for key, default in HASH_OPTIONAL_DEFAULTS.items():
+        if payload.get(key) == default:
+            payload.pop(key)
+    text = json.dumps(payload, sort_keys=True)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:CONFIG_HASH_LENGTH]
+
+
+def new_run_id(config: BenchmarkConfig, now: datetime | None = None) -> str:
+    """Return a fresh run id ``<UTC timestamp>_<config hash>``.
+
+    A numeric suffix is added if that directory already exists, so runs never
+    overwrite each other.
+
+    Parameters
+    ----------
+    config
+        Benchmark configuration.
+    now
+        Timestamp to use (defaults to the current UTC time).
+
+    Returns
+    -------
+    str
+        Run id; results go to ``output_dir/<dataset>/<run id>/<predictor>/``.
+    """
+    stamp = (now or datetime.now(UTC)).strftime(RUN_ID_TIME_FORMAT)
+    base = f"{stamp}_{config_hash(config)}"
+    run_id, suffix = base, 1
+    while (config.output_dir / config.dataset / run_id).exists():
+        suffix += 1
+        run_id = f"{base}-{suffix}"
+    return run_id
+
+
+def _orientation(obs: pd.DataFrame) -> dict[str, list[str]]:
+    if RAW_PERTURBATION_COL not in obs:
+        return {}
+    pairs = obs[[PERTURBATION_COL, RAW_PERTURBATION_COL]].drop_duplicates()
+    return {
+        str(label): [
+            gene
+            for gene in RAW_SEPARATOR_PATTERN.split(str(raw))
+            if gene and gene != RAW_CONTROL_TOKEN
+        ]
+        for label, raw in pairs.itertuples(index=False)
+        if is_combo(str(label))
+    }
+
+
+def make_split(
+    config: BenchmarkConfig, labels: Sequence[str], seed: int, obs: pd.DataFrame
+) -> PerturbationSplit:
+    """Split the perturbations of one dataset as ``config.split.type`` says.
+
+    Parameters
+    ----------
+    config
+        Benchmark configuration.
+    labels
+        Unique package labels.
+    seed
+        Split seed.
+    obs
+        Cell metadata (source combo orientation).
+
+    Returns
+    -------
+    PerturbationSplit
+        GEARS simulation split or Ahlmann-Eltze double-perturbation split.
+    """
+    if config.split.type == AE_SPLIT:
+        return ahlmann_eltze_split(
+            labels,
+            seed=seed,
+            orientation=_orientation(obs),
+            compat=gears_compat_for(config),
+        )
+    return simulation_split(
+        labels,
+        seed=seed,
+        train_gene_set_size=config.split.train_gene_set_size,
+        combo_seen2_train_frac=config.split.combo_seen2_train_frac,
+        orientation=_orientation(obs),
+        compat=gears_compat_for(config),
+    )
+
+
+def _split_from_json(payload: Mapping[str, Any]) -> PerturbationSplit:
+    return PerturbationSplit(
+        train=list(payload["train"]),
+        val=list(payload["val"]),
+        test=list(payload["test"]),
+        test_subgroup=dict(payload["test_subgroup"]),
+        val_subgroup=dict(payload["val_subgroup"]),
+        excluded=list(payload.get("excluded", [])),
+    )
+
+
+def _finish(
+    adata: ad.AnnData, split: PerturbationSplit, config: BenchmarkConfig, seed: int
+) -> PreparedData:
+    labels = adata.obs[PERTURBATION_COL].astype(str).to_numpy()
+    genes = [str(gene) for gene in adata.var_names]
+    means = pseudobulk(adata.X, labels, genes)
+    fit_labels = split.train + (split.val if config.fit_on == "train_val" else [])
+    train = sorted(label for label in fit_labels if label != CONTROL_LABEL)
+    eval_mask = np.isin(labels, [CONTROL_LABEL, *split.test])
+    top_de = top_k_de_genes(
+        adata.X[eval_mask],
+        labels[eval_mask],
+        genes,
+        control_label=CONTROL_LABEL,
+        k=config.n_top_de,
+    )
+    return PreparedData(
+        dataset=config.dataset,
+        split_seed=seed,
+        split=split,
+        adata=adata,
+        train_means=means.loc[train],
+        control_mean=pd.Series(
+            means.loc[CONTROL_LABEL].to_numpy(dtype=float),
+            index=pd.Index(genes),
+            name="control_mean",
+        ),
+        test_truth=means.loc[split.test],
+        top_de=top_de,
+        split_type=config.split.type,
+    )
+
+
+def load_raw(config: BenchmarkConfig) -> ad.AnnData:
+    """Load the harmonised dataset with raw counts in ``.X``.
+
+    Only the selected genes are ever log-normalised (see :func:`prepare`),
+    which keeps peak memory near the size of the raw count matrix.
+
+    Parameters
+    ----------
+    config
+        Benchmark configuration.
+
+    Returns
+    -------
+    anndata.AnnData
+        Output of ``load_dataset(config.dataset, normalize=False)``.
+    """
+    return load_dataset(config.dataset, normalize=False)
+
+
+def prepare(
+    config: BenchmarkConfig,
+    split_seed: int | None = None,
+    use_cache: bool = True,
+    write_cache: bool = True,
+    raw: ad.AnnData | None = None,
+) -> PreparedData:
+    """Load, harmonise, split, select genes and pseudobulk one dataset.
+
+    Parameters
+    ----------
+    config
+        Benchmark configuration.
+    split_seed
+        GEARS split seed; defaults to ``config.split.seed``.
+    use_cache
+        Re-use ``prepared.h5ad``/``split.json`` from :func:`prepared_dir`.
+    write_cache
+        Write those files after preparing (they are the hand-off to external
+        model environments).
+    raw
+        Dataset from :func:`load_raw`, to share one load across split seeds;
+        loaded here when omitted. Only its ``obs`` split columns are modified.
+
+    Returns
+    -------
+    PreparedData
+        Prepared split.
+    """
+    seed = config.split.seed if split_seed is None else split_seed
+    directory = prepared_dir(config, seed)
+    if use_cache and (directory / PREPARED_H5AD).is_file():
+        logger.info("Loading prepared data from %s", directory)
+        payload = json.loads((directory / SPLIT_JSON).read_text(encoding="utf-8"))
+        cached = ad.read_h5ad(directory / PREPARED_H5AD)
+        return _finish(cached, _split_from_json(payload), config, seed)
+    full = load_raw(config) if raw is None else raw
+    labels = full.obs[PERTURBATION_COL].astype(str)
+    split = make_split(config, labels.unique().tolist(), seed, full.obs)
+    if split.excluded:
+        logger.info(
+            "Excluding %d perturbations absent from the reference data: %s",
+            len(split.excluded),
+            split.excluded,
+        )
+    assignment = split.assignment()
+    subgroups = {**split.val_subgroup, **split.test_subgroup}
+    full.obs[SPLIT_COL] = labels.map(assignment).astype(str).to_numpy()
+    full.obs[SUBGROUP_COL] = labels.map(subgroups).fillna("").astype(str).to_numpy()
+    train_mask = (full.obs[SPLIT_COL] == "train").to_numpy()
+    keep_cells = (full.obs[SPLIT_COL] != EXCLUDED).to_numpy()
+    targets = {
+        gene
+        for label in labels.unique()
+        if label not in split.excluded
+        for gene in label_genes(label)
+    }
+    # Pass a row mask instead of slicing and normalise on the fly: neither a
+    # row-subset copy nor a log-normalised copy of all genes is created.
+    # Datasets distributed log-normalised (no counts) are used as they are.
+    x_is_counts = bool(full.uns.get("x_is_counts", True))
+    totals = (
+        full.obs[TOTAL_COUNTS_COL].to_numpy(dtype=np.float64) if x_is_counts else None
+    )
+    if config.gene_selection == "top_control_mean":
+        selector = select_top_mean_genes
+        select_mask = (labels == CONTROL_LABEL).to_numpy()
+    else:
+        selector = select_hvgs
+        select_mask = train_mask
+    genes = selector(
+        full.X,
+        full.var_names.tolist(),
+        config.n_hvg,
+        sorted(targets),
+        row_mask=select_mask,
+        counts_totals=totals,
+    )
+    cells = np.flatnonzero(keep_cells)
+    gene_index = full.var_names.get_indexer(genes)
+    subset = sp.csr_matrix(full.X[:, gene_index], dtype=np.float32)[cells]
+    obs = full.obs.iloc[cells].copy()
+    var = full.var.iloc[gene_index].copy()
+    del full, raw
+    if totals is not None:
+        adata = ad.AnnData(
+            X=normalize_log1p(subset, totals=totals[cells]),
+            obs=obs,
+            var=var,
+            layers={COUNTS_LAYER: subset},
+        )
+    else:
+        adata = ad.AnnData(X=subset, obs=obs, var=var)
+    adata.uns["dataset"] = config.dataset
+    adata.uns["split_seed"] = seed
+    prepared = _finish(adata, split, config, seed)
+    if write_cache:
+        write_prepared(prepared, directory)
+    return prepared
+
+
+def write_prepared(prepared: PreparedData, directory: Path) -> None:
+    """Write prepared cells and split definition for external models.
+
+    Parameters
+    ----------
+    prepared
+        Prepared split.
+    directory
+        Output directory (created if missing).
+    """
+    directory.mkdir(parents=True, exist_ok=True)
+    source = prepared.adata
+    obs = source.obs.copy()
+    for column in obs.columns:
+        if obs[column].dtype == object:
+            obs[column] = obs[column].astype(str)
+    # Shallow wrapper: matrices are written as they are, not copied.
+    adata = ad.AnnData(
+        X=source.X,
+        obs=obs,
+        var=source.var.copy(),
+        layers=dict(source.layers),
+        uns=dict(source.uns),
+    )
+    adata.write_h5ad(directory / PREPARED_H5AD, compression="gzip")
+    payload = {
+        "dataset": prepared.dataset,
+        "split_type": prepared.split_type,
+        "split_seed": prepared.split_seed,
+        "train": prepared.split.train,
+        "val": prepared.split.val,
+        "test": prepared.split.test,
+        "test_subgroup": prepared.split.test_subgroup,
+        "val_subgroup": prepared.split.val_subgroup,
+        "excluded": prepared.split.excluded,
+        "genes": prepared.genes,
+        "top_de": prepared.top_de,
+    }
+    (directory / SPLIT_JSON).write_text(json.dumps(payload, indent=2) + "\n", "utf-8")
+    logger.info("Wrote prepared data to %s", directory)
+
+
+def export_split(config: BenchmarkConfig, seed: int, out: Path) -> Path:
+    """Write the prepared cells and split of one run seed to ``out``.
+
+    The hand-off for external models that need a single split: the split seed
+    follows :func:`split_seed_for`, the data are prepared (or loaded from
+    :func:`prepared_dir`) exactly as for the baselines, and
+    ``prepared.h5ad`` plus ``split.json`` are copied to ``out``.
+
+    Parameters
+    ----------
+    config
+        Benchmark configuration.
+    seed
+        Run seed.
+    out
+        Output directory (created if missing).
+
+    Returns
+    -------
+    pathlib.Path
+        ``out``.
+    """
+    split_seed = split_seed_for(config, seed)
+    source = prepared_dir(config, split_seed)
+    if not (source / PREPARED_H5AD).is_file():
+        prepare(config, split_seed, use_cache=False, write_cache=True)
+    out.mkdir(parents=True, exist_ok=True)
+    if source.resolve() != out.resolve():
+        for name in (PREPARED_H5AD, SPLIT_JSON):
+            shutil.copyfile(source / name, out / name)
+    logger.info("Exported split seed %d (run seed %d) to %s", split_seed, seed, out)
+    return out
+
+
+def score_predictions(
+    prepared: PreparedData,
+    pred_means: pd.DataFrame,
+    real_de: Mapping[str, Sequence[str]] | None = None,
+    ae_n_genes: int | None = None,
+) -> pd.DataFrame:
+    """Compute per-perturbation metrics for predicted test pseudobulks.
+
+    Parameters
+    ----------
+    prepared
+        Prepared split.
+    pred_means
+        Predicted means (test perturbations x genes).
+    real_de
+        Real DE genes per test perturbation (:func:`real_de_genes`); when
+        given, DE recovery at matched size is added.
+    ae_n_genes
+        When given, the Ahlmann-Eltze et al. ``ae_l2`` and
+        ``ae_pearson_delta`` on the ``ae_n_genes`` most expressed control
+        genes are added (:func:`ahlmann_eltze_metrics`).
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per test perturbation with ``subgroup`` and metric columns:
+        control-referenced delta metrics, Systema perturbed-centroid Pearson
+        deltas, centroid accuracy and, with ``real_de``, ``de_n_real``,
+        ``de_overlap_at_k`` and ``de_average_precision``.
+    """
+    pred = pred_means.loc[prepared.test_labels, prepared.genes]
+    truth = prepared.test_truth.loc[prepared.test_labels, prepared.genes]
+    delta = per_perturbation_metrics(
+        pred, truth, prepared.control_mean, prepared.top_de
+    )
+    reference = perturbed_centroid_reference(prepared.train_means)
+    systema = pearson_delta_reference(pred, truth, reference, prepared.top_de)
+    accuracy = centroid_accuracy(pred, truth)
+    parts = [delta, systema, accuracy.rename("centroid_accuracy")]
+    if real_de is not None:
+        recovery = de_recovery_at_matched_size(pred, prepared.control_mean, real_de)
+        parts.append(recovery.rename(columns=DE_RECOVERY_METRICS))
+    if ae_n_genes is not None:
+        parts.append(
+            ahlmann_eltze_metrics(pred, truth, prepared.control_mean, ae_n_genes)
+        )
+    frame = pd.concat(parts, axis=1)
+    frame.insert(
+        0, SUBGROUP_COL, [prepared.split.test_subgroup[p] for p in frame.index]
+    )
+    return frame
+
+
+def aggregate_by_subgroup(
+    frame: pd.DataFrame,
+) -> tuple[
+    dict[str, dict[str, float | None]], dict[str, int], dict[str, dict[str, int]]
+]:
+    """Average per-perturbation metrics overall and per subgroup.
+
+    NaN values are skipped by the mean; a metric that is NaN for every
+    perturbation of a group is reported as ``None``. Because skipping changes
+    the averaged set, the number of defined values is returned as well.
+
+    Parameters
+    ----------
+    frame
+        Output of :func:`score_predictions`.
+
+    Returns
+    -------
+    tuple
+        ``(metrics, counts, n_defined)``: ``metrics[subgroup][metric]``,
+        number of perturbations per subgroup, and number of non-NaN values
+        per subgroup and metric.
+    """
+    numeric = frame.drop(columns=[SUBGROUP_COL])
+    groups: dict[str, pd.DataFrame] = {ALL_SUBGROUP: numeric}
+    for name, block in numeric.groupby(frame[SUBGROUP_COL]):
+        groups[str(name)] = block
+    metrics: dict[str, dict[str, float | None]] = {}
+    counts: dict[str, int] = {}
+    n_defined: dict[str, dict[str, int]] = {}
+    for name, block in groups.items():
+        n_defined[name] = {str(k): int(v) for k, v in block.notna().sum().items()}
+        means = block.mean(axis=0, skipna=True)
+        metrics[name] = {
+            str(key): (float(value) if np.isfinite(value) else None)
+            for key, value in means.items()
+        }
+        counts[name] = len(block)
+    return metrics, counts, n_defined
+
+
+def _cell_eval_summary(agg: pd.DataFrame) -> dict[str, float | None]:
+    frame = agg
+    if "statistic" in frame.columns:
+        frame = frame.set_index("statistic")
+        if "mean" not in frame.index:
+            return {}
+        row = frame.loc["mean"]
+    elif len(frame) == 1:
+        row = frame.iloc[0]
+    else:
+        return {}
+    summary: dict[str, float | None] = {}
+    for key, value in row.items():
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            continue
+        summary[str(key)] = number if np.isfinite(number) else None
+    return summary
+
+
+def _real_eval_cells(prepared: PreparedData) -> ad.AnnData:
+    labels = prepared.adata.obs[PERTURBATION_COL].astype(str)
+    mask = labels.isin([CONTROL_LABEL, *prepared.test_labels]).to_numpy()
+    real = prepared.adata[mask]
+    return ad.AnnData(
+        X=sp.csr_matrix(real.X, dtype=np.float32),
+        obs=pd.DataFrame(
+            {PERTURBATION_COL: labels[mask].to_numpy()}, index=real.obs_names
+        ),
+        var=pd.DataFrame(index=real.var_names),
+    )
+
+
+def _control_cells(prepared: PreparedData) -> sp.csr_matrix:
+    labels = prepared.adata.obs[PERTURBATION_COL].astype(str).to_numpy()
+    return sp.csr_matrix(prepared.adata.X[labels == CONTROL_LABEL])
+
+
+def prune_cell_eval_dir(outdir: Path, keep: frozenset[str] = CELL_EVAL_KEEP) -> int:
+    """Delete cell-eval outputs the report does not need.
+
+    cell-eval writes per-perturbation (``results.csv``) and aggregated
+    (``agg_results.csv``) tables plus full differential-expression tables
+    (``pred_de.csv``, ``real_de.csv``, tens of MB per run). Only ``keep`` is
+    retained.
+
+    Parameters
+    ----------
+    outdir
+        cell-eval output directory.
+    keep
+        File names to keep.
+
+    Returns
+    -------
+    int
+        Number of bytes freed.
+    """
+    freed = 0
+    if not outdir.is_dir():
+        return freed
+    for path in outdir.iterdir():
+        if path.is_file() and path.name not in keep:
+            freed += path.stat().st_size
+            path.unlink()
+    logger.info("Pruned %.1f MB of cell-eval artifacts in %s", freed / 1e6, outdir)
+    return freed
+
+
+def real_de_genes(
+    prepared: PreparedData, config: BenchmarkConfig
+) -> tuple[dict[str, list[str]] | None, list[str]]:
+    """Return the real DE genes per test perturbation, computing them once.
+
+    The real-cell DE table (control plus test cells, pdex as in cell-eval) is
+    read from or written to :func:`real_de_cache_path`, thresholded at FDR <
+    :data:`DE_FDR` and memoised on ``prepared``. Failures (e.g. pdex missing)
+    are returned as notes instead of raised.
+
+    Parameters
+    ----------
+    prepared
+        Prepared split.
+    config
+        Benchmark configuration.
+
+    Returns
+    -------
+    tuple
+        ``(real_de, notes)``; ``real_de`` is ``None`` when DE recovery is
+        disabled or failed.
+    """
+    if not config.run_de_recovery:
+        return None, []
+    if prepared.real_de is None and prepared.real_de_note is None:
+        try:
+            table = real_de_table(
+                _real_eval_cells(prepared),
+                cache=real_de_cache_path(config, prepared.split_seed),
+                pert_col=PERTURBATION_COL,
+                control_label=CONTROL_LABEL,
+                num_threads=config.cell_eval_threads,
+            )
+            prepared.real_de = real_de_sets(table, fdr=DE_FDR)
+        except Exception as error:
+            logger.exception("Real DE for DE recovery failed")
+            prepared.real_de_note = (
+                f"DE recovery failed: {type(error).__name__}: {error}"
+            )
+    if prepared.real_de_note is not None:
+        return None, [prepared.real_de_note]
+    return prepared.real_de, []
+
+
+def _cell_eval(
+    adata_pred: ad.AnnData,
+    prepared: PreparedData,
+    outdir: Path,
+    config: BenchmarkConfig,
+) -> tuple[dict[str, float | None], list[str]]:
+    try:
+        _, agg = run_cell_eval(
+            adata_pred,
+            _real_eval_cells(prepared),
+            outdir,
+            pert_col=PERTURBATION_COL,
+            control_label=CONTROL_LABEL,
+            num_threads=config.cell_eval_threads,
+            real_de_cache=real_de_cache_path(config, prepared.split_seed),
+            densify=True,
+        )
+    except Exception as error:
+        logger.exception("cell-eval failed")
+        return {}, [f"cell-eval failed: {type(error).__name__}: {error}"]
+    finally:
+        if not config.keep_celleval_artifacts:
+            prune_cell_eval_dir(outdir)
+    return _cell_eval_summary(agg), []
+
+
+def _ae_n_genes(config: BenchmarkConfig) -> int | None:
+    if not config.ahlmann_eltze_metrics:
+        return None
+    return config.ahlmann_eltze_n_genes
+
+
+def _predictor_kwargs(spec: PredictorSpec, seed: int) -> dict[str, Any]:
+    kwargs = dict(spec.kwargs)
+    predictor_cls = PREDICTORS.get(spec.name)
+    if predictor_cls is not None:
+        parameters = inspect.signature(predictor_cls.__init__).parameters
+        for name in ("seed", "random_state"):
+            if name in parameters and name not in kwargs:
+                kwargs[name] = seed
+    return kwargs
+
+
+def _run_dir(config: BenchmarkConfig, run_id: str, predictor: str) -> Path:
+    return config.output_dir / config.dataset / run_id / predictor
+
+
+def _write_result(
+    result: BenchmarkResult, frame: pd.DataFrame, directory: Path
+) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    stem = f"seed{result.seed}_split{result.split_seed}"
+    parquet = directory / f"{stem}_per_perturbation.parquet"
+    frame.to_parquet(parquet)
+    result.per_perturbation_path = str(parquet)
+    path = directory / f"{stem}.json"
+    path.write_text(result.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    logger.info("Wrote %s", path)
+    return path
+
+
+def run_predictor(
+    config: BenchmarkConfig,
+    prepared: PreparedData,
+    spec: PredictorSpec,
+    seed: int,
+    config_path: str | None = None,
+    run_id: str | None = None,
+    prepare_cpu_seconds: float | None = None,
+) -> BenchmarkResult:
+    """Fit, predict and score one in-package predictor for one seed.
+
+    Parameters
+    ----------
+    config
+        Benchmark configuration.
+    prepared
+        Prepared split.
+    spec
+        Predictor name and keyword arguments.
+    seed
+        Run seed (synthetic cells, stochastic predictors).
+    config_path
+        Path recorded in the result for provenance.
+    run_id
+        Run id (see :func:`new_run_id`); a new one is created when omitted.
+    prepare_cpu_seconds
+        Process CPU time spent preparing ``prepared``, recorded as is.
+
+    Returns
+    -------
+    BenchmarkResult
+        Result, also written to
+        ``output_dir/<dataset>/<run_id>/<predictor>/``.
+    """
+    run_id = run_id or new_run_id(config)
+    np.random.seed(seed)
+    predictor = get_predictor(spec.name, **_predictor_kwargs(spec, seed))
+    with timed() as fit_time:
+        predictor.fit(prepared.train_means, prepared.control_mean)
+    with timed() as predict_time:
+        pred = predictor.predict(prepared.test_labels)
+    real_de, notes = real_de_genes(prepared, config)
+    frame = score_predictions(prepared, pred, real_de, _ae_n_genes(config))
+    metrics, counts, n_defined = aggregate_by_subgroup(frame)
+    directory = _run_dir(config, run_id, spec.name)
+    cell_eval: dict[str, float | None] = {}
+    if config.run_cell_eval:
+        rng = np.random.default_rng(seed)
+        cells = synthesize_cells(
+            pred,
+            _control_cells(prepared),
+            prepared.control_mean,
+            config.n_cells_per_perturbation,
+            rng,
+        )
+        outdir = directory / f"seed{seed}_split{prepared.split_seed}_cell_eval"
+        cell_eval, failures = _cell_eval(cells, prepared, outdir, config)
+        notes.extend(failures)
+    env = environment_info()
+    compute = ComputeRecord(
+        fit_seconds=fit_time.seconds,
+        predict_seconds=predict_time.seconds,
+        peak_rss_mb=peak_rss_mb(),
+        device=detect_device(),
+        gpu_hours=0.0,
+        cpu_hours=(fit_time.cpu_seconds + predict_time.cpu_seconds) / SECONDS_PER_HOUR,
+        fit_cpu_seconds=fit_time.cpu_seconds,
+        predict_cpu_seconds=predict_time.cpu_seconds,
+        prepare_cpu_seconds=prepare_cpu_seconds,
+        n_parameters=None,
+        python_version=str(env["python_version"]),
+        platform=str(env["platform"]),
+        git_commit=env["git_commit"],
+        package_versions=package_versions(),
+    )
+    result = BenchmarkResult(
+        dataset=config.dataset,
+        predictor=spec.name,
+        source="baseline",
+        cell_level_model=predictor.cell_level,
+        run_id=run_id,
+        config_hash=config_hash(config),
+        seed=seed,
+        split_seed=prepared.split_seed,
+        split_type=config.split.type,
+        n_genes=len(prepared.genes),
+        config_path=config_path,
+        metrics=metrics,
+        n_perturbations=counts,
+        n_defined=n_defined,
+        cell_eval=cell_eval,
+        compute=compute,
+        notes=notes,
+    )
+    _write_result(result, frame, directory)
+    return result
+
+
+def run_benchmark(
+    config: BenchmarkConfig, config_path: str | None = None
+) -> list[BenchmarkResult]:
+    """Run every configured predictor for every seed.
+
+    Parameters
+    ----------
+    config
+        Benchmark configuration.
+    config_path
+        Path recorded in results.
+
+    Returns
+    -------
+    list[BenchmarkResult]
+        One result per (seed, predictor), all under one new run id.
+    """
+    start = time.perf_counter()
+    run_id = new_run_id(config)
+    logger.info("Run id %s", run_id)
+    by_split: dict[int, list[int]] = {}
+    for seed in config.seeds:
+        by_split.setdefault(split_seed_for(config, seed), []).append(seed)
+    results: list[BenchmarkResult] = []
+    for split_seed, seeds in by_split.items():
+        # One split in memory at a time.
+        with timed() as prepare_time:
+            prepared = prepare(config, split_seed)
+        for seed in seeds:
+            for spec in config.predictors:
+                logger.info(
+                    "Running %s (seed %d, split %d)", spec.name, seed, split_seed
+                )
+                results.append(
+                    run_predictor(
+                        config,
+                        prepared,
+                        spec,
+                        seed,
+                        config_path,
+                        run_id,
+                        prepare_cpu_seconds=prepare_time.cpu_seconds,
+                    )
+                )
+        del prepared
+    logger.info("Benchmark finished in %.1f s", time.perf_counter() - start)
+    return results
+
+
+def pseudobulk_predictions(
+    adata_pred: ad.AnnData, prepared: PreparedData
+) -> pd.DataFrame:
+    """Validate a prediction AnnData and average it per test perturbation.
+
+    Parameters
+    ----------
+    adata_pred
+        Cell-level predictions (see ``docs/PREDICTION_CONTRACT.md``).
+    prepared
+        Prepared split.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Predicted means for every test perturbation, columns in prepared gene
+        order.
+
+    Raises
+    ------
+    ValueError
+        On missing ``obs["perturbation"]``, missing genes or missing test
+        perturbations.
+    """
+    if PERTURBATION_COL not in adata_pred.obs:
+        raise ValueError(f"Predictions need obs[{PERTURBATION_COL!r}]")
+    missing_genes = set(prepared.genes) - set(map(str, adata_pred.var_names))
+    if missing_genes:
+        raise ValueError(f"Predictions miss {len(missing_genes)} prepared genes")
+    labels = adata_pred.obs[PERTURBATION_COL].astype(str)
+    missing = sorted(set(prepared.test_labels) - set(labels))
+    if missing:
+        raise ValueError(
+            f"Predictions miss {len(missing)} test perturbations, e.g. {missing[:5]}"
+        )
+    extra = sorted(set(labels) - set(prepared.test_labels) - {CONTROL_LABEL})
+    if extra:
+        logger.info("Ignoring %d non-test perturbations in predictions", len(extra))
+    aligned = adata_pred[:, prepared.genes]
+    mask = labels.isin(prepared.test_labels).to_numpy()
+    means = pseudobulk(aligned.X[mask], labels[mask].to_numpy(), prepared.genes)
+    return means.loc[prepared.test_labels]
+
+
+def _external_eval_cells(
+    adata_pred: ad.AnnData, prepared: PreparedData, n_control: int, seed: int
+) -> ad.AnnData:
+    labels = adata_pred.obs[PERTURBATION_COL].astype(str)
+    keep = labels.isin([CONTROL_LABEL, *prepared.test_labels]).to_numpy()
+    matrix = sp.csr_matrix(adata_pred[:, prepared.genes].X[keep], dtype=np.float32)
+    kept_labels = labels[keep].to_numpy()
+    if CONTROL_LABEL not in set(kept_labels):
+        control = _control_cells(prepared)
+        rows = np.random.default_rng(seed).integers(0, control.shape[0], n_control)
+        matrix = sp.vstack([control[rows], matrix], format="csr")
+        kept_labels = np.concatenate([[CONTROL_LABEL] * n_control, kept_labels])
+    return ad.AnnData(
+        X=matrix,
+        obs=pd.DataFrame(
+            {PERTURBATION_COL: kept_labels},
+            index=pd.Index([f"pred_{i}" for i in range(len(kept_labels))]),
+        ),
+        var=pd.DataFrame(index=pd.Index(prepared.genes)),
+    )
+
+
+def load_predicted_means(path: Path, prepared: PreparedData) -> pd.DataFrame:
+    """Read and validate predicted means of a mean-only external model.
+
+    Parameters
+    ----------
+    path
+        Parquet file, index = perturbation labels, columns = genes.
+    prepared
+        Prepared split.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Means for every test perturbation, columns in prepared gene order.
+
+    Raises
+    ------
+    ValueError
+        On missing genes or test perturbations, or non-finite values.
+    """
+    means = pd.read_parquet(path)
+    means.index = means.index.astype(str)
+    means.columns = means.columns.astype(str)
+    missing_genes = set(prepared.genes) - set(means.columns)
+    if missing_genes:
+        raise ValueError(f"Predicted means miss {len(missing_genes)} prepared genes")
+    missing = sorted(set(prepared.test_labels) - set(means.index))
+    if missing:
+        raise ValueError(
+            f"Predicted means miss {len(missing)} test perturbations, "
+            f"e.g. {missing[:5]}"
+        )
+    aligned = means.loc[prepared.test_labels, prepared.genes].astype(float)
+    if not np.isfinite(aligned.to_numpy()).all():
+        raise ValueError("Predicted means contain non-finite values")
+    return aligned
+
+
+def evaluate_external(
+    config: BenchmarkConfig,
+    predictions: Path,
+    compute_path: Path,
+    name: str,
+    config_path: str | None = None,
+    means: Path | None = None,
+) -> BenchmarkResult:
+    """Score external cell-level predictions with the same metrics.
+
+    Pseudobulk metrics (delta, Systema, DE recovery) are computed on the
+    per-perturbation mean of the predicted cells, or, when ``means`` is
+    given, on those predicted means: a mean-only model is then scored on its
+    means exactly like the in-package baselines, and its cells (synthesised
+    from the means) are used for cell-eval only. Synthesis clips cells at
+    zero, which shifts the cell mean of lowly expressed genes away from the
+    predicted mean, so scoring the cells would penalise a mean-only model
+    relative to the baselines.
+
+    Parameters
+    ----------
+    config
+        Benchmark configuration (dataset, split, genes).
+    predictions
+        Prediction ``.h5ad`` following ``docs/PREDICTION_CONTRACT.md``.
+    compute_path
+        Compute sidecar JSON (:class:`ExternalCompute`).
+    name
+        Model name used in the results directory.
+    config_path
+        Path recorded in the result.
+    means
+        Optional parquet of predicted means (see :func:`load_predicted_means`);
+        only allowed with ``cell_level_model: false`` in the sidecar.
+
+    Returns
+    -------
+    BenchmarkResult
+        Result, also written to ``output_dir/<dataset>/<run_id>/<name>/``.
+    """
+    sidecar = ExternalCompute.model_validate_json(
+        compute_path.read_text(encoding="utf-8")
+    )
+    split_seed = split_seed_for(config, sidecar.seed)
+    prepared = prepare(config, split_seed)
+    adata_pred = ad.read_h5ad(predictions)
+    pred = pseudobulk_predictions(adata_pred, prepared)
+    if means is not None:
+        if sidecar.cell_level_model:
+            raise ValueError("Predicted means need cell_level_model: false")
+        pred = load_predicted_means(means, prepared)
+    real_de, de_notes = real_de_genes(prepared, config)
+    frame = score_predictions(prepared, pred, real_de, _ae_n_genes(config))
+    metrics, counts, n_defined = aggregate_by_subgroup(frame)
+    run_id = new_run_id(config)
+    directory = _run_dir(config, run_id, name)
+    notes = [*sidecar.notes, *de_notes]
+    cell_eval: dict[str, float | None] = {}
+    if config.run_cell_eval:
+        cells = _external_eval_cells(
+            adata_pred, prepared, config.n_cells_per_perturbation, sidecar.seed
+        )
+        outdir = directory / f"seed{sidecar.seed}_split{split_seed}_cell_eval"
+        cell_eval, failures = _cell_eval(cells, prepared, outdir, config)
+        notes.extend(failures)
+    env = environment_info()
+    compute = ComputeRecord(
+        fit_seconds=sidecar.fit_seconds,
+        predict_seconds=sidecar.predict_seconds,
+        peak_rss_mb=sidecar.peak_memory_mb,
+        device=sidecar.device or "unknown",
+        gpu_hours=sidecar.gpu_hours,
+        cpu_hours=sidecar.cpu_hours,
+        n_parameters=sidecar.n_parameters,
+        finetune_budget=sidecar.finetune_budget,
+        python_version=str(env["python_version"]),
+        platform=str(env["platform"]),
+        git_commit=env["git_commit"],
+        package_versions=package_versions(),
+        model_package_versions=sidecar.package_versions,
+        extra={
+            "model": sidecar.model,
+            "model_revision": sidecar.model_revision,
+            "predictions_file": predictions.name,
+            "scored_on": "predicted_means" if means is not None else "cell_pseudobulk",
+        },
+    )
+    result = BenchmarkResult(
+        dataset=config.dataset,
+        predictor=name,
+        source="external",
+        cell_level_model=sidecar.cell_level_model,
+        run_id=run_id,
+        config_hash=config_hash(config),
+        seed=sidecar.seed,
+        split_seed=split_seed,
+        split_type=config.split.type,
+        n_genes=len(prepared.genes),
+        config_path=config_path,
+        metrics=metrics,
+        n_perturbations=counts,
+        n_defined=n_defined,
+        cell_eval=cell_eval,
+        compute=compute,
+        notes=notes,
+    )
+    _write_result(result, frame, directory)
+    return result
+
+
+def load_results(results_dir: Path) -> list[BenchmarkResult]:
+    """Load every valid result JSON below ``results_dir``.
+
+    Parameters
+    ----------
+    results_dir
+        Directory searched recursively.
+
+    Returns
+    -------
+    list[BenchmarkResult]
+        Parsed results; files that are not result artifacts are skipped.
+    """
+    results: list[BenchmarkResult] = []
+    for path in sorted(results_dir.rglob("*.json")):
+        try:
+            result = BenchmarkResult.model_validate_json(
+                path.read_text(encoding="utf-8")
+            )
+        except ValueError:
+            logger.debug("Skipping non-result JSON %s", path)
+            continue
+        if result.per_perturbation_path:
+            # The parquet always sits next to its JSON; re-anchor the path so
+            # moved or copied result trees still resolve.
+            local = path.parent / Path(result.per_perturbation_path).name
+            result.per_perturbation_path = str(local)
+        results.append(result)
+    return results
+
+
+def _result_key(result: BenchmarkResult) -> tuple[str, str, str, str, int, int]:
+    return (
+        result.dataset,
+        result.predictor,
+        result.source,
+        result.split_type,
+        result.seed,
+        result.split_seed,
+    )
+
+
+def latest_results(results: Sequence[BenchmarkResult]) -> list[BenchmarkResult]:
+    """Keep only the newest run of each (dataset, predictor, seed, split).
+
+    Re-running a configuration writes a new run directory instead of
+    overwriting; this keeps repeated runs from being counted as extra seeds.
+
+    Parameters
+    ----------
+    results
+        Result artifacts, possibly from several runs.
+
+    Returns
+    -------
+    list[BenchmarkResult]
+        One result per key, the one with the largest ``run_id`` (timestamps
+        sort chronologically; results without a run id count as oldest).
+    """
+    best: dict[tuple[str, str, str, str, int, int], BenchmarkResult] = {}
+    for result in results:
+        key = _result_key(result)
+        current = best.get(key)
+        if current is None or (result.run_id or "") >= (current.run_id or ""):
+            best[key] = result
+    dropped = len(results) - len(best)
+    if dropped:
+        logger.warning("Ignoring %d results superseded by newer runs", dropped)
+    return list(best.values())
+
+
+def _common_block(
+    indices: Sequence[int],
+    frames: Mapping[int, pd.DataFrame],
+    results: list[BenchmarkResult],
+) -> None:
+    present = [i for i in indices if i in frames]
+    if not present:
+        return
+    shared = set.intersection(*(set(frames[i].index) for i in present))
+    columns = sorted(
+        {c for i in present for c in frames[i].columns if c != SUBGROUP_COL}
+    )
+    defined = {
+        i: {
+            c: set(frames[i].index[frames[i][c].notna()]) & shared
+            for c in columns
+            if c in frames[i]
+        }
+        for i in present
+    }
+    common: dict[str, list[str]] = {}
+    for column in columns:
+        sets = [defined[i][column] for i in present if defined[i].get(column)]
+        common[column] = sorted(set.intersection(*sets)) if sets else []
+    for i in present:
+        metrics: dict[str, float | None] = {}
+        n_defined: dict[str, int] = {}
+        for column in columns:
+            labels = common[column] if defined[i].get(column) else []
+            n_defined[column] = len(labels)
+            value = frames[i].loc[labels, column].mean() if labels else np.nan
+            metrics[column] = float(value) if np.isfinite(value) else None
+        result = results[i]
+        results[i] = result.model_copy(
+            update={
+                "metrics": {**result.metrics, ALL_COMMON_SUBGROUP: metrics},
+                "n_perturbations": {
+                    **result.n_perturbations,
+                    ALL_COMMON_SUBGROUP: len(shared),
+                },
+                "n_defined": {**result.n_defined, ALL_COMMON_SUBGROUP: n_defined},
+            }
+        )
+
+
+def add_common_subgroup(results: Sequence[BenchmarkResult]) -> list[BenchmarkResult]:
+    """Add an ``all_common`` subgroup averaged over a shared perturbation set.
+
+    ``all`` averages each metric over the perturbations where it is defined,
+    which can differ between predictors. ``all_common`` restricts, per
+    (dataset, split type, split seed) and metric, to the perturbations where
+    *every* predictor with at least one defined value has a defined value, so
+    predictors are compared on the same set. A predictor with no defined
+    value (e.g. Pearson correlation of the constant ``no_change`` prediction)
+    stays ``None`` and does not shrink the set. Results whose per-perturbation
+    parquet is missing are returned unchanged.
+
+    Parameters
+    ----------
+    results
+        Result artifacts.
+
+    Returns
+    -------
+    list[BenchmarkResult]
+        Copies with ``metrics``, ``n_perturbations`` and ``n_defined`` extended
+        by ``"all_common"`` (``n_defined`` is the size of the common set).
+    """
+    out = list(results)
+    frames: dict[int, pd.DataFrame] = {}
+    groups: dict[tuple[str, str, int], list[int]] = {}
+    for i, result in enumerate(out):
+        path = result.per_perturbation_path
+        if path and Path(path).is_file():
+            frames[i] = pd.read_parquet(path)
+        else:
+            logger.warning(
+                "No per-perturbation file for %s seed %d", result.predictor, result.seed
+            )
+        key = (result.dataset, result.split_type, result.split_seed)
+        groups.setdefault(key, []).append(i)
+    for indices in groups.values():
+        _common_block(indices, frames, out)
+    return out
+
+
+def summarize(
+    results: Sequence[BenchmarkResult],
+    metrics: Sequence[str] = HEADLINE_METRICS,
+    n_resamples: int = 1_000,
+) -> pd.DataFrame:
+    """Aggregate results across seeds with 95% bootstrap CIs.
+
+    Repeated runs of the same (dataset, predictor, seed, split) are reduced to
+    the newest one first (:func:`latest_results`).
+
+    Parameters
+    ----------
+    results
+        Result artifacts.
+    metrics
+        Metric names to summarise.
+    n_resamples
+        Bootstrap resamples (resampling seeds, not perturbations).
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per (dataset, predictor, subgroup, metric) with ``mean``,
+        ``ci_low``, ``ci_high``, ``n_seeds``, ``n_perturbations`` (maximum
+        over seeds), ``n_defined`` (minimum over seeds of perturbations with a
+        defined value), and ``n_defined_total`` / ``n_total``: defined and
+        all (perturbation, seed) pairs summed over seeds. Splits that vary
+        with the seed have different subgroup sizes, so only the totals give
+        a consistent defined fraction.
+    """
+    rows: list[dict[str, Any]] = []
+    for result in latest_results(results):
+        for subgroup, subgroup_metrics in result.metrics.items():
+            for metric in metrics:
+                rows.append(
+                    {
+                        "dataset": result.dataset,
+                        "predictor": result.predictor,
+                        "subgroup": subgroup,
+                        "metric": metric,
+                        "seed": result.seed,
+                        "value": subgroup_metrics.get(metric),
+                        "n_perturbations": result.n_perturbations.get(subgroup, 0),
+                        "n_defined": result.n_defined.get(subgroup, {}).get(
+                            metric, result.n_perturbations.get(subgroup, 0)
+                        ),
+                    }
+                )
+    return _aggregate_seeds(rows, n_resamples)
+
+
+SUMMARY_COLUMNS = (
+    "mean",
+    "ci_low",
+    "ci_high",
+    "n_seeds",
+    "n_perturbations",
+    "n_defined",
+    "n_defined_total",
+    "n_total",
+)
+
+
+def _aggregate_seeds(rows: list[dict[str, Any]], n_resamples: int) -> pd.DataFrame:
+    """Reduce per-seed rows to mean, bootstrap CI and defined counts."""
+    columns = ["dataset", "predictor", "subgroup", "metric"]
+    extra = ["comparable"] if rows and "comparable" in rows[0] else []
+    if not rows:
+        return pd.DataFrame(columns=[*columns, *SUMMARY_COLUMNS])
+    frame = pd.DataFrame(rows)
+    out: list[dict[str, Any]] = []
+    for key, block in frame.groupby(columns, sort=True):
+        values = block["value"].dropna().to_numpy(dtype=float)
+        low = high = float("nan")
+        if values.size >= 2:
+            low, high = bootstrap_ci(values, n_resamples=n_resamples)
+        row = {
+            **dict(zip(columns, key, strict=True)),
+            "mean": float(values.mean()) if values.size else float("nan"),
+            "ci_low": low,
+            "ci_high": high,
+            "n_seeds": int(values.size),
+            "n_perturbations": int(block["n_perturbations"].max()),
+            "n_defined": int(block["n_defined"].min()),
+            "n_defined_total": int(block["n_defined"].sum()),
+            "n_total": int(block["n_perturbations"].sum()),
+        }
+        for name in extra:
+            row[name] = bool(block[name].all())
+        out.append(row)
+    return pd.DataFrame(out)
+
+
+def is_pred_de_metric(name: str) -> bool:
+    """Return whether a cell-eval metric is derived from the predicted cells' DE.
+
+    These metrics (predicted DE counts, overlap and precision at k, DE
+    direction/rank agreement, DE p-value PR/ROC AUC) depend on how many genes
+    a Wilcoxon test calls DE in the predicted cells. For mean-only predictors
+    that number is set by cell synthesis, not by the model.
+
+    Parameters
+    ----------
+    name
+        cell-eval metric name.
+
+    Returns
+    -------
+    bool
+        ``True`` for metrics that are not comparable for mean-only predictors.
+    """
+    if name in CELL_EVAL_REAL_ONLY:
+        return False
+    return name in CELL_EVAL_PRED_DE_METRICS or name.startswith(
+        CELL_EVAL_PRED_DE_PREFIXES
+    )
+
+
+def summarize_cell_eval(
+    results: Sequence[BenchmarkResult],
+    metrics: Sequence[str] = CELL_EVAL_REPORT_METRICS,
+    n_resamples: int = 1_000,
+) -> pd.DataFrame:
+    """Aggregate cell-eval summaries across seeds with 95% bootstrap CIs.
+
+    cell-eval values are means over all test perturbations (subgroup
+    ``"all"``). Metrics for which :func:`is_pred_de_metric` holds are masked
+    for results with ``cell_level_model=False`` and flagged as not
+    comparable.
+
+    Parameters
+    ----------
+    results
+        Result artifacts (reduced to the newest run per key first).
+    metrics
+        cell-eval metric names to summarise.
+    n_resamples
+        Bootstrap resamples (resampling seeds).
+
+    Returns
+    -------
+    pandas.DataFrame
+        Columns of :func:`summarize` plus ``comparable`` (bool); empty when
+        no result has cell-eval values.
+    """
+    rows: list[dict[str, Any]] = []
+    for result in latest_results(results):
+        if not result.cell_eval:
+            continue
+        n_all = result.n_perturbations.get(ALL_SUBGROUP, 0)
+        for metric in metrics:
+            comparable = result.cell_level_model or not is_pred_de_metric(metric)
+            rows.append(
+                {
+                    "dataset": result.dataset,
+                    "predictor": result.predictor,
+                    "subgroup": ALL_SUBGROUP,
+                    "metric": metric,
+                    "value": result.cell_eval.get(metric) if comparable else None,
+                    "n_perturbations": n_all,
+                    "n_defined": n_all,
+                    "comparable": comparable,
+                }
+            )
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "dataset",
+                "predictor",
+                "subgroup",
+                "metric",
+                *SUMMARY_COLUMNS,
+                "comparable",
+            ]
+        )
+    return _aggregate_seeds(rows, n_resamples)
+
+
+def _defined_counts(row: pd.Series) -> tuple[int, int]:
+    """Return (defined, total) counts of a summary row, totals when present."""
+    if "n_total" in row.index and pd.notna(row["n_total"]):
+        return int(row["n_defined_total"]), int(row["n_total"])
+    return int(row["n_defined"]), int(row["n_perturbations"])
+
+
+def format_table(summary: pd.DataFrame, show_defined: bool = False) -> str:
+    """Render a summary as a Markdown table (predictor x subgroup).
+
+    Parameters
+    ----------
+    summary
+        Output of :func:`summarize` or :func:`summarize_cell_eval`.
+    show_defined
+        Always append ``(k/n)``, not only when some values are undefined.
+
+    Returns
+    -------
+    str
+        Markdown table with ``mean [ci_low, ci_high]`` per metric, followed
+        by ``(k/n)`` when only ``k`` of ``n`` (perturbation, seed) pairs,
+        summed over seeds, have a defined value. ``n_pert`` is the largest
+        per-seed count. Metrics flagged ``comparable=False`` are shown as
+        :data:`NOT_COMPARABLE`.
+    """
+    if summary.empty:
+        return "No results found."
+    metrics = list(dict.fromkeys(summary["metric"]))
+    header = ["dataset", "predictor", "subgroup", "n_pert", "n_seeds", *metrics]
+    lines = [
+        "| " + " | ".join(header) + " |",
+        "|" + "|".join("---" for _ in header) + "|",
+    ]
+    keys = ["dataset", "predictor", "subgroup"]
+    for key, block in summary.groupby(keys, sort=True):
+        by_metric = block.set_index("metric")
+        cells = [str(part) for part in key]
+        cells.append(str(int(block["n_perturbations"].max())))
+        cells.append(str(int(block["n_seeds"].max())))
+        for metric in metrics:
+            if metric not in by_metric.index:
+                cells.append("")
+                continue
+            row = by_metric.loc[metric]
+            if not row.get("comparable", True):
+                cells.append(NOT_COMPARABLE)
+                continue
+            text = f"{row['mean']:.3f}"
+            if np.isfinite(row["ci_low"]):
+                text += f" [{row['ci_low']:.3f}, {row['ci_high']:.3f}]"
+            defined, total = _defined_counts(row)
+            if 0 < defined < total or (show_defined and total > 0):
+                text += f" ({defined}/{total})"
+            cells.append(text)
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines)

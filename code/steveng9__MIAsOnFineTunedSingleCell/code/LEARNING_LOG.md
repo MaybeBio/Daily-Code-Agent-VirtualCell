@@ -174,3 +174,25 @@ Running teaching notes, written as the work happens.
 - **AIDA v2 as a pretraining non-member set:** a good idea that failed on batch. The never-seen donors were sequenced in later batches, and the control model (Geneformer, saw neither) separates the groups at 0.86. **Lesson:** run the "model that saw neither" control before interpreting any membership-by-release-date design.
 - **scGPT binning:** pretraining puts tied counts in the upper bin (`_digitize(side="one")`), while our tokenizer spread them at random. I had read the `side="both"` code path and assumed it was the one used. **Lesson:** trace the exact call in the training collator, not just the helper's options.
 - **Slow code caught:** `np.isin` on hundreds of thousands of Python strings, once per donor, took more than 10 minutes. A set lookup takes seconds.
+
+## Follow-up results (2026-11-30)
+- **Exit 0 is not success:** scGPT v2 exited 0 after both positive controls failed and nothing else ran. Read the gates, not exit codes.
+- **Attack strength:** a weak attack's null result is not evidence of safety. Shadow references raised unseen AUC at 20 donors from about 0.5-0.67 to about 0.8.
+- **Compare like targets:** I called Pearson 0.39 to 0.56 an improvement although the prediction target had changed.
+- **Branches:** I presented one branch's default as "the" pretraining code; main differs.
+
+## Round 3 (from 2026-12-01)
+- **Why these runs:** Steven asked for state-of-the-art techniques to explain later. The Ai2 CellOLMo posting (read 2026-12-01) asks for language grounding tested against cell-only and text-free baselines, held-out donors, and why training beat in-context learning. The Olmo experiment answers exactly that at small scale.
+- **OLMo-2 1B, not Olmo 3 7B:** 1B trains in minutes on one GPU, so 3 trials, shadows and controls are affordable. 7B (about 15 GB) is feasible later.
+- **Permuted baseline, first version wrong:** permuting over the whole vocabulary gave common genes rare names; prompts grew from 173 to 250 tokens. Fixed by permuting among top-50 genes within equal token length. **Lesson:** a text-free control must match the real arm in length and word type.
+- **Matched null:** each shadow is attacked as if it were the target, using the others as references. No extra null runs. They share donors, so nulls aren't independent.
+- **OneK1K labels are cluster numbers** (found while checking labels). The grounding question can only be asked on AIDA.
+- **Few-shot limit:** 14 labeled examples plus a query is about 2,600 tokens of OLMo-2's 4,096. AIDA has 33 types, so 19 types get no example.
+- **2026-12-02, Olmo done:** prompting scored below the most-common-class rate. That's my scoring, not proof that ICL fails, so I wrote `exp_olmo_icl.py` (contextual calibration, retrieval, baselines) instead of reporting "fine-tuning wins". **Lesson:** a baseline below trivial means check the evaluator first.
+- **Surprise:** instruction tuning with a one-word answer per cell still gives seen AUC 1.00 and AIDA unseen AUC 0.82 under LiRA. The model memorizes the prompt-to-answer mapping per donor. The prompt tokens themselves carry no signal (0.42-0.52), as they should, since they weren't in the loss.
+- **Tie noise:** redrawing about 80% of scGPT tokens drops seen AUC only from 1.00 to 0.91-1.00. The scGPT caveat shrinks.
+- **Number to show:** LoRA r=16 on all 7 linear types of OLMo-2 1B is 16 layers x 16 x (4 x (2048+2048) + 2 x (2048+8192) + (8192+2048)) = 12.06M trainable parameters, 0.81% of 1.48B; about 48 MB in fp32.
+- **2026-12-03, shadows at 50 donors:** unseen AUC 0.65-0.71 vs null 0.50 (SD 0.05). The calibrated attack read 0.50-0.57 on the same models. This is the clearest example in the project of a weak attack hiding a real effect. The null SD halves from 20 to 50 donors, as expected with more donors per side.
+- **2026-12-04, shadows at 100 donors:** unseen AUC 0.59-0.64, null 0.50 (SD 0.04). Decline is roughly 0.78, then 0.68, then 0.62 for 20, 50 and 100 donors. OneK1K 200 is running; AIDA 200 is impossible (no outside donors).
+- **2026-12-05, shadows at 200 donors (OneK1K):** unseen AUC 0.57 for all three configs, null 0.50 (SD 0.035). The full series is 0.76, 0.67, 0.62, 0.57. Seen cells stay at 0.99-1.00. **Lesson:** "bigger cohorts protect donors" is true only for the donor-level spillover, not for the cells actually trained on.
+- **2026-12-06, fair ICL re-run:** retrieval (8 most similar cells) lifts prompting from near chance to accuracy 0.45-0.50; random examples don't. A majority vote over those 8 cells beats the LLM reading them. Fine-tuning adds about +0.2 F1. Contextual calibration made things worse (0.25 to 0.09 F1). **Lesson:** always compare an LLM-with-retrieval to retrieval alone; here the LLM was a worse kNN.

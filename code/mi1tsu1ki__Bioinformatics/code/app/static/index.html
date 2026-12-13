@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scBridge-FM | 跨测序平台单细胞基因基础模型与虚拟扰动工作台</title>
+  <link rel="stylesheet" href="/static/style.css?v=9" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 15c6.667-6 13.333 0 20-6" />
+            <path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993" />
+            <path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993" />
+            <path d="M2 9c6.667 6 13.333 0 20 6" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>scBridge-FM</h1>
+            <span class="version-chip">Bioinformatics v0.1</span>
+          </div>
+          <p>跨测序平台单细胞注释 · 积分梯度 Marker 归因 · 计算机虚拟基因敲除 · 本地 32B GPTCelltype 工作台</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span id="gpu-pill" class="pill pill-muted">硬件检测中...</span>
+        <span id="ollama-pill" class="pill pill-muted">LLM / Marker 库检测中...</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <div class="tabs-inner">
+      <button class="tab-btn active" data-tab="atlas">跨平台单细胞图谱注释</button>
+      <button class="tab-btn" data-tab="markers">标记基因归因与验证</button>
+      <button class="tab-btn" data-tab="perturb">虚拟基因敲除实验室</button>
+      <button class="tab-btn" data-tab="gptcelltype">GPTCelltype 新亚群命名</button>
+      <button class="tab-btn" data-tab="benchmarks">模型消融与缩放律看板</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- TAB 1: Cross-Platform Atlas Annotation -->
+    <section class="tab-panel active" id="tab-atlas">
+      <div class="grid-layout">
+        <aside class="card control-panel">
+          <div class="panel-section">
+            <div class="section-head">
+              <span class="step-num">1</span>
+              <h2>模型与硬件自适应参数</h2>
+            </div>
+
+            <div id="hwBanner" class="hardware-banner">正在探测本机算力并自适应匹配权重档位...</div>
+
+            <label class="field">
+              <span>跨平台单细胞基准图谱</span>
+              <select id="atlasDataset" class="select-input full">
+                <option value="hpancreas">Human Pancreas（跨平台胰岛）</option>
+                <option value="myeloid">Pan-Cancer Myeloid（跨癌种髓系）</option>
+                <option value="ms">Multiple Sclerosis CNS（健康→病变脑）</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>BioGraph-ISAB 权重规格</span>
+              <select id="atlasTier" class="select-input full">
+                <option value="">自动匹配推荐档位</option>
+                <option value="base">Base（1024 基因 · 6L · 6.83M 主力）</option>
+                <option value="light">Light（512 基因 · 4L · 1.22M 轻量）</option>
+                <option value="large">Large（2048 基因 · 8L · 20.07M 旗舰）</option>
+              </select>
+            </label>
+
+            <div id="hwMetaGrid" class="model-spec-grid">
+              <div class="spec-item"><span>推理后端</span><strong id="metaBackend">--</strong></div>
+              <div class="spec-item"><span>推荐档位</span><strong id="metaTier">--</strong></div>
+              <div class="spec-item"><span>已载入权重</span><strong id="metaCkpts">--</strong></div>
+              <div class="spec-item"><span>系统内存</span><strong id="metaRam">--</strong></div>
+            </div>
+          </div>
+
+          <hr />
+
+          <div class="panel-section">
+            <div class="section-head">
+              <span class="step-num">2</span>
+              <h2>AnnData 表达矩阵与着色</h2>
+            </div>
+
+            <label class="dropzone" for="h5adFile">
+              <input type="file" id="h5adFile" accept=".h5ad" hidden />
+              <p>点击上传自定义 <strong>.h5ad</strong> 文件</p>
+              <small id="selectedFileHint">默认使用内置真实跨平台测试切片</small>
+            </label>
+
+            <div class="field" style="margin-top: 12px;">
+              <span>图谱着色维度</span>
+              <div class="radio-stack">
+                <label><input type="radio" name="colorBy" value="pred_label" checked /> 预测细胞类型</label>
+                <label><input type="radio" name="colorBy" value="true_label" /> 真实生物学标签</label>
+                <label><input type="radio" name="colorBy" value="batch" /> 测序平台 / 批次来源</label>
+                <label><input type="radio" name="colorBy" value="novelty" /> 开放集未见新颖度热力</label>
+              </div>
+            </div>
+
+            <button class="primary-btn full" id="btnRunAtlas" style="margin-top: 10px;">运行跨平台自动注释与 UMAP 对齐</button>
+          </div>
+        </aside>
+
+        <section class="workstation-main">
+          <div class="kpi-grid" id="atlasKpis">
+            <div class="kpi-card">
+              <span>评估单细胞总数</span>
+              <strong id="kpiCells" class="mono-val">--</strong>
+              <small>AnnData 跨平台查询样本</small>
+            </div>
+            <div class="kpi-card">
+              <span>词表基因重叠率</span>
+              <strong id="kpiOverlap" class="mono-val">--</strong>
+              <small id="kpiOverlapSub">与模型 HVG 词表对齐覆盖</small>
+            </div>
+            <div class="kpi-card">
+              <span>平均注释置信度</span>
+              <strong id="kpiConf" class="mono-val">--</strong>
+              <small>余弦原型分类头 Softmax 概率</small>
+            </div>
+            <div class="kpi-card">
+              <span>平均开放集新颖度</span>
+              <strong id="kpiNov" class="mono-val">--</strong>
+              <small>余弦 + 马氏距离融合新颖评分</small>
+            </div>
+          </div>
+
+          <div class="canvas-grid">
+            <div class="card">
+              <div class="card-title">
+                <span>校正前 · 原始高变基因 PCA 投影</span>
+                <span class="tag-soft">Raw Space</span>
+              </div>
+              <canvas id="canvasRaw" width="540" height="390"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-title">
+                <span>校正后 · scBridge-FM 跨平台对齐潜空间 UMAP</span>
+                <span class="tag-blue">Deep CORAL Aligned</span>
+              </div>
+              <canvas id="canvasUmap" width="540" height="390"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">细胞亚群图例与预测占比分布</div>
+            <div id="atlasLegend" class="legend-grid">请点击左侧「运行跨平台自动注释与 UMAP 对齐」加载图谱数据。</div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB 2: Biological Marker Attribution -->
+    <section class="tab-panel" id="tab-markers">
+      <div class="card">
+        <div class="panel-header">
+          <div>
+            <h2>驱动基因归因与经典 Marker 生物学验证</h2>
+            <p>融合公理化积分梯度（Integrated Gradients）与 <code>[CELL]</code> 注意力回溯，定量核查模型学到的驱动基因是否命中权威细胞标志基因库</p>
+          </div>
+          <div class="controls-row">
+            <select id="attrDataset" class="select-input">
+              <option value="hpancreas">Human Pancreas</option>
+              <option value="myeloid">Pan-Cancer Myeloid</option>
+              <option value="ms">Multiple Sclerosis CNS</option>
+            </select>
+            <select id="attrCellType" class="select-input" aria-label="选择细胞类型"></select>
+            <button class="primary-btn" id="btnRunAttr">计算基因归因</button>
+          </div>
+        </div>
+        <div class="quick-pills" id="attrQuickPills">
+          <span>快速选择经典细胞亚群：</span>
+          <button class="pill-btn" data-ct="beta">beta (胰岛β)</button>
+          <button class="pill-btn" data-ct="alpha">alpha (胰岛α)</button>
+          <button class="pill-btn" data-ct="delta">delta (胰岛δ)</button>
+          <button class="pill-btn" data-ct="acinar">acinar (腺泡)</button>
+          <button class="pill-btn" data-ct="ductal">ductal (导管)</button>
+          <button class="pill-btn" data-ct="endothelial">endothelial (内皮)</button>
+          <button class="pill-btn" data-ct="macrophage">macrophage (巨噬)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Top-15 驱动基因归因权重与经典 Marker 命中检验</span>
+          <span id="attrHitBadge" class="badge-muted">等待计算</span>
+        </div>
+        <div id="attrBars" class="bar-list">点击「计算基因归因」查看细胞类型专属驱动基因与表达检出率。</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: In-Silico Gene Knockout Lab -->
+    <section class="tab-panel" id="tab-perturb">
+      <div class="card">
+        <div class="panel-header">
+          <div>
+            <h2>计算机虚拟基因敲除实验室（In-Silico Knockout）</h2>
+            <p>支持单基因与双基因协同敲除，实时推算细胞潜空间状态漂移矢量场、身份概率衰减与共表达下游受牵连基因</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label>目标图谱</label>
+            <select id="koDataset" class="select-input full">
+              <option value="hpancreas">Human Pancreas</option>
+              <option value="myeloid">Pan-Cancer Myeloid</option>
+              <option value="ms">Multiple Sclerosis CNS</option>
+            </select>
+          </div>
+          <div>
+            <label>目标细胞类型</label>
+            <select id="koCellType" class="select-input full" aria-label="选择敲除目标细胞类型"></select>
+          </div>
+          <div>
+            <label>敲除基因（逗号分隔，支持单/双基因）</label>
+            <input type="text" id="koGenes" class="text-input full" value="IAPP, HADH" />
+          </div>
+          <div class="checkbox-wrap">
+            <label><input type="checkbox" id="koUseLlm" /> 协同本地 Ollama 32B 通路机理解读</label>
+            <button class="primary-btn full" id="btnRunKo">执行虚拟敲除</button>
+          </div>
+        </div>
+
+        <div class="quick-pills" id="koQuickPills" style="margin-top: 12px; margin-bottom: 0;"></div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><span>潜空间漂移 Δz</span><strong id="koShift" class="mono-val">--</strong><small>敲除前后 L2 状态偏移</small></div>
+        <div class="kpi-card"><span>野生型身份概率</span><strong id="koProbWt" class="mono-val">--</strong><small>扰动前目标亚群置信度</small></div>
+        <div class="kpi-card"><span>敲除后身份概率</span><strong id="koProbKo" class="mono-val">--</strong><small>虚拟置零后目标亚群置信度</small></div>
+        <div class="kpi-card"><span>置信度变化 Δp</span><strong id="koProbDelta" class="mono-val">--</strong><small>身份维持衰减幅度</small></div>
+      </div>
+
+      <div class="canvas-grid">
+        <div class="card">
+          <div class="card-title">
+            <span>潜空间细胞状态漂移矢量场（蓝点: 野生型 → 红点: 敲除态）</span>
+            <span class="tag-blue">Vector Field</span>
+          </div>
+          <canvas id="canvasPerturb" width="540" height="380"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-title">MLM 共表达头预测受牵连下游基因与生物学解读</div>
+          <div id="koReasoning" class="reasoning-box">执行虚拟敲除后显示共表达下游网络与通路机理分析。</div>
+          <div id="koDownstream" class="bar-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GPTCelltype Zero-Shot Naming -->
+    <section class="tab-panel" id="tab-gptcelltype">
+      <div class="card">
+        <div class="panel-header">
+          <div>
+            <h2>GPTCelltype 范式 · 未知细胞亚群基因列表零样本命名</h2>
+            <p>输入开放集发现的未知聚落 Top 差异表达基因（DEG），按需调用本地 32B 文本模型（离线自动优雅降级至确定性经典 Marker 知识库）</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label>组织上下文</label>
+            <select id="gptTissue" class="select-input full">
+              <option value="Human Pancreas">Human Pancreas（人类胰腺）</option>
+              <option value="Human Immune">Human Immune（人类免疫 / 髓系）</option>
+              <option value="Human Brain / CNS">Human Brain / CNS（人类中枢神经）</option>
+              <option value="Human Lung">Human Lung（人类肺脏）</option>
+              <option value="General Human Tissue">General Human Tissue（通用人类组织）</option>
+            </select>
+          </div>
+          <div>
+            <label>本地推理引擎</label>
+            <select id="gptModel" class="select-input full">
+              <option value="offline_kb">离线权威 Marker 知识库（&lt;0.01s · 零幻觉 · 推荐）</option>
+            </select>
+          </div>
+          <div style="grid-column: span 2;">
+            <label>输入 Top 差异表达 / 驱动基因列表（逗号或空格分隔）</label>
+            <input type="text" id="gptGenes" class="text-input full" value="GHRL, MBOAT4, PHGR1, ACSL1, PCSK1, ANXA13, FRZB" />
+          </div>
+        </div>
+
+        <div class="quick-pills" id="gptQuickPills" style="margin-top: 12px;"></div>
+
+        <div>
+          <button class="primary-btn" id="btnRunGpt">执行零样本基因命名</button>
+        </div>
+      </div>
+
+      <div class="card" id="gptResultCard">
+        <div class="card-title">命名推断结果与生物学依据</div>
+        <div id="gptResultBody" class="reasoning-box">点击上方按钮运行 GPTCelltype 零样本命名。</div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Benchmarks & Ablations Gallery -->
+    <section class="tab-panel" id="tab-benchmarks">
+      <div class="kpi-grid" id="benchSummaryKpis">
+        <div class="kpi-card">
+          <span>hPancreas 跨平台 Macro-F1</span>
+          <strong class="mono-val">91.65%</strong>
+          <small>较 Scratch +10.12% · w/o Rank 达 94.04%</small>
+        </div>
+        <div class="kpi-card">
+          <span>经典 Marker 归因 Hit@10</span>
+          <strong class="mono-val">45.11%</strong>
+          <small>Deep MLP 36.83% · Scratch 32.97%</small>
+        </div>
+        <div class="kpi-card">
+          <span>α 细胞虚拟敲除富集倍数</span>
+          <strong class="mono-val">83.43×</strong>
+          <small>vs 25 随机对照 · p = 9.75e-5</small>
+        </div>
+        <div class="kpi-card">
+          <span>Large 2048 基因峰值显存</span>
+          <strong class="mono-val">3.63 GB</strong>
+          <small>BioGraph-ISAB · 8 GB RTX 4060 实测</small>
+        </div>
+      </div>
+
+      <div id="benchTables" class="bench-tables"></div>
+
+      <div class="card">
+        <div class="panel-header" style="margin-bottom: 12px;">
+          <div>
+            <h2>实验分析高清图表看板（300 DPI）</h2>
+            <p>全部图表由本机 RTX 4060 实测实验 JSON 自动导出，点击任意图表可放大全屏查阅</p>
+          </div>
+          <button class="mini-btn" id="btnRefreshBench">刷新实验数据</button>
+        </div>
+        <div id="figureGallery" class="figure-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox Modal for High-Res Figures -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <div class="lightbox-header">
+        <span id="lightboxCaption" class="lightbox-title"></span>
+        <button id="lightboxClose" class="close-btn" type="button" title="关闭预览 (ESC)">✕ 关闭 (ESC)</button>
+      </div>
+      <img id="lightboxImg" src="" alt="Experiment Figure" title="点击图片或背景即可关闭" />
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=9"></script>
+</body>
+</html>

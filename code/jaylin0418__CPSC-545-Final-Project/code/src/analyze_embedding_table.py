@@ -1,4 +1,5 @@
-"""Is the pretrained gene-embedding table more than a good linear projection of expression?
+"""Embedding-table swap (Figure 2a, blood): is the pretrained gene-embedding table more than a linear projection of
+expression?
 
 Model-free "bag of gene embeddings": every cell is the unweighted mean of E[g] over its detected genes, i.e. a linear
 projection of the binarised expression profile. Only the table E changes:
@@ -8,8 +9,8 @@ projection of the binarised expression profile. Only the table E changes:
   random       Gaussian table of the same shape (three seeds)
 The model's real layer 0 (which also has rank / value information) and PCA of cells at the same width are printed
 for reference; UCE, whose tokens are frozen ESM-2 embeddings, contributes its learned projection of that table and the
-raw ESM-2 table. Probes: cell type (l2) macro-F1, within-type protein r, library-size R^2 on held-out donors, with the
-penalty chosen on validation cells. Writes results/embedding_table.csv.
+raw ESM-2 table. Probe: cell type (l2) macro-F1 on held-out donors, with the penalty chosen on validation cells.
+Writes results/embedding_table.csv.
 """
 import json
 import pickle
@@ -20,13 +21,11 @@ import torch
 from sklearn.decomposition import PCA
 from transformers import BertModel
 
-from common import DEV as dev, fit_cls, load, macro_f1, pearson_cols, ridge, standardise
+from common import fit_cls, load, macro_f1, standardise
 
 D = load()
-ad, obs, y = D.ad, D.obs, D.y
+ad, y = D.ad, D.y
 tr, va, te = D.S["train"], D.S["val"], D.S["test_ood"]
-P = torch.as_tensor(D.Pr, device=dev)
-depth = torch.as_tensor(obs["log_ncounts"].values.astype(np.float32)[:, None], device=dev)
 lib = np.asarray(ad.X.sum(1)).ravel()
 
 
@@ -34,14 +33,7 @@ def evaluate(x):
     X = standardise(x, tr)
     W, b, _, _ = fit_cls(X, y, D.n_cls, tr, va)
     with torch.no_grad():
-        f1 = macro_f1(y[te], (X[te] @ W + b).argmax(1))
-    pred = {}
-    for name, Y in [("protein", P), ("depth", depth)]:
-        Wr, ymu, _ = ridge(X, Y, tr, va)
-        pred[name] = X[te] @ Wr + ymu
-    pd_ = pred["depth"]
-    return dict(celltype_f1=f1, protein_resid_r=pearson_cols(pred["protein"], P[te]).mean().item(),
-                depth_r2=(1 - ((pd_ - depth[te]) ** 2).sum() / ((depth[te] - depth[te].mean()) ** 2).sum()).item())
+        return dict(celltype_f1=macro_f1(y[te], (X[te] @ W + b).argmax(1)))
 
 
 def tables(model):
@@ -96,7 +88,7 @@ for model in ["geneformer", "scgpt", "uce33"]:
     res["model last layer"] = evaluate(np.load(f"emb/{model}_mean.npy", mmap_mode="r")[:, -1])
     res["PCA-50 of cells"] = evaluate(np.load("emb/base_pca50.npy"))
     width = {k: E.shape[1] for k, E in EXTRA.items()} | {"PCA-50 of cells": 50}  # every other row has the table width d
-    rows += [dict(model=model, genes=int(keep.sum()), dim=width.get(k, d), features=k, **v) for k, v in res.items()]
+    rows += [dict(model=model, dim=width.get(k, d), features=k, **v) for k, v in res.items()]
     print("done", model, flush=True)
 df = pd.DataFrame(rows); df.to_csv("results/embedding_table.csv", index=False)
 pd.set_option("display.width", 200); print(df.round(3).to_string(index=False))

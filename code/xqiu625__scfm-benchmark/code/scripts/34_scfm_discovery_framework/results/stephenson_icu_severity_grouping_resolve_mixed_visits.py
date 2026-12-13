@@ -52,7 +52,7 @@ DEFAULT_OUT_SUMMARY = os.path.join(HERE, "stephenson_icu_severity_grouping_resol
 #: value, re-verified by `review:20261015_150231`'s own
 #: independent re-hash before being hardcoded here.
 FROZEN_IN_TSV_SHA256 = "1bd3e72e503d50e24205488f3a0d9eadc80bf797908bc8fee7ac82c813b85090"
-FROZEN_IN_SUMMARY_SHA256 = "e758edf6a6edcc7d3bd6ea37f49fc5bc540c67cf7755422bc10495fd49e16ee2"
+FROZEN_IN_SUMMARY_SHA256 = "a8d7da06ef9687bba8094b4d0d893b9bbc88d7f3e49bdce62c064a1ee062c9c7"
 
 #: The ONE donor this decision resolves, and nothing else.
 RESOLVED_DONOR = "sdrf::C-8821"

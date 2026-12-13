@@ -1,0 +1,8 @@
+__merge__: base_method.yaml
+test_resources:
+  - type: python_script
+    path: /common/component_tests/run_and_check_output.py
+  - type: python_script
+    path: /common/component_tests/check_config.py
+  - path: /resources_test/task_spatial_foundation_models/cxg_mouse_pancreas_atlas
+    dest: resources_test/task_spatial_foundation_models/cxg_mouse_pancreas_atlas

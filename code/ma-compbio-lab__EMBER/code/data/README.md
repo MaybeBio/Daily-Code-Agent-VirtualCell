@@ -2,6 +2,9 @@
 
 Tracked in git:
 - `cxg_overfit.h5ad` — 10 CELLxGENE cells, input for the pretraining smoke test.
+- `symbol_maps/pert_response.tsv` — `dataset_symbol -> vocab_symbol` for the genes the
+  four Perturb-seq control files name by an older symbol; passed to
+  `extract_embeddings.py --symbol-map` by `scripts/run_extract_all.sh`.
 
 Downloaded by `scripts/download_data.sh` (Hugging Face Hub, `NickDST/EMBER-data`):
 

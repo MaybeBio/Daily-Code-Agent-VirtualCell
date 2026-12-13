@@ -207,7 +207,13 @@ commands.allow = [
   "lia_open_files_take",
   "lia_headless_take",
   "lia_headless_print",
-  "lia_headless_exit",
+  "lia_headless_finish",
+
+  "lia_remote_connect",
+  "lia_remote_call",
+  "lia_remote_file",
+  "lia_remote_put",
+  "lia_remote_fetch",
 
   "lia_plugin_save_output",
   "lia_plugin_delete_output",

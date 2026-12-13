@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - name: Run evalkit tests
+        run: uv run --no-project --with pytest --with scipy --with ./evalkit pytest evalkit/tests -rs
+      - name: Run trainkit tests
+        run: uv run --no-project --with pytest --with ./evalkit --with ./trainkit pytest trainkit/tests -rs
+      - name: Run ruff check
+        run: uv run --no-project --with ruff ruff check src evalkit trainkit tests load_projector.py modeling_projector.py examples
+
+  root-cpu-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - name: Install CPU test dependencies
+        run: |
+          uv venv --clear --python 3.12
+          uv pip install --index-url https://download.pytorch.org/whl/cpu torch
+          uv pip install safetensors huggingface_hub transformers numpy h5py scipy rdkit myopic-mces pulp pytest
+          uv pip install --no-deps -e .
+      - name: Verify torch import and CLI
+        run: |
+          .venv/bin/python -c "import torch; print(torch.__version__)"
+          .venv/bin/scip --help
+      - name: Run CPU tests (no skips allowed)
+        shell: bash
+        run: |
+          export PATH="$PWD/.venv/bin:$PATH"  # tests invoke the scip-eval and scip-train console scripts
+          log="$RUNNER_TEMP/pytest.log"
+          .venv/bin/pytest tests evalkit/tests trainkit/tests -rs | tee "$log"
+          if grep -qE '[0-9]+ skipped' "$log"; then
+            echo "::error::Tests were skipped; every test must run in this job."
+            exit 1
+          fi

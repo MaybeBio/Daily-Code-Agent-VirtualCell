@@ -46,37 +46,93 @@ const OPEN_EXTERNAL_SCRIPT: &str = r#"(function() {
     }, true);
 })();"#;
 
-/// Reads the command line. Returns the command to run headless, if this launch is one; prints and
-/// exits when it is help or a mistake, or when this machine cannot run it.
-fn headless_command() -> Option<bridge::headless::HeadlessRequest> {
-  use bridge::headless::{parse, print, Launch, EXIT_ENVIRONMENT};
+/// Reads the command line. A `liatir` command runs and exits here, as do help and a mistake. Returns
+/// what the background Liatir is given when this process is one (`Launch::Host`), `None` for the app.
+fn command_line(identifier: &str) -> Option<(String, std::path::PathBuf)> {
+  use bridge::headless::{parse, print, print_failure, usage, Launch, EXIT_ENVIRONMENT, EXIT_USAGE};
   let args: Vec<String> = std::env::args_os().skip(1).map(|arg| arg.to_string_lossy().into_owned()).collect();
-  let (request, install_xvfb) = match parse(&args) {
-    Launch::Window => return None,
-    Launch::Print { text, status } => {
-      print(&text, status != 0);
-      std::process::exit(status);
+  match parse(&args) {
+    Launch::Window => None,
+    Launch::Usage => {
+      print(&usage(), false);
+      std::process::exit(0);
     }
-    Launch::Headless { request, install_xvfb } => (request, install_xvfb),
-  };
-  if cfg!(not(target_os = "linux")) {
-    print("liatir: the command line runs on Linux only. Here, use the Liatir app.\n", true);
-    std::process::exit(EXIT_ENVIRONMENT);
+    Launch::Refused { message, json } => {
+      print_failure(&message, EXIT_USAGE, json);
+      print("Run `liatir --help` for the commands.\n", true);
+      std::process::exit(EXIT_USAGE);
+    }
+    Launch::Headless { request, install_xvfb, json } => {
+      #[cfg(target_os = "linux")]
+      {
+        let Some(data_dir) = helpers::command_host::linux_data_dir(identifier) else {
+          print_failure("cannot find Liatir's data folder: HOME is not set.", EXIT_ENVIRONMENT, json);
+          std::process::exit(EXIT_ENVIRONMENT);
+        };
+        std::process::exit(helpers::command_client::run(request, install_xvfb, json, &data_dir));
+      }
+      #[cfg(not(target_os = "linux"))]
+      {
+        let _ = (request, install_xvfb, identifier);
+        print_failure("the command line runs on Linux only. Here, use the Liatir app.", EXIT_ENVIRONMENT, json);
+        std::process::exit(EXIT_ENVIRONMENT);
+      }
+    }
+    Launch::Remote(args) => {
+      #[cfg(target_os = "linux")]
+      if let Some(data_dir) = helpers::command_host::linux_data_dir(identifier) {
+        std::process::exit(helpers::remote_server::serve(&args, &data_dir));
+      }
+      let _ = args;
+      print_failure("pipelines run on Linux servers only.", EXIT_ENVIRONMENT, false);
+      std::process::exit(EXIT_ENVIRONMENT);
+    }
+    Launch::Host { fingerprint, socket } => {
+      // Only a command starts a background Liatir, and commands run on Linux only.
+      if cfg!(not(target_os = "linux")) {
+        std::process::exit(EXIT_ENVIRONMENT);
+      }
+      #[cfg(target_os = "linux")]
+      {
+        use helpers::command_host::{report, Started};
+        // Standard output is the pipe the command reads this process's one report from; anything
+        // else written there would corrupt it.
+        if let Err(error) = bridge::headless::reserve_stdout() {
+          report(&Started::Failed { status: EXIT_ENVIRONMENT, error: format!("cannot set up standard output: {error}") });
+          std::process::exit(EXIT_ENVIRONMENT);
+        }
+        if let Err(error) = helpers::xvfb::start_display() {
+          report(&Started::Failed { status: EXIT_ENVIRONMENT, error });
+          std::process::exit(EXIT_ENVIRONMENT);
+        }
+      }
+      Some((fingerprint, socket))
+    }
   }
-  #[cfg(target_os = "linux")]
-  if let Err(message) = helpers::xvfb::ensure_display(install_xvfb) {
-    print(&format!("liatir: {message}\n"), true);
-    std::process::exit(EXIT_ENVIRONMENT);
+}
+
+/// Xlib aborts a process whose threads share a connection to the X server unless it was told so before
+/// anything else reached that server. Without it the app aborted at random under X11, as it did under
+/// Xvfb on GitHub on 2026-12-09 ("[xcb] Unknown sequence number while awaiting reply").
+#[cfg(target_os = "linux")]
+fn allow_x11_threads() {
+  #[link(name = "X11")]
+  extern "C" {
+    fn XInitThreads() -> std::os::raw::c_int;
   }
-  #[cfg(not(target_os = "linux"))]
-  let _ = install_xvfb;
-  Some(request)
+  // SAFETY: the first thing the process does, as Xlib requires.
+  unsafe { XInitThreads() };
 }
 
 fn main() {
+  #[cfg(target_os = "linux")]
+  allow_x11_threads();
+  // Started by `ssh` to ask for the password of a server the app is adding.
+  bridge::remote::answer_askpass();
+  let context = tauri::generate_context!();
   // First, while this is the only thread: providing a display sets environment variables.
-  let headless_request = headless_command();
-  let headless = headless_request.is_some();
+  let host_launch = command_line(&context.config().identifier);
+  let headless = host_launch.is_some();
 
   // let prevent = PD::new()
   //   .with_flags(Flags::CONTEXT_MENU | Flags::DEV_TOOLS)
@@ -93,10 +149,7 @@ fn main() {
   builder = builder.manage(bridge::plugin_dev::PluginDevRegistry::new());
   builder = builder.manage(bridge::mcp::McpRuntimeState::new());
   builder = builder.manage(bridge::open_files::OpenedFiles::default());
-  builder = builder.manage(match headless_request {
-    Some(request) => bridge::headless::HeadlessState::new(request),
-    None => bridge::headless::HeadlessState::default(),
-  });
+  builder = builder.manage(bridge::headless::HeadlessState::default());
 
   builder = builder.manage(CloseGuard {
     closing: AtomicBool::new(false),
@@ -111,8 +164,8 @@ fn main() {
   // Test binaries run with isolated HOME paths but the same bundle identifier.
   // Disabling single-instance in test mode prevents WebDriver runs from closing
   // immediately when a normal Liatir app is already open.
-  // A headless command must not hand itself to an open app and quit: it runs in its own process,
-  // which the instance lock in setup keeps from running beside the app.
+  // The background Liatir must not hand itself to an open app and quit: the instance lock in setup
+  // keeps it from running beside the app.
   if !headless && std::env::var("LIATIR_TEST_MODE").ok().as_deref() != Some("1") {
     // A `.lia` opened while Liatir runs starts a second process, which forwards its arguments here.
     builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
@@ -149,20 +202,19 @@ fn main() {
 
   // --- 3) Setup: autostart, env state, logs, shortcuts and deeplinks ---
   builder = builder.setup(move |app| {
-    // One Liatir at a time uses its data: a command and the open app would rewrite the same
-    // workspace files. Taken before anything starts, so the loser touches nothing.
+    // One Liatir at a time uses its data: the background Liatir and the open app would rewrite the
+    // same workspace files. Taken before anything starts, so the loser touches nothing.
     {
-      use bridge::headless::{lock_instance, print, LockError, EXIT_ENVIRONMENT};
+      use bridge::headless::{lock_instance, LockError, EXIT_ENVIRONMENT};
       match lock_instance(&app.path().app_data_dir()?) {
         Ok(lock) => {
           app.manage(lock);
         }
         Err(LockError::Busy) if headless => {
-          print(
-            "liatir: Liatir is already open on this computer, as the app or another liatir command. \
-             Close it or let it finish, then run the command again.\n",
-            true,
-          );
+          // The command that started this one finds out whether it is the app or another
+          // background Liatir starting or ending.
+          #[cfg(target_os = "linux")]
+          helpers::command_host::report(&helpers::command_host::Started::Busy);
           std::process::exit(EXIT_ENVIRONMENT);
         }
         Err(LockError::Busy) => {
@@ -176,6 +228,30 @@ fn main() {
         }
         // A lock that cannot be created must not stop the app from opening.
         Err(LockError::Unavailable(error)) => eprintln!("[instance-lock] {error}"),
+      }
+    }
+
+    // The background Liatir listens for commands before its window loads; they wait in Rust until
+    // the frontend takes them.
+    #[cfg(target_os = "linux")]
+    if let Some((fingerprint, socket)) = host_launch.clone() {
+      use helpers::command_host::{log_path, report, serve, write_output_to, Started};
+      if let Some(dir) = socket.parent() {
+        // Without a log the background Liatir still runs; what it would have written is lost.
+        let _ = std::fs::create_dir_all(dir).and_then(|_| write_output_to(&log_path(dir)));
+      }
+      match serve(app.handle(), fingerprint, socket.clone()) {
+        Ok(host) => {
+          app.state::<bridge::headless::HeadlessState>().serve(host);
+          report(&Started::Ready);
+        }
+        Err(error) => {
+          report(&Started::Failed {
+            status: bridge::headless::EXIT_ENVIRONMENT,
+            error: format!("cannot listen for commands at {}: {error}", socket.display()),
+          });
+          std::process::exit(bridge::headless::EXIT_ENVIRONMENT);
+        }
       }
     }
 
@@ -585,7 +661,14 @@ fn main() {
       // the command line (`liatir run`)
       bridge::headless::lia_headless_take,
       bridge::headless::lia_headless_print,
-      bridge::headless::lia_headless_exit,
+      bridge::headless::lia_headless_finish,
+
+      // pipelines run on a server
+      bridge::remote::lia_remote_connect,
+      bridge::remote::lia_remote_call,
+      bridge::remote::lia_remote_file,
+      bridge::remote::lia_remote_put,
+      bridge::remote::lia_remote_fetch,
 
       // .lia plugins
       lia_liatir_read_manifest,
@@ -648,7 +731,7 @@ fn main() {
       #[cfg(debug_assertions)]
       lia_logs_test_force_retention,
     ])
-    .build(tauri::generate_context!())
+    .build(context)
     .expect("error while building tauri application")
     .run(move |app, event| {
       // macOS hands an opened `.lia` to the app as an event, at launch and while it runs.
@@ -659,11 +742,11 @@ fn main() {
       }
 
       if let RunEvent::ExitRequested { api, .. } = event {
-        // A headless command ends only through `lia_headless_exit`, which exits directly. Any other
-        // end, such as its web process dying and taking the window with it, would otherwise exit
-        // with status 0 and tell a script the run succeeded.
+        // The background Liatir ends only once its last command has finished, and exits directly.
+        // Any other end, such as its web process dying and taking the window with it, closes the
+        // commands' connections, and each reports that Liatir stopped before it finished.
         if headless {
-          bridge::headless::print("liatir: Liatir stopped before the command finished.\n", true);
+          eprintln!("[command-host] Liatir stopped before its commands finished.");
           std::process::exit(1);
         }
         let guard = app.state::<CloseGuard>();

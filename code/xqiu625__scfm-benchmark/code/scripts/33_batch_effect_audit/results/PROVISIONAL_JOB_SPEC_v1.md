@@ -1,6 +1,6 @@
 # Provisional batch-effect diagnostic job — specification for approval
 
-**Status: specification only. No SLURM job has been submitted.** Per `CLAUDE.md`: "No SLURM
+**Status: specification only. No SLURM job has been submitted.** Per `DEVELOPMENT.md`: "No SLURM
 submission without explicit authorization, per job." This document exists so that authorization
 can be requested and given against a concrete, already-partially-verified plan, not an abstract
 one.

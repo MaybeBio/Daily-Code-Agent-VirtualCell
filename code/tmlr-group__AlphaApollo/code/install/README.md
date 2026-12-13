@@ -36,7 +36,7 @@ Common extras passed to `--extras`:
 
 - `cli`, `api`, `web`, `dev-light`, `dev`: CLI, inference API, Workbench, and CPU development profiles (see [docs/INSTALL.md](https://github.com/tmlr-group/AlphaApollo/blob/HEAD/docs/INSTALL.md)).
 - `cli,evaluation,mcp,data-parquet,bio`: Bio host environment (see [examples/bio/README.md](https://github.com/tmlr-group/AlphaApollo/blob/HEAD/examples/bio/README.md)).
-- `robodojo-client`: RoboDojo host client; simulator worker and OpenPI policy environments stay separate (see [docs/domains/robotics/README.md](https://github.com/tmlr-group/AlphaApollo/blob/HEAD/docs/domains/robotics/README.md) and [examples/robotics/ROBODOJO.md](https://github.com/tmlr-group/AlphaApollo/blob/HEAD/examples/robotics/ROBODOJO.md)).
+- `robodojo-client`: RoboDojo host client; simulator worker and OpenPI policy environments stay separate (see [docs/domains/robotics/README.md](https://github.com/tmlr-group/AlphaApollo/blob/HEAD/docs/domains/robotics/README.md) and [docs/domains/robotics/setup.md](https://github.com/tmlr-group/AlphaApollo/blob/HEAD/docs/domains/robotics/setup.md)).
 - `learning`: separate Python 3.12 Linux training environment (see [docs/INSTALL.md](https://github.com/tmlr-group/AlphaApollo/blob/HEAD/docs/INSTALL.md#learning)).
 
 Other options: `--python PATH` selects the interpreter, `--verify-fast` (with

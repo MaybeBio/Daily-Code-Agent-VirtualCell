@@ -301,7 +301,7 @@ mutation's own kill. An earlier mutation in the same run removed the empty-paylo
 fault-injection test published an empty payload **into the real bundle**, leaving
 `combat_donor_by_channel.csv` empty; the harness restored only the two `.py` files, so the next
 iteration failed at collection with `EmptyDataError`. A contaminated baseline again — the same class
-CLAUDE.md rule 5's corollary names.
+DEVELOPMENT.md rule 5's corollary names.
 
 Fixed at the source rather than in the harness: `publish(dest=...)` is injectable and every
 fault-injection test runs in a `TemporaryDirectory`, with an AST test asserting that no `publish()`

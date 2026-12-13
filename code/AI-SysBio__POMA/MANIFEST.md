@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/AI-SysBio/POMA
-- 快照日期: 2026-12-06
-- 快照 commit: [`ca8606205f5c`](https://github.com/AI-SysBio/POMA/commit/ca8606205f5cdbbfce2dda58906b355687f64a12)
+- 快照日期: 2026-12-13
+- 快照 commit: [`43086ec15f1b`](https://github.com/AI-SysBio/POMA/commit/43086ec15f1bafa08685be710fdfa2d964daee9d)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (107 个文件, 3.9 MB)
@@ -11,10 +11,10 @@
 |---|---:|---:|
 | 源码 | 94 | 3.3 MB |
 | 文档 | 6 | 616.6 KB |
-| README | 3 | 33.6 KB |
+| README | 3 | 34.1 KB |
 | 构建/配置 | 4 | 12.1 KB |
 
-按后缀: `.py` 91 (3.2 MB)、`.tex` 1 (528.3 KB)、`.md` 6 (114.6 KB)、`.sh` 3 (14.6 KB)、`.yaml` 1 (9.4 KB)、`.sty` 1 (6.2 KB)、`pyproject.toml` 1 (2.2 KB)、`无后缀` 1 (1.0 KB)、`.txt` 1 (370 B)、`.toml` 1 (129 B)
+按后缀: `.py` 91 (3.2 MB)、`.tex` 1 (528.3 KB)、`.md` 6 (115.1 KB)、`.sh` 3 (14.6 KB)、`.yaml` 1 (9.4 KB)、`.sty` 1 (6.2 KB)、`pyproject.toml` 1 (2.3 KB)、`无后缀` 1 (1.0 KB)、`.txt` 1 (370 B)、`.toml` 1 (129 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

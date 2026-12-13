@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/yzhong36/spaGFM
-- 快照日期: 2026-12-06
-- 快照 commit: [`1bcb472208cb`](https://github.com/yzhong36/spaGFM/commit/1bcb472208cb72815cc1e6ee23efe9d4a3e52a31)
+- 快照日期: 2026-12-13
+- 快照 commit: [`e07576256032`](https://github.com/yzhong36/spaGFM/commit/e07576256032b85c892ff411aac093e957771f30)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (48 个文件, 2.1 MB)
@@ -14,7 +14,7 @@
 | 构建/配置 | 2 | 2.6 KB |
 | 文档 | 1 | 1.0 KB |
 
-按后缀: `.ipynb` 2 (1.8 MB)、`.py` 42 (258.5 KB)、`.md` 1 (3.7 KB)、`pyproject.toml` 1 (1.4 KB)、`.yaml` 1 (1.2 KB)、`无后缀` 1 (1.0 KB)
+按后缀: `.ipynb` 2 (1.8 MB)、`.py` 42 (266.0 KB)、`.md` 1 (3.7 KB)、`pyproject.toml` 1 (1.4 KB)、`.yaml` 1 (1.2 KB)、`无后缀` 1 (1.0 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

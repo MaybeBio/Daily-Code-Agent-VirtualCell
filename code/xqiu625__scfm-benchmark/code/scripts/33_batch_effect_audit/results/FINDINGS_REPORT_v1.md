@@ -2,7 +2,7 @@
 
 Covers stage 33 (`scripts/33_batch_effect_audit/`), commits `e9321a8`..`462e5be`
 (2026-10-08 → 2026-10-09), seven commits across five review rounds with
-`codex_output/*.md` → `claude-code_output/*.md` handoffs. Not pushed.
+local review/session handoffs. Not pushed.
 
 **Scope.** This audit asked three questions about the 302006 platelet/monocyte mortality
 benchmark's 8-cohort pooled dataset, ahead of the paused Gate-2 rebuild: (1) is the declared
@@ -209,7 +209,7 @@ already being run. Fixed to save both scopes; a new `make_batch_effect_plots.py`
 by direct inspection of the output PNGs (not committed — repo-wide `*.png` gitignore rule,
 respected as existing policy; the images exist locally and on HPCC scratch, reproducible on
 demand). The full 130-donor Stephenson readiness table from §3 was also completed and pulled back
-this round. Full detail is in `claude-code_output/20261009_181353.md`, including a login-node
+this round. Full detail is in `session_output/20261009_181353.md`, including a login-node
 process race encountered while regenerating the diagnostic run — at the time attributed entirely
 to an orphaned process (an operational/diagnosis issue, not a code defect). **Corrected by §10**:
 the orphaned process explains why two writers existed that day, but the output-directory guard
@@ -278,7 +278,7 @@ load average 6–7.5 via `uptime`) before completing, and are marked `UNVERIFIED
 rather than silently assumed still-passing.
 
 Full detail, including every finding's exact code citation and the fix-by-fix reasoning, is in
-`claude-code_output/20261010_004454.md`. Replaces `PROVISIONAL_JOB_SPEC_v2.md` with
+`session_output/20261010_004454.md`. Replaces `PROVISIONAL_JOB_SPEC_v2.md` with
 `PROVISIONAL_JOB_SPEC_v3.md` (v1/v2 kept for the audit trail) and adds real, reviewable sbatch
 scripts (`scripts/33_batch_effect_audit/code/slurm/step{1,2}_*.sh`) with exact interpreter paths
 — neither submitted.
@@ -303,5 +303,5 @@ scripts (`scripts/33_batch_effect_audit/code/slurm/step{1,2}_*.sh`) with exact i
 
 `e9321a8` → `7285e56` → `e28710e` → `9c7767f` → `e93cc6a` → `02eb850` → `462e5be` → `62241ba` →
 (this round's commit), all on `main`, none pushed. Round-by-round handoffs:
-`claude-code_output/20261008_201608.md`, `20261009_003147.md`, `20261009_110215.md`,
+`session_output/20261008_201608.md`, `20261009_003147.md`, `20261009_110215.md`,
 `20261009_131641.md`, `20261009_143900.md`, `20261009_181353.md`, `20261010_004218.md`.

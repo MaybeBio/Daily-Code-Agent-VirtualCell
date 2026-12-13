@@ -1,10 +1,17 @@
 # 🐽 SPAM : Spatial transcriptomics Predictor with self-supervised Alignment of Multimodalities
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Briefings in Bioinformatics](https://img.shields.io/badge/Briefings%20in%20Bioinformatics-Accepted-blue.svg)](#-citation)
 > **Context-aware spatial gene expression prediction from histology with multimodal self-supervised learning**
 >
 > Jaeyun Park, Dongsin Kim, Minsik Oh*  
 > College of Data Technology, Myongji University
+
+---
+
+## 📰 News
+
+- **[2026.12]** 🎉 SPAM has been **accepted to *Briefings in Bioinformatics***! The published version and official citation will be linked here once available.
 
 ---
 
@@ -228,8 +235,18 @@ If you use SPAM in your research, please cite:
    > Jaeyun Park, Dongsin Kim, Minsik Oh*.
    > SPAM: Spatial transcriptomics Predictor with self-supervised Alignment of Multimodalities
    > College of Data Technology, Myongji University.
-   > (Manuscript in preparation)
-(Official BibTeX will be added once the paper is available.)
+   > *Briefings in Bioinformatics* (accepted, in press), 2026.
+
+```bibtex
+@article{park2026spam,
+  title   = {SPAM: Spatial transcriptomics Predictor with self-supervised Alignment of Multimodalities},
+  author  = {Park, Jaeyun and Kim, Dongsin and Oh, Minsik},
+  journal = {Briefings in Bioinformatics},
+  year    = {2026},
+  note    = {Accepted, in press}
+}
+```
+(The DOI, volume and page numbers will be added once the paper is published.)
 
 
 --- 

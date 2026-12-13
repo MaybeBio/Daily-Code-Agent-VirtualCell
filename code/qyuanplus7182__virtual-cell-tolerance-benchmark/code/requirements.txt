@@ -1,0 +1,9 @@
+# Dependency declaration for the public pipeline scripts.
+# Python 3.14 is required for the stdlib `compression.zstd` module (wire format).
+numpy
+scipy
+pandas
+anndata
+h5py
+reportlab
+pypdf

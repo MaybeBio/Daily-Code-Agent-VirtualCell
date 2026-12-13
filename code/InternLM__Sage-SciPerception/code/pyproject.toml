@@ -1,0 +1,48 @@
+[project]
+name = "scipkit"
+version = "0.2.2"
+description = "Scientific perception for language models: unified evaluation, projector loading, and training."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "huggingface_hub>=0.25",
+    "numpy>=2.0",
+    "safetensors>=0.4",
+]
+
+[project.optional-dependencies]
+infer = ["torch>=2.2", "transformers>=4.45"]
+bio = ["h5py>=3.10", "scipy>=1.13"]
+chem = ["rdkit", "myopic-mces", "pulp"]
+all = ["torch>=2.2", "transformers>=4.45", "h5py>=3.10", "scipy>=1.13", "rdkit", "myopic-mces", "pulp"]
+
+[project.urls]
+Homepage = "https://internlm.github.io/Sage-SciPerception/"
+Repository = "https://github.com/InternLM/Sage-SciPerception"
+Issues = "https://github.com/InternLM/Sage-SciPerception/issues"
+Weights = "https://huggingface.co/internlm/Sage-SciPerception"
+
+[project.scripts]
+scip = "scipkit.cli:main"
+scip-eval = "evalkit.cli:main"
+scip-train = "trainkit.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["load_projector", "modeling_projector"]
+
+[tool.setuptools.package-dir]
+scipkit = "src/scipkit"
+evalkit = "evalkit/src/evalkit"
+trainkit = "trainkit/src/trainkit"
+
+[tool.setuptools.packages.find]
+where = ["src", "evalkit/src", "trainkit/src"]
+
+[tool.setuptools.package-data]
+evalkit = ["py.typed"]
+trainkit = ["py.typed"]

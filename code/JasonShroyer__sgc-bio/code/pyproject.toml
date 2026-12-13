@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sgc-bio"
+version = "1.0.0"
+description = "Formally certified Hermite-Gaussian cellular sheaves for single-cell perturbation dynamics, epistasis, and active experimental design."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Jason Shroyer" }]
+requires-python = ">=3.11"
+keywords = [
+    "single-cell",
+    "perturbation-prediction",
+    "epistasis",
+    "cellular-sheaf",
+    "wasserstein",
+    "formal-verification",
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "scikit-learn>=1.4",
+    "torch>=2.2",
+    "matplotlib>=3.8",
+    "anndata>=0.10",
+    "pytest>=8.0",
+]
+
+[project.optional-dependencies]
+cellgemma = [
+    "transformers>=4.48",
+    "accelerate>=1.0",
+    "safetensors>=0.4",
+    "huggingface-hub>=0.26",
+    "scanpy>=1.10",
+    "h5py>=3.10",
+]
+
+[project.scripts]
+sgc-bio-cache = "sgc_bio.run_0226a:main"
+sgc-bio-sheaf = "sgc_bio.run_0226b:main"
+sgc-bio-cegis = "sgc_bio.run_0226c:main"
+sgc-bio-pub = "sgc_bio.run_0226_pub:main"
+
+[project.urls]
+Repository = "https://github.com/JasonShroyer/sgc-bio"
+Paper = "https://github.com/JasonShroyer/sgc-bio/blob/main/paper/main.pdf"
+"Lean 4 Proofs" = "https://github.com/JasonShroyer/sgc-lean/tree/main/src/SGC/Bio"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sgc_bio"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

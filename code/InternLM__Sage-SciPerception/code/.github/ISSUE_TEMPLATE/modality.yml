@@ -1,0 +1,34 @@
+name: New Scientific Modality / Encoder
+description: Propose or claim support for a scientific modality or open-source encoder.
+title: "feat(modality): support <modality>"
+labels: ["help wanted", "enhancement"]
+body:
+  - type: input
+    id: modality
+    attributes:
+      label: Scientific modality & domain
+      placeholder: e.g. 3D Molecules (Chemistry) / Single-Cell RNA-seq (Biology)
+    validations:
+      required: true
+  - type: input
+    id: encoder
+    attributes:
+      label: Upstream open-source encoder or feature representation
+      placeholder: e.g. Uni-Mol2 / scGPT / fixed preprocessing layout
+    validations:
+      required: true
+  - type: textarea
+    id: schema
+    attributes:
+      label: Proposed `sage-training-data-v1` inputs & channels
+      description: Describe sequence/object spans (`nodes.npy`, `offsets.npy`) and any optional `modality.npy` or `side.npy` channels.
+      placeholder: "nodes: [L, D], optional discrete/side channels..."
+    validations:
+      required: true
+  - type: input
+    id: benchmark
+    attributes:
+      label: Target public benchmark & metric
+      placeholder: e.g. QM9 / MoleculeNet / CellBench
+    validations:
+      required: true

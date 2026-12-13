@@ -17,7 +17,7 @@ implementation-note:20261017_164353`). An identity-recovery adapter has since re
 (`recovered_v3/`, real, applied, 128,503/128,503, 0 QC mismatches by id) — but that only answers
 `identity_validation`. Whether `obsm["scprint_emb"]`'s rows are numerically bound to the correct
 cell (`producer_row_alignment`) is still open pending Packet B, which is prepared and dry-run
-validated but not yet submitted (see `claude_output/mono_<2026-10-18 handoff timestamp>.md`). **Do
+validated but not yet submitted (see `session_output/mono_<2026-10-18 handoff timestamp>.md`). **Do
 not treat the recovered artifact as DE/masking/GSEA-ready until both checks have a real PASS.**
 
 ## A. Confirmed, locked — do not re-ask

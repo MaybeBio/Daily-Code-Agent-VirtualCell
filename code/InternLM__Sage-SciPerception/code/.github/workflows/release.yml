@@ -1,0 +1,92 @@
+name: Release scipkit
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional version tag to verify against package versions (e.g. v0.2.2)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - name: Verify tag matches package versions
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          uv run --no-project python -c '
+          import os, tomllib
+          tag = os.environ["RELEASE_TAG"]
+          versions = set()
+          for path in ("pyproject.toml", "evalkit/pyproject.toml", "trainkit/pyproject.toml"):
+              with open(path, "rb") as f:
+                  ver = tomllib.load(f)["project"]["version"]
+              versions.add(ver)
+              if tag.startswith("v"):
+                  assert tag == f"v{ver}", f"{path} version {ver!r} != {tag!r}"
+          assert len(versions) == 1, f"Package versions diverge: {versions}"
+          '
+      - name: Run ruff check
+        run: uv run --no-project --with ruff ruff check src evalkit trainkit tests load_projector.py modeling_projector.py examples
+      - name: Build sdist and wheel
+        run: |
+          uv build --out-dir dist
+          uv run --no-project --with twine twine check dist/*
+      - name: Validate base wheel (no torch)
+        run: |
+          uv venv --clear --python 3.12 /tmp/scipkit-base-venv
+          uv pip install --python /tmp/scipkit-base-venv/bin/python dist/scipkit-*.whl
+          /tmp/scipkit-base-venv/bin/scip --version
+          /tmp/scipkit-base-venv/bin/scip-eval --version
+          /tmp/scipkit-base-venv/bin/scip-train --version
+          /tmp/scipkit-base-venv/bin/scip doctor --json
+          /tmp/scipkit-base-venv/bin/scip list --json
+      - name: Validate built wheel
+        shell: bash
+        run: |
+          uv venv --clear --python 3.12 /tmp/scipkit-release-venv
+          uv pip install --python /tmp/scipkit-release-venv/bin/python --index-url https://download.pytorch.org/whl/cpu torch
+          uv pip install --python /tmp/scipkit-release-venv/bin/python safetensors huggingface_hub transformers numpy h5py scipy rdkit myopic-mces pulp pytest
+          uv pip install --python /tmp/scipkit-release-venv/bin/python --no-deps dist/scipkit-*.whl
+          (cd /tmp && /tmp/scipkit-release-venv/bin/python -c "import scipkit, evalkit, trainkit, load_projector, modeling_projector")
+          /tmp/scipkit-release-venv/bin/scip --version
+          /tmp/scipkit-release-venv/bin/scip-eval --version
+          /tmp/scipkit-release-venv/bin/scip-train --version
+          /tmp/scipkit-release-venv/bin/scip doctor --json
+          export PATH="/tmp/scipkit-release-venv/bin:$PATH"
+          log="$RUNNER_TEMP/release-pytest.log"
+          /tmp/scipkit-release-venv/bin/pytest tests evalkit/tests trainkit/tests -rs | tee "$log"
+          if grep -qE '[0-9]+ skipped' "$log"; then
+            echo "::error::Tests were skipped; every test must run in release verification."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scipkit-dist
+          path: dist/*
+
+  pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/scipkit
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: scipkit-dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

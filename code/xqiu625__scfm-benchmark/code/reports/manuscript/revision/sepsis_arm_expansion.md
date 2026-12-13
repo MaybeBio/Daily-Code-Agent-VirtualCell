@@ -46,7 +46,7 @@ East Asian 队列）：
 
 - **采样时点**：GEO characteristics 无采血时间字段——需查论文/supplement
   （mortality 表来源的同一个 supplement 大概率有）。Adam 的"sepsis 时点 critical"
-  同样适用于新数据。→ 追加给 claude science（Task 5）或我直接查。
+  同样适用于新数据。→ 追加给外部文献检索（Task 5）或我直接查。
 - **细胞注释方案**：与现有整合相同的 platelet 判定流程（聚类 + marker 模块分），
   并报告 platelet–monocyte 聚合体比例（双保险：marker 计数 + 聚类）。
 

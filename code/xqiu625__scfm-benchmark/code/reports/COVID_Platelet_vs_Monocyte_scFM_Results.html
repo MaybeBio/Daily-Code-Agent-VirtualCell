@@ -119,7 +119,7 @@ footer{color:var(--text3);font-size:12.5px;text-align:center;margin-top:20px}
 <section>
   <h2>Does pretraining beat simpler models?</h2>
   <p class="sub">Platelet cohort, 240 patients. Ensemble out-of-fold AUC for every method tested, from simple baselines to foundation models.</p>
-  <div class="call"><b>Short answer: higher, but not significantly.</b> Three of the five foundation models scored above PCA-200: Geneformer by +0.064, STATE by +0.053 and scPRINT-2 by +0.014. scGPT and UCE scored below it. The best model was picked after seeing the results, so the test has to account for choosing the top one of five. With that correction, the +0.064 gain gave P = 0.18, which is too large to rule out chance with only 25 deaths.</div>
+  <div class="call"><b>Short answer: higher, but not significantly.</b> Three of the five foundation models scored above PCA-200: Geneformer by +0.064, STATE by +0.052 and scPRINT-2 by +0.014. scGPT and UCE scored below it. The best model was picked after seeing the results, so the test has to account for choosing the top one of five. With that correction, the +0.064 gain gave P = 0.18, which is too large to rule out chance with only 25 deaths.</div>
   <div class="legend"><span><span class="sw c" style="background:var(--plt)"></span>Foundation model</span><span><span class="sw c" style="background:var(--accent)"></span>Average of the five foundation models</span><span><span class="sw c" style="background:var(--base)"></span>Trained from scratch / simple baseline</span></div>
   <figure><div id="ch-ladder"></div>
   <figcaption>The cell-count and cohort-only values are approximate. The pseudobulk elastic net (0.742) matched PCA's point estimate but did not pass a formal ±0.05 equivalence test.</figcaption></figure>
@@ -245,7 +245,7 @@ footer{color:var(--text3);font-size:12.5px;text-align:center;margin-top:20px}
       <li><b>Multi-model fusion</b>: early concatenation + PCA, and late averaging, AUC-weighting, rank, max and stacking.</li>
       <li><b>Conditional VAE</b> for generating embeddings shifted toward the "recovered" state.</li>
       <li>5-class differential diagnosis; training-size subsampling.</li>
-      <li>QC models: doublet detection and DecontX ambient-RNA correction.</li>
+      <li>Post-hoc QC audits: doublet and ambient-RNA contamination checks.</li>
     </ul></div>
   </div>
 
@@ -269,7 +269,7 @@ footer{color:var(--text3);font-size:12.5px;text-align:center;margin-top:20px}
   <figcaption>No fusion strategy beat STATE alone. A separate nested fusion of five models gave 0.693, against 0.694 for STATE alone.</figcaption>
 </section>
 
-<footer>Patient-level results: 240 COVID-19 patients (platelets) and 148 patients (monocytes). All figures are generated from the archived result tables.</footer>
+<footer>Patient-level results: 240 COVID-19 patients (platelets) and 148 patients (monocytes). All figures summarize archived pre-QC-rebuild result tables.</footer>
 </div>
 <div id="tip"></div>
 
@@ -290,9 +290,9 @@ const MAIN=[
  {m:'Geneformer',p:.786,sd:.026,ens:.807,ap:.384,mo:.674},
  {m:'STATE',p:.778,sd:.033,ens:.795,ap:.424,mo:.696},
  {m:'scPRINT-2',p:.740,sd:.027,ens:.756,ap:.397,mo:.672},
- {m:'PCA-200 (no pretraining)',p:.725,sd:.033,ens:.742,ap:.356,mo:.653,base:1},
- {m:'scGPT',p:.720,sd:.047,ens:.739,ap:.322,mo:.676},
- {m:'UCE',p:.661,sd:.046,ens:.676,ap:.238,mo:.647},
+ {m:'PCA-200 (no pretraining)',p:.725,sd:.033,ens:.742,ap:.356,mo:.654,base:1},
+ {m:'scGPT',p:.720,sd:.047,ens:.739,ap:.322,mo:.677},
+ {m:'UCE',p:.661,sd:.046,ens:.677,ap:.238,mo:.648},
 ];
 
 /* ---------- table ---------- */
@@ -346,7 +346,7 @@ dotPlot('ch-ladder',[
  {n:'Average of 5 scFMs',v:.768,c:'accent',note:'Equal-weight average of model scores'},
  {n:'scPRINT-2',v:.756,c:'plt'},
  {n:'Pseudobulk elastic net',v:.742,c:'base'},{n:'PCA-200 + logistic reg.',v:.742,c:'base'},
- {n:'scGPT',v:.739,c:'plt'},{n:'UCE',v:.676,c:'plt'},
+ {n:'scGPT',v:.739,c:'plt'},{n:'UCE',v:.677,c:'plt'},
  {n:'Marker-gene score',v:.589,c:'base'},{n:'Cell count only',v:.554,c:'base',approx:1},
  {n:'HVG mean expression',v:.490,c:'base'},{n:'Cohort identity only',v:.486,c:'base',approx:1},
 ],{lo:.4,hi:.85,ticks:[.4,.5,.6,.7,.8],ref:.5,label:'Ensemble out-of-fold AUC'});
@@ -365,7 +365,7 @@ dotPlot('ch-ladder',[
    txt(g,L+cw*j+cw/2,T+ch*i+ch/2+4,v.toFixed(2),{'text-anchor':'middle',style:`fill:var(--${tc});font-size:12px`})})});
 })();
 dotPlot('ch-locopool',[
- {n:'STATE',v:.752,c:'plt'},{n:'scPRINT-2',v:.751,c:'plt'},{n:'Geneformer',v:.748,c:'plt'},{n:'UCE',v:.681,c:'plt'},{n:'scGPT',v:.638,c:'plt'}
+ {n:'STATE',v:.753,c:'plt'},{n:'scPRINT-2',v:.751,c:'plt'},{n:'Geneformer',v:.748,c:'plt'},{n:'UCE',v:.681,c:'plt'},{n:'scGPT',v:.638,c:'plt'}
 ],{lo:.5,hi:.8,ticks:[.5,.6,.7,.8],L:100,W:440,row:30,label:'Pooled held-out AUC'});
 
 /* GSEA grouped bars */
@@ -389,7 +389,7 @@ dotPlot('ch-locopool',[
  const W=1000,H=200;const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Analysis pipeline'},document.getElementById('ch-pipe'));
  const defs=el('defs',{},svg);const mk=el('marker',{id:'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},defs);el('path',{d:'M0,0 L10,5 L0,10 z',fill:css('text3')},mk);
  const steps=[
-  ['scRNA-seq','Platelets / monocytes','QC · doublets · DecontX'],
+  ['scRNA-seq','Platelets / monocytes','Raw counts · archived QC'],
   ['Cell embedding','5 frozen scFMs','or PCA-200 from scratch'],
   ['Cell classifier','Logistic regression','(RF · MLP explored)'],
   ['Patient score','Average cell','probabilities per patient'],

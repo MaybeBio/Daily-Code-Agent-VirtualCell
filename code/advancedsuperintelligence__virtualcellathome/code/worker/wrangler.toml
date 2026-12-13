@@ -1,0 +1,27 @@
+name = "virtualcellathome"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[limits]
+cpu_ms = 50
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[vars]
+GITHUB_REPO = "advancedsuperintelligence/virtualcellathome"
+OPENBOUNDS_URL = "https://openbounds.advancedsuperintelligence.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "virtualcellathome-db"
+database_id = "2b86badc-3b79-4666-8f15-22778c023906"
+
+# Enable once R2 is activated & API token has R2 Write permission:
+# [[r2_buckets]]
+# binding = "ATLAS_BUCKET"
+# bucket_name = "virtualcellathome-atlas"
+
+[triggers]
+crons = ["0 * * * *"]

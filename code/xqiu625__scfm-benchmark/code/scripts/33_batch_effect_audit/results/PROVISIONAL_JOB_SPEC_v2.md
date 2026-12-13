@@ -1,6 +1,6 @@
 # Provisional batch-effect diagnostic job — specification for approval (v2)
 
-**Status: specification only. No SLURM job has been submitted.** Per `CLAUDE.md`: "No SLURM
+**Status: specification only. No SLURM job has been submitted.** Per `DEVELOPMENT.md`: "No SLURM
 submission without explicit authorization, per job." v1 of this spec
 (`PROVISIONAL_JOB_SPEC_v1.md`, kept for the audit trail, not deleted) had real defects a
 2026-10-09 review found — a sampling bug that under-counted the Platelet lineage, an arithmetic
@@ -25,7 +25,7 @@ The real `--dry-run` command below was run twice on the login node before succee
 two attempts were killed (`exit 137`, SIGKILL) while reading `decontx/cells.csv`, even though
 `free -h` showed 441 GB free on that node at the time — consistent with this project's own
 documented operational constraint that HPCC login-node process limits are not simply a function
-of total node memory (`CLAUDE.md`: "Do not run the real 5 GB input on the login node... the
+of total node memory (`DEVELOPMENT.md`: "Do not run the real 5 GB input on the login node... the
 resulting exit code is a fact about the probe, not about the code"). The fix was a memory-pattern
 change (read both files' `cell_id` column alone first, before loading the heavier 11-column
 `raw/cells.csv`), not a logic change — the identity-check logic itself is unchanged and covered by
@@ -170,5 +170,5 @@ until Step 1's output file exists and is verified) rather than one combined job:
 different resource profiles (Step 1 is I/O-heavy with modest CPU/memory needs; Step 2 is
 compute-heavy on a small bounded input) and separating them means a Step 2 failure does not
 require re-running Step 1's 72 GB scan. If authorized, **each needs its own per-job
-authorization** per `CLAUDE.md`, requested separately (Step 2 only after Step 1's output and
+authorization** per `DEVELOPMENT.md`, requested separately (Step 2 only after Step 1's output and
 acceptance checks are confirmed, not pre-authorized speculatively).

@@ -4,6 +4,9 @@
 //! it starts Xvfb, a virtual one, and offers to install it when it is missing. The rules come from
 //! `.context/decisions/headless-cli-linux-only.md`: ask on a terminal, install without asking only
 //! with `--install-xvfb`, and never wait for an answer no one can give.
+//!
+//! The two halves run in different processes: the command, which has the terminal to ask on,
+//! installs Xvfb ([`ensure_installed`]); the background Liatir it starts runs it ([`start_display`]).
 
 use std::io::{BufRead, BufReader, IsTerminal, Write};
 use std::path::{Path, PathBuf};
@@ -29,36 +32,43 @@ const INSTALLERS: &[Installer] = &[
     Installer { program: "pacman", refresh: None, install: &["-S", "--noconfirm", "xorg-server-xvfb"] },
 ];
 
-/// Leaves an existing display alone. Otherwise starts Xvfb, installing it first when allowed, and
+fn has_display() -> bool {
+    ["DISPLAY", "WAYLAND_DISPLAY"]
+        .iter()
+        .any(|name| std::env::var_os(name).is_some_and(|value| !value.is_empty()))
+}
+
+/// With no display, makes sure Xvfb is installed, installing it when allowed. The error is the
+/// message for the terminal.
+pub fn ensure_installed(install_xvfb: bool) -> Result<(), String> {
+    if has_display() || find_program("Xvfb").is_some() {
+        return Ok(());
+    }
+    install(install_xvfb)?;
+    find_program("Xvfb").map(|_| ()).ok_or_else(|| "Xvfb was installed but cannot be found on PATH.".into())
+}
+
+/// Leaves an existing display alone. Otherwise starts Xvfb, which [`ensure_installed`] provided, and
 /// points this process at it. The error is the message for the terminal.
 ///
 /// Call it before any thread starts: it sets environment variables.
-pub fn ensure_display(install_xvfb: bool) -> Result<(), String> {
-    let has_display = ["DISPLAY", "WAYLAND_DISPLAY"]
-        .iter()
-        .any(|name| std::env::var_os(name).is_some_and(|value| !value.is_empty()));
-    if has_display {
+pub fn start_display() -> Result<(), String> {
+    if has_display() {
         return Ok(());
     }
-    let xvfb = match find_program("Xvfb") {
-        Some(path) => path,
-        None => {
-            install(install_xvfb)?;
-            find_program("Xvfb").ok_or("Xvfb was installed but cannot be found on PATH.")?
-        }
-    };
+    let xvfb = find_program("Xvfb").ok_or("Liatir needs a display, and Xvfb, which provides one, is not installed.")?;
     std::env::set_var("DISPLAY", format!(":{}", start(&xvfb)?));
     for (name, value) in XVFB_ENVIRONMENT {
         if std::env::var_os(name).is_none() {
             std::env::set_var(name, value);
         }
     }
-    // With no session bus, as under cron, GLib starts one for this display on every run, which
-    // outlived the run while Xvfb ran with `-terminate` (see `start`). Nothing a command does talks
-    // to other programs over D-Bus; an address that cannot be reached makes GLib start none.
-    if !session_bus_reachable() {
-        std::env::set_var("DBUS_SESSION_BUS_ADDRESS", "disabled:");
-    }
+    // Nothing a command does talks to other programs over D-Bus, but GTK does as it starts: it waits
+    // half a minute for services of a desktop, which a server may have and fail to start. And with no
+    // session bus, as under cron, GLib starts one for this display on every run, which outlived the
+    // run while Xvfb ran with `-terminate` (see `start`). An address that cannot be reached prevents
+    // both.
+    std::env::set_var("DBUS_SESSION_BUS_ADDRESS", "disabled:");
     Ok(())
 }
 
@@ -77,13 +87,6 @@ const XVFB_ENVIRONMENT: &[(&str, &str)] = &[
     // virtual display; it only adds warnings.
     ("NO_AT_BRIDGE", "1"),
 ];
-
-/// Whether GLib finds a session bus without starting one: the address it is given, or the
-/// per-user bus systemd provides.
-fn session_bus_reachable() -> bool {
-    std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_some_and(|address| !address.is_empty())
-        || std::env::var_os("XDG_RUNTIME_DIR").is_some_and(|dir| Path::new(&dir).join("bus").exists())
-}
 
 fn install(allowed: bool) -> Result<(), String> {
     let installer = INSTALLERS.iter().find(|installer| find_program(installer.program).is_some());

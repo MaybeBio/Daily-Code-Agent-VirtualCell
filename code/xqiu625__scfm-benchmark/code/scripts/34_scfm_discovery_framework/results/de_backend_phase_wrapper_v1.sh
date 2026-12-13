@@ -34,7 +34,7 @@ set -euo pipefail
 ENV_PREFIX="/rhome/xinruqiu/bigdata/.conda/envs/302006_de_backend_v1"
 PROJECT_ROOT="/bigdata/godziklab/shared/Xinru/302006"
 TIMESTAMP="$(date +%Y%m%d_%H%M%S)"  # measured at actual execution time, never invented
-OUT_DIR="${PROJECT_ROOT}/06_LOGS/gate2_capture_scoring/claude_de_backend_v1_${TIMESTAMP}"
+OUT_DIR="${PROJECT_ROOT}/06_LOGS/gate2_capture_scoring/de_backend_v1_${TIMESTAMP}"
 RESULTS_DIR="${REPO_CHECKOUT_DIR}/scripts/34_scfm_discovery_framework/results"
 LOCK_FILE="${OUT_DIR}/de_backend_requirements.lock.txt"
 TEST_LOCK_FILE="${OUT_DIR}/de_backend_test_tooling.lock.txt"

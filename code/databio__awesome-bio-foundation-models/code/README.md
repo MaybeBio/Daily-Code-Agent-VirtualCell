@@ -14,6 +14,7 @@ A collection of large-scale pretrained models built specifically for biological 
 - [Evo 2](https://github.com/ArcInstitute/evo2): genome modeling and design across all domains of life
 - [GENA-LM](https://github.com/AIRI-Institute/GENA_LM): open-source foundation models trained on human genome sequences using byte-pair encoding
 - [GENERator](https://github.com/GenerTeam/GENERator): long-context generative genomic foundation model trained on RefSeq DNA sequences for sequence generation and understanding
+- [Genos](https://github.com/BGI-HangzhouAI/Genos): human genome foundation model in 1.2B and 10B parameter versions with up to 1 million base pairs of context
 - [GenSLMs](https://github.com/ramanathanlab/genslm): genome-scale language models trained on microbial genomes
 - [gLM2](https://github.com/TattaBio/gLM2): mixed-modality genomic language model over the OMG corpus
 - [GPN](https://github.com/songlab-cal/gpn): genomic pretrained network, including the multiple-alignment GPN-MSA variant
@@ -65,6 +66,7 @@ A collection of large-scale pretrained models built specifically for biological 
 
 ## RNA models
 
+- [CodonFM](https://github.com/NVIDIA-BioNeMo/CodonFM): codon-level mRNA encoder family (80M to 5B parameters) pretrained on over 130 million protein-coding sequences from over 22,000 species
 - [Orthrus](https://github.com/bowang-lab/Orthrus): contrastive mature RNA model for functional property prediction
 - [RhoFold](https://github.com/ml4bio/RhoFold): language-model-based RNA 3D structure prediction
 - [RIBOSPAN](https://github.com/GAIR-NLP/RIBOSPAN-FM): 1.6B-parameter long-context RNA foundation model natively pretrained on full transcripts up to 10,240 nt

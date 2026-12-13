@@ -2,7 +2,7 @@
 
 **Project:** 302006 - COVID Disease State Prediction Using Foundation Models
 **Date:** January 9, 2026
-**Author:** Claude Code Assistant
+**Author:** Research Team
 
 ---
 
@@ -342,5 +342,5 @@ Job 22152793 (Geneformer): Completed in 2m 26s - Binary: 0.7817, 3-class: 0.7927
 
 ---
 
-**Report prepared by Claude Code Assistant**
+**Report prepared by Research Team**
 **Project 302006 - Godzik Lab, UC Riverside**

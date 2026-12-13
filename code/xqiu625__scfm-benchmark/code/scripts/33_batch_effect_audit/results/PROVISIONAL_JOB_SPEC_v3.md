@@ -1,6 +1,6 @@
 # Provisional batch-effect diagnostic job — specification for approval (v3)
 
-**Status: specification only. No SLURM job has been submitted.** Per `CLAUDE.md`: "No SLURM
+**Status: specification only. No SLURM job has been submitted.** Per `DEVELOPMENT.md`: "No SLURM
 submission without explicit authorization, per job." v2 of this spec
 (`PROVISIONAL_JOB_SPEC_v2.md`, kept for the audit trail, not deleted) had a real defect a
 2026-10-09 review found: its own Step 2 command's `--population-stage` value
@@ -186,7 +186,7 @@ Three further problems found and fixed, each confirmed against the real code/dep
   (one skip is environment-only — this scratch deployment is not a git checkout, so the
   git-verified-identity positive test correctly does not apply here; the other is the two-process
   CLI race test skipping itself when the HPCC login node's own resource limits killed one
-  competitor by signal before the race was fairly contested — CLAUDE.md's own documented stance
+  competitor by signal before the race was fairly contested — DEVELOPMENT.md's own documented stance
   that such an exit code is "a fact about the probe, not about the code". The same test **has**
   been observed to pass cleanly this round, confirming the mechanism works when both competitors
   get to run; the lighter two-thread race test against the ownership primitive itself, which does

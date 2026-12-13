@@ -1,0 +1,82 @@
+# =============================================================================
+# Tokenization Pipeline Configuration — config/tokenize.yaml
+# =============================================================================
+
+data:
+  # "single-cell" (barcodes/features/matrix) or "loom"
+  input_type: "single-cell"
+
+  # Study root: /data/ExperimentName/ with subfolders Time-Condition-Replicate/*.gz
+  # (or /data/ for multiple ExperimentName children). See data_input_layout.py.
+  input_dir: "/app/data/smoke_mouse/"
+
+  # Intermediate directory for .loom files if starting from single-cell
+  loom_temp_dir: "/app/data/smoke_mouse/loom_files/"
+
+  # Final tokenized dataset output
+  output_dir: "/app/data/smoke_mouse/tokenized_dataset/"
+  output_prefix: "smoke_mouse"
+
+species:
+  model_organism: mouse
+  model: mouse_geneformer
+  mouse_variant: base
+  human_variant: v2_104m
+
+tokenizer:
+  # Standalone tokenize defaults; E2E pipeline overrides via config/pipeline.yaml runtime.*
+  nproc: 16
+  max_cells: 300000  # cells per output shard ({prefix}_0, _1, …); large studies can need 32GB+ RAM at default
+  # Pre-tokenize ortholog summary (JSON + TSV). Defaults true whenever ortholog conversion applies.
+  # report_conversion: false
+  # Ortholog loss gate (Pass/Warn/Block). Defaults on when ortholog_audit is set and conversion applies.
+  # ortholog_loss_gate: true
+  # ortholog_audit: /path/to/analysis_manifest.yaml
+  # ortholog_approval_record: null
+  # Pre-ISP expression-matrix cell-type annotation (scanpy score_genes + curated panels).
+  # Writes cell_type / tissue / celltype_score / celltype_margin / celltype_core_hits /
+  # celltype_runner_up / celltype_doublet_flag / celltype_state / celltype_confidence /
+  # celltype_annotator onto loom → HF dataset.
+  # ISP UMAP postprocess (prefer_metadata_celltype: auto) uses these when present.
+  celltype_annotation:
+    enabled: true
+    # panel: null  # default: geneformer/dicts/celltype_panels/isp_expression_v2.json
+    # min_score: null
+    # min_margin: null
+  # Map metadata from loom column attributes to dataset columns
+  custom_attr_name_dict:
+    time: "time"
+    genotype: "genotype"
+    replicate: "replicate"
+    state: "state"
+    sample_id: "sample_id"
+    cell_type: "cell_type"
+    tissue: "tissue"
+    celltype_score: "celltype_score"
+    celltype_margin: "celltype_margin"
+    celltype_core_hits: "celltype_core_hits"
+    celltype_runner_up: "celltype_runner_up"
+    celltype_doublet_flag: "celltype_doublet_flag"
+    celltype_state: "celltype_state"
+    celltype_confidence: "celltype_confidence"
+    celltype_annotator: "celltype_annotator"
+
+# Settings for single-cell (barcodes/features/matrix) format
+single_cell_settings:
+  # If true, and no metadata manifest is present, fill time / genotype / state /
+  # replicate / sample_id by splitting the sample folder name on hyphens.
+  extract_metadata_from_path: true
+  # Optional TSV (QIIME2-style). When set, or when metadata.tsv, sample-metadata.tsv,
+  # or manifest.tsv sits in the study root, cell metadata comes from that file
+  # instead of the folder name. Required columns: sample-id, state, species.
+  # An older manifest with a disease column and no state column is read as state.
+  # Further columns are kept. species must match species.model_organism.
+  # Template: metadata.tsv.example in the repository root.
+  # metadata_manifest: /app/data/Somatoid/metadata.tsv
+
+# Provenance and reproducibility settings
+provenance:
+  # Whether to compute content fingerprints of input data
+  enable_input_fingerprint: true
+  # If true, use fast metadata-based fingerprinting for large datasets
+  fingerprint_fast: true

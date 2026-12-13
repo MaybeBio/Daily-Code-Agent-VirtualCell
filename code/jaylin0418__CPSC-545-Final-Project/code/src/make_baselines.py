@@ -1,7 +1,7 @@
 """Non-foundation-model baselines: log-normalised HVGs (HVG-2000), their first 50 PCs (PCA-50) and an scVI latent.
 
-Everything is fitted on the training split only (donors P1-P6) and then applied to all
-cells, so the held-out donors are as unseen for the baselines as for the probes.
+Everything is fitted on the training cells only (blood: donors P1-P6; bone marrow: sites 1-3) and then applied to all
+cells, so the held-out donors and site are as unseen for the baselines as for the probes.
 Saves emb/base_<name>.npy with shape (cells, dim).
 """
 import argparse

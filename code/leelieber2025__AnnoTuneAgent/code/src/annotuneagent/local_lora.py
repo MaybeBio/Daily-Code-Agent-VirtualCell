@@ -12,19 +12,23 @@ from __future__ import annotations
 
 import getpass
 import json
+import logging
 import os
 import re
 import shutil
 import stat
 import subprocess
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-_TASKS = ("name", "ml")
+logger = logging.getLogger(__name__)
+
+_TASKS = ("name",)
 # One private directory per user, so two users never share a state file or a log.
 # os.getuid does not exist on Windows. The package must still import there.
 _USER = str(os.getuid()) if hasattr(os, "getuid") else getpass.getuser()
@@ -36,12 +40,13 @@ _RUN_DIR = (
 _STATE = _RUN_DIR / "llama-server.json"
 _LOG = _RUN_DIR / "llama-server.log"
 _DEFAULT_SERVICE = "http://127.0.0.1:8080"
-# A long ML sample on a P1000 can take about two minutes. Health probes stay short.
+# A long completion on a P1000 can take about two minutes. Health probes stay short.
 _DEFAULT_TIMEOUT = 600
 _SERVER: dict | None = None
 _ADAPTER_IDS: dict[str, dict[str, int]] = {}
-_LAST: dict = {}
+_LAST = threading.local()
 _TOKENIZERS: dict = {}
+_TOKENIZER_LOCK = threading.Lock()
 
 
 class _Running:
@@ -57,7 +62,9 @@ class _Running:
         deadline = None if timeout is None else time.time() + timeout
         while _alive(self.pid):
             if deadline is not None and time.time() > deadline:
-                raise subprocess.TimeoutExpired(cmd="llama-server", timeout=timeout)
+                raise subprocess.TimeoutExpired(
+                    cmd="llama-server", timeout=0.0 if timeout is None else timeout
+                )
             time.sleep(0.2)
         return 0
 
@@ -73,7 +80,7 @@ class _Remote:
         return None if _probe(self.url) is not None else 1
 
     def wait(self, timeout: float | None = None) -> int:
-        raise subprocess.TimeoutExpired(cmd=self.url, timeout=timeout)
+        raise subprocess.TimeoutExpired(cmd=self.url, timeout=0.0 if timeout is None else timeout)
 
 
 def _alive(pid: int) -> bool:
@@ -99,7 +106,7 @@ def _windows_alive(pid: int) -> bool:
     import ctypes
     from ctypes import wintypes
 
-    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
     kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
     kernel.OpenProcess.restype = wintypes.HANDLE
     kernel.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
@@ -109,11 +116,11 @@ def _windows_alive(pid: int) -> bool:
     handle = kernel.OpenProcess(0x1000, False, pid)
     if not handle:
         # Access denied means the process exists and this user cannot query it.
-        return ctypes.get_last_error() == 5
+        return ctypes.get_last_error() == 5  # type: ignore[attr-defined]
     try:
         code = wintypes.DWORD()
         if not kernel.GetExitCodeProcess(handle, ctypes.byref(code)):
-            return ctypes.get_last_error() == 5
+            return ctypes.get_last_error() == 5  # type: ignore[attr-defined]
         return int(code.value) == 259
     finally:
         kernel.CloseHandle(handle)
@@ -127,18 +134,14 @@ class SequenceTooLong(RuntimeError):
 
 
 def scales_for(task: str, ids: dict[str, int] | None = None) -> list[dict[str, float]]:
-    """Enable one adapter. The other stays at scale 0 for this request.
+    """Enable the ``name`` adapter for this request.
 
-    ``ids`` maps ``name`` and ``ml`` to the server's adapter ids. The default
-    is the load order: name is 0 and ml is 1.
+    ``ids`` maps ``name`` to the server's adapter id. The default is 0.
     """
     if task not in _TASKS:
         raise ValueError(f"unknown task {task}")
-    chosen = ids or {name: index for index, name in enumerate(_TASKS)}
-    return sorted(
-        ({"id": int(chosen[name]), "scale": 1.0 if name == task else 0.0} for name in _TASKS),
-        key=lambda item: item["id"],
-    )
+    chosen = ids or {"name": 0}
+    return [{"id": int(chosen[task]), "scale": 1.0}]
 
 
 def _auth_headers() -> dict[str, str]:
@@ -148,24 +151,25 @@ def _auth_headers() -> dict[str, str]:
 
 
 def _adapter_ids(url: str) -> dict[str, int]:
-    """Adapter ids on a server this process did not start.
+    """Adapter id on a server this process did not start.
 
-    ``/lora-adapters`` lists each adapter's file. When exactly one file name
-    has the token ``name`` and exactly one has ``ml``, those ids are used, so
-    a server loaded with ``--lora ml.gguf,name.gguf`` is not called with the
-    adapters swapped. Otherwise this request uses the load order, name 0 and
-    ml 1. Only a successful parse is cached. A failed read, or a list that
-    does not name both adapters, is asked again on the next request.
+    Reads ``/lora-adapters`` and finds the adapter whose filename contains the
+    token ``name`` (or the single loaded adapter). An empty adapter list means
+    a merged GGUF with no LoRA, cached as ``{}``. A missing or ambiguous list
+    is not cached and falls back to ``{"name": 0}``.
     """
     url = _base_url(url)
     cached = _ADAPTER_IDS.get(url)
     if cached is not None:
         return cached
-    ids = {name: index for index, name in enumerate(_TASKS)}
     listed = _get_json(url, "/lora-adapters")
     if not isinstance(listed, list):
-        return ids
-    found: dict[str, list[int]] = {}
+        return {"name": 0}
+    if not listed:
+        _ADAPTER_IDS[url] = {}
+        return {}
+    found: list[int] = []
+    all_ids: list[int] = []
     for item in listed:
         if not isinstance(item, dict) or "id" not in item:
             continue
@@ -173,22 +177,24 @@ def _adapter_ids(url: str) -> dict[str, int]:
             index = int(item["id"])
         except (TypeError, ValueError):
             continue
+        all_ids.append(index)
         filename = re.split(r"[\\/]", str(item.get("path") or ""))[-1].lower()
         tokens = set(re.split(r"[^a-z0-9]+", filename))
-        for task in _TASKS:
-            if task in tokens:
-                found.setdefault(task, []).append(index)
-    if not all(len(found.get(task, [])) == 1 for task in _TASKS):
+        if "name" in tokens:
+            found.append(index)
+    if len(found) == 1:
+        ids = {"name": found[0]}
+        _ADAPTER_IDS[url] = ids
         return ids
-    if found["name"][0] == found["ml"][0]:
+    if len(all_ids) == 1:
+        ids = {"name": all_ids[0]}
+        _ADAPTER_IDS[url] = ids
         return ids
-    ids = {task: found[task][0] for task in _TASKS}
-    _ADAPTER_IDS[url] = ids
-    return ids
+    return {"name": 0}
 
 
 def last_call() -> dict:
-    return dict(_LAST)
+    return dict(getattr(_LAST, "value", {}))
 
 
 def packaged_tokenizer() -> str:
@@ -236,7 +242,7 @@ def attach(url: str | None = None, *, tokenizer: str | None = None) -> str:
     return target
 
 
-# ML prompts reach about 8000 tokens. The reply also uses this window.
+# Default llama-server context window.
 CONTEXT = 10240
 
 
@@ -258,14 +264,15 @@ def open_adapters(
     tasks = [name for name in _TASKS if adapters.get(name)]
     paths = {name: str(Path(adapters[name]).resolve()) for name in tasks}
     base = str(Path(gguf).resolve())
-    if _server_live() and _SERVER.get("url") == target:
-        loaded = _SERVER
+    if _server_live() and _SERVER is not None and _SERVER.get("url") == target:
+        loaded: dict | None = _SERVER
         if not _SERVER.get("owned"):
             loaded = _described_server(target)
             if loaded is None:
                 raise RuntimeError(
                     f"server at {target} is already running but its GGUF and adapters cannot be verified"
                 )
+        assert loaded is not None
         _require_matching_model(loaded, base, paths, ctx)
         if not _SERVER.get("owned"):
             _SERVER["gguf"] = str(loaded.get("gguf") or "")
@@ -274,7 +281,7 @@ def open_adapters(
         if _SERVER["tokenizer"] != tokenizer:
             raise RuntimeError("server already uses a different tokenizer")
         return
-    if _server_live() and _SERVER.get("owned"):
+    if _server_live() and _SERVER is not None and _SERVER.get("owned"):
         raise RuntimeError(
             f"this process already started {_SERVER['url']}; release() before using {target}"
         )
@@ -301,14 +308,23 @@ def open_adapters(
             ",".join(paths[name] for name in tasks),
             "--lora-init-without-apply",
         ]
+    raw_workers = os.environ.get("ANNOTUNE_MODEL_WORKERS", "1").strip()
+    try:
+        slots = max(1, int(raw_workers))
+    except ValueError:
+        slots = 1
+    total_ctx = ctx * slots if slots > 1 else ctx
     command += [
         "-c",
-        str(ctx),
+        str(total_ctx),
         "-ngl",
         "99",
         "-np",
-        "1",
-        "--no-cont-batching",
+        str(slots),
+    ]
+    if slots == 1:
+        command.append("--no-cont-batching")
+    command += [
         "--no-cache-prompt",
         "--slot-prompt-similarity",
         "0",
@@ -345,11 +361,19 @@ def open_adapters(
     _write_state()
 
 
-def complete(task: str, system: str, payload: dict | str, *, maxlen: int) -> str:
+def complete(
+    task: str,
+    system: str,
+    payload: dict | str,
+    *,
+    maxlen: int,
+    grammar: str | None = None,
+    n_probs: int = 0,
+) -> str:
     """Run one greedy request with only ``task`` applied."""
     if task not in _TASKS:
         raise ValueError(f"unknown task {task}")
-    if not _server_live():
+    if not _server_live() or _SERVER is None:
         raise RuntimeError("shared base is not loaded")
     from .decide import user_text
 
@@ -359,10 +383,14 @@ def complete(task: str, system: str, payload: dict | str, *, maxlen: int) -> str
     if tokens + 32 > maxlen:
         raise SequenceTooLong(tokens, maxlen)
     runtime = _SERVER
+    probs = None
     if runtime.get("mode") == "chat":
         from .decide import post_chat
 
-        text = str(post_chat(runtime["url"], system, payload, request_timeout(), task=task)).strip()
+        text, probs = post_chat(
+            runtime["url"], system, payload, request_timeout(), task=task, with_probs=n_probs > 0
+        )
+        text = str(text).strip()
         scales: list[dict[str, float]] = []
         evaluated = None
         predicted = None
@@ -372,14 +400,16 @@ def complete(task: str, system: str, payload: dict | str, *, maxlen: int) -> str
             scales = scales_for(task, ids)
         else:
             scales = []
-        text, evaluated, predicted = _completion(runtime["url"], prompt, scales)
-    global _LAST
-    _LAST = {
+        text, evaluated, predicted, probs = _completion(
+            runtime["url"], prompt, scales, grammar=grammar, n_probs=n_probs
+        )
+    _LAST.value = {
         "task": task,
         "lora": scales,
         "tokens": tokens,
         "tokens_evaluated": evaluated,
         "tokens_predicted": predicted,
+        "completion_probabilities": probs,
     }
     return text
 
@@ -393,8 +423,10 @@ def complete_url(
     maxlen: int,
     timeout: float | None = None,
     tokenizer: str | None = None,
+    grammar: str | None = None,
+    n_probs: int = 0,
 ) -> str:
-    """One greedy ``/completion``. ``task`` is enabled and the other adapter is off."""
+    """One greedy ``/completion`` with the ``name`` adapter enabled."""
     if task not in _TASKS:
         raise ValueError(f"unknown task {task}")
     from .decide import user_text
@@ -405,22 +437,25 @@ def complete_url(
     tokens = prompt_tokens(prompt, tokenizer)
     if tokens + 32 > maxlen:
         raise SequenceTooLong(tokens, maxlen)
-    scales = scales_for(task, _adapter_ids(url))
-    text, evaluated, predicted = _completion(url, prompt, scales, timeout=timeout)
-    global _LAST
-    _LAST = {
+    adapter_map = _adapter_ids(url)
+    scales = scales_for(task, adapter_map) if adapter_map else []
+    text, evaluated, predicted, probs = _completion(
+        url, prompt, scales, timeout=timeout, grammar=grammar, n_probs=n_probs
+    )
+    _LAST.value = {
         "task": task,
         "lora": scales,
         "tokens": tokens,
         "tokens_evaluated": evaluated,
         "tokens_predicted": predicted,
+        "completion_probabilities": probs,
     }
     return text
 
 
 def local_server() -> str | None:
     """Base URL of a loaded server. None when nothing is running."""
-    if _server_live():
+    if _server_live() and _SERVER is not None:
         return str(_SERVER.get("url") or "")
     record = _read_state()
     if record is not None and _alive(int(record.get("pid", -1))):
@@ -601,7 +636,7 @@ def _use_existing(
         _connect_described(loaded, tokenizer)
     else:
         _connect_remote(url, tokenizer, mode)
-    print(f"server already loaded at {url}; not loading again", flush=True)
+    logger.info("server already loaded at %s; not loading again", url)
     return True
 
 
@@ -719,12 +754,10 @@ def _described_server(url: str) -> dict | None:
         ordered.append((index, str(item.get("path") or "")))
     ordered.sort()
     indexes = [index for index, _path in ordered]
-    if not gguf or indexes not in ([], [0], [0, 1]):
+    if not gguf or indexes not in ([], [0]):
         return None
     if not indexes:
         found = {}
-    elif indexes == [0, 1]:
-        found = dict(zip(_TASKS, (path for _index, path in ordered), strict=True))
     else:
         filename = re.split(r"[\\/]", ordered[0][1])[-1].lower()
         tokens = set(re.split(r"[^a-z0-9]+", filename))
@@ -770,14 +803,8 @@ def _loaded_servers() -> list[dict]:
         url = f"http://{host}:{port}"
         if not _health_ok(url):
             continue
-        # "--lora a,b" and "--lora a --lora b" load adapters in that order.
-        # One file is the name adapter. Two files are name then ML.
         names = [part for value in _all_args(argv, "--lora") for part in value.split(",") if part]
-        if len(names) == 2:
-            adapters = dict(zip(_TASKS, names, strict=True))
-        elif len(names) == 1 and "name" in set(
-            re.split(r"[^a-z0-9]+", Path(names[0]).name.lower())
-        ):
+        if len(names) == 1 and "name" in set(re.split(r"[^a-z0-9]+", Path(names[0]).name.lower())):
             adapters = {"name": names[0]}
         else:
             adapters = {}
@@ -927,11 +954,15 @@ def runtime_tokenizer() -> str | None:
 def load_tokenizer(path: str | None = None):
     key = _tokenizer_dir(path)
     tok = _TOKENIZERS.get(key)
-    if tok is None:
-        from transformers import AutoTokenizer
+    if tok is not None:
+        return tok
+    with _TOKENIZER_LOCK:
+        tok = _TOKENIZERS.get(key)
+        if tok is None:
+            from transformers import AutoTokenizer
 
-        tok = AutoTokenizer.from_pretrained(key)
-        _TOKENIZERS[key] = tok
+            tok = AutoTokenizer.from_pretrained(key)
+            _TOKENIZERS[key] = tok
     return tok
 
 
@@ -950,27 +981,38 @@ def prompt_tokens(prompt: str, tokenizer: str | None = None) -> int:
 
 
 def _completion(
-    url: str, prompt: str, scales: list[dict[str, float]], timeout: float | None = None
-) -> tuple[str, object, object]:
-    raw = _post_url(
-        url,
-        "/completion",
-        {
-            "prompt": prompt,
-            "n_predict": 32,
-            "temperature": 0,
-            "top_k": 1,
-            "top_p": 1,
-            "min_p": 0,
-            "cache_prompt": False,
-            **({"lora": scales} if scales else {}),
-        },
-        timeout=timeout,
-    )
+    url: str,
+    prompt: str,
+    scales: list[dict[str, float]],
+    timeout: float | None = None,
+    *,
+    grammar: str | None = None,
+    n_probs: int = 0,
+) -> tuple[str, object, object, object]:
+    body: dict[str, object] = {
+        "prompt": prompt,
+        "n_predict": 64,
+        "temperature": 0,
+        "top_k": 1,
+        "top_p": 1,
+        "min_p": 0,
+        "cache_prompt": False,
+        **({"lora": scales} if scales else {}),
+    }
+    if grammar:
+        body["grammar"] = grammar
+    if n_probs > 0:
+        body["n_probs"] = int(n_probs)
+    raw = _post_url(url, "/completion", body, timeout=timeout)
     text = str(raw.get("content") or "").strip()
     if not text:
         raise RuntimeError("llama-server reply has no content")
-    return text, raw.get("tokens_evaluated"), raw.get("tokens_predicted")
+    return (
+        text,
+        raw.get("tokens_evaluated"),
+        raw.get("tokens_predicted"),
+        raw.get("completion_probabilities"),
+    )
 
 
 def _post_url(url: str, path: str, payload: dict, timeout: float | None = None) -> dict:

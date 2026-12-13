@@ -1,0 +1,163 @@
+---
+title: "The CompBioBench question catalog"
+author: "Vince Carey with Claude Code"
+package: CBBBioc
+output:
+  BiocStyle::html_document
+vignette: >
+  %\VignetteIndexEntry{The CompBioBench question catalog}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+```
+
+# Background
+
+[CompBioBench](https://github.com/genentech/compbiobench-runner) is a
+benchmark, developed at Genentech.  It supports evaluation of LLM coding agents
+(Claude Code, Codex, ...) on computational biology tasks. A fork,
+[vjcitn/compbiobench-runner](https://github.com/vjcitn/compbiobench-runner),
+adds a `PiProvider` harness so that the question set can also drive the
+[Pi](https://pi.dev) coding agent (`@earendil-works/pi-coding-agent`)
+against locally-served models (e.g. Ollama's `gpt-oss:20b`, or a
+Qwen3.6-35B-A3B model served via llama.cpp); `CBBBioc::cbb_run_question()`
+mirrors that provider's `--mode json` invocation and output parsing.
+
+```{r lib}
+library(CBBBioc)
+library(DT)
+data(v1qs)
+```
+
+The CBBBioc package includes a snapshot of questions and their
+classification into scientific subcategories of computational biology.
+Each question combines a domain with a question style.
+We tabulate domain/style combinations in the snapshot:
+
+```{r domstyle}
+knitr::kable(as.data.frame.matrix(
+  table(Domain = v1qs$domain, Style = v1qs$question_style)
+))
+```
+
+A question may reference one or more data files that the
+agent can retrieve from cloud storage in order to work on
+the solution.  A python module (`run_benchmark.py`) from Genentech's `compbiobench-runner` [repository](https://github.com/genentech/compbiobench-runner)
+drives an agent through each question in an isolated conda environment and
+records the agent's answer, reasoning trace, and token/cost usage.
+
+`CBBBioc` packages the question metadata for each benchmark as a data
+element in `v1qs`.  The package also provides `cbb_url()` to resolve each referenced file to its
+location in cloud storage, and provides `cbb_setup_workspace()` to stage a
+`workspace/` + `prompt.md` folder for a question exactly as
+`compbiobench-runner` would. 
+so that the question set can be explored, and
+individual questions worked, from R. See the
+`vignette("setup_workspace")` vignette.
+
+This vignette is a narrative, browsable tour of the question catalog
+itself.
+
+# The question data
+
+Each row of `v1qs` is one benchmark question:
+
+```{r cols}
+colnames(v1qs)
+```
+
+- **question_id** -- a short, stable identifier (e.g. `r v1qs$question_id[1]`)
+- **domain** / **question_style** / **skills_tested** -- how the question is
+  categorized (domain area, task shape, skills exercised)
+- **question** -- the task as posed to the agent
+- **file_paths** -- comma-separated input file name(s), if any; resolved via
+  `cbb_url()` and fetched into a workspace by `cbb_setup_workspace()`
+- **internet_required** / **gpu_preferred** -- hints about what the
+  answering agent may need access to
+
+# Coverage by domain
+
+```{r domtab}
+dom_summary = do.call(rbind, lapply(sort(unique(v1qs$domain)), function(d) {
+  sub = v1qs[v1qs$domain == d, ]
+  exts = unique(unlist(lapply(
+    strsplit(sub$file_paths[sub$file_paths != ""], ", "),
+    function(z) tools::file_ext(gsub(" ", "", z))
+  )))
+  exts = exts[exts != ""]
+  ex_q = sub$question[1]
+  data.frame(
+    Domain = d,
+    Freq = nrow(sub),
+    `File types used` = if (length(exts)) paste(sort(exts), collapse = ", ") else "(none)",
+    `Example question` = ex_q,
+    check.names = FALSE
+  )
+}))
+knitr::kable(dom_summary, row.names = FALSE)
+```
+
+```{r filetab}
+has_files = sum(v1qs$file_paths != "")
+```
+
+`r nrow(v1qs)` questions are cataloged in total; `r has_files` of them
+(`r round(100 * has_files / nrow(v1qs))`%) have one or more associated
+input files.
+
+# Browsing the full catalog
+
+The table below is interactive: use the column filters to narrow by
+domain or question style, search across question text, and sort columns.
+
+```{r dt, echo=FALSE}
+tbl = v1qs[, c("question_id", "domain", "question_style", "curator_name",
+               "skills_tested", "question", "internet_required",
+               "gpu_preferred", "file_paths")]
+datatable(
+  tbl,
+  rownames = FALSE,
+  filter = "top",
+  extensions = "Buttons",
+  options = list(
+    pageLength = 15,
+    lengthMenu = c(10, 15, 25, 50, 100),
+    scrollX = TRUE,
+    dom = "Blfrtip",
+    buttons = c("copy", "csv")
+  )
+)
+```
+
+# From browsing to staging
+
+Once a question of interest is identified -- say
+`r v1qs$question_id[1]` -- `cbb_setup_workspace()` creates a folder an
+agent (or a person) can work from directly:
+
+```{r example, eval=FALSE}
+ws = cbb_setup_workspace(v1qs$question_id[1])
+ws$workspace_dir  # cd here
+cat(ws$prompt)    # what to ask the agent
+```
+
+See `vignette("setup_workspace")` for a fuller walk-through, including
+the `r Biocpkg("BiocFileCache")`-backed download caching used when a
+question's files need to be fetched from cloud storage.
+
+# References
+
+- CompBioBench runner: <https://github.com/genentech/compbiobench-runner>
+- CompBioBench runner fork with `PiProvider` (Pi harness for locally-served
+  models): <https://github.com/vjcitn/compbiobench-runner>
+- Pi coding agent: <https://pi.dev>
+- `CBBBioc` source: <https://github.com/vjcitn/CBBBioc>
+
+# Session info
+
+```{r sessionInfo}
+sessionInfo()
+```

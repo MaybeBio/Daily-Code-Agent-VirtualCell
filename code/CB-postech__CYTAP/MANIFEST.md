@@ -1,11 +1,11 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/CB-postech/CYTAP
-- 快照日期: 2026-11-29
-- 快照 commit: [`d981bd74c2da`](https://github.com/CB-postech/CYTAP/commit/d981bd74c2da7bffc0be91cc87f0df7bbb4f9b5a)
+- 快照日期: 2026-12-13
+- 快照 commit: [`4301dd83d4b9`](https://github.com/CB-postech/CYTAP/commit/4301dd83d4b9a1b8a5ee9df12691d1fe744fd199)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (20 个文件, 579.5 KB)
+## 保留 (20 个文件, 579.6 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
@@ -14,7 +14,7 @@
 | README | 1 | 2.8 KB |
 | 构建/配置 | 1 | 844 B |
 
-按后缀: `.ipynb` 1 (464.8 KB)、`.py` 15 (107.8 KB)、`.md` 2 (4.9 KB)、`无后缀` 1 (1.2 KB)、`pyproject.toml` 1 (844 B)
+按后缀: `.ipynb` 1 (464.8 KB)、`.py` 15 (107.8 KB)、`.md` 2 (5.0 KB)、`无后缀` 1 (1.2 KB)、`pyproject.toml` 1 (844 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

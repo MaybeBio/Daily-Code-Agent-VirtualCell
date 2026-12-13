@@ -1,0 +1,107 @@
+name: process_datasets
+namespace: workflows
+
+argument_groups:
+  - name: Inputs
+    arguments:
+      - name: "--input"
+        __merge__: /src/api/file_common_dataset.yaml
+        required: true
+        direction: input
+  - name: Sample labels
+    description: |
+      Unlike cell types, the sample-level variable to evaluate differs between datasets,
+      so it is set per dataset and passed on to `data_processors/process_dataset`.
+    arguments:
+      - name: "--obs_sample"
+        type: string
+        description: "Which .obs column holds the sample each cell belongs to."
+        default: "batch"
+      - name: "--obs_label"
+        type: string
+        description: "Which .obs column holds the sample-level label. Either this or `--random_label` is required."
+        required: false
+      - name: "--random_label"
+        type: boolean
+        description: "Use a random placeholder label instead, only for testing the pipeline."
+        default: false
+      - name: "--obs_technical"
+        type: string
+        multiple: true
+        description: "The .obs columns with technical variables of the samples, for the batch mixing metric."
+        default: [assay, dataset_id]
+      - name: "--obs_donor"
+        type: string
+        description: "The .obs column with the donor of each sample."
+        default: donor_id
+      - name: "--obs_outcomes"
+        type: string
+        multiple: true
+        description: |
+          Other sample-level variables than the label, as `name:type[:spec]` (binary,
+          nominal, continuous, ordinal with `G1<G2<G3`, or survival with
+          `time_column,event_column`), for the covariates metric, the probes and the
+          `clinical_variables` control.
+        required: false
+      - name: "--obs_covariates"
+        type: string
+        multiple: true
+        description: "As `--obs_outcomes`, with the type found automatically (continuous or nominal)."
+        required: false
+      - name: "--obs_sex"
+        type: string
+        description: "The .obs column with the sex of each sample, added as a nominal outcome if present; empty to leave it out."
+        default: sex
+      - name: "--survival_clinical"
+        type: string
+        multiple: true
+        description: "The .obs columns of the clinical variables of the clinical-only survival model."
+        required: false
+      - name: "--obs_study"
+        type: string
+        description: "The .obs column with the study of each sample, which the cross-validation folds keep together."
+        default: dataset_id
+      - name: "--obs_replicate_group"
+        type: string
+        description: "The .obs column of the groups of samples that `replicate_rank_halves` expects to be near each other; by default, the donor."
+        default: donor_id
+      - name: "--obs_replicate_region"
+        type: string
+        description: "The .obs column with the region a sample was taken from, such as the core or border of a tumor."
+        required: false
+      - name: "--obs_pair_id"
+        type: string
+        description: "The .obs column that pairs samples (e.g. a normal and a tumor sample of a donor), for the directional metrics."
+        required: false
+      - name: "--obs_pair_role"
+        type: string
+        description: "The .obs column with the role of each sample in its pair: `reference` or `target`."
+        required: false
+      - name: "--ignore_applicability"
+        type: boolean
+        description: "Run every metric even if the dataset has too few donors for it; for tests only."
+        default: false
+  - name: Outputs
+    arguments:
+      - name: "--output_dataset"
+        __merge__: /src/api/file_dataset.yaml
+        required: true
+        direction: output
+      - name: "--output_solution"
+        __merge__: /src/api/file_solution.yaml
+        required: true
+        direction: output
+
+resources:
+  - type: nextflow_script
+    path: main.nf
+    entrypoint: run_wf
+  - path: /common/nextflow_helpers/helper.nf
+
+dependencies:
+  - name: validation/check_dataset_with_schema
+    repository: openproblems
+  - name: data_processors/process_dataset
+
+runners:
+  - type: nextflow

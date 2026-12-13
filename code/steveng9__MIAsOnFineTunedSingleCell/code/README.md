@@ -2,7 +2,7 @@
 
 When a single-cell foundation model is fine-tuned on a small donor cohort, does it memorize those donors? This project measures how that changes with the number and shape of the trained parameters, and compares fine-tuning with in-context learning, where no weights change.
 
-**Status (2026-11-28):** Phases 1-6 are complete for Geneformer V1 (OneK1K and AIDA, 10-200 donors) and scGPT (50 donors), with at least 3 trials per setting. No jobs are running. Headline findings and open questions are in RESULTS.md. See [RESULTS.md](https://github.com/steveng9/MIAsOnFineTunedSingleCell/blob/HEAD/RESULTS.md).
+**Status (2026-12-01):** Phases 1-6 and follow-ups have run; round 3 (shadow attacks, Olmo cell sentences) is running. Read [docs/STUDY_GUIDE.md](https://github.com/steveng9/MIAsOnFineTunedSingleCell/blob/HEAD/docs/STUDY_GUIDE.md) first. scGPT results are provisional (tokenization unresolved). Start with the overview and corrections log in RESULTS.md. See [RESULTS.md](https://github.com/steveng9/MIAsOnFineTunedSingleCell/blob/HEAD/RESULTS.md).
 
 ## Design
 

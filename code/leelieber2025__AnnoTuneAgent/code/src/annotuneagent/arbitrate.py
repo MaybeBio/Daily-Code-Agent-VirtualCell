@@ -12,9 +12,9 @@ from .hypotheses import Hypothesis
 
 # Score gap below this refuses a hard label.
 DEFAULT_MIN_MARGIN = 0.15
-# One opposing gene weighs half of one positive gene. Negatives are a reference.
+# One opposing gene weighs a quarter of one positive gene. Negatives are a reference.
 # A fired negative still refuses a hard marker label; this weight only changes rank.
-NEGATIVE_REFERENCE_WEIGHT = 0.5
+NEGATIVE_REFERENCE_WEIGHT = 0.25
 # One very large fold change does not outrank a broader panel. The cap was the
 # best marker ranking on the high-error train files.
 LOGFC_CAP = 3.0
@@ -51,12 +51,21 @@ def score_hypothesis(
     required: list[GeneEvidence] | None = None,
     *,
     negative_weight: float | None = None,
+    targeted_panel: bool = False,
 ) -> ScoredHypothesis:
     # Every positive gene stays in the mean, including one absent from the
     # matrix. A gene detected in fewer than 25% of the cells contributes 0.
     # Fold change is capped so one gene cannot stand for the panel.
+    # In targeted-panel mode (e.g. spatial 300-1000 gene panels), normalize by
+    # the measured positive markers (floored at 2) so unmeasured genes do not
+    # artificially cap a valid panel.
     parts = [_capped_positive(gene) for gene in positive]
-    score = float(sum(parts) / len(parts)) if parts else 0.0
+    if targeted_panel and parts:
+        measured = sum(1 for gene in positive if gene.measured)
+        denom = max(2, measured) if measured > 0 else len(parts)
+    else:
+        denom = len(parts)
+    score = float(sum(parts) / denom) if denom else 0.0
     score += float(sum(_capped_positive(gene) for gene in support or []))
     fired = [
         min(value, LOGFC_CAP)
@@ -64,9 +73,9 @@ def score_hypothesis(
         if value > 0
     ]
     # Positives are the score. A fired negative subtracts ``negative_weight``
-    # of one positive gene's share. The default weight is one half.
+    # of one positive gene's share. The default weight is one quarter.
     weight = NEGATIVE_REFERENCE_WEIGHT if negative_weight is None else negative_weight
-    penalty = weight * float(sum(fired) / len(parts)) if fired and parts else float(sum(fired))
+    penalty = weight * float(sum(fired) / denom) if fired and denom else float(sum(fired))
     # None means this name has no required gene. An empty list means the
     # required genes were absent from the matrix, so the name cannot win.
     eligible = (
@@ -142,7 +151,6 @@ def arbitrate(
     *,
     min_margin: float = DEFAULT_MIN_MARGIN,
     de_not_in_markers: list[str] | None = None,
-    conformal_q: float | None = None,
 ) -> dict[str, object]:
     if len(scored) < 1:
         raise ValueError("no hypotheses to arbitrate")
@@ -153,21 +161,14 @@ def arbitrate(
     top = eligible[0] if eligible else None
     runner = eligible[1] if len(eligible) > 1 else None
     margin = 0.0 if top is None else top.score if runner is None else top.score - runner.score
-    accepted: list[str] | None = None
-    if conformal_q is not None and eligible:
-        from .mltools import prediction_set
-
-        accepted = prediction_set(eligible, conformal_q)
     status = "label"
     blocked = top is None or top.penalty > 0
     # The same rule as the score: a positive gene below 25% detection contributes 0,
     # so it cannot be the positive enrichment a label needs.
     if top is not None:
         blocked = blocked or not any(counted_positive(gene) for gene in top.positive)
-    if blocked:
+    if blocked or top is None:
         status = "uncertain"
-    elif accepted is not None:
-        status = "label" if accepted == [top.hypothesis.name] else "uncertain"
     elif runner is not None and margin < min_margin:
         status = "uncertain"
     cell_type = None if top is None or status != "label" else top.hypothesis.name
@@ -199,7 +200,6 @@ def arbitrate(
             }
             for item in ordered
         ],
-        "prediction_set": accepted,
         "hypotheses_tested": [item.hypothesis.name for item in ranked],
         "used_tools": ["score_positive_markers", "score_negative_markers", "run_de"],
     }

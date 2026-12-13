@@ -14,23 +14,24 @@ We are seeking an anchor donor and a coalition of co-funders. Capital milestone 
 **Why us:** the AthenaDAO alumni team successfully implemented a novel funding mechanism and deployed more than $1.5M into women's health R&D. From 450 projects diligenced over 4 cohorts, it negotiated 4 IP deals, 1 academic spin-out, and has a global academic and industry network focused on the field of ovarian aging and health. Researchers funded have been published, received NIH awards, as well as brokered pharma deals post-funding by the team. 
 
 **The bottleneck**
+
 Ovarian biology has no validated biomarkers, no standardized clinical endpoints and no reference dataset. Private markets will not build these, because no single sponsor can capture their value.
-**- No surrogate endpoints.** There is no accepted measure of oocyte quality for ovarian aging. That makes trials slow, costly and hard to justify.
-**- Low-quality data and data scarcity. **While we improve capturing large population menopause and transition data, which is going to take a long time, it is still hard to have access to whatever currently exists, which is very poor quality. 
-**- No screening infrastructure. **OVARIA, a program we funded, found candidate ovarian-aging targets in UK Biobank data. It must now build its own in vitro screening system, because none exists.
-**- Incentive alignment. **Academic institutions and labs are not incentivized to build for open science due to current funding and granting structures. 
+- **No surrogate endpoints.** There is no accepted measure of oocyte quality for ovarian aging. That makes trials slow, costly and hard to justify.
+- **Low-quality data and data scarcity.** While we improve capturing large population menopause and transition data, which is going to take a long time, it is still hard to have access to whatever currently exists, which is of very poor quality. 
+- **No screening infrastructure.** OVARIA, a program we funded, found candidate ovarian-aging targets in UK Biobank data. It must now build its own in vitro screening system, because none exists.
+- **Incentive alignment.** Academic institutions and labs are not incentivized to build for open science due to current funding and granting structures. 
 Validated biomarkers and shared reference data behave like public goods, given it will be an open science tool. They are expensive to make, useful to everyone, and impossible to monetize alone. Philanthropy is the funder that fits.
 
 **Goal and milestones**
 
-**Genesis - A foundation  multimodal ovarian dataset**
-The first project would build a uniformly processed, community-shareable multimodal atlas of the aging human ovary by drawing on an existing biobank of cryopreserved tissue from 161 donor ovaries spanning ages 12-19
+**Genesis - A foundational  multimodal ovarian dataset**
+The first project would build a uniformly processed, community-shareable multimodal atlas of the aging human ovary by drawing on an existing biobank of cryopreserved tissue from 161 donor ovaries spanning ages 12-19 (*n*=11), 20-29 (*n*=33), 30-39 (*n*=37), 40-49 (*n*=49), and > 50 (*n*=31).
 
 _Tissue from organ donors without known gynecological pathology is extremely valuable._
 
 Tissue samples (post-mortem donors) from both cortical and medullary compartments would be run through a single standardized pipeline to minimize batch effects: cryosections would be assigned to adjacent-section assays, including high-resolution single-cell spatial transcriptomics to preserve follicle-, stromal-, and vascular-niche architecture, along with H&E and multiplexed immunostained histology to anchor molecular states to tissue morphology. 
 
-Cells/nNuclei isolated from matched tissue would undergo joint or paired single-cell (scRNA-seq), single-nucleus (snRNA-seq) and chromatin (sn/scATAC-seq) sequencing methodsmodels to link gene expression with chromatin accessibility and gene regulatory programs, and a mass spectrometry-based proteomic arm (bulk or spatially resolved by laser microdissection of cortex versus medulla) would capture the protein-level and extracellular matrix changes, such as fibrosis and inflammaging, that transcripts alone often miss.
+Cells/nuclei isolated from matched tissue would undergo joint or paired single-cell (scRNA-seq), single-nucleus (snRNA-seq) and chromatin (sn/scATAC-seq) sequencing methods to link gene expression with chromatin accessibility and gene regulatory programs, and a mass spectrometry-based proteomic arm (bulk or spatially resolved by laser microdissection of cortex versus medulla) would capture the protein-level and extracellular matrix changes, such as fibrosis and inflammaging, that transcriptomics alone often miss.
 
 Study design would balance age, batch, and compartment across runs, including shared reference controls and bridging samples with rigorous QC, so that modalities can be registered into a common coordinate framework at the donor, sample, and cell level. Because the cohort is dense across the 20s through the 40s, when follicle depletion and the transition toward menopause accelerate, the dataset would capture continuous aging trajectories rather than a few age extremes, with the smaller adolescent and >50 groups serving as important anchors. 
 
@@ -38,9 +39,9 @@ Deposited with open, FAIR-compliant data access, processed objects, and detailed
 
 With this first clear early Genesis deliverable, we will have a foundation to test the feasibility of the larger vision and to build iteratively. By year 2, we will have the largest single ovarian multimodal dataset available and a first version of a common standard for recording ovarian data.  By year 5, the goal is to deliver open ovarian data sets, annotated with menopausal status and reproductive history following a single standard, validated candidates, biomarkers, standardized endpoints and screenable model systems.
 
-<img width="1044" height="554" alt="Three phases, three go/no-go gates by year" src="https://github.com/user-attachments/assets/0d2ac28b-6574-45fe-a7bf-7bae5f8a6485" />
+<img width="1044" height="554" alt="Three phases, two go/no-go gates by year" src="https://github.com/user-attachments/assets/0d2ac28b-6574-45fe-a7bf-7bae5f8a6485" />
 
-Fund roadmap · 3 phases, 2 gates
+Fund roadmap · 3 phases, 3 gates
 
 **Year-5 deliverables:**
 - Genesis tissue reference released, with a hidden test set for AI models (ovarian biology benchmark) in use by outside groups
@@ -70,7 +71,7 @@ Without this fund, ovarian data will keep being collected lab by lab, on incompa
 
 | Existing effort | What it covers | What it leaves out that this fund delivers |
 |---|---|---|
-| Human Cell Atlas reproductive work<br>(Human female reproductive system cell atlas v1; young vs aged ovary atlases: biorxiv.org/content/10.64898/2026.06.10.731198.full.pdf | Over 2M cells across ovary, fallopian tube, uterus, cervix and vagina, integrated with spatial and chromatin data. Ovary-specific aging atlases compare four ovaries from women aged 23-29 with four from aged 49-54<br><br>The metadata accompanying the atlas preprint includes only four donor-related metavariables: ‘Developmental stage’ (fetal = 52 donors, paediatric = 16, pubertal = 10, postpubertal = 1, adult = 22), ‘Age’ (1st trimester = 36 donors; 2nd trimester = 16; 1–10 y.o. = 10; 10–15 y.o. = 13; 19–28 y.o. = 8; 30–35 y.o. = 6; 35–40 y.o. = 3; 40–46 y.o. = 4; 55–56 y.o. = 2), ‘Menstrual stage’ (unknown for all ovarian donors), and ‘Clinical diagnosis’. Anatomical sampling site is specified (frequently this is not the case). | Cross- sectional reference maps from a few donors per age. No longitudinal follow-up, no clinical outcome and no biomarker or endpoint qualification.<br><br>No reproductive hormone levels and cycle length are collected, so reproductive staging cannot be detailed or accurate according to the STRAW +10 criteria. Additionally, assignment of ‘perimenopause’ requires menstrual irregularity and/or vasomotor symptom data, as per the European Society of Endocrinology clinical guideline. |
+| Human Cell Atlas reproductive work<br>(Human female reproductive system cell atlas v1; young vs aged ovary atlases: biorxiv.org/content/10.64898/2026.06.10.731198.full.pdf) | Over 2M cells across ovary, fallopian tube, uterus, cervix and vagina, integrated with spatial and chromatin data. Ovary-specific aging atlases compare four ovaries from women aged 23-29 with four from aged 49-54<br><br>The metadata accompanying the atlas preprint includes only four donor-related metavariables: ‘Developmental stage’ (fetal = 52 donors, paediatric = 16, pubertal = 10, postpubertal = 1, adult = 22), ‘Age’ (1st trimester = 36 donors; 2nd trimester = 16; 1–10 y.o. = 10; 10–15 y.o. = 13; 19–28 y.o. = 8; 30–35 y.o. = 6; 35–40 y.o. = 3; 40–46 y.o. = 4; 55–56 y.o. = 2), ‘Menstrual stage’ (unknown for all ovarian donors), and ‘Clinical diagnosis’. Anatomical sampling site is specified (frequently this is not the case). | Cross-sectional reference maps from a few donors per age. No longitudinal follow-up, no clinical outcome and no biomarker or endpoint qualification.<br><br>No reproductive hormone levels and cycle length are collected, so reproductive staging cannot be detailed or accurate according to the STRAW +10 criteria. Additionally, assignment of ‘perimenopause’ requires menstrual irregularity and/or vasomotor symptom data, as per the European Society of Endocrinology clinical guideline. |
 | UK Biobank and the ReproGen consortium<br>https://www.ukbiobank.ac.uk/<br>https://www.reprogen.org/ | Genetics and self-reported reproductive history at scale.<br>ReproGen meta-analysed over 200,000 women and found 290 loci linked to menopause timing. | Ovarian tissue or molecular data. Genetics explains only about 12% of the variation in menopause timing, so the rest has to be found in tissue biology. |
 | Study of Women’s Health Across the Nation (SWAN)<br>https://agingresearchbiobank.nia.nih.gov/studies/swan/details | NIH-funded longitudinal cohort following women through the menopause transition, with serum hormones and health outcomes. | Blood and survey data only. No ovarian tissue, no single-cell or spatial omics, and no open omics release. |
 | Private women's health companies (Gameto, Oviva, Celmatix, cycle-tracking apps) | Proprietary preclinical, clinical, genetic and wearable data. | Not open, mostly not tissue-level and nor harmonized across sources. |
@@ -121,5 +122,5 @@ We will publish these numbers every year against targets set in advance, includi
 - Network: continues on government and industry funding, using fund data as the base for new grants.
 - AthenaBIO: sets up the structure for open-access and winds down the operations, sets up an endowment for the upkeep and management of the infrastructure, or continues the work only if a new thesis justifies it.
 
-**For more information and date room access :**
-- hello@athenabio
+**For more information and data room access :**
+- hello@athenabio.org

@@ -1,0 +1,317 @@
+
+# yaml-language-server: $schema=https://github.com/rendercv/rendercv/blob/v2.7/schema.json?raw=true
+
+cv:
+  name: Menghao Guo
+  location: Hangzhou, China
+  website: https://menghaoguo.com/
+
+  custom_connections:
+    - placeholder: "menghao.guo.319 [at] gmail.com"
+      fontawesome_icon: envelope
+      url: null
+
+    - placeholder: Hugging Face
+      fontawesome_icon: link
+      url: https://huggingface.co/jackkuo
+
+  social_networks:
+    - network: GitHub
+      username: JackKuo666
+
+  sections:
+    profile:
+      - "Senior Research Specialist at Zhejiang Lab and PhD student in Biology at Tongji University, focusing on artificial intelligence for life sciences and intelligent scientific discovery."
+
+    research_interests:
+      - "Scientific foundation models, computational genomics, microbial functional discovery, knowledge-enhanced virtual cell modeling, scientific agents, scientific reasoning, and autonomous scientific discovery."
+
+    education:
+      - institution: Tongji University
+        area: Biology
+        degree: PhD
+        location: China
+        start_date: "2025-09"
+        end_date: present
+        highlights:
+          - Research on scientific foundation models, knowledge-enhanced virtual cell modeling, and scientific agents.
+
+      - institution: Northeastern University
+        area: Navigation, Guidance and Control
+        degree: Master's
+        location: China
+        start_date: "2017-09"
+        end_date: "2020-01"
+        highlights:
+          - Unsupervised deep learning, multitask learning, and visual odometry.
+
+      - institution: Nanyang Normal University
+        area: Electronic Information Science and Technology
+        degree: Bachelor's
+        location: China
+        start_date: "2013-09"
+        end_date: "2017-06"
+        highlights:
+          - Signal processing, software programming, and mathematical modeling.
+
+    professional_experience:
+      - company: Zhejiang Lab
+        position: Senior Research Specialist
+        start_date: "2025-01"
+        end_date: present
+        highlights:
+          - Scientific foundation models and large-scale genomic and microbial modeling.
+          - Biological representation learning, functional and evolutionary constraint modeling.
+          - Scientific agents, knowledge integration, and intelligent scientific discovery.
+
+      - company: Zhejiang Lab
+        position: Research Specialist
+        start_date: "2022-03"
+        end_date: "2024-12"
+        highlights:
+          - AI for life sciences, biological language models, scientific literature mining, and knowledge engineering.
+
+      - company: China Tobacco Zhejiang Industrial Co., Ltd.
+        position: Algorithm Researcher
+        start_date: "2020-08"
+        end_date: "2022-03"
+        highlights:
+          - Applied machine learning, spectral analysis, and heterogeneous data integration to industrial quality optimization.
+
+      - company: Huawei Communication Technology Co., Ltd.
+        position: Algorithm Engineer
+        start_date: "2020-05"
+        end_date: "2020-08"
+        highlights:
+          - Optimized MindSpore and deep learning workflows for NLP applications.
+
+      - company: Zhejiang Ant Micro Financial Service Group
+        position: NLP Algorithm Engineer (Intern)
+        start_date: "2019-06"
+        end_date: "2019-09"
+        highlights:
+          - Developed multitask learning enhancements within the AllenNLP framework.
+
+      - company: Ping An Technology (Shenzhen) Co., Ltd.
+        position: NLP Algorithm Engineer (Intern)
+        start_date: "2018-10"
+        end_date: "2019-01"
+        highlights:
+          - Developed BERT-based information extraction systems for contract review.
+
+    selected_research_projects:
+      - name: "Orthoformer — Function-centric Microbial Foundation Model"
+        highlights:
+          - Co-first author and primary developer of the foundation-model framework.
+          - Led architecture implementation and large-scale pretraining on approximately 3 million prokaryotic and viral genomes.
+          - Functional representation learning, microbial taxonomy, phylogeny, metabolic capacity, and phenotype prediction.
+          - "[Project](https://github.com/JackKuo666/Orthoformer)"
+
+      - name: "Enzyme Co-Scientist — Agentic Scientific Data Extraction"
+        highlights:
+          - Co-first author of an LLM-based scientific data extraction framework.
+          - Extracted over 91,000 enzyme kinetics records from approximately 3,500 scientific articles.
+          - Developed structured datasets, benchmarks, and scientific research tools.
+          - "[Code](https://github.com/JackKuo666/LLM-BioDataExtractor) | [Dataset](https://huggingface.co/datasets/jackkuo/LLM-Enzyme-Kinetics-Archive-LLENKA)"
+
+      - name: "ADMP-LS — Evidence-Grounded Scientific Research Agent"
+        highlights:
+          - Developed an agent-based platform for evidence-grounded question answering, information extraction, and scientific literature review.
+          - "[Code](https://github.com/JackKuo666/ADMP-LS)"
+
+      - name: "ChemMiner — Chemical Literature Mining"
+        highlights:
+          - Contributed to an LLM agent system for extracting chemical reactions and molecular information from scientific literature.
+          - "[Code](https://github.com/Nikki0526/ChemMiner)"
+
+      - name: "AMP-SEMiner — Antimicrobial Peptide Discovery"
+        highlights:
+          - Co-first author of a foundation model-powered framework for antimicrobial peptide discovery and evolutionary analysis.
+          - Identified approximately 1.6 million antimicrobial peptide candidates.
+          - "[Project](https://github.com/JackKuo666/AMP-SEMiner-Portal)"
+
+      - name: "CHOOSER — CRISPR-Cas System Discovery"
+        highlights:
+          - Participated in foundation model-based discovery and screening of previously uncharacterized CRISPR-Cas systems.
+          - "[Code](https://github.com/zjlab-BioGene/CHOOSER)"
+
+      - name: "Scientific Literature Mining and Knowledge Engineering"
+        highlights:
+          - Scientific metadata extraction, benchmark development, literature management, and knowledge graph integration.
+          - "[SLIME-LLM-Benchmark](https://github.com/JackKuo666/SLIME-LLM-Benchmark) | [SLMP](https://github.com/JackKuo666/SLMP_demo)"
+
+    publications:
+      - title: "Short Tandem Repeat 3D Structure Database (STR3SD): A Resource for Structural Biology Research of Short Tandem Repeats in Neurodegenerative Disorders"
+        authors:
+          - Kaitengjie Jie
+          - Anqi Song
+          - Yang Wang
+          - Yu Liu
+          - Yang Liu
+          - "**Menghao Guo**"
+          - et al.
+        journal: International Journal of Molecular Sciences
+        date: "2026"
+        doi: 10.3390/ijms27156872
+
+      - title: "Neutralizing epitope mapping for deltacoronavirus receptor-binding domain and seroepidemiological survey across different animal species"
+        authors:
+          - Dexin Li
+          - Liying Hao
+          - Baicheng Huang
+          - Zhiyan Wang
+          - Zenglin Wang
+          - "**Menghao Guo**"
+          - et al.
+        journal: Virulence
+        date: "2026"
+        doi: 10.1080/21505594.2026.2668161
+
+      - title: "ADMP-LS: Agent-Based Dialogue and Mining Platform for Evidence-Grounded QA, Extraction, and Literature Review in Life Science"
+        authors:
+          - "**Menghao Guo**"
+          - et al.
+        journal: IEEE ICDMW
+        date: "2025"
+        doi: 10.1109/ICDMW69685.2025.00314
+
+      - title: "ChemMiner: A Large Language Model Agent System for Chemical Literature Data Mining"
+        authors:
+          - Kexin Chen
+          - Yuyang Du
+          - Junyou Li
+          - Hanqun Cao
+          - "**Menghao Guo**"
+          - et al.
+        journal: IEEE/CVF ICCVW
+        date: "2025"
+        url: https://ieeexplore.ieee.org/abstract/document/11375250
+
+      - title: "Unveiling the evolution of antimicrobial peptides in gut microbes via foundation-model-powered framework"
+        authors:
+          - Wenhui Li†
+          - Baicheng Huang†
+          - "**Menghao Guo†**"
+          - et al.
+        journal: Cell Reports
+        date: "2025"
+        url: https://pubmed.ncbi.nlm.nih.gov/40445833/
+
+      - title: "Discovering CRISPR-Cas system with self-processing pre-crRNA capability by foundation models"
+        authors:
+          - Wenhui Li
+          - et al.
+          - "**Menghao Guo**"
+          - et al.
+        journal: Nature Communications
+        date: "2024"
+        doi: 10.1038/s41467-024-54365-0
+
+      - title: "SLMP: A Scientific Literature Management Platform Based on Large Language Models"
+        authors:
+          - "**Menghao Guo**"
+          - et al.
+        journal: IEEE ICKG
+        date: "2024"
+        url: https://github.com/JackKuo666/SLMP_demo
+
+      - title: "Investigations on Scientific Literature Meta Information Extraction Using Large Language Models"
+        authors:
+          - "**Menghao Guo**"
+          - et al.
+        journal: IEEE ICKG
+        date: "2023"
+        doi: 10.1109/ICKG59574.2023.00036
+
+      - title: "KOSA: KO Enhanced Salary Analytics based on Knowledge Graph and LLM Capabilities"
+        authors:
+          - Fei Huang
+          - Yi Deng
+          - Chen Zhang
+          - "**Menghao Guo**"
+          - et al.
+        journal: IEEE ICDMW
+        date: "2023"
+
+    preprints:
+      - title: "Enzyme Co-Scientist: Harnessing Large Language Models for Enzyme Kinetic Data Extraction from Literature"
+        authors:
+          - Jinling Jiang†
+          - Jie Hu†
+          - Siwei Xie†
+          - "**Menghao Guo†**"
+          - et al.
+        journal: bioRxiv
+        date: "2025"
+        doi: 10.1101/2025.03.03.641178
+
+    manuscripts:
+      - title: "A function-centric foundation model establishes multi-scale organization of microbial functions"
+        authors:
+          - Wenhui Li†
+          - Baicheng Huang†
+          - "**Menghao Guo†**"
+          - et al.
+        url: https://github.com/JackKuo666/Orthoformer
+
+    publication_notes:
+      - "† Equal contribution (co-first authorship)."
+
+    thesis:
+      - title: "Research on Visual Odometry Algorithm Based on Unsupervised Deep Learning"
+        authors:
+          - "**Menghao Guo**"
+        journal: Master's Thesis, Northeastern University
+        date: "2020"
+
+    open_source_contributions:
+      - label: Scientific MCP Services
+        details: "[PubMed-MCP-Server](https://github.com/JackKuo666/PubMed-MCP-Server), [bioRxiv-MCP-Server](https://github.com/JackKuo666/bioRxiv-MCP-Server), and [medRxiv-MCP-Server](https://github.com/JackKuo666/medRxiv-MCP-Server)."
+
+      - label: Scientific Datasets and Benchmarks
+        details: "[LLENKA](https://huggingface.co/datasets/jackkuo/LLM-Enzyme-Kinetics-Archive-LLENKA), SLIME-LLM-Benchmark."
+
+      - label: Previous Contributions
+        details: Geneformer, AllenNLP, and MindSpore.
+
+    technical_skills:
+      - label: Foundation Models
+        details: Transformer architectures, large-scale pretraining, CPT, SFT, long-context modeling, representation learning, and model evaluation.
+
+      - label: Distributed Training and HPC
+        details: PyTorch, Megatron-LM, Hugging Face Transformers, mixed-precision training, distributed training, and GPU computing.
+
+      - label: Scientific AI and Computational Biology
+        details: Genomic and protein language models, biological sequence modeling, functional and evolutionary representation learning, computational genomics, and bioinformatics.
+
+      - label: AI Agents and Scientific Reasoning
+        details: LLM agents, multi-agent systems, RAG, tool calling, MCP, knowledge integration, and scientific workflow orchestration.
+
+      - label: Machine Learning
+        details: Deep learning, NLP, contrastive learning, multitask learning, reinforcement learning, and causal inference.
+
+      - label: Scientific Data and Knowledge Engineering
+        details: Scientific literature mining, multimodal data integration, structured data extraction, knowledge graph construction, benchmark development, and database construction.
+
+      - label: Traditional Programming and Infrastructure
+        details: Python, Java, C/C++, Assembly (Microcontrollers), JavaScript, HTML/CSS, Vue.js, Linux, Docker, Git, NumPy, Pandas, and Neo4j.
+
+      - label: AI-native Software Engineering
+        details: Agentic Coding, Vibe Coding, Context Engineering, Harness Engineering, and Spec-driven Development.
+
+    honors_and_professional_activities:
+      - label: Honors
+        details: Zhejiang E-Class Talent (2024).
+
+      - label: Professional Certifications
+        details: Information Systems Project Manager — Advanced Level (2024).
+
+      - label: Academic Presentations
+        details: Oral presentations at IEEE ICKG and IEEE ICDMW.
+
+      - label: Patents
+        details: "11 patents related to industrial quality optimization and computational biology algorithms. [Google Patents](https://patents.google.com/?inventor=%E9%83%AD%E8%92%99%E6%B5%A9)"
+
+
+design:
+  theme: classic

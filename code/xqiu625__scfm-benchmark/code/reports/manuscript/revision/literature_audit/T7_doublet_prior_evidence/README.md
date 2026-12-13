@@ -77,7 +77,7 @@ prior, and the residual prevalence after their filtering is unknown.
 candidate whitelist that includes empty droplets — not a doublet rate among real cells. No
 single cohort-wide number (such as the 36.3% from lane `B1_10xlane1`) may stand for Liu.
 
-## Claude Science v3 — rate adjudication and scenario tables
+## Literature audit v3 — rate adjudication and scenario tables
 
 Added 2026-09-21. These are **evidence and adjudication artifacts, not runtime configuration.**
 They record which rate scenarios *could* be reasoned about and on what basis — not which rate

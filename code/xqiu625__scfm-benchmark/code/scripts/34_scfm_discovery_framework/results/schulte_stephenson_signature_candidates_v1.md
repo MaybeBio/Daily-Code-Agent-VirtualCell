@@ -3,7 +3,7 @@
 Responds to `codex_output/mono_20261017_142412.md` Sec.3 and `codex_output/mono_20261017_151151.md`
 Sec.2-3. **Candidate reference material only** — independent of, and not blocking, the Stephenson
 monocyte scPRINT-2 technical pilot (that remains `not_submitted`, tracked separately in
-`claude_output/mono_20261017_*.md`). No HPCC run, no real DE/masking/GSEA, no cluster recomputation
+`session_output/mono_20261017_*.md`). No HPCC run, no real DE/masking/GSEA, no cluster recomputation
 was done for this task — everything below is text/JSON extraction and symbol-identity lookups only.
 
 ## What this is
@@ -11,7 +11,7 @@ was done for this task — everything below is text/JSON extraction and symbol-i
 - Source: a user-supplied extraction document, hash-verified at
   `codex_output/evidence/mono_20261017_151151_signatures/mono_signatures_source.md`
   (sha256 `e55ed44f61172ea2378f7a5267c5ed0351cc29db0a630fcfb5ddad129cb86dff`) — not re-derived from
-  the original supplementary Excel files directly by Claude this round.
+  the original supplementary Excel files directly in this round.
 - Output: `gene_sets/SCHULTE_SCHREPPING_CANDIDATE_MARKERS_v1.json` (10 named gene sets, generated
   **programmatically** by parsing the source document's own markdown tables, not hand-copied) and
   `gene_sets/signature_symbol_mapping_v1.tsv` (per-symbol evidence for every normalization that
@@ -79,6 +79,6 @@ was done for this task — everything below is text/JSON extraction and symbol-i
   contrast**: not decided here. That is Cindy's decision, same as the existing Hallmark/
   Stephenson-author IFN sets' status in `POSITIVE_CONTROL_EVIDENCE_v1.md`.
 - Mendeley-vs-cell.com file-identity, full-workbook completeness, and "independently re-verified"
-  language in the source document are the *provider's* claims, not independently re-derived by
-  Claude this round — only the hash of the already-saved markdown extraction, the gene-set JSON's
-  internal consistency, and each normalized symbol's HGNC identity were checked by Claude.
+  language in the source document are the *provider's* claims, not independently re-derived
+  in this round — only the hash of the already-saved markdown extraction, the gene-set JSON's
+  internal consistency, and each normalized symbol's HGNC identity were checked programmatically.

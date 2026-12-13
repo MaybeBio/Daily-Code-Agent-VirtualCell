@@ -6,11 +6,10 @@ to trace compute against accuracy on unseen donors:
   fixed        every cell leaves at layer k
   confidence   first layer whose probe max-probability >= tau
 
-Risk control (in the spirit of Jazbec et al. 2024 "Fast yet Safe" / SAFE-KD 2026): on the validation split
-(seen donors) we pick the most aggressive confidence threshold whose 90 % upper confidence bound on the
-disagreement with the full-depth prediction is <= EPS. Disagreement needs no labels. The calibrated threshold
-is then applied unchanged to exchangeable cells (test_id), unseen donors (test_ood) and the same cells at
-50 / 25 / 10 % sequencing depth, where exchangeability is broken by construction.
+Risk control (in the spirit of Jazbec et al. 2024, "Fast yet Safe"): on validation cells (training donors) we pick the
+most aggressive confidence threshold whose 90 % upper confidence bound on the disagreement with the prediction after
+all blocks is <= EPS. Disagreement needs no labels. The calibrated threshold is then applied unchanged to held-out
+donors (test_ood) and to 3,000 of their cells at 100 / 50 / 25 / 10 % of their counts (depth_*).
 
 Writes results/exit_policy_curves.csv and results/exit_risk_control.csv.
 """
@@ -53,7 +52,7 @@ for m in MODELS:
     E = np.load(f"emb/{m}_mean.npy", mmap_mode="r")
     T = {f: np.load(f"emb_thin/{m}_thin{f}_mean.npy", mmap_mode="r") for f in FRACS}
     L = E.shape[1]
-    sets = {"val": (S["val"], None), "test_id": (S["test_id"], None), "test_ood": (S["test_ood"], None)}
+    sets = {"val": (S["val"], None), "test_ood": (S["test_ood"], None)}
     sets.update({f"depth_{f}": (thin_cells, f) for f in FRACS})
     conf = {k: np.zeros((L, len(v[0])), np.float32) for k, v in sets.items()}  # per-layer probe confidence
     pred = {k: np.zeros((L, len(v[0])), np.int64) for k, v in sets.items()}   # and prediction
@@ -87,7 +86,7 @@ for m in MODELS:
         if ucb(int(d.sum()), len(d)) > EPS:
             break
         tau_star = t
-    for k in ["val", "test_id", "test_ood"] + [f"depth_{f}" for f in FRACS]:
+    for k in ["test_ood"] + [f"depth_{f}" for f in FRACS]:
         ex = first_true(conf[k] >= tau_star)
         r = score(ex, pred[k], yt[k])
         vv = yt[k] >= 0

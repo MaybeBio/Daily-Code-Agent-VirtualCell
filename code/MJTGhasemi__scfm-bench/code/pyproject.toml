@@ -1,0 +1,77 @@
+[project]
+name = "scfm-bench"
+version = "0.1.0"
+description = "Benchmark of single-cell foundation models vs simple baselines on out-of-distribution cell-type annotation."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "anndata>=0.12.19",
+    "lightgbm>=4.7.0",
+    "numpy>=2.4.6",
+    "pandas>=2.3.3",
+    "pyarrow>=26.0.1",
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.4",
+    "scanpy>=1.11.5",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+]
+
+[project.optional-dependencies]
+scvi = [
+    "scvi-tools>=1.4.2",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scfm_bench"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pandas-stubs>=3.1.0.261029",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "scipy-stubs>=1.17.1.5",
+    "types-pyyaml>=6.0.12.20261122",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "N", "RUF", "PT", "BLE"]
+
+[tool.ruff.lint.pep8-naming]
+# X is the conventional name for a cells-by-genes matrix; C is scikit-learn's name for the
+# inverse regularisation strength.
+ignore-names = ["X", "X_*", "C"]
+
+[tool.mypy]
+files = ["src"]
+strict = true
+
+[[tool.mypy.overrides]]
+# anndata, sklearn, lightgbm and scanpy ship no py.typed marker. scvi and torch come only
+# with the scvi extra, and scgpt lives in envs/scgpt; CI installs none of them
+# (`make setup EXTRAS=`). Where torch is installed mypy still checks against its types.
+module = [
+    "anndata", "anndata.*", "sklearn.*", "lightgbm", "scanpy", "scvi", "scgpt", "scgpt.*", "geneformer", "geneformer.*", "transformers",
+    "torch", "torch.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -m 'not realdata and not scvi and not scgpt and not geneformer and not gpu'"
+markers = [
+    "realdata: checks the downloaded datasets under data/; run by `make data`, not by CI",
+    "scvi: needs the scvi extra and its own process (`pytest -m scvi`, run by `make test`)",
+    "scgpt: needs the scGPT environment (envs/scgpt); run by `make test-scgpt`",
+    "geneformer: needs the Geneformer environment (envs/geneformer); run by `make test-geneformer`",
+    "gpu: needs a CUDA GPU; run by `make test-scgpt` or `make test-geneformer` on the GPU machine",
+]

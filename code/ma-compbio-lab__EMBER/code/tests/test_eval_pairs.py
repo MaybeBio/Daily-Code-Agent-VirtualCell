@@ -106,6 +106,31 @@ def test_classification(tmp_path):
     assert preds["y_prob"].between(0, 1).all()
 
 
+def test_classification_macro_pert_selection(tmp_path):
+    rng = np.random.RandomState(0)
+    emb = tmp_path / "emb.pkl"
+    csv = tmp_path / "task.csv"
+    _make_embeds(emb, rng)
+    _make_classification_csv(csv, rng)
+    cfg = OmegaConf.create({**_base_cfg(tmp_path, csv, emb, tmp_path / "out"),
+                            "task_type": "classification", "label_col": "label",
+                            "gene_columns": ["pert", "gene"],
+                            "val_selection_criteria": "macro_pert_auprc", "optimizer": "adamw"})
+    summary_path, _ = run_evaluation(cfg)
+    summary = pd.read_csv(summary_path)
+    # val_loss holds the selection score: a mean of per-perturbation AUPRCs.
+    assert summary["val_loss"].between(0, 1).all()
+    assert summary["macro_pert_auprc"].notna().any()
+
+
+def test_macro_group_auprc():
+    from ember.eval.pairs import macro_group_auprc
+    groups = np.array(["a", "a", "a", "b", "b", "b", "c", "c"])
+    labels = np.array([1, 0, 0, 0, 1, 0, 1, 1])          # group c is single-class: skipped
+    scores = np.array([0.9, 0.1, 0.2, 0.9, 0.5, 0.1, 0.3, 0.4])
+    assert macro_group_auprc(groups, labels, scores) == (1.0 + 0.5) / 2
+
+
 def test_regression_with_residual_metrics(tmp_path):
     rng = np.random.RandomState(1)
     emb = tmp_path / "emb.pkl"

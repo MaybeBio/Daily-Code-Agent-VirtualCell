@@ -7,18 +7,36 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import sys
 from pathlib import Path
 
 import scanpy as sc
 
+from .decide import DEFAULT_ABSTAIN_THRESHOLD
 from .evaluate import evaluate
 from .hypotheses import Hypothesis
 from .local_lora import packaged_tokenizer
-from .markers import hypotheses_from_names, parents_for, suggest_tissues, tissue_pages
+from .markers import (
+    hypotheses_from_names,
+    marker_names,
+    normalize_tissue,
+    parents_for,
+    suggest_tissues,
+    tissue_pages,
+)
 from .prepare import install_hint, prepare, write_h5ad
 from .workflow import ModelChain, TaskEndpoint, dictionary_hypotheses, run
+
+
+def _parse_abstain_threshold(raw: str) -> float | None:
+    if raw.strip().lower() in {"none", "off", "disable", "disabled"}:
+        return None
+    try:
+        return float(raw)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"expected a float or 'none', got {raw!r}") from exc
 
 
 def _endpoint(
@@ -28,33 +46,41 @@ def _endpoint(
     maxlen: int,
     tokenizer: str | None,
     server: str | None,
+    abstain_threshold: float | None = DEFAULT_ABSTAIN_THRESHOLD,
 ) -> TaskEndpoint:
     return TaskEndpoint(
-        url=url, adapter=adapter, base=base, maxlen=maxlen, tokenizer=tokenizer, server=server
+        url=url,
+        adapter=adapter,
+        base=base,
+        maxlen=maxlen,
+        tokenizer=tokenizer,
+        server=server,
+        abstain_threshold=abstain_threshold,
     )
 
 
 def _models(args, parser) -> ModelChain | None:
     specified = [
         args.name_url,
-        args.ml_url,
         args.name_adapter,
-        args.ml_adapter,
     ]
     if not any(specified) and not args.base:
         return None
     if args.base and not any(specified):
         return ModelChain(
-            name=_endpoint(None, None, args.base, 2048, packaged_tokenizer(), args.server),
-            ml=TaskEndpoint(),
+            name=_endpoint(
+                None,
+                None,
+                args.base,
+                3072,
+                packaged_tokenizer(),
+                args.server,
+                args.abstain_threshold,
+            ),
         )
-    if not (args.name_url or args.name_adapter):
-        parser.error("name needs --name-url or --name-adapter")
-    if any((args.name_adapter, args.ml_adapter)):
-        if args.name_url or args.ml_url:
-            parser.error("local adapters cannot be combined with --name-url or --ml-url")
-        if not args.name_adapter:
-            parser.error("a local server needs --name-adapter")
+    if args.name_adapter:
+        if args.name_url:
+            parser.error("local adapters cannot be combined with --name-url")
         if args.base is None:
             parser.error("local adapters require --base GGUF")
     return ModelChain(
@@ -62,12 +88,10 @@ def _models(args, parser) -> ModelChain | None:
             args.name_url,
             args.name_adapter,
             args.base or "",
-            2048,
+            3072,
             packaged_tokenizer(),
             args.server,
-        ),
-        ml=_endpoint(
-            args.ml_url, args.ml_adapter, args.base or "", 10240, packaged_tokenizer(), args.server
+            args.abstain_threshold,
         ),
     )
 
@@ -131,6 +155,7 @@ def _hypotheses_from_file(path: Path) -> list[Hypothesis]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(prog="annotuneagent")
     parser.add_argument("--input", type=Path, help="count or clustered .h5ad")
     parser.add_argument(
@@ -212,6 +237,11 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         help="built-in dictionary name; repeat for each candidate",
     )
+    parser.add_argument(
+        "--targeted-panel",
+        action="store_true",
+        help="normalize marker scores by measured markers for targeted gene panels",
+    )
     parser.add_argument("--hypotheses", type=Path, help="JSON list of {name, positive, negative}")
     parser.add_argument(
         "--catalog",
@@ -223,7 +253,11 @@ def main(argv: list[str] | None = None) -> int:
         choices=["human", "mouse"],
         help="human or mouse; required for --prepare, --tissue, and --types",
     )
-    parser.add_argument("--tissue", help="adds that tissue page to the core dictionary")
+    parser.add_argument(
+        "--tissue",
+        action="append",
+        help="tissue page added to the core dictionary; repeat or separate pages with commas",
+    )
     parser.add_argument(
         "--list-tissues",
         action="store_true",
@@ -231,7 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--author-tissue",
-        help="author tissue phrase, such as DRG; choose one printed page with --tissue",
+        help="author tissue phrase, such as DRG; pass the printed pages with --tissue",
     )
     parser.add_argument("--label-key", help="author labels in obs, used only for evaluation")
     parser.add_argument("--min-margin", type=float, default=None)
@@ -241,12 +275,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--name-url", help="name adapter server root")
     parser.add_argument(
-        "--ml-url", help="accepted and not called; the check rule replaces the ML request"
+        "--abstain-threshold",
+        type=_parse_abstain_threshold,
+        default=DEFAULT_ABSTAIN_THRESHOLD,
+        help="override retest to escalate when action logit margin is below this threshold, or 'none' to disable (default: 0.5)",
     )
     parser.add_argument("--name-adapter", help="name LoRA GGUF loaded on the base")
-    parser.add_argument(
-        "--ml-adapter", help="accepted and not loaded; the check rule replaces the ML request"
-    )
     parser.add_argument(
         "--base",
         help="merged name GGUF, or the base used with --name-adapter",
@@ -265,11 +299,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.tissue is not None:
         if args.species is None:
             parser.error("--tissue requires --species")
-        if args.tissue not in tissue_pages(args.species):
-            parser.error(
-                f"unknown {args.species} tissue {args.tissue!r}; "
-                f"choose one from --list-tissues --species {args.species}"
-            )
+        try:
+            args.tissue = normalize_tissue(args.tissue, args.species)
+        except ValueError as exc:
+            parser.error(str(exc))
     if not args.prepare:
         prepare_options = [
             name
@@ -297,19 +330,33 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--raw requires --denoise")
     if args.author_tissue and args.tissue is None:
         pages = suggest_tissues(args.author_tissue, args.species)
-        parser.error("choose one tissue page with --tissue: " + ", ".join(pages))
+        parser.error("choose tissue pages with --tissue: " + ", ".join(pages))
     if args.author_tissue and args.tissue is not None:
         pages = suggest_tissues(args.author_tissue, args.species)
         full = tissue_pages(args.species)
-        if pages != full and args.tissue not in pages:
+        chosen = [args.tissue] if isinstance(args.tissue, str) else list(args.tissue)
+        outside = [page for page in chosen if page not in pages]
+        if pages != full and outside:
             print(
                 f"author source {args.author_tissue!r} matches {', '.join(pages)}; "
-                f"this run uses --tissue {args.tissue!r}",
+                f"this run uses --tissue {', '.join(chosen)}",
                 file=sys.stderr,
             )
 
-    if (args.types is None) == (args.hypotheses is None):
-        parser.error("pass exactly one of --types or --hypotheses")
+    if args.types is not None and args.hypotheses is not None:
+        parser.error("cannot combine --types and --hypotheses")
+    if args.types is None and args.hypotheses is None and args.species is None:
+        parser.error("pass --species, --types, or --hypotheses")
+    if args.prepare:
+        if args.species is None:
+            parser.error("--prepare requires --species")
+        if args.denoise and args.raw is None:
+            parser.error("No unfiltered droplet matrix. Pass --raw, or omit --denoise.")
+        cluster_key = args.cluster_key or "leiden"
+    elif args.cluster_key is None:
+        parser.error("--cluster-key is required")
+    else:
+        cluster_key = args.cluster_key
     models = _models(args, parser)
     if models is not None and args.output_h5ad is None:
         parser.error("model endpoints require --output-h5ad")
@@ -331,9 +378,14 @@ def main(argv: list[str] | None = None) -> int:
         names = [part.strip() for part in args.types if part.strip()]
         hypotheses = hypotheses_from_names(names, args.species, args.tissue)
         parents = parents_for(names, species=args.species, tissue=args.tissue)
-    else:
+    elif args.hypotheses is not None:
         hypotheses = _hypotheses_from_file(args.hypotheses)
         parents = {}
+    else:
+        hypotheses = dictionary_hypotheses(args.species, args.tissue)
+        parents = parents_for(
+            marker_names(args.species, args.tissue), species=args.species, tissue=args.tissue
+        )
     if args.catalog is not None:
         catalog = _hypotheses_from_file(args.catalog)
     elif args.species is not None:
@@ -341,24 +393,22 @@ def main(argv: list[str] | None = None) -> int:
     else:
         catalog = None
 
-    adata = sc.read_h5ad(args.input)
+    rates = None
     if args.prepare:
-        if args.species is None:
-            parser.error("--prepare requires --species")
-        if args.denoise and args.raw is None:
-            parser.error("No unfiltered droplet matrix. Pass --raw, or omit --denoise.")
         if install_hint(
             batch_correction=args.batch_correction,
             doublet_method=args.doublet_method,
             scfair=args.scfair,
             denoise=args.denoise,
         ):
-            return 0
-        rates = None
+            return 2
         if args.solo_expected_rates is not None:
             rates = json.loads(args.solo_expected_rates.read_text(encoding="utf-8-sig"))
             if not isinstance(rates, dict):
                 parser.error("--solo-expected-rates must contain a JSON object")
+
+    adata = sc.read_h5ad(args.input)
+    if args.prepare:
         adata = prepare(
             adata,
             species=args.species,
@@ -376,13 +426,8 @@ def main(argv: list[str] | None = None) -> int:
             norm=args.norm,
             scfair=args.scfair,
             max_pct_mt=args.max_pct_mt,
-            cluster_key=args.cluster_key or "leiden",
+            cluster_key=cluster_key,
         )
-        cluster_key = args.cluster_key or "leiden"
-    elif args.cluster_key is None:
-        parser.error("--cluster-key is required")
-    else:
-        cluster_key = args.cluster_key
     kwargs = {}
     if args.min_margin is not None:
         kwargs["min_margin"] = args.min_margin
@@ -392,6 +437,7 @@ def main(argv: list[str] | None = None) -> int:
         species=args.species,
         tissue=args.tissue,
         hypotheses=hypotheses,
+        targeted_panel=args.targeted_panel,
         catalog=catalog,
         models=models,
         source=args.input.name,

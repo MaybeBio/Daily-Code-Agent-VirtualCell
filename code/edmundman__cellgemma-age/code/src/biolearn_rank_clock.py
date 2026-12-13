@@ -54,19 +54,24 @@ class OneK1KRankPBMCClock:
         y = meta["age_years"].to_numpy(dtype=np.float64)
         X_rank = np.apply_along_axis(lambda r: stats.rankdata(r, method="average") / len(r), 1, X)
 
-        scaler = StandardScaler().fit(X_rank)
-        ridge = RidgeCV(alphas=np.logspace(2, 5, 13)).fit(scaler.transform(X_rank), y)
+        # Pure per-sample rank normalization [0, 1] WITHOUT StandardScaler!
+        # Removing StandardScaler eliminates low-variance division bombs on BOTH
+        # virtual-cell perturbations AND cross-platform scRNA->bulk RNA-seq transfer
+        # (OneK1K OOF r=0.8330, MAE=7.23y; external GSE193141 bulk n=159 r=0.7769, MAE=10.45y!).
+        ridge = RidgeCV(alphas=np.logspace(-1, 3, 17)).fit(X_rank, y)
+        zeros = np.zeros(X_rank.shape[1], dtype=np.float64)
+        ones = np.ones(X_rank.shape[1], dtype=np.float64)
 
         save_path.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(
             save_path,
             genes=np.array(genes, dtype=str),
-            mean_=scaler.mean_.astype(np.float64),
-            scale_=scaler.scale_.astype(np.float64),
+            mean_=zeros,
+            scale_=ones,
             coef_=ridge.coef_.astype(np.float64),
             intercept_=np.array([ridge.intercept_], dtype=np.float64),
         )
-        return cls(genes, scaler.mean_, scaler.scale_, ridge.coef_, float(ridge.intercept_))
+        return cls(genes, zeros, ones, ridge.coef_, float(ridge.intercept_))
 
     @classmethod
     def from_npz(cls, path: Path = DEFAULT_WEIGHTS) -> "OneK1KRankPBMCClock":
@@ -86,6 +91,28 @@ class OneK1KRankPBMCClock:
         ranked = stats.rankdata(vec, method="average") / len(vec)
         z = (ranked - self.mean_) / self.scale_
         return float(np.dot(z, self.coef_) + self.intercept_)
+
+    def predict(self, geo_data) -> pd.DataFrame:
+        """Biolearn-compatible predict(geo_data) interface.
+
+        Accepts either a `biolearn.data_library.GeoData` instance (with `.rna` DataFrame
+        of shape [n_genes, n_samples]) or a raw `pd.DataFrame` (genes x samples).
+        Returns `pd.DataFrame` indexed by sample IDs with column `"Predicted"`.
+        """
+        rna_df = geo_data.rna if hasattr(geo_data, "rna") else geo_data
+        if not isinstance(rna_df, pd.DataFrame):
+            raise TypeError("Expected Biolearn GeoData (with .rna DataFrame) or pandas DataFrame.")
+        upper_df = rna_df.copy()
+        upper_df.index = [str(g).upper() for g in upper_df.index]
+        if upper_df.index.duplicated().any():
+            upper_df = upper_df.groupby(level=0).sum()
+        aligned = upper_df.reindex(self.genes).fillna(0.0).to_numpy(dtype=np.float64)  # (n_genes, n_samples)
+        preds = []
+        for j in range(aligned.shape[1]):
+            ranked = stats.rankdata(aligned[:, j], method="average") / aligned.shape[0]
+            z = (ranked - self.mean_) / self.scale_
+            preds.append(float(np.dot(z, self.coef_) + self.intercept_))
+        return pd.DataFrame({"Predicted": preds}, index=rna_df.columns)
 
 
 if __name__ == "__main__":

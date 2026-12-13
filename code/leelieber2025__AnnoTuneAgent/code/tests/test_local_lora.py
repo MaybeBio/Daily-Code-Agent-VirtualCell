@@ -9,7 +9,7 @@ import pytest
 
 import annotuneagent.local_lora as ll
 
-_ADAPTERS = {"name": "name.gguf", "ml": "ml.gguf"}
+_ADAPTERS = {"name": "name.gguf"}
 
 
 class _Proc:
@@ -27,6 +27,7 @@ class _Proc:
 @pytest.fixture(autouse=True)
 def _isolate(monkeypatch, tmp_path):
     monkeypatch.setattr(ll, "_SERVER", None)
+    monkeypatch.setattr(ll, "_ADAPTER_IDS", {})
     monkeypatch.setattr(ll, "_STATE", tmp_path / "state.json")
     monkeypatch.setattr(ll, "_LOG", tmp_path / "server.log")
     monkeypatch.delenv("ANNOTUNE_URL", raising=False)
@@ -128,7 +129,7 @@ def test_refuses_to_reuse_a_different_model(monkeypatch, tmp_path):
                 "port": 8080,
                 "url": "http://127.0.0.1:8080",
                 "gguf": "/other.gguf",
-                "adapters": {"name": "/other-name.gguf", "ml": "/other-ml.gguf"},
+                "adapters": {"name": "/other-name.gguf"},
                 "ctx": 8192,
             }
         ],
@@ -273,10 +274,9 @@ def test_private_dir_refuses_a_symlink(tmp_path):
 def test_reuses_a_server_described_over_http(monkeypatch, tmp_path):
     base = tmp_path / "base.gguf"
     name = tmp_path / "name.gguf"
-    ml = tmp_path / "ml.gguf"
-    for path in (base, name, ml):
+    for path in (base, name):
         path.write_bytes(b"x")
-    adapters = {"name": str(name), "ml": str(ml)}
+    adapters = {"name": str(name)}
     monkeypatch.setattr(ll, "_health_ok", lambda url: True)
     monkeypatch.setattr(ll, "_models_ok", lambda url: False)
     monkeypatch.setattr(ll, "_loaded_servers", lambda: [])
@@ -290,7 +290,6 @@ def test_reuses_a_server_described_over_http(monkeypatch, tmp_path):
             }
         if path == "/lora-adapters":
             return [
-                {"id": 1, "path": str(ml.resolve()), "scale": 1.0},
                 {"id": 0, "path": str(name.resolve()), "scale": 1.0},
             ]
         return None
@@ -325,7 +324,6 @@ def test_http_description_rejects_a_different_context(monkeypatch, tmp_path):
             },
             "/lora-adapters": [
                 {"id": 0, "path": str(Path("name.gguf").resolve())},
-                {"id": 1, "path": str(Path("ml.gguf").resolve())},
             ],
         }[path],
     )
@@ -376,13 +374,14 @@ def test_complete_url_enables_one_adapter(monkeypatch):
         seen["timeout"] = timeout
         return {"content": ' {"names": []} ', "tokens_evaluated": 4, "tokens_predicted": 2}
 
+    monkeypatch.setattr(ll, "_get_json", lambda _url, _path: [{"id": 0, "path": "name.gguf"}])
     monkeypatch.setattr(ll, "render_prompt", lambda system, user, tokenizer=None: "PROMPT")
     monkeypatch.setattr(ll, "prompt_tokens", lambda prompt, tokenizer=None: 8)
     monkeypatch.setattr(ll, "_post_url", post)
-    text = ll.complete_url("http://127.0.0.1:8080/", "ml", "system", {"a": 1}, maxlen=8192)
+    text = ll.complete_url("http://127.0.0.1:8080/", "name", "system", {"a": 1}, maxlen=8192)
     assert text == '{"names": []}'
     assert seen["path"] == "/completion"
-    assert seen["payload"]["lora"] == [{"id": 0, "scale": 0.0}, {"id": 1, "scale": 1.0}]
+    assert seen["payload"]["lora"] == [{"id": 0, "scale": 1.0}]
     assert seen["payload"]["prompt"] == "PROMPT"
     assert seen["timeout"] is None
     assert ll.last_call()["tokens"] == 8

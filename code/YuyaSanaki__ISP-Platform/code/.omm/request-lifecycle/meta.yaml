@@ -1,0 +1,16 @@
+created: 2026-10-11T07:24:55.947Z
+updated: 2026-10-21T09:45:00.000Z
+update_count: 6
+last_field: constraint
+git_commit: 462805a
+git_branch: release/gtc-v1.5.0
+children:
+  - approval-card
+  - browser
+  - core-runner
+  - job-launcher
+  - job-monitor
+  - layout-contract
+  - output-browser
+  - study-ingest
+  - yaml-builder

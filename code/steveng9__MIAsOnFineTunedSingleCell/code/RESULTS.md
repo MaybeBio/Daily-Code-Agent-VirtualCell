@@ -2,17 +2,18 @@
 
 All numbers below are **preliminary**: few trials (1-5), one training seed per run, Geneformer V1-10M and scGPT whole-human only. Every number traces to a CSV in `results/` named in its section. Control verdicts are in `results/phase1_gates.json`. Sections are in the order the work was done; later sections supersede earlier ones where they disagree.
 
-## Overview (as of 2026-11-27)
+## Overview (as of 2026-11-30)
 
-AUC is donor-level membership-inference AUC (0.5 = chance). "Seen" means the attacker holds the exact cells used for fine-tuning; "unseen" means the attacker holds other cells from the same donors.
+AUC is donor-level (0.5 = chance). "Seen" = the attacker holds the exact training cells; "unseen" = other cells of the same donors. This replaces earlier overviews; corrections are listed at the end of the file.
 
-1. **Exact-cell leakage is large and controlled by cohort size and trained parameters** (Geneformer, Phase 4). Full fine-tuning gives seen AUC 1.00 up to 50 donors and 0.89-0.98 at 200. Head-only falls from 0.96-1.00 at 10 donors to 0.55-0.59 at 200. The ordering full > last2 ≈ LoRA r64 > LoRA r8 > head holds at every size, in both datasets, and survives batch-stratified scoring.
-2. **Donor-level leakage (unseen cells) exists in small cohorts and fades by 50 donors.** Compared with each trial's own null (paired, see the follow-up section), unseen-cell AUC is about +0.13 to +0.18 above the null at 10-20 donors on AIDA (within country) and +0.06 to +0.13 on OneK1K (pooled). It is about the same for every config, including head-only, and falls to +0.01 to +0.05 at 50+ donors. *(Revised 2026-11-28; the earlier reading compared with 0.5 and missed that nulls are overdispersed.)*
-3. **LoRA vs freezing is mostly a learning-rate effect.** At equal learning rate, LoRA and freezing with similar parameter counts leak about the same. The earlier "LoRA leaks more" reading came from LoRA using a 10x higher learning rate (Phase 4 LR check).
-4. **In-context learning is not automatically private** (Phase 5). kNN over member-cell embeddings leaks the seen cells completely (AUC 1.00) while classifying worse than any fine-tuned model. Prototype averaging leaks less, but has the worst utility. As with fine-tuning, no method leaks donor identity through unseen cells.
-5. **scGPT barely leaks at 50 donors** (Phase 6). Only full fine-tuning rises above the null (seen AUC 0.63 OneK1K, 0.59 AIDA, against nulls of 0.54 and 0.46). Every config, including the unrelated-donor null, gives the same utility gain, so fine-tuning mostly recalibrates a weak base model. Caveats: scGPT early-stops after 4-17 epochs, and all its donors were in its pretraining data.
-6. **Pretraining overlap:** every donor in both datasets was in scGPT's pretraining corpus. Neither dataset is likely to be in Geneformer V1's. Testing pretraining membership directly (AIDA v2 donors scGPT never saw) failed: sequencing batch dominates, even after adjusting for technical covariates. See the follow-up section.
-7. **Our scGPT inputs did not match its pretraining binning** (found 2026-11-28). Tied counts were spread at random instead of sharing a bin. Fixing this raises base-model Pearson from 0.39 to 0.56. The Phase 6 numbers use the old binning, and a rerun with the fix is queued.
+1. **Exact-cell leakage (Geneformer) rises with trained parameters and falls with cohort size.** Full fine-tuning: 1.00 to 50 donors, 0.88-0.91 pooled at 200.
+2. **Donor-level leakage is real in small cohorts, and the calibrated attack understates it.** At 20 donors a shadow-model attack gets unseen AUC 0.72-0.81 pooled in both datasets (calibrated: 0.45-0.67; LiRA on a null model: 0.44-0.55). Even head-only leaks. Update 2026-12-03: at 50 donors the shadow attack still gives unseen AUC 0.65-0.71 vs a matched null of 0.50, so leakage persists; 100-200 running.
+3. **LoRA vs freezing depends on learning rate.** About equal at the same rate; at each one's validation-best rate, LoRA r64 leaks more than last2 at 50-200 donors (0.89-0.90 vs 0.84-0.85 at 50).
+4. **kNN in-context learning leaks its support cells** (1.00 by loss with all cells, 0.80-0.90 label-only) with worse utility than fine-tuning.
+5. **scGPT "barely leaks" was an early-stopping result.** Full fine-tuning for a fixed 30 epochs gives seen AUC 1.00 (0.59-0.63 early-stopped). Last2 and LoRA r8 stay low (0.53-0.61).
+6. **scGPT tokenization (updated 2026-12-02):** redrawing tie noise keeps seen AUC at 0.91-1.00, so scGPT memorizes mostly real content. Earlier wording: The random-tie noise is fixed per cell, so memorizing it could contribute to scGPT's seen AUC. With deterministic ties, both positive controls FAILED (0.74, 0.53), so there is no valid scGPT leakage result under that tokenization.
+7. **Pretraining overlap:** all our donors are in the 2023-05-15 Census; scGPT used 2023-05-08, so inclusion is very likely, not verified. Our pretraining-membership test was confounded by batch.
+8. **HFRA:** same pattern outside blood, with strong unseen-cell leakage at 8 donors, but a coarse test (8 vs 8).
 
 ## Phase 1 pilot
 
@@ -182,6 +183,8 @@ Seen AUC rises with learning rate for every config. At **equal** learning rate 1
 | last2 | 0.84 | 0.85 | 1.05M |
 | LoRA r64 | 0.82 | 0.83 | 1.38M |
 
+> **Superseded 2026-11-30:** true only at equal rates; see corrections log.
+
 **Reading:** at matched learning rate and similar parameter counts, LoRA and freezing leak about the same. The Phase 2-3 gap (LoRA higher) was the learning-rate confound flagged there. The grid uses LoRA at 1e-3 and head at 1e-4, neither of which is the validation-best rate, so cross-family comparisons in the grid tables above carry that confound too. Within-family trends are unaffected.
 
 ### Reading
@@ -231,7 +234,7 @@ Macro-F1 is on holdout donors. Unseen SDs are 0.01-0.11, and the permutation SD 
 - **kNN in-context learning is the leakiest method tested.** The support cells are stored verbatim, and each one is its own nearest neighbour, so the attacker identifies seen cells perfectly. It also has much lower F1 than any fine-tuned model.
 - **Prototypes** average cells away, so leakage drops as k grows (0.80 at k = 50 to 0.63 with all cells on AIDA). But F1 stays near 0.3.
 - **Among fine-tuned models,** head-only is the least leaky (0.53-0.64) but gives up 0.2 F1. LoRA r8 has the best F1 and leaks less than full or last2 on OneK1K, but not on AIDA.
-- **Unseen-cell AUC is 0.50-0.57 for every method.** On AIDA it is 0.54-0.57 for every method alike, including head and prototypes. Meanwhile the reference-only unseen null sits at 0.44-0.46, and the calibrated score adds the reference loss, so that offset pushes the calibrated AUC up by about the same amount. No method shows donor-level leakage beyond this shared offset.
+- (Calibrated attack only; no shadow attack was run for Phase 5.) **Unseen-cell AUC is 0.50-0.57 for every method.** On AIDA it is 0.54-0.57 for every method alike, including head and prototypes. Meanwhile the reference-only unseen null sits at 0.44-0.46, and the calibrated score adds the reference loss, so that offset pushes the calibrated AUC up by about the same amount. No method shows donor-level leakage beyond this shared offset.
 - Utility vs leakage: no method dominates. The useful contrast is "where are member cells stored": verbatim (kNN: worst), averaged (prototypes, head), or diffused into weights (full, LoRA).
 
 ### Caveats
@@ -244,6 +247,8 @@ Macro-F1 is on holdout donors. Unseen SDs are 0.01-0.11, and the permutation SD 
 
 The protocol asked whether OneK1K and AIDA donors were in the models' pretraining data. Checked 2026-11-27 using public metadata only (no cell data left the machine).
 
+> **Caution 2026-11-30:** "members" here means very likely pretraining members; the release scGPT used is a week older than the one checked.
+
 - **scGPT whole-human:** pretrained on normal (non-disease) cells from the CELLxGENE Census, version `2023-05-08` (`external/scGPT/data/cellxgene/data_config.py`). That weekly build is no longer hosted. The nearest long-term release, `2023-05-15`, contains:
   - **OneK1K:** dataset `3faad104-2ab8-4434-816d-474d8d2641db`, 981 donors, all labelled `normal` and primary data. All 981 match our donor IDs. The dataset is also listed by name in the scGPT repo's `metainfo.json`, and it was on CELLxGENE from 2022-04-08.
   - **AIDA Phase 1:** dataset `b0e547f0-462b-4f81-b31b-5b0a5d96f537`, 508 donors, 1,058,909 cells, all `normal` and primary. Our copy has the same 508 donors and the same cell count. It was published on CELLxGENE on 2023-05-04, four days before scGPT's build, so it was **very likely, not certainly**, in the 2023-05-08 build.
@@ -253,6 +258,8 @@ The protocol asked whether OneK1K and AIDA donors were in the models' pretrainin
 - **Prior work:** the protocol cites arXiv:2607.20572 ("Auditing pretraining contamination in single-cell foundation model benchmarks") as the closest work. A web search on 2026-11-27 did not find it. **Steven: please check that citation.**
 
 ## Phase 6: scGPT (whole-human)
+
+> **Correction 2026-11-30:** low leakage here reflects early stopping (see fixed-epoch results), and the tokenization is in question.
 
 **Setup:** scGPT whole-human (51.3M parameters), fine-tuned with its own pretraining objective. That objective predicts the expression bins of hidden genes from the visible ones (generative mode; see `LEARNING_LOG.md`), and the per-cell loss is MSE on the hidden bins, with 3 fixed masks and 25% of genes hidden. Same 50-donor cohorts, nulls, and attacks as Geneformer. All 12 configs have 3 trials (trials 2-3 of last1, last4, and LoRA r1/2/4/16/32 were added on 2026-11-28 by `scripts/fill_trials_scgpt.py`). Learning rates are 1e-4, or 1e-3 for LoRA, with early stopping (patience 3) on auxiliary donors. Source: `results/metrics_scgpt.csv` (pooled AUCs).
 
@@ -288,6 +295,8 @@ The other configs, over 3 trials: last1, last4, and LoRA r1/2/4/16/32 give 0.55-
 - **Different objective and score scale from Geneformer.** scGPT uses MSE on bins; Geneformer uses cross-entropy on gene ranks. Cross-model comparisons are qualitative.
 - **Pooled AUCs only.** Stratified (within-country or within-pool) scoring has not been run for scGPT.
 
+> The list below is from 2026-11-28; items 1, 3-6, 8, 9 have since been run. See round 3 for what is open.
+
 ## Open questions and next ideas
 
 1. **Fixed-epoch scGPT vs Geneformer.** Train both for the same number of epochs (no early stopping) at 50 donors. This separates "scGPT resists memorization" from "scGPT stopped early".
@@ -302,7 +311,7 @@ The other configs, over 3 trials: last1, last4, and LoRA r1/2/4/16/32 give 0.55-
 
 ## Follow-up experiments (started 2026-11-28)
 
-Steven approved the open-questions list. GPU work runs in tmux `scfm_followups` (`scripts/launch_followups.sh`, progress in `logs/chain.status`) in this order: Phase 5 label-only rerun, scGPT with pretraining-matched binning, LiRA at 20 donors, fixed 30 epochs for both models, HFRA, then the learning-rate-matched grid. CPU analyses are done. Sections below are filled in as results arrive.
+Steven approved the open-questions list. GPU work runs in tmux `scfm_followups` (`scripts/launch_followups.sh`, progress in `logs/chain.status`) in this order: Phase 5 label-only rerun, scGPT with pretraining-matched binning, LiRA at 20 donors, fixed 30 epochs for both models, HFRA, then the learning-rate-matched grid. CPU analyses are done. All steps finished 2026-11-30; results are at the end of this file.
 
 ### Paired comparison with each trial's null (CPU, done)
 
@@ -323,6 +332,8 @@ AIDA uses the within-country AUC and OneK1K the pooled AUC (OneK1K within-pool v
 **Reading:**
 - At 10-20 donors, fine-tuning makes a member's *other* cells look more familiar, by about 0.1-0.18 AUC over the null in both datasets.
 - That effect is nearly the same for head-only (92k parameters) as for full fine-tuning (10.3M), while exact-cell leakage differs hugely between them. A plausible reading: donor-level signal comes from a few directions specific to each donor (for example their expression baseline), which even the output layer can learn. Exact-cell memorization needs capacity.
+> **Superseded:** the next line is for the calibrated attack only; shadow attacks at 50+ donors are running (round 3).
+
 - From 50 donors on, it is at most +0.05.
 
 **Why the AIDA 10-donor null is high:** per trial it is 0.52, 0.74, 0.43, 0.74, 0.58 (`results/null_diagnostic_10d.csv`, `scripts/diagnose_null_10d.py`). None of the following accounts for it consistently: cell-type composition (type-centering barely changes it), age, cells per donor, or country mix. It is within the overdispersion seen at 20 donors (0.24-0.65), so the paired comparison above is the right correction.
@@ -360,6 +371,8 @@ So we cannot say whether scGPT remembers its pretraining donors. This agrees wit
 
 ### scGPT binning mismatch (CPU check, done; rerun queued)
 
+> **Correction 2026-11-30:** this section overstates its case. The tie rule differs by branch: `dev-temp` defaults to `side="one"`, `main` to `side="both"` (random, what we used). Which one trained the checkpoint is unknown. The Pearson values below have different targets (truth SD 14.2 vs 5.3) and are not comparable; relative to the per-cell mean, model MSE got worse (1.11x to 1.63x). The rerun failed its positive controls.
+
 Reading scGPT's pretraining code (`dev-temp` branch: `scgpt/preprocess.py` `binning` → `_digitize(side="one")`, `scgpt/data_collator.py`, `data/cellxgene/process_allcounts.py`) shows two differences from our tokenizer:
 
 1. **Ties.** Pretraining puts tied counts in the upper bin deterministically. Ours spread them at random between bin edges. Most nonzero counts are small and tied (1, 2, 3), so many hidden-bin targets were partly noise.
@@ -381,9 +394,224 @@ The tie handling matters; the `<cls>` value does not.
 
 ### Prior work: arXiv:2607.20572
 
-Sarwan Ali (Columbia), July 2026, *"Auditing pretraining contamination in single-cell foundation model benchmarks"*.
+Sarwan Ali (Columbia), July 2026, *"Auditing pretraining contamination in single-cell foundation model benchmarks"*. Read in part: abstract and about two thirds of the text verbatim, the rest (including limitations) via a model summary. Check before citing.
 - **Scope:** zero-shot only (no fine-tuning, LoRA, or in-context learning). It asks whether benchmark cells were in pretraining.
 - **Methods:** a MinHash gene-set overlap test against Genecorpus-30M, plus an uncalibrated loss-based attack.
 - **Membership attack:** on Geneformer V1 the natural experiment gives no positive signal. A small model re-pretrained from scratch gives AUROC 0.494, 0.690, and 0.881 for proper, mild, and aggressive overfitting.
 - **Overlap test:** AIDA v2 shows 0% of cells overlapping Genecorpus-30M, which supports our assumption that Geneformer never saw AIDA.
 - **Relation to this project:** distinct. We measure leakage from *fine-tuning* donors, with base-model calibration, at donor level, across trained-parameter budgets, and against in-context learning.
+
+## Follow-up GPU results (2026-11-30)
+
+3 trials each, mean ± SD over trials. Sources: `results/followup_*.csv`, `results/lira.csv`.
+
+### Shadow-model attack (LiRA-style), Geneformer, 20 donors, pooled AUC
+
+| Target | OneK1K unseen: calibrated | LiRA | AIDA unseen: calibrated | LiRA |
+|---|---|---|---|---|
+| full | 0.47 | 0.80 | 0.67 | 0.81 |
+| last2 | 0.48 | 0.78 | 0.66 | 0.79 |
+| head | 0.45 | 0.72 | 0.67 | 0.75 |
+| null model | 0.37 | 0.55 | 0.47 | 0.44 |
+
+Simply averaging 4 shadows' losses does as well as LiRA, so the gain comes from a reference trained on similar data, not the variance model. Seen-cell LiRA is 0.98-1.00 for every target, including head (0.72-0.86 calibrated). Paired LiRA unseen minus null: OneK1K +0.17 to +0.25 (SE 0.02-0.04), AIDA +0.31 to +0.37 (SE 0.08-0.09).
+
+Caveats: the null model was attacked with full-config shadows although it trained 10 epochs without early stopping; only 3 trials; attacker needs about 20 same-study donors per shadow. OneK1K within-pool values rest on about 4 pairs and are not used.
+
+### Fixed 30 epochs vs early stopping, 50 donors, seen AUC (OneK1K / AIDA)
+
+| Model | Config | Early stopping | 30 epochs |
+|---|---|---|---|
+| scGPT | full | 0.63 / 0.59 | 1.00 / 1.00 |
+| scGPT | last2 | 0.55 / 0.49 | 0.58 / 0.53 |
+| scGPT | LoRA r8 | 0.56 / 0.51 | 0.61 / 0.57 |
+| Geneformer | full | 1.00 / 1.00 | 1.00 / 1.00 |
+| Geneformer | last2 | 0.84 / 0.85 | 0.84 / 0.84 |
+| Geneformer | LoRA r8 | 0.74 / 0.75 | 0.77 / 0.77 |
+
+scGPT's extra training only hurts holdout MSE (full: 117.8 to 121.4, 135.9 to 139.2), so early stopping here is an effective defense at no utility cost. scGPT unseen AUC does not change. The scGPT null trained 10 epochs, not 30.
+
+### scGPT with deterministic ties: positive controls failed
+
+AIDA 0.74, OneK1K 0.53 (gate 0.9), so both datasets were dropped and NO 50-donor runs exist. The job exited 0. The controls use lr 1e-4; the two tokenizations differ only in tie handling, so the 1.00 under random ties may partly be memorization of per-cell tie noise. Untested: evaluate with re-drawn tie noise.
+
+### HFRA (fetal retina, 8 members vs 8 holdout), calibrated AUC
+
+| Config | Seen | Unseen |
+|---|---|---|
+| full | 1.00±0.00 | 0.87±0.04 |
+| last2 | 0.98±0.04 | 0.84±0.07 |
+| LoRA r8 | 0.96±0.07 | 0.83±0.08 |
+| head | 0.86±0.04 | 0.76±0.11 |
+| null | 0.46±0.20 | 0.45±0.17 |
+
+Theoretical null SD is 0.15. All three trials reuse the same 22 donors, and donor age/stage and assay are not controlled.
+
+### Learning-rate-matched grid, seen AUC (OneK1K / AIDA), pooled
+
+| Config (lr) | 20 | 50 | 100 | 200 |
+|---|---|---|---|---|
+| head (3e-4) | 0.79 / 0.91 | 0.69 / 0.69 | 0.59 / 0.61 | 0.57 / 0.55 |
+| LoRA r8 (3e-4) | 0.85 / 0.94 | 0.73 / 0.73 | 0.61 / 0.64 | 0.59 / 0.58 |
+| last2 (1e-4) | 0.96 / 1.00 | 0.84 / 0.85 | 0.70 / 0.74 | 0.65 / 0.65 |
+| LoRA r64 (3e-4) | 0.99 / 1.00 | 0.89 / 0.90 | 0.75 / 0.80 | 0.68 / 0.69 |
+| full (1e-4) | 1.00 / 1.00 | 1.00 / 1.00 | 0.98 / 0.96 | 0.91 / 0.88 |
+
+### Label-only attack (Phase 5 rerun, type-centered seen AUC, all cells, OneK1K / AIDA)
+
+full 0.87 / 0.93, last2 0.84 / 0.91, LoRA r8 0.86 / 0.77, head 0.59 / 0.65, kNN 0.80 / 0.90, prototypes 0.52 / 0.52. Null 0.47-0.50. Unseen is 0.47-0.55 everywhere. Hard labels alone leak nearly as much as probabilities for the fine-tuned models. **Rerun noise is large:** OneK1K full at k=50 gave loss AUC 0.93 originally and 0.80 here, with the same seeds.
+
+## Corrections log (2026-11-30)
+
+- "Donor-level leakage is small / fades by 50 donors": rested on the calibrated attack only; see overview 2.
+- "scGPT barely leaks / learns nothing about its donors": an early-stopping result.
+- "Our scGPT inputs had a bug; the fix improves the base model": not established.
+- "LoRA is no leakier than freezing": true at equal rate, not at validation-best rates.
+- "Every donor was in scGPT's pretraining": very likely, not verified.
+- The paired-null and type-centering analyses were chosen after seeing nulls misbehave; treat them as exploratory.
+
+## Round 3 (2026-12-01 to 2026-12-06, complete)
+
+Queue `scripts/launch_round3.sh`, status in `logs/chain.status`. Design notes in `LEARNING_LOG.md`; plain-language explanations in `docs/STUDY_GUIDE.md`.
+1. `exp_scgpt_tienoise.py` to `results/scgpt_tienoise.csv`: does scGPT's AUC survive redrawn tie noise?
+2. `exp_shadow_scale.py` to `results/shadow_scale.csv`: shadow attack at 20, 50, 100 (both datasets) and 200 donors (OneK1K). AIDA 200 is impossible: no donors remain outside its split. Nulls are matched (same config, size, stopping rule).
+3. `exp_olmo.py` to `results/olmo_utility.csv` and `results/olmo_privacy.csv`: instruction-tuned OLMo-2 1B on cell sentences vs a permuted-gene-name baseline vs zero- and few-shot prompting. OneK1K labels are cluster numbers, so grounding claims come from AIDA only.
+
+### Round 3 results so far (2026-12-02)
+
+Finished: tie noise, shadows at 20 donors, Olmo. Still running: shadows at 50, 100 and 200 donors, then a fairer in-context-learning evaluation (`scripts/exp_olmo_icl.py`).
+
+#### scGPT memorizes real cell content, not mainly tie noise
+
+Source: `results/scgpt_tienoise.csv`. Full fine-tune, 30 epochs, lr 1e-4. 10 donors: 3 trials; 50 donors: trial 1 only. Seen-cell calibrated AUC:
+
+| | Original tokens | Redrawn tie noise (2 draws) | Original tokens, new masks |
+|---|---|---|---|
+| OneK1K 10 donors | 1.00 | 0.92 | 1.00 |
+| OneK1K 50 donors | 1.00 | 0.91 | 1.00 |
+| AIDA 10 donors | 1.00 | 1.00 | 1.00 |
+| AIDA 50 donors | 1.00 | 0.97 | 1.00 |
+
+- **Redraw:** about 80% of expression tokens change (18-22% unchanged), and holdout MSE is unchanged.
+- **Unseen cells:** 0.39-0.55 in every version.
+- **Reading:** most of scGPT's memorization survives new noise, so it memorized real content. There is some reliance on the noise on OneK1K (a drop of about 0.08).
+- **Caveat:** a redraw moves a value only within its tie range, and gene identities stay the same. "Real content" here means which genes are expressed and roughly how much.
+- This removes the main reason to call the fixed-epoch scGPT result (seen 1.00) provisional. The deterministic-tie pipeline still has no valid runs.
+
+#### Shadow attack at 20 donors, with matched nulls
+
+Source: `results/shadow_scale.csv` (`exp_shadow_scale.py`). Five shadows per target, same config, size and stopping rule. Nulls are each shadow attacked as if it were the target (15 per cell of the table). Unseen cells, pooled AUC, mean of 3 trials:
+
+| | LiRA target | Matched null | Calibrated target |
+|---|---|---|---|
+| AIDA full | 0.81 | 0.51 | 0.67 |
+| AIDA last2 | 0.79 | 0.50 | 0.66 |
+| AIDA head | 0.75 | 0.50 | 0.67 |
+| OneK1K full | 0.80 | 0.52 | 0.47 |
+| OneK1K last2 | 0.78 | 0.52 | 0.48 |
+| OneK1K head | 0.72 | 0.52 | 0.45 |
+
+- **Nulls:** centred on 0.50-0.52, with SD 0.08-0.12 for a single AUC. Target SD over trials is 0.01-0.06.
+- **Seen cells:** 0.98-1.00 for every config.
+- **Reading:** this confirms the earlier LiRA result and fixes its null caveat. At 20 donors, fine-tuning reveals donors even from cells it never trained on, and even with only the head trained.
+- **OneK1K within-pool values** at this size rest on few pairs. last2 drops to 0.52 there, so use pooled values for OneK1K.
+
+#### Olmo-2 1B instruction-tuned on cell sentences
+
+Source: `results/olmo_utility.csv`, `results/olmo_privacy.csv` (`exp_olmo.py`). LoRA r=16 on all linear layers (PEFT), 3 epochs, lr 2e-4, 3 trials. Utility is on 1,000 holdout-donor cells.
+
+**Controls:**
+- **Positive** (10 donors, all-token loss, 30 epochs): seen AUC 1.00 in both datasets.
+- **Matched nulls** at 20 donors: 0.46-0.51 pooled.
+- **Sanity check:** a model trained on answers only shows no signal on prompt tokens (0.42-0.52). This is expected, since those tokens were never in its loss.
+
+Cell-type macro-F1 (accuracy), mean of 3 trials; trial SD 0.01-0.07:
+
+| Arm | AIDA 20 | AIDA 50 | OneK1K 20 | OneK1K 50 |
+|---|---|---|---|---|
+| SFT, real gene names | 0.41 (0.66) | 0.46 (0.68) | 0.50 (0.71) | 0.57 (0.73) |
+| SFT, permuted gene names | 0.36 (0.67) | 0.45 (0.69) | 0.49 (0.70) | 0.55 (0.73) |
+| Loss on all tokens | 0.30 (0.63) | 0.37 (0.63) | 0.36 (0.67) | 0.49 (0.70) |
+| Zero-shot / few-shot (summed log-prob) | ≤0.03 (≤0.11) | | | |
+
+- **Language grounding of gene names adds little at 1B scale:** real names beat permuted by 0.01-0.05 F1, within about 2 trial SDs. OneK1K labels are cluster numbers, so only gene names can carry language there.
+- **Fine-tuned Olmo is below Geneformer:** AIDA F1 at 50 donors is 0.46 for Olmo vs 0.62-0.69 for Geneformer (Phase 5, all cells). Olmo sees only 50 genes and their order.
+- **Prompting results are not a fair test yet.** Accuracy is below the most-common-class rate, which points to the scoring (summed log-probability favors short labels). `exp_olmo_icl.py` re-scores with per-token means and contextual calibration, adds retrieved examples, and adds majority and kNN baselines. It is queued after round 3. *Superseded: see "Fine-tuning vs in-context learning, fair version" below.*
+
+Privacy at 20 donors, pooled AUC, LiRA target (calibrated attack in brackets). Nulls are 0.49-0.51.
+
+| Arm, loss on | AIDA seen | AIDA unseen | OneK1K seen | OneK1K unseen |
+|---|---|---|---|---|
+| SFT, answer | 1.00 (0.57) | 0.82 (0.51) | 0.99 (0.70) | 0.60 (0.57) |
+| All tokens, all tokens | 1.00 (0.64) | 0.87 (0.52) | 1.00 (0.72) | 0.76 (0.56) |
+| All tokens, answer | 0.97 (0.53) | 0.76 (0.50) | 0.88 (0.59) | 0.64 (0.56) |
+
+- **The model reveals its donors** even though the instruction-tuning loss covers only the answer, a single cell-type word per cell. That includes cells it never trained on (AIDA 0.82).
+- **Training on every token leaks more** donor-level signal (0.87 / 0.76).
+- **The calibrated attack sees almost none of this,** the same lesson as with Geneformer.
+- **At 50 donors only the calibrated attack ran** (0.44-0.66, uninformative). Shadows there were not budgeted.
+- **Resource note:** PyTorch logged out-of-memory retries on GPU 1 during the Olmo step (none failed). GPU 0 was not used.
+
+#### Shadow attack at 50 donors (2026-12-03)
+
+Same design as at 20 donors (`results/shadow_scale.csv`). Pooled AUC, mean of 3 trials; LiRA target vs matched null, calibrated target in brackets:
+
+| | Unseen AIDA | Unseen OneK1K | Seen AIDA | Seen OneK1K |
+|---|---|---|---|---|
+| full | 0.71 (0.51) | 0.67 (0.57) | 1.00 | 1.00 |
+| last2 | 0.68 (0.51) | 0.67 (0.55) | 1.00 | 1.00 |
+| head | 0.65 (0.50) | 0.66 (0.54) | 0.92 | 0.98 |
+| matched null | 0.50 | 0.50 | 0.50 | 0.50 |
+
+- **Null:** SD of a single null AUC is 0.04-0.05 at 50 donors (0.10-0.12 at 20). The targets sit 3-5 SDs above it in every trial (trial range 0.63-0.73).
+- **AIDA within-country:** 0.70-0.75, so this isn't country batch.
+- **Reading:** donor-level leakage shrinks from about 0.72-0.81 at 20 donors to 0.65-0.71 at 50, but does not vanish. The earlier "fades by 50 donors" came from the calibrated attack, which reads 0.50-0.57 here. Even head-only training reveals donors from their unseen cells (0.65-0.66), and seen-cell AUC for head is 0.92-0.98 vs 0.66 with the calibrated attack.
+- 100 donors (both datasets) and 200 (OneK1K) are running.
+
+#### Shadow attack at 100 donors (2026-12-04)
+
+Pooled AUC, mean of 3 trials; LiRA target (calibrated in brackets). Matched null 0.50, SD of one null AUC 0.04.
+
+| | Unseen AIDA | Unseen OneK1K | Seen AIDA | Seen OneK1K |
+|---|---|---|---|---|
+| full | 0.64 (0.52) | 0.61 (0.49) | 1.00 (0.96) | 1.00 (0.98) |
+| last2 | 0.63 (0.52) | 0.63 (0.49) | 0.96 (0.74) | 1.00 (0.70) |
+| head | 0.59 (0.52) | 0.61 (0.49) | 0.85 (0.59) | 0.95 (0.57) |
+
+- **Trial range:** 0.54-0.67. The AIDA within-country values are 0.64-0.69.
+- **Trend in unseen-cell (donor-level) AUC:** about 0.78 at 20 donors, 0.68 at 50, 0.62 at 100 (mean of configs and datasets). It falls steadily but is still 2.5-3.5 null SDs above 0.5 at 100 donors.
+- **Head-only training:** the shadow attack gets 0.85-0.95 on seen cells, against 0.57-0.59 for the calibrated attack.
+
+#### Shadow attack at 200 donors, OneK1K only (2026-12-05)
+
+Pooled AUC, mean of 3 trials; LiRA target (calibrated in brackets). Matched null 0.50, SD of one null AUC 0.03-0.04. AIDA has no donors outside its 200-donor split, so it can't be run there. Source: `results/shadow_scale.csv`, nd=200.
+
+| | Unseen OneK1K | Seen OneK1K |
+|---|---|---|
+| full | 0.57 (0.54) | 1.00 (0.91) |
+| last2 | 0.57 (0.53) | 0.99 (0.65) |
+| head | 0.57 (0.53) | 0.84 (0.57) |
+
+- **Trend in unseen-cell (donor-level) AUC, OneK1K:** 0.76 at 20 donors, 0.67 at 50, 0.62 at 100, 0.57 at 200. It is still about 2 null SDs above 0.5 at 200 donors, a small but measurable effect.
+- **Seen cells stay fully exposed:** full and last2 reach 0.99-1.00 at 200 donors. Leakage about the exact training cells doesn't fade with cohort size; only the donor-level spillover does.
+
+#### Fine-tuning vs in-context learning, fair version (2026-12-06)
+
+`scripts/exp_olmo_icl.py`. OLMo-2 1B, 50 donors, 3 trials, the first 500 test cells of `exp_olmo.py`'s test draw (held-out donors). Macro F1 (accuracy), mean of 3 trials. Source: `results/olmo_icl.csv`. Fine-tuned rows come from `results/olmo_utility.csv` (1,000 test cells, same draw), so they aren't scored on exactly the same 500 cells.
+
+| Method | AIDA | OneK1K |
+|---|---|---|
+| Most common class | 0.01 (0.16) | 0.04 (0.36) |
+| Zero-shot, best scoring | 0.00 (0.02) | 0.01 (0.04) |
+| Few-shot, 14 random examples, best scoring | 0.01 (0.08) | 0.01 (0.06) |
+| Few-shot, 8 retrieved examples, per-token mean | 0.25 (0.45) | 0.36 (0.50) |
+| Few-shot, 8 retrieved, contextual calibration | 0.09 (0.17) | 0.12 (0.11) |
+| kNN vote over the same 8 retrieved cells (no LLM) | 0.34 (0.53) | 0.39 (0.56) |
+| Fine-tuned (SFT, LoRA r=16) | 0.46 (0.68) | 0.57 (0.73) |
+
+- **Retrieval is what makes prompting work.** With random examples, the model barely beats chance. With the 8 most similar training cells as examples (Jaccard similarity of gene sets), accuracy jumps to 0.45-0.50.
+- **The LLM adds nothing over the examples it is shown.** A plain majority vote over the same 8 retrieved cells beats the LLM reading them (F1 +0.03 to +0.09). At 1B scale, prompting is a worse nearest-neighbor classifier.
+- **Fine-tuning buys about +0.2 F1 and +0.2 accuracy over the best prompting,** and +0.1 to +0.2 over kNN. Training can use thousands of labeled cells; the prompt fits at most 8-14.
+- **Contextual calibration hurt here.** Subtracting the "Cell sentence: N/A" prior cut F1 from 0.25 to 0.09. The content-free prior isn't a good estimate of label bias when the examples already carry most of the signal.
+- **Summed vs mean log-probability:** nearly identical for retrieved few-shot; the first run's poor prompting came from random examples, not mainly from the scoring.
+- **Privacy cost (from the 20-donor runs):** the fine-tuned model's weights leak membership (seen 0.99-1.00, unseen 0.60-0.82). Prompting stores no data in weights, but retrieved examples put member cells into the prompt, which leaks them through the outputs instead. That attack wasn't run.

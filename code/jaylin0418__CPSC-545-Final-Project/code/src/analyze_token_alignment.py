@@ -1,14 +1,11 @@
-"""In-network alignment of token statistics in frozen Geneformer (LayerAlign for cells).
+"""Hidden-state alignment in frozen Geneformer (Supplementary E, blood): a label-free depth correction.
 
-Port of closed-form whitening-and-recolouring with a source prior to a single-cell model. After block k
-(k = 0 is the embedding layer) every gene token is mapped
+After block k (k = 0: after the embedding layer; one of 8 placements) every gene token is mapped
     h' = (h - mu_t) Sigma_t^{-1/2} Sigma_s^{1/2} + mu_s,     Sigma_t <- 0.9 Sigma_t + 0.1 Sigma_s,
-where (mu_s, Sigma_s) are token statistics of 3000 training-donor cells at full depth and (mu_t, Sigma_t)
-those of the unlabeled target set; the remaining blocks then run on the aligned tokens. No labels, no gradients.
-Targets: the 3000 unseen-donor cells at 100 / 25 / 10 % sequencing depth.
-
-Evaluation: frozen cell-type (l2) probe trained on full-depth training embeddings of the last layer.
-"Entropy decides where to align": does the mean prediction entropy of a placement rank placements by accuracy?
+where (mu_s, Sigma_s) are the token mean and covariance of 3,000 full-depth training-donor cells and (mu_t, Sigma_t)
+those of the unlabelled target cells. The remaining blocks then run on the aligned tokens (no labels, no gradients).
+Targets: the 3,000 held-out-donor cells of make_thinned_data.py at 100 / 25 / 10 % of their counts.
+Evaluation: the last-layer cell-type (l2) probe, fitted once on full-depth training cells and left unchanged.
 Writes results/token_alignment.csv.
 """
 import pickle
@@ -17,7 +14,6 @@ import numpy as np
 import pandas as pd
 import scanpy as sc
 import torch
-from scipy.stats import spearmanr
 from sklearn.metrics import f1_score
 from transformers import BertModel
 
@@ -123,12 +119,9 @@ rows = []
 
 
 def evaluate(pooled, target, placement):
-    logits = (torch.as_tensor(pooled, device=dev) - mu) / sd @ W + b
-    p = torch.softmax(logits, 1)
-    ph = logits.argmax(1).cpu().numpy()
+    ph = ((torch.as_tensor(pooled, device=dev) - mu) / sd @ W + b).argmax(1).cpu().numpy()
     rows.append(dict(target=target, placement=placement, accuracy=(ph == yt)[ok].mean(),
-                     macro_f1=f1_score(yt[ok], ph[ok], average="macro"),
-                     entropy=-(p * torch.log(p.clamp(min=1e-12))).sum(1).mean().item()))
+                     macro_f1=f1_score(yt[ok], ph[ok], average="macro")))
     print(rows[-1], flush=True)
 
 
@@ -146,7 +139,3 @@ df = pd.DataFrame(rows)
 df.to_csv("results/token_alignment.csv", index=False)
 pd.set_option("display.width", 200)
 print(df.round(3).to_string(index=False))
-for t, g in df[df.placement != "none"].groupby("target"):
-    print(t, "Spearman(entropy, accuracy) across placements:", round(spearmanr(g.entropy, g.accuracy)[0], 3),
-          "| entropy picks block", g.placement.values[g.entropy.values.argmin()], "acc", round(g.accuracy.values[g.entropy.values.argmin()], 3),
-          "| best", round(g.accuracy.max(), 3))

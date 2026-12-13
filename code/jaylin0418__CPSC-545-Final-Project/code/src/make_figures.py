@@ -1,12 +1,14 @@
-"""Figures of the report, drawn at their final size (ICML text width 6.75 in, 8 pt type).
+"""Figures of the report, drawn at their final size (6.75 in wide, 8 pt type).
 
 Reads only result tables under results/ and results_bmmc/; writes PDF + PNG to --outdir.
-  fig_depth      layer-wise probe curves on both datasets (cell type, within-type protein, sequencing depth)
-  fig_mechanism  where cell type comes from: embedding-table swap and attention kept only in the first K blocks (3 models)
-  fig_protein    advantage on within-type protein against progressively stronger baselines; label efficiency
-  fig_similarity CKA of each layer with HVG-2000 and with sequencing depth; agreement between models
-  fig_supp_*     <cls> vs mean pooling; label efficiency on both datasets
-  fig_depthleak  consequences of the depth signal: UMI thinning and concept erasure
+  fig_layer_scores           Figure 1   probe scores per layer on both datasets (cell type, within-type protein, depth)
+  fig_celltype_source        Figure 2   embedding-table swap; attention kept only in the first K blocks
+  fig_protein                Figure 3   within-type protein against stronger baselines; label efficiency
+  fig_similarity             Figure 4   CKA of each layer with HVG-2000 and with sequencing depth; agreement between models
+  fig_supp_pooling           Figure S1  <cls> token against mean pooling
+  fig_supp_label_efficiency  Figure S2  label efficiency on both datasets
+  fig_supp_depth             Figure S3  count thinning and linear erasure of sequencing depth
+  fig_supp_early_exit        Figure S4  early exit
 """
 import argparse
 import os
@@ -48,7 +50,7 @@ def panel_label(ax, s):
     ax.text(-0.02, 1.06, s, transform=ax.transAxes, fontweight="bold", fontsize=9, ha="right", va="bottom")
 
 
-# ------------------------------------------------------------------ fig_depth
+# ---- Figure 1: fig_layer_scores -----------------------------------------------------------------------------
 TASKS = [("celltype_l2", "macro_f1", "Cell type macro-F1"), ("protein_resid", "pearson", "Within-type protein, mean $r$"),
          ("log_ncounts", "r2", "Sequencing depth $R^2$")]
 SEEDS = ["_random", "_random_s1", "_random_s2"]  # untrained models: three initialisations
@@ -92,9 +94,9 @@ h, l = axes[0, 0].get_legend_handles_labels()
 h.append(plt.Line2D([], [], color=MUTED, lw=0.9, ls=(0, (2, 1.2)))); l.append("same model, untrained")
 fig.legend(h, l, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 1.03), columnspacing=1.2, handlelength=2.2)
 fig.tight_layout(rect=(0, 0, 1, 0.97), w_pad=0.8, h_pad=0.6)
-save(fig, "fig_depth")
+save(fig, "fig_layer_scores")
 
-# -------------------------------------------------------------- fig_mechanism
+# ---- Figure 2: fig_celltype_source --------------------------------------------------------------------------
 e = pd.read_csv("results/embedding_table.csv")
 ab = pd.read_csv("results/ablation_probes.csv")
 ab = ab[(ab.split == "test_ood") & (ab.task == "celltype_l2") & (ab.metric == "macro_f1")]
@@ -156,10 +158,10 @@ for ax, m, pl in [(axes[0, 1], "geneformer", "b"), (axes[1, 0], "scgpt", "c"), (
     ax.set_title(f"{lab}: attention kept in", loc="left")
     panel_label(ax, pl)
 fig.tight_layout(w_pad=1.0, h_pad=0.9)
-save(fig, "fig_mechanism")
+save(fig, "fig_celltype_source")
 
-# ---------------------------------------------------------------- fig_protein
-tt = pd.read_csv("results/protein_lodo_tests.csv")
+# ---- Figure 3: fig_protein ----------------------------------------------------------------------------------
+tt = pd.read_csv("results/lodo_protein_tests.csv")
 le = pd.read_csv("results/label_efficiency.csv")
 fig, axes = plt.subplots(1, 3, figsize=(6.75, 2.4), gridspec_kw={"width_ratios": [1.1, 0.95, 1.05]})
 LAD = [("pca50", "PCA-50"), ("hvg2000", "HVG-\n2000"), ("pca768_all", "PCA-\n768"), ("pca768_all+rnacov", "PCA-\n768+D")]
@@ -181,11 +183,10 @@ axes[1].tick_params(labelleft=False)  # same scale as (a)
 axes[0].legend(loc="upper right", handletextpad=0.2, borderaxespad=0.1)
 axes[0].text(0.03, 0.04, "baseline gets stronger $\\rightarrow$", transform=axes[0].transAxes, fontsize=6.3, color=MUTED)
 ax = axes[2]
-q = le
 LE = [(m, *MODELS[m][:3], "-") for m in MODELS] + [("pca50", "PCA-50", BASE["pca50"][1], "X", BASE["pca50"][2]),
                                                    ("hvg2000", "HVG-2000", BASE["hvg2000"][1], "D", BASE["hvg2000"][2])]
 for m, lab, col, mk, ls in LE:
-    g = q[q.rep == m].groupby("size").protein_resid_r.agg(["mean", "std"]).fillna(0)
+    g = le[le.rep == m].groupby("size").protein_resid_r.agg(["mean", "std"]).fillna(0)
     if m in MODELS:  # baselines are drawn as their mean only
         ax.fill_between(g.index, g["mean"] - g["std"], g["mean"] + g["std"], color=col, alpha=0.15, lw=0)
     ax.plot(g.index, g["mean"], color=col, marker=mk, ms=3, lw=1.3, ls=ls, label=lab, markeredgecolor="white", markeredgewidth=0.4)
@@ -199,7 +200,7 @@ p0, p1 = axes[0].get_position(), axes[1].get_position()  # (b) has no tick label
 axes[1].set_position([p0.x1 + 0.04, p1.y0, p1.width, p1.height])
 save(fig, "fig_protein")
 
-# ------------------------------------------------------------- fig_similarity
+# ---- Figure 4: fig_similarity -------------------------------------------------------------------------------
 cr = pd.read_csv("results/cross_model_refs.csv")
 cl = pd.read_csv("results/cross_model_layers.csv")
 fig, axes = plt.subplots(1, 3, figsize=(6.75, 2.15), gridspec_kw={"width_ratios": [1, 1, 0.9]})
@@ -229,7 +230,7 @@ panel_label(ax, "c")
 fig.tight_layout(w_pad=0.8)
 save(fig, "fig_similarity")
 
-# ------------------------------------------------- supplementary: pooling, labels
+# ---- Figures S1 and S2: fig_supp_pooling, fig_supp_label_efficiency -----------------------------------------
 allp = pd.read_csv("results/probe_results.csv")
 allp = allp[allp.split == "test_ood"]
 fig, axes = plt.subplots(1, 3, figsize=(6.75, 2.2))
@@ -262,14 +263,12 @@ for c, (root, dname) in enumerate([("results", "Blood"), ("results_bmmc", "Bone 
         ax.set_xscale("log"); ax.set_title(f"{dname}: {yl}", fontsize=6.5); ax.set_xlabel("Labelled cells")
 axes[0].legend(fontsize=5.5, loc="lower right", labelspacing=0.2)
 fig.tight_layout(w_pad=0.5)
-save(fig, "fig_supp_labels")
+save(fig, "fig_supp_label_efficiency")
 
-# -------------------------------------------------------------- fig_depthleak
+# ---- Figure S3: fig_supp_depth ------------------------------------------------------------------------------
 t = pd.read_csv("results/thinning.csv")
 er = pd.read_csv("results/erasure.csv")
 fig, axes = plt.subplots(1, 3, figsize=(6.75, 2.3), gridspec_kw={"width_ratios": [1, 1, 1.15]})
-LAST = {"scgpt": 12, "geneformer": 12, "uce33": 33}
-print("thinning models/layers:", {m: sorted(t[t.model == m].layer.unique()) for m in t.model.unique()})
 series = [(m, *MODELS[m][:3]) for m in MODELS] + [("pca50", "PCA-50", BASE["pca50"][1], "X")]
 for ax, ycol, yl in [(axes[0], "celltype_f1", "Cell type macro-F1"), (axes[1], "pred_shift", "Shift of probed log depth")]:
     for m, lab, col, mk in series:
@@ -301,9 +300,9 @@ ax.set_xticks(range(4)); ax.set_xticklabels([n[1] for n in names], color=INK, fo
 ax.set_ylabel("Within-type protein, mean $r$"); ax.set_ylim(0.06, 0.2); ax.grid(axis="x", visible=False)
 panel_label(ax, "c")
 fig.tight_layout(w_pad=0.9)
-save(fig, "fig_depthleak")
+save(fig, "fig_supp_depth")
 
-# ------------------------------------------------- supplementary: early exit
+# ---- Figure S4: fig_supp_early_exit -------------------------------------------------------------------------
 cur = pd.read_csv("results/exit_policy_curves.csv")
 risk = pd.read_csv("results/exit_risk_control.csv")
 fig, axes = plt.subplots(1, 4, figsize=(6.75, 2.2), gridspec_kw={"width_ratios": [1, 1, 1.25, 1.1]})
@@ -319,10 +318,9 @@ for ax, (m, (lab, col, mk, L)), letter in zip(axes, MODELS.items(), "abc"):
     ax.set_title(lab); ax.set_xlabel("Mean blocks run"); ax.set_xlim(-0.5, L + 0.5)
     panel_label(ax, letter)
 axes[0].set_ylabel("Cell type accuracy")
-from matplotlib.lines import Line2D
-axes[2].legend(handles=[Line2D([], [], color=MUTED, lw=1.0, ls=(0, (3, 1.5)), label="fixed block"),
-                        Line2D([], [], color=INK, lw=1.3, label="confidence exit"),
-                        Line2D([], [], color=INK, marker="*", ms=8, lw=0, label="calibrated threshold")],
+axes[2].legend(handles=[plt.Line2D([], [], color=MUTED, lw=1.0, ls=(0, (3, 1.5)), label="fixed block"),
+                        plt.Line2D([], [], color=INK, lw=1.3, label="confidence exit"),
+                        plt.Line2D([], [], color=INK, marker="*", ms=8, lw=0, label="calibrated threshold")],
                loc="lower right", handlelength=1.8, fontsize=6, borderaxespad=0.3)
 ax = axes[3]
 for j, (m, (lab, col, mk, L)) in enumerate(MODELS.items()):
@@ -342,4 +340,4 @@ ax.set_ylabel("Disagreement with all blocks (%)")
 ax.legend(loc="upper left", handlelength=1.8, fontsize=6, borderaxespad=0.0, bbox_to_anchor=(0.0, 0.92))
 panel_label(ax, "d")
 fig.tight_layout(w_pad=0.6)
-save(fig, "fig_supp_exit")
+save(fig, "fig_supp_early_exit")

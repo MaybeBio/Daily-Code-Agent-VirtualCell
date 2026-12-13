@@ -1,24 +1,25 @@
-"""Linear probing harness: the same probe family on every representation.
+"""Linear probing harness: the same probes on every representation (Table 1, Figures 1 and S1, and the probes of the
+knockout, scGPT-sampling and input-length runs).
 
-For each representation (a baseline matrix, or one layer + pooling of a model) we
-standardise features with training-split statistics and fit
-  * multinomial logistic regression (L-BFGS) for categorical targets,
-  * closed-form ridge regression for continuous targets,
-choosing the L2 strength on the validation split from one fixed grid shared by all
-representations. Scores are reported on test_id (unseen cells, seen donors) and
-test_ood (unseen donors).
+Every <emb_dir>/*.npy file is a representation: a baseline matrix (cells, dim), or a model's hidden states
+(cells, layers, dim), probed layer by layer. Features are standardised with training statistics, and
+  * multinomial logistic regression (L-BFGS from zero) fits categorical targets,
+  * closed-form ridge regression fits continuous targets,
+with the penalty chosen on validation cells from one grid shared by all representations (common.py). Scores are
+written for every split: test_ood holds the held-out donors (blood) or site (bone marrow), test_id the test cells of
+the training donors.
 
 Targets
-  celltype_l2 / celltype_l3   biological identity (macro-F1, accuracy)
-  donor                        technical / individual variation (accuracy; seen donors only)
-  protein                      224 surface proteins from the paired ADT modality (mean Pearson r)
-  protein_resid                protein after removing the celltype_l2 mean, i.e. within-type variation
-  log_ncounts / log_ngenes     sequencing-depth nuisance (R^2)
-  celltype_l2_shuffled         control task: labels permuted, measures probe memorisation
+  celltype_l2 / celltype_l3   cell type of the dataset authors (macro-F1, accuracy)
+  donor                       donor identity (accuracy; test_id only, held-out donors are not training classes)
+  protein                     surface proteins, CLR (224 in blood, 134 in bone marrow; mean Pearson r)
+  protein_resid               protein minus its training mean in the cell's type (celltype_l2): within-type protein
+  log_ncounts / log_ngenes    log total RNA count and log genes detected (R^2)
+  celltype_l2_shuffled        control: labels permuted within each split (probe memorisation)
 
-Results are appended to results/probe_results.csv; finished representations are skipped.
-For every test score, 200 bootstrap resamples of the test cells (identical resamples for all
-representations, so differences can be tested pairwise) are stored in results/boot/<rep>.npz.
+Rows are appended to --out; representations already there are skipped. For every test score, the scores on 200
+bootstrap resamples of the test cells (the same resamples for every representation, so differences are paired) are
+stored in <boot_dir>/<rep>.npz.
 """
 import argparse
 import glob

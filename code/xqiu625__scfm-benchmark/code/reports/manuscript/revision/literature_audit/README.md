@@ -1,4 +1,4 @@
-# literature_audit — 外部文献调研结果存档（claude science 执行）
+# literature_audit — 外部文献调研结果存档（外部文献检索）
 
 两个 Task 的一手调研结果，全部附原文引用与证据行。调研要求见
 `../research_brief.md`（含防幻觉规则：一手来源、逐字引用、查不到写 not reported）。

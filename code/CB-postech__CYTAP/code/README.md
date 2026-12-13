@@ -54,7 +54,7 @@ Model Non-Commercial License, as they derive from State embeddings (`MODEL_LICEN
 ## Citation
 
 Jeong, Y. L. & Kim, J. K. *Task-aligned foundation model representations enable single-cell cytokine response
-inference* (2026; journal and DOI to be added).
+inference.* bioRxiv (2026). (https://doi.org/10.64898/2026.11.26.769597).
 
 Adduri, A. K. et al. *Predicting cellular responses to perturbation across diverse contexts with State.*
 Cell 189, 5914–5931.e20 (2026).

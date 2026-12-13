@@ -10,13 +10,15 @@ This repository grew out of a single-cell foundation-model research project.
 The portable package is now a small, reproducible software demonstration of
 its evaluation methods. Historical model rankings are **not** current claims.
 
-## Results: COVID-19 mortality, platelets vs monocytes
+## Results: COVID-19 mortality, platelets vs monocytes (archived study)
 
 **[Open the interactive results report](https://htmlpreview.github.io/?https://github.com/xqiu625/scfm-benchmark/blob/main/reports/COVID_Platelet_vs_Monocyte_scFM_Results.html)**
 ([source HTML](https://github.com/xqiu625/scfm-benchmark/blob/HEAD/reports/COVID_Platelet_vs_Monocyte_scFM_Results.html))
 
-Patient-level mortality prediction in 240 COVID-19 patients (platelets, 25 deaths)
-and 148 patients (monocytes), comparing five frozen scFMs with a PCA-200 baseline.
+Archived pre-QC-rebuild patient-level mortality prediction in 240 COVID-19 patients
+(platelets, 25 deaths) and 148 patients (monocytes), comparing five frozen scFMs
+with a PCA-200 baseline. See [docs/current-status.md](https://github.com/xqiu625/scfm-benchmark/blob/HEAD/docs/current-status.md) for
+current project scope and QC rebuild status.
 
 - Platelets carry a mortality signal: AUC 0.66–0.79; best Geneformer 0.786, STATE 0.778.
 - Platelets beat monocytes for 5 of 6 methods (monocyte AUCs 0.65–0.70).

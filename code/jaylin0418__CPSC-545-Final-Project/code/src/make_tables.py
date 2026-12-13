@@ -91,15 +91,15 @@ rows.append("\\midrule")
 for rep, lab in [("pca50", "PCA-50"), ("hvg2000", "HVG-2000"), ("scvi30", "scVI-30"), ("scvi30_donor", "scVI-30, donor as batch"),
                  ("pca768", "PCA-768, common genes")]:
     rows.append(f"\\multicolumn{{2}}{{l}}{{{lab}}} & {fmt(rep)} \\\\")
-TABLES["main"] = tabular("llcccccc", [" & & \\multicolumn{3}{c}{Blood} & \\multicolumn{3}{c}{Bone marrow} \\\\",
+TABLES["probe_scores"] = tabular("llcccccc", [" & & \\multicolumn{3}{c}{Blood} & \\multicolumn{3}{c}{Bone marrow} \\\\",
                                       "\\cmidrule(lr){3-5}\\cmidrule(lr){6-8}",
                                       " & & F1 & $r$ & $R^2$ & F1 & $r$ & $R^2$ \\\\"], rows)
-CAPTION["main"] = (f"Bootstrap 95\\% intervals extend at most {ceil3(ext['celltype_l2'])} (F1), {ceil3(ext['protein_resid'])} "
+CAPTION["probe_scores"] = (f"Bootstrap 95\\% intervals extend at most {ceil3(ext['celltype_l2'])} (F1), {ceil3(ext['protein_resid'])} "
                    f"($r$) and {ceil3(ext['log_ncounts'])} ($R^2$) from the estimate.")
 
 # ---- Table 2: leave-one-donor-out cross-validation ----
-lt = pd.read_csv("results/lodo_tuned_tests.csv").set_index(["model", "metric", "comparison"])
-pl = pd.read_csv("results/protein_lodo_tests.csv")
+lt = pd.read_csv("results/lodo_layers_tests.csv").set_index(["model", "metric", "comparison"])
+pl = pd.read_csv("results/lodo_protein_tests.csv")
 pl = pl[pl.target == "resid_l2"].set_index(["model", "versus"])
 rows = []
 for m, (lab, L) in MODELS.items():
@@ -131,12 +131,12 @@ for x in REPS3:
                 v.append(num(s.value))
                 ext3[k] = max(ext3[k], s.value - s.ci_lo, s.ci_hi - s.value)
     rows.append(f"{x[1]} & {x[2]} & " + " & ".join(v) + " \\\\")
-TABLES["strong"] = tabular("lrcccccccc", [" & & \\multicolumn{4}{c}{Blood} & \\multicolumn{4}{c}{Bone marrow} \\\\",
+TABLES["strong_baselines"] = tabular("lrcccccccc", [" & & \\multicolumn{4}{c}{Blood} & \\multicolumn{4}{c}{Bone marrow} \\\\",
                                           "\\cmidrule(lr){3-6}\\cmidrule(lr){7-10}",
                                           " & & \\multicolumn{2}{c}{Cell type F1} & \\multicolumn{2}{c}{Protein $r$} & "
                                           "\\multicolumn{2}{c}{Cell type F1} & \\multicolumn{2}{c}{Protein $r$} \\\\",
                                           "Representation & Width & linear & MLP & linear & MLP & linear & MLP & linear & MLP \\\\"], rows)
-CAPTION["strong"] = (f"Bootstrap 95\\% intervals extend at most {ceil3(ext3['celltype_f1'])} (F1) and "
+CAPTION["strong_baselines"] = (f"Bootstrap 95\\% intervals extend at most {ceil3(ext3['celltype_f1'])} (F1) and "
                      f"{ceil3(ext3['protein_resid_r'])} ($r$) from the estimate.")
 
 # ---- Table S1: fidelity of the re-implemented pipelines ----
@@ -181,7 +181,7 @@ cr = pd.read_csv("results/protein_clone_reliability.csv").sort_values("clone_clo
 c5 = ["clone_clone_r", "pca50", "scgpt_last", "geneformer_last", "uce33_last"]
 rows = [f"{x.protein} & " + " & ".join(num(x[c], 2) for c in c5) + " \\\\" for _, x in cr.iterrows()]
 rows += ["\\midrule", "Mean & " + " & ".join(num(cr[c].mean(), 2) for c in c5) + " \\\\"]
-TABLES["clones"] = tabular("lccccc", ["Protein & Clone--clone & PCA-50 & scGPT & Geneformer & UCE \\\\"], rows)
+TABLES["clone_reliability"] = tabular("lccccc", ["Protein & Clone--clone & PCA-50 & scGPT & Geneformer & UCE \\\\"], rows)
 
 # ---- Table S6: calibrated early exit ----
 ex = pd.read_csv("results/exit_risk_control.csv").set_index(["model", "eval_set"])
@@ -190,7 +190,7 @@ for m, (lab, L) in MODELS.items():
     o, t = ex.loc[(m, "test_ood")], ex.loc[(m, "depth_010")]
     rows.append(f"{lab} & {o.tau:.3f} & {o.mean_exit_layer:.1f} & {L} & {num(o.accuracy)} & {num(o.accuracy_full_depth)} & "
                 f"{100 * o.realised_risk:.1f}\\% & {100 * t.realised_risk:.1f}\\% \\\\")
-TABLES["exit"] = tabular("lccccccc", [" & & \\multicolumn{2}{c}{Blocks run} & \\multicolumn{2}{c}{Accuracy} & "
+TABLES["early_exit"] = tabular("lccccccc", [" & & \\multicolumn{2}{c}{Blocks run} & \\multicolumn{2}{c}{Accuracy} & "
                                       "\\multicolumn{2}{c}{Disagreement} \\\\",
                                       "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}",
                                       "Model & $\\tau$ & exit & all & exit & all blocks & unthinned & thinned \\\\"], rows)
@@ -198,13 +198,13 @@ TABLES["exit"] = tabular("lccccccc", [" & & \\multicolumn{2}{c}{Blocks run} & \\
 # ---- Table S7: Geneformer with a shorter input ----
 il = pd.read_csv("results/input_length_probes.csv")
 il = il[il.split == "test_ood"].set_index(["rep", "task", "metric"]).value
-sp = pd.read_csv("results/speed.csv").set_index(["layers", "tokens"]).speedup_vs_full
+sp = pd.read_csv("results/speed.csv").set_index("tokens").speedup_vs_full
 rows = [f"{k:,}".replace(",", "{,}") + f" & {num(il[(f'geneformer_k{k}_mean_L12', 'celltype_l2', 'macro_f1')])} & "
-        f"{num(il[(f'geneformer_k{k}_mean_L12', 'protein_resid', 'pearson')])} & {sp[(12, k)]:.1f}$\\times$ \\\\"
+        f"{num(il[(f'geneformer_k{k}_mean_L12', 'protein_resid', 'pearson')])} & {sp[k]:.1f}$\\times$ \\\\"
         for k in [256, 512, 1024, 2048]]
 rows.append(f"4{{,}}096 (default) & {num(score('results', 'geneformer_mean_L12', 'celltype_l2', 'macro_f1'))} & "
-            f"{num(score('results', 'geneformer_mean_L12', 'protein_resid', 'pearson'))} & {sp[(12, 4096)]:.1f}$\\times$ \\\\")
-TABLES["tokens"] = tabular("rccc", ["Input tokens $k$ & Cell type F1 & Within-type protein $r$ & Speed-up \\\\"], rows)
+            f"{num(score('results', 'geneformer_mean_L12', 'protein_resid', 'pearson'))} & {sp[4096]:.1f}$\\times$ \\\\")
+TABLES["input_length"] = tabular("rccc", ["Input tokens $k$ & Cell type F1 & Within-type protein $r$ & Speed-up \\\\"], rows)
 
 # ---- write or check ----
 out, bad = Path("report/tables"), []

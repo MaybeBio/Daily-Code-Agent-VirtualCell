@@ -106,7 +106,7 @@ def main():
     print("\n--- Step 1: obs-only read of the REAL raw Stephenson h5ad (never X) ---")
     print("(filters to the target mask BEFORE building any full-atlas DataFrame, to keep "
          "peak memory low on the login node -- a full 647k-row x 13-col DataFrame previously "
-         "triggered this session's login-node memory cap; see claude-code_output for the trace)")
+         "triggered this session's login-node memory cap; see local run logs for the trace)")
     other_cols = ["covid_index", "patient_id", "Resample", "Collection_Day",
                  "Status_on_day_collection", "Status_on_day_collection_summary",
                  "Days_from_onset", "Site", "Worst_Clinical_Status", "Outcome", "Status"]

@@ -33,9 +33,15 @@ C++ signoff must run both targets, including the Native -> WASM file pipeline.
   Normal visual runs fail when a baseline is missing instead of silently
   creating one.
 
-GitHub Actions runs the repository CI weekly, on manual dispatch, and for pull
-requests that change code. Direct pushes to `main` are intentionally covered by
-the weekly batch instead of starting a macOS runner for every small commit.
+GitHub Actions runs the repository CI at every push to `main` and for pull
+requests that change code, weekly, and on manual dispatch. Until 2026-12-08 direct
+pushes waited for the weekly run, to spare macOS runners; for this repository, public,
+GitHub's standard runners are free.
+
+**Effective tests come before cheap ones** (owner, 2026-12-09): the app must be tested in
+every respect by automation, since the owner cannot test it by hand, and small costs on
+GitHub are accepted for that. GPU runs and heavy AI suites still need asking first (see
+AGENTS.md).
 
 Runtime Box workflows have their own trigger and cost policy and are not
 described by that general rule. Heavy model-native jobs resolve to reviewed
@@ -126,6 +132,39 @@ runtime tests without mixing their risk profiles:
   test app storage. The default is 7 days. Set a negative value to disable
   cleanup for debugging.
 
+The `App UI tests` workflow (`.github/workflows/ui.yml`), started by hand, runs the
+suites of the `ui` profile on GitHub's Linux, Windows and macOS machines: the app is
+built as `test:tauri:prepare` builds it, with the Native Tools box reused, and Windows
+runs the native tools in WSL2 as a person's computer does. A failed run keeps
+`tests/.artifacts/` for a week. To find out why a suite fails, start it with only that
+suite (`suites`) and with every request to the app logged (`trace`, which sets
+`LIATIR_E2E_TRACE=1`): `gh workflow run ui.yml -f suites=<id> -f trace=true`.
+`-f heavy=true` adds the rest of the `all` profile: `heavy-ai-e2e` installs a real AI Model
+through the app on Linux and Windows (MHCflurry, which runs without a graphics card, through
+WSL2 on Windows), and `visual-e2e` compares the screens on the Mac. With
+`command-line.yml -f models=true` it is how every suite runs before a release (owner,
+2026-12-10: a release only after all of them).
+
+GitHub's free Mac (`macos-15`) has 7 GB of memory, and every AI Model built for a Mac asks for
+8, so no AI Model installs there; bigger Macs need a paid GitHub plan (measured 2026-12-10).
+Its screen is 1024x768, so the app's window is 1024x681, and the screens' pictures in
+`tests/e2e/__snapshots__/` are taken on that machine: `gh workflow run ui.yml
+-f suites=visual-e2e -f pictures=true` takes them again and keeps them in the run's
+`ui-tests-macOS` artifact, to look at one by one before committing them.
+
+Both that workflow and `command-line.yml` (the server tests) run Windows twice, the second
+time with the app installed as the Microsoft Store installs it
+(`scripts/install-store-test-package.mjs`). That is the Store's package, built from the
+production configuration with `DISTRIBUTION=msix`, around the test binary built with
+`build-tauri-test-binary.mjs --store`; only its identity differs, with an alias the tests
+start it through, and it is signed with a certificate made for the run. Windows runs a
+packaged app apart: its own files sit in a folder nobody may write to, and what it writes in
+its user's AppData may be kept out of other programs' sight. So the tests run it with the
+machine's real profile, never an isolated one, and read its files as any other program does;
+the harness empties the app's folders before each run instead (`LIATIR_E2E_PACKAGE_FAMILY`),
+and refuses to do so off GitHub's own machines. It runs every suite but the installer
+lifecycles and the command line.
+
 Useful commands:
 
 ```bash
@@ -213,13 +252,24 @@ and with `--install-xvfb` (that mode refuses to start unless sudo needs no
 password), then the whole suite against `/usr/bin/liatir` and against the
 AppImage. Fedora and openSUSE containers install with `dnf install liatir` and
 `zypper install liatir` and make Liatir install Xvfb with their package manager.
-The `models` input adds `--models`. It runs by hand and on pushes to `main` that
-touch the command line or the packaging: an exception to the weekly CI batch,
-which exists to spare macOS runners, while this workflow uses only Linux runners,
-free for this public repository. The packages pass between runners as an
-artifact deleted when the tests end. Dispatched with `published` after a release,
+The `models` input adds `--models`. It runs by hand and at every push to `main`
+that changes the app. The packages pass between runners as an artifact deleted
+when the tests end. Dispatched with `published` after a release,
 it builds nothing and installs the released Liatir from the real archive at
 `updates.liatir.com` in clean Ubuntu, Fedora and openSUSE containers instead.
+
+The same workflow tests [pipelines run on a server from the app](https://github.com/Liatir/liatir-app/blob/HEAD/.context/decisions/remote-runs.md),
+with `npm run test:remote` (`scripts/run-remote-run-e2e.mjs`): a Linux, a Windows
+and a Mac runner each build the app and drive it against a real Linux server on
+the same machine, an Ubuntu 24.04 with Liatir from those packages, reached through SSH.
+The server keeps Ubuntu's own Node, older than 22, with which Plugins once failed to
+start; the suite refuses a newer one, as GitHub's own put first on its Linux machines.
+On Windows it is in WSL2, with its desktop turned off; on macOS in a virtual
+machine of Lima, which only the Macs with an Intel processor can hold, although
+Liatir ships for Apple silicon alone. One case analyzes 1 GB of reads with fastp
+and seqkit on the server and cuts the connection while they go there and while
+the trimmed ones come back. On Windows the app runs from a folder with a space in
+its name, as `ssh` starts Liatir to get the server's password.
 
 Under WSL2, WSLg mounts `/tmp/.X11-unix` read-only and Xvfb cannot create its
 socket, which no server does; the suite then reruns itself in a private mount

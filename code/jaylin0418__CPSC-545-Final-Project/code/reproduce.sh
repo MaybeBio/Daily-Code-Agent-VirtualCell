@@ -40,18 +40,18 @@ download() {
 }
 
 data() {
-  $PY src/prepare_data.py       # data/pbmc50k.h5ad: 6,250 cells per donor, donors P7 and P8 held out
-  $PY src/prepare_bmmc.py       # data/bmmc/bmmc40k.h5ad: 30,000 cells of sites 1-3, 10,000 of site 4 held out
-  $PY src/make_thinned_data.py  # data/thin/: 3,000 held-out cells at 100 / 50 / 25 / 10 % of their counts
+  $PY src/prepare_pbmc.py                 # data/pbmc50k.h5ad: 6,250 cells per donor, donors P7 and P8 held out
+  $PY src/prepare_bmmc.py                 # data/bmmc/bmmc40k.h5ad: 30,000 cells of sites 1-3, 10,000 of site 4 held out
+  $PY src/make_thinned_data.py            # data/thin/: 3,000 held-out cells at 100 / 50 / 25 / 10 % of their counts
   $PY src/make_thinned_data.py --split train --outdir data/thin_train --prefix pbmc_thintrain --fracs 1,0.25,0.1
 }
 
 baselines() {
   mkdir -p emb emb_bmmc
-  $PY src/make_baselines.py     # emb/base_{hvg2000,pca50,scvi30}.npy
-  $PY src/make_scvi_batch.py    # emb/base_scvi30_donor.npy
+  $PY src/make_baselines.py               # emb/base_{hvg2000,pca50,scvi30}.npy
+  $PY src/make_scvi_donor_batch.py        # emb/base_scvi30_donor.npy
   $PY src/make_baselines.py --data $BM --outdir emb_bmmc
-  $PY src/make_scvi_batch.py --data $BM --outdir emb_bmmc
+  $PY src/make_scvi_donor_batch.py --data $BM --outdir emb_bmmc
 }
 
 embeddings() {
@@ -89,7 +89,7 @@ embeddings() {
 }
 
 probes() {
-  $PY src/probe.py  # emb/: every layer, mean and <cls> pooling -> results/probe_results.csv, results/boot/
+  $PY src/probe.py                        # emb/: every layer, mean and <cls> pooling -> results/probe_results.csv, results/boot/
   P="--data $BM --emb_dir emb_bmmc --boot_dir results_bmmc/boot --out results_bmmc/probe_results.csv --pooling mean --skip_tasks celltype_l3"
   $PY src/probe.py $P --exclude random
   for sel in "scgpt_random 0,4,8,12" "geneformer_random 0,4,8,12" "uce33_random 0,11,22,33"; do
@@ -105,29 +105,31 @@ probes() {
 }
 
 analyses() {
-  $PY src/analyze_lodo_tuned.py         # Table 2 (cell type), cross-validated depth R^2
-  $PY src/analyze_protein_lodo.py       # Table 2 (protein), Figure 3a,b
-  $PY src/analyze_strong_baselines.py   # Tables 1 (PCA-768) and 3
+  $PY src/analyze_lodo_layers.py          # Table 2 (cell type), cross-validated depth R^2
+  $PY src/analyze_lodo_protein.py         # Table 2 (protein), Figure 3a,b
+  $PY src/analyze_strong_baselines.py     # Tables 1 (PCA-768) and 3
   $PY src/analyze_strong_baselines.py --data $BM --emb emb_bmmc --out results_bmmc/strong_baselines
-  $PY src/analyze_embedding_table.py    # Figure 2a
-  $PY src/analyze_label_efficiency.py   # Figures 3c, S2
+  $PY src/analyze_embedding_table.py      # Figure 2a
+  $PY src/analyze_label_efficiency.py     # Figures 3c, S2
   $PY src/analyze_label_efficiency.py --data $BM --emb emb_bmmc --out results_bmmc/label_efficiency.csv
-  $PY src/analyze_cross_model.py        # Figure 4
-  $PY src/analyze_proteins.py           # Table S5, per-protein comparison
-  $PY src/analyze_hierarchy.py          # Table S3
-  $PY src/analyze_thinning.py           # Figure S3a,b
-  $PY src/analyze_erasure.py            # Figure S3c
-  $PY src/analyze_thin_projection.py    # Supplementary E
-  $PY src/analyze_token_alignment.py    # Supplementary E
-  $PY src/analyze_early_exit.py         # Figure S4, Table S6
-  $PY src/benchmark_speed.py            # Table S7 (on an otherwise idle GPU)
-  $PY src/check_fidelity_uce_geneformer.py              # Table S1
-  $PY -I src/check_fidelity_scgpt.py ckpt/scgpt_release/scgpt
+  $PY src/analyze_cross_model.py          # Figure 4
+  $PY src/analyze_per_protein.py          # Table S5, per-protein comparison
+  $PY src/analyze_hierarchy.py            # Table S3
+  $PY src/analyze_thinning.py             # Figure S3a,b
+  $PY src/analyze_erasure.py              # Figure S3c
+  $PY src/analyze_thin_projection.py      # Supplementary E
+  $PY src/analyze_token_alignment.py      # Supplementary E
+  $PY src/analyze_early_exit.py           # Figure S4, Table S6
+  $PY src/benchmark_speed.py              # Table S7 (on an otherwise idle GPU)
+  $PY src/check_fidelity_uce_geneformer.py # Table S1
+  $PY -I src/check_fidelity_scgpt.py ckpt/scgpt_release/scgpt  # Table S1
+  $PY src/analyze_paired_bootstrap.py     # paired bootstrap differences quoted in the text (reads results*/boot only)
+  $PY src/describe_data.py                # split sizes, cell types, majority-class rates, knockout check
 }
 
 paper() {
-  $PY src/make_tables.py    # report/tables/*.tex
-  $PY src/make_figures.py   # report/figs/*.pdf
+  $PY src/make_tables.py                  # report/tables/*.tex
+  $PY src/make_figures.py                 # report/figs/*.pdf
   (cd report && tectonic -X compile report.tex)  # or: latexmk -pdf report.tex
 }
 
