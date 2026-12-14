@@ -1,0 +1,132 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-14 17:15:27 | 🔀 grst merged PR in scverse/scverse.github.io
+2026-12-14 17:14:24 | ⭐️ jjjjjjj9 starred alibaba/open-code-review
+2026-12-14 17:14:15 | 🔀 grst opened PR in scverse/scverse.github.io
+2026-12-14 17:14:04 | 🔹 linrunqi08 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-14 17:13:55 | 🔹 linrunqi08 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-14 17:13:54 | 🔹 linrunqi08 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-14 17:13:54 | 🔹 linrunqi08 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-14 17:13:50 | 🔹 linrunqi08 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-14 17:13:49 | 💬 linrunqi08 created issue 'fix(qwen-work-cn): collect sessions when user hooks are unavailable' in alibaba/loongsuite-pilot
+2026-12-14 17:13:45 | 🔹 linrunqi08 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-14 17:13:43 | 🔹 linrunqi08 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-14 17:13:42 | 🔹 linrunqi08 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-14 17:13:34 | 💬 linrunqi08 created issue 'fix(qoder): collect transcripts from the new desktop app database' in alibaba/loongsuite-pilot
+2026-12-14 17:12:15 | 💬 vaibhavlachhwani created issue '[ISSUE #16125] Fix concurrent addFilter/doFilter in ConfigFilterChainManager' in alibaba/nacos
+2026-12-14 17:11:16 | 🍴 F280319492 forked alibaba/DataX
+2026-12-14 17:10:04 | 🔀 charpty merged PR in alibaba/tair-kvcache
+2026-12-14 17:10:02 | 🔹 zhourrr performed PullRequestReviewEvent on alibaba/zvec
+2026-12-14 17:07:01 | 💬 CLAassistant created issue 'refactor(review): guide evidence-based investigation across review passes' in alibaba/open-code-review
+2026-12-14 17:06:49 | 🔹 messixukejia performed PullRequestReviewEvent on alibaba/loongcollector
+2026-12-14 17:06:38 | 💬 chatgpt-codex-connector created issue 'ci: bump the github-actions group with 2 updates' in alibaba/skill-up
+2026-12-14 17:06:23 | 💬 dependabot created issue 'ci: bump the github-actions group with 2 updates' in alibaba/skill-up
+2026-12-14 17:06:22 | 🔀 dependabot opened PR in alibaba/skill-up
+2026-12-14 17:06:14 | 💬 Mic92 created issue 'Support forwarding environment variables to nix-daemon (for impureEnvVars)' in NixOS/nix-installer-action
+2026-12-14 17:05:18 | 💬 Mic92 created issue 'feat(cache) :: add `cache-ignore`' in NixOS/nix-installer-action
+2026-12-14 17:05:12 | ⭐️ JayGodSinger starred alibaba/lumenx
+2026-12-14 17:03:23 | 💬 lizhengfeng101 created issue 'fix(preview): resolve the comparison before loading preview diffs' in alibaba/open-code-review
+2026-12-14 16:50:52 | 🔹 lizhengfeng101 performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-14 16:50:52 | 🔹 lizhengfeng101 performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-14 16:47:35 | 🔹 chatgpt-codex-connector performed PullRequestReviewCommentEvent on alibaba/tair-kvcache
+2026-12-14 16:45:46 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-14 16:45:44 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-14 16:44:22 | 🔀 platypii merged PR in hyparam/icebird
+2026-12-14 16:39:53 | 🔀 platypii merged PR in hyparam/hypaware
+2026-12-14 16:34:50 | 💬 HypForge created issue 'Keep graph deduplication from blocking the event loop' in hyparam/hypaware
+2026-12-14 16:31:51 | 💬 HypForge created issue 'Keep graph deduplication from blocking the event loop' in hyparam/hypaware
+2026-12-14 16:31:49 | 🔀 platypii merged PR in hyparam/icebird
+2026-12-14 16:30:28 | 💬 HypForge created issue 'Keep graph deduplication from blocking the event loop' in hyparam/hypaware
+2026-12-14 16:25:32 | 🔀 platypii opened PR in hyparam/icebird
+2026-12-14 16:25:30 | 🔀 platypii opened PR in hyparam/icebird
+2026-12-14 16:10:05 | 🔀 platypii merged PR in hyparam/icebird
+2026-12-14 16:07:12 | 🔀 HypForge labeled PR in hyparam/hypaware
+2026-12-14 15:58:01 | 🔹 claude performed GollumEvent on devlinjunker/train-robber
+2026-12-14 15:58:01 | 🔹 claude performed GollumEvent on devlinjunker/train-robber
+2026-12-14 15:55:40 | 🔀 Intron7 merged PR in scverse/rapids-singlecell
+2026-12-14 15:44:21 | 🔀 dependabot merged PR in scverse/rapids-singlecell
+2026-12-14 15:44:04 | 🔀 dependabot merged PR in scverse/rapids-singlecell
+2026-12-14 15:30:15 | 🔀 platypii labeled PR in hyparam/hypaware
+2026-12-14 15:30:15 | 🔀 platypii opened PR in hyparam/hypaware
+2026-12-14 15:29:52 | 🔀 platypii opened PR in hyparam/icebird
+2026-12-14 15:11:24 | 🔀 csoneson merged PR in fmicompbio/SingleMoleculeGenomicsIO
+2026-12-14 14:50:49 | 🔀 rcannood merged PR in scverse/anndataR
+2026-12-14 14:15:43 | 💬 github-actions created issue 'Require Rarr 2.3.13 and drop the deprecated `order` argument' in scverse/anndataR
+2026-12-14 14:09:50 | 💬 github-actions created issue 'Fix `write_h5ad()` failing with the default compression' in scverse/anndataR
+2026-12-14 13:49:28 | 💬 dependabot created issue 'Bump astral-sh/setup-uv from 10.3.3 to 10.4.0' in scverse/gpu-ci-config
+2026-12-14 13:30:56 | 🍴 AiMountaineer forked bowang-lab/scGPT
+2026-12-14 13:30:56 | 🍴 AiMountaineer forked bowang-lab/scGPT
+2026-12-14 13:27:15 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-14 13:02:41 | ⭐️ waldenhue starred bowang-lab/scGPT
+2026-12-14 13:02:41 | ⭐️ waldenhue starred bowang-lab/scGPT
+2026-12-14 12:52:25 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-14 09:32:30 | ⭐️ michaelliao starred nand2mario/z86
+2026-12-14 06:22:42 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-14 06:22:20 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-14 04:44:08 | 🔹 claude performed GollumEvent on petrsvihlik/WopiHost
+2026-12-14 04:05:20 | 🔀 davidliwei opened PR in weili-lab/scMAGeCK
+2026-12-14 04:04:58 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-14 03:22:25 | 🔹 claude performed GollumEvent on abhinavtie2008/RINAVI
+2026-12-14 02:22:27 | 🔹 claude performed GollumEvent on ChennyZEN/catch-the-coin-
+2026-12-14 01:23:08 | 💬 EperLuo created issue '[TASK: Biology] Ovarian spatial deconvolution and joint CD4/CD8 niche mapping' in harbor-framework/terminal-bench-science
+2026-12-14 00:34:12 | 🚀 brentp pushed to brentp/vcfcmp
+    - [58f2b60] (expanded) work on html
+2026-12-14 00:16:36 | 🚀 vjcitn pushed to vjcitn/spatialDataJourneys
+    - [bcafde5] (expanded) Fetch the reference from OSN; read Seurat layers without Seurat
+2026-12-13 23:43:23 | 💬 EperLuo created issue '[TASK: Biology] Ovarian spatial deconvolution and joint CD4/CD8 niche mapping' in harbor-framework/terminal-bench-science
+2026-12-13 23:42:57 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [1f4e38f] (expanded) Guard pooled T-cell abundance and quantitative spatial skill
+2026-12-13 22:52:45 | 🚀 mjsteinbaugh pushed to acidgenomics/koopa
+    - [992b324] (expanded) Improve documentation for handling upstream merges
+2026-12-13 21:51:34 | 🚀 mjsteinbaugh pushed to acidgenomics/koopa
+    - [9ca7024] (expanded) Improve obsidian skills
+2026-12-13 21:35:10 | ⭐️ yutongz-coder starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-13 21:04:14 | 🔹 claude performed GollumEvent on snuhcs-course/swpp-2026-project-team-19
+2026-12-13 20:05:34 | 🚀 mjsteinbaugh pushed to acidgenomics/koopa
+    - [be90e55] (expanded) 2026-12-13 updates
+2026-12-13 19:51:00 | 🚀 csoneson pushed to fmicompbio/SingleMoleculeGenomicsIO
+    - [3a1f353] (expanded) Update NEWS
+2026-12-13 19:11:32 | 🚀 vjcitn pushed to vjcitn/YESCDSbook
+    - [e5e8773] (expanded) Remove rworkflows.yml GitHub Actions workflow
+2026-12-13 19:11:31 | 🚀 vjcitn pushed to vjcitn/YESCDS
+    - [0a5ab64] (expanded) Remove test-runiv.yml GitHub Actions workflow
+2026-12-13 19:11:17 | 🚀 vjcitn pushed to vjcitn/QuasarExperiment
+    - [54ca7c0] (expanded) Remove r-universe.yml GitHub Actions workflow
+2026-12-13 19:11:13 | 🚀 vjcitn pushed to vjcitn/org.Hs.eg.db3
+    - [c917152] (expanded) Remove r-universe-test.yml GitHub Actions workflow
+2026-12-13 19:10:57 | 🚀 vjcitn pushed to vjcitn/globaltest2
+    - [9094460] (expanded) Remove test-r-universe.yml GitHub Actions workflow
+2026-12-13 19:10:56 | 🚀 vjcitn pushed to vjcitn/geneXtendeRtest
+    - [ac8c0a7] (expanded) Remove r-universe-test.yml GitHub Actions workflow
+2026-12-13 19:10:50 | 🚀 vjcitn pushed to vjcitn/CancerDataSci101
+    - [19ac715] (expanded) Remove rworkfflows.yml GitHub Actions workflow
+2026-12-13 19:10:45 | 🚀 vjcitn pushed to vjcitn/biocXqtl
+    - [e778c01] (expanded) Remove runiv-test.yml GitHub Actions workflow
+2026-12-13 19:10:43 | 🚀 vjcitn pushed to vjcitn/BiocHandoff
+    - [8539948] (expanded) Remove rworkflows.yml GitHub Actions workflow
+2026-12-13 19:10:38 | 🚀 vjcitn pushed to vjcitn/babybook2
+    - [03d31e7] (expanded) Remove rworkflows.yml GitHub Actions workflow
+2026-12-13 16:58:04 | 🔹 claude performed GollumEvent on uraraworks/SBO2003
+2026-12-13 15:17:10 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [9580d03] (expanded) af3, ef2: the short FP8 triangle contraction by hand on an RTX PRO 6000 (tc8) - 29.7 -> 24.8 us a call for AlphaFold 3 at 261 tokens, 45 -> 38 for ESMFold2
+2026-12-13 14:01:42 | ⭐️ xfchen0912 starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-13 12:39:44 | 🚀 michaelliao pushed to michaelliao/qemu
+    - [c8ade67] (expanded) fix download script
+2026-12-13 12:22:46 | 🚀 michaelliao pushed to michaelliao/qemu
+    - [82e3e64] (expanded) fix download script
+2026-12-13 11:36:45 | 🚀 michaelliao pushed to michaelliao/qemu
+    - [ebb13ec] (expanded) merge cursor x and y to a single 32 bit register
+2026-12-13 10:43:17 | 💬 EperLuo created issue '[TASK: Biology] Ovarian spatial deconvolution and joint CD4/CD8 niche mapping' in harbor-framework/terminal-bench-science
+2026-12-13 10:43:10 | 💬 EperLuo created issue '[TASK: Biology] Ovarian spatial deconvolution and joint CD4/CD8 niche mapping' in harbor-framework/terminal-bench-science
+2026-12-13 10:41:07 | 🚀 torvalds pushed to torvalds/linux
+    - [09a36f3] (expanded) Merge tag 'for-7.4-rc6-tag' of git://git.kernel.org/pub/scm/linux/kernel/git/kdave/linux
+2026-12-13 10:40:37 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [2aadcde] (expanded) Consolidate NOTICE and relocate spacexr GPL text
+2026-12-13 09:55:42 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-13 08:56:39 | 🚀 torvalds pushed to torvalds/linux
+    - [2398447] (expanded) Merge tag 'watchdog-for-v7.4-rc7' of git://git.kernel.org/pub/scm/linux/kernel/git/groeck/linux-staging
+2026-12-13 01:58:23 | 🔹 davidliwei performed DeleteEvent on weili-lab/scMAGeCK
+2026-12-13 01:58:18 | 🚀 davidliwei pushed to weili-lab/scMAGeCK
+    - [892cb4c] (expanded) Merge pull request #14 from weili-lab/fix/bioc-review-round2-mechanical
+2026-12-13 00:24:35 | 🚀 davidliwei pushed to weili-lab/scMAGeCK
+    - [552c678] (expanded) README: GitHub is the home of the R package

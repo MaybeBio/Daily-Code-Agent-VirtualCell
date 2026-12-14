@@ -1,0 +1,595 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257901,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "CLAassistant",
+      "jjjjjjj9",
+      "lizhengfeng101"
+    ],
+    "event": "mixed",
+    "stars": 59388,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/nacos",
+    "who": [
+      "vaibhavlachhwani"
+    ],
+    "event": "issue",
+    "stars": 33573,
+    "language": "Java",
+    "description": "an easy-to-use dynamic service discovery, configuration and service management platform for building AI cloud native applications.",
+    "url": "https://github.com/alibaba/nacos"
+  },
+  {
+    "full_name": "alibaba/DataX",
+    "who": [
+      "F280319492"
+    ],
+    "event": "fork",
+    "stars": 17419,
+    "language": "Java",
+    "description": "DataX是阿里云DataWorks数据集成的开源版本。",
+    "url": "https://github.com/alibaba/DataX"
+  },
+  {
+    "full_name": "alibaba/zvec",
+    "who": [
+      "zhourrr"
+    ],
+    "event": "other",
+    "stars": 16349,
+    "language": "C++",
+    "description": "A lightweight, lightning-fast, in-process vector database",
+    "url": "https://github.com/alibaba/zvec"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM",
+    "who": [
+      "h0n9han"
+    ],
+    "event": "star",
+    "stars": 4467,
+    "language": "Jupyter Notebook",
+    "description": "Segment Anything in Medical Images",
+    "url": "https://github.com/bowang-lab/MedSAM"
+  },
+  {
+    "full_name": "alibaba/loongcollector",
+    "who": [
+      "messixukejia"
+    ],
+    "event": "other",
+    "stars": 2225,
+    "language": "C++",
+    "description": "Fast and Lightweight Observability Data Collector",
+    "url": "https://github.com/alibaba/loongcollector"
+  },
+  {
+    "full_name": "bowang-lab/scGPT",
+    "who": [
+      "AiMountaineer",
+      "waldenhue"
+    ],
+    "event": "mixed",
+    "stars": 1690,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/bowang-lab/scGPT"
+  },
+  {
+    "full_name": "alibaba/skill-up",
+    "who": [
+      "chatgpt-codex-connector",
+      "dependabot"
+    ],
+    "event": "mixed",
+    "stars": 1563,
+    "language": "Go",
+    "description": "Evaluate Agent Skills and environments. Evolve Skills with evidence.",
+    "url": "https://github.com/alibaba/skill-up"
+  },
+  {
+    "full_name": "alibaba/lumenx",
+    "who": [
+      "JayGodSinger"
+    ],
+    "event": "star",
+    "stars": 1552,
+    "language": "Python",
+    "description": "LumenX Studio，AI 短漫剧一站式生产平台。它能够将小说文本转化为动态视频，打通了从剧本分析、角色定制、分镜绘制到视频合成的完整创作链路。",
+    "url": "https://github.com/alibaba/lumenx"
+  },
+  {
+    "full_name": "bowang-lab/MedRAX",
+    "who": [
+      "peizhouhuang"
+    ],
+    "event": "star",
+    "stars": 1260,
+    "language": "Python",
+    "description": "MedRAX: Medical Reasoning Agent for Chest X-ray - ICML 2025",
+    "url": "https://github.com/bowang-lab/MedRAX"
+  },
+  {
+    "full_name": "harbor-framework/terminal-bench-science",
+    "who": [
+      "EperLuo"
+    ],
+    "event": "issue",
+    "stars": 1034,
+    "language": "Python",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/harbor-framework/terminal-bench-science"
+  },
+  {
+    "full_name": "OmicsML/awesome-foundation-model-single-cell-papers",
+    "who": [
+      "xfchen0912",
+      "yutongz-coder"
+    ],
+    "event": "star",
+    "stars": 618,
+    "language": "",
+    "description": "",
+    "url": "https://github.com/OmicsML/awesome-foundation-model-single-cell-papers"
+  },
+  {
+    "full_name": "mmmovania/opencloth",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 554,
+    "language": "C++",
+    "description": "A collection of source codes implementing cloth simulation algorithms in OpenGL",
+    "url": "https://github.com/mmmovania/opencloth"
+  },
+  {
+    "full_name": "scverse/rapids-singlecell",
+    "who": [
+      "Intron7",
+      "dependabot",
+      "github-actions"
+    ],
+    "event": "pr",
+    "stars": 415,
+    "language": "Python",
+    "description": "rapids-singlecell: GPU-accelerated framework for scRNA analysis",
+    "url": "https://github.com/scverse/rapids-singlecell"
+  },
+  {
+    "full_name": "alibaba/tair-kvcache",
+    "who": [
+      "charpty",
+      "chatgpt-codex-connector"
+    ],
+    "event": "mixed",
+    "stars": 293,
+    "language": "C++",
+    "description": "Alibaba Cloud's high-performance KVCache system for LLM inference, with components for global cache management, inference simulation(HiSim), and more.",
+    "url": "https://github.com/alibaba/tair-kvcache"
+  },
+  {
+    "full_name": "alibaba/loongsuite-pilot",
+    "who": [
+      "linrunqi08"
+    ],
+    "event": "mixed",
+    "stars": 287,
+    "language": "TypeScript",
+    "description": "Local-first telemetry collector for AI coding agents — unified OpenTelemetry events for Claude Code, Codex, Cursor and more. Token usage, cost, traces and security audit, exported anywhere.",
+    "url": "https://github.com/alibaba/loongsuite-pilot"
+  },
+  {
+    "full_name": "petrsvihlik/WopiHost",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 223,
+    "language": "C#",
+    "description": "The most advanced .NET implementation of the WOPI protocol. Enables integration with WOPI clients such as Office Online Server.",
+    "url": "https://github.com/petrsvihlik/WopiHost"
+  },
+  {
+    "full_name": "scverse/anndataR",
+    "who": [
+      "github-actions",
+      "rcannood"
+    ],
+    "event": "mixed",
+    "stars": 200,
+    "language": "R",
+    "description": "AnnData interoperability in R",
+    "url": "https://github.com/scverse/anndataR"
+  },
+  {
+    "full_name": "sokrypton/colabfold-cuda",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "push",
+    "stars": 158,
+    "language": "Cuda",
+    "description": "LocalFold's native CUDA ports (AF2, the AF3 lineage, ESMFold2, BioEmu2, RFD4-Proteina) and their training, standalone",
+    "url": "https://github.com/sokrypton/colabfold-cuda"
+  },
+  {
+    "full_name": "hyparam/icebird",
+    "who": [
+      "platypii"
+    ],
+    "event": "pr",
+    "stars": 131,
+    "language": "JavaScript",
+    "description": "Icebird: JavaScript Iceberg Client",
+    "url": "https://github.com/hyparam/icebird"
+  },
+  {
+    "full_name": "theislab/DRVI",
+    "who": [
+      "dependabot"
+    ],
+    "event": "issue",
+    "stars": 85,
+    "language": "Python",
+    "description": "Unsupervised Deep Disentangled Representation of Single-Cell Omics",
+    "url": "https://github.com/theislab/DRVI"
+  },
+  {
+    "full_name": "nand2mario/z86",
+    "who": [
+      "michaelliao"
+    ],
+    "event": "star",
+    "stars": 78,
+    "language": "SystemVerilog",
+    "description": "An open-source superscaler out-of-order 32-bit x86 CPU in SystemVerilog",
+    "url": "https://github.com/nand2mario/z86"
+  },
+  {
+    "full_name": "NixOS/nix-installer-action",
+    "who": [
+      "Mic92"
+    ],
+    "event": "issue",
+    "stars": 34,
+    "language": "Nix",
+    "description": "",
+    "url": "https://github.com/NixOS/nix-installer-action"
+  },
+  {
+    "full_name": "hyparam/hypaware",
+    "who": [
+      "HypForge",
+      "platypii"
+    ],
+    "event": "mixed",
+    "stars": 17,
+    "language": "JavaScript",
+    "description": "The improvement loop for all your agents",
+    "url": "https://github.com/hyparam/hypaware"
+  },
+  {
+    "full_name": "weili-lab/scMAGeCK",
+    "who": [
+      "davidliwei"
+    ],
+    "event": "mixed",
+    "stars": 16,
+    "language": "R",
+    "description": "The R Bioconductor package for scMAGeCK.",
+    "url": "https://github.com/weili-lab/scMAGeCK"
+  },
+  {
+    "full_name": "acidgenomics/koopa",
+    "who": [
+      "mjsteinbaugh"
+    ],
+    "event": "push",
+    "stars": 11,
+    "language": "Python",
+    "description": "Shell bootloader for data science.",
+    "url": "https://github.com/acidgenomics/koopa"
+  },
+  {
+    "full_name": "uraraworks/SBO2003",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 5,
+    "language": "C++",
+    "description": "",
+    "url": "https://github.com/uraraworks/SBO2003"
+  },
+  {
+    "full_name": "scverse/scverse.github.io",
+    "who": [
+      "grst"
+    ],
+    "event": "pr",
+    "stars": 4,
+    "language": "SCSS",
+    "description": "scverse.org website",
+    "url": "https://github.com/scverse/scverse.github.io"
+  },
+  {
+    "full_name": "vjcitn/YESCDS",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 3,
+    "language": "Jupyter Notebook",
+    "description": "Cancer Data Science resources for DFCI YES for CURE",
+    "url": "https://github.com/vjcitn/YESCDS"
+  },
+  {
+    "full_name": "brentp/vcfcmp",
+    "who": [
+      "brentp"
+    ],
+    "event": "push",
+    "stars": 2,
+    "language": "Rust",
+    "description": "compare VCFs (a la rtg-eval)",
+    "url": "https://github.com/brentp/vcfcmp"
+  },
+  {
+    "full_name": "scverse/gpu-ci-config",
+    "who": [
+      "dependabot"
+    ],
+    "event": "issue",
+    "stars": 1,
+    "language": "Shell",
+    "description": "Update and Deploy GPU-CI AMI on AWS",
+    "url": "https://github.com/scverse/gpu-ci-config"
+  },
+  {
+    "full_name": "ChennyZEN/catch-the-coin-",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "JavaScript",
+    "description": "Browser arcade game: collect coins, dodge the bats. One life only!",
+    "url": "https://github.com/ChennyZEN/catch-the-coin-"
+  },
+  {
+    "full_name": "snuhcs-course/swpp-2026-project-team-19",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "Python",
+    "description": "SNU SWPP Project Team 19",
+    "url": "https://github.com/snuhcs-course/swpp-2026-project-team-19"
+  },
+  {
+    "full_name": "meryl-beep/wapa-box",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "JavaScript",
+    "description": "wapa-box: a home media server on Jellyfin for Arch Linux, with a USB installer for TV boxes",
+    "url": "https://github.com/meryl-beep/wapa-box"
+  },
+  {
+    "full_name": "BiocStaging/scMAGeCK",
+    "who": [
+      "davidliwei"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/BiocStaging/scMAGeCK"
+  },
+  {
+    "full_name": "Genentech/DuckDBGRanges",
+    "who": [
+      "aboyounp-gne"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/Genentech/DuckDBGRanges"
+  },
+  {
+    "full_name": "devlinjunker/train-robber",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "TypeScript",
+    "description": "",
+    "url": "https://github.com/devlinjunker/train-robber"
+  },
+  {
+    "full_name": "fmicompbio/SingleMoleculeGenomicsIO",
+    "who": [
+      "csoneson"
+    ],
+    "event": "mixed",
+    "stars": 0,
+    "language": "R",
+    "description": "Reading of single molecule genomics data formats into SummarizedExperiment objects",
+    "url": "https://github.com/fmicompbio/SingleMoleculeGenomicsIO"
+  },
+  {
+    "full_name": "Hebbe1234/HomeServer",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Hebbe1234/HomeServer"
+  },
+  {
+    "full_name": "abhinavtie2008/RINAVI",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "Privacy-first AI companion across Indian government portals",
+    "url": "https://github.com/abhinavtie2008/RINAVI"
+  },
+  {
+    "full_name": "vjcitn/spatialDataJourneys",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "Case studies on working with spatial omics data with Bioconductor",
+    "url": "https://github.com/vjcitn/spatialDataJourneys"
+  },
+  {
+    "full_name": "EperLuo/terminal-bench-science",
+    "who": [
+      "EperLuo"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/EperLuo/terminal-bench-science"
+  },
+  {
+    "full_name": "vjcitn/YESCDSbook",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "HTML",
+    "description": "BiocBook",
+    "url": "https://github.com/vjcitn/YESCDSbook"
+  },
+  {
+    "full_name": "vjcitn/QuasarExperiment",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "data structures for quasar xqtl computations",
+    "url": "https://github.com/vjcitn/QuasarExperiment"
+  },
+  {
+    "full_name": "vjcitn/org.Hs.eg.db3",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "parquet-based org.Hs resource",
+    "url": "https://github.com/vjcitn/org.Hs.eg.db3"
+  },
+  {
+    "full_name": "vjcitn/globaltest2",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/vjcitn/globaltest2"
+  },
+  {
+    "full_name": "vjcitn/geneXtendeRtest",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/vjcitn/geneXtendeRtest"
+  },
+  {
+    "full_name": "vjcitn/CancerDataSci101",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Lua",
+    "description": "BiocBook",
+    "url": "https://github.com/vjcitn/CancerDataSci101"
+  },
+  {
+    "full_name": "vjcitn/biocXqtl",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "molecular QTLs with bioconductor infrastructure",
+    "url": "https://github.com/vjcitn/biocXqtl"
+  },
+  {
+    "full_name": "vjcitn/BiocHandoff",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "HTML",
+    "description": "BiocBook",
+    "url": "https://github.com/vjcitn/BiocHandoff"
+  },
+  {
+    "full_name": "vjcitn/babybook2",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "SCSS",
+    "description": "BiocBook",
+    "url": "https://github.com/vjcitn/babybook2"
+  },
+  {
+    "full_name": "michaelliao/qemu",
+    "who": [
+      "michaelliao"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "C",
+    "description": "Official QEMU fork.",
+    "url": "https://github.com/michaelliao/qemu"
+  }
+]
