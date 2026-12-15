@@ -1,0 +1,41 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-15 22:36:44 | 🍴 zjuzhouhao forked biomap-research/scFoundation
+2026-12-15 22:24:00 | 🔀 vipreshgupta merged PR in theislab/embpy
+2026-12-15 19:49:06 | ⭐️ Yky2425 starred bowang-lab/MedSAM2
+2026-12-15 18:11:37 | ⭐️ UpCui starred bowang-lab/ecg-fm
+2026-12-15 18:01:01 | 🍴 Synergx-LT forked bowang-lab/EchoJEPA
+2026-12-15 17:54:35 | ⭐️ brandleyzhou starred bowang-lab/EchoJEPA
+2026-12-15 09:13:39 | 💬 danielinteractive created issue '495: Expose the posterior cov/corr between population-level parameters' in Genentech/jmpost
+2026-12-15 08:18:27 | 🔀 pre-commit-ci merged PR in Genentech/scallops
+2026-12-15 04:27:52 | 🚀 pre-commit-ci pushed to theislab/multigrate
+    - [77fc709] (expanded)  pre-commit autoupdate
+2026-12-15 04:27:43 | 🚀 pre-commit-ci pushed to theislab/moscot
+    - [269cd8d] (expanded)  pre-commit autoupdate
+2026-12-15 04:27:37 | 🚀 pre-commit-ci pushed to theislab/interscale
+    - [348394b] (expanded)  pre-commit autoupdate
+2026-12-15 04:04:38 | 🔀 pre-commit-ci opened PR in Genentech/scallops
+2026-12-15 03:15:59 | 💬 mercifr1 created issue '495: Expose the posterior cov/corr between population-level parameters' in Genentech/jmpost
+2026-12-15 00:03:20 | 🚀 joshua-gould pushed to Genentech/scallops
+    - [5a1db26] (expanded) Merge pull request #326 from Genentech/fix-spot-detection-bugs
+2026-12-15 00:03:19 | 🔀 joshua-gould merged PR in Genentech/scallops
+2026-12-14 23:16:12 | 🚀 joshua-gould pushed to Genentech/scallops
+    - [940c97f] (expanded) skipna=False in std
+2026-12-14 22:06:21 | 🚀 selmanozleyen pushed to theislab/boundannbatch
+    - [4d3cbed] (expanded) open_adata reads with anndata_utils.read_anndata (#13)
+2026-12-14 21:53:50 | 🚀 joshua-gould pushed to Genentech/scallops
+    - [cd8b2fc] (expanded) fixed test
+2026-12-14 20:15:05 | 🔀 joshua-gould opened PR in Genentech/scallops
+2026-12-14 18:39:10 | ⭐️ backslash0x5c starred biomap-research/scFoundation
+2026-12-14 14:24:40 | ⭐️ peizhouhuang starred bowang-lab/MedRAX
+2026-12-14 14:15:13 | 🚀 aboyounp-gne pushed to Genentech/DuckDBGRanges
+    - [b70baff] (expanded) DuckDBGRanges 1.1.3: find the nearest ranges without joining every range to every subject
+2026-12-14 13:30:56 | 🍴 AiMountaineer forked bowang-lab/scGPT
+2026-12-14 13:11:16 | 🚀 aboyounp-gne pushed to Genentech/BiocDuckDB
+    - [e99e72f] (expanded) BiocDuckDB 1.1.10: keep sequence information of ranges, and make readParquet and checkParquet agree on what a package holds
+2026-12-14 13:02:41 | ⭐️ waldenhue starred bowang-lab/scGPT
+2026-12-14 09:48:57 | ⭐️ h0n9han starred bowang-lab/MedSAM
+2026-12-14 09:00:35 | 🚀 aboyounp-gne pushed to Genentech/DuckDBSpatial
+    - [300af5f] (expanded) Fix GeoParquet footers, empty-table CRS and footer checks on read in DuckDBSpatial 1.0.3
+2026-12-14 08:55:28 | 🚀 aboyounp-gne pushed to Genentech/DuckDBSpatial
+    - [43716a8] (expanded) Fix GeoParquet footers, empty-table CRS and footer checks on read in DuckDBSpatial 1.1.3
