@@ -1,0 +1,48 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-16 17:16:15 | ⭐️ Sunyiqing2003 starred theislab/scvelo
+2026-12-16 17:14:39 | ⭐️ Sunyiqing2003 starred theislab/single-cell-best-practices
+2026-12-16 16:57:41 | 💬 codecov created issue 'Improve and reformat interpretability on main' in theislab/DRVI
+2026-12-16 16:55:29 | 🔀 moinfar opened PR in theislab/DRVI
+2026-12-16 16:18:50 | 💬 codecov created issue 'Restore moscot imports with Scanpy 1.13' in theislab/moscot
+2026-12-16 16:05:32 | 🔀 ZiyanZhuang opened PR in theislab/moscot
+2026-12-16 16:04:34 | 🍴 ZiyanZhuang forked theislab/moscot
+2026-12-16 14:51:26 | 🔀 Dinesh-Adhithya-H merged PR in theislab/embpy
+2026-12-16 14:51:25 | 🔀 Dinesh-Adhithya-H merged PR in theislab/embpy
+2026-12-16 14:51:25 | 🔀 Dinesh-Adhithya-H merged PR in theislab/embpy
+2026-12-16 14:50:15 | 💬 read-the-docs-community created issue 'Integrate/fusion alignment' in theislab/embpy
+2026-12-16 14:48:06 | 💬 review-notebook-app created issue 'Integrate/fusion alignment' in theislab/embpy
+2026-12-16 14:48:00 | 🔀 Dinesh-Adhithya-H opened PR in theislab/embpy
+2026-12-16 14:42:32 | ⭐️ colin-creator starred Lotfollahi-lab/MUSS_neurips26
+2026-12-16 13:01:19 | ⭐️ faith-ogun starred Lotfollahi-lab/LocoGen
+2026-12-16 11:28:40 | ⭐️ DawnguardXI starred bowang-lab/MedSAM
+2026-12-16 11:04:13 | ⭐️ mirabiomed starred bowang-lab/MedSAM
+2026-12-16 08:46:04 | 🍴 elihuihms-nih forked bowang-lab/Orthrus
+2026-12-15 22:36:44 | 🍴 zjuzhouhao forked biomap-research/scFoundation
+2026-12-15 19:49:06 | ⭐️ Yky2425 starred bowang-lab/MedSAM2
+2026-12-15 18:11:37 | ⭐️ UpCui starred bowang-lab/ecg-fm
+2026-12-15 18:01:01 | 🍴 Synergx-LT forked bowang-lab/EchoJEPA
+2026-12-15 17:54:35 | ⭐️ brandleyzhou starred bowang-lab/EchoJEPA
+2026-12-15 14:49:24 | 🚀 github-actions pushed to Genentech/jmpost
+    - [1de3ac8] (expanded) Add/Update JUnit report: 1d1962526ee18c3fecb57f65656a461385209ecb
+2026-12-15 08:53:36 | 🚀 inecik pushed to theislab/cellucid
+    - [1d98306] (expanded) CI: require Node 26 and fix what the full matrix found at its cause: platform-dependent fixtures, Windows paths, sample checks and checkout, range-cache races, Chromium's lost test storage, the packages job's R list, the at-rest wait's bound, settled frames for byte parity; name unreadable files, keep worker stacks, choose the sidebar's anchor at once, clip boxes nobody scrolls, multisample figures as the viewer, shade rims at the pixel centre, draw edges whole, keep a keyed camera move in the history
+2026-12-15 06:00:45 | 🔹 moinfar performed DeleteEvent on theislab/DRVI
+2026-12-15 05:02:28 | 🚀 inecik pushed to theislab/cellucid-r
+    - [474d9b1] (expanded) CI and CRAN: run on Node 26, declare anndataR's Zarr floor and Rarr, pin S7 for R 4.1, leave out what an R cannot install, guard the tests that needed an absent package or class, and write nothing to the user's files until agent access is turned on
+2026-12-15 04:28:13 | 🚀 pre-commit-ci pushed to theislab/CellFlow
+    - [f2569a0] (expanded)  auto fixes from pre-commit.com hooks
+2026-12-15 04:28:05 | 🚀 pre-commit-ci pushed to theislab/troutpy
+    - [c8f9d9e] (expanded)  pre-commit autoupdate
+2026-12-15 04:27:39 | 🚀 pre-commit-ci pushed to theislab/CellFlow
+    - [009377e] (expanded)  pre-commit autoupdate
+2026-12-15 04:27:35 | 🚀 pre-commit-ci pushed to theislab/ehrapy
+    - [ec16933] (expanded)  pre-commit autoupdate
+2026-12-15 01:59:43 | 🚀 aboyounp-gne pushed to Genentech/BiocDuckDB
+    - [9efeaf6] (expanded) BiocDuckDB 1.0.11: state in the profile what the readers and writers already do
+2026-12-15 01:56:00 | 🚀 aboyounp-gne pushed to Genentech/BiocDuckDB
+    - [81b9f5b] (expanded) BiocDuckDB 1.1.11: state in the profile what the readers and writers already do
+2026-12-15 01:38:42 | 🚀 moinfar pushed to theislab/DRVI
+    - [d7a0c0f] (expanded) Fix 0.2.1 to 0.2.2 gene_likelihood migration in port_to_scvi_tools (#170)
+2026-12-15 01:25:56 | 🚀 inecik pushed to theislab/cellucid-r
+    - [65eb683] (expanded) CI: run on Node 26, declare anndataR's Zarr floor and Rarr, pin S7 for R 4.1, leave out what an R cannot install, and guard the tests that needed an absent package or class

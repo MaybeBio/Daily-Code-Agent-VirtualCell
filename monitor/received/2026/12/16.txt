@@ -1,0 +1,235 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-16 17:24:08 | 💬 zengqx20 created issue 'Can't download cluster trace v2018' in alibaba/clusterdata
+2026-12-16 17:24:06 | ⭐️ rishumehrotra starred alibaba/open-guardrail
+2026-12-16 17:23:58 | ⭐️ skylinecorner starred alibaba/open-code-review
+2026-12-16 17:22:50 | ⭐️ ncollins-ops starred scverse/scanpy
+2026-12-16 17:22:32 | 🔹 KomachiSion performed PullRequestReviewEvent on alibaba/nacos
+2026-12-16 17:20:02 | ⭐️ TamairNV starred alibaba/zvec
+2026-12-16 17:19:58 | 🔹 DWAE86 performed PullRequestReviewEvent on alibaba/tair-kvcache
+2026-12-16 17:19:45 | ⭐️ TamairNV starred alibaba/open-code-review
+2026-12-16 17:17:36 | 🍴 zwbproducts forked alibaba/open-guardrail
+2026-12-16 17:16:03 | 🔹 oldsharp performed PullRequestReviewEvent on alibaba/tair-kvcache
+2026-12-16 17:15:28 | 🔹 qoderai performed PullRequestReviewEvent on alibaba/tair-kvcache
+2026-12-16 17:14:59 | 🔀 github-actions labeled PR in alibaba/tair-kvcache
+2026-12-16 17:14:39 | ⭐️ Sunyiqing2003 starred theislab/single-cell-best-practices
+2026-12-16 17:14:34 | 🔀 Mic92 opened PR in Mic92/dotfiles
+2026-12-16 17:13:51 | 💬 chatgpt-codex-connector created issue ' reuse the Bazel binary preinstalled in the test image' in alibaba/tair-kvcache
+2026-12-16 17:13:33 | 🔀 wangxiyu191 opened PR in alibaba/tair-kvcache
+2026-12-16 17:13:33 | 🔹 qoderai performed PullRequestReviewEvent on alibaba/tair-kvcache
+2026-12-16 17:11:18 | 🔹 PerryZZ performed PullRequestReviewEvent on alibaba/tair-kvcache
+2026-12-16 17:10:09 | 🏷️  github-actions published release v0.3.2 in scverse/Muon.jl
+2026-12-16 17:09:17 | 💬 JuliaTagBot created issue 'TagBot trigger issue' in scverse/Muon.jl
+2026-12-16 17:07:30 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-16 17:07:30 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-16 17:07:15 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-16 17:06:37 | ⭐️ 1qinnan991 starred THUDM/AgentBench
+2026-12-16 17:06:16 | 🔀 github-actions labeled PR in alibaba/tair-kvcache
+2026-12-16 17:05:49 | 🔹 sipercai performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-16 17:05:29 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-16 17:05:23 | 🔀 gowther-a merged PR in alibaba/open-guardrail
+2026-12-16 17:04:57 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 17:04:57 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 17:04:49 | 🔀 Intron7 opened PR in scverse/rapids-singlecell
+2026-12-16 17:04:37 | 💬 chatgpt-codex-connector created issue ' 优化 CacheLocation 内存布局、SpecStorage 池化并补充本地缓存容量防护' in alibaba/tair-kvcache
+2026-12-16 17:04:24 | 🔀 DWAE86 opened PR in alibaba/tair-kvcache
+2026-12-16 17:03:41 | ⭐️ WenjieHuang511 starred alibaba/arthas
+2026-12-16 17:02:45 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-16 17:02:31 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-16 17:02:00 | 🔀 karanb192 merged PR in alibaba/skill-up
+2026-12-16 17:02:00 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-16 17:00:30 | 🔹 qoderai performed PullRequestReviewEvent on alibaba/tair-kvcache
+2026-12-16 16:59:59 | 💬 codecov created issue 'perf: reduce peak memory when reading dense H5AD data as CSR' in scverse/anndata
+2026-12-16 16:59:48 | ⭐️ lytous starred alibaba/open-guardrail
+2026-12-16 16:59:38 | 💬 read-the-docs-community created issue 'perf: reduce peak memory when reading dense H5AD data as CSR' in scverse/anndata
+2026-12-16 16:58:44 | 💬 sipercai created issue 'fix(trae-cn): backfill the model from hub cache metadata and stamp usage_source' in alibaba/loongsuite-pilot
+2026-12-16 16:58:42 | 💬 sipercai created issue 'feat(codebuddy): 接入 CodeBuddy 三路采集（hook 事件 + history store + CLI rollouts）' in alibaba/loongsuite-pilot
+2026-12-16 16:58:19 | 🔀 star-explosion opened PR in scverse/anndata
+2026-12-16 16:57:34 | 🍴 star-explosion forked scverse/anndata
+2026-12-16 16:57:29 | 🔀 Yanmei-Liu opened PR in alibaba/xquic
+2026-12-16 16:51:40 | 🔹 JuliaRegistrator performed CommitCommentEvent on scverse/Muon.jl
+2026-12-16 16:51:25 | 🔹 ilia-kats performed CommitCommentEvent on scverse/Muon.jl
+2026-12-16 16:50:31 | 🔀 github-actions labeled PR in alibaba/tair-kvcache
+2026-12-16 16:44:30 | ⭐️ nishantcb starred scverse/squidpy
+2026-12-16 16:43:12 | 💬 maltekuehl created issue 'feat: modular `neighbors` for `ScanpyV2Preview`' in scverse/scanpy
+2026-12-16 16:32:54 | 🔹 rbharath performed PullRequestReviewEvent on deepforestsci/physika
+2026-12-16 16:08:55 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-16 15:56:07 | 🔀 dependabot merged PR in scverse/Muon.jl
+2026-12-16 15:55:41 | 🔹 rbharath performed MemberEvent on deepforestsci/worldgame
+2026-12-16 15:50:35 | 🔀 Mic92 opened PR in Mic92/dotfiles
+2026-12-16 15:50:12 | 🔹 rbharath performed MemberEvent on deepforestsci/tryphysika
+2026-12-16 15:45:41 | ⭐️ betsyflickinger-max starred acceleratescience/packaging-publishing
+2026-12-16 15:42:24 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-16 15:40:52 | 🔀 changyi-ali closed PR in alibaba/tair-kvcache
+2026-12-16 15:33:27 | 🔹 dbdimitrov performed PullRequestReviewEvent on scverse/liana
+2026-12-16 15:12:51 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 15:12:51 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 15:10:26 | 💬 sokrypton created issue 'LocalFold's bundles are no longer read: af3-any-model's files only (stacked on #9)' in sokrypton/colabfold-metal
+2026-12-16 15:10:24 | 💬 zboldyga created issue 'feat: `sc.tl.markers` and `sc.pp.de.deseq2`' in scverse/scanpy
+2026-12-16 15:10:14 | 💬 sokrypton created issue 'Every model's weights from af3-any-model: AF2, RFD4-Proteina, ESMFold2 600M/300M' in sokrypton/colabfold-metal
+2026-12-16 14:50:48 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 14:50:48 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 14:50:08 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-16 14:42:32 | ⭐️ colin-creator starred Lotfollahi-lab/MUSS_neurips26
+2026-12-16 14:42:32 | ⭐️ colin-creator starred Lotfollahi-lab/MUSS_neurips26
+2026-12-16 14:41:26 | 💬 sokrypton created issue 'LocalFold's bundles are no longer read: af3-any-model's files only (stacked on #9)' in sokrypton/colabfold-metal
+2026-12-16 14:25:15 | 🐛 claymcleod closed issue in stjude-rust-labs/sprocket: 'Improve testing for LSF + Apptainer backend'
+2026-12-16 14:25:13 | 🔀 claymcleod merged PR in stjude-rust-labs/sprocket
+2026-12-16 14:10:04 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 13:59:56 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 13:28:55 | 🔀 KathirK12 opened PR in hyparam/hyparquet
+2026-12-16 13:27:16 | 🔀 KathirK12 opened PR in hyparam/hyparquet
+2026-12-16 13:25:52 | 🔀 KathirK12 opened PR in hyparam/hyparquet
+2026-12-16 13:23:46 | 🔀 KathirK12 opened PR in hyparam/hyparquet
+2026-12-16 13:22:20 | 🍴 KathirK12 forked hyparam/hyparquet
+2026-12-16 13:17:17 | 🚀 sokrypton pushed to sokrypton/localfold
+    - [d699717] (expanded) The featuriser's tables are checked downstream, not generated upstream: check-native-tables.mjs replaces gen-native-featuriser-tables.mjs
+2026-12-16 13:16:44 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 13:09:19 | 🔀 davidliwei opened PR in weili-lab/scMAGeCK
+2026-12-16 13:01:19 | ⭐️ faith-ogun starred Lotfollahi-lab/LocoGen
+2026-12-16 13:01:19 | ⭐️ faith-ogun starred Lotfollahi-lab/LocoGen
+2026-12-16 12:50:47 | 🚀 Mic92 pushed to Mic92/jjui
+    - [55b4fe4] (expanded) details: open the diff of a file with enter
+2026-12-16 12:47:36 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [83265dd] (expanded) 2.14x AF3 8-bit, 1.85x 16-bit (+0.15/-0.50 ms 261, -0.35/-2.95 ms 522): tok90_2x2K, streamRows16 PEAKS/doKk, 128-CTA 200/600 diffusion, AF3_GRID_CHAIN=2
+2026-12-16 12:45:00 | 🔀 Mic92 merged PR in numtide/llm-agents.nix
+2026-12-16 12:38:58 | ⭐️ salscode starred hyparam/hypaware
+2026-12-16 12:34:37 | 🔀 sokrypton opened PR in sokrypton/colabfold-metal
+2026-12-16 12:16:06 | 🐛 jorvis closed issue in IGS/gEAR: 'Implement group based access control'
+2026-12-16 12:01:25 | 🚀 jorvis pushed to IGS/gEAR
+    - [8761555] (expanded) Let portals turn Jupyter notebooks off in gear.ini
+2026-12-16 12:01:17 | 🔀 sokrypton opened PR in sokrypton/colabfold-metal
+2026-12-16 11:56:43 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [27d8d34] (expanded) RFD4-Proteina from af3-any-model: NVIDIA's checkpoint as published, the page's int8 bundle no longer read
+2026-12-16 11:42:48 | 🔹 mjsteinbaugh performed DeleteEvent on bioconda/bioconda-recipes
+2026-12-16 11:39:19 | 🔹 claymcleod performed PullRequestReviewCommentEvent on stjude-rust-labs/sprocket
+2026-12-16 11:29:36 | 🚀 jorvis pushed to IGS/gEAR
+    - [d94a820] (expanded) Add pseudobulk differential expression notebook
+2026-12-16 10:55:13 | 🚀 brentp pushed to brentp/vcfexpress
+    - [90e0a38] (expanded) Switch JS engine from JavaScriptCore to statically linked V8
+2026-12-16 09:43:43 | 🚀 michaelliao pushed to michaelliao/serial-debugger
+    - [95db092] (expanded) Correct escape sequences in README.md
+2026-12-16 09:04:41 | ⭐️ Adammhf18 starred theislab/single-cell-best-practices
+2026-12-16 08:35:33 | ⭐️ Mrtreehole starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-16 06:01:15 | 🍴 JerielMbiedou forked theislab/cpa
+2026-12-16 04:25:19 | 🍴 colganwi forked theislab/single-cell-best-practices
+2026-12-16 04:14:44 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-16 03:58:57 | 🔹 claude performed GollumEvent on daqifi/daqifi-nyquist-firmware
+2026-12-16 03:58:01 | 🔀 ssnn-airr opened PR in immcantation/immcantation
+2026-12-16 02:11:16 | 🔹 claude performed GollumEvent on nolasko7/AsistenciaQR
+2026-12-16 00:11:48 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-15 23:59:57 | 🔀 davidliwei merged PR in weili-lab/scMAGeCK
+2026-12-15 23:55:56 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-15 23:33:13 | 🐛 ssnn-airr closed issue in immcantation/immcantation: 'Migrate Docker image builds from Docker Hub Autobuilds to GitHub Actions'
+2026-12-15 23:33:12 | 🔀 ssnn-airr merged PR in immcantation/immcantation
+2026-12-15 23:23:48 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-15 23:07:54 | 💬 EperLuo created issue 'Add RNA sister-cell pairing task' in harbor-framework/terminal-bench-science
+2026-12-15 23:00:00 | 💬 ssnn-airr created issue 'Path-rule test: training-only change (do not merge)' in immcantation/immcantation
+2026-12-15 22:55:42 | 🔀 ssnn-airr closed PR in immcantation/immcantation
+2026-12-15 22:55:42 | 🔀 ssnn-airr opened PR in immcantation/immcantation
+2026-12-15 22:36:44 | 🍴 zjuzhouhao forked biomap-research/scFoundation
+2026-12-15 22:01:01 | 💬 davidliwei created issue 'Bioc review round 2, PR B: RRA in memory and R-code fixes (0.99.3)' in weili-lab/scMAGeCK
+2026-12-15 21:32:40 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-15 20:50:33 | 🚀 Zethson pushed to b1shtream/pertpy
+    - [8db52d6] (expanded) Read the label column only when target_col is passed and trim the docs
+2026-12-15 20:41:32 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-15 20:29:58 | 🔀 Zethson merged PR in scverse/pertpy
+2026-12-15 20:29:05 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [ba47310] (expanded) 2.05x AF3 8-bit, 1.70x 16-bit (-0.6 ms / -0.7 ms 261, -3.6 ms / -1.6 ms 522): atomFfn90LnTK REG_ACT 196 KiB carveout and atomAttentionMMA1WH2 gate cp.async overlap
+2026-12-15 20:15:19 | 🔀 Zethson opened PR in scverse/pertpy
+2026-12-15 20:13:20 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-15 20:11:07 | 🐛 Zethson assigned issue in scverse/pertpy: 'Mixscape and Mixscale on perturbation signature layer (X_pert)'
+2026-12-15 20:10:57 | 💬 Zethson created issue 'Mixscape and Mixscale on perturbation signature layer (X_pert)' in scverse/pertpy
+2026-12-15 19:23:39 | 🔀 Zethson merged PR in scverse/pertpy
+2026-12-15 19:10:55 | 💬 EperLuo created issue '[TASK: Biology] Ovarian spatial deconvolution and joint CD4/CD8 niche mapping' in harbor-framework/terminal-bench-science
+2026-12-15 18:28:26 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-15 18:17:22 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-15 17:31:49 | 🔹 flying-sheep performed PullRequestReviewCommentEvent on scverse/anndata
+2026-12-15 17:13:09 | 🔹 ilia-kats performed PullRequestReviewCommentEvent on scverse/anndata
+2026-12-15 16:24:34 | 💬 EperLuo created issue '[TASK: Biology] Ovarian spatial deconvolution and joint CD4/CD8 niche mapping' in harbor-framework/terminal-bench-science
+2026-12-15 15:39:13 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [ddd15c1] (expanded) 1.017x Mol-1 8-bit at 522 tokens: the triangle output on the INT8 tensor cores at 320 and 448 channels
+2026-12-15 15:14:07 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [3a42a2b] (expanded) notes: the dead-module skip reaches every zero module the scan finds, confidence heads included
+2026-12-15 14:57:14 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [7818f70] (expanded) 2.03x AF3 8-bit, 1.68x 16-bit (-1.0/+0.3 ms 261, -0.4/-3.7 ms 522): 522 PERM32 ZeroY outProj/downProj and tin90K no-early-PDL-trigger
+2026-12-15 14:50:13 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-15 14:00:17 | 🔹 claude performed GollumEvent on open-guji/luatex-cn
+2026-12-15 12:07:49 | 🔹 Copilot performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-15 12:07:49 | 🔹 Copilot performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-15 09:56:59 | 🔹 davidliwei performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-15 09:56:59 | 🔹 davidliwei performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-15 09:56:58 | 🔹 davidliwei performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-15 09:56:57 | 🔹 davidliwei performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-15 09:56:57 | 🔹 davidliwei performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-15 09:56:56 | 🔹 davidliwei performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-15 09:56:55 | 🔹 davidliwei performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-15 09:56:55 | 🔹 davidliwei performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-15 09:56:54 | 🔹 davidliwei performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-15 09:56:54 | 🔹 davidliwei performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-15 09:28:56 | 🔹 claude performed GollumEvent on devlinjunker/train-robber
+2026-12-15 08:16:48 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [cd40f20] (expanded) 1.65x AF3 8-bit, 1.46x AF3 16-bit: pack four FP8 SwiGLU outputs per lane on persistent tiles
+2026-12-15 07:46:12 | 🚀 sokrypton pushed to sokrypton/colabfold-metal
+    - [450af33] (expanded) cpp to 4e821d1: an unindexed ligand or ion is refused, as upstream refuses it
+2026-12-15 07:45:12 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [704870d] (expanded) rfd4p: an unindexed ligand or ion is refused, as upstream refuses it - the gate's 24th refusal
+2026-12-15 07:44:50 | 🚀 sokrypton pushed to sokrypton/colabfold-js
+    - [ada6e32] (expanded) rfd4p: refuse an unindexed ligand or ion, as upstream's UnindexFlaggedTokens does
+2026-12-15 07:18:21 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-15 07:18:20 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-15 07:18:20 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-15 07:18:19 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-15 07:18:19 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-15 06:19:27 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [cc41d5f] (expanded) 1.62x AF3 8-bit, 1.43x AF3 16-bit: broadcast grid attention addresses and overlap resident bias loads
+2026-12-15 05:44:07 | 🚀 pre-commit-ci pushed to CellArr/cellarr-array
+    - [a34ba60] (expanded)  auto fixes from pre-commit.com hooks
+2026-12-15 05:43:47 | 🚀 pre-commit-ci pushed to CellArr/cellarr-frame
+    - [2dad7fc] (expanded)  pre-commit autoupdate
+2026-12-15 05:43:46 | 🚀 pre-commit-ci pushed to CellArr/cellarr-array
+    - [abb8335] (expanded)  pre-commit autoupdate
+2026-12-15 05:34:57 | 🚀 lucidrains pushed to lucidrains/dreamer4
+    - [0d58c35] (expanded) add modular hallucination signals, curiosity exploration with said signals, toy script (Nicklas Hansen & Wang, 2026)
+2026-12-15 02:58:20 | 🚀 torvalds pushed to torvalds/linux
+    - [741be8d] (expanded) Merge tag 'for_linus' of git://git.kernel.org/pub/scm/linux/kernel/git/mst/vhost
+2026-12-15 02:13:11 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [a0ad2bc] (expanded) 1.59x AF3 8-bit, 1.40x AF3 16-bit: share three K/V stages across paired token queries
+2026-12-15 02:11:31 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [77783d4] (expanded) 1.86x AF3 8-bit, 1.57x AF3 16-bit: atom FULL/uint4/__ldca preload & H2 zero-conflict swizzle
+2026-12-15 01:39:56 | 🚀 brentp pushed to brentp/vcfcmp
+    - [e0337fd] (expanded) reporting
+2026-12-15 01:39:35 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [2c8136f] (expanded) 1.85x AF3 8-bit, 1.56x AF3 16-bit: tok90 peeled SHORT_K tail-QK overlap & KFIX unrolled denoiser GEMMs
+2026-12-15 01:25:41 | 🚀 ssnn-airr pushed to immcantation/immcantation
+    - [5621fe6] (expanded) Fix legacy KeyValue
+2026-12-15 01:19:31 | 🚀 ssnn-airr pushed to immcantation/immcantation
+    - [c65bf61] (expanded) fixed suite and test default command
+2026-12-15 01:13:38 | 🔹 nsheff performed DeleteEvent on databio/yacman
+2026-12-15 01:13:14 | 🚀 nsheff pushed to pepkit/ubiquerg
+    - [0a85414] (expanded) Add docs for the pepkit docs hub
+2026-12-15 01:04:07 | 🐛 Zethson opened issue in scverse/cookiecutter-scverse: 'Switch to `ty`'
+2026-12-15 00:54:44 | 🚀 Zethson pushed to scverse/pertpy
+    - [ec12bd7] (expanded) Stack mixed dense and sparse matrices and reread var in Milo
+2026-12-15 00:44:12 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [ddd922a] (expanded) 1.58x AF3 8-bit, 1.39x AF3 16-bit: overlap grid attention bias loads with the previous value product
+2026-12-15 00:42:11 | 🔀 Zethson opened PR in scverse/pertpy
+2026-12-15 00:42:10 | 🆕 Zethson created branch 'build/ty-type-checking' at scverse/pertpy
+2026-12-15 00:35:54 | 🚀 pre-commit-ci pushed to BiocPy/tiledbarray
+    - [0e773a7] (expanded)  auto fixes from pre-commit.com hooks
+2026-12-15 00:35:48 | 🚀 pre-commit-ci pushed to BiocPy/rds2py
+    - [35340be] (expanded)  auto fixes from pre-commit.com hooks
+2026-12-15 00:35:33 | 🚀 pre-commit-ci pushed to BiocPy/spatialexperiment
+    - [0582e88] (expanded)  auto fixes from pre-commit.com hooks
+2026-12-15 00:33:52 | 🚀 pre-commit-ci pushed to BiocPy/compressed-lists
+    - [a74dd85] (expanded)  auto fixes from pre-commit.com hooks
+2026-12-15 00:33:47 | 🔹 Zethson performed MemberEvent on theislab/rapids-singlecell-reproducibility
+2026-12-15 00:33:25 | 🚀 pre-commit-ci pushed to BiocPy/hdf5array
+    - [0542fdd] (expanded)  pre-commit autoupdate
+2026-12-15 00:33:17 | 🚀 pre-commit-ci pushed to BiocPy/compressed-lists
+    - [747b15f] (expanded)  pre-commit autoupdate
+2026-12-15 00:33:05 | 🆕 pre-commit-ci created branch 'pre-commit-ci-update-config' at BiocPy/biocutils
+2026-12-15 00:15:50 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [16737df] (expanded) 1.58x AF3 8-bit, 1.39x AF3 16-bit: transpose diffusion SwiGLU and interleave gate and value weights
+2026-12-15 00:11:08 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [942756a] (expanded) dev/opus notes: drop the stated goal figures, keep the measured ratios against 28175e1d
