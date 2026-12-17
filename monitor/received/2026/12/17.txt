@@ -1,0 +1,138 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-17 09:40:18 | ⭐️ jyleehub starred alibaba/open-code-review
+2026-12-17 09:39:57 | 🐛 wenshao closed issue in alibaba/fastjson2: '[BUG] byte[] 字段之后存在转义字符（如嵌套 JSON 字符串中的 \"）时，反序列化报 invalid base64 string'
+2026-12-17 09:39:55 | 🔀 wenshao merged PR in alibaba/fastjson2
+2026-12-17 09:39:33 | 🔀 sokrypton merged PR in sokrypton/colabfold-metal
+2026-12-17 09:39:01 | 🔹 zhaochenyang20 performed PullRequestReviewEvent on sgl-project/sglang-omni
+2026-12-17 09:38:29 | 🔀 sokrypton merged PR in sokrypton/colabfold-metal
+2026-12-17 09:36:24 | 🔀 Moonpuck labeled PR in alibaba/PhotonLibOS
+2026-12-17 09:36:24 | 🔀 Moonpuck opened PR in alibaba/PhotonLibOS
+2026-12-17 09:36:03 | 🍴 lw56777 forked alibaba/page-agent
+2026-12-17 09:35:58 | ⭐️ lw56777 starred alibaba/page-agent
+2026-12-17 09:35:03 | 🔀 taoting1234 merged PR in alibaba/PhotonLibOS
+2026-12-17 09:34:48 | ⭐️ StableEnough starred alibaba/open-guardrail
+2026-12-17 09:34:36 | 🔀 taoting1234 opened PR in alibaba/PhotonLibOS
+2026-12-17 09:33:45 | 🔀 nsheff opened PR in databio/gtars
+2026-12-17 09:32:58 | ⭐️ 3519197925 starred alibaba/COLA
+2026-12-17 09:32:48 | 🔹 zhongli-james performed PullRequestReviewEvent on alibaba/MongoShake
+2026-12-17 09:32:12 | ⭐️ keudhhdnfustedeyfbgbf-ctrl starred alibaba/tengine
+2026-12-17 09:31:45 | ⭐️ wuli-dada starred alibaba/open-code-review
+2026-12-17 09:30:55 | 🔹 Coldwings performed PullRequestReviewEvent on alibaba/PhotonLibOS
+2026-12-17 09:30:31 | 💬 wenshao created issue 'fix: bound backslash check in JSONReaderUTF8.readBase64, for issue #7967' in alibaba/fastjson2
+2026-12-17 09:30:21 | 🔹 Copilot performed PullRequestReviewEvent on alibaba/PhotonLibOS
+2026-12-17 09:28:40 | 🔀 platypii merged PR in hyparam/icebird
+2026-12-17 09:26:39 | ⭐️ zijinyunyou starred alibaba/spring-cloud-alibaba
+2026-12-17 09:25:05 | 🍴 ateya-ai forked alibaba/open-code-review
+2026-12-17 09:24:32 | 🔀 platypii opened PR in hyparam/icebird
+2026-12-17 09:23:24 | 🔀 platypii merged PR in hyparam/icebird
+2026-12-17 09:23:12 | 🔹 zpzjzj performed PullRequestReviewEvent on alibaba/skill-up
+2026-12-17 09:22:18 | 💬 zhongli-james created issue 'fix: preserve all changes when replaying $v:2 oplog updates with array truncation' in alibaba/MongoShake
+2026-12-17 09:22:12 | ⭐️ kvn-tapi-type starred alibaba/open-code-review
+2026-12-17 09:16:54 | 🐛 linrunqi08 closed issue in alibaba/loongsuite-pilot: 'Reduce shared input checkpoint write amplification for active collectors'
+2026-12-17 09:16:52 | 🔀 sipercai merged PR in alibaba/loongsuite-pilot
+2026-12-17 09:15:11 | ⭐️ denironyx starred stanford-star/relbench
+2026-12-17 09:14:44 | 💬 CLAassistant created issue 'fix: collect external variables in assignment targets' in alibaba/QLExpress
+2026-12-17 09:12:42 | 🔀 platypii opened PR in hyparam/icebird
+2026-12-17 09:10:20 | 🔹 claude performed GollumEvent on TehSharko/UnOrigin
+2026-12-17 09:10:20 | 🔹 claude performed GollumEvent on TehSharko/UnOrigin
+2026-12-17 08:41:19 | 🔹 Aryan1718 performed PullRequestReviewEvent on stjude-rust-labs/sprocket
+2026-12-17 08:36:26 | 💬 thotasos created issue 'INT96 decoding returns a wrong date for a Spark timestamp' in hyparam/hyparquet
+2026-12-17 08:35:39 | 🔀 thotasos opened PR in hyparam/hyparquet
+2026-12-17 08:35:25 | 🔹 Aryan1718 performed PullRequestReviewEvent on stjude-rust-labs/sprocket
+2026-12-17 08:17:13 | 🍴 thotasos forked hyparam/hyparquet
+2026-12-17 08:15:50 | 🔀 HypForge merged PR in hyparam/hypaware
+2026-12-17 08:13:26 | 🔀 dependabot merged PR in scverse/decoupler
+2026-12-17 08:01:29 | 💬 HypForge created issue 'Say when Pi's footer re-check runs and what each check reloads' in hyparam/hypaware
+2026-12-17 08:01:24 | 💬 HypForge created issue 'Say when Pi's footer re-check runs and what each check reloads' in hyparam/hypaware
+2026-12-17 07:58:13 | 🔀 HypForge opened PR in hyparam/hypaware
+2026-12-17 07:50:50 | 🐛 HypForge closed issue in hyparam/hypaware: 'Pi: the recording footer goes stale after a mid-chat opt-out or unignore'
+2026-12-17 07:50:48 | 🔀 HypForge merged PR in hyparam/hypaware
+2026-12-17 07:45:18 | 💬 SID-6921 created issue 'Fix intermittent test_dask_view_mem memory-ceiling failures on hatch-test.min' in scverse/anndata
+2026-12-17 07:44:41 | 💬 read-the-docs-community created issue 'chore(deps): bump https://github.com/jolars/panache-pre-commit from v3.20.0 to 3.20.1 in the pre-commit group' in scverse/anndata
+2026-12-17 07:43:19 | 🔀 dependabot labeled PR in scverse/anndata
+2026-12-17 07:43:19 | 🔀 dependabot opened PR in scverse/anndata
+2026-12-17 07:41:33 | 💬 HypForge created issue 'Fix #3231: the Pi footer follows a mid-chat opt-out or unignore' in hyparam/hypaware
+2026-12-17 07:41:17 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-17 07:40:45 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-17 07:37:30 | 💬 HypForge created issue 'Fix #3231: the Pi footer follows a mid-chat opt-out or unignore' in hyparam/hypaware
+2026-12-17 07:33:56 | 🔀 HypForge labeled PR in hyparam/hypaware
+2026-12-17 07:33:56 | 🔀 HypForge opened PR in hyparam/hypaware
+2026-12-17 07:33:09 | 🆕 mweinelt created branch 'solanum-update' at mweinelt/nixpkgs
+2026-12-17 07:27:53 | 🐛 HypForge closed issue in hyparam/hypaware: 'OpenCode: the recording notice names an opt-out that fails, because the plugin states no session id'
+2026-12-17 07:27:51 | 🔀 HypForge merged PR in hyparam/hypaware
+2026-12-17 05:12:44 | ⭐️ hokocodes starred scverse/scanpy
+2026-12-17 04:48:42 | 🔀 joshua-gould opened PR in scverse/ecosystem-packages
+2026-12-17 04:46:49 | 🔹 peterhuene performed PullRequestReviewCommentEvent on stjude-rust-labs/sprocket
+2026-12-17 04:40:51 | 🔹 peterhuene performed PullRequestReviewCommentEvent on stjude-rust-labs/sprocket
+2026-12-17 04:34:12 | 🔹 peterhuene performed PullRequestReviewCommentEvent on stjude-rust-labs/sprocket
+2026-12-17 04:04:18 | 🏷️  selmanozleyen published release v1.8.5 in scverse/squidpy
+2026-12-17 04:00:33 | 🍴 joshua-gould forked scverse/ecosystem-packages
+2026-12-17 02:56:06 | 🔀 davidliwei merged PR in weili-lab/scMAGeCK
+2026-12-17 01:46:58 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-17 01:39:27 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-17 01:28:50 | 🐛 ssnn-airr opened issue in immcantation/immcantation: 'Compare joint analysis tutorial with the existing tutorials and update if needed'
+2026-12-17 01:15:21 | 🚀 nsheff pushed to databio/gtars
+    - [1db8751] (expanded) Release gtars 0.12.1. Fixes #282
+2026-12-17 01:11:22 | 🚀 nsheff pushed to databio/LOLA
+    - [9926fcc] (expanded) Link to new docs and rebuild site on push
+2026-12-17 01:09:43 | 🚀 nsheff pushed to pepkit/pephub
+    - [747c436] (expanded) Shrink oversized auth device diagram
+2026-12-17 01:04:29 | 🔹 mweinelt performed PullRequestReviewCommentEvent on NixOS/nixpkgs
+2026-12-17 01:02:16 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-17 00:38:18 | 🔹 durr1602 performed PullRequestReviewCommentEvent on scverse/liana
+2026-12-17 00:35:04 | 🔹 nolanchic performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-17 00:35:02 | 🔹 nolanchic performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-17 00:35:00 | 🔹 nolanchic performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-17 00:34:59 | 🔹 nolanchic performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-17 00:33:28 | 🔹 dbdimitrov performed PullRequestReviewCommentEvent on scverse/liana
+2026-12-17 00:30:22 | 🔹 durr1602 performed PullRequestReviewCommentEvent on scverse/liana
+2026-12-17 00:28:53 | 🔹 dbdimitrov performed PullRequestReviewCommentEvent on scverse/liana
+2026-12-17 00:01:14 | 🔹 davidliwei performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-16 23:41:50 | 🔹 davidliwei performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-16 23:41:40 | 🔹 davidliwei performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-16 23:41:38 | 🔹 davidliwei performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-16 23:41:37 | 🔹 davidliwei performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-16 23:41:36 | 🔹 davidliwei performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-16 23:41:35 | 🔹 davidliwei performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-16 23:41:33 | 🔹 davidliwei performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-16 23:41:32 | 🚀 davidliwei pushed to weili-lab/scMAGeCK
+    - [b404cf5] (expanded) Address Copilot review on PR #16
+2026-12-16 23:06:10 | 🔹 Copilot performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-16 23:06:08 | 🔹 Copilot performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-16 23:06:07 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-16 23:06:06 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-16 23:06:06 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-16 23:06:05 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-16 22:33:22 | 🐛 ssnn-airr assigned issue in immcantation/immcantation: 'Compare joint analysis tutorial with the existing tutorials and update if needed'
+2026-12-16 22:27:38 | 🔹 claude performed GollumEvent on anti43/openyabs
+2026-12-16 22:21:41 | 🐛 ssnn-airr closed issue in immcantation/immcantation: 'Update to use the new Read The Docs GitHub App'
+2026-12-16 21:56:12 | 🔹 durr1602 performed PullRequestReviewCommentEvent on scverse/liana
+2026-12-16 21:49:29 | 🔹 dbdimitrov performed PullRequestReviewCommentEvent on scverse/liana
+2026-12-16 21:40:00 | 🔹 durr1602 performed PullRequestReviewCommentEvent on scverse/liana
+2026-12-16 21:02:30 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [c7e53ba] (expanded) Allow FP32 trunk pair storage for cf-af3 embedding export (#34)
+2026-12-16 20:54:15 | 🚀 sokrypton pushed to sokrypton/colabfold-metal
+    - [f22c9d8] (expanded) M2 baselines on af3-any-model's weights: af3-*, AF2, ESMFold2 and rfd4p re-recorded
+2026-12-16 19:48:54 | 🚀 vjcitn pushed to vjcitn/lastML260
+    - [589f15d] (expanded) New module 1 "moving-data": how data move through forest, CNN and transformer
+2026-12-16 19:15:54 | 🔀 ssnn-airr merged PR in immcantation/immcantation
+2026-12-16 18:26:28 | ⭐️ vesselux starred Lotfollahi-lab/SIGMMA
+2026-12-16 18:26:28 | ⭐️ vesselux starred Lotfollahi-lab/SIGMMA
+2026-12-16 17:04:57 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 15:45:41 | ⭐️ betsyflickinger-max starred acceleratescience/packaging-publishing
+2026-12-16 15:12:51 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 14:50:48 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 14:42:32 | ⭐️ colin-creator starred Lotfollahi-lab/MUSS_neurips26
+2026-12-16 14:42:32 | ⭐️ colin-creator starred Lotfollahi-lab/MUSS_neurips26
+2026-12-16 14:10:04 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 13:59:56 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 13:16:44 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-16 13:01:19 | ⭐️ faith-ogun starred Lotfollahi-lab/LocoGen
+2026-12-16 13:01:19 | ⭐️ faith-ogun starred Lotfollahi-lab/LocoGen
+2026-12-16 08:35:33 | ⭐️ Mrtreehole starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-16 06:01:15 | 🍴 JerielMbiedou forked theislab/cpa
+2026-12-16 05:22:12 | 🚀 sokrypton pushed to sokrypton/colabfold-cpp
+    - [863f116] (expanded) run_defaults: --defaults rows for mol1, intellifold2, rosettafold3 and openbind0
+2026-12-16 04:47:10 | 🚀 brentp pushed to brentp/vcfexpress
+    - [ec61a8a] (expanded) Use zero-copy TypedArray buffers for FORMAT/genotypes/samples, add variant.copy(), update rust-htslib to 1.0.2
