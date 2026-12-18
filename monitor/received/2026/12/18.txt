@@ -1,0 +1,189 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-18 07:57:03 | ⭐️ apulache starred alibaba/MongoShake
+2026-12-18 07:56:27 | 💬 HypForge created issue 'Say when the Pi recording label clears and returns; fix the detach comment' in hyparam/hypaware
+2026-12-18 07:56:13 | ⭐️ txjjjjj starred alibaba/open-code-review
+2026-12-18 07:56:01 | 💬 HypForge created issue 'Say when the Pi recording label clears and returns; fix the detach comment' in hyparam/hypaware
+2026-12-18 07:54:49 | 💬 mdozmorov created issue 'Add BioC2027 redirect' in Bioconductor/dns
+2026-12-18 07:53:14 | 💬 HypForge created issue 'Say when the Pi recording label clears and returns; fix the detach comment' in hyparam/hypaware
+2026-12-18 07:51:20 | 🔀 HypForge opened PR in hyparam/hypaware
+2026-12-18 07:29:34 | 🔀 ykhrustalev opened PR in alibaba/MNN
+2026-12-18 07:28:19 | 🍴 cognifyi forked alibaba/open-guardrail
+2026-12-18 07:26:58 | ⭐️ cognifyi starred alibaba/open-guardrail
+2026-12-18 07:08:58 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-18 07:08:34 | ⭐️ brecke starred alibaba/open-code-review
+2026-12-18 07:07:47 | 🔀 sokrypton opened PR in sokrypton/colabfold-cuda
+2026-12-18 07:04:58 | 🔀 ykhrustalev opened PR in alibaba/MNN
+2026-12-18 06:54:09 | 🔀 philcunliffe merged PR in hyparam/hypaware
+2026-12-18 06:52:13 | ⭐️ J4cksun starred scverse/scanpy
+2026-12-18 06:48:20 | ⭐️ tadeucbm starred alibaba/open-code-review
+2026-12-18 06:32:57 | 💬 HypForge created issue 'Make chat recording notices opt-in and add hyp client notice' in hyparam/hypaware
+2026-12-18 06:29:14 | 💬 HypForge created issue 'Make chat recording notices opt-in and add hyp client notice' in hyparam/hypaware
+2026-12-18 06:16:25 | 🔀 sokrypton opened PR in gelnesr/colabfold-cuda
+2026-12-18 06:13:30 | 🔀 photonlibos opened PR in alibaba/PhotonLibOS
+2026-12-18 06:13:30 | 🔀 photonlibos labeled PR in alibaba/PhotonLibOS
+2026-12-18 06:13:25 | 🔀 hparik11 opened PR in alibaba/ROLL
+2026-12-18 06:12:03 | 💬 sokrypton created issue 'omm: the engine and OpenMM plugin from openmm-opt, as a git submodule' in sokrypton/colabfold-cuda
+2026-12-18 06:10:37 | 🔀 photonlibos merged PR in alibaba/PhotonLibOS
+2026-12-18 06:06:20 | 💬 codspeed created issue 'chore(deps): bump the pre-commit group with 2 updates' in scverse/fast-array-utils
+2026-12-18 06:05:13 | 💬 codecov created issue 'chore(deps): bump the pre-commit group with 2 updates' in scverse/fast-array-utils
+2026-12-18 05:58:46 | 🐛 adthrasher labeled issue in stjude-rust-labs/sprocket: '`wdl-modules`: lockfile is required for local dependencies'
+2026-12-18 05:58:46 | 🐛 adthrasher opened issue in stjude-rust-labs/sprocket: '`wdl-modules`: lockfile is required for local dependencies'
+2026-12-18 05:58:07 | 🐛 adthrasher labeled issue in stjude-rust-labs/sprocket: '`wdl-modules`: lock files use absolute paths for dependencies'
+2026-12-18 05:58:07 | 🐛 adthrasher opened issue in stjude-rust-labs/sprocket: '`wdl-modules`: lock files use absolute paths for dependencies'
+2026-12-18 05:57:28 | 🐛 adthrasher labeled issue in stjude-rust-labs/sprocket: '`wdl-modules`: symbolic imports in a module file fail when the file is reached by a quoted import from outside the module'
+2026-12-18 05:57:28 | 🐛 adthrasher opened issue in stjude-rust-labs/sprocket: '`wdl-modules`: symbolic imports in a module file fail when the file is reached by a quoted import from outside the module'
+2026-12-18 05:53:30 | 🔀 github-actions unlabeled PR in scverse/fast-array-utils
+2026-12-18 05:53:29 | 🔀 dependabot labeled PR in scverse/fast-array-utils
+2026-12-18 05:53:29 | 🔀 dependabot opened PR in scverse/fast-array-utils
+2026-12-18 05:50:01 | 🔀 github-actions unlabeled PR in stjude-rust-labs/sprocket
+2026-12-18 05:47:26 | 💬 sokrypton created issue 'omm: the engine and OpenMM plugin from openmm-opt, as a git submodule' in sokrypton/colabfold-cuda
+2026-12-18 05:40:24 | ⭐️ sebastianelsner starred alibaba/open-code-review
+2026-12-18 05:37:24 | ⭐️ Hai-San starred alibaba/open-code-review
+2026-12-18 05:37:12 | 🐛 xfluxor opened issue in alibaba/MNN: '[CUDA] `ARGMAX_SECOND_STEP` indexes `baseInputIndex` without `* inside` stride, returning wrong indices when `dim > 1024` and `inside > 1`'
+2026-12-18 05:36:21 | ⭐️ charan1973 starred alibaba/InferSim
+2026-12-18 05:31:54 | 💬 Tylman-M created issue 'Publish successful run outputs to a named local destination' in stjude-rust-labs/sprocket
+2026-12-18 05:28:08 | 🔹 a-frantz performed PullRequestReviewEvent on stjude-rust-labs/sprocket
+2026-12-18 05:28:07 | 🔹 a-frantz performed PullRequestReviewCommentEvent on stjude-rust-labs/sprocket
+2026-12-18 05:26:09 | 💬 CLAassistant created issue 'Fix ServletPathMatcher middle wildcard ignoring middle literal segments' in alibaba/druid
+2026-12-18 05:26:08 | 💬 CLAassistant created issue 'Fix ServletPathMatcher middle wildcard ignoring middle literal segments' in alibaba/druid
+2026-12-18 05:26:01 | 🔀 wangentong50-cmyk opened PR in alibaba/druid
+2026-12-18 05:25:44 | 🍴 wangentong50-cmyk forked alibaba/druid
+2026-12-18 05:25:42 | 💬 sokrypton created issue 'dev/PARITY.md: the fold settings CUDA has and Metal does not' in sokrypton/colabfold-metal
+2026-12-18 05:24:14 | 🔀 sokrypton opened PR in sokrypton/colabfold-metal
+2026-12-18 05:23:55 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-18 05:22:52 | 💬 lucidrains created issue 'fix learned value residual mix crashing with grouped query attention' in lucidrains/x-transformers
+2026-12-18 05:19:40 | ⭐️ DabinJeong starred Lotfollahi-lab/SIGMMA_reproducibility
+2026-12-18 05:19:40 | ⭐️ DabinJeong starred Lotfollahi-lab/SIGMMA_reproducibility
+2026-12-18 05:19:40 | ⭐️ DabinJeong starred Lotfollahi-lab/SIGMMA_reproducibility
+2026-12-18 05:18:34 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-18 05:18:18 | 🔀 sokrypton opened PR in sokrypton/colabfold-cpp
+2026-12-18 05:14:10 | 💬 sokrypton created issue 'Reject overlapping output stems before dispatching a batch' in sokrypton/colabfold-cpp
+2026-12-18 05:12:22 | ⭐️ grimmreaperj starred alibaba/open-code-review
+2026-12-18 05:12:06 | 🔹 zhaochenyang20 performed PullRequestReviewEvent on sgl-project/sglang-omni
+2026-12-18 05:08:59 | 💬 codecov-commenter created issue 'Bump the pre-commit group with 4 updates' in scverse/liana
+2026-12-18 05:08:19 | 💬 codecov-commenter created issue 'Bump astral-sh/setup-uv from 10.4.0 to 10.4.2 in the actions-deps group' in scverse/liana
+2026-12-18 05:07:46 | 🔀 Mic92 opened PR in numtide/llm-agents.nix
+2026-12-18 05:07:19 | 💬 read-the-docs-community created issue 'Bump the pre-commit group with 4 updates' in scverse/liana
+2026-12-18 05:07:12 | 💬 read-the-docs-community created issue 'Bump astral-sh/setup-uv from 10.4.0 to 10.4.2 in the actions-deps group' in scverse/liana
+2026-12-18 05:04:48 | 🔀 dependabot labeled PR in scverse/liana
+2026-12-18 05:04:48 | 🔀 dependabot labeled PR in scverse/liana
+2026-12-18 05:04:47 | 🔀 dependabot labeled PR in scverse/liana
+2026-12-18 05:04:47 | 🔀 dependabot labeled PR in scverse/liana
+2026-12-18 05:04:47 | 🔀 dependabot opened PR in scverse/liana
+2026-12-18 05:04:38 | 🔀 dependabot labeled PR in scverse/liana
+2026-12-18 05:04:38 | 🔀 dependabot labeled PR in scverse/liana
+2026-12-18 05:04:37 | 🔀 dependabot labeled PR in scverse/liana
+2026-12-18 05:04:37 | 🔀 dependabot labeled PR in scverse/liana
+2026-12-18 05:04:37 | 🔀 dependabot opened PR in scverse/liana
+2026-12-18 04:57:09 | 🍴 Mandaricks forked alibaba/lumenx
+2026-12-18 04:50:42 | 💬 HypForge created issue 'Make chat recording notices opt-in and add hyp client notice' in hyparam/hypaware
+2026-12-18 04:50:30 | 💬 HypForge created issue 'Flaky under load: daemon-source-details-refresh boot read can land after the first tick' in hyparam/hypaware
+2026-12-18 04:47:21 | 💬 ykhrustalev created issue '[Metal:Bugfix] Shift short-conv state with one thread per channel' in alibaba/MNN
+2026-12-18 04:47:08 | 💬 HypForge created issue 'Make chat recording notices opt-in and add hyp client notice' in hyparam/hypaware
+2026-12-18 04:42:25 | 💬 sokrypton created issue 'dev/PARITY.md: the fold settings CUDA has and Metal does not' in sokrypton/colabfold-metal
+2026-12-18 04:41:16 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-18 04:41:12 | 💬 HypForge created issue 'Make chat recording notices opt-in and add hyp client notice' in hyparam/hypaware
+2026-12-18 04:40:10 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-18 04:37:22 | 🍴 lwahlster forked scverse/cellrank
+2026-12-18 04:30:38 | 🔀 sokrypton merged PR in sokrypton/colabfold-metal
+2026-12-18 04:30:33 | 🔀 sokrypton merged PR in sokrypton/colabfold-metal
+2026-12-18 04:30:21 | 🔀 sokrypton merged PR in sokrypton/colabfold-metal
+2026-12-18 04:30:16 | 🔀 sokrypton merged PR in sokrypton/colabfold-metal
+2026-12-18 04:27:22 | 🔀 yifanzhang-pro opened PR in FlashSampling/FlashSampling
+2026-12-18 04:22:55 | 🍴 lwahlster forked scverse/muon
+2026-12-18 04:22:40 | 🐛 j-andrews7 opened issue in MoAttic/MonkeyWars: 'Crash: EXCEPTION_ACCESS_VIOLATION in MonkeyWars 1.0.12'
+2026-12-18 04:22:39 | 🍴 lwahlster forked theislab/single-cell-best-practices
+2026-12-18 04:22:20 | 🍴 lwahlster forked scverse/scvi-tools
+2026-12-18 04:17:55 | 🔹 adthrasher performed PullRequestReviewEvent on stjude-rust-labs/sprocket
+2026-12-18 04:17:53 | 🔹 adthrasher performed PullRequestReviewCommentEvent on stjude-rust-labs/sprocket
+2026-12-18 04:14:02 | 🔀 adthrasher opened PR in stjude-rust-labs/sprocket.bio
+2026-12-18 03:31:15 | 💬 read-the-docs-community created issue 'Fix lazy dataframe reindexing with unloaded annotation indexes' in scverse/anndata
+2026-12-18 03:29:03 | 🔹 adthrasher performed PullRequestReviewCommentEvent on stjude-rust-labs/sprocket
+2026-12-18 03:18:14 | 🍴 dylanpulver forked scverse/gget
+2026-12-18 03:15:38 | 💬 ckmah created issue 'Add experimental Pyxa (Stellaromics) reader' in scverse/spatialdata-io
+2026-12-18 02:53:26 | 🔹 adthrasher performed PullRequestReviewCommentEvent on stjude-rust-labs/sprocket
+2026-12-18 01:33:55 | 🚀 lucidrains pushed to lucidrains/attention-contact-planning
+    - [274eb92] (expanded) have Neon run a few experiments with the proposal, seeing a modest improvement
+2026-12-18 01:21:12 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [604f2f8] (expanded) Measure full-warp lookup coverage and native exponential underflow in AF3 token attention
+2026-12-18 00:59:09 | ⭐️ xiaomin-D starred xiaomin-D/LoomInfer
+2026-12-18 00:42:15 | 🚀 nsheff pushed to databio/researcher-profiles
+    - [1dea6d3] (expanded) Speed up rp-sdk lookups and privacy copies
+2026-12-18 00:07:37 | 🔹 ggabernet performed PullRequestReviewEvent on immcantation/alakazam
+2026-12-18 00:06:45 | 🔹 ggabernet performed PullRequestReviewCommentEvent on immcantation/alakazam
+2026-12-18 00:05:27 | 🔀 ggabernet opened PR in immcantation/alakazam
+2026-12-17 23:44:17 | 💬 EperLuo created issue '[TASK: Biology] Predict hematopoietic descendant compositions from RNA snapshots' in harbor-framework/terminal-bench-science
+2026-12-17 23:27:49 | 🔀 Zethson merged PR in scverse/SnapATAC2
+2026-12-17 23:20:17 | ⭐️ medicalist starred bowang-lab/scGPT
+2026-12-17 23:20:17 | ⭐️ medicalist starred bowang-lab/scGPT
+2026-12-17 23:19:17 | 💬 Zethson created issue 'Better error types' in scverse/anndata-rs
+2026-12-17 23:05:23 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [3215d00] (expanded) 2.13x AF3 8-bit, 1.85x AF3 16-bit at 261 (2.06x, 1.78x geomean): 2-op folded #192s + #189 exp2 under --approx (+4.55% 8b, +3.33% 16b geomean)
+2026-12-17 22:51:54 | ⭐️ AuroraSxh starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-17 22:48:30 | 🔀 Zethson opened PR in scverse/SnapATAC2
+2026-12-17 22:41:47 | 🔹 Zethson performed DeleteEvent on scverse/SnapATAC2
+2026-12-17 22:41:47 | 🐛 Zethson closed issue in scverse/SnapATAC2: 'Integration Testing CI Test Failure on python 3.14 with prerelease dependencies'
+2026-12-17 22:41:47 | 🐛 Zethson closed issue in scverse/SnapATAC2: 'Integration Testing CI Test Failure on python 3.14'
+2026-12-17 22:41:46 | 🚀 Zethson pushed to scverse/SnapATAC2
+    - [da1a689] (expanded) fix: use eigh for the symmetric eigendecompositions in tl.spectral (#532)
+2026-12-17 22:41:46 | 🐛 Zethson closed issue in scverse/SnapATAC2: 'Integration Testing CI Test Failure on python 3.13'
+2026-12-17 22:41:44 | 🔀 Zethson merged PR in scverse/SnapATAC2
+2026-12-17 22:37:35 | 🚀 sokrypton pushed to sokrypton/colabfold-cpp
+    - [666913d] (expanded) --pair-by=species|taxid: AlphaFold-Multimer's species pairing of per-chain alignments (#29)
+2026-12-17 22:26:58 | 🚀 mweinelt pushed to mweinelt/c3nav
+    - [1dd917b] (expanded) Migrate to PEP517 package with uv/uv-build
+2026-12-17 22:22:33 | 🐛 Zethson closed issue in scverse/SnapATAC2: 'Add support to convert AnnData to Seurat v5'
+2026-12-17 22:20:59 | 🐛 Zethson closed issue in scverse/SnapATAC2: 'Make igraph optional'
+2026-12-17 22:20:57 | 🔀 Zethson merged PR in scverse/SnapATAC2
+2026-12-17 22:18:10 | 🔀 Zethson opened PR in scverse/SnapATAC2
+2026-12-17 22:18:06 | 🔀 Zethson opened PR in scverse/SnapATAC2
+2026-12-17 22:17:53 | 🆕 Zethson created branch 'fix-spectral-eigh' at scverse/SnapATAC2
+2026-12-17 22:03:28 | 🚀 M-Gregoire pushed to M-Gregoire/mealie-kiosk
+    - [2f3af48] (expanded) Voice commands in English and French
+2026-12-17 22:02:16 | 🆕 sokrypton created branch 'species-pairing' at sokrypton/colabfold-cuda
+2026-12-17 21:53:17 | 🔀 Zethson merged PR in scverse/SnapATAC2
+2026-12-17 21:49:45 | 💬 Zethson created issue 'Better error types' in scverse/anndata-rs
+2026-12-17 21:42:14 | 🚀 LTLA pushed to SingleR-inc/singler-py
+    - [f11f08c] (expanded) More tests, this time for utils.
+2026-12-17 21:22:59 | 🆕 mweinelt created branch 'hetzner-update' at NixOS/org
+2026-12-17 21:02:16 | ⭐️ ioangatop starred bowang-lab/scGPT
+2026-12-17 21:02:16 | ⭐️ ioangatop starred bowang-lab/scGPT
+2026-12-17 20:03:12 | 🆕 sokrypton created branch 'serve-flags' at sokrypton/colabfold-cuda
+2026-12-17 19:07:17 | 🔹 claude performed GollumEvent on speedyrulz/RulZ-AI-Tools-Suite
+2026-12-17 18:54:45 | 🆕 sebastianbirk created branch 'review/compare-kmeans-runs' at Lotfollahi-lab/terra-reproducibility
+2026-12-17 18:53:05 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [fcf5297] (expanded) 2.13x AF3 8-bit, 1.86x AF3 16-bit at 261 (2.11x, 1.81x geomean): fused pair-conditioning-to-bias WGMMA mega-kernel and FP16-accumulated tok90
+2026-12-17 17:52:25 | 💬 Zethson created issue 'Benchmarking & evaluation harness for perturbation prediction (baseline-aware)' in scverse/pertpy
+2026-12-17 17:25:29 | 🔹 Copilot performed PullRequestReviewCommentEvent on alibaba/loongsuite-pilot
+2026-12-17 16:44:53 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-17 16:44:53 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-17 16:44:53 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-17 16:44:53 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-17 16:20:36 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-17 16:19:27 | 🐛 Zethson closed issue in scverse/scanpy: 'subset adata is a view'
+2026-12-17 16:17:59 | 🚀 Zethson pushed to scverse/pertpy
+    - [8ab46e3] (expanded) Bump https://github.com/biomejs/pre-commit (#1251)
+2026-12-17 16:17:33 | 🔹 Zethson performed DeleteEvent on scverse/pertpy
+2026-12-17 16:17:31 | 🚀 Zethson pushed to scverse/pertpy
+    - [5ffd500] (expanded) Release 1.6.0 (#1253)
+2026-12-17 16:17:30 | 🔀 Zethson merged PR in scverse/pertpy
+2026-12-17 16:15:57 | 🔀 Zethson opened PR in scverse/pertpy
+2026-12-17 15:36:32 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-17 13:46:05 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [300b90b] (expanded) 2.00x AF3 8-bit, 1.71x AF3 16-bit at 261 (2.03x, 1.68x geomean): 4x4 PV_HACC triangle attention (16-bit and 8-bit)
+2026-12-17 13:41:30 | ⭐️ huangry2002 starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-17 13:15:41 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-17 12:48:14 | 🔹 claude performed GollumEvent on speedyrulz/RulZ-AI-Tools-Suite
+2026-12-17 12:32:11 | 🔹 claude performed GollumEvent on speedyrulz/RulZ-AI-Tools-Suite
+2026-12-17 12:14:05 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-17 12:12:11 | 🔹 claude performed GollumEvent on speedyrulz/RulZ-AI-Tools-Suite
+2026-12-17 11:56:06 | 🔹 claude performed GollumEvent on speedyrulz/RulZ-AI-Tools-Suite
+2026-12-17 10:38:49 | ⭐️ MarwaneBourdim starred zsteve/nonequilibriumSBP
+2026-12-17 10:12:26 | ⭐️ MarwaneBourdim starred shankswang953/COATI
+2026-12-17 07:13:31 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [669ce00] (expanded) 2.13x AF3 8-bit, 1.84x AF3 16-bit at 261 (2.07x, 1.77x geomean): 4x3 pair-attention kernels with summed overflow guard and unsliced 4x3 ROW_HEADS dispatch
+2026-12-17 02:56:07 | 🚀 davidliwei pushed to weili-lab/scMAGeCK
+    - [39eaf65] (expanded) Merge pull request #16 from weili-lab/feat/bioc-review-round2-sce
+2026-12-17 01:50:46 | 🔹 xiaomin-D performed PublicEvent on xiaomin-D/LoomInfer
+2026-12-17 01:28:50 | 🐛 ssnn-airr opened issue in immcantation/immcantation: 'Compare joint analysis tutorial with the existing tutorials and update if needed'

@@ -1,0 +1,76 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-18 06:50:40 | ⭐️ Zepeng-Mu starred theislab/cellink
+2026-12-18 06:46:27 | 🐛 buyan-kh closed issue in Genentech/DuckDBDataFrame: 'is.unsorted on integer64 keys breaks unique order and key range filters'
+2026-12-18 06:46:26 | 💬 buyan-kh created issue 'is.unsorted on integer64 keys breaks unique order and key range filters' in Genentech/DuckDBDataFrame
+2026-12-18 06:46:16 | 🐛 buyan-kh opened issue in Genentech/DuckDBDataFrame: 'is.unsorted on integer64 keys breaks unique order and key range filters'
+2026-12-18 06:45:59 | 🔀 buyan-kh opened PR in Genentech/DuckDBDataFrame
+2026-12-18 06:45:54 | 🐛 buyan-kh opened issue in Genentech/DuckDBDataFrame: 'integer64 keys out of order look sorted, so unique() and key filters go wrong'
+2026-12-18 06:31:10 | 🔀 buyan-kh opened PR in Genentech/gReLU
+2026-12-18 06:30:54 | 🐛 buyan-kh opened issue in Genentech/gReLU: 'predict_variant_effects crashes when check_reference=True'
+2026-12-18 06:04:56 | 🔀 selmanozleyen merged PR in theislab/annchain-anndata
+2026-12-18 05:47:48 | 🔀 dependabot merged PR in theislab/annchain-anndata
+2026-12-18 05:47:44 | 🔀 dependabot merged PR in theislab/annchain-anndata
+2026-12-18 05:46:57 | 🔀 selmanozleyen merged PR in theislab/annchain-anndata
+2026-12-18 05:31:20 | 🐛 selmanozleyen closed issue in theislab/annchain: 'Reconsider the order of operation for `annchain.steps.select`.'
+2026-12-18 05:31:18 | 💬 selmanozleyen created issue 'Reconsider the order of operation for `annchain.steps.select`.' in theislab/annchain
+2026-12-18 05:26:53 | 🔀 selmanozleyen merged PR in theislab/annchain-anndata
+2026-12-18 05:19:40 | ⭐️ DabinJeong starred Lotfollahi-lab/SIGMMA_reproducibility
+2026-12-18 05:06:52 | 🔀 joshua-gould merged PR in Genentech/scallops
+2026-12-18 05:06:29 | 🔀 joshua-gould opened PR in Genentech/scallops
+2026-12-18 04:59:17 | 🔀 emmaaer merged PR in theislab/regvelo
+2026-12-18 04:58:28 | 🔀 joshua-gould merged PR in Genentech/scallops
+2026-12-18 04:31:10 | ⭐️ SayedMahdiMousavi starred bowang-lab/MedSAM
+2026-12-18 04:22:39 | 🍴 lwahlster forked theislab/single-cell-best-practices
+2026-12-18 03:21:25 | 🔀 joshua-gould opened PR in Genentech/scallops
+2026-12-18 03:02:01 | 🔀 selmanozleyen merged PR in theislab/annchain-anndata
+2026-12-18 02:59:52 | 🐛 selmanozleyen opened issue in theislab/sckitflow: 'Validation loader sizes each pass from all target rows, oversampling small validation splits'
+2026-12-18 02:58:51 | 🔀 selmanozleyen merged PR in theislab/sckitflow
+2026-12-18 02:46:01 | 💬 aboyounp-gne created issue 'keep integer key ranges apart when the gap overflows' in Genentech/DuckDBDataFrame
+2026-12-18 02:40:52 | 🐛 aboyounp-gne closed issue in Genentech/DuckDBDataFrame: 'integer key ranges merge when the gap overflows diff'
+2026-12-18 02:15:41 | 🏷️  selmanozleyen published release v0.4.0 in theislab/modelbinder
+2026-12-18 02:15:35 | 🐛 selmanozleyen closed issue in theislab/modelbinder: 'Default an omitted version to the registered component version when reading configs'
+2026-12-18 02:15:32 | 🔀 selmanozleyen merged PR in theislab/modelbinder
+2026-12-18 02:12:15 | 💬 codecov created issue 'Use each component’s installed schema when a spec omits version' in theislab/modelbinder
+2026-12-18 02:11:03 | 💬 read-the-docs-community created issue 'Use each component’s installed schema when a spec omits version' in theislab/modelbinder
+2026-12-18 01:17:28 | 🔹 selmanozleyen performed PullRequestReviewCommentEvent on theislab/sckitflow
+2026-12-17 23:20:17 | ⭐️ medicalist starred bowang-lab/scGPT
+2026-12-17 23:02:41 | 🐛 maksymiuks opened issue in Genentech/checked: 'Improve checked performance'
+2026-12-17 22:50:58 | 💬 maksymiuks created issue '`run()` errors with "duplicate 'row.names'" when a package lists a dependency twice in one field' in Genentech/checked
+2026-12-17 22:50:04 | 🐛 maksymiuks closed issue in Genentech/checked: 'Handle duplicated dependecy entries'
+2026-12-17 22:50:02 | 🐛 maksymiuks closed issue in Genentech/checked: 'Make sure to strictly follow lib.loc'
+2026-12-17 22:50:00 | 🐛 maksymiuks closed issue in Genentech/checked: 'Direct github remotes dependencines can fail to be fetched'
+2026-12-17 22:49:43 | 🔀 maksymiuks merged PR in Genentech/checked
+2026-12-17 21:12:31 | 🆕 selmanozleyen created branch 'docs/step-docstrings' at theislab/annchain-anndata
+2026-12-17 21:04:45 | 🚀 selmanozleyen pushed to theislab/annchain-anndata
+    - [21cd30e] (expanded) Docstrings for the spatial-neighbour steps: parameters, cost and plan examples
+2026-12-17 21:02:16 | ⭐️ ioangatop starred bowang-lab/scGPT
+2026-12-17 21:00:42 | 🆕 selmanozleyen created branch 'written-fields-parsed' at theislab/annchain
+2026-12-17 20:51:41 | 🚀 selmanozleyen pushed to theislab/annchain-anndata
+    - [7e80e43] (expanded) Review fixes: leave n_neighs and the radius step's radius to squidpy and sklearn; the example drops unexpressed cells
+2026-12-17 20:39:12 | 🚀 autofix-ci pushed to theislab/annchain-anndata
+    - [ae77ecc] (expanded)  apply automated fixes
+2026-12-17 20:38:13 | 🚀 selmanozleyen pushed to theislab/annchain-anndata
+    - [9228a5f] (expanded) README: an example plan close to what its users need; select_fields no longer chooses what a plan returns
+2026-12-17 20:38:01 | 🔹 selmanozleyen performed DeleteEvent on theislab/annchain
+2026-12-17 20:38:00 | 🚀 selmanozleyen pushed to theislab/annchain
+    - [c0e05d3] (expanded) Merge pull request #54 from theislab/docs/spec-by-reader
+2026-12-17 18:54:45 | 🆕 sebastianbirk created branch 'review/compare-kmeans-runs' at Lotfollahi-lab/terra-reproducibility
+2026-12-17 17:28:35 | 🔹 flying-sheep performed DeleteEvent on theislab/anndata2ri
+2026-12-17 16:58:51 | ⭐️ ResearchChemicals5-HT2a starred biomap-research/ProteinSage
+2026-12-17 16:48:06 | ⭐️ xuweig8 starred bowang-lab/EchoJEPA
+2026-12-17 13:29:04 | 🚀 github-actions pushed to Genentech/BayesERtools
+    - [2b4e22b] (expanded) Deploying to gh-pages from @ Genentech/BayesERtools@ff61d2959188a56b5423f185ddf9b862b60c7c2a 🚀
+2026-12-17 13:24:53 | 🚀 yoshidk6 pushed to Genentech/BayesERtools
+    - [ff61d29] (expanded) Keep predictions aligned with rows for grouped data (#23)
+2026-12-17 12:55:51 | 🚀 yoshidk6 pushed to Genentech/BayesERtools
+    - [6cf1ee0] (expanded) Fix indentation for lintr in coveff.R
+2026-12-17 12:52:20 | 🆕 yoshidk6 created branch 'fix-grouped-newdata' at Genentech/BayesERtools
+2026-12-17 12:44:01 | 🆕 dependabot created branch 'dependabot/pre_commit/pre-commit-6bf7815d51' at theislab/anndata2ri
+2026-12-17 11:21:10 | 🚀 github-actions pushed to Genentech/BayesERtools
+    - [77d183c] (expanded) Deploying to gh-pages from @ Genentech/BayesERtools@90b30eadf904224d5f24b2f736aff66eaa4e8ed5 🚀
+2026-12-17 08:13:07 | 🆕 yoshidk6 created branch 'fix/stanheaders-2.39-tests' at Genentech/BayesERtools
+2026-12-17 06:48:02 | 🚀 inecik pushed to theislab/cellucid-python
+    - [abc62c7] (expanded) CI: run on Node 26; document the CI fixes and their causes
+2026-12-17 06:37:07 | 🔀 aboyounp-gne closed PR in Genentech/DuckDBDataFrame
+2026-12-17 03:51:58 | 🆕 joshua-gould created branch 'args-help' at Genentech/scallops
