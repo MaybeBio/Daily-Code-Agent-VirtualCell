@@ -1,0 +1,62 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-19 07:53:56 | 🔀 dependabot labeled PR in theislab/ehrapy
+2026-12-19 07:53:56 | 🔀 dependabot labeled PR in theislab/ehrapy
+2026-12-19 07:53:55 | 🔀 dependabot labeled PR in theislab/ehrapy
+2026-12-19 07:53:55 | 🔀 dependabot labeled PR in theislab/ehrapy
+2026-12-19 07:53:55 | 🔀 dependabot opened PR in theislab/ehrapy
+2026-12-19 07:48:13 | 🔹 avantikalal performed PullRequestReviewEvent on Genentech/gReLU
+2026-12-19 07:42:03 | 🐛 avantikalal closed issue in Genentech/gReLU: 'Update doc string and input allowances for grelu.sequence.utils.resize'
+2026-12-19 07:42:01 | 🔀 buyan-kh merged PR in Genentech/gReLU
+2026-12-19 07:41:35 | 🔹 avantikalal performed PullRequestReviewEvent on Genentech/gReLU
+2026-12-19 07:13:37 | 🔀 buyan-kh opened PR in Genentech/DuckDBDataFrame
+2026-12-19 07:13:29 | 🐛 buyan-kh opened issue in Genentech/DuckDBDataFrame: 'sign() and %/% go wrong on tables with more than one column'
+2026-12-19 06:09:59 | 🏷️  selmanozleyen published release v0.8.0 in theislab/annchain
+2026-12-19 06:09:49 | 🔀 selmanozleyen merged PR in theislab/annchain
+2026-12-19 06:08:36 | 💬 codecov created issue 'Needs annchain-core 0.8' in theislab/annchain
+2026-12-19 06:05:43 | 🔀 selmanozleyen opened PR in theislab/annchain
+2026-12-19 06:01:45 | 🏷️  selmanozleyen published release v0.8.0 in theislab/annchain-core
+2026-12-19 06:01:42 | 🔀 selmanozleyen merged PR in theislab/annchain-core
+2026-12-19 06:01:24 | 🔀 selmanozleyen opened PR in theislab/annchain-core
+2026-12-19 05:59:54 | 🔀 selmanozleyen merged PR in theislab/annchain-core
+2026-12-19 05:59:50 | 🔀 selmanozleyen merged PR in theislab/annchain
+2026-12-19 05:59:40 | 💬 codecov created issue 'The annchain command moves here from annchain-core, on its public API' in theislab/annchain
+2026-12-19 05:55:20 | 🔀 selmanozleyen opened PR in theislab/annchain-core
+2026-12-19 05:48:59 | 🏷️  hai-ngu published release v1.0.0 in Genentech/IHC-reaction-diffusion
+2026-12-19 03:47:01 | 🔀 joshua-gould merged PR in Genentech/scallops
+2026-12-19 03:45:32 | 🔀 joshua-gould opened PR in Genentech/scallops
+2026-12-19 02:39:06 | 🔀 biona001 merged PR in Genentech/susieLMM
+2026-12-19 02:26:29 | 🔀 biona001 opened PR in Genentech/susieLMM
+2026-12-19 02:02:30 | ⭐️ jimbrig starred Genentech/DuckDBSpatial
+2026-12-19 00:44:51 | ⭐️ Lulushu12 starred bowang-lab/MedSAM2
+2026-12-18 20:30:42 | ⭐️ WhatChan123 starred biomap-research/ProteinSage
+2026-12-18 18:33:41 | ⭐️ zseeksool starred bowang-lab/MedRAX
+2026-12-18 14:59:32 | ⭐️ nmrson starred biomap-research/ProteinSage
+2026-12-18 14:29:16 | ⭐️ Lyndon-Shen starred biomap-research/ProteinSage
+2026-12-18 11:25:56 | 💬 aboyounp-gne created issue 'keep integer64 key order right when checking if keys are sorted' in Genentech/DuckDBDataFrame
+2026-12-18 11:22:32 | 🐛 aboyounp-gne closed issue in Genentech/DuckDBDataFrame: 'integer64 keys out of order look sorted, so unique() and key filters go wrong'
+2026-12-18 11:22:31 | 🚀 aboyounp-gne pushed to Genentech/DuckDBDataFrame
+    - [f1337a5] (expanded) DuckDBDataFrame 1.1.17: integer64 keys out of order (#12, #13), parquetSource(), NaN test written once
+2026-12-18 10:56:28 | 🚀 inecik pushed to theislab/idtrack-reproducibility
+    - [a2f7eaa] (expanded) Fit Extended Data Fig. 9c's title in three lines by giving its median differences after a semicolon
+2026-12-18 09:15:32 | 🚀 sebastianbirk pushed to Lotfollahi-lab/terra-reproducibility
+    - [a30c604] (expanded) Corpus overlay audit: within-sample hard-core test
+2026-12-18 08:42:37 | 🚀 aboyounp-gne pushed to Genentech/DuckDBArray
+    - [dd9c866] (expanded) DuckDBArray 1.1.10: unstored zeros now meet NA, NaN and Inf as in base R (#5, #6)
+2026-12-18 06:45:59 | 🔀 aboyounp-gne closed PR in Genentech/DuckDBDataFrame
+2026-12-18 05:06:55 | 🔹 joshua-gould performed DeleteEvent on Genentech/scallops
+2026-12-18 05:06:54 | 🚀 joshua-gould pushed to Genentech/scallops
+    - [c8a3c4f] (expanded) Merge pull request #336 from Genentech/joshua-gould-patch-1
+2026-12-18 05:05:52 | 🆕 joshua-gould created branch 'joshua-gould-patch-1' at Genentech/scallops
+2026-12-18 04:31:10 | ⭐️ SayedMahdiMousavi starred bowang-lab/MedSAM
+2026-12-18 04:25:20 | 🚀 selmanozleyen pushed to theislab/annchain
+    - [4fe6474] (expanded) Drop add_one_hot
+2026-12-18 03:30:30 | 🚀 joshua-gould pushed to Genentech/scallops
+    - [094c976] (expanded) added s
+2026-12-18 03:21:20 | 🆕 joshua-gould created branch 'segment-gpu-and-docs' at Genentech/scallops
+2026-12-18 03:03:12 | 🚀 aboyounp-gne pushed to Genentech/DuckDBDataFrame
+    - [21fa04d] (expanded) DuckDBDataFrame 1.0.16: faster duplicated(), wide tables and integer keys; keep integer key ranges apart when the gap overflows (#10)
+2026-12-18 02:40:51 | 🚀 aboyounp-gne pushed to Genentech/DuckDBDataFrame
+    - [93dd649] (expanded) DuckDBDataFrame 1.1.16: faster duplicated(), wide tables and integer keys; keep integer key ranges apart when the gap overflows (#10)
+2026-12-18 00:19:33 | 🚀 joshua-gould pushed to Genentech/scallops
+    - [4cb4ad3] (expanded) Reran notebook with latest code

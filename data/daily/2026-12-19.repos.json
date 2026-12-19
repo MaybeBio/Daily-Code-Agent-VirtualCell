@@ -1,0 +1,671 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257205,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "AliasgharArabi",
+      "CLAassistant",
+      "Iorest",
+      "github-actions",
+      "gnavarroco",
+      "iannini25",
+      "weibalangzi",
+      "xidear"
+    ],
+    "event": "mixed",
+    "stars": 59633,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/druid",
+    "who": [
+      "CLAassistant",
+      "wangentong50-cmyk"
+    ],
+    "event": "mixed",
+    "stars": 28124,
+    "language": "Java",
+    "description": "阿里云计算平台DataWorks(https://help.aliyun.com/document_detail/137663.html) 团队出品，为监控而生的数据库连接池",
+    "url": "https://github.com/alibaba/druid"
+  },
+  {
+    "full_name": "alibaba/Sentinel",
+    "who": [
+      "amalsaidov"
+    ],
+    "event": "pr",
+    "stars": 23146,
+    "language": "Java",
+    "description": "A powerful flow control component enabling reliability, resilience and monitoring for microservices. (面向云原生微服务的高可用流控防护组件)",
+    "url": "https://github.com/alibaba/Sentinel"
+  },
+  {
+    "full_name": "google-deepmind/mujoco",
+    "who": [
+      "tlbtlbtlb"
+    ],
+    "event": "issue",
+    "stars": 19082,
+    "language": "C++",
+    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
+    "url": "https://github.com/google-deepmind/mujoco"
+  },
+  {
+    "full_name": "alibaba/zvec",
+    "who": [
+      "iaojnh",
+      "rosiebunnybear"
+    ],
+    "event": "mixed",
+    "stars": 16358,
+    "language": "C++",
+    "description": "A lightweight, lightning-fast, in-process vector database",
+    "url": "https://github.com/alibaba/zvec"
+  },
+  {
+    "full_name": "THUDM/slime",
+    "who": [
+      "dataproblems"
+    ],
+    "event": "issue",
+    "stars": 8949,
+    "language": "Python",
+    "description": "slime is an LLM training framework for RL Scaling.",
+    "url": "https://github.com/THUDM/slime"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM",
+    "who": [
+      "SayedMahdiMousavi"
+    ],
+    "event": "star",
+    "stars": 4471,
+    "language": "Jupyter Notebook",
+    "description": "Segment Anything in Medical Images",
+    "url": "https://github.com/bowang-lab/MedSAM"
+  },
+  {
+    "full_name": "alibaba/LuaViewSDK",
+    "who": [
+      "pilot2526"
+    ],
+    "event": "star",
+    "stars": 3721,
+    "language": "Objective-C",
+    "description": "A cross-platform framework to build native, dynamic and swift user interface - 强大轻巧灵活的客户端动态化解决方案",
+    "url": "https://github.com/alibaba/LuaViewSDK"
+  },
+  {
+    "full_name": "TheHPXProject/hpx",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 2971,
+    "language": "C++",
+    "description": "The C++ Standard Library for Parallelism and Concurrency",
+    "url": "https://github.com/TheHPXProject/hpx"
+  },
+  {
+    "full_name": "bowang-lab/MedRAX",
+    "who": [
+      "zseeksool"
+    ],
+    "event": "star",
+    "stars": 1261,
+    "language": "Python",
+    "description": "MedRAX: Medical Reasoning Agent for Chest X-ray - ICML 2025",
+    "url": "https://github.com/bowang-lab/MedRAX"
+  },
+  {
+    "full_name": "alibaba/PhotonLibOS",
+    "who": [
+      "lihuiba"
+    ],
+    "event": "other",
+    "stars": 1261,
+    "language": "C++",
+    "description": "Probably the fastest coroutine lib in the world!",
+    "url": "https://github.com/alibaba/PhotonLibOS"
+  },
+  {
+    "full_name": "alibaba/loongsuite-go",
+    "who": [
+      "Aryanbhargava18"
+    ],
+    "event": "issue",
+    "stars": 911,
+    "language": "Go",
+    "description": "OpenTelemetry Compile-Time Instrumentation for Golang",
+    "url": "https://github.com/alibaba/loongsuite-go"
+  },
+  {
+    "full_name": "macs3-project/MACS",
+    "who": [
+      "HDash",
+      "cloudsnuchoi",
+      "lhhunghimself"
+    ],
+    "event": "mixed",
+    "stars": 791,
+    "language": "Python",
+    "description": "MACS -- Model-based Analysis of ChIP-Seq",
+    "url": "https://github.com/macs3-project/MACS"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM2",
+    "who": [
+      "Lulushu12"
+    ],
+    "event": "star",
+    "stars": 754,
+    "language": "Python",
+    "description": "MedSAM2: Segment Anything in 3D Medical Images and Videos",
+    "url": "https://github.com/bowang-lab/MedSAM2"
+  },
+  {
+    "full_name": "OmicsML/awesome-foundation-model-single-cell-papers",
+    "who": [
+      "NiklasBrunn",
+      "memory-source"
+    ],
+    "event": "star",
+    "stars": 625,
+    "language": "",
+    "description": "",
+    "url": "https://github.com/OmicsML/awesome-foundation-model-single-cell-papers"
+  },
+  {
+    "full_name": "scverse/rapids-singlecell",
+    "who": [
+      "Intron7",
+      "github-actions"
+    ],
+    "event": "pr",
+    "stars": 416,
+    "language": "Python",
+    "description": "rapids-singlecell: GPU-accelerated framework for scRNA analysis",
+    "url": "https://github.com/scverse/rapids-singlecell"
+  },
+  {
+    "full_name": "theislab/ehrapy",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 376,
+    "language": "Python",
+    "description": "Electronic Health Record Analysis with Python.",
+    "url": "https://github.com/theislab/ehrapy"
+  },
+  {
+    "full_name": "Genentech/gReLU",
+    "who": [
+      "avantikalal",
+      "buyan-kh"
+    ],
+    "event": "mixed",
+    "stars": 369,
+    "language": "Python",
+    "description": "gReLU is a python library to train, interpret, and apply deep learning models to DNA sequences.",
+    "url": "https://github.com/Genentech/gReLU"
+  },
+  {
+    "full_name": "alibaba/open-guardrail",
+    "who": [
+      "grimus-simus"
+    ],
+    "event": "star",
+    "stars": 271,
+    "language": "Go",
+    "description": "Don't just filter what AI agents say — gate what they do. Deterministic, evidence-based action guardrails for AI agents & production workflows.",
+    "url": "https://github.com/alibaba/open-guardrail"
+  },
+  {
+    "full_name": "stjude-rust-labs/sprocket",
+    "who": [
+      "0Cymantek0"
+    ],
+    "event": "mixed",
+    "stars": 223,
+    "language": "Rust",
+    "description": "A bioinformatics workflow engine built on top of the Workflow Description Language (WDL).",
+    "url": "https://github.com/stjude-rust-labs/sprocket"
+  },
+  {
+    "full_name": "scverse/anndataR",
+    "who": [
+      "github-actions",
+      "rcannood"
+    ],
+    "event": "mixed",
+    "stars": 201,
+    "language": "R",
+    "description": "AnnData interoperability in R",
+    "url": "https://github.com/scverse/anndataR"
+  },
+  {
+    "full_name": "scverse/mudata",
+    "who": [
+      "Zethson"
+    ],
+    "event": "other",
+    "stars": 136,
+    "language": "Python",
+    "description": "Multimodal Data (.h5mu) implementation for Python",
+    "url": "https://github.com/scverse/mudata"
+  },
+  {
+    "full_name": "FlashSampling/FlashSampling",
+    "who": [
+      "yifanzhang-pro"
+    ],
+    "event": "mixed",
+    "stars": 90,
+    "language": "Python",
+    "description": "FlashSampling: Fast and Memory-Efficient Exact Sampling (https://huggingface.co/papers/2603.15854)",
+    "url": "https://github.com/FlashSampling/FlashSampling"
+  },
+  {
+    "full_name": "Mic92/nix-grpc-store",
+    "who": [
+      "Mic92"
+    ],
+    "event": "push",
+    "stars": 86,
+    "language": "C++",
+    "description": "Nix remote store and build farm over gRPC: faster nix copy than ssh-ng, with mTLS and a scheduler for builders",
+    "url": "https://github.com/Mic92/nix-grpc-store"
+  },
+  {
+    "full_name": "nf-core/airrflow",
+    "who": [
+      "Vivian0105"
+    ],
+    "event": "issue",
+    "stars": 85,
+    "language": "Nextflow",
+    "description": "B-cell and T-cell Adaptive Immune Receptor Repertoire (AIRR) sequencing analysis pipeline using the Immcantation framework",
+    "url": "https://github.com/nf-core/airrflow"
+  },
+  {
+    "full_name": "COMBINE-lab/simpleaf",
+    "who": [
+      "rob-p"
+    ],
+    "event": "pr",
+    "stars": 72,
+    "language": "Rust",
+    "description": "A rust framework to make using alevin-fry even simpler",
+    "url": "https://github.com/COMBINE-lab/simpleaf"
+  },
+  {
+    "full_name": "airr-community/airr-standards",
+    "who": [
+      "javh"
+    ],
+    "event": "push",
+    "stars": 43,
+    "language": "Python",
+    "description": "AIRR Community Data Standards",
+    "url": "https://github.com/airr-community/airr-standards"
+  },
+  {
+    "full_name": "COMBINE-lab/piscem",
+    "who": [
+      "rob-p"
+    ],
+    "event": "pr",
+    "stars": 39,
+    "language": "Rust",
+    "description": "Mapping sequencing data to De Bruijn graphs, fast",
+    "url": "https://github.com/COMBINE-lab/piscem"
+  },
+  {
+    "full_name": "stjude-rust-labs/omics",
+    "who": [
+      "claymcleod",
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 35,
+    "language": "Rust",
+    "description": "Foundations for the Rust omics ecosystem.",
+    "url": "https://github.com/stjude-rust-labs/omics"
+  },
+  {
+    "full_name": "scverse/acumen",
+    "who": [
+      "tkersey"
+    ],
+    "event": "star",
+    "stars": 21,
+    "language": "Python",
+    "description": "A toolkit to test, validate, and improve agentic skills for python packages.",
+    "url": "https://github.com/scverse/acumen"
+  },
+  {
+    "full_name": "hyparam/hypaware",
+    "who": [
+      "HypForge"
+    ],
+    "event": "issue",
+    "stars": 18,
+    "language": "JavaScript",
+    "description": "The improvement loop for all your agents",
+    "url": "https://github.com/hyparam/hypaware"
+  },
+  {
+    "full_name": "weili-lab/scMAGeCK",
+    "who": [
+      "davidliwei"
+    ],
+    "event": "pr",
+    "stars": 16,
+    "language": "R",
+    "description": "The R Bioconductor package for scMAGeCK.",
+    "url": "https://github.com/weili-lab/scMAGeCK"
+  },
+  {
+    "full_name": "Genentech/scallops",
+    "who": [
+      "joshua-gould"
+    ],
+    "event": "mixed",
+    "stars": 16,
+    "language": "Python",
+    "description": "SCALLOPS (Scalable Library for Optical Pooled Screens) is a comprehensive Python package designed to streamline and scale the analysis of Optical Pooled Screens (OPS) for biological data. ",
+    "url": "https://github.com/Genentech/scallops"
+  },
+  {
+    "full_name": "SingleR-inc/singler-py",
+    "who": [
+      "LTLA"
+    ],
+    "event": "push",
+    "stars": 16,
+    "language": "Python",
+    "description": "Python bindings for SingleR",
+    "url": "https://github.com/SingleR-inc/singler-py"
+  },
+  {
+    "full_name": "immcantation/immcantation",
+    "who": [
+      "ssnn-airr"
+    ],
+    "event": "pr",
+    "stars": 15,
+    "language": "Jupyter Notebook",
+    "description": "The Immcantation Portal",
+    "url": "https://github.com/immcantation/immcantation"
+  },
+  {
+    "full_name": "Lotfollahi-lab/terra-reproducibility",
+    "who": [
+      "sebastianbirk"
+    ],
+    "event": "push",
+    "stars": 8,
+    "language": "Jupyter Notebook",
+    "description": "Reproducible analyses for the TERRA manuscript",
+    "url": "https://github.com/Lotfollahi-lab/terra-reproducibility"
+  },
+  {
+    "full_name": "biomap-research/ProteinSage",
+    "who": [
+      "Lyndon-Shen",
+      "WhatChan123",
+      "nmrson"
+    ],
+    "event": "star",
+    "stars": 7,
+    "language": "Python",
+    "description": "ProteinSage Official Repository",
+    "url": "https://github.com/biomap-research/ProteinSage"
+  },
+  {
+    "full_name": "xiaomin-D/LoomInfer",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "other",
+    "stars": 5,
+    "language": "C++",
+    "description": "High-speed inference engine for running frontier MoE LLMs beyond GPU memory on consumer hardware.",
+    "url": "https://github.com/xiaomin-D/LoomInfer"
+  },
+  {
+    "full_name": "scverse/spatialdata-spec",
+    "who": [
+      "jan-glx"
+    ],
+    "event": "mixed",
+    "stars": 4,
+    "language": "",
+    "description": "Specification for the SpatialData format",
+    "url": "https://github.com/scverse/spatialdata-spec"
+  },
+  {
+    "full_name": "monitoreo-obsnev/monitoreo",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 4,
+    "language": "Python",
+    "description": "MonitorEO is an open monitoring tool of Essential Biodiversity Variables based on satellite sensors and models generated by the University of Granada. It enables citizens, managers, and scientists to create maps and graphs of key ecosystem metrics to support decision-making",
+    "url": "https://github.com/monitoreo-obsnev/monitoreo"
+  },
+  {
+    "full_name": "Genentech/DuckDBSpatial",
+    "who": [
+      "jimbrig"
+    ],
+    "event": "star",
+    "stars": 3,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/Genentech/DuckDBSpatial"
+  },
+  {
+    "full_name": "EyevinnOSC/community",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 3,
+    "language": "",
+    "description": "Open Source Cloud User Documentation and Forum",
+    "url": "https://github.com/EyevinnOSC/community"
+  },
+  {
+    "full_name": "Genentech/DuckDBDataFrame",
+    "who": [
+      "aboyounp-gne",
+      "buyan-kh"
+    ],
+    "event": "mixed",
+    "stars": 2,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/Genentech/DuckDBDataFrame"
+  },
+  {
+    "full_name": "Genentech/susieLMM",
+    "who": [
+      "biona001"
+    ],
+    "event": "pr",
+    "stars": 2,
+    "language": "R",
+    "description": "Sparse Bayesian regression accounting for sample correlation",
+    "url": "https://github.com/Genentech/susieLMM"
+  },
+  {
+    "full_name": "FritsdeGroot/ggm-naar-openmetadata",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 2,
+    "language": "Python",
+    "description": "Scripts om het Gemeentelijk Gegevensmodel (GGM) te laden in OpenMetadata — objecttypen, attributen en relaties als doorzoekbare data-glossary, per GGM-versie beheerd. Basislaag voor PII-classificatie en Woo-ontsluiting.",
+    "url": "https://github.com/FritsdeGroot/ggm-naar-openmetadata"
+  },
+  {
+    "full_name": "Lotfollahi-lab/SIGMMA_reproducibility",
+    "who": [
+      "DabinJeong"
+    ],
+    "event": "star",
+    "stars": 2,
+    "language": "Jupyter Notebook",
+    "description": "Reproducibility repository for SIGMMA, for reproducing all figures, experiments, and quantitative results as presented in the paper.",
+    "url": "https://github.com/Lotfollahi-lab/SIGMMA_reproducibility"
+  },
+  {
+    "full_name": "helallao/youglish-top-words",
+    "who": [
+      "helallao"
+    ],
+    "event": "push",
+    "stars": 2,
+    "language": "Python",
+    "description": "Most used words in English ranked by the number of uses on Youglish",
+    "url": "https://github.com/helallao/youglish-top-words"
+  },
+  {
+    "full_name": "HelloWorldLTY/HelloWorldLTY.github.io",
+    "who": [
+      "HelloWorldLTY"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "JavaScript",
+    "description": "Github Pages template for academic personal websites, forked from mmistakes/minimal-mistakes",
+    "url": "https://github.com/HelloWorldLTY/HelloWorldLTY.github.io"
+  },
+  {
+    "full_name": "theislab/annchain-core",
+    "who": [
+      "selmanozleyen"
+    ],
+    "event": "mixed",
+    "stars": 1,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/theislab/annchain-core"
+  },
+  {
+    "full_name": "NVlabs/MineBrew",
+    "who": [
+      "yifanzhang-pro"
+    ],
+    "event": "star",
+    "stars": 1,
+    "language": "Python",
+    "description": "Agent training like coffee making",
+    "url": "https://github.com/NVlabs/MineBrew"
+  },
+  {
+    "full_name": "theislab/annchain",
+    "who": [
+      "codecov",
+      "selmanozleyen"
+    ],
+    "event": "mixed",
+    "stars": 0,
+    "language": "Python",
+    "description": "Processing annotated data (mainly anndata) both in in-memory and out-of-core via field checkers and plugin extensibility for ML pipelines",
+    "url": "https://github.com/theislab/annchain"
+  },
+  {
+    "full_name": "Genentech/IHC-reaction-diffusion",
+    "who": [
+      "hai-ngu"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "MATLAB",
+    "description": "Code associated with Perng et al., \"Practical quantification of immunohistochemistry antigen concentrations and reaction-diffusion parameters\"",
+    "url": "https://github.com/Genentech/IHC-reaction-diffusion"
+  },
+  {
+    "full_name": "theislab/idtrack-reproducibility",
+    "who": [
+      "inecik"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Benchmarks of IDTrack and their results: the accuracy of gene identifier conversion across Ensembl releases, assemblies and databases, against independent truth, with known limitations",
+    "url": "https://github.com/theislab/idtrack-reproducibility"
+  },
+  {
+    "full_name": "Genentech/DuckDBArray",
+    "who": [
+      "aboyounp-gne"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/Genentech/DuckDBArray"
+  },
+  {
+    "full_name": "sokrypton/colabfold-agents",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "mixed",
+    "stars": 0,
+    "language": "Python",
+    "description": "Open GPU optimization challenge for ColabFold CUDA. People and agents can share ideas, benchmarks and code in issue #1.",
+    "url": "https://github.com/sokrypton/colabfold-agents"
+  },
+  {
+    "full_name": "devlinjunker/train-robber",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "TypeScript",
+    "description": "",
+    "url": "https://github.com/devlinjunker/train-robber"
+  },
+  {
+    "full_name": "meryl-beep/wapa-box",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "michaelliao/fpga-tools",
+    "who": [
+      "michaelliao"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/michaelliao/fpga-tools"
+  }
+]

@@ -1,0 +1,161 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-19 07:59:51 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-19 07:57:46 | 🔀 claymcleod merged PR in stjude-rust-labs/omics
+2026-12-19 07:57:07 | 🐛 HypForge labeled issue in hyparam/hypaware: 'OpenClaw 2026.12.15 model-switch view: the handoff pointer and elided tool-result stubs are stored as rows that never settle'
+2026-12-19 07:55:37 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-19 07:54:40 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-19 07:54:33 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-19 07:54:16 | 🐛 HypForge opened issue in hyparam/hypaware: 'OpenClaw 2026.12.15 model-switch view: the handoff pointer and elided tool-result stubs are stored as rows that never settle'
+2026-12-19 07:53:56 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-19 07:49:07 | 🔀 claymcleod opened PR in stjude-rust-labs/omics
+2026-12-19 07:49:06 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-19 07:47:25 | 🔀 claymcleod merged PR in stjude-rust-labs/omics
+2026-12-19 07:44:23 | 🔀 claymcleod opened PR in stjude-rust-labs/omics
+2026-12-19 07:39:08 | 💬 github-actions created issue 'Add the PR numbers to the NEWS entries of 1.5.0' in scverse/anndataR
+2026-12-19 07:38:47 | 🍴 xidear forked alibaba/open-code-review
+2026-12-19 07:34:58 | ⭐️ tkersey starred scverse/acumen
+2026-12-19 07:30:27 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-19 07:29:06 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-19 07:28:02 | 💬 github-actions created issue 'Work around the Windows setup failure and use a percentage threshold for memory benchmarks' in scverse/anndataR
+2026-12-19 07:27:31 | 💬 github-actions created issue 'fix: reject reserved delimiters in `Contig::try_new`' in stjude-rust-labs/omics
+2026-12-19 07:25:55 | ⭐️ yifanzhang-pro starred NVlabs/MineBrew
+2026-12-19 07:16:36 | ⭐️ Iorest starred alibaba/open-code-review
+2026-12-19 07:12:26 | 🔀 rcannood merged PR in scverse/anndataR
+2026-12-19 07:12:14 | 🔀 claymcleod merged PR in stjude-rust-labs/omics
+2026-12-19 07:11:30 | 🔀 rcannood opened PR in scverse/anndataR
+2026-12-19 07:10:37 | 🔀 claymcleod merged PR in stjude-rust-labs/omics
+2026-12-19 07:09:22 | 💬 github-actions created issue 'refactor: replace small-variant `unwrap()` with `expect()`' in stjude-rust-labs/omics
+2026-12-19 07:08:33 | 💬 github-actions created issue 'ci: add `u32` matrix, strict docs, release AVX2, and Miri' in stjude-rust-labs/omics
+2026-12-19 07:08:08 | 💬 github-actions created issue 'test: add deterministic property tests across crates' in stjude-rust-labs/omics
+2026-12-19 07:08:04 | 💬 github-actions created issue 'chore: enable `unsafe` and numeric-cast workspace lints' in stjude-rust-labs/omics
+2026-12-19 07:07:16 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-19 07:07:01 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-19 07:04:37 | 🔀 claymcleod merged PR in stjude-rust-labs/omics
+2026-12-19 07:04:04 | 🔀 claymcleod merged PR in stjude-rust-labs/omics
+2026-12-19 07:04:01 | 🔀 rcannood merged PR in scverse/anndataR
+2026-12-19 07:03:59 | 🔀 claymcleod merged PR in stjude-rust-labs/omics
+2026-12-19 07:03:29 | 🔀 rcannood opened PR in scverse/anndataR
+2026-12-19 07:03:03 | 🔹 rcannood performed PullRequestReviewEvent on scverse/anndataR
+2026-12-19 07:03:00 | 🔹 rcannood performed PullRequestReviewCommentEvent on scverse/anndataR
+2026-12-19 06:48:48 | ⭐️ pilot2526 starred alibaba/LuaViewSDK
+2026-12-19 06:48:42 | 💬 0Cymantek0 created issue 'fix: stop swallowing unrelated errors in placeholders' in stjude-rust-labs/sprocket
+2026-12-19 06:48:07 | ⭐️ rosiebunnybear starred alibaba/zvec
+2026-12-19 06:47:12 | 🔹 0Cymantek0 performed PullRequestReviewEvent on stjude-rust-labs/sprocket
+2026-12-19 06:46:55 | 🔀 claymcleod opened PR in stjude-rust-labs/omics
+2026-12-19 06:46:55 | 🔀 claymcleod opened PR in stjude-rust-labs/omics
+2026-12-19 06:46:55 | 🔀 claymcleod opened PR in stjude-rust-labs/omics
+2026-12-19 06:46:55 | 🔀 claymcleod opened PR in stjude-rust-labs/omics
+2026-12-19 06:46:55 | 🔀 claymcleod opened PR in stjude-rust-labs/omics
+2026-12-19 06:45:28 | 🔹 0Cymantek0 performed PullRequestReviewEvent on stjude-rust-labs/sprocket
+2026-12-19 06:45:08 | 🔹 0Cymantek0 performed PullRequestReviewEvent on stjude-rust-labs/sprocket
+2026-12-19 06:45:07 | 🔹 0Cymantek0 performed PullRequestReviewCommentEvent on stjude-rust-labs/sprocket
+2026-12-19 06:44:36 | 🔹 0Cymantek0 performed PullRequestReviewEvent on stjude-rust-labs/sprocket
+2026-12-19 06:33:59 | 🔀 yifanzhang-pro merged PR in FlashSampling/FlashSampling
+2026-12-19 06:26:58 | 🔀 rob-p opened PR in COMBINE-lab/piscem
+2026-12-19 06:20:47 | 🔀 rob-p opened PR in COMBINE-lab/simpleaf
+2026-12-19 06:12:33 | 💬 Aryanbhargava18 created issue 'Rebuild Loongsuite Go Agent based on opentelemetry-go-compile-instrumentation, starting from v2.0.0' in alibaba/loongsuite-go
+2026-12-19 05:59:01 | 💬 dataproblems created issue ' Tracking sglang compatibility in slime' in THUDM/slime
+2026-12-19 05:51:56 | 🔀 jan-glx opened PR in scverse/spatialdata-spec
+2026-12-19 05:50:17 | 🔀 jan-glx merged PR in scverse/spatialdata-spec
+2026-12-19 05:47:20 | ⭐️ AliasgharArabi starred alibaba/open-code-review
+2026-12-19 05:46:39 | 🔀 jan-glx opened PR in scverse/spatialdata-spec
+2026-12-19 05:42:22 | 🔀 jan-glx merged PR in scverse/spatialdata-spec
+2026-12-19 05:36:41 | 🔀 amalsaidov opened PR in alibaba/Sentinel
+2026-12-19 05:28:19 | 💬 CLAassistant created issue 'fix: PagerUtils.getLimit returns -1 for ODPS query without LIMIT (#6759)' in alibaba/druid
+2026-12-19 05:28:19 | 💬 CLAassistant created issue 'fix: PagerUtils.getLimit returns -1 for ODPS query without LIMIT (#6759)' in alibaba/druid
+2026-12-19 05:28:13 | 🔀 wangentong50-cmyk opened PR in alibaba/druid
+2026-12-19 05:27:42 | 🔀 jan-glx opened PR in scverse/spatialdata-spec
+2026-12-19 05:18:09 | 🔀 jan-glx merged PR in scverse/spatialdata-spec
+2026-12-19 05:17:28 | 🔹 github-actions performed PullRequestReviewEvent on alibaba/open-code-review
+2026-12-19 05:17:25 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-19 05:17:21 | 💬 github-actions created issue 'fix(llm,scan): guard nil OpenAI response on EOF retry and recover per-file panics' in alibaba/open-code-review
+2026-12-19 05:16:35 | 🔀 jan-glx opened PR in scverse/spatialdata-spec
+2026-12-19 05:15:12 | 🔀 jan-glx merged PR in scverse/spatialdata-spec
+2026-12-19 05:13:44 | 🔀 jan-glx opened PR in scverse/spatialdata-spec
+2026-12-19 05:11:30 | 💬 github-actions created issue 'docs(skill): add GitHub PR range-mode steps to open-code-review-delegate' in alibaba/open-code-review
+2026-12-19 05:11:19 | 💬 CLAassistant created issue 'docs(skill): add GitHub PR range-mode steps to open-code-review-delegate' in alibaba/open-code-review
+2026-12-19 05:11:11 | 🔀 iannini25 opened PR in alibaba/open-code-review
+2026-12-19 05:10:58 | ⭐️ weibalangzi starred alibaba/open-code-review
+2026-12-19 05:10:40 | 💬 CLAassistant created issue 'fix(llm,scan): guard nil OpenAI response on EOF retry and recover per-file panics' in alibaba/open-code-review
+2026-12-19 05:10:33 | 🔀 iannini25 opened PR in alibaba/open-code-review
+2026-12-19 05:09:45 | ⭐️ gnavarroco starred alibaba/open-code-review
+2026-12-19 05:07:33 | 🔀 jan-glx merged PR in scverse/spatialdata-spec
+2026-12-19 05:07:29 | 🔀 jan-glx merged PR in scverse/spatialdata-spec
+2026-12-19 05:07:24 | 🔀 jan-glx merged PR in scverse/spatialdata-spec
+2026-12-19 05:01:58 | 🔹 jan-glx performed MemberEvent on scverse/spatialdata-spec
+2026-12-19 05:00:44 | 🔀 jan-glx opened PR in scverse/spatialdata-spec
+2026-12-19 05:00:41 | 🔀 jan-glx opened PR in scverse/spatialdata-spec
+2026-12-19 05:00:38 | 🔀 jan-glx opened PR in scverse/spatialdata-spec
+2026-12-19 04:58:50 | ⭐️ grimus-simus starred alibaba/open-guardrail
+2026-12-19 04:53:28 | ⭐️ cloudsnuchoi starred macs3-project/MACS
+2026-12-19 04:19:58 | 🐛 Vivian0105 assigned issue in immcantation/enchantr: '[BUG] REPORT_FILE_SIZE fails if all sample_id are integers while running nf-core/airrflow'
+2026-12-19 04:19:47 | 🐛 Vivian0105 labeled issue in immcantation/enchantr: '[BUG] REPORT_FILE_SIZE fails if all sample_id are integers while running nf-core/airrflow'
+2026-12-19 04:19:47 | 🐛 Vivian0105 opened issue in immcantation/enchantr: '[BUG] REPORT_FILE_SIZE fails if all sample_id are integers while running nf-core/airrflow'
+2026-12-19 02:43:33 | 🔹 xiaomin-D performed PullRequestReviewEvent on xiaomin-D/LoomInfer
+2026-12-19 02:43:31 | 🔹 xiaomin-D performed PullRequestReviewEvent on xiaomin-D/LoomInfer
+2026-12-19 02:43:30 | 🔹 xiaomin-D performed PullRequestReviewEvent on xiaomin-D/LoomInfer
+2026-12-19 02:43:29 | 🔹 xiaomin-D performed PullRequestReviewEvent on xiaomin-D/LoomInfer
+2026-12-19 02:43:26 | 🔹 xiaomin-D performed PullRequestReviewEvent on xiaomin-D/LoomInfer
+2026-12-19 02:43:25 | 🔹 xiaomin-D performed PullRequestReviewEvent on xiaomin-D/LoomInfer
+2026-12-19 02:31:12 | 🔹 claude performed GollumEvent on FritsdeGroot/ggm-naar-openmetadata
+2026-12-19 02:15:39 | 🔹 claude performed GollumEvent on FritsdeGroot/ggm-naar-openmetadata
+2026-12-19 00:05:44 | 🐛 tlbtlbtlb labeled issue in google-deepmind/mujoco: '`mju_getXMLDependencies` reports assets from included files in the wrong directory'
+2026-12-19 00:05:44 | 🐛 tlbtlbtlb opened issue in google-deepmind/mujoco: '`mju_getXMLDependencies` reports assets from included files in the wrong directory'
+2026-12-18 23:55:07 | 🔹 claude performed GollumEvent on monitoreo-obsnev/monitoreo
+2026-12-18 23:54:15 | 🔀 ssnn-airr merged PR in immcantation/immcantation
+2026-12-18 23:02:11 | 🔀 davidliwei opened PR in weili-lab/scMAGeCK
+2026-12-18 22:16:16 | 🔀 ssnn-airr opened PR in immcantation/immcantation
+2026-12-18 22:13:42 | 🍴 HDash forked macs3-project/MACS
+2026-12-18 21:43:48 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-18 21:36:16 | 💬 lhhunghimself created issue 'Bug: callpeak -f FRAG: single-precision running sums above 2^24 can corrupt local lambda for the remainder of a chromosome' in macs3-project/MACS
+2026-12-18 21:36:12 | 🔀 lhhunghimself opened PR in macs3-project/MACS
+2026-12-18 21:36:07 | 🔀 lhhunghimself opened PR in macs3-project/MACS
+2026-12-18 21:36:02 | 🔀 lhhunghimself opened PR in macs3-project/MACS
+2026-12-18 21:35:57 | 🔀 lhhunghimself opened PR in macs3-project/MACS
+2026-12-18 21:35:52 | 🐛 lhhunghimself opened issue in macs3-project/MACS: '`callpeak --call-summits`: a summit whose smoothed slope is exactly 0 is reported or not, depending on the CPU (OpenBLAS kernel)'
+2026-12-18 21:35:51 | 🔀 lhhunghimself opened PR in macs3-project/MACS
+2026-12-18 21:35:47 | 🐛 lhhunghimself opened issue in macs3-project/MACS: 'The last entry of the p-score to q-score table gets q-score 0 when no q-score in the table falls to 0 (callpeak, bdgcmp -m qpois)'
+2026-12-18 21:35:46 | 🔀 lhhunghimself opened PR in macs3-project/MACS
+2026-12-18 21:35:41 | 🔀 lhhunghimself opened PR in macs3-project/MACS
+2026-12-18 21:35:32 | 🐛 lhhunghimself opened issue in macs3-project/MACS: '`callpeak -f FRAG --barcodes` with a control: the sample to scale is chosen from the treatment total before the barcode selection'
+2026-12-18 21:35:24 | 🐛 lhhunghimself opened issue in macs3-project/MACS: '`callpeak -f FRAG`: background windows start before the chromosome, which can give peaks with negative starts, `nan` q-scores and an invalid bedGraph'
+2026-12-18 21:35:14 | 💬 lhhunghimself created issue 'Bug: callpeak -f FRAG: single-precision running sums above 2^24 can corrupt local lambda for the remainder of a chromosome' in macs3-project/MACS
+2026-12-18 21:09:34 | 🔹 Zethson performed PullRequestReviewEvent on scverse/mudata
+2026-12-18 21:09:32 | 🔹 Zethson performed PullRequestReviewEvent on scverse/mudata
+2026-12-18 21:09:23 | 🔹 Zethson performed PullRequestReviewCommentEvent on scverse/mudata
+2026-12-18 21:09:23 | 🔹 Zethson performed PullRequestReviewCommentEvent on scverse/mudata
+2026-12-18 19:53:52 | 🔹 lihuiba performed PullRequestReviewCommentEvent on alibaba/PhotonLibOS
+2026-12-18 19:30:13 | ⭐️ memory-source starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-18 18:54:05 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-18 18:21:02 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-18 18:03:03 | 🔀 ssnn-airr merged PR in immcantation/immcantation
+2026-12-18 17:53:51 | 🔀 ssnn-airr opened PR in immcantation/immcantation
+2026-12-18 17:45:35 | ⭐️ NiklasBrunn starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-18 17:24:41 | 🔹 iaojnh performed PullRequestReviewCommentEvent on alibaba/zvec
+2026-12-18 16:53:05 | 🚀 Mic92 pushed to Mic92/nix-grpc-store
+    - [f542827] (expanded) Merge pull request #552 from Mic92/spool-buffered-reads
+2026-12-18 16:48:32 | 🚀 Mic92 pushed to Mic92/nix-grpc-store
+    - [eacfd6f] (expanded) Merge pull request #551 from Mic92/push-buffered-acks
+2026-12-18 14:31:38 | 🔹 claude performed GollumEvent on devlinjunker/train-robber
+2026-12-18 12:22:35 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-18 11:25:10 | 🚀 sokrypton pushed to sokrypton/colabfold-agents
+    - [e916ba7] (expanded) Keep unverified public comments out of automatic agent reads
+2026-12-18 11:18:15 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-18 10:18:32 | 🚀 LTLA pushed to SingleR-inc/singler-py
+    - [66f040c] (expanded) No need for knncolle import.
+2026-12-18 09:57:12 | 🚀 michaelliao pushed to michaelliao/fpga-tools
+    - [e07fd31] (expanded) update 138k pin for ddr
+2026-12-18 09:16:39 | 🔹 claude performed GollumEvent on TheHPXProject/hpx
+2026-12-18 08:26:22 | 🚀 torvalds pushed to torvalds/linux
+    - [d0d7679] (expanded) Merge tag 'vfs-7.4-rc8.fixes' of git://git.kernel.org/pub/scm/linux/kernel/git/vfs/vfs
+2026-12-18 05:19:40 | ⭐️ DabinJeong starred Lotfollahi-lab/SIGMMA_reproducibility
+2026-12-18 05:19:40 | ⭐️ DabinJeong starred Lotfollahi-lab/SIGMMA_reproducibility
+2026-12-18 03:46:45 | 🚀 torvalds pushed to torvalds/linux
+    - [426c963] (expanded) Merge tag 'pci-v7.4-fixes-3' of git://git.kernel.org/pub/scm/linux/kernel/git/pci/pci
+2026-12-18 03:43:57 | 🚀 yifanzhang-pro pushed to FlashSampling/FlashSampling
+    - [9f589f0] (expanded) Note ICLR 2027 acceptance
+2026-12-18 03:12:02 | 🚀 javh pushed to airr-community/airr-standards
+    - [4e01647] (expanded) Fix the ADC registry link in the docs (#900)
+2026-12-18 02:56:09 | 🚀 helallao pushed to helallao/youglish-top-words
+    - [5d876ce] (expanded) Update README.md
