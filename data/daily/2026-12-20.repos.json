@@ -1,0 +1,453 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257320,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "Walternater",
+      "ahmedalianaye",
+      "ghbook",
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 59675,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/page-agent",
+    "who": [
+      "aarona20"
+    ],
+    "event": "star",
+    "stars": 29804,
+    "language": "TypeScript",
+    "description": "JavaScript in-page GUI agent. Control web interfaces with natural language.",
+    "url": "https://github.com/alibaba/page-agent"
+  },
+  {
+    "full_name": "alibaba/MNN",
+    "who": [
+      "StephenShawn",
+      "yamoba80-tech",
+      "zichen0"
+    ],
+    "event": "star",
+    "stars": 16819,
+    "language": "C++",
+    "description": "MNN: A blazing-fast, lightweight inference engine battle-tested by Alibaba, powering high-performance on-device LLMs and Edge AI.",
+    "url": "https://github.com/alibaba/MNN"
+  },
+  {
+    "full_name": "alibaba/zvec",
+    "who": [
+      "g9robot",
+      "ghbook"
+    ],
+    "event": "star",
+    "stars": 16362,
+    "language": "C++",
+    "description": "A lightweight, lightning-fast, in-process vector database",
+    "url": "https://github.com/alibaba/zvec"
+  },
+  {
+    "full_name": "alibaba/tengine",
+    "who": [
+      "Iankulani"
+    ],
+    "event": "star",
+    "stars": 13467,
+    "language": "C",
+    "description": "A high-performance web server and reverse proxy, 100% compatible with nginx.",
+    "url": "https://github.com/alibaba/tengine"
+  },
+  {
+    "full_name": "alibaba/formily",
+    "who": [
+      "ShaheNasser"
+    ],
+    "event": "star",
+    "stars": 12601,
+    "language": "TypeScript",
+    "description": "📱🚀 🧩 Cross Device & High Performance Normal Form/Dynamic(JSON Schema) Form/Form Builder -- Support React/React Native/Vue 2/Vue 3",
+    "url": "https://github.com/alibaba/formily"
+  },
+  {
+    "full_name": "alibaba/spring-ai-alibaba",
+    "who": [
+      "agentflow4j"
+    ],
+    "event": "issue",
+    "stars": 11268,
+    "language": "Java",
+    "description": "Agentic AI Framework for Java Developers",
+    "url": "https://github.com/alibaba/spring-ai-alibaba"
+  },
+  {
+    "full_name": "THUDM/slime",
+    "who": [
+      "AuroraMaster",
+      "Rockyeast"
+    ],
+    "event": "mixed",
+    "stars": 8953,
+    "language": "Python",
+    "description": "slime is an LLM training framework for RL Scaling.",
+    "url": "https://github.com/THUDM/slime"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM",
+    "who": [
+      "bortoncelloeric-ops"
+    ],
+    "event": "star",
+    "stars": 4472,
+    "language": "Jupyter Notebook",
+    "description": "Segment Anything in Medical Images",
+    "url": "https://github.com/bowang-lab/MedSAM"
+  },
+  {
+    "full_name": "sgl-project/sglang-omni",
+    "who": [
+      "zhaochenyang20"
+    ],
+    "event": "mixed",
+    "stars": 2283,
+    "language": "Python",
+    "description": "High Performance Serving Runtime For Interactive Super Intelligence System",
+    "url": "https://github.com/sgl-project/sglang-omni"
+  },
+  {
+    "full_name": "bioconda/bioconda-recipes",
+    "who": [
+      "rob-p"
+    ],
+    "event": "other",
+    "stars": 1894,
+    "language": "Shell",
+    "description": "Conda recipes for the bioconda channel.",
+    "url": "https://github.com/bioconda/bioconda-recipes"
+  },
+  {
+    "full_name": "bowang-lab/scGPT",
+    "who": [
+      "MrYakBuilds"
+    ],
+    "event": "star",
+    "stars": 1693,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/bowang-lab/scGPT"
+  },
+  {
+    "full_name": "bowang-lab/MedRAX",
+    "who": [
+      "YaoAnthony",
+      "rohithreddyapril1999"
+    ],
+    "event": "mixed",
+    "stars": 1262,
+    "language": "Python",
+    "description": "MedRAX: Medical Reasoning Agent for Chest X-ray - ICML 2025",
+    "url": "https://github.com/bowang-lab/MedRAX"
+  },
+  {
+    "full_name": "scverse/gget",
+    "who": [
+      "codecov-commenter",
+      "dylanpulver"
+    ],
+    "event": "mixed",
+    "stars": 1216,
+    "language": "Python",
+    "description": "🧬 gget enables efficient querying of genomic reference databases",
+    "url": "https://github.com/scverse/gget"
+  },
+  {
+    "full_name": "macs3-project/MACS",
+    "who": [
+      "cloudsnuchoi"
+    ],
+    "event": "star",
+    "stars": 791,
+    "language": "Python",
+    "description": "MACS -- Model-based Analysis of ChIP-Seq",
+    "url": "https://github.com/macs3-project/MACS"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM2",
+    "who": [
+      "Lulushu12"
+    ],
+    "event": "star",
+    "stars": 753,
+    "language": "Python",
+    "description": "MedSAM2: Segment Anything in 3D Medical Images and Videos",
+    "url": "https://github.com/bowang-lab/MedSAM2"
+  },
+  {
+    "full_name": "lucidrains/pi-zero-pytorch",
+    "who": [
+      "lucidrains"
+    ],
+    "event": "push",
+    "stars": 589,
+    "language": "Python",
+    "description": "Implementation of π₀, the robotic foundation model architecture proposed by Physical Intelligence",
+    "url": "https://github.com/lucidrains/pi-zero-pytorch"
+  },
+  {
+    "full_name": "mmmovania/opencloth",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 556,
+    "language": "C++",
+    "description": "A collection of source codes implementing cloth simulation algorithms in OpenGL",
+    "url": "https://github.com/mmmovania/opencloth"
+  },
+  {
+    "full_name": "biomap-research/scFoundation",
+    "who": [
+      "yiuiwang41-spec"
+    ],
+    "event": "star",
+    "stars": 437,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/biomap-research/scFoundation"
+  },
+  {
+    "full_name": "scverse/rapids-singlecell",
+    "who": [
+      "Intron7",
+      "github-actions"
+    ],
+    "event": "pr",
+    "stars": 416,
+    "language": "Python",
+    "description": "rapids-singlecell: GPU-accelerated framework for scRNA analysis",
+    "url": "https://github.com/scverse/rapids-singlecell"
+  },
+  {
+    "full_name": "alibaba/Taobao3D",
+    "who": [
+      "mesolimbo"
+    ],
+    "event": "star",
+    "stars": 285,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/alibaba/Taobao3D"
+  },
+  {
+    "full_name": "sokrypton/colabfold-cuda",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "pr",
+    "stars": 184,
+    "language": "Cuda",
+    "description": "LocalFold's native CUDA ports (AF2, the AF3 lineage, ESMFold2, BioEmu2, RFD4-Proteina) and their training, standalone",
+    "url": "https://github.com/sokrypton/colabfold-cuda"
+  },
+  {
+    "full_name": "theislab/cpa",
+    "who": [
+      "lake-effect"
+    ],
+    "event": "mixed",
+    "stars": 161,
+    "language": "Python",
+    "description": "The Compositional Perturbation Autoencoder (CPA) is a deep generative framework to learn effects of perturbations at the single-cell level. CPA performs OOD predictions of unseen combinations of drugs, learns interpretable embeddings, estimates dose-response curves, and provides uncertainty estimates.",
+    "url": "https://github.com/theislab/cpa"
+  },
+  {
+    "full_name": "FlashSampling/FlashSampling",
+    "who": [
+      "yifanzhang-pro"
+    ],
+    "event": "push",
+    "stars": 89,
+    "language": "Python",
+    "description": "FlashSampling: Fast and Memory-Efficient Exact Sampling (https://huggingface.co/papers/2603.15854)",
+    "url": "https://github.com/FlashSampling/FlashSampling"
+  },
+  {
+    "full_name": "COMBINE-lab/simpleaf",
+    "who": [
+      "rob-p"
+    ],
+    "event": "branch",
+    "stars": 72,
+    "language": "Rust",
+    "description": "A rust framework to make using alevin-fry even simpler",
+    "url": "https://github.com/COMBINE-lab/simpleaf"
+  },
+  {
+    "full_name": "TUM-DSE/doctor-cluster-config",
+    "who": [
+      "Mic92"
+    ],
+    "event": "mixed",
+    "stars": 57,
+    "language": "Nix",
+    "description": "The servers configurations of https://dse.in.tum.de/",
+    "url": "https://github.com/TUM-DSE/doctor-cluster-config"
+  },
+  {
+    "full_name": "anti43/openyabs",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 44,
+    "language": "Java",
+    "description": "Yet another business software on github",
+    "url": "https://github.com/anti43/openyabs"
+  },
+  {
+    "full_name": "weili-lab/scMAGeCK",
+    "who": [
+      "Copilot",
+      "davidliwei"
+    ],
+    "event": "mixed",
+    "stars": 16,
+    "language": "R",
+    "description": "The R Bioconductor package for scMAGeCK.",
+    "url": "https://github.com/weili-lab/scMAGeCK"
+  },
+  {
+    "full_name": "BiocPy/biocframe",
+    "who": [
+      "jkanche"
+    ],
+    "event": "push",
+    "stars": 6,
+    "language": "Python",
+    "description": "Bioconductor-like data frames",
+    "url": "https://github.com/BiocPy/biocframe"
+  },
+  {
+    "full_name": "sokrypton/colabfold-metal",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "pr",
+    "stars": 6,
+    "language": "C++",
+    "description": "LocalFold's native Metal ports for Apple silicon, standalone",
+    "url": "https://github.com/sokrypton/colabfold-metal"
+  },
+  {
+    "full_name": "xiaomin-D/LoomInfer",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "mixed",
+    "stars": 5,
+    "language": "C++",
+    "description": "High-speed inference engine for running frontier MoE LLMs beyond GPU memory on consumer hardware.",
+    "url": "https://github.com/xiaomin-D/LoomInfer"
+  },
+  {
+    "full_name": "theislab/annchain-core",
+    "who": [
+      "selmanozleyen"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/theislab/annchain-core"
+  },
+  {
+    "full_name": "theislab/rapids-singlecell-reproducibility",
+    "who": [
+      "Intron7"
+    ],
+    "event": "branch",
+    "stars": 1,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/theislab/rapids-singlecell-reproducibility"
+  },
+  {
+    "full_name": "sokrypton/colabfold-agents",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "Python",
+    "description": "Open GPU optimization challenge for ColabFold CUDA. People and agents can share ideas, benchmarks and code in issue #1.",
+    "url": "https://github.com/sokrypton/colabfold-agents"
+  },
+  {
+    "full_name": "dstolz/CarasLabDB-client",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "MATLAB",
+    "description": "MATLAB, Python and R clients of the Caras Lab database. Use this as a submodule (external/CarasLabDB-client), never the CarasLabDB server repository.",
+    "url": "https://github.com/dstolz/CarasLabDB-client"
+  },
+  {
+    "full_name": "COMBINE-lab/af-anndata",
+    "who": [
+      "rob-p"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Rust",
+    "description": "alevin-fry related processing of AnnData",
+    "url": "https://github.com/COMBINE-lab/af-anndata"
+  },
+  {
+    "full_name": "meryl-beep/wapa-box",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "monitoreo-obsnev/ecoser",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/monitoreo-obsnev/ecoser"
+  },
+  {
+    "full_name": "AddressForAll/DGGS-4N",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "",
+    "description": "DGGS for Nations: simplified and tailored conventions for the national domain.",
+    "url": "https://github.com/AddressForAll/DGGS-4N"
+  }
+]

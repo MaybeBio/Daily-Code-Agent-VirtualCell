@@ -1,0 +1,103 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-20 07:39:21 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 07:39:01 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 07:36:36 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 07:32:39 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-20 07:32:25 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-20 07:25:44 | 🔹 claude performed GollumEvent on dstolz/CarasLabDB-client
+2026-12-20 07:25:44 | 🔹 claude performed GollumEvent on dstolz/CarasLabDB-client
+2026-12-20 07:23:52 | 🔀 sokrypton merged PR in sokrypton/colabfold-metal
+2026-12-20 07:21:27 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 07:21:24 | 🏷️  rob-p published release convert-af-v0.5.0 in COMBINE-lab/af-anndata
+2026-12-20 07:18:51 | ⭐️ g9robot starred alibaba/zvec
+2026-12-20 07:18:37 | 🔹 rob-p performed PullRequestReviewEvent on bioconda/bioconda-recipes
+2026-12-20 07:18:22 | 🔹 rob-p performed PullRequestReviewEvent on bioconda/bioconda-recipes
+2026-12-20 07:08:12 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 07:07:38 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 07:05:26 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 07:03:10 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 07:02:29 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 07:00:04 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 06:59:36 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 06:59:26 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-20 06:57:35 | ⭐️ StephenShawn starred alibaba/MNN
+2026-12-20 06:54:45 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-20 06:52:15 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 06:50:39 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 06:50:12 | ⭐️ zichen0 starred alibaba/MNN
+2026-12-20 06:47:13 | 💬 codecov-commenter created issue 'fix(mutate): check the last k-mer in remove_seqs_with_wt_kmers' in scverse/gget
+2026-12-20 06:47:06 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-20 06:44:56 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-20 06:27:38 | 🔀 dylanpulver opened PR in scverse/gget
+2026-12-20 06:14:46 | ⭐️ AuroraMaster starred THUDM/slime
+2026-12-20 06:11:09 | ⭐️ ghbook starred alibaba/zvec
+2026-12-20 06:11:05 | ⭐️ ghbook starred alibaba/open-code-review
+2026-12-20 06:10:33 | ⭐️ ShaheNasser starred alibaba/formily
+2026-12-20 06:09:39 | ⭐️ mesolimbo starred alibaba/Taobao3D
+2026-12-20 06:04:55 | 💬 Walternater created issue 'The pricing review fails before it starts and rejects my follow-up in German' in alibaba/open-code-review
+2026-12-20 06:04:53 | 💬 Walternater created issue 'OpenCodeReview switches to Chinese when asking which report should go first' in alibaba/open-code-review
+2026-12-20 06:04:50 | 💬 Walternater created issue 'An English question about the gallery example gets a clarification in Finnish' in alibaba/open-code-review
+2026-12-20 06:04:49 | 💬 Walternater created issue 'The ribbon review suggests deleting the gap rule from the docstring' in alibaba/open-code-review
+2026-12-20 05:51:47 | 🔀 Rockyeast opened PR in THUDM/slime
+2026-12-20 05:30:19 | 🔹 claude performed GollumEvent on anti43/openyabs
+2026-12-20 05:30:19 | 🔹 claude performed GollumEvent on anti43/openyabs
+2026-12-20 05:23:18 | ⭐️ Iankulani starred alibaba/tengine
+2026-12-20 05:03:54 | ⭐️ aarona20 starred alibaba/page-agent
+2026-12-20 04:48:39 | ⭐️ ahmedalianaye starred alibaba/open-code-review
+2026-12-20 04:46:52 | ⭐️ yamoba80-tech starred alibaba/MNN
+2026-12-20 04:46:19 | 💬 agentflow4j created issue '[Task] Add conditional checkpoint saver operations for multi-instance consistency' in alibaba/spring-ai-alibaba
+2026-12-20 04:29:58 | 🔹 github-actions performed PullRequestReviewEvent on alibaba/open-code-review
+2026-12-20 04:29:53 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-20 04:29:53 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-20 04:29:53 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-20 04:29:53 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-20 04:29:53 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-20 04:29:53 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-20 03:10:28 | 💬 xiaomin-D created issue 'feat: add native Meta Muse Glimmer 1.5 (NVFP4 + DFlash-2) support for CUDA SM120 and Metal 4' in xiaomin-D/LoomInfer
+2026-12-20 03:08:47 | ⭐️ MrYakBuilds starred bowang-lab/scGPT
+2026-12-20 03:08:47 | ⭐️ MrYakBuilds starred bowang-lab/scGPT
+2026-12-20 01:59:16 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-20 01:30:04 | 🔀 xiaomin-D opened PR in xiaomin-D/LoomInfer
+2026-12-20 00:25:05 | 🔹 claude performed GollumEvent on mmmovania/opencloth
+2026-12-19 22:18:03 | 🔹 claude performed GollumEvent on monitoreo-obsnev/ecoser
+2026-12-19 20:56:30 | 🔹 claude performed GollumEvent on AddressForAll/DGGS-4N
+2026-12-19 20:52:19 | 🔹 claude performed GollumEvent on AddressForAll/DGGS-4N
+2026-12-19 20:30:12 | ⭐️ yiuiwang41-spec starred biomap-research/scFoundation
+2026-12-19 20:21:06 | 🔹 claude performed GollumEvent on AddressForAll/DGGS-4N
+2026-12-19 19:35:01 | 🔹 claude performed GollumEvent on anti43/openyabs
+2026-12-19 18:06:28 | 🔹 claude performed GollumEvent on monitoreo-obsnev/ecoser
+2026-12-19 14:46:05 | 🍴 lake-effect forked theislab/cpa
+2026-12-19 14:45:53 | ⭐️ lake-effect starred theislab/cpa
+2026-12-19 12:25:55 | 🔀 davidliwei merged PR in weili-lab/scMAGeCK
+2026-12-19 10:55:06 | 🔹 davidliwei performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-19 10:55:06 | 🔹 davidliwei performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-19 10:55:05 | 🔹 davidliwei performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-19 10:55:05 | 🔹 davidliwei performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-19 10:55:04 | 🔹 davidliwei performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-19 10:55:04 | 🔹 davidliwei performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-19 10:55:03 | 🔹 davidliwei performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-19 10:55:03 | 🔹 davidliwei performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-19 10:35:43 | 🔹 Copilot performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-19 10:35:43 | 🔹 Copilot performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-19 10:35:41 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-19 10:35:41 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-19 10:35:41 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-19 10:35:40 | 🔹 Copilot performed PullRequestReviewCommentEvent on weili-lab/scMAGeCK
+2026-12-19 06:18:58 | 🆕 rob-p created branch 'feat/auto-chem-and-seqproc' at COMBINE-lab/simpleaf
+2026-12-19 04:53:28 | ⭐️ cloudsnuchoi starred macs3-project/MACS
+2026-12-19 04:15:13 | 🚀 lucidrains pushed to lucidrains/pi-zero-pytorch
+    - [7beb89e] (expanded) Merge pull request #39 from pranoyr/fix-marked-timestep-episode-len
+2026-12-19 04:10:22 | 🚀 yifanzhang-pro pushed to FlashSampling/FlashSampling
+    - [25f1cb9] (expanded) Add a 60-second FlashSampling explainer to the README and project page
+2026-12-19 03:36:38 | 🚀 zhaochenyang20 pushed to sgl-project/sglang-omni
+    - [0de5c91] (expanded) [MLX][Tests] Keep the mel peak inside the live piece when testing window reuse
+2026-12-19 03:31:33 | 🚀 zhaochenyang20 pushed to sgl-project/sglang-omni
+    - [a455673] (expanded) [MLX][CI] Fetch the pinned LibriSpeech archive from the OpenSLR ELDA mirror
+2026-12-19 03:22:46 | 🔹 Mic92 performed DeleteEvent on TUM-DSE/doctor-cluster-config
+2026-12-19 03:17:54 | 🆕 Mic92 created branch 'vllm-hisparse' at TUM-DSE/doctor-cluster-config
+2026-12-19 03:06:54 | 🚀 zhaochenyang20 pushed to sgl-project/sglang-omni
+    - [4d526d2] (expanded) [CI] Install the missing Metal Toolchain when Xcode requests it
+2026-12-19 03:05:05 | 🆕 zhaochenyang20 created branch 'fix/mlx-main-ci' at sgl-project/sglang-omni
+2026-12-19 00:39:17 | 🚀 torvalds pushed to torvalds/linux
+    - [6320ee8] (expanded) Merge tag 'gpio-fixes-for-v7.4' of git://git.kernel.org/pub/scm/linux/kernel/git/brgl/linux
