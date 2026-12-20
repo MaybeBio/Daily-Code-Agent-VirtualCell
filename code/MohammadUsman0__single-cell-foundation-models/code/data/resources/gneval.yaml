@@ -1,0 +1,23 @@
+id: gneval
+kind: resource
+type: benchmark
+title: 'GNEval: A Context-Specific Benchmark for Gene Network Inference with Single-Cell Foundation Models'
+year: 2026
+venue: bioRxiv
+tags:
+- foundation-model
+- gene-regulation
+key: Benchmarks 21 gene representations and association scores from 11 pretrained models for gene-network inference
+  against functional and Perturb-seq evidence.
+links:
+  preprint: https://doi.org/10.64898/2026.11.25.769274
+  code: https://github.com/tianxinghu/GNEval-benchmark
+findings: Static gene embeddings recover functional relations better; context-dependent associations recover
+  perturbation effects better; a domain-specific method is the most balanced.
+citation: 'Hu, Tianxing, Weiwei Wu, Zhaohui S. Qin, and Chang Su. "GNEval: A Context-Specific Benchmark for
+  Gene Network Inference with Single-Cell Foundation Models." bioRxiv (2026).'
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.11.25.769274
+review_basis: abstract
+reviewed: false

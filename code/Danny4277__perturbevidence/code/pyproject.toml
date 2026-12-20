@@ -1,0 +1,32 @@
+[project]
+name = "perturbevidence"
+version = "0.1.4"
+description = "Literature-grounded interpretation of single-cell perturbation predictions (formerly BioResearch Copilot)"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "pydantic>=2.7", "requests>=2.31"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+embeddings = ["sentence-transformers>=5.0"]
+llm = ["google-genai>=1.0"]
+app = ["streamlit>=1.50", "altair>=5", "pandas>=2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "app", "tests"]
+# Notebooks come from Colab and contain IPython `!` magics.
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src", "app"]

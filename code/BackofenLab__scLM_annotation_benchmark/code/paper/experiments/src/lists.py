@@ -7,29 +7,29 @@ study gives imperfect lists instead, one per condition (``lists`` in config.yml)
     E     the true types, the benchmark's own list (same template, asked again)
     EU    E, with the option to answer "uncertain"
     L1    relatives added for half of the true types: a parent or a child (mixed granularity)
-    L2-k  k absent types added: children of a true type's parent that are no true type, nor an
+    L2-5  five absent types added: children of a true type's parent that are no true type, nor an
           ancestor or descendant of one
     L3    a quarter of the true types removed, at least one, with "uncertain" offered
     L4    L1 + L2-5 + L3
 
 Per dataset and seed, three orders are drawn once (the true types to remove, the relatives to add,
-the absent types to add), and each condition takes a prefix of each. L2-2 therefore lies inside
-L2-5, and L4 is the union of what L1, L2-5 and L3 do. Relatives and absent types are drawn one per
-true type, the types taken in random order, so they spread over the lineages. Added types come from
-the CELLxGENE subset of the Cell Ontology, without species- or taxon-qualified terms; parents are
-never broad (``BROAD_TERMS_BELOW``). True types keep their raw labels, so E is the benchmark's
-list.
+the absent types to add), and each condition takes a prefix of each, so L4 is the union of what
+L1, L2-5 and L3 do. Relatives and absent types are drawn one per true type, the types taken in
+random order, so they spread over the lineages. Added types come from the CELLxGENE subset of the
+Cell Ontology, without species- or taxon-qualified terms; parents are never broad
+(``BROAD_TERMS_BELOW``). True types keep their raw labels, so E is the benchmark's list.
 
 Each list is a text file with one name per line, sorted:
 ``results_lists/lists/<dataset>__<condition>__seed<seed>.txt``. The prompts and the reference
 methods read the lists from these files. The files do not mark which names were added.
 
 Scoring applies the benchmark's ``score_run`` (``bin/evaluate.py``) to every run that
-``score.py --study lists`` mapped, and adds balanced accuracy over the types still listed and over
-the listed types a reference method can reach; abstention (an answer of exactly "uncertain") on
-the listed and on the removed types; and the shares of the answer types (``CellTaxonomy.lineage``)
-over all and over the removed types. Every summary is a mean over true types, as balanced accuracy
-is. Writes ``results_lists/runs.csv`` and ``results_lists/confusion_pairs.csv``.
+``score.py --study lists`` mapped, and adds balanced accuracy over the listed and the reachable
+listed types, abstention ("uncertain"), the shares of the prediction categories, and, where types
+are removed, the cells of the removed types that the method labeled exactly without a list
+(``known_cells``, from M1 or the benchmark's unconstrained run) and their categories (``known_``).
+Summaries are means over true types, except ``known_cells``.
+Writes ``results_lists/runs.csv`` and ``results_lists/confusion_pairs.csv``.
 
 Usage, in the evaluation environment (pronto):
     python src/lists.py --write      # draw every list
@@ -38,6 +38,7 @@ Usage, in the evaluation environment (pronto):
 from __future__ import annotations
 
 import argparse
+import functools
 import math
 import sys
 import zlib
@@ -211,19 +212,45 @@ def run_metrics(cells, pairs):
     }), _answer_types(pairs, "all_"), _answer_types(pairs[~pairs["listed"]], "removed_")], axis=1)
 
 
-def score_study(cfg, tree):
+def scorer(cfg):
+    """A function that reads a mapped run file and scores it with the benchmark's ``score_run``,
+    and the study's label index, taxonomy and review map that it uses."""
     from evaluate import score_run
-    from util.ontology_mapping import canonical_names, load_review_status
+    from util.ontology_mapping import load_review_status
     cache_dir = ROOT / cfg["scoring"]["cache_dir"]
     label_index, taxonomy, _addable = ontology(cache_dir)
     reviewed, review_map = load_review_status(cache_dir / MAPPINGS)
-    cells, pairs, overall, gated = [], [], [], []
+
+    def score(path):
+        frame = pd.read_csv(path, dtype={"cell_id": str})
+        return frame, score_run(frame, label_index, taxonomy, reviewed, review_map,
+                                cfg["scoring"]["min_scoring_coverage"])
+    return score, label_index, taxonomy, review_map
+
+
+def score_study(cfg, tree):
+    from methods import STUDY_ARM_MODEL, benchmark_cells, cell_categories
+    from util.ontology_mapping import canonical_names
+    score, label_index, taxonomy, review_map = scorer(cfg)
+
+    @functools.cache
+    def exact_without_list(arm, dataset, variant, seed):
+        if arm in cfg["arms"]:
+            run = f"{arm}__{dataset}__M1__{variant}__seed{seed}"
+            path = ROOT / cfg["studies"]["ablation"] / "scored" / run / "predictions_mapped.csv"
+            cells = cell_categories(score(path)[1][2])
+        else:
+            cells = benchmark_cells(f"{STUDY_ARM_MODEL[arm]}_unconstrained", dataset, label_index,
+                                    taxonomy)
+        return set(cells.loc[cells["lineage"] == "exact", "cell_id"])
+
+    cells, pairs, known, overall, gated = [], [], [], [], []
     for mapped in sorted(Path(tree, "scored").glob("*/predictions_mapped.csv")):
         arm, dataset, condition, variant, seed = mapped.parent.name.split("__")
+        if condition not in cfg["lists"]["conditions"]:
+            continue
         seed = int(seed.removeprefix("seed"))
-        frame = pd.read_csv(mapped, dtype={"cell_id": str})
-        _coverage, metrics, tables = score_run(frame, label_index, taxonomy, reviewed, review_map,
-                                               cfg["scoring"]["min_scoring_coverage"])
+        frame, (_coverage, metrics, tables) = score(mapped)
         if metrics is None:
             gated.append(mapped.parent.name)
             continue
@@ -249,8 +276,18 @@ def score_study(cfg, tree):
             **run, listed=lambda d: d["true_label"].isin(listed)))
         overall.append({"dataset": dataset, **run, "agreement": overall_scores["agreement"],
                         "lin": overall_scores["lin"]})
+        if cfg["lists"]["conditions"][condition].get("remove"):
+            categories = cell_categories(tables)
+            hits = exact_without_list(arm, dataset, variant, seed)
+            categories = categories[~categories["true_label"].isin(listed)
+                                    & categories["cell_id"].isin(hits)]
+            overall[-1]["known_cells"] = len(categories)
+            known.append(categories.groupby(["true_label", "predicted_label", "lineage"]).size()
+                         .rename("n_cells").reset_index().assign(dataset=dataset, **run))
     cells, pairs = pd.concat(cells, ignore_index=True), pd.concat(pairs, ignore_index=True)
-    runs = run_metrics(cells, pairs).join(pd.DataFrame(overall).set_index(RUN))
+    known = pd.concat(known, ignore_index=True)
+    runs = (run_metrics(cells, pairs).join(pd.DataFrame(overall).set_index(RUN))
+            .astype({"known_cells": "Int64"}).join(_answer_types(known, "known_")))
     pairs[RUN + [c for c in pairs.columns if c not in RUN]].to_csv(
         Path(tree, "confusion_pairs.csv"), index=False)
     runs.to_csv(Path(tree, "runs.csv"))

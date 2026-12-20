@@ -1,0 +1,96 @@
+[project]
+name = "chipsim-transport"
+version = "0.1.0"
+description = "chipsim-transport-poc — LBM-vs-fallback transport surrogate and dynamic sandbox on public Caco-2 data."
+requires-python = ">=3.11,<3.13"
+
+dependencies = [
+    "numpy",
+    "pandas",
+    "PyYAML",
+    "requests",
+    "scikit-learn",
+    # Imported directly by eval/harness.py (scipy.stats.spearmanr). It would
+    # otherwise arrive only transitively via scikit-learn -- a dependency you
+    # cannot see, and one that disappears the day sklearn vendors or drops it.
+    "scipy",
+    # Pinned for the same reason lung-on-chipsim pins it: rdkit performs the
+    # Bemis-Murcko scaffold perception that the held-out split is built on, and
+    # scaffold perception changes across releases. An unpinned rdkit can silently
+    # repartition the split while every recorded metric and every test stays green.
+    #
+    # The VERSION is forced by PyTDC 0.4.17, which declares rdkit>=2023.9.5,<2024.3.1.
+    # This is also the version the A&D's scaffold measurement (M-3: 450 scaffolds in
+    # Caco2_Wang, 682 in pgp_broccatelli, 0 unparsable) was actually taken on --
+    # `uv pip install PyTDC==0.4.17` silently downgraded rdkit from 2026.09.3 to
+    # 2023.09.6 in the probe, so the recorded counts belong to THIS rdkit, not a
+    # newer one. Changing this pin invalidates that measurement and the split with it.
+    "rdkit==2023.9.6",
+    # PyTDC is pinned to the 0.4 line DELIBERATELY. Measured 2026-12-18 on this
+    # aarch64 runner (A&D M-6): PyTDC 1.x depends on tiledbsoma -> tiledb==0.29.1,
+    # which publishes no aarch64 wheel and fails to build from source
+    # (`ModuleNotFoundError: No module named 'pkg_resources'` inside its own
+    # setup.py). 0.4.17 has the ADME(name=...) loader this project uses and no
+    # tiledb dependency. Do not float this pin without re-measuring on aarch64.
+    "PyTDC==0.4.17",
+    # Load-bearing, not incidental. PyTDC 0.4.x does `import pkg_resources` at
+    # module import time (tdc/metadata.py). setuptools 81 deprecated and 84
+    # REMOVED pkg_resources, so a fresh resolve installs setuptools>=84 and every
+    # `import tdc` fails. Measured in the same session as the pin above.
+    "setuptools<81",
+]
+
+[project.scripts]
+chipsim-transport = "chipsim_transport.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["chipsim_transport"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "ty",
+]
+
+[project.optional-dependencies]
+# The owner-followable marimo notebook (R9) is a DELIVERY surface, not a modelling
+# layer: `import chipsim_transport` and the whole pipeline must keep working on a
+# machine that has never heard of marimo. Only notebooks/ needs it.
+notebook = ["marimo", "matplotlib"]
+# W&B Weave tracing (R7). An extra for the same reason: the library must import
+# and the unit suite must run without a W&B account. Where tracing IS configured,
+# an unreachable backend is a hard error, never a silent drop -- see obs/weave.py.
+obs = ["weave", "wandb"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# `slow` is opt-in (`-m slow`): the notebook end-to-end check runs the real
+# pipeline over 50 compounds. The pre-PR gate runs it; the inner loop does not.
+markers = [
+    "slow: runs the real pipeline; opt in with -m slow",
+    "network: hits the live TDC download; opt in with -m network",
+]
+# Both `slow` and `network` are deselected by default, so the inner loop and an
+# offline machine run a fully hermetic suite. Opt into either with `-m`.
+addopts = "-m 'not slow and not network'"
+# The sealed challenge suite lives at the REPOSITORY root under tests/sealed/
+# (agency.yaml tests.sealed_dir, CONA-171) and is run ONLY by the referee, from
+# the sealed branch's own copy. The module loop must never collect it: the
+# implementer does not see its results. Putting a sealed suite under projects/
+# was the HACA-525 defect.
+norecursedirs = ["sealed", "*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint.per-file-ignores]
+
+# A marimo cell's value IS its rendered output, so a bare trailing expression
+# is the idiom, not a useless statement.
+"notebooks/*.py" = ["B018"]

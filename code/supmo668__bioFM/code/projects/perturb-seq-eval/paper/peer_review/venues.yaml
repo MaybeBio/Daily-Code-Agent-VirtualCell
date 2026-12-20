@@ -1,0 +1,336 @@
+# R3 venue data (C3). Every field was re-read on 2026-12-17 from the venue's own pages (curl, raw HTML);
+# quotes are verbatim from that text. A field that could not be read today is the string `not read`.
+# Proof captures are local only (no Wayback save). Source: research q1 (2026-12-15) re-verified.
+# None of the venue pages read today names Zenodo or Figshare as a prior-posting route; each names
+# preprint servers (arXiv/bioRxiv as examples), and ISMB, JMLR and Nature Portfolio also name
+# personal or institutional websites.
+as_of: 2026-12-17
+
+shortlist:
+  - rank: 1
+    slug: tmlr
+    name: Transactions on Machine Learning Research (TMLR)
+    domains: [jmlr.org, openreview.net]
+    type: journal
+    fit: >-
+      Acceptance rests on "claims ... supported by accurate and convincing evidence" and audience interest, with
+      novelty explicitly "not a necessary criterion for acceptance in TMLR", which suits a pre-registered mixed or
+      negative result.
+    # Re-read 2026-12-17 09:54Z for the K1 record (CONA-183): home, editorial policies, author guide, submissions
+    # and FAQ, each captured below (field_captures). The value says what the pages say and no more: no page asks
+    # an author for a payment, and no page says "no author fee" in a sentence.
+    fee: >-
+      No page asks an author for a payment: the author guide's submission steps (an OpenReview profile, action
+      editor suggestions, IRB, funding and competing-interest information) name no payment, and the submissions
+      page names none. No page states an author fee, or its absence, in a sentence. The only fee sentence is "TMLR
+      imposes no fees or payments to reviewers, action editors, or editors-in-chief."; the editorial policies also
+      say "TMLR makes all published content immediately available to the public free of charge."
+    fee_source: https://jmlr.org/tmlr/editorial-policies.html
+    prior_publication: allows
+    prior_publication_source: https://jmlr.org/tmlr/editorial-policies.html
+    preprint_policy: >-
+      "It is acceptable for a submission to overlap with the author's previous work if it was shared at venues or
+      tracks that are publicly declared, in writing, to be non-archival, such as workshops, or on preprint servers
+      such as arXiv and bioRxiv." No page names Zenodo or Figshare.
+    # author-guide.html: "Authors are also allowed to upload their submissions to arXiv or other preprint servers at
+    # any time, either anonymously or including their identity, though double blind of the TMLR submission itself
+    # must be maintained by not linking to another version that includes the authors' names."
+    anonymised_copy_with_public_version: allows
+    first_decision_time: >-
+      "the rolling review process aims to deliver a final decision approximately 9 weeks after submission" (FAQ);
+      "An action editor will be assigned to the submission within a week" (editorial policies)
+    first_decision_time_source: https://jmlr.org/tmlr/faq.html
+    # Home page news 2026.12.01: "TMLR is on its annual December break. Submissions will reopen on January 4, 2027."
+    next_deadline: "rolling; on its December break, submissions reopen 2027-01-04"
+    next_deadline_source: https://jmlr.org/tmlr/
+    indexing: >-
+      No page lists an indexing service: Scopus, Web of Science and DBLP are not named. Home page: "TMLR published
+      electronically with International Standard Serial Number (ISSN) 2835-8856." FAQ, "Why didn't Google Scholar
+      index my paper?": "Google Scholar is unfortunately unreliable and a black box to us. While it often picks up
+      published TMLR papers, it sometimes does not, and there is no effective way to request for them to include a
+      particular paper."
+    indexing_source: https://jmlr.org/tmlr/faq.html
+    blind: double
+    # The pages the fee and indexing values were read from, 2026-12-17 09:54Z (paths relative to PR/, CR1). The
+    # editorial policies page was byte-identical to the 02:13Z proof capture, so that capture is reused.
+    field_captures:
+      - fields: [fee]
+        url: https://jmlr.org/tmlr/editorial-policies.html
+        captured_at: "2026-12-17T02:13:47Z"
+        file: evidence/tmlr/peer_review-2026-12-17.html
+        sha256: b9b0dee910f617f3b4e60665e3ef5c7477ecd89c8db1829cee9f7637fcba9420
+      - fields: [fee]
+        url: https://jmlr.org/tmlr/author-guide.html
+        captured_at: "2026-12-17T09:54:17Z"
+        file: evidence/tmlr/author_guide-2026-12-17.html
+        sha256: 117ed02f6791f8167c861560a36d6efe3f12811a55ed416b84c4bf4c483055f1
+      - fields: [fee]
+        url: https://jmlr.org/tmlr/submissions.html
+        captured_at: "2026-12-17T09:54:17Z"
+        file: evidence/tmlr/submissions-2026-12-17.html
+        sha256: 6dbc3f785bbcf30efcce0293bce6ba4d942a1927ba5d49e5a331ba95c02bd9f9
+      - fields: [fee, indexing]
+        url: https://jmlr.org/tmlr/
+        captured_at: "2026-12-17T09:54:17Z"
+        file: evidence/tmlr/home-2026-12-17.html
+        sha256: 34fe4ad4f096bca265291eda0b9cb4ab4ac9197024cb498bfcdd02abf455149a
+      - fields: [fee, indexing]
+        url: https://jmlr.org/tmlr/faq.html
+        captured_at: "2026-12-17T09:54:17Z"
+        file: evidence/tmlr/faq-2026-12-17.html
+        sha256: 1671178e7ac00044edafb60629cfdfb4192a5a48c6b5d09d70f17e002ad0dcbb
+    proof:
+      peer_review:
+        url: https://jmlr.org/tmlr/editorial-policies.html
+        captured_at: "2026-12-17T02:13:47Z"
+        file: evidence/tmlr/peer_review-2026-12-17.html
+        sha256: b9b0dee910f617f3b4e60665e3ef5c7477ecd89c8db1829cee9f7637fcba9420
+      editorial_board:
+        url: https://jmlr.org/tmlr/editorial-board.html
+        captured_at: "2026-12-17T02:13:47Z"
+        file: evidence/tmlr/editorial_board-2026-12-17.html
+        sha256: 8b29f027ace92f942ffe5fdf1c1b3a3bbdb18a564837a59e914cf19ff92ece65
+
+  - rank: 2
+    slug: icml-2027
+    name: ICML 2027 (44th International Conference on Machine Learning), proceedings in PMLR
+    domains: [icml.cc, openreview.net]
+    type: conference proceedings
+    fit: >-
+      Authors pick a Contribution Type and "Negative Results" is one, but the CFP still asks for "original and
+      rigorous research of significant interest to the machine learning community" and the contribution-types
+      page says "The originality and significance bar for Negative Results contributions is high."
+    fee: >-
+      USD 20 submission fee per paper, nonrefundable, unpaid by 2027-01-28 AoE means desk rejection (waiver only
+      when all authors are at low-income-economy institutions; USD 10 for low/lower-middle-income); proceedings-only
+      papers need one author with virtual registration (price not read)
+    fee_source: https://icml.cc/Conferences/2027/CallForPapers
+    prior_publication: allows
+    prior_publication_source: https://icml.cc/Conferences/2027/CallForPapers
+    preprint_policy: >-
+      "Authors are allowed to post versions of their work on preprint servers such as arXiv." Dual-submission bar
+      covers versions "previously published, accepted for publication, or submitted in parallel to other
+      conferences or journals". No page names Zenodo or Figshare.
+    # CFP: "If the authors have posted or plan to post a non-anonymized version of the paper online before the ICML
+    # decisions are made, the submitted version must not refer to the non-anonymized version."
+    anonymised_copy_with_public_version: allows
+    first_decision_time: "first-stage rejections notified by 2027-02-23; final decisions announced 2027-05-03"
+    # Abstract deadline 2027-01-14 11:59 PM AOE; full paper 2027-01-22 11:59 PM AOE; suggested OpenReview account
+    # creation 2026-12-31 AOE (non-institutional email: activation "can take up to two weeks").
+    next_deadline: 2027-01-14
+    indexing: '"Papers published at ICML are indexed in the Proceedings of Machine Learning Research through the Journal of Machine Learning Research."'
+    blind: double
+    proof:
+      peer_review:
+        url: https://icml.cc/Conferences/2027/CallForPapers
+        captured_at: "2026-12-17T02:13:48Z"
+        file: evidence/icml-2027/peer_review-2026-12-17.html
+        sha256: 9cba091899fd162f6399ad4c13b8f8f9684a523fea41c0e03b29d9959524f30b
+      editorial_board:
+        url: https://icml.cc/Conferences/2027/Committees
+        captured_at: "2026-12-17T02:15:10Z"
+        file: evidence/icml-2027/editorial_board-2026-12-17.html
+        sha256: 3a277d55ee2d863bfa84e2695f08fd03b88950ee7a44c3de14f59fec0d30ed90
+
+  - rank: 3
+    slug: plos-one
+    name: PLOS ONE
+    domains: [journals.plos.org, plos.org]
+    type: journal
+    fit: >-
+      "In keeping with our mission to publish all valid research, we consider negative and null results", and
+      "The editors make decisions on submissions based on scientific rigor, regardless of novelty."
+    # plos.org/publish/fees, plos.org/fees/, plos.org/publication-fees all answered HTTP 403 today.
+    fee: not read
+    fee_source: not read
+    prior_publication: allows
+    prior_publication_source: https://journals.plos.org/plosone/s/criteria-for-publication
+    preprint_policy: >-
+      "We will consider manuscripts that have been deposited in preprint servers such as bioRxiv or arXiv,
+      published as a thesis, or presented at conferences." Bar: studies "already been published, in whole or in
+      part, elsewhere in the peer-reviewed literature". No page names Zenodo or Figshare.
+    anonymised_copy_with_public_version: n/a
+    first_decision_time: "median 45 days, Time to First Decision, Jan-Jun 2023 (latest column on the journal-information page)"
+    first_decision_time_source: https://journals.plos.org/plosone/s/journal-information
+    next_deadline: none published  # continuous submission; the venue publishes no deadline
+    indexing: >-
+      "Crossref, Dimensions, DOAJ, Google Scholar, PubMed, PubMed Central, Scopus, and Web of Science", plus MEDLINE
+      and others (journal-information page)
+    blind: single
+    proof:
+      peer_review:
+        url: https://journals.plos.org/plosone/s/editorial-and-peer-review-process
+        captured_at: "2026-12-17T02:13:52Z"
+        file: evidence/plos-one/peer_review-2026-12-17.html
+        sha256: d1946ea83b6c82d0264e19059e3f774f9f5a7490ce9cf6ed9733f64cc7fc7dc9
+      # Board names are not in the static HTML ("The list of Editorial Board members syncs daily with Editorial
+      # Manager"); the capture holds the board page's description and search UI.
+      editorial_board:
+        url: https://journals.plos.org/plosone/static/editorial-board
+        captured_at: "2026-12-17T02:13:53Z"
+        file: evidence/plos-one/editorial_board-2026-12-17.html
+        sha256: 5328a9f4f764e281371cbfa15c6d31ca5f23c973f4540eb1654d7dab3969e0cc
+
+  - rank: 4
+    slug: ismb-eccb-2027
+    name: ISMB/ECCB 2027 Proceedings (published in Bioinformatics, OUP)
+    domains: [iscb.org, academic.oup.com]
+    type: conference proceedings
+    fit: >-
+      The call invites "computational, and statistical advances in computational biology", including
+      "artificial intelligence/machine learning", so the fit runs through the Perturb-seq testbed rather than the
+      paper's compute-allocation claim.
+    fee: >-
+      USD 1,052 publication fee for accepted proceedings papers (fee waiver request possible), plus mandatory paid
+      registration for presenters (ISCB member in-person, professional, high-income: EUR 738 early / EUR 820
+      standard; non-member rate not read)
+    # USD 1,052 is printed "$1052 USD" (no comma) on the call page; the registration rates are on
+    # https://www.iscb.org/ismbeccb2027/register (re-read 02:33Z).
+    fee_source: https://www.iscb.org/ismbeccb2027/call-for-submissions/proceedings
+    prior_publication: allows
+    prior_publication_source: https://www.iscb.org/ismbeccb2027/call-for-submissions/proceedings
+    preprint_policy: >-
+      "conference presentations, posting on recognized preprint servers (such as arXiv, bioRxiv, and PeerJ
+      preprints), or posting on a personal or employer's website do not constitute prior publication." No page
+      names Zenodo or Figshare.
+    anonymised_copy_with_public_version: n/a
+    first_decision_time: "conditional acceptance notifications 2027-03-02; final acceptance notifications 2027-03-30"
+    first_decision_time_source: https://apps.iscb.org/events/ISMBECCB2027/keydates/proceedings
+    next_deadline: 2027-01-14
+    indexing: '"indexed by Medline and ISI"; also "indexed by PMC and the Web of Science" (same call page)'
+    # Call: "submissions are not double-blind" and "All reviews of submitted papers are considered confidential".
+    # Reviewer anonymity is not stated, so single vs none is not read.
+    blind: not read
+    proof:
+      peer_review:
+        url: https://www.iscb.org/ismbeccb2027/call-for-submissions/proceedings
+        captured_at: "2026-12-17T02:13:54Z"
+        file: evidence/ismb-eccb-2027/peer_review-2026-12-17.html
+        sha256: 1fefda9eea831b51d426747a2e31dab86c4f8636864c4b893e64ac9a7559ae19
+      # The iframe source of www.iscb.org/ismbeccb2027/organizers/committees (steering and proceedings committees).
+      editorial_board:
+        url: https://apps.iscb.org/events/ISMBECCB2027/organizers/committees
+        captured_at: "2026-12-17T02:16:32Z"
+        file: evidence/ismb-eccb-2027/editorial_board-2026-12-17.html
+        sha256: 9f88214da3e8282b1181c2ec6a80b5574ec3ab4d141f7e730657c6e1635abe15
+
+  - rank: 5
+    slug: scientific-reports
+    name: Scientific Reports
+    domains: [nature.com]
+    type: journal
+    fit: >-
+      "Our editorial process focuses on the robustness and validity of your research ... rather than making
+      subjective decisions on your manuscripts"; no negative-results statement was found on the pages read.
+    fee: >-
+      APC GBP 2,290 / USD 2,850 / EUR 2,490, subject to VAT or local taxes; waivers for lowest-income countries,
+      other requests "considered on a case-by-case basis" and only at submission
+    fee_source: https://www.nature.com/srep/open-access
+    prior_publication: allows
+    prior_publication_source: https://www.nature.com/nature-portfolio/editorial-policies/preprints-conference-proceedings
+    preprint_policy: >-
+      Nature Portfolio policy (Scientific Reports "is led by the same ethical and editorial policy guidelines as
+      other Nature Portfolio journals"): "encourage posting of preprints ... on preprint servers of the authors'
+      choice, authors' or institutional websites"; "Posting of preprints is not considered prior publication";
+      "Authors may choose any license ... including Creative Commons licenses." No page names Zenodo or Figshare.
+    anonymised_copy_with_public_version: n/a
+    first_decision_time: '"We aim to make our first decisions on your manuscript within 45 days of submission."'
+    next_deadline: none published  # continuous submission; the venue publishes no deadline
+    indexing: '"Web of Science, Scopus, Dimensions, Google Scholar, DOAJ and SAO/NASA ADS"'
+    # "reviewers are not identified to the authors, except at the request of the reviewer"; the title page "shows
+    # author affiliations and contact information".
+    blind: single
+    proof:
+      peer_review:
+        url: https://www.nature.com/srep/about/editorial-process
+        captured_at: "2026-12-17T02:16:41Z"
+        file: evidence/scientific-reports/peer_review-2026-12-17.html
+        sha256: 2a3599b7380ae8d7ae094985e28f419e49ab40b3ebdf0cc6495f7c1a5cf10273
+      editorial_board:
+        url: https://www.nature.com/srep/editors
+        captured_at: "2026-12-17T02:16:41Z"
+        file: evidence/scientific-reports/editorial_board-2026-12-17.html.gz
+        encoding: gzip  # the raw response, gzipped (11 MB raw); sha256 is of the .gz file
+        sha256: fa9dce9a5d83eaae6658822ac48f32a80bedf30043bb2b500c8010f18189cc67
+
+  - rank: 6
+    slug: jmlr
+    name: Journal of Machine Learning Research (JMLR)
+    domains: [jmlr.org, jmlr.csail.mit.edu]
+    type: journal
+    fit: >-
+      Weak: JMLR seeks "experimental and/or theoretical studies yielding new insight" but "does not publish
+      applications of machine learning to other domains" and asks reviewers whether the paper is "a significant,
+      technically correct contribution".
+    fee: none
+    fee_source: https://jmlr.org/author-info.html
+    prior_publication: allows
+    prior_publication_source: https://jmlr.org/author-info.html
+    preprint_policy: >-
+      "Authors may submit work to JMLR that is already available as a preprint, for example on arXiV or personal
+      websites." Bar: "cannot have been published previously in any other journal". No page names Zenodo or
+      Figshare.
+    anonymised_copy_with_public_version: n/a
+    # "some papers may take a long time to review"; no figure is published.
+    first_decision_time: not read
+    next_deadline: none published  # continuous submission; the venue publishes no deadline
+    indexing: not read
+    # The submission's title page must contain the corresponding author's "complete name, post and e-mail address",
+    # so review is not double-blind; reviewer anonymity is not stated.
+    blind: not read
+    proof:
+      peer_review:
+        url: https://jmlr.org/author-info.html
+        captured_at: "2026-12-17T02:13:48Z"
+        file: evidence/jmlr/peer_review-2026-12-17.html
+        sha256: de4f2e6dee40e595e0307ab1ff40a11554ab51be6ce12f4a625f04fdf97e3924
+      editorial_board:
+        url: https://jmlr.org/editorial-board.html
+        captured_at: "2026-12-17T02:13:48Z"
+        file: evidence/jmlr/editorial_board-2026-12-17.html
+        sha256: 276fcaf70e4fb3a49a684d8a05e935be051ddb16dc06ba6633eff448134ed41e
+
+excluded:
+  # Re-read 2026-12-17, failed T3.6
+  - name: PeerJ Computer Science
+    reason: >-
+      T3.6: prior_publication not read. peerj.com/about/policies-and-procedures/cs (redirects to
+      /journals/cs/policies/), /journals/cs/author-instructions/ and /pricing answer HTTP 200 but are JavaScript
+      shells with no policy text in the raw HTML, so no preprint, fee or review-model wording could be read.
+  - name: Bioinformatics Advances
+    reason: >-
+      T3.6: prior_publication not read. Every academic.oup.com/bioinformaticsadvances page tried (home,
+      editorial-board, general-instructions, about) answered HTTP 403 with a Cloudflare "Just a moment..."
+      challenge.
+  # Carried from research q1 F3 (2026-12-15)
+  - name: ACL 2027 via ACL Rolling Review
+    reason: >-
+      Structural (F3): ARR guarantees review only to submissions that "bring a qualified service contributor",
+      which a single author with no prior CL papers cannot supply.
+  - name: ReScience C
+    reason: "Scope (F3): replications of others' work only; \"you cannot submit the replication of your own research\"."
+  - name: DMLR (Journal of Data-centric Machine Learning Research)
+    reason: "Scope (F3): data-centric ML; the paper is not a data or dataset contribution."
+  - name: ICLR 2027 main track
+    reason: "Deadline passed (F3): \"Paper deadline Sep 25, 2026 AOE\"."
+  - name: COLM 2027, AutoML 2027, MLCB 2027, NeurIPS 2027, Insights-from-Negative-Results 2027
+    reason: "No 2027 call found on 2026-12-15 (F3, search only); no deadline claimed."
+  - name: Registered Report tracks (PLOS ONE RR, RSOS RR)
+    reason: "Format mismatch (F3): Stage-1 review precedes results, and this study's results already exist."
+
+# The author named no venue on K1; "potentially other with free to small fee (20 usd acceptable)" names a fee cap,
+# not a venue (approvals row 14).
+recommended_by_author: []
+
+# K1, card f4318c33 on CONA-146 (approvals row 14): TMLR. No second venue in parallel; an author fee above
+# USD 20 is not paid.
+chosen:
+  slug: tmlr
+  approvals_row: 14
+  date: 2026-12-17
+
+# K1, same card (approvals row 15): version 0.6.4 is archived after submission. The submitted PDF, supplement
+# and code link stay anonymous and do not cite the Zenodo record or the repository.
+archive_timing: after
+
+history: []

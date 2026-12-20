@@ -1,0 +1,90 @@
+\documentclass[10pt,a4paper]{article}
+
+% ---- Packages (every one in scripts/arxiv_package.py's vouched set) ----
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+% hyphens: a long path (\ledger) may break after a hyphen as well as a slash (HACA-524).
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\setlength{\emergencystretch}{1.5em}
+
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black,
+            urlcolor=blue!50!black}
+
+% ---- Labelling macros ----
+% \unratified{...}: the in-place label every unratified finding carries where a reader meets it
+% (principal, 2026-11-04; lung approvals rows 104 and 110). chipsim.paper.checks.check_labels
+% refuses a section that cites an unratified ledger without one in its heading or first sentence.
+\newcommand{\unratified}[1]{\textbf{[Unratified: #1]}}
+% \ledger{slug}: a staged findings ledger, cited by its repository path. Typeset by \nolinkurl so
+% the path breaks after a slash or hyphen rather than running past the margin (HACA-524).
+\newcommand{\ledger}[1]{\nolinkurl{workstreams/lung-on-chipsim/findings-staging/#1.md}}
+
+% ---- Result values ----
+% Every count is a macro generated from tracked files by `python -m chipsim.paper generate`
+% (sections/generated_claims.tex, from data/claims.json). No number in the results is typed by
+% hand; `python -m chipsim.paper check` refuses one that is.
+\input{sections/generated_claims}
+
+% ---- Title ----
+\title{A Pre-registered Grouping Variable the Literature Could Not Populate:\\
+       P-glycoprotein Substrate Status over an Inhaled-Drug Roster,\\
+       and a Method in Which No Coding Agent Authors a Biological Value}
+\hypersetup{pdftitle={A Pre-registered Grouping Variable the Literature Could Not Populate:
+  P-glycoprotein Substrate Status over an Inhaled-Drug Roster}}
+
+\author{Mang-yin Mo\\ ORCID: 0009-0009-5233-3142}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.9\linewidth}{\small\textbf{Ratification status.} This manuscript is a draft. Its
+text was drafted by a coding agent and is unratified until the author of record ratifies it.
+Every count is generated from tracked, ratified files; findings drawn from unratified ledgers are
+labelled in place.}}
+\end{center}
+
+\begin{abstract}
+We pre-registered P-glycoprotein (P-gp) substrate status as the grouping variable for a
+lung-on-chip transport study of an inhaled-drug roster, and asked whether the published literature
+could populate it. It could not. Searching every roster compound, the literature supported a
+substrate verdict for a few compounds, a non-substrate verdict for none, and left the rest
+unknown, so one contrast group was empty and the variable was reported unpopulated rather than
+swapped. Reading the FDA review documents as a second named source settles further rows and
+populates both groups; every regulatory determination, however, rests on Caco-2 or transfected
+cells, which are intestinal or engineered rather than lung tissue. We report both results side by
+side. The paper is also a method: no coding agent authors a biological value, every value carries
+its provenance class, grouping variables and stopping rules are fixed before the data are read,
+and every number in this manuscript is derived from tracked files at build time and checked
+against them. An audit of the roster's own citations finds that only a minority rest on measured
+target-site exposure. No simulation, fit or evaluation was run; the claim concerns the literature,
+the FDA review documents and the method, not lung P-gp biology.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/method}
+\input{sections/application}
+\input{sections/results}
+\input{sections/audit}
+\input{sections/exploratory}
+\input{sections/limitations}
+\input{sections/availability}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

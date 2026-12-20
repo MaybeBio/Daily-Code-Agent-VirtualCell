@@ -1,0 +1,67 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+        os: [ubuntu-latest]
+        include:
+          - python: "3.15"
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    env:
+      MPLBACKEND: Agg
+      LAMIN_SETTINGS_DIR: ${{ github.workspace }}/.test-lamin
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install HDF5 headers for h5py
+        if: matrix.python == '3.15'
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get update
+            sudo apt-get install -y libhdf5-dev pkg-config
+          else
+            brew install hdf5 pkgconf
+            echo "HDF5_DIR=$(brew --prefix hdf5)" >> "$GITHUB_ENV"
+          fi
+      - name: Use CPU PyTorch on Linux
+        if: runner.os == 'Linux'
+        run: echo "UV_TORCH_BACKEND=cpu" >> "$GITHUB_ENV"
+      - name: Build and install the wheel
+        run: |
+          uv lock --check
+          uv build
+          uv venv
+          uv pip install dist/*.whl
+          uv pip check
+          .venv/bin/scprint2 --help
+      - name: Test installed code outside the checkout
+        run: |
+          uv pip install "$(echo dist/*.whl)[test]" ruff
+          uv pip check
+          .venv/bin/ruff check scprint2 tests
+          mkdir -p "$RUNNER_TEMP/suite/scripts" "$RUNNER_TEMP/suite/tools"
+          cp -R tests op_scib.py "$RUNNER_TEMP/suite/"
+          cp tools/clean_notebooks.py "$RUNNER_TEMP/suite/tools/"
+          cp scripts/op_classification_output.py "$RUNNER_TEMP/suite/scripts/"
+          cd "$RUNNER_TEMP/suite"
+          "$GITHUB_WORKSPACE/.venv/bin/python" -m pytest -ra --cov=scprint2 --cov-report=xml tests
+      - uses: codecov/codecov-action@v5
+        if: matrix.python == '3.15' && runner.os == 'Linux'
+        with:
+          files: ${{ runner.temp }}/suite/coverage.xml
+          token: ${{ secrets.CODECOV_TOKEN }}

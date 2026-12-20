@@ -1,0 +1,25 @@
+id: explicit-mechanistic-operators-virtual-cells
+kind: resource
+type: perspective
+title: 'Explicit Mechanistic Operators in Predictive Virtual Cells: Evidence, Failure Modes, and a Minimum
+  Falsification Framework for Single-Cell Perturbation Prediction'
+year: 2026
+venue: Cells
+tags:
+- virtual-cell
+- perturbation
+- scrna-seq
+key: Perspective asking whether building known biochemical rules into a virtual cell improves out-of-distribution
+  perturbation prediction over matched controls, with a proposed falsification protocol.
+links:
+  paper: https://doi.org/10.3390/cells15181711
+findings: No study so far isolates the value of a biologically specified operator against capacity-matched
+  and rewired controls under one locked evaluation.
+citation: 'Stańczak, Mikołaj, and Sarfaraz K. Niazi. "Explicit Mechanistic Operators in Predictive Virtual
+  Cells: Evidence, Failure Modes, and a Minimum Falsification Framework for Single-Cell Perturbation Prediction."
+  Cells 15, no. 18 (2026): 1711.'
+added: '2026-11-27'
+sources:
+- https://doi.org/10.3390/cells15181711
+review_basis: abstract
+reviewed: false

@@ -4,14 +4,10 @@
 Three templates: ``instruction``, the prompt of the benchmark's OpenRouter wrapper; ``c2s``, the
 prompt of the C2S-Scale wrapper; ``marker_genes``, one prompt per cluster. All three are read
 from the benchmark's prompt files (models/<method>/prompt.txt), with a slot for the context
-phrase added. A mode (``modes`` in
-config.yml) sets whether a prompt lists the candidate cell types, names tissue and species, and
-holds the genes. Without tissue and species, the instruction and c2s prompts use the wrappers'
-templates without the list (M1) and with it (M2). The instruction prompts differ from those of
-the benchmark's OpenRouter wrapper in two details: they end with a line break, and the order of
-the listed types is drawn per cell from the sorted types, where the wrapper draws it from the
-order in which the types occur in the test set. The c2s template names the organism already, so
-tissue and species add only the tissue there.
+phrase added. A mode (``modes`` in config.yml) sets whether a prompt lists the candidate cell
+types, names tissue and species, and holds the genes. The instruction prompts end with a line
+break, unlike the wrapper's. The c2s template names the organism already, so tissue and species
+add only the tissue there.
 
     python src/prompts.py    # self-test
 """
@@ -83,9 +79,8 @@ def _offer_uncertain(body, mode):
 def candidate_list(labels, rng):
     """The candidate cell types for one cell, in an order drawn from ``rng``.
 
-    The benchmark's OpenRouter wrapper also draws a new order for every cell, but starts from the
-    order in which the types occur in the test set, so the orders differ from these. ``.tolist()``
-    returns plain strings; numpy string scalars would appear as ``np.str_('...')`` in the prompt.
+    The benchmark's OpenRouter wrapper starts from the order in which the types occur in the test
+    set, so its orders differ from these.
     """
     return rng.permutation(list(labels)).tolist()
 
@@ -111,11 +106,7 @@ def render_candidates(template, labels):
 
 
 def short_tissue(tissue):
-    """The tissue up to its first parenthesis or colon: 'retina (fetal)' becomes 'retina'.
-
-    The tissues in the dataset YAMLs range from 8 to 159 characters; the head noun keeps the
-    inserted phrase about equally short for every dataset.
-    """
+    """The tissue up to its first parenthesis or colon: 'retina (fetal)' becomes 'retina'."""
     if not tissue:
         return ""
     head = str(tissue).split("(")[0].split(":")[0]
@@ -158,7 +149,7 @@ def build_prompt(template, mode, *, num_genes=None, cell_sentence=None, unique_c
     if template == "marker_genes":
         if not mode.get("genes"):
             raise ValueError("the cluster arm has no meaning without its marker genes: a cluster "
-                             "prompt is nothing but the gene list, so mode M5 does not apply")
+                             "prompt is nothing but the gene list, so a mode without genes does not apply")
         body = MARKER_WITH_TYPES if mode.get("cell_types") else MARKER_NO_TYPES
         return _offer_uncertain(body, mode).format(
             num_genes=num_genes, marker_genes=", ".join(marker_genes),
@@ -269,9 +260,9 @@ def _self_test():
             assert bad not in text, f"space before punctuation in {tmpl} {mode}:\n{text}"
 
     # The marker template refuses a mode without genes.
-    m5 = {"cell_types": True, "tissue_species": True, "genes": False}
+    no_genes = {"cell_types": True, "tissue_species": True, "genes": False}
     try:
-        build_prompt("marker_genes", m5, num_genes=25, marker_genes=["A"])
+        build_prompt("marker_genes", no_genes, num_genes=25, marker_genes=["A"])
     except ValueError:
         pass
     else:

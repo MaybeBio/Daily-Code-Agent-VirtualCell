@@ -1,0 +1,36 @@
+# Transwell barrier geometry for the transport sandbox (R4).
+#
+# Every value declares its provenance. These are apparatus numbers, not
+# biological measurements, but a reader uses them to interpret a transport
+# curve, so they get the same treatment: say where the number came from.
+#
+# All three below are ASSUMED, with stated widths. They are conventional
+# stand-ins for a 12-well Transwell format, chosen so the sandbox is runnable
+# out of the box. They are NOT taken from a specific protocol, and nothing in
+# the POC's findings depends on their exact values -- the sandbox is a
+# demonstration of the surrogate's dynamics, and a different geometry rescales
+# the time axis without changing the comparison between arms.
+#
+# If this POC ever makes a quantitative claim about a real plate, replace these
+# with `cited` entries from that plate's protocol.
+
+area_cm2:
+  value: 1.12
+  provenance:
+    kind: assumed
+    source: "A&D D-3 / configs/barrier.yaml — conventional 12-well Transwell insert area"
+    width: "order of magnitude; typical inserts span roughly 0.3-4.7 cm2"
+
+volume_apical_ml:
+  value: 0.5
+  provenance:
+    kind: assumed
+    source: "A&D D-3 / configs/barrier.yaml — conventional apical working volume"
+    width: "factor of ~2; typical apical volumes span roughly 0.2-1.0 mL"
+
+volume_basolateral_ml:
+  value: 1.5
+  provenance:
+    kind: assumed
+    source: "A&D D-3 / configs/barrier.yaml — conventional basolateral working volume"
+    width: "factor of ~2; typical basolateral volumes span roughly 0.6-2.6 mL"

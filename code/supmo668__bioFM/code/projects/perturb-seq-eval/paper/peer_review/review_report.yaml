@@ -1,0 +1,1002 @@
+# R1 review report (C1). Findings and their R2 status; rendered to review_report.md by scripts/peer_review/render.py.
+# Status stays open until phase 3 (R2). A finding whose fix needs a new experiment or a locked change goes
+# out_of_scope with a ticket (opened by the CTO, PLAN 2.1); locked generator wording is not_changed.
+manuscript:
+  version: 0.6.3
+  tag: v0.6.3
+  doi: 10.5281/zenodo.24519260
+  title: Does Multi-Agent Confidence Predict Task Difficulty, or Only React to It? A Pre-registered Test on Perturb-seq
+method: Five fresh reviewer agents, one per section, each read only the v0.6.3 manuscript, pre-registration, artifacts
+  and run configs (git archive of tag v0.6.3), then one verifier agent checked every finding against that source,
+  re-computed each number, merged duplicates (44 to 40) and corrected severities. Run 2026-12-17 (CONA-168).
+independence: No reviewer or the verifier wrote the manuscript or read docs/REVIEWER_CRITIQUE.md, docs/, workstreams/
+  or git history; the critique (which reviews the retracted v0.4.1 line) was read only after the verified findings
+  were written, to mark repeats (repeat_of).
+sections:
+- findings_support
+- statistics
+- limits
+- references
+- language
+findings:
+- id: F01
+  section: findings_support
+  location: paper/paper.tex abstract l.111-113 ('The point estimates for Agent Confidence Entropy run against the
+    pre-registered direction in both screens; this observation is exploratory and supports no claim.')
+  severity: minor
+  finding: The abstract calls the negative-direction ACE_norm result "exploratory," but the two ACE_norm tests are
+    pre-registered within-dataset tests of H4 (one per screen). Their negative sign and their failure to meet the
+    one-sided rho>0.5 criterion are pre-registered outcomes; only a DIRECTIONAL claim about the negative sign is
+    post hoc. results.tex l.267-281 states this precisely ("Any reading of the negative sign is exploratory and
+    post hoc"), so the abstract's compression mislabels a pre-registered test result.
+  proposed_fix: 'Reword to match results.tex l.267-281: the two ACE_norm tests are pre-registered, have negative
+    point estimates, fail the one-sided criterion; any interpretation of that direction is exploratory.'
+  status: fixed
+  change_ids:
+  - CH20
+  needs_new_experiment_or_locked_change: false
+  verdict: partly
+  verifier_note: Confirmed the quoted abstract text and that summary.json preregistered.H4.all_six carries both
+    ace_norm rows (adamson rho -0.6281 n=21, norman rho -0.3760 n=20), i.e. ACE is a pre-registered H4 component,
+    matching macros resHFourAdaAceRho=-0.628 / resHFourNorAceRho=-0.376. The abstract word "observation" can be
+    read as the directional reading (which IS exploratory), so the defect is a real imprecision rather than a flat
+    contradiction; severity minor is correct.
+- id: F02
+  section: statistics
+  location: paper/paper.tex abstract l.106-107 ('stated confidence falling further where a larger error was shown');
+    Discussion l.613-614 ('agents lower their stated confidence more where a larger measured error was put in front
+    of them'); results.tex l.259-263 and l.400-401; and the named-feature prose 'drop'/'confidence-drop'/'convergence'
+    (paper.tex l.97-99, l.589-599, l.873-875)
+  severity: major
+  finding: The text reads the passing 1-DeltaC feature as confidence "falling"/"dropping," but in the run confidence
+    mostly ROSE. summary.json H5 standardise_mean.one_minus_delta_c = 0.9232, so mean DeltaC over Adamson = +0.077;
+    per-task (median of 3 seeds) DeltaC is positive for 16/21 Adamson and 10/20 Norman tasks; the Validator rose
+    by +0.302 (Adamson) / +0.279 (Norman). High 1-DeltaC mostly means confidence rose LESS, not that it fell. "Convergence"/"lack
+    of convergence" also misnames the feature, as the Validator's jump shows. The ranking claim itself holds (higher-error
+    tasks show a smaller rise/larger fall), but the word "falling further" mischaracterises the trend.
+  proposed_fix: Replace "falling further"/"drop in confidence" with "a smaller rise, or a fall, in mean confidence
+    on tasks where a larger error was shown"; report mean DeltaC per screen and the count of tasks with DeltaC<0;
+    use one consistent name (1-DeltaC) and drop "convergence"/"lack of convergence".
+  status: fixed
+  change_ids:
+  - CH21
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: 'Recomputed from lifecycle_runs.jsonl (task value = median over 3 seeds, LLM steps): DeltaC>0 for
+    16/21 Adamson and 10/20 Norman; mean(1-DeltaC)=0.9232 => mean DeltaC=+0.077 (matches summary.json / resHFiveStdMeanDc).
+    Validator ConfChange +0.302 Ada / +0.279 Nor matches generated_exploratory.tex. Quoted phrases present at all
+    cited locations. The two reviewers hit the same defect from different angles (statistics: number; language:
+    naming), merged here.'
+  merged_from:
+  - statistics#1
+  - language#3
+- id: F03
+  section: statistics
+  location: paper/paper.tex abstract l.102-105; Introduction l.152-153; Conclusion l.889-890; Discussion; results.tex
+    l.383 heading 'Before feedback, mean confidence does not rank tasks'
+  severity: minor
+  finding: The flat phrase "mean confidence ... does not rank tasks by error" treats a non-significant result as
+    evidence of no association. generated_exploratory.tex gives Adamson rho=0.003 CI [-0.462,0.482] n=21 and Norman
+    rho=0.214 CI [-0.219,0.589] n=20; both intervals admit moderate associations and the Norman upper bound exceeds
+    the 0.5 H4 criterion. The round-0 predictor barely varies (SD 0.030 Adamson, 0.012 Norman), so the rank test
+    has heavy ties and little power. No power/equivalence analysis supports "does not".
+  proposed_fix: Use "shows no detectable rank association (intervals [-0.46,0.48] and [-0.22,0.59]); round-0 confidence
+    hardly varies across tasks, so this cannot exclude a moderate association" in the abstract, intro, conclusion
+    and the subsection heading.
+  status: fixed
+  change_ids:
+  - CH22
+  needs_new_experiment_or_locked_change: false
+  verdict: partly
+  verifier_note: 'Numbers confirmed: rho 0.003/0.214 and CIs match generated_exploratory.tex; recomputed round-0
+    SD 0.0288 (Ada) / 0.0114 (Nor), and distinct round-0 task values 14/21 and 11/20 (heavy ties). The defect (strong-form
+    "does not rank") is real in the summary locations, but results.tex l.383-388 ALREADY states "no detectable rank
+    association," "hardly varies," gives the SDs, and both abstract CIs are reported as "including zero" -- so the
+    overstatement is wording, largely self-corrected in the body. Downgraded major->minor.'
+- id: F04
+  section: statistics
+  location: paper/sections/results.tex subsec sec:tdi-real l.267-281 and subsec:h5 l.283-302; paper/paper.tex l.296-302,
+    l.593; paper/paper.tex sec:limits 'Sample size and the sign of confidence entropy' l.698-707; summary.json preregistered.H4/H5
+  severity: major
+  finding: The simplex ACE_norm feature still sits in a near-degenerate band (Adamson mean 0.9962, SD 0.0046; observed
+    task range ~0.980-0.9997 with 19 distinct values in 21 tasks, 15 in 20 Norman tasks), so the pre-registration's
+    A2-10 fix (ace_d with "full range [0,1]") did not remove the band problem in practice. H5 standardises this
+    near-constant feature (divides by 0.0046) and gives it the largest fitted weight (-1.53 vs -0.29 for 1-DeltaC),
+    so the index and its Spearman ranks are driven by sub-0.01 differences in a near-ceiling evenness index. The
+    paper reports the ACE mean and SD but not the observed range, distinct-value or tie counts; the limits paragraph
+    attributes the uninterpretable sign to sample size, not to near-constancy.
+  proposed_fix: Report the observed ACE_norm range, distinct-value and tie counts per screen; state that the simplex
+    range was ~0.02 here so the band problem A2-10 addressed persisted, that the H5 index is dominated by this feature,
+    and (limits) that the near-constancy, not just n, is why the sign carries no information and why TDI_lifecycle
+    reparametrises 1-DeltaC.
+  status: out_of_scope
+  ticket: CONA-172
+  needs_new_experiment_or_locked_change: true
+  verdict: confirmed
+  verifier_note: 'Recomputed simplex ACE final-round (median over seeds): Adamson range 0.9804-0.9997, 19 distinct
+    of 21; Norman 0.9869-0.9994, 15 distinct of 20. summary.json H5 standardise_sd.ace_norm=0.0046, standardise_mean=0.9962,
+    weights -1.53/-0.29 (resHFiveWAce/WDc). PREREGISTRATION.md A2-10 (l.466+) sets ACE=ace_d on [0,1]. results.tex
+    l.272-273 gives only sd/mean, no range/ties. Locked flag set true: reporting the new range/tie numbers requires
+    regenerating macros via fill_v060_numbers.py. Merged with the limits reviewer''s same-fact finding (ACE near-degenerate).'
+  merged_from:
+  - statistics#3
+  - limits#5
+- id: F05
+  section: statistics
+  location: paper/sections/results.tex subsec:h5 l.285-302; summary.json preregistered.H5
+  severity: major
+  finding: The H5 ridge target is raw per-task lifecycle MSD, and one Adamson task dominates its scale. SPI1 has
+    a median final MSD of 7.856; every other Adamson task is <=1.004 and 18/21 are below 0.2 (the trainer-side H1
+    max of 7.821 is the same task). SPI1 also has the lowest ACE (0.980) and the largest 1-DeltaC of its screen,
+    so with n_fit=21 and squared-error loss on unscaled MSD the fitted weights (-1.53,-0.29) and the noted 1-DeltaC
+    sign reversal may be set by this single high-leverage point. The paper says only that "the individual weights
+    should not be interpreted" and does not disclose the leverage.
+  proposed_fix: State that the target is untransformed MSD and that SPI1 (MSD ~7.9) is ~8x the next largest, so
+    the fit may be dominated by it; optionally add a labelled exploratory leave-SPI1-out or rank-target refit that
+    re-decides nothing.
+  status: out_of_scope
+  ticket: CONA-173
+  needs_new_experiment_or_locked_change: true
+  verdict: confirmed
+  verifier_note: 'Recomputed: Adamson per-task median final MSD sorted = SPI1 7.856, next 1.004, then 0.445; 18/21
+    below 0.2. SPI1 is simultaneously max-MSD, min-ACE (0.980) and max 1-DeltaC (1.156). Trainer-side per-task min
+    MSD max = SPI1 7.821 (= resHOneMax). H5 target is lifecycle MSD per results.tex l.287. Locked flag true: stating
+    the SPI1 figure needs a new macro and the refit is a new analysis.'
+- id: F06
+  section: statistics
+  location: paper/sections/results.tex Table tab:headline-msd and subsec h12; paper/paper.tex sec:limits 'Point-estimate
+    criteria' l.687-696
+  severity: minor
+  finding: H2 is reported "supported (median 0.184)" but its bootstrap CI [0.092,0.395] contains the 0.30 criterion
+    and 45% of Norman tasks lie above it. The paper adds an "interval spans the criterion" caveat for H4 (l.253-257)
+    and H5 but not for H2, where the same situation holds, and the limits paragraph on intervals lists only the
+    ranking and transfer tests.
+  proposed_fix: Add after Table tab:headline-msd that the Norman interval [0.092,0.395] contains 0.30 (met on the
+    point estimate, as pre-registered); add H2 to the limitations sentence on intervals.
+  status: fixed
+  change_ids:
+  - CH12
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: summary.json H2 ci_low 0.0922, ci_high 0.3948 (brackets 0.30), fraction_over_gate 0.45; matches
+    resHTwoCILo/Hi/FracOver and resHTwoMedian 0.184. Recomputed Norman per-task trainer min-MSD median 0.1842, frac
+    over 0.30 = 0.45. The H4/H5 "interval spans criterion" caveats exist (l.253-257, l.296); no equivalent for H2.
+    CI macros already exist, so the fix is prose.
+- id: F07
+  section: statistics
+  location: paper/sections/results.tex sec:tdi-real, para 'Estimator' l.210-216; PREREGISTRATION.md H4 multiplicity
+    table l.201-204
+  severity: minor
+  finding: Results quotes the whole-gate null false-positive range (2.35%-5.84%) but not the pre-registered per-test
+    null rates (1.07% at n=21, 1.32% at n=20), nor that these null rates assume tasks are exchangeable with no feedback.
+    Given the disclosed feedback path, the permutation null is not the data-generating alternative to the observed
+    pass.
+  proposed_fix: Add the per-test rates (1.07%, 1.32%) beside the gate range and the clause that they are computed
+    under a permutation null treating tasks as exchangeable and not modelling the error feedback.
+  status: fixed
+  change_ids:
+  - CH13
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: PREREGISTRATION.md l.201-204 gives exactly p=1.32% (n=20) and p=1.07% (n=21); results.tex l.213-214
+    quotes 2.35/4.71/5.84% but omits the per-test rates. The exchangeability-vs-feedback point is sound (feedback
+    is disclosed in experimental_setup.tex l.140-164). Minor; fix is prose (figures already exist in the prereg).
+- id: F08
+  section: statistics
+  location: paper/sections/results.tex subsec h3 l.159-180
+  severity: minor
+  finding: The Miller-Madow correction and plug-in entropy treat the 369 Architect steps as M=369 independent draws,
+    but they come from 123 runs x 3 rounds over 41 tasks with later rounds conditioning on earlier ones, so the
+    effective sample size is far below 369. The near-zero bias (0.859 vs 0.862) and the "not applicable" call (smallest
+    breakdown M=369) overstate precision; no interval is given for H3.
+  proposed_fix: State that steps are clustered within runs/tasks, that M=369 overstates the independent-pick count,
+    and that no interval is reported for the entropy (optionally give the 41-task cluster count).
+  status: fixed
+  change_ids:
+  - CH14
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: 123 lifecycle runs x 3 rounds = 369 Architect steps = resHThreeNSteps/NCounted; resHThreeEntropy
+    0.859, MillerMadowNats 0.862, resHThreeSmallestBreakdownN 369. 41 tasks. The clustering/effective-n argument
+    is methodologically valid; the stated precision is a genuine (minor) overstatement.
+- id: F09
+  section: limits
+  location: paper/paper.tex sec:limits l.642-729; also paper.tex Contribution 1 l.159-171, abstract l.75-76 and
+    l.163-165; sections/experimental_setup.tex l.206-209; results.tex l.186-188
+  severity: major
+  finding: The paper's generality claims outrun what was tested. Contribution 1 formalises the index as "applicable
+    to any system built on rounds of proposal, critique and voting" and lists CSD and WFR as observables, yet the
+    testbed records no inter-agent critiques and no winner, so CSD, WFR and the four-term TDI of Eq.(eq:tdi) cannot
+    be computed and were never evaluated. The dedicated Threats-to-Validity section never states that only the confidence-derived
+    features were tested, so the construct's generality to genuine propose-critique-vote systems is untested but
+    claimed.
+  proposed_fix: Soften Contribution 1 to "defined for any system ..." / "the critique and winner metrics are defined
+    but not computable on this testbed," and add a sec:limits paragraph stating that this testbed supplies no critique
+    matrix and no winner, so CSD, WFR and the four-term TDI were never evaluated and the generalisation is a specification,
+    not an evaluated result.
+  status: fixed
+  change_ids:
+  - CH15
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: Confirmed CSD/WFR/4-term TDI not computed (experimental_setup.tex l.206-207; results.tex l.186-188,
+    Table tab:tdi-real last row; abstract l.75-76). Contribution 1 l.159-160 does claim "applicable to any system
+    built on rounds of proposal, critique and voting" and l.163 tests "confidences and critiques." The limitation
+    is disclosed in abstract/setup/discussion but absent from sec:limits, and the Contribution-1 generality wording
+    is a real overclaim. Two reviewers (limits, language) flagged the same defect at different spots; merged. Fix
+    is prose.
+  merged_from:
+  - limits#1
+  - language#14
+- id: F10
+  section: limits
+  location: paper/paper.tex sec:limits l.642-729 (no such paragraph); sections/experimental_setup.tex 'Large language
+    model condition' l.166-201 and l.133-136
+  severity: major
+  finding: No limitation addresses training-data contamination / LLM memorisation. Both screens (Adamson 2016, Norman
+    2019) are long-published and widely cited, the agents are frozen Claude models whose pretraining plausibly contains
+    these datasets and the biology of the named target genes, and the Literature role emits expected up/down-regulated
+    genes from model knowledge. If stated confidence reflects memorised familiarity rather than genuine difficulty
+    assessment, the round-0 confidence interpretation and the reactive reading are both confounded. A referee for
+    an LLM-agent paper would require this threat.
+  proposed_fix: 'Add a ''pretraining familiarity / dataset contamination'' limitation: the agents may have seen
+    these screens or genes in pretraining, the stated confidences and Literature gene lists may reflect memorised
+    priors, and the design does not control for this (no held-out or renamed perturbations).'
+  status: fixed
+  change_ids:
+  - CH16
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: sec:limits paragraphs enumerated (backbone scope, oracle, eval genes, single model family, shown-error,
+    point-estimate, sample size, cell-line, config space, probe, no reward model) -- none covers memorisation/contamination.
+    The Literature role emitting model-knowledge gene lists is confirmed at experimental_setup.tex l.133-136. A
+    legitimate, un-stated threat for this design. Fix is prose.
+- id: F11
+  section: limits
+  location: paper/paper.tex sec:limits 'Point-estimate criteria, no power analysis, one sweep' l.687-696 and 'Sample
+    size ...' l.698-707; results.tex 'Estimator' l.205-216
+  severity: minor
+  finding: The uncertainty caveat is incomplete about LLM nondeterminism. Per-task features are seed-medians (results.tex
+    l.205-206) and the bootstrap resamples only tasks (l.209), so the 95% CIs capture between-task variance alone
+    and do not propagate the run-to-run variance of a non-seeded LLM (Haiku temp 0.3; Sonnet API defaults). The
+    limitation stops at "no replicate sweep" and never states that the CIs omit this component.
+  proposed_fix: State that per-task features are seed-medians and the CIs reflect only between-task variability,
+    not LLM-sampling variance; that with unseeded sampling and one sweep the run-to-run variance of every rho is
+    unknown; and that replicate sweeps would be needed to bound it.
+  status: fixed
+  change_ids:
+  - CH17
+  needs_new_experiment_or_locked_change: false
+  verdict: partly
+  verifier_note: 'Confirmed the mechanics: seed-median per task (results.tex l.205-206, l.345), bootstrap over tasks
+    (l.209, l.346), temp 0.3 Haiku / API defaults Sonnet (resTemperatureHaiku, resSamplingSonnet), "LLM sampling
+    is not seeded ... single sweep ... no replicate sweep" (l.693). The statistical point is correct, but it extends
+    an already-disclosed nondeterminism+single-sweep caveat, so it is a precision addition rather than a missing
+    threat; downgraded major->minor.'
+  repeat_of: 'docs/REVIEWER_CRITIQUE.md MC1 (v0.4.1: no seed-level uncertainty on headline numbers); here narrower:
+    the bootstrap omits run-to-run LLM variance'
+- id: F12
+  section: limits
+  location: paper/paper.tex sec:limits 'The passing feature is conditioned on a shown error' l.671-685; sections/experimental_setup.tex
+    l.149-154
+  severity: minor
+  finding: The limits enumeration of what the later-round prompts carry omits the 'constant placeholder value labelled
+    as a foundation-model cosine, which is not computed' that experimental_setup.tex l.152-153 includes in that
+    same rationale. Agents were shown a value labelled as a meaningful similarity that is a constant placeholder;
+    it belongs in the threat enumeration.
+  proposed_fix: Add the constant placeholder 'foundation-model cosine' to the list of fed-in quantities and note
+    that a constant labelled as an informative signal is a further uncontrolled element of the later-round prompts.
+  status: fixed
+  change_ids:
+  - CH18
+  needs_new_experiment_or_locked_change: false
+  verdict: partly
+  verifier_note: 'Confirmed the omission: experimental_setup.tex l.152-153 lists the placeholder cosine among the
+    rationale fields; sec:limits l.677-679 lists the rationale but not the cosine. However, because the value is
+    constant across all tasks and rounds it cannot differentially bias a cross-task rank correlation, so its weight
+    as a threat is low. Real but overstated as an "influence on stated confidence"; severity minor stands, verdict
+    partly.'
+- id: F13
+  section: limits
+  location: paper/paper.tex sec:limits 'Cell-line and dataset scope' l.709-712; results.tex subsec:h5 l.283-302
+  severity: minor
+  finding: Cross-dataset generalisation rests on a single transfer fit in one direction (weights fitted on Adamson,
+    applied to Norman) between the only two datasets, both K562. The reverse direction is neither pre-registered
+    nor reported. The limits note the K562 scope and the one-fit CI but do not flag the single-direction, two-screen
+    nature of the transfer test.
+  proposed_fix: Note that transfer was evaluated in a single direction between two K562 screens only, with no reverse-direction
+    or additional-screen transfer, so dataset generalisation cannot be established.
+  status: fixed
+  change_ids:
+  - CH19
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: results.tex l.285-288 confirms the fit is Adamson->Norman only ("no Norman value enters the fit");
+    no reverse fit anywhere. Both datasets K562 (abstract l.79, scope l.201). Valid scope caveat; fix is prose.
+  repeat_of: 'docs/REVIEWER_CRITIQUE.md MC4 (v0.4.1: too few real tasks for the real-data claim); here: one transfer
+    fit in one direction'
+- id: F14
+  section: references
+  location: paper/references.bib key norman2019perturbseq (cited paper.tex l.81, l.158, l.252; experimental_setup.tex
+    l.16)
+  severity: major
+  finding: 'The entry for one of the two primary datasets has the wrong journal, volume, pages and DOI: it gives
+    Cell 179(7):1541-1554, doi 10.1016/j.cell.2019.05.031, which resolves to Stuart et al. ''Comprehensive Integration
+    of Single-Cell Data'' (the Seurat v3 paper), a different paper. Norman et al. was published in Science 365(6455):786-793
+    (2019), doi 10.1126/science.aax4438. The bib''s title and authors are right; the venue and DOI are wrong.'
+  proposed_fix: Replace with journal=Science, volume=365, number=6455, pages=786--793, year=2019, doi=10.1126/science.aax4438.
+  status: fixed
+  change_ids:
+  - CH01
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: 'Crossref: 10.1016/j.cell.2019.05.031 => ''Comprehensive Integration of Single-Cell Data'', Cell
+    177(7):1888-1902 (NB the bib even has the volume wrong vs that paper, 179 vs 177). 10.1126/science.aax4438 =>
+    ''Exploring genetic interaction manifolds ...'', Science 365(6455):786-793. The bad metadata appears only in
+    references.bib (grep of PREREGISTRATION.md, README, configs/runs, provenance.json found none). Severity downgraded
+    blocking->major: a mis-resolved DOI is a correctable reference error a referee would require fixed, not a venue
+    desk-reject and not a claim about the recorded run.'
+- id: F15
+  section: references
+  location: paper.tex l.132-134 (Introduction), key muennighoff2025s1
+  severity: major
+  finding: The text attributes "internal chain-of-thought trained via reinforcement learning~\citep{deepseek2025r1,
+    muennighoff2025s1}" -- fits DeepSeek-R1 but not s1 (arXiv:2501.19393), which is supervised fine-tuning on ~1,000
+    reasoning traces plus budget forcing at decoding, not RL. The method is wrongly attributed.
+  proposed_fix: Rewrite to credit RL to DeepSeek-R1 only and describe s1 as distilled by supervised fine-tuning
+    with budget forcing.
+  status: fixed
+  change_ids:
+  - CH02
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: 'arXiv 2501.19393 title ''s1: Simple test-time scaling'' (Muennighoff et al.) confirmed; s1''s
+    method (SFT on a 1k-trace set + budget forcing, no RL) is correctly described by the reviewer. The l.217 grouping
+    under ''internal'' is the same claim but the misattribution to RL at l.133-134 is real. Major.'
+- id: F16
+  section: references
+  location: paper.tex l.137-141 (Introduction) and l.227-228 (Related work), key chen2025cellforge (arXiv:2508.02276)
+  severity: major
+  finding: CellForge is mischaracterised. (a) l.228 says it 'applies this pattern specifically to single-cell experimental
+    design'; the source is single-cell perturbation MODELLING (it designs/codes/trains a predictor, not wet-lab
+    experiments). (b) l.137-141 credits CellForge with a five-role data-curator / literature / model-architect /
+    trainer / biological-validator team that 'propose, critique one another and vote'; the source describes literature
+    survey, data parsing, baseline identification, then critic-mediated discussion among data-modeling / single-cell-biology
+    / deep-learning agents, then code and experiments -- no voting and no trainer/validator roles. The five roles
+    are in fact this paper's own orchestrator, which l.70 says is only 'inspired by' CellForge. (c) key is chen2025
+    but first author is Xiangru Tang.
+  proposed_fix: Write 'single-cell perturbation modelling' at l.228; at l.137-141 either describe CellForge's own
+    modules or present the five-role propose/critique/vote design as this paper's adaptation 'inspired by' CellForge.
+    Optionally rename the key tang2025cellforge.
+  status: fixed
+  change_ids:
+  - CH03
+  - CH11
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: 'arXiv 2508.02276 abstract: ''CellForge, an organized team of autonomous agents for single-cell
+    perturbation modeling ... surveys the literature, parses the data, identifies relevant baselines, and formulates
+    a model hypothesis through critic-mediated discussion among agents specialized in data modeling, single-cell
+    biology, and deep learning. It then writes the training code, runs the experiments ...''. No voting, no trainer/validator
+    roles, task is perturbation modelling -- confirms (a) and (b). references.bib author is ''Xiangru Tang and ...'',
+    confirming (c). Major (the propose/critique/vote design is credited to the source).'
+- id: F17
+  section: references
+  location: paper.tex Related work (l.209-258), Introduction, and experimental_setup.tex l.80; references.bib as
+    a whole
+  severity: major
+  finding: 'Three bodies of directly-relied-on work are absent from the bibliography: (1) LLM verbalised-confidence
+    / calibration (e.g. Kadavath 2022 arXiv:2207.05221, Tian 2023 arXiv:2305.14975, Xiong 2024 arXiv:2306.13063)
+    -- the core metrics are built on ''stated confidences''; (2) multi-agent debate (Du 2023 arXiv:2305.14325, Liang
+    2023 arXiv:2305.19118) -- the system runs propose/critique/vote rounds; (3) perturb-seq prediction baselines
+    showing simple/linear baselines match deep models (Ahlmann-Eltze et al. 2025; scGen, Lotfollahi 2019), given
+    the ridge/MLP backbones. Without these the related work does not place the confidence signal or the backbone
+    results in context.'
+  proposed_fix: Add an 'LLM confidence and calibration' paragraph (Kadavath/Tian/Xiong); add Du 2023 and Liang 2023
+    to the multi-agent paragraph; add Ahlmann-Eltze 2025 and scGen to the perturb-seq paragraph and the backbone
+    text.
+  status: fixed
+  change_ids:
+  - CH04
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: references.bib has 27 @-entries; grep confirms none of kadavath/tian/xiong/du/liang/ahlmann/scgen
+    are present. The absences are real and the three areas are directly relied upon (ACE/DeltaC = stated confidence;
+    propose/critique/vote; ridge+MLP backbones). The exact which-to-cite is partly editorial, but the calibration-literature
+    gap for a stated-confidence paper is a change a referee would require; kept major.
+- id: F18
+  section: references
+  location: paper.tex l.225-227 (Related work), key lifshitz2025mav
+  severity: minor
+  finding: 'The bib title ''Multi-Agent Verification: Scaling Test-Time Compute with Goal Verifiers'' does not match
+    arXiv:2502.20379, titled ''... with Multiple Verifiers''. The text also groups MAV with Archon as treating ''inference-time
+    architecture itself as the search space''; MAV instead proposes scaling the NUMBER of verifiers (aspect verifiers
+    + best-of-n), not architecture search.'
+  proposed_fix: Correct the title to '... with Multiple Verifiers' and rewrite l.225-227 so Archon searches architectures
+    and MAV scales the number of verifiers.
+  status: fixed
+  change_ids:
+  - CH05
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: 'arXiv 2502.20379 title confirmed ''Multi-Agent Verification: Scaling Test-Time Compute with Multiple
+    Verifiers'' (Lifshitz, McIlraith, Du); bib says ''Goal Verifiers''. The architecture-search grouping is inaccurate
+    for MAV. Minor.'
+- id: F19
+  section: references
+  location: paper.tex l.124-127, key snell2024scaling
+  severity: minor
+  finding: The text says optimal allocation 'lets a small model match a 14x larger model when the two are matched
+    on floating-point operations' but omits Snell et al.'s condition that this holds only on problems where the
+    smaller model already has non-trivial success; on the hardest problems pretraining compute was more effective.
+    The omitted condition matters for a difficulty paper.
+  proposed_fix: Add the qualifier about non-trivial-success prompts, with pretraining preferable on the hardest
+    prompts.
+  status: fixed
+  change_ids:
+  - CH06
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: Text at paper.tex l.124-127 confirmed; the FLOPs-matched 14x claim is stated without Snell's non-trivial-success
+    condition, which the paper's own argument about difficulty makes material. Minor; matches the abstract of arXiv:2408.03314.
+- id: F20
+  section: references
+  location: references.bib keys zhang2025ttssurvey, saad2024archon
+  severity: minor
+  finding: 'Author lists are incomplete vs arXiv. zhang2025ttssurvey (2503.24235) omits Wenyue Hua and Haolun Wu
+    (between Weixu Zhang and Zhihan Guo); the arXiv title order is ''A Survey on Test-Time Scaling in Large Language
+    Models: What, How, Where, and How Well?''. saad2024archon (2409.15254) omits Etash Guha (between Hristo Todorov
+    and E. Kelly Buchanan).'
+  proposed_fix: Add the missing authors in arXiv order and align the survey title with the version cited.
+  status: fixed
+  change_ids:
+  - CH07
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: arXiv 2503.24235 author list contains '... Weixu Zhang, Wenyue Hua, Haolun Wu, Zhihan Guo ...'
+    and title 'A Survey on Test-Time Scaling ... What, How, Where, and How Well?'; the bib omits Hua and Wu and
+    reverses the title clauses. arXiv 2409.15254 contains '... Hristo Todorov, Etash Guha, E. Kelly Buchanan ...';
+    the bib omits Etash Guha. Both confirmed exactly. Minor.
+- id: F21
+  section: references
+  location: references.bib keys deepseek2025r1, snell2024scaling, wu2024smalltllm, hao2024scfoundation, kalfon2025scprint,
+    peidli2024scperturb, lotfollahi2023cpa, roohani2024gears
+  severity: minor
+  finding: 'Several entries cite the preprint or omit fields: DeepSeek-R1 appeared in Nature 645:633-638 (2025);
+    Snell and Wu at ICLR 2025 (Wu''s title also differs from arXiv:2408.00724); the five journal entries lack volume/pages
+    Crossref provides (scFoundation Nat Methods 21(8):1481-1491; scPRINT Nat Commun 16; scPerturb Nat Methods 21(3):531-540;
+    CPA Mol Syst Biol 19(6); GEARS Nat Biotechnol 42(6):927-935); several use ''and others''.'
+  proposed_fix: Cite the published versions and add volume/number/pages from Crossref.
+  status: fixed
+  change_ids:
+  - CH08
+  - CH10
+  needs_new_experiment_or_locked_change: false
+  verdict: partly
+  verifier_note: Confirmed from references.bib that deepseek2025r1, snell2024scaling and wu2024smalltllm are cited
+    as 'arXiv preprint', and that the five single-cell journal entries omit volume/pages. The specific published
+    venues (DeepSeek-R1 in Nature, ICLR 2025 acceptances, exact vol/pages) are plausible and consistent with domain
+    knowledge but were not each independently resolved here; hence partly. Minor, purely bibliographic.
+- id: F22
+  section: references
+  location: paper.tex l.215 (self-refine, MCTS), l.240 (Wald's SPRT), paper.tex l.308-312 (Theil index)
+  severity: minor
+  finding: 'Named methods are used with no citation: ''self-refine'' (Madaan et al. 2023), ''Monte Carlo tree search'',
+    Wald''s sequential probability ratio test (Wald 1945), and the Theil index used to interpret ACE (Theil 1967).'
+  proposed_fix: Add citations for Self-Refine and an MCTS-for-LLM reference at l.215, Wald 1945 at l.240, and Theil
+    1967 at l.312.
+  status: fixed
+  change_ids:
+  - CH09
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: 'Confirmed the terms appear uncited: ''self-refine'' and ''Monte Carlo tree search'' at paper.tex
+    l.214-216 (only yao2023tot cited, for tree search), ''Wald''s sequential probability ratio test'' at l.240 (cites
+    morandi2026sprt, not Wald), and ''Theil index'' at l.308-312 (no citation). Minor editorial.'
+- id: F23
+  section: language
+  location: paper/paper.tex abstract l.95 and Conclusion l.883-884; macro \resGateSummary in sections/generated_numbers.tex
+    l.47
+  severity: minor
+  finding: 'The headline is a tally that can mislead: abstract and conclusion lead with "four of the five pre-registered
+    hypotheses are supported and the cross-dataset transfer hypothesis is not; every hypothesis could be evaluated,"
+    although (results.tex l.25-29) two of the four are oracle feasibility checks, one checks a design lever, and
+    the one supported hypothesis bearing on the title is read as reactive. A reader who stops at "four of five"
+    takes away the opposite of the conclusion.'
+  proposed_fix: Lead with the answer to the title question (round-0 confidence does not rank by error; the ranking
+    criterion is met only by post-feedback change; the composite does not transfer), then give the 4/5 tally split
+    into its three kinds.
+  status: fixed
+  change_ids:
+  - CH23
+  needs_new_experiment_or_locked_change: false
+  verdict: partly
+  verifier_note: '\resGateSummary text confirmed (generated_numbers.tex l.47) and it leads the abstract (l.95) and
+    conclusion (l.883). The tally is accurate and the three-kinds split is given immediately after (results.tex
+    l.25-31), and the abstract continues with the reactive reading -- so this is a framing/emphasis concern, largely
+    self-mitigated, not a defect in substance; downgraded major->minor. Not a locked change: the surrounding prose
+    can lead with the answer without editing the macro.'
+- id: F24
+  section: language
+  location: paper/paper.tex abstract l.60-118 (esp. l.76-90)
+  severity: minor
+  finding: The abstract runs ~600 words and one sentence lists five hypotheses as nested clauses with parentheticals,
+    while operational details (invalid-run rule, served-model assertion, digests, v0.5.0 supersession) crowd out
+    the result; the opening 'spends test-time compute (computation at inference) uniformly across tasks as operated
+    here' is awkward.
+  proposed_fix: Cut to ~250 words in the order question, testbed, design, answer, caveat; move provenance/fallback/served-model/v0.5.0
+    to the body.
+  status: fixed
+  change_ids:
+  - CH24
+  - CH32
+  needs_new_experiment_or_locked_change: false
+  verdict: partly
+  verifier_note: The abstract is confirmed long and dense (l.60-118, one sentence spanning l.76-90 with nested 'that
+    ...' clauses and parentheticals). This is an editorial/length judgement rather than a correctness defect; real
+    but a matter of style. Minor.
+- id: F25
+  section: language
+  location: sections/experimental_setup.tex l.100-102; paper.tex l.650-654; abstract l.77-79; hypothesis names 'attainable-error'
+    throughout (results.tex l.20, l.26, l.119; paper.tex l.581, l.650)
+  severity: minor
+  finding: The oracle quantity is the minimum MSD selected on the test cells -- an optimistic LOWER bound on error
+    -- but the text calls it an 'attainable upper bound' and 'attainable', which suggests a deployable configuration
+    could reach it.
+  proposed_fix: Call it 'an optimistic (oracle) lower bound on the error the configuration grid can reach, selected
+    on the test cells; not an estimate of held-out performance', and rename the hypotheses accordingly.
+  status: fixed
+  change_ids:
+  - CH25
+  needs_new_experiment_or_locked_change: false
+  verdict: partly
+  verifier_note: Text confirmed ('an attainable upper bound on what the configuration space can reach', experimental_setup.tex
+    l.101; paper.tex l.654). 'Upper bound' is coherent if read as an upper bound on performance/capability, and
+    the text repeatedly defines the quantity as an oracle minimum selected on the scored data (subsec:oracle, l.99-102),
+    so it is not materially misleading in context; 'attainable' is the weaker word. Real potential for confusion
+    but defensible; downgraded major->minor, verdict partly.
+- id: F26
+  section: language
+  location: paper.tex l.368-371, l.196, l.433, l.488, l.492, l.553-554; results.tex l.208, l.283 heading
+  severity: minor
+  finding: '''Calibrated'' is defined once as ''fitted by ridge regression against held-out error'' but is also
+    used for the recommender''s class-conditional means/variances, for an LLM rater''s agreement with human annotators,
+    and in ''no in-sample calibration'' (meaning no weight fitting). In a stated-confidence paper, ML readers read
+    ''calibrated'' as probabilistic calibration, the sense the paper disclaims.'
+  proposed_fix: Use 'fitted' for the regression weights, 'estimated' for the recommender's mu/Sigma, and 'validated
+    against human annotators' for the severity rater; reserve 'calibration' for the disclaimer.
+  status: fixed
+  change_ids:
+  - CH26
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: Confirmed the definition at paper.tex l.368-370 and the varied uses (calibration harness l.196,
+    'calibrated means' l.433, severity rater 'calibrated ... against human annotators' l.553-554, 'no in-sample
+    calibration' results.tex l.208, heading 'Does the calibrated index transfer' l.283). Genuine overloading; clarity
+    issue, minor.
+- id: F27
+  section: language
+  location: '''run'': paper.tex l.782-818, results.tex l.431-433, experimental_setup.tex l.106-112, l.213-221; ''sweep'':
+    results.tex l.431, experimental_setup.tex l.213; ''lifecycle'' throughout'
+  severity: minor
+  finding: '''Run'' names at least three things (the whole execution; one task x seed x 3-round agent episode; one
+    trainer fit); ''sweep'' names the whole experiment, the trainer grid and the lifecycle sweep; ''agentic lifecycle''
+    for a three-round episode is non-standard, making sentences ambiguous about which level is meant.'
+  proposed_fix: Define and use 'experiment', 'episode'/'agent run', and 'trainer fit' consistently; replace 'the
+    sweep' with 'the experiment' when the whole is meant.
+  status: fixed
+  change_ids:
+  - CH27
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: Confirmed the three senses of 'run' (e.g. 'The sweep was a single run' results.tex l.431; '123
+    lifecycle runs' l.432; 'appended atomically to the trainer or the lifecycle record file' experimental_setup.tex
+    l.218) and the overloaded 'sweep'. Clarity issue, minor.
+- id: F28
+  section: language
+  location: 'Held-out error: abstract l.84-86, l.101; results.tex l.235-237, l.259-262; experimental_setup.tex l.69-75,
+    l.140-160; paper.tex l.671-674'
+  severity: minor
+  finding: The difficulty proxy is called 'held-out error' throughout, but the evaluation genes are chosen using
+    the held-out cells and from round 1 every agent is shown the previous round's held-out MSD and adjusts on it,
+    so the final-round MSD is not held out from the AGENTS. 'Held-out' understates the leakage the central caveat
+    depends on.
+  proposed_fix: Call it 'test-perturbation error' and state once that agents see this error from round 1, so 'held-out'
+    means held out from the trained model, not from the agents.
+  status: fixed
+  change_ids:
+  - CH28
+  needs_new_experiment_or_locked_change: false
+  verdict: partly
+  verifier_note: The feedback is real and confirmed (experimental_setup.tex l.143-160; results.tex l.259-263) and
+    eval genes are chosen on held-out cells (experimental_setup.tex l.74-75). But 'held-out' is accurate for the
+    trained model, and the paper makes the agent-feedback leakage a central, repeatedly-stated caveat, so the term
+    is not itself misleading given that disclosure; this is a terminology-clarity point. Downgraded major->minor.
+- id: F29
+  section: language
+  location: paper.tex l.165-171 (Contribution 1 'four observables'), l.335 ('three convergence signals'), l.355-360,
+    l.873-876
+  severity: minor
+  finding: 'The count/membership of metrics shifts: Contribution 1 says ''four observables'' but lists five symbols
+    (ACE, CSD, DeltaC, DeltaACE, WFR); S3.3 has ''three convergence signals''; the TDI combines ''four signals''
+    (ACE, CSD, DeltaC, WFR, no DeltaACE); the Conclusion lists four features.'
+  proposed_fix: State one list, e.g. 'five trace metrics (ACE, CSD, DeltaC, DeltaACE, WFR), four of which (ACE,
+    CSD, DeltaC, WFR) enter the TDI'.
+  status: fixed
+  change_ids:
+  - CH29
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: 'Confirmed: paper.tex l.165-169 says ''four observables'' then lists ACE, CSD, DeltaC, DeltaACE,
+    WFR (five); Eq.(eq:tdi) l.356-360 uses four (no DeltaACE). Minor inconsistency.'
+- id: F30
+  section: language
+  location: 'R: paper.tex l.264, l.277, l.411 vs experimental_setup.tex l.87-97 and results.tex l.120; alpha: paper.tex
+    l.357/368 vs results.tex l.287; B: paper.tex l.416-418 vs results.tex l.22; N: paper.tex l.263 vs l.174, l.235'
+  severity: minor
+  finding: 'Several symbols carry two meanings: R = agent rounds and the trainer iteration-budget index; alpha =
+    TDI weight and ridge penalty; B = compute budget and bootstrap count; N = number of agents and CATTS candidate
+    actions. The paper even has to warn ''In the sweep R is not a number of agent rounds''.'
+  proposed_fix: Rename the trainer index (k), the ridge penalty (lambda_ridge), the bootstrap count (n_boot), and
+    the CATTS count (M).
+  status: fixed
+  change_ids:
+  - CH30
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: Confirmed all four overloads, including the explicit warning at experimental_setup.tex l.89-90
+    ('In the sweep R is not a number of agent rounds') and alpha as ridge penalty at results.tex l.287 vs TDI weight
+    at paper.tex l.357. The warning mitigates R but the overloading is real; minor.
+- id: F31
+  section: language
+  location: paper.tex l.776-826 (merge revision, PR 8, ulp notes, workstreams/ path, secret store), corrections.tex
+    l.11-19, l.99-113; results.tex l.33-63 (Table 6 commit/tag columns), l.458-461
+  severity: minor
+  finding: Long passages are version-control/operations narrative (merge revisions, PR numbers, files changed after
+    the run, 'replay is a finalisable status', analyser 'licence', Python/BLAS ulp differences, internal tracker
+    paths, secret-store bookkeeping, commit hashes as evidence) that an ML-venue reader cannot follow and that bury
+    the reproducibility statement.
+  proposed_fix: Keep one S9 paragraph (repo URL+tag, run id, one command, the re-run reproduces every value) and
+    move merge diff, ulp note, secret-store amendment, commit hashes and internal paths to a REPRODUCIBILITY.md.
+  status: fixed
+  change_ids:
+  - CH31
+  needs_new_experiment_or_locked_change: false
+  verdict: partly
+  verifier_note: The passages are confirmed present (paper.tex l.804-826 merge-revision diff and Python-3.12/BLAS
+    ulp notes; l.777 workstreams/.../deferred-findings.md path; results.tex l.458-461 secret-store amendment). This
+    is a scope/style judgement for the target venue, not a correctness defect; real but editorial. Minor.
+- id: F32
+  section: language
+  location: experimental_setup.tex l.166-201, l.214-225; results.tex l.452-456; paper.tex l.92-95, l.662-669
+  severity: minor
+  finding: Operations jargon is used without definition ('roster', 'pinned', 'fails over', 'served model ... asserted',
+    'tier', 'liveness table', 'spend lines', 'stop-and-report line', 'kill line', 'carried in'), and 'which is reported,
+    not a remedy' and 'residual same-family judge bias is acknowledged' are contentless hedges.
+  proposed_fix: Use plain wording (fixed list of model versions, retried on the other model, we check the API served
+    the requested model, budget thresholds of $12/$28) and replace the hedges with a plain same-family-bias statement.
+  status: fixed
+  change_ids:
+  - CH33
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: Jargon confirmed in experimental_setup.tex l.166-201 ('roster', 'fails over', 'liveness table',
+    served-model 'asserted equal') and the spend-line wording l.214-217; the hedges at paper.tex l.668-669. Clarity,
+    minor.
+- id: F33
+  section: language
+  location: paper.tex Discussion l.563-579; l.680-683 and experimental_setup.tex l.161-164; paper.tex l.782
+  severity: minor
+  finding: The Discussion opens with title-amendment history ('not traded back into a claim-form title ...', 'renames
+    the pre-registration's gate to pre-registered criterion'); release-version talk recurs; and the version naming
+    conflicts -- S9 calls v0.6.0 'this release' while the manuscript is v0.6.3 and the text cites 0.6.1/0.6.2, and
+    'v0.6.0' names both the experiment and a release.
+  proposed_fix: Move the title/term history to a short 'Amendments made after the outcome' paragraph; call the experiment
+    'the pre-registered experiment (artifact tag v0.6.0)' and never 'this release'.
+  status: fixed
+  change_ids:
+  - CH34
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: 'Confirmed: Discussion para ''Why the question is posed as a question'' (l.563-579) is title/term-amendment
+    history; experimental_setup.tex l.161-163 and paper.tex l.682 reference versions 0.6.0/0.6.1/0.6.2; paper.tex
+    l.782 ''The run files of this release (v0.6.0)''. The v0.6.0-as-release vs v0.6.3-manuscript naming is genuinely
+    confusing. Editorial, minor.'
+- id: F34
+  section: language
+  location: paper.tex l.452-453, l.464, l.477, l.509-510, l.515, l.550; l.123, l.128-129, l.192; Conclusion l.898-900
+  severity: minor
+  finding: Promotional/informal wording sits awkwardly in a paper whose main result is a qualified null ('emerged
+    as a first-class axis', 'exploding TTC literature', 'gets the full evaluator stack for free', 'mature observability
+    layer', 'improves privacy posture', 'audit-friendly'); 'produces per-run metric reports for any orchestrator
+    ...' overstates a draft skill whose severity rater is uncalibrated (Table 1).
+  proposed_fix: Replace with neutral statements and qualify the Conclusion's skill claim ('its severity rater is
+    not yet validated').
+  status: fixed
+  change_ids:
+  - CH35
+  needs_new_experiment_or_locked_change: false
+  verdict: partly
+  verifier_note: Wording confirmed at the cited lines; Table tab:contrib (l.491-492) does mark the MassGen skill
+    'not yet submitted' and the severity rater 'not yet calibrated', so 'for any orchestrator' in the Conclusion
+    l.899 is an overstatement. Mostly tone/taste (minor); the only substantive bit is the skill overclaim, which
+    the paper's own Table already qualifies. Verdict partly.
+- id: F35
+  section: language
+  location: 'Round indexing: abstract l.99-100; paper.tex l.264, l.671; results.tex l.259, l.330-345; experimental_setup.tex
+    l.142-160'
+  severity: minor
+  finding: Rounds are numbered from 0 in the body (r=0..R-1; 'From round 1 on') but the abstract says 'From the
+    second round on' and other passages use 'first/last round', inviting off-by-one misreadings in an argument that
+    turns on which round first saw the error.
+  proposed_fix: Use zero-based labels everywhere, say so once in S3, and write the abstract as 'From round 1 (the
+    second of three) on'.
+  status: fixed
+  change_ids:
+  - CH36
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: 'Confirmed: abstract l.99-100 ''From the second round on''; paper.tex l.264 ''r = 0, ..., R-1''
+    and l.671 ''From round 1 on''. Mixed ordinal/zero-based labels; minor clarity.'
+- id: F36
+  section: language
+  location: experimental_setup.tex l.131, l.117, l.133-134; paper.tex l.273, l.278
+  severity: minor
+  finding: 'Some terms are undefined or unused: ''the Validator''s rotation rule'' (l.131) is never explained; ''the
+    Literature genes'' is shorthand; the latent difficulty d_t (l.273) and the named problem ''Agentic hyperparameter
+    tuning'' (l.278) are introduced in S3 and never used again.'
+  proposed_fix: Define the rotation rule where it first appears; write 'the genes the Literature role expects up/down-regulated';
+    delete d_t and the named problem or link them to the error proxy.
+  status: fixed
+  change_ids:
+  - CH37
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: 'Confirmed: ''Validator''s rotation rule'' used at experimental_setup.tex l.131 without definition;
+    d_t and ''Agentic hyperparameter tuning'' defined at paper.tex l.273-278 and not reused. Minor.'
+- id: F37
+  section: language
+  location: paper.tex l.700-701 ('a few percent'); l.275 and throughout ('mean squared deviation, MSD')
+  severity: minor
+  finding: '''A few percent'' is vague when the exact figures (2.35%, 4.71%, 5.84%) are given in S7.3; ''mean squared
+    deviation'' is a non-standard name for the mean squared error between predicted and observed log-fold-changes
+    and may read as a dispersion statistic.'
+  proposed_fix: Write 'is 2.4-5.8% depending on the dependence among the components (S7.3)'; use 'mean squared error
+    (MSE)' or gloss it at first use.
+  status: fixed
+  change_ids:
+  - CH38
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: Confirmed paper.tex l.700-701 'a few percent' while results.tex l.213-214 gives 2.35/4.71/5.84%;
+    'mean squared deviation (MSD)' defined at paper.tex l.275 / experimental_setup.tex l.69-71. Minor.
+- id: F38
+  section: language
+  location: sections/results.tex Table 2 (tab:gates) and text l.19-21 vs paper/PREREGISTRATION.md (H1-H5) and generated_numbers.tex
+  severity: minor
+  finding: The paper names the hypotheses descriptively ('attainable-error', 'backbone-choice', 'trace-feature ranking',
+    'cross-dataset transfer') while the released pre-registration names them H1-H5 and uses 'gate' for 'criterion';
+    no mapping is given, so a reader checking paper against prereg must infer it.
+  proposed_fix: Add the H1-H5 label to each row of Table 2 and one sentence in S7.1 noting the prereg labels them
+    H1-H5 and calls the criteria 'gates'.
+  status: fixed
+  change_ids:
+  - CH39
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: 'Confirmed: results.tex l.19-21 uses the descriptive names; PREREGISTRATION.md uses H1-H5 and ''gate''
+    throughout (e.g. l.191 ''H4 gate''); no explicit mapping in the paper. Minor.'
+- id: F39
+  section: language
+  location: 'paper/PREREGISTRATION.md preamble l.13-37 and headings (e.g. l.17-18 ''principal ruling relayed by
+    the CTO, #473/#476/#480/#482/#484'', l.191, l.199, l.245-468 ''RULED (principal ...)'', ''QG-2/6/7/9'', ''review
+    F1/F2'', ''approvals rows 13 and 14'', ''workstreams/perturb-seq-eval/qgr/evidence/...'')'
+  severity: major
+  finding: 'The released pre-registration, cited as the authority for every criterion, is written in internal-process
+    shorthand: ticket numbers, ''CTO'', ''principal'', ''RULED'', quality-gate/review-finding ids (QG-n, F-n, C-n,
+    T-n, NEW-1), approval-table rows and internal evidence paths. An outside reader or referee cannot tell who decided
+    what or follow the references.'
+  proposed_fix: Leave the locked text unchanged and add a non-normative reader's key (in the paper's appendix) expanding
+    'principal' (the author), 'CTO' (the coordinating agent) and the id schemes, and mapping H1-H5 to the paper's
+    names; in future amendments write rulings as 'decided by the author on <date>'.
+  status: fixed
+  change_ids:
+  - CH40
+  needs_new_experiment_or_locked_change: false
+  verdict: confirmed
+  verifier_note: 'Confirmed throughout PREREGISTRATION.md: e.g. l.17-18 ''#473/#476/#480/#482/#484'', l.23-24 ''CTO
+    ... #896 ... approvals rows 13 and 14'', l.199 ''scripts/local/prereg_null_fwer.py ... CTO #269'' and ''workstreams/perturb-seq-eval/qgr/evidence/h4-gate-null-fwer-a2.json.txt'',
+    dozens of ''RULED (principal ...)''. A released artifact a referee must rely on, so a referee would require
+    a reader''s key; kept major. Locked flag set false: the proposed fix adds a key to the paper appendix (not the
+    locked prereg text), so the fix does not require editing a locked file.'
+- id: F40
+  section: language
+  location: 'sections/generated_numbers.tex (\resAmendFiveChange l.3, \resAmendThreeChange l.23, \resThinkingSonnet
+    l.242; header comment ''CTO #491'' l.2) and sections/generated_exploratory.tex l.2'
+  severity: minor
+  finding: 'The generated prose in Table 6 and methods carries jargon and unclear wording: ''the term gate is renamed
+    pre-registered criterion'' (no quotes, reads ungrammatically), ''the Trainer role is a precedence tier'', ''mito-QC'',
+    ''spend lines of 12, 28 and 30 USD''; extended thinking for Sonnet renders as ''on between tool calls'' though
+    S6.4 says the roles have no tools; and the public LaTeX source carries the ticket reference ''CTO #491''.'
+  proposed_fix: 'Regenerate with plain wording, state plainly whether Sonnet used extended thinking, and remove
+    the ''CTO #491'' header comment.'
+  status: not_changed
+  needs_new_experiment_or_locked_change: true
+  verdict: confirmed
+  verifier_note: 'Confirmed in generated_numbers.tex: header comment ''CTO #491'' (l.2), resThinkingSonnet=''on
+    between tool calls'' (l.242) while experimental_setup.tex l.133 says the Literature role has ''no retrieval
+    tools'' (roles have no tools), resAmendThreeChange ''the Trainer role is a precedence tier'' and ''mito-QC''
+    (l.23), resAmendFourChange ''spend lines of 12, 28 and 30 USD'' (l.8). These live in the locked generated_*.tex
+    files, so fixing them requires regenerating via the fill scripts; locked flag true is correct.'
+  reason: locked generator output
+# Venue addendum (PLAN 2.2, CONA-183, 2026-12-17): the chosen venue's own criteria and submission rules, read from
+# jmlr.org/tmlr on 2026-12-17 and captured under evidence/tmlr/. F41 to F43 are the findings it adds; it reuses
+# F01 to F40 where they already answer a criterion. Same rules as above (T1.1 to T1.3).
+- id: F41
+  section: language
+  location: 'whole manuscript: the archived 0.6.3 paper.pdf (Zenodo 24519260, md5 8264667ba840276071f631a962643e42)
+    has 25 pages; the main text runs from page 1 to page 22, where the Conclusion ends and the References begin;
+    the appendix (Corrections relative to v0.5.0) starts on page 24'
+  severity: minor
+  finding: 'TMLR''s FAQ: "manuscripts whose main body exceeds 12 pages are subject to longer timescales", and
+    reviewers get 4 weeks instead of 2 "For submissions over 12 pages". The 0.6.3 main text is about 22 pages
+    (article class, 10pt, A4, 1in margins), so the decision would take longer. The count will change in TMLR''s
+    stylefile, which the submissions page calls mandatory; it has not been measured there.'
+  proposed_fix: 'Shorten the main body towards 12 pages in the TMLR stylefile: move the Implementation and
+    Observability Layer section and the specification of the unevaluated preflight probe and recommender to the
+    appendix, and cut the version-control narrative F31 names. Re-measure in the R4 build. If it stays above 12
+    pages, the longer review time is accepted, not a defect.'
+  status: fixed
+  change_ids:
+  - CH43
+  - CH46
+  needs_new_experiment_or_locked_change: false
+  venue_criteria: [SR1]
+- id: F42
+  section: references
+  location: paper.tex l.896-900 (Code and data paragraph, \url{https://github.com/supmo668/bioFM}); the author block
+    l.46-51 (name, affiliation, e-mail, ORCID)
+  severity: blocking
+  finding: 'TMLR reviews double-blind and checks first that a submission is "anonymous" (author guide). The author
+    guide allows a public version "though double blind of the TMLR submission itself must be maintained by not
+    linking to another version that includes the authors'' names". The Code and data paragraph links the
+    repository under the author''s GitHub handle, which is a link to a version carrying the author''s name. The
+    author block is dropped by the anonymised build (D4, T4.3); this URL is in the body text. Mentions of the
+    earlier releases (abstract l.116, l.682, appendix) name versions but give no link, so they do not breach the
+    rule as written.'
+  proposed_fix: 'Under the \ifanon switch (D4), replace the URL with a sentence that the code, run files and
+    pre-registration are in the anonymised supplementary material, and build that supplement with no author name,
+    GitHub handle, repository URL or paper DOI (the same terms T4.3 checks). Keep the URL in the named build.'
+  status: fixed
+  change_ids:
+  - CH41
+  - CH45
+  - CH47
+  - CH48
+  needs_new_experiment_or_locked_change: false
+  venue_criteria: [SR2]
+- id: F43
+  section: language
+  location: paper.tex first page (title, abstract l.59-119); no footnote or statement on language-model use
+  severity: major
+  finding: 'TMLR''s FAQ: "we also require that authors mention explicitly in their submission that they have used
+    this tool, as a footnote on the first page", and "our expectation is that the ideas, claims and results found
+    in submissions are human-sourced". The acceptance criteria add: "If a paper fully is AI generated with little
+    or no human involvement, then at least with current AI systems, it is unlikely to meet this criterion." The
+    manuscript has no such footnote, and the repository records that agents drafted and revised it (for example
+    the v0.6.3 tag is by the CTO agent). The review cannot tell the extent of the author''s own part from the
+    repository.'
+  proposed_fix: 'Add a first-page footnote that states which language-model tools were used and for what
+    (drafting, revision, code), and that the author is responsible for the ideas, claims and results; the
+    author supplies the extent. The R4 statements.yaml language-model key says the same.'
+  status: fixed
+  change_ids:
+  - CH42
+  - CH44
+  needs_new_experiment_or_locked_change: false
+  venue_criteria: [SR4]
+venue_addendum:
+  venue: tmlr
+  chosen_row: 14
+  read_on: 2026-12-17
+  note: The criteria are TMLR's evaluation criteria and the sentence that follows them, word for word from the
+    editorial policies page (the acceptance criteria page discusses the same two questions at length). The rules are
+    the submission rules the review must know. A criterion with findings lists the findings of this report that
+    answer it; none_found means the review found no defect against it, with the reason.
+  # Pages quoted by a note or a finding but not the source of a criterion: each with the sentences quoted from it.
+  captures:
+  - url: https://jmlr.org/tmlr/acceptance-criteria.html
+    captured_at: "2026-12-17T09:54:17Z"
+    file: evidence/tmlr/acceptance_criteria-2026-12-17.html
+    sha256: 14acb90e1530e6f318164e6f6e1ac2d954a8fba7f65ac58a7dca125bbebf8be7
+    quoted_by: [EC2, F43]
+    quotes:
+    - there is something to be learned by some researchers in their area
+    - novelty of the studied method is not a necessary criterion for acceptance in TMLR
+    - If a paper fully is AI generated with little or no human involvement, then at least with current AI systems,
+      it is unlikely to meet this criterion.
+  criteria:
+  - id: EC1
+    kind: criterion
+    wording: Are the claims made in the submission supported by accurate, convincing and clear evidence?
+    source: &policies
+      url: https://jmlr.org/tmlr/editorial-policies.html
+      captured_at: "2026-12-17T02:13:47Z"
+      file: evidence/tmlr/peer_review-2026-12-17.html
+      sha256: b9b0dee910f617f3b4e60665e3ef5c7477ecd89c8db1829cee9f7637fcba9420
+    findings: [F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F13, F23]
+  - id: EC2
+    kind: criterion
+    wording: Would at least some individuals in TMLR's audience be interested in knowing the findings of this paper?
+    source: *policies
+    none_found: true
+    note: >-
+      The paper states what a reader learns (Conclusion l.871-895): which pre-registered tests passed, that the
+      fitted composite did not transfer, and that the passing confidence change follows a shown error rather than
+      predicting difficulty. The acceptance criteria page treats interest as met when "there is something to be
+      learned by some researchers in their area", and novelty is "not a necessary criterion". How clearly it is
+      communicated is EC4.
+  - id: EC3
+    kind: criterion
+    wording: Papers that should not be accepted include papers that make bold statements unsupported by empirical
+      or rigorous evidence
+    source: *policies
+    findings: [F09, F23, F34]
+  - id: EC4
+    kind: criterion
+    wording: papers that aren't clearly written
+    source: *policies
+    findings: [F24, F25, F26, F27, F28, F29, F30, F31, F32, F33, F35, F36, F37, F38, F39, F40]
+  - id: EC5
+    kind: criterion
+    wording: papers that incorrectly claim novelty over existing published work
+    source: *policies
+    findings: [F16, F17]
+    note: The contributions (paper.tex l.156-196) claim nothing about the CATTS case and claim no first; F16 and
+      F17 are the related-work defects that bear on how the contribution reads against existing work.
+  - id: EC6
+    kind: criterion
+    wording: papers that merely re-implement an idea that has already been reproduced before
+    source: *policies
+    none_found: true
+    note: The paper is a pre-registered test of a question it states (whether a multi-agent group's confidence
+      predicts task difficulty) on two Perturb-seq screens, not a re-implementation of a published method.
+  - id: SR1
+    kind: submission_rule
+    wording: TMLR does not make any guarantees, and manuscripts whose main body exceeds 12 pages are subject to
+      longer timescales
+    source:
+      url: https://jmlr.org/tmlr/faq.html
+      captured_at: "2026-12-17T09:54:17Z"
+      file: evidence/tmlr/faq-2026-12-17.html
+      sha256: 1671178e7ac00044edafb60629cfdfb4192a5a48c6b5d09d70f17e002ad0dcbb
+    findings: [F41]
+  - id: SR2
+    kind: submission_rule
+    wording: double blind of the TMLR submission itself must be maintained by not linking to another version that
+      includes the authors' names
+    source: &guide
+      url: https://jmlr.org/tmlr/author-guide.html
+      captured_at: "2026-12-17T09:54:17Z"
+      file: evidence/tmlr/author_guide-2026-12-17.html
+      sha256: 117ed02f6791f8167c861560a36d6efe3f12811a55ed416b84c4bf4c483055f1
+    findings: [F42]
+  - id: SR3
+    kind: submission_rule
+    wording: All TMLR submissions, from the time of submission to final publication, are licensed under CC BY 4.0
+    source: *guide
+    none_found: true
+    note: The 0.6.3 archive is already CC BY 4.0 (Zenodo record 24519260 metadata, license cc-by-4.0, read
+      2026-12-17; publish.yml license cc-by-4.0), and copyright stays with the author. The two figures are drawn by
+      the project's own scripts/paper/make_v060_figures.py from its own run data, so no third-party figure needs
+      another licence. The code's Apache-2.0 licence covers the repository, not the manuscript.
+  - id: SR4
+    kind: submission_rule
+    wording: we also require that authors mention explicitly in their submission that they have used this tool, as
+      a footnote on the first page
+    source:
+      url: https://jmlr.org/tmlr/faq.html
+      captured_at: "2026-12-17T09:54:17Z"
+      file: evidence/tmlr/faq-2026-12-17.html
+      sha256: 1671178e7ac00044edafb60629cfdfb4192a5a48c6b5d09d70f17e002ad0dcbb
+    findings: [F43]

@@ -5,8 +5,8 @@
 
 ## 🔑 key 管理现状（已发布）
 - 本仓库**零 key 明文**（全仓扫描验证）。批跑脚本从本地 key 文件
-  （`orbitcell_keys.txt` / `orbitcell_key.txt`）读取,或设环境变量
-  `ORBITCELL_KEYS=k1,k2`。脚本头部注释标注各自的读取方式。
+  （本地密钥文件）读取,或设环境变量
+  `ORBITCELL_KEYS`。脚本头部注释标注各自的读取方式。
 - 原始数据集不随仓库分发,使用各脚本头部注释中的 GEO / 仓库链接,
   或 `deputy_pipeline/download_data.py` 一键重取。
 

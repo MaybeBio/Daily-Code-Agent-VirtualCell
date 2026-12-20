@@ -31,7 +31,7 @@ ART = ROOT / "artifacts" / "v0.6.0"
 # Pre-registered constants / design facts that may appear as decimal literals in the scanned
 # prose (never sweep results). Each must occur in paper/PREREGISTRATION.md and be used.
 ALLOWED_LITERALS = {
-    "results.tex": {"0.5", "2.35", "4.71", "5.84", "0.0475", "1.0"},
+    "results.tex": {"0.5", "2.35", "4.71", "5.84", "0.0475", "1.0", "1.07", "1.32"},
     "experimental_setup.tex": {"0.02", "0.3"},
     "paper.tex": set(),
     "corrections.tex": set(),

@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/healthlabstech/opencell
-- 快照日期: 2026-12-13
-- 快照 commit: [`52a8960df4cf`](https://github.com/healthlabstech/opencell/commit/52a8960df4cfd79c630549ebc5fc64b497b1a273)
+- 快照日期: 2026-12-20
+- 快照 commit: [`b05cab642daa`](https://github.com/healthlabstech/opencell/commit/b05cab642daa8c1017f21ed767764542aeab9614)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (133 个文件, 1.1 MB)
+## 保留 (139 个文件, 1.2 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 95 | 965.8 KB |
-| 文档 | 13 | 75.0 KB |
+| 源码 | 99 | 1001.6 KB |
+| 文档 | 15 | 94.7 KB |
 | 构建/配置 | 19 | 66.8 KB |
-| README | 6 | 20.2 KB |
+| README | 6 | 20.4 KB |
 
-按后缀: `.js` 49 (537.5 KB)、`.py` 20 (153.6 KB)、`.css` 3 (134.1 KB)、`.html` 15 (104.6 KB)、`.md` 16 (83.2 KB)、`package-lock.json` 1 (51.1 KB)、`.mjs` 4 (29.0 KB)、`无后缀` 3 (11.9 KB)、`.yml` 11 (10.7 KB)、`.sh` 4 (7.0 KB)、`.conf` 2 (3.0 KB)、`package.json` 2 (968 B)、`Dockerfile` 1 (854 B)、`.txt` 2 (247 B)
+按后缀: `.js` 51 (542.3 KB)、`.py` 22 (168.4 KB)、`.css` 3 (150.0 KB)、`.html` 15 (104.7 KB)、`.md` 18 (103.3 KB)、`package-lock.json` 1 (51.1 KB)、`.mjs` 4 (29.2 KB)、`无后缀` 3 (11.9 KB)、`.yml` 11 (10.7 KB)、`.sh` 4 (7.0 KB)、`.conf` 2 (3.0 KB)、`package.json` 2 (968 B)、`Dockerfile` 1 (854 B)、`.txt` 2 (247 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

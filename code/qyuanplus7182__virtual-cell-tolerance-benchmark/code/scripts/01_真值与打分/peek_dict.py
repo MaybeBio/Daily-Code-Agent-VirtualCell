@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 # --- portable path configuration (2026-12-12) ---
+import os
 # Workstation absolute paths were parameterized; set these env vars
 # to re-run against local originals. Defaults are neutral placeholders.
-import os
 LOCAL_RUNTIME = os.environ.get("VCTB_LOCAL_RUNTIME", "./local_runtime")
 
 """速览 human_cytokine_dict_mini.csv 结构: 列名/ cytokine命名/ 细胞类型/ 行数。"""

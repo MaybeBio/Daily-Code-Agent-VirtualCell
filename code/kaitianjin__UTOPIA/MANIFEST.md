@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/kaitianjin/UTOPIA
-- 快照日期: 2026-11-29
-- 快照 commit: [`b9c03138b1b6`](https://github.com/kaitianjin/UTOPIA/commit/b9c03138b1b643397cc1fc9d918caea7da25ad0a)
+- 快照日期: 2026-12-20
+- 快照 commit: [`58fdcaed6790`](https://github.com/kaitianjin/UTOPIA/commit/58fdcaed679042890ddfce23b4d010f35d9d703a)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (58 个文件, 546.8 KB)
+## 保留 (61 个文件, 607.8 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 52 | 517.7 KB |
-| 文档 | 3 | 22.5 KB |
-| README | 1 | 5.6 KB |
-| 构建/配置 | 2 | 965 B |
+| 源码 | 52 | 525.4 KB |
+| 文档 | 6 | 75.1 KB |
+| README | 1 | 6.4 KB |
+| 构建/配置 | 2 | 967 B |
 
-按后缀: `.py` 51 (487.8 KB)、`.html` 1 (29.9 KB)、`.md` 4 (28.1 KB)、`pyproject.toml` 1 (532 B)、`.txt` 1 (433 B)
+按后缀: `.py` 51 (495.6 KB)、`.md` 6 (77.8 KB)、`.html` 1 (29.9 KB)、`无后缀` 1 (3.7 KB)、`pyproject.toml` 1 (534 B)、`.txt` 1 (433 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

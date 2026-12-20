@@ -35,9 +35,10 @@ def test_fit_on_controls_training_pseudobulks(
     synthetic_config: BenchmarkConfig,
 ) -> None:
     """Validation perturbations are fitted on only with fit_on='train_val'."""
-    both = runner.prepare(synthetic_config)
+    both = runner.prepare(synthetic_config.model_copy(update={"fit_on": "train_val"}))
     assert set(both.split.val) <= set(both.train_means.index)
-    train_only = runner.prepare(synthetic_config.model_copy(update={"fit_on": "train"}))
+    train_only = runner.prepare(synthetic_config)
+    assert synthetic_config.fit_on == "train"
     assert not set(train_only.split.val) & set(train_only.train_means.index)
     assert set(train_only.train_means.index) == set(train_only.split.train) - {
         "control"
@@ -113,6 +114,8 @@ def test_evaluate_external_perfect_predictions(
             {
                 "model": "oracle",
                 "seed": 0,
+                "training_seed": 7,
+                "train_git_commit": "abc123-dirty",
                 "gpu_hours": 1.5,
                 "n_parameters": 10,
                 "finetune_budget": {"epochs": 1},
@@ -122,6 +125,9 @@ def test_evaluate_external_perfect_predictions(
     result = runner.evaluate_external(config, predictions, sidecar, "oracle")
     assert result.source == "external"
     assert result.compute.gpu_hours == 1.5
+    assert result.compute.extra["training_seed"] == 7
+    assert result.compute.extra["train_git_commit"] == "abc123-dirty"
+    assert result.fit_on == config.fit_on
     assert result.metrics["all"]["pearson_delta"] == pytest.approx(1.0)
     assert result.metrics["all"]["centroid_accuracy"] == pytest.approx(1.0)
     assert result.cell_eval
@@ -434,7 +440,7 @@ def test_cell_eval_table_marks_pred_de_metrics(
         }
     )
     metrics = ["de_nsig_counts_real", "de_nsig_counts_pred"]
-    summary = runner.summarize_cell_eval([mean_only, cells], metrics, n_resamples=10)
+    summary = runner.summarize_cell_eval([mean_only, cells], metrics)
     table = runner.format_table(summary)
     additive = [line for line in table.splitlines() if "| additive |" in line][0]
     fm = [line for line in table.splitlines() if "| fm |" in line][0]
@@ -442,7 +448,8 @@ def test_cell_eval_table_marks_pred_de_metrics(
     assert fm.endswith("| 9.000 | 5.000 |")
     assert runner.summarize_cell_eval([base]).empty
     shown = runner.format_table(runner.summarize([base]), show_defined=True)
-    assert "/" in shown.splitlines()[2]
+    assert shown.splitlines()[0].startswith("Split gears_simulation")
+    assert "/" in shown.splitlines()[3]
 
 
 def test_defined_counts_sum_over_seeds_with_varying_splits() -> None:
@@ -465,7 +472,9 @@ def test_defined_counts_sum_over_seeds_with_varying_splits() -> None:
         )
 
     full = runner.summarize([result(1, 10, 10), result(2, 12, 12)], ["m"], 10)
-    assert "(" not in runner.format_table(full).splitlines()[-1]
+    last = runner.format_table(full).splitlines()[-1]
+    assert "| 22 (10-12) | 2 |" in last
+    assert "(" not in last.split("|")[-2]
     assert "(22/22)" in runner.format_table(full, show_defined=True)
     partial = runner.summarize([result(1, 10, 9), result(2, 12, 12)], ["m"], 10)
     assert "(21/22)" in runner.format_table(partial)
@@ -655,3 +664,270 @@ def test_score_predictions_adds_ae_metrics(synthetic_config: BenchmarkConfig) ->
     assert "ae_l2" not in plain.columns
     scored = runner.score_predictions(prepared, pred, ae_n_genes=10)
     assert np.allclose(scored["ae_l2"], 0.0)
+
+
+def test_perturbation_intervals_match_reported_means(
+    synthetic_config: BenchmarkConfig,
+) -> None:
+    """Long values reproduce every reported mean; intervals bracket them."""
+    config = synthetic_config.model_copy(
+        update={
+            "split": synthetic_config.split.model_copy(update={"vary_with_seed": True})
+        }
+    )
+    results = runner.add_common_subgroup(runner.run_benchmark(config))
+    metrics = ["pearson_delta", "mse_top20de"]
+    long = runner.per_perturbation_values(results, metrics)
+    per_seed = (
+        long.dropna(subset=["value"])
+        .groupby(["predictor", "subgroup", "metric", "seed"])["value"]
+        .mean()
+    )
+    for result in results:
+        for subgroup, values in result.metrics.items():
+            for metric in metrics:
+                expected = values.get(metric)
+                key = (result.predictor, subgroup, metric, result.seed)
+                if expected is None:
+                    assert key not in per_seed.index
+                else:
+                    assert per_seed.loc[key] == pytest.approx(expected)
+    summary = runner.summarize(results, metrics, n_resamples=200)
+    assert set(summary["interval"]) == {runner.INTERVAL_PERTURBATION}
+    defined = summary.dropna(subset=["ci_low"])
+    assert not defined.empty
+    assert (defined["ci_low"] <= defined["mean"] + 1e-12).all()
+    assert (defined["mean"] <= defined["ci_high"] + 1e-12).all()
+    again = runner.summarize(results, metrics, n_resamples=200)
+    pd.testing.assert_frame_equal(summary, again)
+    ranged = runner.summarize(results, metrics, interval=runner.INTERVAL_SEED_RANGE)
+    assert set(ranged["interval"]) == {runner.INTERVAL_SEED_RANGE}
+    with pytest.raises(ValueError, match="interval"):
+        runner.summarize(results, metrics, interval="seeds")
+    assert runner.per_perturbation_values([], metrics).empty
+
+
+def test_compare_predictors_paired(synthetic_config: BenchmarkConfig) -> None:
+    """Paired differences equal the difference of means on the paired set."""
+    results = runner.add_common_subgroup(runner.run_benchmark(synthetic_config))
+    table = runner.compare_predictors(
+        results,
+        "additive",
+        "train_mean",
+        metrics=["pearson_delta", "mse_top20de"],
+        n_resamples=200,
+    )
+    common = table[
+        (table.subgroup == "all_common") & (table.metric == "pearson_delta")
+    ].iloc[0]
+    assert common.mean_diff == pytest.approx(common.mean_a - common.mean_b)
+    assert common.wins_a + common.wins_b + common.ties == common.n_pairs
+    assert common.ci_low <= common.mean_diff <= common.ci_high
+    mse = table[(table.subgroup == "all") & (table.metric == "mse_top20de")].iloc[0]
+    assert bool(mse.lower_is_better)
+    same = runner.compare_predictors(
+        results, "linear", "linear", metrics=["pearson_delta"], subgroups=["all"]
+    )
+    assert list(same.subgroup) == ["all"]
+    assert same.mean_diff.iloc[0] == 0.0 and same.ties.iloc[0] == same.n_pairs.iloc[0]
+    text = runner.format_comparison(table)
+    assert "additive - train_mean [95% CI]" in text
+    assert runner.format_comparison(table.iloc[0:0]) == "No paired values found."
+    with pytest.raises(ValueError, match="nope"):
+        runner.compare_predictors(results, "nope", "linear")
+    assert runner.lower_is_better("ae_l2") and not runner.lower_is_better("pearson")
+
+
+def test_report_keeps_settings_apart(
+    synthetic_config: BenchmarkConfig, ae_config: BenchmarkConfig
+) -> None:
+    """Fit sets and split types are never merged into one row (regression).
+
+    A train-only run, a newer train+val run and an Ahlmann-Eltze run in one
+    results tree used to be reduced to the newest run per predictor and seed,
+    with the Ahlmann-Eltze seeds merged into the same rows.
+    """
+    predictors = [PredictorSpec(name="additive"), PredictorSpec(name="train_mean")]
+    train = synthetic_config.model_copy(update={"predictors": predictors})
+    train_val = train.model_copy(update={"fit_on": "train_val"})
+    first = runner.run_benchmark(train)
+    second = runner.run_benchmark(train_val)
+    assert {r.fit_on for r in first} == {"train"}
+    assert {r.fit_on for r in second} == {"train_val"}
+    alone = runner.summarize(first, ["pearson_delta"], n_resamples=20)
+    runner.run_benchmark(ae_config)
+    loaded = runner.add_common_subgroup(runner.load_results(train.output_dir))
+    with pytest.raises(runner.MixedResultsError, match="3 settings"):
+        runner.summarize(loaded, ["pearson_delta"], n_resamples=20)
+    with pytest.raises(runner.MixedResultsError):
+        runner.compare_predictors(loaded, "additive", "train_mean")
+    mixed = runner.summarize(
+        loaded, ["pearson_delta"], n_resamples=20, allow_mixed=True
+    )
+    rows = mixed[(mixed.predictor == "additive") & (mixed.subgroup == "all")]
+    assert sorted(zip(rows.split_type, rows.fit_on, strict=True)) == [
+        ("ahlmann_eltze_double", "train"),
+        ("gears_simulation", "train"),
+        ("gears_simulation", "train_val"),
+    ]
+    assert set(rows.n_seeds) == {3}
+    gears_train = rows[
+        (rows.split_type == "gears_simulation") & (rows.fit_on == "train")
+    ]
+    expected = alone[(alone.predictor == "additive") & (alone.subgroup == "all")]
+    assert gears_train["mean"].iloc[0] == pytest.approx(expected["mean"].iloc[0])
+    table = runner.format_table(mixed)
+    assert table.count("Split ") == 3
+    assert "Split gears_simulation, baselines fit on train_val:" in table
+    compared = runner.compare_predictors(
+        loaded, "additive", "train_mean", ["pearson_delta"], allow_mixed=True
+    )
+    assert set(compared.fit_on) == {"train", "train_val"}
+    assert "baselines fit on train_val" in runner.format_comparison(compared)
+
+
+def test_report_refuses_predictor_from_two_configs(
+    synthetic_config: BenchmarkConfig,
+) -> None:
+    """The same predictor in two configurations is not counted as extra seeds."""
+    one = synthetic_config.model_copy(
+        update={"predictors": [PredictorSpec(name="additive")]}
+    )
+    two = synthetic_config.model_copy(
+        update={
+            "predictors": [
+                PredictorSpec(name="additive"),
+                PredictorSpec(name="train_mean"),
+            ]
+        }
+    )
+    assert runner.config_hash(one) != runner.config_hash(two)
+    runner.run_benchmark(one)
+    newer = runner.run_benchmark(two)
+    loaded = runner.load_results(one.output_dir)
+    assert len(runner.latest_results(loaded)) == 9
+    with pytest.raises(runner.MixedResultsError, match="several configurations"):
+        runner.select_results(loaded)
+    kept = runner.select_results(loaded, allow_mixed=True)
+    assert len(kept) == 6
+    additive = [r for r in kept if r.predictor == "additive"]
+    assert len(additive) == 3
+    newest = max(r.run_id or "" for r in [*newer, *loaded] if r.predictor == "additive")
+    assert {r.run_id for r in additive} == {newest}
+    summary = runner.summarize(loaded, ["mse"], n_resamples=20, allow_mixed=True)
+    assert summary["n_seeds"].max() == 3
+
+
+def test_unknown_metric_raises(synthetic_config: BenchmarkConfig) -> None:
+    """A metric absent from every result is an error, not an empty row."""
+    config = synthetic_config.model_copy(
+        update={"predictors": [PredictorSpec(name="additive")], "seeds": [0]}
+    )
+    results = runner.run_benchmark(config)
+    with pytest.raises(ValueError, match="Unknown metrics"):
+        runner.summarize(results, ["pearson_delt"])
+    with pytest.raises(ValueError, match="Unknown metrics"):
+        runner.compare_predictors(results, "additive", "additive", ["nope"])
+    runner.check_metrics([], ["anything"])
+
+
+def test_additive_fallback_is_defined_everywhere(
+    synthetic_config: BenchmarkConfig,
+) -> None:
+    """additive_fallback has a Pearson delta on every test perturbation."""
+    config = synthetic_config.model_copy(
+        update={
+            "predictors": [
+                PredictorSpec(name="additive"),
+                PredictorSpec(name="additive_fallback"),
+            ],
+            "seeds": [0],
+        }
+    )
+    by_name = {r.predictor: r for r in runner.run_benchmark(config)}
+    fallback = by_name["additive_fallback"]
+    assert fallback.n_defined["all"]["pearson_delta"] == fallback.n_perturbations["all"]
+    additive = by_name["additive"]
+    assert additive.n_defined["all"]["pearson_delta"] < additive.n_perturbations["all"]
+
+
+def test_fit_seen_labels_follow_the_fit_set(synthetic_config: BenchmarkConfig) -> None:
+    """fit_seen counts singles in the fit set; train+val reproduces GEARS labels."""
+    seen_in_label = {
+        "combo_seen0": 0,
+        "combo_seen1": 1,
+        "combo_seen2": 2,
+        "unseen_single": 0,
+    }
+    predictors = [
+        PredictorSpec(name="additive"),
+        PredictorSpec(name="additive_fallback"),
+    ]
+    for fit_on in ("train", "train_val"):
+        config = synthetic_config.model_copy(
+            update={"fit_on": fit_on, "predictors": predictors}
+        )
+        frame = runner.score_predictions(
+            runner.prepare(config),
+            runner.prepare(config).test_truth,
+        )
+        expected = frame["subgroup"].map(seen_in_label)
+        if fit_on == "train_val":
+            assert (frame["fit_seen"] == expected).all()
+        else:
+            assert (frame["fit_seen"] <= expected).all()
+    config = synthetic_config.model_copy(update={"predictors": predictors})
+    results = runner.add_common_subgroup(runner.run_benchmark(config))
+    summary = runner.summarize(
+        results, ["pearson_delta"], n_resamples=50, by=runner.BY_FIT_SEEN
+    )
+    groups = set(summary["subgroup"])
+    assert {"all", "all_common"} <= groups
+    assert groups - {"all", "all_common"} <= {
+        "combo_fit_seen0",
+        "combo_fit_seen1",
+        "combo_fit_seen2",
+        "single_fit_seen0",
+    }
+    both = summary[summary.subgroup == "combo_fit_seen2"].set_index("predictor")
+    assert both.loc["additive", "mean"] == pytest.approx(
+        both.loc["additive_fallback", "mean"]
+    )
+    by_label = runner.summarize(results, ["pearson_delta"], n_resamples=50)
+    same = ["predictor", "subgroup", "mean"]
+    pd.testing.assert_frame_equal(
+        summary[summary.subgroup == "all"][same].reset_index(drop=True),
+        by_label[by_label.subgroup == "all"][same].reset_index(drop=True),
+    )
+    compared = runner.compare_predictors(
+        results,
+        "additive_fallback",
+        "additive",
+        ["pearson_delta"],
+        by=runner.BY_FIT_SEEN,
+    )
+    assert "combo_fit_seen2" in set(compared.subgroup)
+    genes = runner.compare_predictors(
+        results,
+        "additive_fallback",
+        "additive",
+        ["mse"],
+        subgroups=["all"],
+        n_resamples=100,
+        gene_bootstrap=True,
+    )
+    row = genes.iloc[0]
+    assert len(row.seed_diffs) == 3
+    assert row.mean_diff == pytest.approx(np.mean(row.seed_diffs))
+    assert row.gene_ci_low <= row.mean_diff <= row.gene_ci_high
+    text = runner.format_comparison(genes)
+    assert "genes resampled" in text and "per seed" in text
+    assert "genes resampled" not in runner.format_comparison(compared)
+    with pytest.raises(ValueError, match="by must be"):
+        runner.summarize(results, ["pearson_delta"], by="genes")
+    # Parquet files written before fit_seen existed give subgroup "all" only.
+    for result in results:
+        path = str(result.per_perturbation_path)
+        pd.read_parquet(path).drop(columns="fit_seen").to_parquet(path)
+    old = runner.summarize(results, ["pearson_delta"], n_resamples=20, by="fit_seen")
+    assert set(old["subgroup"]) == {"all", "all_common"}

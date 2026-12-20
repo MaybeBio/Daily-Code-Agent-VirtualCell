@@ -478,7 +478,6 @@ def parse_args() -> argparse.Namespace:
     curr_path = Path.cwd()
     default_input = curr_path.parents[3] / "util" / "test_adata.h5ad"
     default_output = curr_path / "langcell_predictions.csv"
-    # One Cell Ontology cell type name per line
     default_cell_types_file = curr_path.parents[3] / "cache" / "all_cell_types.txt"
 
     p = argparse.ArgumentParser(

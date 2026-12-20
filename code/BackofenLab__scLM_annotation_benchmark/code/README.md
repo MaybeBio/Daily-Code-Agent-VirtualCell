@@ -1,14 +1,14 @@
 # Cell type annotation benchmark for language models
 
-This repository contains the Nextflow pipeline and the analysis code of our paper *General-purpose
-LLMs outperform single-cell language models at cell type annotation when expected types are known*.
+This repository contains the Nextflow pipeline and the analysis code of our paper *LLMs surpass
+single-cell language models in cell type annotation but rely on accurate candidate lists*.
 
 The pipeline annotates single-cell RNA-seq data with general-purpose large language models (LLMs),
 single-cell language models (scLMs) and established marker- and reference-based methods. scLMs are
 language models that were further trained on gene expression data paired with text. All
 predictions are mapped to the [Cell Ontology](https://obofoundry.org/ontology/cl.html), which makes
 methods with different vocabularies comparable. Every method can run unconstrained or constrained
-by a list of the cell types expected in the data.
+by a list of candidate cell types.
 
 The pipeline has two modes:
 
@@ -21,6 +21,22 @@ The pipeline has two modes:
 ![Overview of the benchmark](https://github.com/BackofenLab/scLM_annotation_benchmark/raw/HEAD/docs/overview.png)
 
 *Overview of the benchmark (Figure 1 of the paper).*
+
+## TL;DR: main findings of the benchmark
+
+- With the candidate list, reasoning LLMs were on average more accurate than every scLM and
+  baseline.
+- LLMs and embedding-based scLMs benefited strongly from the candidate list, whereas generative
+  scLMs benefited less.
+- For LLMs, the candidate list of cell types mainly aligned predictions with the granularity of the
+  reference labels and helped more than tissue and species information, but incomplete lists
+  substantially reduced accuracy.
+- LLMs were the most accurate annotators of rare cell types but often failed to distinguish them
+  reliably, whereas the baselines frequently lacked matching labels.
+
+![Benchmark results](https://github.com/BackofenLab/scLM_annotation_benchmark/raw/HEAD/docs/benchmark_results.png)
+
+*Benchmark results (Figure 2 of the paper).*
 
 ## Requirements
 
@@ -117,7 +133,7 @@ species: "human"                   # human (default) or mouse
 tissue: "peripheral blood"         # for the methods that use the tissue
 annotation_key: "cell_type"        # column of obs with labels, if the data have any
 batch_key: "sample"                # column of obs with the batch, if there are several
-expected_cell_types: ["monocyte", "B cell", "T cell", "natural killer cell"]
+candidate_list: ["monocyte", "B cell", "T cell", "natural killer cell"]
 celltypist_model: "Immune_All_Low.pkl"   # CellTypist's model, by default Immune_All_High.pkl
 ```
 
@@ -139,11 +155,11 @@ every key of the configuration, including the inputs that single methods need. T
 first, run it on the toy dataset with `datasets: [toy]`.
 
 The methods in `models` decide whether the data are annotated unconstrained, constrained or both.
-The constrained methods choose only among the cell types in `expected_cell_types`, or, without such
-a list, among those in the label column. Cell Ontology names work best, because the established
+The constrained methods choose only among the cell types in `candidate_list`, or, without such a
+list, among those in the label column. Cell Ontology names work best, because the established
 methods relate their own labels to the list through the ontology. For a dataset with neither a list
 nor labels, the constrained methods are left out. The list applies to annotation mode only. In
-benchmark mode the expected cell types are always those of the labels.
+benchmark mode the candidate cell types are always those of the labels.
 
 To annotate a random subsample instead of all cells, set `annotation_subset_size`. Methods with a
 limit on the number of cells (`max_subset_size` in their `method.yml`), such as the LLMs with one
@@ -177,11 +193,13 @@ unknown predictions as `unmapped`.
 | `predictions/<method>/<dataset>/<size>_<strategy>/` | the raw predictions of each run, for the LLMs also the provider, tokens and cost of every request (`usage_<model>.csv`) |
 | `annotations/<dataset>/<method>/<size>_<strategy>/` (or `all/`) | for every cell the prediction, its Cell Ontology term and ID and how it was mapped, with a summary in JSON |
 | `clusters/<dataset>/` | for LLM annotation at the cluster level, the cluster of every cell, the marker genes of every cluster and the clustering settings |
-| `evaluation/<dataset>/` | for every run the metrics (JSON), the scores per true cell type and per pair of true and predicted cell type, and a confusion matrix |
+| `evaluation/<dataset>/` | for every run the metrics (JSON), the scores per true cell type and per pair of true and predicted cell type, the true and predicted cell type of every cell with its prediction category (`<run>_cells.csv`), and a confusion matrix |
 | `benchmark_metrics.csv` | one row per dataset, model and test set size |
 | `per_class_scores.csv` | recall and ontology scores per true cell type and run |
 | `confusion_pairs.csv` | number of cells per pair of true and predicted cell type and run |
-| `plots/` | heatmaps of the methods across datasets and rankings, per metric and test set size |
+| `run_categories.csv` | the category of every run whose method has one (`category` in its `method.yml`) |
+| `category_flows.csv` | for every method run in both settings, the share of cells per prediction category without and with the list |
+| `plots/` | heatmaps, rankings, the scores of all runs, the effect of the list and the flows between the prediction categories, explained in [docs/plots.md](https://github.com/BackofenLab/scLM_annotation_benchmark/blob/HEAD/docs/plots.md) |
 
 Downloads, test sets and other intermediate files are kept in `cache/`.
 
@@ -213,9 +231,9 @@ hemoglobin genes are left out first.
 
 The generative scLMs (C2S-Scale, InstructCell) write a cell type name. The embedding-based scLMs
 (CellWhisperer, LangCell, mmContext) instead pick the closest of a set of candidate names, which are
-all Cell Ontology names in the unconstrained setting and the expected cell types in the constrained
+all Cell Ontology names in the unconstrained setting and the candidate cell types in the constrained
 setting. The established methods predict from their own fixed vocabularies. In the constrained
-setting they keep only labels at or below one of the expected cell types in the Cell Ontology.
+setting they keep only labels at or below one of the candidate cell types in the Cell Ontology.
 
 ## Datasets
 
@@ -269,5 +287,14 @@ R scripts and marker database of scType (GPL-3.0) and the code of LangCell (MIT)
 
 ## Citation
 
-If you use this pipeline, please cite our paper. The reference and a link to it will be added
-after publication.
+If you use this pipeline, please cite our preprint:
+
+```bibtex
+@article{brunn2026general,
+  title={General-purpose {LLMs} outperform single-cell language models at cell type annotation when expected types are known},
+  author={Brunn, Niklas and Fritz, Adrian and Menger, Jonatan and Kumar, Anup and Kri{\ss}mer, Sonia Maria and Videm, Pavankumar and K{\"o}ksal, Ryan and Canal Guitart, Laia and Gie{\ss}ler, Lara and Hackenberg, Maren and Binder, Harald and Backofen, Rolf},
+  journal={bioRxiv},
+  year={2026},
+  publisher={Cold Spring Harbor Laboratory}
+}
+```

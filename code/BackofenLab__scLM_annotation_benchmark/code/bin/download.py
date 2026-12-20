@@ -53,7 +53,6 @@ def _cache_valid(dest: Path) -> bool:
             finally:
                 ad.file.close()
         else:
-            # zarr stores are read fully.
             anndata.read_zarr(dest)
         log_info(f"Valid file found, skipping download: {dest.name}")
         return True
@@ -106,7 +105,6 @@ def stream_download_figshare(url: str, dest: Path) -> None:
     if "text/html" in ct:
         page = r.text
         real_url = None
-        # Forms of the file link in the page
         for pattern in [
             r'href="(https://[^"]*ndownloader[^"]*\.h5ad[^"]*)"',
             r'href="(https://[^"]*figstatic\.com/[^"]+)"',
@@ -162,7 +160,6 @@ def _open_drive_stream(file_id: str) -> requests.Response:
     if any(x in page for x in ("accounts.google.com", "ServiceLogin", "Sign in")):
         raise RuntimeError("Google Drive returned login page. Make file accessible to 'Anyone with the link'.")
 
-    # Check for download_warning cookie
     for k, v in s.cookies.get_dict().items():
         if k.startswith("download_warning"):
             r2 = s.get("https://drive.google.com/uc", params={"export": "download", "id": file_id, "confirm": v},
@@ -170,7 +167,6 @@ def _open_drive_stream(file_id: str) -> requests.Response:
             r2.raise_for_status()
             return r2
 
-    # Parse download form
     for form_pattern in [r'(<form[^>]*id="download-form"[^>]*>.*?</form>)',
                          r'(<form[^>]*action="[^"]*download[^"]*"[^>]*>.*?</form>)']:
         if form_m := re.search(form_pattern, page, re.IGNORECASE | re.DOTALL):
@@ -222,7 +218,6 @@ def main() -> None:
     use_census = (source == "cellxgene_census") or ("census_dataset_id" in cfg)
     log_info(f"Download source: {'cellxgene_census' if use_census else 'url/drive'}")
 
-    # Written to the Nextflow work directory; storeDir keeps the file between runs.
     dest = Path(args.out).resolve()
     dest.parent.mkdir(parents=True, exist_ok=True)
     log_info(f"Dataset: {cfg['name']} | Destination: {dest}")
@@ -269,7 +264,6 @@ def main() -> None:
         finally:
             ad_backed.file.close()
     else:
-        # zarr stores are read fully.
         verify_columns(read_adata(dest), required)
     log_info("Required columns verified")
     log_info(f"OK: {dest.name} ready")

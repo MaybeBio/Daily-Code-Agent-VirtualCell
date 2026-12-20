@@ -1,0 +1,28 @@
+# Build record of manuscript.pdf (C4, C7; CONA-206). The PDF is the artifact of the CI run below, downloaded and
+# committed unchanged; the agent's container has no tectonic or poppler, so it was not built here. A rebuild gives
+# different bytes (tectonic writes the build time into the PDF), so the sha256 identifies this build only.
+# The run URL names the repository: this file is a record for the author, not part of the submission.
+run_url: https://github.com/supmo668/bioFM/actions/runs/50373785844
+workflow: .github/workflows/peer-review-anon.yml
+commit: a8c54e660bec570e1b276bf0d8abbaef295e70fb
+command: python scripts/paper/build_anon.py --style tmlr --out build/anon
+tools:
+  tectonic: "0.17.0"
+  pdftotext: "26.01.0"
+  pdfinfo: "26.01.0"
+sha256: c7a07c6b76c57e1cc84923a75755281d02c49941002a3e23f9a704ff87eec03d
+bytes: 299246
+pages_total: 30
+# T4.3 (check.py anon) on this PDF's text and metadata, in the build and again as its own step: no author name,
+# affiliation, e-mail, ORCID, GitHub handle, repository URL or paper DOI.
+t4_3: clean
+# TMLR's measure (FAQ: "up to 12 pages (main content, before references)"): the References begin 76% of the way
+# down page 22, so the main content fills 21.76 pages and reaches into page 22. Measured with build_anon.py as of
+# CONA-206's quality gate (text area from the median body page) on this run's pdftotext -bbox-layout output; run
+# 50377934798 rebuilt the same sources and measured the same.
+main_body:
+  references_page: 22
+  fraction_of_references_page: 0.759
+  pages: 21.76
+  tmlr_pages: 22
+  within_12: false

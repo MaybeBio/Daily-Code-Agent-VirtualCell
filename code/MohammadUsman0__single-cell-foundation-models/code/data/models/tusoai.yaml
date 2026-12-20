@@ -1,0 +1,30 @@
+id: tusoai
+kind: model
+name: TusoAI
+title: Towards automated development of computational biology methods
+year: 2026
+venue: bioRxiv
+category: agents
+tags:
+- agent
+- llm
+modality: Multiple
+inputs:
+- text
+outputs:
+- text
+architecture_family: agent
+key: Agent system that develops computational biology methods by evolving whole codebases against an evaluation
+  script, drawing on literature and auxiliary datasets; one application is perturbation prediction.
+links:
+  preprint: https://doi.org/10.64898/2026.12.01.770660
+  code: https://github.com/Alistair-Turcan/TusoAI
+citation: Turcan, Alistair, Elizabeth Dorans, Jason Kwon, Kangcheng Hou, Jane Siwek, Jishnu Das, Maria Chikina
+  et al. "Towards automated development of computational biology methods." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.12.01.770660
+review_basis: abstract
+reviewed: false
+review_notes:
+- 'Scope: a general method-development agent; included for its single-cell and perturbation applications.'

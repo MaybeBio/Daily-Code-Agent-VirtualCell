@@ -1,6 +1,6 @@
-"""Checks for the share of answers outside the list (paper/scripts/methods.py): each run is held to
-its own list, an answer naming no cell type is not outside it, and shares are averaged over cell
-types.
+"""Checks for the share of predictions outside the list (paper/scripts/methods.py): each run is
+held to its own list, a prediction naming no cell type is not outside it, and shares are averaged
+over cell types.
 
 Run with pytest, or directly in the evaluation environment:
 python paper/tests/test_unlisted_answers.py

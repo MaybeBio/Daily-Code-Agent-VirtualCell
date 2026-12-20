@@ -16,8 +16,8 @@ tissue: "blood (peripheral blood immune cells)"
 # Quality control and preprocessing (bin/preprocess.py)
 preprocessing:
   nmads_main: 5                   # median absolute deviations for outliers in counts and genes
-  nmads_mt: 3                     # median absolute deviations for outliers in mitochondrial share
-  pct_counts_mt_threshold: 8.0    # cells above this mitochondrial percentage are removed
+  nmads_mt: null                  # mitochondrial filtering skipped (drawn from pre-filtered HIHA)
+  pct_counts_mt_threshold: null   # mitochondrial filtering skipped (drawn from pre-filtered HIHA)
   percent_top: [20]
   min_cells: 3                    # genes detected in fewer cells are removed
   min_genes: 200                  # cells with fewer detected genes are removed

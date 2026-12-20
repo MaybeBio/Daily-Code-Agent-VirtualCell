@@ -1,198 +1,110 @@
-# Fine-Grained Dermal Fibroblast Annotation Benchmark (Classical vs. Single-Cell Foundation Models)
+# Fine-Grained Dermal Fibroblast Annotation Benchmark — unified 11-method reanalysis
 
-Reproducibility code, frozen donor-level cross-validation splits, and evaluation protocols for the manuscript:
+This repository accompanies:
 
 > **Lightweight Classical Models Remain Competitive With Single-Cell Foundation Models for Fine-Grained Dermal Fibroblast Annotation**  
 > Yan Qu, Xinyao Chen, Yuyang Du, Jiapeng Li, and Sai Luo  
-> Department of Plastic and Reconstructive Surgery, Harbin Medical University, China
+> Department of Plastic and Reconstructive Surgery, The First Affiliated Hospital of Harbin Medical University, Harbin 150001, China
 
----
+**Updated 2026-12-18.** The primary benchmark now compares **11 methods** on two donor-level cohorts.
 
-## 1. Study Overview
+## 1. Study profile
 
-We benchmark nine cell-annotation methods under strict **donor-level cross-validation** (all feature selection, normalization, scaling, dimensionality reduction, and training strictly inside each training fold) across two independent human fibrotic skin scRNA-seq cohorts (**60,847 core dermal fibroblasts**, **62,409 including author-excluded clusters**, **147 independent donors**):
+| Cohort | GEO accession | Tissue / platform | Donors | Cells | Subtypes | CV |
+|---|---|---|---:|---:|---:|---|
+| Primary | GSE163973 | Keloid / normal scar, 10x Genomics 3' | 6 (3 KF / 3 NF) | 11,915 (8-subtype); 13,477 in 13-cluster supplementary task | 8 (13 supplementary) | 6-fold leave-one-donor-out |
+| External | GSE195452 | SSc / healthy control forearm CD90+ fibroblasts, MARS-seq | 141 (88 SSc / 53 HC) | 48,932 | 10 | 5-fold donor-stratified CV |
 
-| Cohort | GEO Accession | Disease | Platform | Donors | Fibroblasts | Subtypes | CV Protocol |
-| :--- | :--- | :--- | :--- | ---: | ---: | :--- | :--- |
-| Primary | `GSE163973` | Keloid / Normal scar | 10x Genomics 3' | 6 (3 KF / 3 NF) | 11,915 (8-subtype) / 13,477 (13-cluster) | 8 primary (13 supplementary) | 6-fold leave-one-donor-out (LODO) |
-| External | `GSE195452` | Systemic sclerosis / Healthy control | MARS-seq (plate-based) | 141 (88 SSc / 53 HC) | 48,932 forearm CD90+ | 10 subtypes | 5-fold donor-stratified CV |
+All feature selection, normalization, scaling, dimensionality reduction and classifier fitting was done inside each training fold. Inference is donor-level.
 
-**Evaluated models (9 methods):**
-- **Classical CPU baselines:** `PCA50+LR`, `HVG2000+MLP(256)`, `CellTypist` (`majority_voting=False`)
-- **Deep generative baseline:** `scVI+LR` (scArches-compatible query projection via `SCVI.load_query_data`)
-- **Frozen zero-shot scFMs:** `Geneformer V2-104M` (`hidden_states[12]` mean pooling), `scGPT (whole-human)`, `scGPT (continual-pretrained / scGPT_CP)`
-- **Supervised top-layer fine-tuned scFMs:** `Geneformer V2-FT`, `scGPT-FT` (top 4 Transformer layers + MLP head, inverse-frequency class-weighted cross-entropy, nested donor-level early stopping)
+**Eleven methods**
 
----
+- Classical / simple baselines: PCA50+LR, HVG2000+MLP(256), CellTypist (majority_voting=False), scVI+LR
+- Five frozen foundation-model configurations from four model families: Geneformer V2-104M, TranscriptFormer-Sapiens, UCE 33L, scGPT whole-human and scGPT continual-pretrained
+- Fine-tuned: Geneformer V2-FT and scGPT-FT (top four Transformer layers in the main benchmark)
 
+Supplementary analyses: a three-seed donor-by-cell-budget grid (training donors n = 6, 15, 40, 100 × cells per class per donor k = 8, 32, 128, all; 15 paired folds per setting) and a 60-fold four-corner fine-tuning experiment (top two Transformer layers).
 
-### 1.1 Headline results
+## 2. Main results (unified ledger; 4-decimal display)
 
-| Setting | Result |
-|---|---|
-| Primary cohort (GSE163973, 6 donors, 8 subtypes) | PCA50+LR 0.7456; HVG2000+MLP 0.7556; Geneformer V2-FT 0.7454; scGPT-FT 0.7066; zero-shot 0.7250 / 0.6399 / 0.5927 |
-| External cohort (GSE195452, 141 donors, 10 subtypes) | Geneformer V2-FT 0.7747 [0.7700, 0.7793]; scGPT-FT 0.7614 [0.7568, 0.7658]; PCA50+LR 0.7542; best BA PCA50+LR 0.8145 |
-| Donor scaling (same cohort, fixed folds) | n=6 tie (+0.0004); n=20 -0.0206; n=50 +0.0033 (n.s.); donor-matched full +0.0218 [0.0170, 0.0264]; PCA50+LR leads BA at every rung |
-| Compute | PCA50+LR 10.4 s CPU; Geneformer V2-FT 7,253 s; scGPT-FT 6,749 s on one 24 GB GPU |
+| Dataset | Best overall / reference | Best frozen | TF-Sapiens | Geneformer V2 frozen |
+|---|---|---:|---:|---:|
+| GSE163973 (macro-F1) | HVG2000+MLP 0.7556; PCA50+LR 0.7456 | TF-Sapiens 0.7276 | 0.7276 | 0.7231 |
+| GSE163973 (BA) | scVI+LR 0.7953; PCA50+LR 0.7904 | Geneformer V2 0.7432 | 0.7375 | 0.7432 |
+| GSE195452 (macro-F1) | Geneformer V2-FT 0.7747; PCA50+LR 0.7542 | TranscriptFormer-Sapiens 0.7455 | 0.7455 | 0.7177 |
+| GSE195452 (BA) | PCA50+LR 0.8145; scVI+LR 0.8066 | TranscriptFormer-Sapiens 0.7671 | 0.7671 | 0.7533 |
 
-## 2. Repository Structure
+- None of the five frozen configurations exceeded PCA50+LR in either full cohort, on macro-F1 or balanced accuracy.
+- In the grid, positive effects after within-model Holm correction were limited to six donors: TranscriptFormer-Sapiens at 8 or 32 cells per class and Geneformer V2 at 8. Under a global 80-test Holm correction only the two (6,8) results survived. From 15 donors onward all five frozen configurations trailed PCA50+LR on macro-F1.
+- Fine-tuned Geneformer V2 crossed PCA50+LR only at 100 training donors with all cells (macro-F1 0.7766 vs 0.7525; paired ΔF1 +0.0237, 15/15 folds, Holm p=2.44e-4) and remained below on balanced accuracy (0.7959 vs 0.8133; ΔBA −0.0180; Holm p=9.16e-4).
+- Paired 141-donor fine-tuned Geneformer V2 vs PCA50+LR: mean ΔF1 +0.0208 [0.0109, 0.0311]; raw p=1.54e-5, Holm p=6.16e-5; ΔBA −0.0119, Holm p=0.159.
 
-```text
-.
-├── README.md                                  # This file
-├── splits/
-│   ├── splits_gse163973_8class_6fold.json     # Frozen 6-fold LODO indices + nested val donor map
-│   └── splits_gse195452_5fold.json            # Frozen 5-fold (disease, platform)-stratified splits
-├── scripts/
-│   ├── local/                                 # CPU classical baselines & symmetric sensitivity controls
-│   │   └── run_planC_sensitivity.py           # Leak-free GSE163973 LODO PCA50+LR, MLP (unweighted/balanced) & CellTypist (mv=False/True)
-│   ├── cloud_v1/                              # GSE163973 24 GB GPU fine-tuning & scVI (6-fold LODO)
-│   │   ├── common_gse163973.py
-│   │   ├── run_scvi_lr_6fold.py
-│   │   ├── run_geneformer_v2_finetune.py
-│   │   ├── run_scgpt_finetune.py
-│   │   ├── summarize_cloud_results.py
-│   │   ├── requirements_autodl.txt
-│   │   └── run_all.sh
-│   ├── cloud_v2/                              # 5-donor refit & GSE195452 scVI + Geneformer V2-FT
-│   │   ├── code/exp1_refit5.py                # GSE163973 5-donor full refit (round-1 epoch budget)
-│   │   ├── code/exp2a_scvi.py                 # GSE195452 5-fold leak-free scVI+LR
-│   │   ├── code/exp2b_gf_ft.py                # GSE195452 5-fold Geneformer V2-FT (max_len=1024, dynamic pad)
-│   │   └── run_all_v2.sh
-│   └── cloud_v3/                              # M1 intra-cohort donor scaling & M2 scGPT external FT
-│       ├── code/exp_donor_scaling.py          # GSE195452 nested donor downsampling (n = 6 / 20 / 50)
-│       ├── code/exp_scgpt_ext_ft.py           # GSE195452 5-fold scGPT-FT
-│       └── run_all_v3.sh
-└── results/                                   # Summary tables, bootstrap CIs & donor-level Wilcoxon outputs
-```
+Full values, confidence intervals and adjustments are in results/unified_11methods/ (table1_gse163973_unified.csv, table2_gse195452_unified.csv, table_2d_grid_unified_stats.csv, supp_table_ft_corners_summary.csv, supp_table_ft_corners_60folds.csv). See NUMERIC_AUDIT_FINAL_2026-12-18.md for the 36-check audit (0 conflicts).
 
----
+## 3. Layout of the 11-method update
 
-## 3. Data & Pretrained Checkpoint Acquisition
+- scripts/unified_11methods/
+  - eval_paperA_frozen_main.py — per-cell-level logistic probe for frozen embeddings (seed folds; 5 configs × 2 cohorts)
+  - exp_2d_scarcity.py — donor-by-cell-budget grid (classical and frozen)
+  - extract_tf_sapiens_autodl.py, extract_uce_autodl.py — extraction of the two new frozen FM embeddings on AutoDL
+  - exp_ft_corners.py, run_autodl_ft_100all.sh — fine-tuning four-corner grid (60 folds)
+  - compute_paperA_unified_stats.py — unifies point estimates, bootstrap CIs, donor-level paired Wilcoxon, Holm/BH, tables
+  - plot_paperA_figs_11methods.py — Fig. 1 and Fig. 2 (11 methods)
+  - plot_paperA_three_regime.py — Fig. 3 three-regime crossover and supplementary Fig. S2
+  - compute_paperA_unified_oof.py — optional CPU-only OOF replay entry point (not needed for the published ledger; see note below)
+- results/unified_11methods/ — final CSVs, LaTeX source, figures and audit
+  - table1_gse163973_unified.csv/.tex — main Table I
+  - table2_gse195452_unified.csv/.tex — main Table II
+  - table_2d_grid_unified_stats.csv — 80 model×setting tests
+  - supp_table_ft_corners_summary.csv / supp_table_ft_corners_60folds.csv — fine-tuning corners
+  - supplementary/ — final supplementary LaTeX source and S4/S5 tables
+  - figs/ — final vector figure PDFs and PNG previews
+  - SHA256SUMS.txt — checksums for the new results and scripts
+- Existing directories (splits/, older scripts/cloud_v1...cloud_v3, results summary) remain for the original nine-method release. The previous README is preserved at docs/legacy/README_2026-12-06_9methods.md.
 
-### 3.1 Public GEO Datasets
-All raw scRNA-seq count matrices and author metadata are publicly available in NCBI GEO:
+## 4. What changed from the 9-method release
 
-1. **GSE163973** (Deng *et al.*, *Nature Communications* 2021; `doi:10.1038/s41467-021-24110-y`):
-   - Download `GSE163973_RAW.tar` (6 samples: `KF1–KF3`, `NF1–NF3`) and author metadata tables (`GSE163973_all_meta.csv.gz`, `GSE163973_fib_meta.csv.gz`) from:  
-     https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE163973
-   - Preprocessing notes: strip Seurat merge suffixes (`_1`, `_2`) and Cell Ranger `-1` suffixes before `(sample, barcode)` alignment; intersect across all 6 libraries (`33,538` common Ensembl genes); primary 8 subtypes = `c0–c6, c8` (`n = 11,915`), full 13 clusters = `c0–c12` (`n = 13,477`), coarse 9 lineages (`n = 40,296`).
+1. Added TranscriptFormer-Sapiens and UCE 33L frozen embeddings and linear probes; re-ran/anchored all five frozen FMs in one sklearn protocol.
+2. Added a 3-seed donor×cell grid on GSE195452 (16 settings per model; 5 frozen FMs) and a 60-fold Geneformer V2 fine-tuning four-corner experiment.
+3. Added unified inference: 1,000-replicate cell bootstrap where cell OOF exists; donor-level paired Wilcoxon with Holm and BH; global-80 Holm sensitivity; all CSV/LaTeX tables rebuilt.
+4. Fixed the former dual-environment 0.7250 vs 0.7231 discrepancy by anchoring all frozen-FM point estimates to the single AutoDL Linux run. The difference is a numerical solver effect (|Δ|≤0.0019 in GSE163973; ≤0.0006 in GSE195452).
+5. Rebuilt the final 11-method figures. Fig. 1 and Fig. 2 show all 11 methods; Fig. 2C shows the nine methods with exported cell-level OOF predictions. Fig. 3 shows the unified three-regime crossover.
 
-2. **GSE195452** (Gur *et al.*, *Cell* 2022; `doi:10.1016/j.cell.2022.03.011`):
-   - Download `GSE195452_RAW.tar`, `GSE195452_Cell_metadata_v26_anno.txt.gz`, and the two platform series matrices (`GPL18573` NextSeq 500 and `GPL24676` NovaSeq 6000) from:  
-     https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE195452
-   - Filtering criteria (yielding `48,932` cells × `57,782` human genes across `141` independent donors, `88` SSc / `53` HC, `10` `Fibro_*` subtypes):
-     - Exclude non-skin tissues (`blood`, `lung`), non-SSc/HC conditions (`GVHD`, `morphea`, `hip`), pooled controls (`Ctrl_pool`), `Fibro_Bad`, non-CD90+ or LGR5+-targeted FACS plates, 3 leg-skin plates (`-506` cells), 6 SSc donors with `<30` cells (`-99` cells), and `92` `ERCC-` spike-ins.
-     - Map gene symbols to unique Ensembl IDs using Geneformer V2 and scGPT vocabularies (`37,450` unique Ensembl IDs capturing `97.00%` of total UMIs; duplicate symbols resolved by highest total count).
+## 5. Reproducing the unified outputs
 
-### 3.2 Pretrained Foundation Model Checkpoints
-- **Geneformer V2-104M** (12-layer BERT, 104.4M params): `ctheodoris/Geneformer` on Hugging Face (`Geneformer-V2-104M`, official `TranscriptomeTokenizer` and `gene_median_dictionary_gc104M`).
-- **scGPT** (12-layer Transformer, 512-dim): official `whole-human` (51.3M params) and `continual-pretrained` (`scGPT_CP`, 51.9M params) checkpoints from the `bowang-lab/scGPT` release.
-  - Note: our PyTorch 2.x fine-tuning script (`run_scgpt_finetune.py` / `exp_scgpt_ext_ft.py`) loads all `153/153` pretrained backbone tensors into native PyTorch scaled dot-product attention (SDPA), requiring neither `flash-attn` nor legacy `torchtext`.
+The raw GEO data, pretrained weights, extracted embeddings and per-cell OOF arrays are not redistributed in this repository (the .gitignore excludes them). To replay, start from the original project layout used by the scripts (bioinfo/geo/..., new_plan/..., paperA_results_extracted/project/new_plan/..., and new_plan/out_paperA_main results as present in the archived AutoDL run). In the script copies here, set ROOT at the top of compute_paperA_unified_stats.py, plot_paperA_figs_11methods.py and plot_paperA_three_regime.py to your local project path.
 
----
+~~~bash
+# extraction of the two new frozen models (example: GSE163973; repeat for GSE195452)
+python new_plan/extract_tf_sapiens_autodl.py --h5ad bioinfo/geo/fib_h5ad/fib.h5ad --checkpoint-dir checkpoints/tf_sapiens --out bioinfo/geo/fib_h5ad/emb_tf_sapiens.npy --batch-size 16
+python new_plan/extract_uce_autodl.py --h5ad bioinfo/geo/fib_h5ad/fib.h5ad --uce-repo UCE --out bioinfo/geo/fib_h5ad/emb_uce.npy --batch-size 32
 
-## 4. Frozen Donor-Level Splits
+# frozen linear probe (one example; run for each of 5 configurations and both datasets)
+python new_plan/eval_paperA_frozen_main.py --dataset gse163973 --embedding-npy new_plan/out_paperA_main/emb_tf_sapiens_gse163973.npy --method-name TF_Sapiens --out new_plan/out_paperA_main/gse163973_TF_Sapiens
 
-To guarantee zero donor or preprocessing leakage across all methods and hardware environments, split indices are frozen in JSON format prior to model execution:
+# 2D donor-by-cell grid (example; use --methods classical without embedding args for the paired baseline)
+python new_plan/exp_2d_scarcity.py --h5ad bioinfo/geo/gse195452/gse195452_fib_raw.h5ad --splits bioinfo/geo/gse195452/splits_gse195452_5fold.json --out new_plan/out_paperA_2d/TF_Sapiens --methods frozen --embedding-npy new_plan/out_paperA_main/emb_tf_sapiens_gse195452.npy --n-list 6,15,40,100 --cells-list 8,32,128,all --seeds 42,2026,2027 --save-oof
 
-1. **`splits/splits_gse163973_8class_6fold.json`**
-   - 6-fold LODO (`KF1–KF3`, `NF1–NF3`); fold test sizes `840–3,447` cells.
-   - Nested early-stopping validation map strictly inside the 5 training donors (holding out 1 same-condition donor per fold while keeping the test donor blind): `KF1->KF2`, `KF2->KF3`, `KF3->KF1`, `NF1->NF2`, `NF2->NF3`, `NF3->NF1`.
-   - Separate 5-donor full refit (`exp1_refit5.py`) trains on all 5 training donors for the fixed round-1 optimal epochs (`KF1=4, KF2=9, KF3=2, NF1=7, NF2=5, NF3=6`) with no validation holdout.
+# 60-fold Geneformer V2 fine-tuning corners (remaining folds for (100,all); resume from existing 45 folds)
+bash new_plan/run_autodl_ft_100all.sh
 
-2. **`splits/splits_gse195452_5fold.json`**
-   - 5-fold donor-stratified split jointly balanced by `(disease, sequencing_platform)` and donor cell count (`27–29` donors and `9,631–10,374` cells per fold; all 10 subtypes present in every fold; rarest subtype `Fibro_ACTA2` spans `109–218` cells/fold).
-   - For M1 intra-cohort donor scaling (`exp_donor_scaling.py`), each fold's **test donors stay strictly frozen**, and nested subsets (`n = 6 ⊂ 20 ⊂ 50 ⊂ full`) are sampled strictly inside each fold's training donors with identical subsets shared between `PCA50+LR` and `Geneformer V2-FT`.
+# unified statistics, tables and figures
+python new_plan/compute_paperA_unified_stats.py
+python new_plan/plot_paperA_three_regime.py
+python new_plan/plot_paperA_figs_11methods.py
 
----
+# checksum verification (Linux/macOS; Windows use Get-FileHash)
+cd results/unified_11methods && sha256sum -c SHA256SUMS.txt
+~~~
 
-## 5. Software Environment & Random Seeds
+**Note on compute_paperA_unified_oof.py.** This optional script was written for a CPU-only replay that would export per-cell OOF predictions; it was not needed because the unified ledger uses the archived AutoDL outputs and donor-level tests. It is included as a reproducibility utility only. TF-Sapiens and UCE 33L have no exported cell-level OOF; their cell-level CIs and 141-donor tests are therefore n.a. and their evidence is donor-level and grid-based, as documented in the manuscript and supplementary files.
 
-All local workstation analyses (classical baselines, zero-shot inference, and sensitivity controls) were executed with the following pinned package versions:
+## 6. Environment
 
-| Package | Version | Package | Version |
-| :--- | :--- | :--- | :--- |
-| Python | `3.12.10` | Scanpy | `1.12.6` |
-| NumPy | `2.5.5` | AnnData | `0.13.4` |
-| pandas | `3.1.2` | CellTypist | `1.7.1` |
-| SciPy | `1.18.1` | PyTorch | `2.11.0+cu128` |
-| scikit-learn | `1.9.1` | transformers | `4.46.3` |
-| scvi-tools | `1.3.3` | datasets | `2.21.0` |
-| scgpt | `0.2.4` | | |
+Primary unified analyses: Python 3.12.10, NumPy 2.5.5, pandas 3.1.2, SciPy 1.18.1, scikit-learn 1.9.1, anndata 0.13.4; AutoDL extraction/evaluation: Linux, PyTorch 2.5.1+cu124, RTX 4090D. See the manuscript and Supplementary Methods for full environment and seed details (seed 2026 for bootstrap/Holm ledger).
 
-> **Cloud GPU environment note:** Cloud fine-tuning and scVI runs (`cloud_v1`–`cloud_v3`) were executed on AutoDL RTX 4090D (24 GB) Linux containers using Python `3.12.3`, PyTorch `2.5.1+cu124` (CUDA `12.4`), `transformers 4.46.3`, `scanpy 1.12.6`, `anndata 0.13.5`, `scikit-learn 1.9.1`, `numpy 2.1.2`, and `pandas 3.1.2`. Exact split indices and random seeds were shared across environments.
+## 7. License & contact
 
-
-**Fixed random seeds:**
-- Local CPU / zero-shot classifiers: `seed = 0`
-- Cloud GPU fine-tuning & scVI runs: `seed = 42`
-- 1,000-iteration vectorized paired bootstrap resampling: `seed = 20261205`
-
----
-
-## 6. Reproducing the Experiments
-
-### Step 1: Local CPU Baselines & Sensitivity Controls (Workstation CPU / 8 GB GPU)
-```bash
-# Leak-free primary cohort (GSE163973) classical baselines + symmetric sensitivity controls
-# (PCA50+LR, unweighted/balanced HVG2000+MLP, CellTypist majority_voting=False/True)
-GSE163973_H5AD=data/gse163973_fib.h5ad python scripts/local/run_planC_sensitivity.py
-```
-
-### Step 2: Cloud 24 GB GPU — Primary Cohort Fine-Tuning & scVI (`cloud_v1`)
-```bash
-cd scripts/cloud_v1
-pip install -r requirements_autodl.txt
-bash run_all.sh
-# Runs sequentially:
-#   1. run_scvi_lr_6fold.py           (scVI+LR, n_latent=30, scArches load_query_data)
-#   2. run_geneformer_v2_finetune.py  (Geneformer V2-FT, bf16, max_len=2048, top 4 layers)
-#   3. run_scgpt_finetune.py          (scGPT-FT, bf16, seq_len=1200, top 4 layers)
-#   4. summarize_cloud_results.py     (pooled OOF macro-F1, BA, bootstrap 95% CIs)
-```
-
-### Step 3: Cloud 24 GB GPU — 5-Donor Refit & External Cohort (`cloud_v2`)
-```bash
-cd scripts/cloud_v2
-bash run_all_v2.sh
-# Runs sequentially:
-#   1. code/exp1_refit5.py    (GSE163973 5-donor full refit, Geneformer V2-FT)
-#   2. code/exp2a_scvi.py     (GSE195452 5-fold leak-free scVI+LR)
-#   3. code/exp2b_gf_ft.py    (GSE195452 5-fold Geneformer V2-FT, max_len=1024, dynamic padding)
-```
-
-### Step 4: Cloud 24 GB GPU — Intra-Cohort Donor Scaling & scGPT External Fine-Tuning (`cloud_v3`)
-```bash
-cd scripts/cloud_v3
-bash run_all_v3.sh
-# Runs sequentially:
-#   1. code/exp_donor_scaling.py  (M1: GSE195452 nested donor-count ablation n = 6 / 20 / 50)
-#   2. code/exp_scgpt_ext_ft.py   (M2: GSE195452 5-fold scGPT whole-human top-layer FT)
-```
-
----
-
-## 7. Hardware & Runtime Reference
-
-> Note: Local and cloud timings are reported as order-of-magnitude practical wall-clock indicators rather than hardware-matched microbenchmarks.
-
-| Task | Hardware | End-to-End Runtime |
-| :--- | :--- | :--- |
-| `PCA50+LR` (GSE163973 6-fold) | Workstation CPU | `10.4 s` |
-| `CellTypist` (GSE163973 6-fold) | Workstation CPU | `15.2 s` |
-| `HVG2000+MLP(256)` (GSE163973 6-fold) | Workstation CPU | `61.2 s` |
-| `Geneformer V2` zero-shot (bf16, GSE163973) | RTX 5060 Laptop (8 GB) | `~18 min` |
-| `scGPT-FT` (GSE163973 6-fold, bf16) | Cloud RTX 4090D (24 GB) | `2,191 s` (`36.5 min`, `2,554 MB` VRAM) |
-| `Geneformer V2-FT` (GSE163973 6-fold, bf16) | Cloud RTX 4090D (24 GB) | `6,273 s` (`104.5 min`, `5,154 MB` VRAM) |
-| `Geneformer V2-FT` (GSE195452 5-fold, dynamic pad) | Cloud RTX 4090D (24 GB) | `7,253 s` (`2.0 h`) |
-| `Geneformer V2-FT` donor-scaling sweep (n = 6 / 20 / 50) | Cloud RTX 4090D (24 GB) | `5,289 s` (`1.5 h`; classical baselines `253 s`) |
-| `scGPT whole-human-FT` (GSE195452 5-fold, clean re-run) | Cloud RTX 4090D (24 GB) | `6,749 s` (`1.9 h`, `2,297 MB` VRAM) |
-
----
-
-## 8. License & Contact
-
-- **Code license:** MIT License (see `LICENSE`).
-- **Data availability:** Raw datasets remain subject to the original GEO/journal terms (`GSE163973`, `GSE195452`).
-- **Correspondence:** Sai Luo (`luosai7766@163.com`), Department of Plastic and Reconstructive Surgery, Harbin Medical University.
+- Code license: MIT (see LICENSE).
+- Raw datasets: subject to GEO/journal terms (GSE163973, GSE195452).
+- Contact: Sai Luo, luosai7766@163.com, Department of Plastic and Reconstructive Surgery, The First Affiliated Hospital of Harbin Medical University, Harbin 150001, China.

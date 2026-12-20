@@ -1,9 +1,8 @@
 #!/bin/bash
 # One SLURM job of the local arms: run_local.py for one arm and one dataset, given as ARM and
-# DATASET (BATCH and STUDY are optional). submit_shards.sh submits these jobs one by one, not as a
-# job array, from the experiment folder on the cluster, where the job runs. One GPU; CPUs and
-# memory are the partition's defaults per GPU. A GPU partition with another name than gpu is
-# given with sbatch -p (PARTITION in submit_shards.sh).
+# DATASET (BATCH and STUDY are optional), submitted by submit_shards.sh from the experiment folder
+# on the cluster. One GPU; CPUs and memory are the partition's defaults per GPU. Another GPU
+# partition is given with PARTITION in submit_shards.sh.
 #
 #SBATCH --partition=gpu
 #SBATCH --gres=gpu:1

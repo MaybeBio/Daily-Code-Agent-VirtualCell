@@ -1,9 +1,5 @@
 # -*- coding: utf-8 -*-
 
-# --- portable path configuration (2026-12-12) ---
-# Workstation absolute paths were parameterized; set these env vars
-# to re-run against local originals. Defaults are neutral placeholders.
-LOCAL_RUNTIME = os.environ.get("VCTB_LOCAL_RUNTIME", "./local_runtime")
 
 """任务10/12 前置: 从 GSE173879 RAW.tar 重建 Ensembl-ID 基线 + 3 对真值 delta.
 
@@ -26,6 +22,10 @@ import numpy as np
 from scipy import io as scio, sparse
 import importlib.util
 
+# --- portable path configuration (2026-12-12) ---
+# Workstation absolute paths were parameterized; set these env vars
+# to re-run against local originals. Defaults are neutral placeholders.
+LOCAL_RUNTIME = os.environ.get("VCTB_LOCAL_RUNTIME", "./local_runtime")
 spec = importlib.util.spec_from_file_location("ocw", os.path.join(LOCAL_RUNTIME, "oc_wire_upload.py"))
 ocw = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ocw)

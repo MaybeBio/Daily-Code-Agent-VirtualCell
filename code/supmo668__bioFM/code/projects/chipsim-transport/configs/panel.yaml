@@ -1,0 +1,34 @@
+# Transporter panel for the Boltz-2 LBM arm (A&D D-1).
+#
+# GENE SYMBOLS AND ACCESSIONS ONLY. No protein sequence is written here, or
+# anywhere else in this repository, from an agent's memory: sequences are
+# fetched from UniProt at build time and recorded with accession, retrieval
+# date and a checksum as `cited` provenance. A fetch failure raises -- there is
+# deliberately no bundled fallback, because a remembered sequence would be
+# agent-written biological content and a wrong one would silently produce wrong
+# affinities instead of an error.
+#
+# The panel is anchored on P-glycoprotein (ABCB1) because the efflux label in
+# this corpus IS the ABCB1 label: an affinity feature against the very protein
+# the label describes is the mechanistically right quantity rather than a proxy,
+# and it gives a null result interpretive teeth.
+#
+# The panel is fixed BEFORE scoring and is part of the pre-registration. It is
+# not tuned against the held-out set.
+
+members:
+  - gene: ABCB1
+    uniprot: P08183
+    note: >-
+      P-glycoprotein / MDR1. The efflux transporter the pgp_broccatelli label
+      describes. The anchor of the panel.
+  - gene: ABCG2
+    uniprot: Q9UNQ0
+    note: >-
+      BCRP. The other major intestinal efflux transporter; included so the arm
+      is not a single-protein readout.
+  - gene: SLC15A1
+    uniprot: P46059
+    note: >-
+      PepT1. An intestinal INFLUX transporter, included as a directional
+      contrast to the two efflux pumps.

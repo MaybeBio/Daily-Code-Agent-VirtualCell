@@ -8,7 +8,7 @@ arXiv, and emits the metadata to paste into the submission form.
 
 | Piece | Path | Role |
 |---|---|---|
-| The tool | `scripts/arxiv_package.py` | preflight · build · metadata · self-test |
+| The tool | `scripts/arxiv_package.py` | preflight · build · metadata · overfull · self-test |
 | The CI job | `.github/workflows/arxiv-package.yml` | compiles LaTeX (the only place the `.bbl` can be made), runs the tool, uploads the bundle |
 | Per-paper config | `<paper-dir>/arxiv.toml` | the only paper-specific file |
 
@@ -59,6 +59,7 @@ citation_cff = "../CITATION.cff"     # optional — source for title / authors /
 license  = "CC BY 4.0"               # arXiv's license menu wording
 comments = "..."                     # the Comments field; the only place to state an external DOI
 acknowledge_packages = []            # packages the pipeline does not vouch for, accepted by the author
+max_overfull_pt = 1.0                # optional — fail CI on an Overfull \hbox wider than this (see below)
 
 title = "..."                        # optional overrides for the CFF-sourced fields
 authors = "..."
@@ -81,6 +82,24 @@ names the fix, and the convention is to keep `[categories]` last in the file.
 **Title and abstract live in `CITATION.cff`, not here.** Setting `title` in
 `arxiv.toml` is supported but means the repo then carries two answers to one question,
 and they will drift. Prefer fixing the CFF.
+
+## Text past the margin: `overfull` (opt-in)
+
+TeX only *warns* about an overfull box, so a table or a path that runs off the page
+compiles green. A paper that sets `max_overfull_pt` opts into a CI step,
+`arxiv_package.py overfull <paper-dir>`, that reads the compile log (`<root_tex stem>.log`,
+or `--log FILE`) and fails on any `Overfull \hbox` wider than that many points:
+
+- a paper **without** the key is reported as `NOT CHECKED` and its result is unchanged, so
+  one paper's tolerance never turns another's build red;
+- a **missing log** fails closed: nothing checked is never reported as clean;
+- the value must be a **finite** number >= 0; `nan` and `inf` are legal TOML but would turn
+  the guard off, so `load_config` refuses them.
+
+Pick the threshold from the paper's own log. `lung-on-chipsim` sets 1pt (about 0.35mm,
+under what a reader sees at the margin); the defects that motivated the guard (HACA-524)
+measured 80pt to 311pt. `perturb-seq-eval` is not opted in: its log carries two 1.2pt
+boxes, which a 1pt threshold would fail.
 
 ## What ships in the bundle
 

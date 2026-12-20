@@ -1,0 +1,29 @@
+id: deepspatial
+kind: model
+name: DeepSpatial
+title: Reconstructing 3D Spatial Omics at Single-Cell Resolution
+year: 2026
+venue: bioRxiv
+category: spatial
+tags:
+- spatial
+- generative
+modality: Spatial transcriptomics (3D)
+inputs:
+- expression
+- spatial-coordinates
+outputs:
+- generated-cells
+architecture_family: flow-matching
+key: Optimal-transport flow matching across tissue depth that reconstructs continuous 3D single-cell spatial
+  omics between measured sections.
+links:
+  preprint: https://doi.org/10.64898/2026.04.28.721395
+  code: https://github.com/yyh030806/DeepSpatial
+citation: Yang, Yuhang, Yiming Luo, Kai Zhang, Yonggan Bu, Haoxin Peng, Rui Yan, Qi Liu et al. "Reconstructing
+  3D Spatial Omics at Single-Cell Resolution." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.04.28.721395
+review_basis: abstract
+reviewed: false

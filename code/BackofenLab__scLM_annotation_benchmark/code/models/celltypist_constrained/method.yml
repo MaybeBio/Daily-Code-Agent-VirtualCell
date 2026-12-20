@@ -1,4 +1,5 @@
 name: CellTypist
-description: "Reference-based classifier with pretrained models. Runs with the list of expected cell types."
+description: "Reference-based classifier with pretrained models. Runs with the list of candidate cell types."
+category: baseline
 needs:
   label_constraint: true

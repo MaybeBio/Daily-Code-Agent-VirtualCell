@@ -1,0 +1,20 @@
+id: rna-velocity-mechanism-review
+kind: resource
+type: survey
+title: 'Mechanism-grounded RNA velocity: from kinetic models to deep learning and foundation models'
+year: 2026
+venue: Nature Methods
+tags:
+- scrna-seq
+- foundation-model
+key: Review of RNA velocity from kinetic models through deep learning to foundation models, grounded in transcriptional
+  mechanism.
+links:
+  paper: https://doi.org/10.1038/s41592-026-03387-1
+citation: 'Li, Yawei, Xin Wu, and Yuan Luo. "Mechanism-grounded RNA velocity: from kinetic models to deep learning
+  and foundation models." Nature Methods (2026).'
+added: '2026-12-17'
+sources:
+- https://doi.org/10.1038/s41592-026-03387-1
+review_basis: metadata
+reviewed: false

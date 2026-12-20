@@ -1,0 +1,33 @@
+id: scfm-value-embedding-dimensions
+kind: resource
+type: interpretability
+title: Do single-cell foundation models need 512 dimensions for one number?
+year: 2026
+venue: bioRxiv
+tags:
+- interpretability
+- foundation-model
+- scrna-seq
+key: Asks how many dimensions expression values need in single-cell transformers and what the network computes
+  from them, in a controlled model and in scGPT.
+links:
+  preprint: https://doi.org/10.64898/2026.11.24.768376
+evaluates:
+- scgpt
+findings: A four-dimensional value track keeps nearly all of the gain; common interpretability readouts can
+  reflect sequencing depth or gene frequency rather than biology.
+interp_method:
+- attribution
+- attention-analysis
+- probing
+- sparse-autoencoder
+citation: Zhang, Lecheng, Yuhao Yang, and Stan Z. Li. "Do single-cell foundation models need 512 dimensions
+  for one number?." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.11.24.768376
+- https://arxiv.org/abs/2611.40040
+review_basis: abstract
+reviewed: false
+review_notes:
+- Also posted to arXiv as 2611.40040 with the same title.

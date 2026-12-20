@@ -1,4 +1,5 @@
 name: CellWhisperer
-description: "Single-cell language model that embeds cells and texts in one space. Runs with the list of expected cell types."
+description: "Single-cell language model that embeds cells and texts in one space. Runs with the list of candidate cell types."
+category: scLM
 needs:
   human_genes: true

@@ -20,7 +20,7 @@ repository folder, in the evaluation environment (`envs/evaluation.yml`).
 | `data/references.bib` | the references these tables cite |
 | `data/cell_type_distributions/` | cells per cell type in the full datasets and in the 1,000-cell test sets |
 | `data/openrouter_activity.csv` | one row per request to OpenRouter in the benchmark: model, provider, tokens, cost, latency, finish reason; `.audit.md` describes how it was assembled |
-| `mapping_audit/` | the record of the manual review of the mapping table |
+| `data/true_label_mapping.csv` | how the original labels of the four test sets map to Cell Ontology terms |
 | `qc_plots/` | quality control plots of the four datasets |
 | `experiments/` | the prompt-context ablation and the imperfect-list analysis (see `experiments/README.md`) |
 | `scripts/` | figures, tables and statistics |
@@ -48,11 +48,10 @@ repository folder, in the evaluation environment (`envs/evaluation.yml`).
 3. **Figures, tables and statistics.**
 
    ```bash
-   python paper/scripts/figures.py --dpi 600 --figures 2 s1_harmonization s2_answer_types \
-       s3_metric_agreement s6_cost_performance
-   python paper/scripts/figures.py --dpi 300 --figures 3 4 s4_context_per_dataset \
-       s5_context_supporting s7_lists_per_dataset s8_ontology_scores s9_rare_full \
-       s10_rare_answer_types s11_hfra s12_hiha s13_zeisel s14_human_pancreas
+   python paper/scripts/figures.py --dpi 600 --figures s3_metric_agreement s5_cost_performance
+   python paper/scripts/figures.py --dpi 300 --figures 2 3 4 s1_harmonization \
+       s2_prediction_categories s4_context_per_dataset s6_lists_per_dataset s7_ontology_scores \
+       s8_rare_full s9_rare_prediction_categories s10_hfra s11_hiha s12_zeisel s13_human_pancreas
    python paper/scripts/supplementary_tables.py
    python paper/scripts/ablation_tables.py
    python paper/scripts/dataset_table.py
@@ -60,10 +59,10 @@ repository folder, in the evaluation environment (`envs/evaluation.yml`).
    python paper/scripts/extract_statistics.py
    ```
 
-   Figures are written to `paper/figures/` as PDF and PNG (five of them at 600 dpi, as in the
+   Figures are written to `paper/figures/` as PDF and PNG (two of them at 600 dpi, as in the
    paper), tables to `paper/tables/`, statistics to `paper/results/statistics/`. The figure
    modules are `figures_benchmark.py` (Figure 2, S1 to S3), `figures_experiments.py` (Figure 3,
-   S4 to S8) and `figures_rare_types.py` (Figure 4, S9 to S14); `methods.py` holds the method
+   S4 to S7) and `figures_rare_types.py` (Figure 4, S8 to S13); `methods.py` holds the method
    families and names that figures and tables share.
 
 Figure 1 was manually created and is therefore not generated here.

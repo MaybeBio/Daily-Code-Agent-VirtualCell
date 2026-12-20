@@ -1,0 +1,22 @@
+# Bidirectional current-HGNC <-> legacy-dataset symbol translation table for M0a/Phase-3b audits ONLY.
+#
+# BOUNDARY RULE (PLAN-r3 §9.3 & §12 rule 9):
+#   CellGemma prompts and all application code in src/ MUST use current HGNC symbols exclusively.
+#   Legacy symbols in this file exist ONLY so external training-dataset manifest audits (e.g.,
+#   2022 Replogle K562 gwps or pre-2020 CTD rows) do not silently misclassify present genes as absent.
+#   No legacy symbol below may appear anywhere in src/.
+
+schema_version: 1
+frozen_at: "2026-12-13"
+
+current_to_legacy_aliases:
+  STING1: ["TMEM173", "ERIS", "MITA", "MPYS"]
+  CGAS: ["MB21D1", "C6orf150"]
+  IL25: ["IL17E"]
+  PYCARD: ["ASC", "TMS1", "CARD5"]
+  CXCL8: ["IL8"]
+  GSDMD: ["DFNA5L", "GSDMDC1"]
+  NLRC5: ["NOD27", "CLR16.1"]
+  CLEC7A: ["DECTIN1", "BGR", "CLECSF12"]
+  CHI3L1: ["YKL40", "GP39", "HC-GP39"]
+  CHIA: ["AMCASE"]

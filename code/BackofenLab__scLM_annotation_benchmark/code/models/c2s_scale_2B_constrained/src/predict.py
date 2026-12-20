@@ -145,10 +145,10 @@ def truncate_cell_sentence(cell_sentence: str, n_genes: int) -> str:
     return ' '.join(truncated)
 
 
-def expected_types(found):
-    """The expected cell types: the names in EXPECTED_TYPES_FILE, one per line, if it is set (a
+def candidate_list(found):
+    """The candidate list: the names in CANDIDATE_LIST_FILE, one per line, if it is set (a
     dataset's own list in annotation mode), else the cell types found in the labels."""
-    path = os.environ.get("EXPECTED_TYPES_FILE")
+    path = os.environ.get("CANDIDATE_LIST_FILE")
     if not path:
         return found
     with open(path, encoding="utf-8") as fh:
@@ -157,11 +157,11 @@ def expected_types(found):
 
 def get_unique_cell_types(adata, annotation_key: str) -> list:
     """Return the candidates in the prompt: the sorted labels of obs[annotation_key], or the
-    sorted names of the dataset's own list (expected_types)."""
+    sorted names of the dataset's own list (candidate_list)."""
     if annotation_key not in adata.obs.columns:
         raise ValueError(f"Annotation key '{annotation_key}' not found in adata.obs")
     
-    unique_cell_types = sorted(expected_types(adata.obs[annotation_key].unique().tolist()))
+    unique_cell_types = sorted(candidate_list(adata.obs[annotation_key].unique().tolist()))
     logger.info(f"Found {len(unique_cell_types)} unique cell types for annotation key '{annotation_key}'")
     return unique_cell_types
 
@@ -340,7 +340,6 @@ def main():
     
     arrow_ds = convert_to_arrow_dataset(adata, annotation_key)
     
-    # Candidates for the prompt: the dataset's own labels
     cell_type_list = get_unique_cell_types(adata, annotation_key)
     
     template = Path(args.prompt).read_text(encoding="utf-8").rstrip("\n")

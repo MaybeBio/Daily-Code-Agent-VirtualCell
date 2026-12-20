@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/OSU-BMBL/ssKIND
-- 快照日期: 2026-12-13
-- 快照 commit: [`509643befdf0`](https://github.com/OSU-BMBL/ssKIND/commit/509643befdf053503e76b7e5271cfa5c6a2e15da)
+- 快照日期: 2026-12-20
+- 快照 commit: [`033771498e90`](https://github.com/OSU-BMBL/ssKIND/commit/033771498e90202f85db82046b26975431ab70c4)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (28 个文件, 150.2 KB)

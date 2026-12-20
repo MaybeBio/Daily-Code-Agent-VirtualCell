@@ -8,7 +8,7 @@ Writes to --outdir:
 * ``supplementary_tables_generated.tex``: one landscape longtable per dataset with one block per
   subset size, holding the metrics of METRIC_GROUPS in their groups and the diagnostics of the
   curated mapping and of the distinct labels, with the caption below the table;
-* ``supplementary_unlisted_table_generated.tex``: the share of answers that name a cell type not
+* ``supplementary_unlisted_table_generated.tex``: the share of predictions that name a cell type not
   on the list, for the constrained run of every generative method, per dataset.
 
     python paper/scripts/supplementary_tables.py [--input CSV] [--outdir DIR]
@@ -27,15 +27,15 @@ from methods import (DATASET_ORDER, METRIC_GROUPS, REGIME_SHORT, _benchmark_pair
                      dataset_label, derive_mode, load_confusion_pairs, model_base, model_tier)
 
 # Columns computed from the confusion pairs of each subset size: balanced accuracy without the
-# curated mapping, the share of cells whose answer needs it, and for a constrained run the share
-# of answers outside the list. In the CSVs each follows the column it qualifies.
+# curated mapping, the share of cells whose prediction needs it, and for a constrained run the
+# share of predictions outside the list. In the CSVs each follows the column it qualifies.
 NO_MAPPING_COLUMN = "balanced_accuracy_no_curated_mapping"
 NEEDS_MAPPING_COLUMN = "share_needing_curated_mapping"
 UNLISTED_COLUMN = "share_unlisted"
 DERIVED_AFTER = {NO_MAPPING_COLUMN: "balanced_accuracy", NEEDS_MAPPING_COLUMN: "non_cl_ratio",
                  UNLISTED_COLUMN: "n_unique_pred_mapped"}
-# The unlisted-answers table shows the generative models, which alone can answer outside the
-# list, at the size every method ran at.
+# The table of predictions outside the list shows the generative models, which alone can name a
+# cell type outside the list, at the size every method ran at.
 UNLISTED_SIZE = 1000
 # Column headers of the typeset table: the metrics in their groups, then the diagnostics. Every
 # metric is higher-is-better and its best value is bold; the diagnostics describe the output.
@@ -76,7 +76,7 @@ def _derived(out):
                                  _needs_mapping(pairs).rename(NEEDS_MAPPING_COLUMN),
                                  _unlisted(constrained).rename(UNLISTED_COLUMN)], axis=1)
                       .reset_index().assign(subset_size=size))
-    # Four decimals, as the benchmark metrics are stored, so that a run whose answers need no
+    # Four decimals, as the benchmark metrics are stored, so that a run whose predictions need no
     # curated mapping prints the same balanced accuracy in both columns.
     return pd.concat(frames, ignore_index=True).round(dict.fromkeys(DERIVED_AFTER, 4))
 
@@ -115,8 +115,9 @@ def write_csvs(frame, outdir):
     return written
 
 
-def _only_smallest(sub, sizes):
-    """Name the runs at the smallest size that the larger sizes lack, a whole family by name."""
+def _only_smallest(sub, sizes, spelled):
+    """Name the runs at the smallest size that the larger sizes lack, a whole family by name and
+    the setting of a single run spelled out where the caption has not defined U and C yet."""
     small = sub[sub["subset_size"] == sizes[0]]
     missing = small[~small["model"].isin(sub.loc[sub["subset_size"] != sizes[0], "model"])]
     names = []
@@ -124,7 +125,8 @@ def _only_smallest(sub, sizes):
         if len(group) == (small["family"] == family).sum():
             names.append(f"the {FAMILY_PLURAL.get(family, family)}")
         else:
-            names += [f"{tex(r.method)} ({REGIME_SHORT.get(r.setting, r.setting)})"
+            names += [f"{tex(r.method)} in {r.setting} mode" if spelled else
+                      f"{tex(r.method)} ({REGIME_SHORT.get(r.setting, r.setting)})"
                       for r in group.itertuples()]
     if not names:
         return ""
@@ -137,31 +139,30 @@ def _caption(dataset, sub, sizes, first):
     refer to it."""
     name = tex(dataset_label(dataset))
     coverage = sub["reviewed_fraction"].min()
-    coverage_note = ("Every answer was a Cell Ontology term or had a reviewed mapping."
+    coverage_note = ("Every prediction was a Cell Ontology term or had a reviewed mapping."
                      if coverage == 1 else
-                     f"At least {coverage:.3f} of the answers of every run were Cell Ontology "
+                     f"At least {coverage:.3f} of the predictions of every run were Cell Ontology "
                      f"terms or had a reviewed mapping, and the others count as wrong.")
-    counts = join([f"{sub.loc[sub['subset_size'] == size, 'model'].nunique()} at {_cells(size)}"
-                    for size in sizes])
-    head = (f"\\textbf{{Benchmark results for {name}.}} One row per method and setting, {counts}, "
-            f"sorted by balanced accuracy within each size. {_only_smallest(sub, sizes)}")
+    head = (f"\\textbf{{Benchmark results for {name}.}} One row per method and setting, sorted "
+            "by balanced accuracy within each size. "
+            f"{_only_smallest(sub, sizes, dataset == first)}")
     if dataset != first:
         return (head + f"Columns, abbreviations and bold type as in Supplementary "
                 f"Table~\\ref{{supptab:results_{first.lower()}}}. {coverage_note}")
     # The columns from left to right.
     return head + (
-        "\\emph{Family} and \\emph{Method} name the method of a run, and \\emph{Setting} is C for "
-        "a run constrained by the list of expected cell types and U for a run without it. The "
-        "random model, which assigns cell types in proportion to their frequency, runs in one "
-        "setting. The best value of each metric at each size is highlighted in bold. "
+        "\\emph{Family} and \\emph{Method} correspond to the method of a run, and \\emph{Setting} "
+        "is C for a run constrained by the list of candidate cell types and U for a run without "
+        "it. The random model, which assigns cell types in proportion to their frequency, runs in "
+        "one setting. The best value of each metric at each size is highlighted in bold. "
         "\\emph{Bal.\\ acc.} is balanced accuracy, \\emph{Acc.} accuracy, \\emph{Wtd.\\ F1} "
         "weighted F1 and \\emph{Agree.} the agreement score (Supplementary "
-        "Table~\\ref{supptab:metrics}). Text similarity uses the answer after the curated mapping "
-        "(\\emph{Mapped}) or as written (\\emph{Raw}). \\emph{Needed} is the share of cells whose "
-        "answer needs the curated mapping, and \\emph{Bal.\\ acc.\\ without} is the balanced "
-        "accuracy when only the answers that need no curated mapping count as correct. "
-        "\\emph{Distinct labels} counts the cell types named after the curated mapping "
-        "(\\emph{Mapped}) and the different answers as written (\\emph{Raw}). "
+        "Table~\\ref{supptab:metrics}). Text similarity uses the prediction after the curated "
+        "mapping (\\emph{Mapped}) or as written (\\emph{Raw}). \\emph{Needed} is the share of "
+        "cells whose prediction needs the curated mapping, and \\emph{Bal.\\ acc.\\ without} is "
+        "the balanced accuracy when only the predictions that need no curated mapping count as "
+        "correct. \\emph{Distinct labels} counts the cell types named after the curated mapping "
+        "(\\emph{Mapped}) and the different predictions as written (\\emph{Raw}). "
         f"{coverage_note}")
 
 
@@ -242,14 +243,14 @@ def write_unlisted_tex(frame, out_path):
     rows = [" & ".join([tex(FAMILY_TEX[family]), tex(method), *map(fmt, values)]) + " \\\\"
             for (family, method), values in zip(shares.index, shares.to_numpy())]
     caption = (
-        "\\textbf{Answers outside the list of expected cell types.} One row per generative model, "
-        "the general-purpose LLMs and the generative scLMs, in its constrained run at "
-        f"{_cells(UNLISTED_SIZE)}, sorted by the mean. \\emph{{Family}} and \\emph{{Method}} name "
-        "the method. Each dataset column gives the share of cells whose answer named a cell type "
-        "that is not on the list, and \\emph{Mean} averages the four datasets. Answers are "
-        "compared with the listed types after the curated mapping, so another name for a listed "
-        "type counts as listed, and an answer that names no cell type does not count as outside "
-        "the list. Shares are averaged over cell types, as balanced accuracy is.")
+        "\\textbf{Predictions outside the list of candidate cell types.} One row per generative "
+        "model, the general-purpose LLMs and the generative scLMs, in its constrained run at "
+        f"{_cells(UNLISTED_SIZE)}, sorted by the mean. Each dataset column corresponds to the "
+        "share of cells whose prediction named a cell type that is not on the list, and "
+        "\\emph{Mean} averages the four datasets. Predictions are compared with the listed types "
+        "after the curated mapping, so another name for a listed type counts as listed, and a "
+        "prediction that names no cell type does not count as outside the list. Shares are "
+        "averaged over cell types.")
     lines = ["% GENERATED by paper/scripts/supplementary_tables.py -- do not edit by hand.", "",
              "\\begin{table}[!ht]", "\\centering", "\\footnotesize",
              f"\\begin{{tabular}}{{ll{'r' * (len(DATASET_ORDER) + 1)}}}", "\\toprule", header,

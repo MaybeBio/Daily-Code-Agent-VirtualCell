@@ -1,0 +1,40 @@
+id: cellgemma
+kind: model
+name: CellGemma
+title: Predicting Transcriptional Responses to Diverse Perturbations with CellGemma
+year: 2026
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- llm
+- virtual-cell
+- foundation-model
+- scrna-seq
+modality: scRNA-seq (perturbation)
+inputs:
+- expression
+- perturbation
+- text
+outputs:
+- perturbation-response
+architecture_family: transformer-decoder
+perturbation_type:
+- genetic
+- chemical
+- cytokine
+generalization:
+- unseen-perturbation
+- unseen-cell-context
+key: Gemma-based autoregressive model pretrained on ~564M cells (500B tokens) that predicts each perturbation's
+  deviation from the average response, fine-tuned across drug, genetic, cytokine and clinical perturbations.
+links:
+  preprint: https://doi.org/10.64898/2026.12.02.770332
+  weights: https://huggingface.co/google/cellgemma-e4b
+citation: Wang, Eric, Parsa Mahmoudieh, Wei Zhou, Daniel Zhu, Samuel Alber, Michael Galkin, Lukas Fesser et
+  al. "Predicting Transcriptional Responses to Diverse Perturbations with CellGemma." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.12.02.770332
+review_basis: abstract
+reviewed: false

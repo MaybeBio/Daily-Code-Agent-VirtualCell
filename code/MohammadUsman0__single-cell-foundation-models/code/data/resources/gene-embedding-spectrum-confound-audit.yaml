@@ -1,0 +1,27 @@
+id: gene-embedding-spectrum-confound-audit
+kind: resource
+type: interpretability
+title: Where in the spectrum does biology live? A confound audit and a compaction law for gene embeddings
+  of single-cell foundation models
+year: 2026
+venue: Research Square
+tags:
+- interpretability
+- foundation-model
+- scrna-seq
+key: Audits the gene-embedding tables of seven single-cell transformers and ESM2 for an expression-abundance
+  confound, analogous to token frequency in language models.
+links:
+  preprint: https://doi.org/10.21203/rs.3.rs-10598944/v1
+findings: The leading axis of most count-trained models mainly encodes gene abundance; removing it improves
+  retrieval of curated relations, and abundance-matched negatives remove about a third of the apparent
+  margin.
+interp_method:
+- geometry
+citation: Chen, Liu. "Where in the spectrum does biology live? A confound audit and a compaction law for
+  gene embeddings of single-cell foundation models." Research Square (2026).
+added: '2026-11-27'
+sources:
+- https://doi.org/10.21203/rs.3.rs-10598944/v1
+review_basis: abstract
+reviewed: false

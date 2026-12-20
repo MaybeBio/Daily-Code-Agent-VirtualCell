@@ -1,0 +1,235 @@
+/* Pure neutral monochrome palette (georgesung.com aesthetic: black / zinc-gray / white) */
+:root,
+::backdrop {
+  --sl-color-white: #fafafa;
+  --sl-color-gray-1: #ebebeb;
+  --sl-color-gray-2: #d4d4d4;
+  --sl-color-gray-3: #8a8a8a;
+  --sl-color-gray-4: #525252;
+  --sl-color-gray-5: #262626;
+  --sl-color-gray-6: #141414;
+  --sl-color-black: #0a0a0a;
+
+  --sl-color-accent-low: #262626;
+  --sl-color-accent: #a3a3a3;
+  --sl-color-accent-high: #fafafa;
+  --sl-color-text-accent: #fafafa;
+
+  /* Roomier center column + trimmer sidebars for dense engineering tables & 2-panel widgets */
+  --sl-content-width: 62rem;
+  --sl-sidebar-width: 16.5rem;
+}
+
+:root[data-theme='light'],
+[data-theme='light'] ::backdrop {
+  --sl-color-white: #09090b;
+  --sl-color-gray-1: #18181b;
+  --sl-color-gray-2: #27272a;
+  --sl-color-gray-3: #52525b;
+  --sl-color-gray-4: #a1a1aa;
+  --sl-color-gray-5: #e4e4e7;
+  --sl-color-gray-6: #f4f4f5;
+  --sl-color-gray-7: #fafafa;
+  --sl-color-black: #ffffff;
+
+  --sl-color-accent-low: #f4f4f5;
+  --sl-color-accent: #52525b;
+  --sl-color-accent-high: #09090b;
+  --sl-color-text-accent: #09090b;
+}
+
+/* Desktop 1-click collapsible left navigation sidebar (>= 50rem) */
+@media (min-width: 50rem) {
+  html[data-sidebar-collapsed='true'][data-has-sidebar] {
+    --sl-content-inline-start: 0rem;
+    --sl-content-width: 66rem;
+  }
+
+  html[data-sidebar-collapsed='true'] .sidebar-pane {
+    visibility: hidden;
+    transform: translateX(-100%);
+    pointer-events: none;
+  }
+}
+
+/* Monochrome active states for left sidebar and right table of contents */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  background-color: var(--sl-color-gray-5);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+:root[data-theme='light'] .sidebar-content a[aria-current='page'],
+:root[data-theme='light'] .sidebar-content a[aria-current='page']:hover,
+:root[data-theme='light'] .sidebar-content a[aria-current='page']:focus {
+  background-color: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+}
+
+starlight-toc a[aria-current='true'],
+starlight-toc a[aria-current='true']:hover {
+  background-color: var(--sl-color-gray-5);
+  color: var(--sl-color-white);
+}
+
+:root[data-theme='light'] starlight-toc a[aria-current='true'],
+:root[data-theme='light'] starlight-toc a[aria-current='true']:hover {
+  background-color: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+}
+
+/* Prose links: crisp monochrome underline matching georgesung.com */
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--sl-color-white);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--sl-color-gray-4);
+}
+
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+  text-decoration-color: var(--sl-color-white);
+}
+
+/* Allow inline code slugs inside prose & table cells to wrap cleanly instead of blowing out width */
+.sl-markdown-content :is(p, li) code {
+  overflow-wrap: break-word;
+}
+
+.sl-markdown-content :is(td, th) code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Adaptive tables: natural word-wrapped full-width tables on tablet/desktop; smooth touch scroll on narrow phones */
+.sl-markdown-content table:not(:where(.not-content *)) {
+  width: 100%;
+  font-size: 0.89rem;
+  line-height: 1.55;
+}
+
+.sl-markdown-content :is(table td, table th):not(:where(.not-content *)) {
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: break-word;
+  padding: 0.55rem 0.75rem;
+}
+
+.sl-markdown-content :is(th:first-child, td:first-child):not(:where(.not-content *)) {
+  padding-inline-start: 0;
+}
+
+.sl-markdown-content :is(th:last-child, td:last-child):not(:where(.not-content *)) {
+  padding-inline-end: 0;
+}
+
+@media (min-width: 50rem) {
+  .sl-markdown-content table:not(:where(.not-content *)) {
+    display: table;
+    table-layout: auto;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 49.99rem) {
+  .sl-markdown-content table:not(:where(.not-content *)) {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sl-markdown-content table td:not(:where(.not-content *)) {
+    min-width: 8.5rem;
+  }
+}
+
+/* Keep inline Colab SVG badges inside Overview tables crisp without preventing text wrapping elsewhere */
+.sl-markdown-content table td img {
+  display: inline-block;
+  vertical-align: middle;
+  min-width: 112px;
+  margin: 0;
+}
+
+/* Crisp KaTeX display spacing and horizontal overflow handling */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0;
+}
+
+/* Clean interactive lab / widget containers */
+.mvb-widget {
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.65rem;
+  background: var(--sl-color-bg-nav);
+  padding: 1.25rem;
+  margin: 1.5rem 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.mvb-widget-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--sl-color-gray-5);
+}
+
+.mvb-widget-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--sl-color-white);
+  margin: 0;
+}
+
+.mvb-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.mvb-btn {
+  appearance: none;
+  border: 1px solid var(--sl-color-gray-5);
+  background: var(--sl-color-black);
+  color: var(--sl-color-gray-2);
+  border-radius: 0.4rem;
+  padding: 0.32rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.mvb-btn:hover {
+  border-color: var(--sl-color-gray-3);
+  color: var(--sl-color-white);
+}
+
+.mvb-btn.active {
+  background: var(--sl-color-white);
+  border-color: var(--sl-color-white);
+  color: var(--sl-color-black);
+}
+
+@media (max-width: 40rem) {
+  .mvb-widget {
+    padding: 0.85rem;
+    margin: 1.15rem 0;
+  }
+
+  .mvb-widget-title {
+    font-size: 0.9rem;
+  }
+
+  .mvb-btn {
+    font-size: 0.76rem;
+    padding: 0.3rem 0.58rem;
+  }
+}

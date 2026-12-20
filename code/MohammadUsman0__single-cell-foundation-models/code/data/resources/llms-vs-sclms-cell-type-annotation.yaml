@@ -1,0 +1,24 @@
+id: llms-vs-sclms-cell-type-annotation
+kind: resource
+type: benchmark
+title: General-purpose LLMs outperform single-cell language models at cell type annotation when expected types
+  are known
+year: 2026
+venue: bioRxiv
+tags:
+- foundation-model
+- llm
+key: Compares general-purpose LLMs, single-cell language models and marker/reference baselines for zero-shot
+  annotation, scored against the Cell Ontology, with and without a list of expected types.
+links:
+  preprint: https://doi.org/10.64898/2026.11.27.769702
+findings: With the expected-type list, general LLMs are most accurate; without it, no method consistently beats
+  the baselines.
+citation: Brunn, Niklas, Adrian Fritz, Jonatan Menger, Anup Kumar, Sonia Maria Krißmer, Pavankumar Videm, Ryan
+  Köksal et al. "General-purpose LLMs outperform single-cell language models at cell type annotation when expected
+  types are known." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.11.27.769702
+review_basis: abstract
+reviewed: false

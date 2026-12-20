@@ -1,0 +1,24 @@
+id: measured-responses-vs-stack-msc
+kind: resource
+type: benchmark
+title: Measured responses outperform an in-context single-cell foundation model in primary human cells
+year: 2026
+venue: bioRxiv
+tags:
+- foundation-model
+- perturbation
+- virtual-cell
+key: Leakage-controlled, laboratory-grouped benchmark of mesenchymal stromal cell cytokine responses for virtual-cell
+  models in primary human cells.
+links:
+  preprint: https://doi.org/10.64898/2026.12.04.771302
+evaluates:
+- stack
+findings: Stack was less accurate than simply transferring the measured response it was prompted with.
+citation: Zhang, Zhen, Ning Chen, Sisi Deng, Chunqi Xu, Xi Wu, Meirong Qin, and Ping Wang. "Measured responses
+  outperform an in-context single-cell foundation model in primary human cells." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.12.04.771302
+review_basis: abstract
+reviewed: false

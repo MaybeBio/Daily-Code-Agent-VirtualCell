@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/DMCB-GIST/ContexST
-- 快照日期: 2026-12-06
-- 快照 commit: [`9ef043765197`](https://github.com/DMCB-GIST/ContexST/commit/9ef0437651973b616f21b3af9438959878a0388d)
+- 快照日期: 2026-12-20
+- 快照 commit: [`8d760f7457f8`](https://github.com/DMCB-GIST/ContexST/commit/8d760f7457f84bb7d6a05b90a4e4e795bb271f19)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (25 个文件, 252.2 KB)

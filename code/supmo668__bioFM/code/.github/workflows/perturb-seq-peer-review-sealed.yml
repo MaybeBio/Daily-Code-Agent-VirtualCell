@@ -1,0 +1,209 @@
+name: perturb-seq-peer-review-sealed
+
+# The perturb-seq-peer-review sealed suite in CI, with poppler installed (CONA-210, decided on CONA-207).
+#
+# The package/T4.3 tests (17 results in run 50454010390) include the ones that read the double-blind
+# PDF, and those skip on any host without pdftotext and pdfinfo. No other workflow ran this suite, so a
+# checker change that broke the anonymity check went uncaught. This job installs poppler-utils and runs the agency.yaml line
+# tests.referee_command_perturb-seq-eval on the PR's checkout, the way tools/referee runs it (eval from
+# the repository root, stdout and stderr together). It fails on:
+#   - any `RESULT fail` (a `RESULT fail referee-setup` included),
+#   - a missing `PLAN <n>`, more than one, or a RESULT count that does not equal n,
+#   - any package/T4.3 test that skips, fails, or no package/T4.3 test at all.
+# Other skips are reported, not failed: the date-bound citations tests (citations/CR14,
+# citations/T8.2) skip by design.
+#
+# The suite and its runner come from the sealed branch (the referee line fetches it), never from the
+# branch under test; the code under test is this checkout's. The referee line builds its own Python
+# with uv under $TMPDIR, so this job gives it uv and sets TMPDIR to the runner's temp dir.
+#
+# Referee change (AIR-4491, the note above the referee lines in agency.yaml): this file is under
+# .github/workflows/, so a diff to it is reviewed as a change to the referee. Its concurrency group is
+# its own (perturb-seq-peer-review-sealed-*), never sealed-dir-guard's.
+#
+# Daily schedule (CONA-214): two changes start no push or pull_request run here, an update to the
+# sealed branch test/perturb-seq-peer-review-sealed (the referee line fetches it) and the date-bound
+# citations tests turning from skip to run once their date passes. The daily run on main catches either
+# within a day. GitHub runs schedules on the default branch only. In a public repository it disables
+# them after 60 days with no repository activity, and they stay off until someone re-enables the workflow.
+#
+# Scheduled failures (CONA-223): GitHub mails a failed scheduled run to one user only (the last
+# editor of the cron line, or whoever last re-enabled the workflow), so the notify-scheduled-failure
+# job opens a GitHub issue (title below) when a schedule run fails or times out (a job past its
+# timeout-minutes ends as cancelled, not failure), or comments on that issue while it is still open.
+# It matches only issues the workflow itself opened (author app/github-actions). Close the issue once
+# the suite is green again. To check the path, dispatch with simulate_scheduled_failure: `fail` fails
+# the suite job at once, `timeout` runs it past a 1-minute timeout. The notify job then runs as for a
+# schedule, under its own "(simulated)" title, so a simulated issue left open never swallows a real
+# failure.
+#
+# Concurrency (CONA-223): the group names the event, so a schedule run on main never replaces a
+# pending push run on main (or the other way round).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "workstreams/perturb-seq-peer-review/**"
+      - "projects/perturb-seq-eval/**"
+      - "agency.yaml"
+      - ".github/workflows/perturb-seq-peer-review-sealed.yml"
+  pull_request:
+    paths:
+      - "workstreams/perturb-seq-peer-review/**"
+      - "projects/perturb-seq-eval/**"
+      - "agency.yaml"
+      - ".github/workflows/perturb-seq-peer-review-sealed.yml"
+  schedule:
+    # 06:17 UTC daily, off the top of the hour when GitHub's scheduler is busiest.
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      simulate_scheduled_failure:
+        description: "Simulate a failed scheduled run: fail at once, or time out (then notify)"
+        type: choice
+        options: [none, fail, timeout]
+        default: none
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perturb-seq-peer-review-sealed-${{ github.event_name }}-${{ github.ref }}
+  # Cancel superseded PR runs only: an in-progress main run is never cancelled, but a queued one can
+  # be replaced by a newer queued run in the same group.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sealed-suite:
+    runs-on: ubuntu-latest
+    # 1 minute only for a simulated timeout; GitHub cancels the job past it.
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && inputs.simulate_scheduled_failure == 'timeout' && 1 || 30 }}
+    steps:
+      - name: Simulated failure (dispatch input simulate_scheduled_failure=fail)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.simulate_scheduled_failure == 'fail' }}
+        run: |
+          echo "::error::Simulated failure: checks the scheduled-failure notification."
+          exit 1
+
+      - name: Simulated hang (dispatch input simulate_scheduled_failure=timeout)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.simulate_scheduled_failure == 'timeout' }}
+        run: sleep 300
+
+      # The PR head, not the synthetic merge commit: the result is for the commit the PR names.
+      # Full history: the referee line fetches the sealed branch into this clone.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install poppler-utils
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q poppler-utils
+          command -v pdftotext && command -v pdfinfo
+          pdfinfo -v 2>&1 | head -1
+
+      - name: tests.referee_command_perturb-seq-eval
+        shell: bash
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          cmd="$(uv run -q --no-project --no-config --python 3.12 --with pyyaml==6.0.3 python -I -c '
+          import sys, yaml
+          v = (yaml.safe_load(open("agency.yaml")) or {}).get("tests", {}).get("referee_command_perturb-seq-eval")
+          sys.exit("tests.referee_command_perturb-seq-eval is not set in agency.yaml") if not isinstance(v, str) or not v.strip() else print(v)
+          ')"
+          sealed="$(git ls-remote origin refs/heads/test/perturb-seq-peer-review-sealed | cut -f1)"
+          echo "commit=$(git rev-parse HEAD) sealed=${sealed}"
+          out="$RUNNER_TEMP/referee.out"
+          # As tools/referee does: eval from the repository root, stdout and stderr together.
+          (cd "$(git rev-parse --show-toplevel)" && eval "$cmd") >"$out" 2>&1 || true
+          echo "--- referee output: $(grep -c '' "$out" || true) lines"
+
+          plans="$(grep -cE '^PLAN [0-9]+$' "$out" || true)"
+          plan="$(sed -n -E 's/^PLAN ([0-9]+)$/\1/p' "$out" | head -1)"
+          results="$(grep -cE '^RESULT (pass|fail|skip) ' "$out" || true)"
+          pass="$(grep -cE '^RESULT pass ' "$out" || true)"
+          fail="$(grep -cE '^RESULT fail ' "$out" || true)"
+          skip="$(grep -cE '^RESULT skip ' "$out" || true)"
+          t43_pass="$(grep -cxF 'RESULT pass package/T4.3' "$out" || true)"
+          t43_skip="$(grep -cxF 'RESULT skip package/T4.3' "$out" || true)"
+          t43_fail="$(grep -cxF 'RESULT fail package/T4.3' "$out" || true)"
+
+          {
+            echo "### perturb-seq-peer-review sealed suite"
+            echo ""
+            echo "event ${GITHUB_EVENT_NAME} · commit $(git rev-parse --short HEAD) · sealed ${sealed:0:8}"
+            echo ""
+            echo "PLAN ${plan:-missing} · ${results} results · ${pass} pass · ${fail} fail · ${skip} skip"
+            echo ""
+            echo "package/T4.3: ${t43_pass} pass · ${t43_fail} fail · ${t43_skip} skip"
+            echo ""
+            echo "Skips and fails by category:"
+            echo '```'
+            grep -E '^RESULT (fail|skip) ' "$out" | sort | uniq -c || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+          bad=0
+          if [ "$plans" -ne 1 ]; then
+            echo "::error::Expected one PLAN line, got ${plans}."; bad=1
+          elif [ "$results" -ne "$plan" ]; then
+            echo "::error::PLAN ${plan} but ${results} RESULT lines."; bad=1
+          fi
+          [ "${plan:-0}" -gt 0 ] || { echo "::error::PLAN is missing or 0: the suite did not run."; bad=1; }
+          [ "$fail" -eq 0 ] || { echo "::error::${fail} RESULT fail line(s)."; bad=1; }
+          [ "$t43_skip" -eq 0 ] || { echo "::error::${t43_skip} package/T4.3 test(s) skipped: is poppler on PATH?"; bad=1; }
+          [ "$t43_pass" -gt 0 ] || { echo "::error::No package/T4.3 test passed."; bad=1; }
+          if [ "$bad" -ne 0 ]; then
+            echo "--- non-pass lines of the referee output:"
+            grep -vE '^RESULT pass ' "$out" || true
+            exit 1
+          fi
+
+  notify-scheduled-failure:
+    needs: sealed-suite
+    if: >-
+      ${{ always() && contains(fromJSON('["failure","cancelled"]'), needs.sealed-suite.result) &&
+      (github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && inputs.simulate_scheduled_failure != 'none')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or comment on the scheduled-failure issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: "${{ github.event_name == 'workflow_dispatch' && 'ci: perturb-seq-peer-review-sealed scheduled run failed (simulated)' || 'ci: perturb-seq-peer-review-sealed scheduled run failed' }}"
+          SIMULATED: ${{ github.event_name == 'workflow_dispatch' }}
+          RESULT: ${{ needs.sealed-suite.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          note=""
+          [ "$SIMULATED" = "true" ] && note=" (simulated: workflow_dispatch with simulate_scheduled_failure, not a real failure)"
+          what="failed"
+          [ "$RESULT" = "cancelled" ] && what="was cancelled (a timeout, or a manual cancel)"
+          body="The perturb-seq-peer-review sealed suite ${what} on ${GITHUB_EVENT_NAME}${note}.
+
+          - run: ${RUN_URL}
+          - ref: ${GITHUB_REF} · commit ${GITHUB_SHA:0:8}
+
+          The run log shows the step it stopped at. When the referee step finished, the run summary also lists the PLAN and RESULT counts and the failing tests. Close this issue once the suite is green again."
+          num="$(gh issue list --state open --author app/github-actions --search "\"${TITLE}\" in:title" --json number,title --limit 50 \
+            | jq -r --arg t "$TITLE" 'map(select(.title == $t)) | .[0].number // empty')"
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "$body"
+            echo "Commented on issue #${num}." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            url="$(gh issue create --title "$TITLE" --body "$body")"
+            echo "Opened ${url}." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

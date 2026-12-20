@@ -1,0 +1,12 @@
+# Versions used to execute and verify the handoff notebook (Python 3.13).
+numpy==2.1.3
+pandas==2.2.3
+matplotlib==3.10.0
+scipy==1.15.3
+scikit-learn==1.6.1
+anndata==0.12.10
+torch==2.11.0
+nbformat==5.10.4
+nbclient==0.10.2
+ipykernel
+jupyterlab

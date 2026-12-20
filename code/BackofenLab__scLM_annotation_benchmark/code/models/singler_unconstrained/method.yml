@@ -1,5 +1,6 @@
 name: SingleR
-description: "Reference-based annotation by correlation with labelled profiles. Runs without a list of expected cell types."
+description: "Reference-based annotation by correlation with labelled profiles. Runs without a list of candidate cell types."
+category: baseline
 needs:
   singler_reference: true
 container: r

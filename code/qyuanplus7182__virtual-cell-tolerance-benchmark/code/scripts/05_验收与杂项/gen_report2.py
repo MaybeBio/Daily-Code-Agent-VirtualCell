@@ -1,9 +1,5 @@
 # -*- coding: utf-8 -*-
 
-# --- portable path configuration (2026-12-12) ---
-# Workstation absolute paths were parameterized; set these env vars
-# to re-run against local originals. Defaults are neutral placeholders.
-LOCAL_WORKPLACE = os.environ.get("VCTB_LOCAL_WORKPLACE", "./local_workplace")
 
 """虚拟细胞模型交叉评测与移植耐受筛选研究报告 — ReportLab 生成脚本。"""
 import os
@@ -23,6 +19,10 @@ from reportlab.platypus import (KeepTogether, Paragraph, SimpleDocTemplate,
 import sys
 
 # Font-fallback helper lives only in the authoring environment; skip if absent.
+# --- portable path configuration (2026-12-12) ---
+# Workstation absolute paths were parameterized; set these env vars
+# to re-run against local originals. Defaults are neutral placeholders.
+LOCAL_WORKPLACE = os.environ.get("VCTB_LOCAL_WORKPLACE", "./local_workplace")
 try:
     from pdf import install_font_fallback  # noqa: F401
     _INSTALL_FONT_FALLBACK = install_font_fallback

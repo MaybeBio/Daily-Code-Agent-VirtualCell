@@ -350,11 +350,28 @@ def ensure_norm_log(adata: AnnData, var_threshold: float = 0.2) -> None:
         adata.X = adata.X.astype(np.float32)
 
 
+def _qc_gene_symbols(adata: AnnData) -> tuple[pd.Series, str]:
+    """Return stripped gene symbols (empty string where missing) and the name of their source.
+
+    Checks adata.var columns 'gene_names', 'feature_names' and 'feature_name' in that order,
+    falling back to adata.var_names.
+    """
+    for col in ("gene_names", "feature_names", "feature_name"):
+        if col in adata.var.columns:
+            candidate = adata.var[col].astype(object)
+            cleaned = candidate.where(candidate.notna(), "").astype(str).str.strip()
+            if (cleaned != "").any():
+                return cleaned, f"var['{col}']"
+    raw = pd.Series(adata.var_names, index=adata.var.index, dtype=object)
+    cleaned = raw.where(raw.notna(), "").astype(str).str.strip()
+    return cleaned, "var_names"
+
+
 def pp_quality_control(
     adata: AnnData,
-    nmads_main: int = 5,
-    nmads_mt: int = 3,
-    pct_counts_mt_threshold: float = 8.0,
+    nmads_main: int | float = 5,
+    nmads_mt: int | float | None = 3,
+    pct_counts_mt_threshold: float | None = 8.0,
     percent_top: list[int] | None = None,
     plots_dir: Path | None = None,
     plots_prefix: str | None = None,
@@ -363,18 +380,44 @@ def pp_quality_control(
 
     A cell is removed if its total counts, its number of genes or its percentage of counts in
     the top percent_top[0] genes lies more than nmads_main MADs from the median, or if its
-    percentage of mitochondrial counts lies more than nmads_mt MADs from the median or above
-    pct_counts_mt_threshold. The QC plot before filtering is saved in plots_dir if plots_dir and
-    plots_prefix are given.
+    percentage of mitochondrial counts lies more than nmads_mt MADs from the median (when
+    nmads_mt is not None) or above pct_counts_mt_threshold (when pct_counts_mt_threshold is not
+    None). Mitochondrial, ribosomal and hemoglobin genes are matched by gene symbol in
+    adata.var['gene_names'] (or 'feature_names', 'feature_name', or adata.var_names). The QC plot
+    before filtering is saved in plots_dir if plots_dir and plots_prefix are given.
     """
     logger.info("Starting quality control checks.")
 
-    # Gene sets are found by symbol in var_names; with Ensembl IDs as var_names they are empty
-    # and no cell is removed for its mitochondrial counts.
-    logger.info("Labeling mitochondrial, ribosomal, and hemoglobin genes in adata.var")
-    adata.var["mt"] = adata.var_names.str.upper().str.startswith("MT-")
-    adata.var["ribo"] = adata.var_names.str.upper().str.startswith(("RPS", "RPL"))
-    adata.var["hb"] = adata.var_names.str.upper().str.contains(r"^HB[^P]")
+    symbols, symbol_source = _qc_gene_symbols(adata)
+    upper_symbols = symbols.str.upper()
+    logger.info(
+        "Labeling mitochondrial, ribosomal, and hemoglobin genes in adata.var from %s",
+        symbol_source,
+    )
+    adata.var["mt"] = upper_symbols.str.startswith("MT-").to_numpy(dtype=bool)
+    adata.var["ribo"] = upper_symbols.str.startswith(("RPS", "RPL")).to_numpy(dtype=bool)
+    adata.var["hb"] = upper_symbols.str.contains(r"^HB[^P]", regex=True).to_numpy(dtype=bool)
+
+    mt_filtering_enabled = nmads_mt is not None or pct_counts_mt_threshold is not None
+    if mt_filtering_enabled and not adata.var["mt"].any():
+        non_empty = symbols[symbols != ""]
+        frac_ens = (
+            float(non_empty.str.match(r"^ENS[A-Z]*\d+").mean())
+            if not non_empty.empty
+            else 0.0
+        )
+        if frac_ens >= 0.5:
+            logger.warning(
+                "Gene identifiers in %s appear to be Ensembl IDs and no gene symbol column was "
+                "found; 0 MT- genes matched, so mitochondrial QC filtering has no effect.",
+                symbol_source,
+            )
+        else:
+            logger.warning(
+                "No mitochondrial genes starting with 'MT-' found in %s; "
+                "mitochondrial QC filtering has no effect.",
+                symbol_source,
+            )
 
     if percent_top is None:
         percent_top = [20]
@@ -410,7 +453,7 @@ def pp_quality_control(
         save_path=save_path,
     )
 
-    def is_outlier(metric_values: np.ndarray, nmads: int) -> pd.Series:
+    def is_outlier(metric_values: np.ndarray, nmads: int | float) -> np.ndarray:
         """Mask of the values more than nmads MADs (unscaled) from the median."""
         M = metric_values
         med = np.median(M)
@@ -437,9 +480,18 @@ def pp_quality_control(
             adata.obs[f"pct_counts_in_top_{percent_top[0]}_genes"].values, nmads_main
         )
 
-    logger.info("Flagging outliers for mitochondrial fraction.")
     mt_metric = adata.obs["pct_counts_mt"].values
-    outlier_mt = is_outlier(mt_metric, nmads_mt) | (mt_metric > pct_counts_mt_threshold)
+    outlier_mt = np.zeros(adata.n_obs, dtype=bool)
+    if mt_filtering_enabled:
+        logger.info("Flagging outliers for mitochondrial fraction.")
+        if nmads_mt is not None:
+            outlier_mt |= np.asarray(is_outlier(mt_metric, nmads_mt), dtype=bool)
+        if pct_counts_mt_threshold is not None:
+            outlier_mt |= mt_metric > pct_counts_mt_threshold
+    else:
+        logger.info(
+            "Skipping mitochondrial outlier filtering (nmads_mt and pct_counts_mt_threshold are None)."
+        )
 
     adata.obs["outlier"] = outlier_main
     adata.obs["mt_outlier"] = outlier_mt

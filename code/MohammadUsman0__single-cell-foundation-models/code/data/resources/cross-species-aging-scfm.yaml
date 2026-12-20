@@ -1,0 +1,30 @@
+id: cross-species-aging-scfm
+kind: resource
+type: interpretability
+title: Cross-species single-cell foundation models identify ribosomal signatures of aging conserved between
+  invertebrates and mammals
+year: 2026
+venue: bioRxiv
+tags:
+- interpretability
+- foundation-model
+- scrna-seq
+- cross-species
+key: Fine-tunes scGPT and Geneformer as cell-level age classifiers across fly, worm, mouse and human, then
+  attributes predictions to genes with SHAP.
+links:
+  preprint: https://doi.org/10.64898/2026.07.24.740647
+evaluates:
+- scgpt
+- geneformer
+findings: Both models rank ribosomal protein genes highest, and hiding them hurts accuracy more than hiding
+  random genes.
+interp_method:
+- attribution
+citation: Amin, Mohammad Aman Ullah Al, Khoi Le, and Hong Qin. "Cross-species single-cell foundation models
+  identify ribosomal signatures of aging conserved between invertebrates and mammals." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.07.24.740647
+review_basis: abstract
+reviewed: false

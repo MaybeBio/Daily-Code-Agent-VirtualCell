@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/Lotfollahi-lab/SIGMMA
-- 快照日期: 2026-12-06
-- 快照 commit: [`8ce6da765685`](https://github.com/Lotfollahi-lab/SIGMMA/commit/8ce6da7656856e8ee3a534f791ee633c1d0ddd56)
+- 快照日期: 2026-12-20
+- 快照 commit: [`b56c5a3ff93d`](https://github.com/Lotfollahi-lab/SIGMMA/commit/b56c5a3ff93dfb28619b2530f524c8ed358731fa)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (328 个文件, 5.2 MB)

@@ -27,6 +27,7 @@ import argparse
 import hashlib
 import json
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -79,6 +80,8 @@ def main() -> int:
     ap.add_argument("--prompts", required=True, help="Input prompts .parquet or .jsonl file")
     ap.add_argument("--out-dir", default=str(DEFAULT_OUT))
     ap.add_argument("--n-samples", type=int, default=config.N_SAMPLES_PER_PROMPT)
+    ap.add_argument("--max-new-tokens", type=int, default=config.MAX_NEW_TOKENS)
+    ap.add_argument("--max-hours", type=float, default=None, help="Stop cleanly before exceeding this wall-clock limit")
     ap.add_argument("--resume", action="store_true", help="Skip (run_id, prior_type, fold, sample_idx) already cached")
     args = ap.parse_args()
 
@@ -133,45 +136,75 @@ def main() -> int:
     eot = tok.convert_tokens_to_ids("<turn|>")
 
     records = list(existing_rows)
+    t0 = time.monotonic()
     for row in valid_df.to_dict(orient="records"):
+        if args.max_hours is not None and (time.monotonic() - t0) / 3600.0 >= args.max_hours:
+            print(f"Reached --max-hours {args.max_hours:.2f}h safety limit; stopping cleanly.", flush=True)
+            break
+        pending_s = [
+            s
+            for s in range(args.n_samples)
+            if (str(row["run_id"]), str(row["prior_type"]), int(row["fold"]), s) not in done_keys
+        ]
+        if not pending_s:
+            continue
+
         wrapped = prompts.wrap_turn(str(row["prompt_text"]))
         inputs = tok(wrapped, return_tensors="pt", add_special_tokens=False).to(model.device)
-        for s in range(args.n_samples):
-            key = (str(row["run_id"]), str(row["prior_type"]), int(row["fold"]), s)
-            if key in done_keys:
-                continue
-            seed = config.SEED + s
+        prompt_len = inputs["input_ids"].shape[1]
+
+        # Generate pending samples in batches (num_return_sequences) for ~3-4x speedup on T4 x2,
+        # falling back to smaller chunks automatically if CUDA OOMs.
+        batch_cap = len(pending_s)
+        idx = 0
+        while idx < len(pending_s):
+            chunk_s = pending_s[idx : idx + batch_cap]
+            seed = config.SEED + chunk_s[0]
             torch.manual_seed(seed)
-            with torch.no_grad():
-                out_ids = model.generate(
-                    **inputs,
-                    max_new_tokens=config.MAX_NEW_TOKENS,
-                    do_sample=True,
-                    temperature=config.TEMPERATURE,
-                    pad_token_id=tok.pad_token_id,
-                    eos_token_id=[tok.eos_token_id, eot],
+            try:
+                with torch.no_grad():
+                    out_ids = model.generate(
+                        **inputs,
+                        max_new_tokens=args.max_new_tokens,
+                        do_sample=True,
+                        temperature=config.TEMPERATURE,
+                        num_return_sequences=len(chunk_s),
+                        pad_token_id=tok.pad_token_id,
+                        eos_token_id=[tok.eos_token_id, eot],
+                    )
+            except torch.cuda.OutOfMemoryError:
+                torch.cuda.empty_cache()
+                if batch_cap == 1:
+                    raise
+                batch_cap = max(1, batch_cap // 2)
+                print(f"  [OOM fallback] reducing num_return_sequences batch to {batch_cap}", flush=True)
+                continue
+
+            for local_i, s in enumerate(chunk_s):
+                gen_text = tok.decode(out_ids[local_i, prompt_len:], skip_special_tokens=True).strip()
+                up, down = _parse_signed_tokens(gen_text)
+                records.append(
+                    {
+                        "run_id": str(row["run_id"]),
+                        "fold": int(row["fold"]),
+                        "prior_type": str(row["prior_type"]),
+                        "donor": str(row["donor"]),
+                        "cell_type": str(row["cell_type"]),
+                        "condition": str(row["condition"]),
+                        "perturbation": str(row["perturbation"]),
+                        "sample_idx": s,
+                        "seed": config.SEED + s,
+                        "raw_text": gen_text,
+                        "up_genes": up,
+                        "down_genes": down,
+                        "model_revision": rev,
+                        "prompt_sha256": row["prompt_sha256"],
+                    }
                 )
-            gen_text = tok.decode(out_ids[0, inputs["input_ids"].shape[1] :], skip_special_tokens=True).strip()
-            up, down = _parse_signed_tokens(gen_text)
-            records.append(
-                {
-                    "run_id": str(row["run_id"]),
-                    "fold": int(row["fold"]),
-                    "prior_type": str(row["prior_type"]),
-                    "donor": str(row["donor"]),
-                    "cell_type": str(row["cell_type"]),
-                    "condition": str(row["condition"]),
-                    "perturbation": str(row["perturbation"]),
-                    "sample_idx": s,
-                    "seed": seed,
-                    "raw_text": gen_text,
-                    "up_genes": up,
-                    "down_genes": down,
-                    "model_revision": rev,
-                    "prompt_sha256": row["prompt_sha256"],
-                }
-            )
+            idx += len(chunk_s)
+
         pd.DataFrame(records).to_parquet(out_parquet, index=False)
+        print(f"  cached {row['run_id']} ({row['prior_type']}, fold={row['fold']}) -> total {len(records)} samples", flush=True)
 
     print(f"Cached {len(records)} total Stage 1 samples -> {out_parquet}")
     return 0

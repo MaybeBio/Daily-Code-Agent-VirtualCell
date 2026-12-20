@@ -7,7 +7,7 @@ The brief was to use a curated single-cell atlas of inflammatory bowel disease (
 
 ## Summary
 
-- **Data:** 69,005 cells from 343 donors, focused on fibroblasts, macrophages and monocytes.
+- **Data:** 300,000 cells from 343 donors (but was narrowed down to 69,005 then further, focused on fibroblasts, macrophages and monocytes.
 - **Output:** a ranked list of 100 genes (`1_submission/final_top100.csv`) with a written rationale.
 
 ## How the genes were ranked

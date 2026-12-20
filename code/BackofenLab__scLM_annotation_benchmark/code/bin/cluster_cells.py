@@ -7,11 +7,10 @@ mitochondrial and hemoglobin genes, and named by their gene symbols. --data can 
 than the cells to annotate (--cells), for example a clustering sample that contains them.
 
 The defaults follow the usual scanpy workflow: the PCA uses the 2,000 most variable genes
-(selected within each batch with --batch_key), scaled. The per-cluster analysis of the paper used
-all genes without scaling (--n_top_genes 0 --no-scale), which reproduces its clusters.
---integration harmony corrects the principal components for the batches in --batch_key with
-Harmony before the neighbour graph is built. With --cluster_key the clusters are read from that
-column of --data instead, and only their marker genes are ranked.
+(selected within each batch with --batch_key), scaled. --integration harmony corrects the
+principal components for the batches in --batch_key with Harmony before the neighbour graph is
+built. With --cluster_key the clusters are read from that column of --data instead, and only
+their marker genes are ranked.
 
 Writes
     <out>.clusters.csv  cell_id, cluster for the cells of --cells
@@ -65,9 +64,8 @@ def principal_components(adata, n_pcs, n_top_genes, batch_key, scale, seed):
 
 def harmonize(adata, batch_key, seed):
     """Store the principal components corrected for the batches in obs[batch_key] with Harmony
-    in adata.obsm["X_pca_harmony"]. Harmony runs on one thread: with more, its sums are added in
-    a varying order and the result changes from run to run. harmonypy needs the components as a
-    contiguous array."""
+    in adata.obsm["X_pca_harmony"]. Harmony runs on one thread, which keeps its result
+    reproducible."""
     import harmonypy
     import torch
     from threadpoolctl import threadpool_limits

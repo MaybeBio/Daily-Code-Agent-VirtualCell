@@ -1,0 +1,50 @@
+/* Dusk: predicted cell fates as a current on dark water. */
+.fate { position: relative; margin-top: 24svh; color: var(--text); }
+#river { position: relative; height: clamp(640px, 100svh, calc(40vw + 260px)); }
+/* The sun of the second screen comes back, low, and goes down behind the water. sky.js moves it with the scroll, slower than the page, as a far thing moves. */
+#sundown { --sink: 0; --lit: 0; --red: 0; --glow: 0; --from: -24svh; --to: 28%; --x: 66%; --size: clamp(84px, 9vw, 132px); position: absolute; inset: 0; overflow-x: clip; pointer-events: none; }
+#sundown i { position: absolute; left: var(--x); top: calc(var(--from) * (1 - var(--sink)) + var(--to) * var(--sink)); translate: -50% -50%; border-radius: 50%; }
+#low-sun { width: var(--size); height: var(--size); scale: 1 calc(1 - .08 * var(--red)); opacity: var(--lit);
+  background: radial-gradient(closest-side, color-mix(in oklab, #fffbea, #ffd98f calc(var(--red) * 100%)) 0 62%, color-mix(in oklab, #fff0bd, #ff8a52 calc(var(--red) * 100%)) 92%, transparent);
+  box-shadow: 0 0 calc(var(--size) * .45) calc(var(--size) * .12) color-mix(in oklab, rgb(255 236 180 / .75), rgb(255 138 84 / .6) calc(var(--red) * 100%)); }
+#afterglow { width: max(150vw, 900px); height: 76svh; opacity: var(--glow); background: radial-gradient(closest-side, rgb(255 160 104 / .62), rgb(255 146 120 / .34) 36%, rgb(236 130 156 / .13) 68%, transparent); }
+#water { position: absolute; inset: 0; overflow: clip; }
+#river-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; -webkit-mask-image: linear-gradient(transparent, #000 24%); mask-image: linear-gradient(transparent, #000 24%); } /* the water of the next screen comes in over its lower edge */
+.fate-text { position: absolute; z-index: 1; left: var(--gutter); top: 9svh; width: min(29vw, 500px); }
+.fate-text p { margin-top: 16px; color: #ddd3f2; text-wrap: pretty; }
+.genes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+#fate-clear { display: block; margin-top: 4px; visibility: hidden; opacity: 0; transition: opacity .3s, visibility .3s; }
+#fate-clear.ready { visibility: visible; opacity: 1; }
+.genes button { padding: 10px 18px; border-radius: 99px; text-decoration: none; background: rgb(28 18 66 / .55); box-shadow: inset 0 0 0 1.5px #8673b8; }
+.genes button:hover { box-shadow: inset 0 0 0 1.5px var(--text); }
+.genes button[aria-pressed="true"] { background: var(--lamp); color: #2a1440; font-weight: 600; box-shadow: none; }
+.genes i { font: italic 400 19px/1 Spectral, serif; }
+.genes [aria-pressed="true"] i { font-weight: 400; }
+#fate-told { min-height: 3.2em; color: var(--text); }
+#fates { position: absolute; inset: 0; z-index: 1; pointer-events: none; } /* the names stay above the water that comes in from below */
+#fates p { position: absolute; width: max-content; font-size: 16px; line-height: 1.25; color: var(--c); text-shadow: 0 0 12px #1a1040, 0 0 5px #1a1040, 0 0 2px #1a1040; transition: opacity .6s; }
+#fates b { margin-left: 8px; font-weight: 600; color: var(--text); }
+#fates .above { transform: translate(-50%, -100%); }
+#fates .below { transform: translate(-50%, 0); }
+#fates .right { transform: translate(0, -50%); }
+#fates .aside { opacity: .5; }
+
+@media (max-width: 1240px) {
+  .fate { margin-top: 14svh; }
+  #river { height: auto; }
+  #sundown { --from: -20svh; --to: 21svh; --x: 62%; }
+  .fate-text { position: relative; left: auto; top: auto; width: auto; max-width: 760px; padding: 21svh var(--gutter) 0; } /* the horizon lies above the words; river.js runs the water on under them */
+  #fate-told { min-height: 0; }
+  #water { position: relative; inset: auto; height: clamp(400px, 112vw, 860px); margin-top: -20px; overflow: visible; }
+  #river-canvas { -webkit-mask-image: linear-gradient(transparent, #000 17svh); mask-image: linear-gradient(transparent, #000 17svh); }
+}
+@media (max-width: 900px) { #fates b { display: block; margin: 0; } }
+@media (max-width: 600px) {
+  .genes { gap: 8px; }
+  .genes button { padding: 9px 11px; font-size: 14.5px; }
+  .genes i { font-size: 17px; }
+  #fate-told { min-height: 3.2em; }
+  #fates p { font-size: 14px; max-width: 116px; text-align: center; }
+  #fates .right { text-align: left; max-width: 94px; }
+  #fates b { display: block; margin: 0; }
+}

@@ -1,0 +1,20 @@
+id: virtual-cells-digital-twins-tumour-review
+kind: resource
+type: survey
+title: 'AI -Powered Virtual Cells and Digital Twins: Decoding Tumour Cell Dynamics and Malignant Differentiation'
+year: 2026
+venue: Cell Proliferation
+tags:
+- virtual-cell
+key: Review separating virtual cells from tumour digital twins in oncology and mapping their capabilities,
+  maturity and integration.
+links:
+  paper: https://doi.org/10.1111/cpr.70302
+citation: 'Chai, Yinying, Jingyi Chen, Jiyue Qiao, Wei Zhou, Jingheng Wu, Yiran Fei, Huizhe Ding et al. "AI
+  -Powered Virtual Cells and Digital Twins: Decoding Tumour Cell Dynamics and Malignant Differentiation." Cell
+  Proliferation (2026).'
+added: '2026-12-17'
+sources:
+- https://doi.org/10.1111/cpr.70302
+review_basis: abstract
+reviewed: false

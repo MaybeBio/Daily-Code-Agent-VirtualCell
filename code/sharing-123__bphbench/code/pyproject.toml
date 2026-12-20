@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bphbench"
+version = "0.1.1"
+description = "Donor-disjoint evaluation of single-cell representations, with a benchmark on human prostate (BPH) data"
+readme = "PYPI.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Muhammad Allam Rafi" }]
+keywords = ["single-cell", "benchmark", "foundation models", "prostate", "Geneformer", "external validation", "batch integration"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = ["numpy>=1.24", "pandas>=2.0", "scikit-learn>=1.3", "threadpoolctl>=3.1"]
+
+[project.optional-dependencies]
+server = ["fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9", "sqlalchemy>=2.0"]
+
+[project.urls]
+Homepage = "https://github.com/sharing-123/bphbench"
+Repository = "https://github.com/sharing-123/bphbench"
+Issues = "https://github.com/sharing-123/bphbench/issues"
+"Zenodo archive" = "https://doi.org/10.5281/zenodo.25190671"
+"OSF registration" = "https://doi.org/10.17605/OSF.IO/2XPW3"
+
+[project.scripts]
+bphbench = "bphbench.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["bphbench"]
+
+[tool.hatch.build.targets.sdist]
+include = ["bphbench", "tests", "README.md", "PYPI.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

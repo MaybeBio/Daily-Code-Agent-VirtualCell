@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/shuragc/signaling-scfm
-- 快照日期: 2026-12-13
-- 快照 commit: [`27cbebbc4735`](https://github.com/shuragc/signaling-scfm/commit/27cbebbc47358e58cb163c673307a80f42d81f07)
+- 快照日期: 2026-12-20
+- 快照 commit: [`34753b579bc7`](https://github.com/shuragc/signaling-scfm/commit/34753b579bc7fc5df6b748b4cebb2b5f70268ef4)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (57 个文件, 1.0 MB)
@@ -10,11 +10,11 @@
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 源码 | 51 | 1005.3 KB |
-| README | 2 | 12.3 KB |
+| README | 2 | 12.8 KB |
 | 文档 | 2 | 6.7 KB |
-| 构建/配置 | 2 | 2.2 KB |
+| 构建/配置 | 2 | 2.3 KB |
 
-按后缀: `.py` 45 (965.2 KB)、`.ps1` 4 (35.7 KB)、`.md` 3 (18.0 KB)、`.sh` 2 (4.4 KB)、`.yaml` 1 (1.4 KB)、`无后缀` 1 (1.0 KB)、`pyproject.toml` 1 (759 B)
+按后缀: `.py` 45 (965.2 KB)、`.ps1` 4 (35.7 KB)、`.md` 3 (18.5 KB)、`.sh` 2 (4.4 KB)、`.yaml` 1 (1.4 KB)、`无后缀` 1 (1.0 KB)、`pyproject.toml` 1 (890 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

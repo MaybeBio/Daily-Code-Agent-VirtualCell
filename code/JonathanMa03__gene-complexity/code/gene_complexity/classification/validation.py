@@ -37,10 +37,14 @@ def run(args):
                   test_used_for_fit_or_score=False, test_npz_opened=False,
                   full_scgpt_bundle_loaded=True)
     report['source_hashes'] = {str(p.relative_to(ROOT)): digest(p) for p in [
-        Path(__file__), ROOT/'gene_complexity/classification/inputs.py',
+        Path(__file__).resolve(), ROOT/'gene_complexity/classification/inputs.py',
         ROOT/'gene_complexity/classification/search.py', ROOT/'gene_complexity/classification/analysis.py']}
-    report['git_commit'] = subprocess.run(['git','rev-parse','HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    report['git_status'] = subprocess.run(['git','status','--porcelain'], cwd=ROOT, capture_output=True, text=True).stdout
+    report.update(git_commit=None, git_status=None)
+    if (ROOT / ".git").exists():
+        import shutil
+        if shutil.which("git"):
+            report['git_commit'] = subprocess.run(['git','rev-parse','HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+            report['git_status'] = subprocess.run(['git','status','--porcelain'], cwd=ROOT, capture_output=True, text=True).stdout
     (output/'config.json').write_text(json.dumps(config, indent=2)+'\n')
     def save():
         (output/'run_report.json').write_text(json.dumps(report, indent=2)+'\n')

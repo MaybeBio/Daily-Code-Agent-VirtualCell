@@ -8,6 +8,8 @@ and European-ancestry (EA) donors.
 
 Author: Akinsola Clement Morakinyo (Clement Akinsola) - Medical Artificial Intelligence Laboratory, Lagos
 
+**Preprint:** Akinsola CM. *Do single-cell foundation models annotate immune cells less accurately for donors of African ancestry?* Zenodo, 2026. [doi:10.5281/zenodo.25289131](https://doi.org/10.5281/zenodo.25289131)
+
 ## Why
 Foundation models learn from large single-cell atlases that contain few African-ancestry donors. In CELLxGENE
 Census (release 2025-11-08), only 4 of 2,252 healthy blood donors are recorded as African ancestry (0.2%), and
@@ -30,7 +32,7 @@ Smallest effect of interest: 2 macro-F1 points.
 ## Status
 - [x] Data preparation, QC, cell-type labels, donor splits (scripts 00-32)
 - [x] Blinded power pilot (scripts 40, 45) - pooled summaries only, no ancestry-stratified results
-- [ ] Foundation-model embeddings and evaluation (scripts 50+)
+- [x] Foundation-model embeddings and evaluation (scripts 50-95)
 
 ## Repository layout
 | Folder | Contents |

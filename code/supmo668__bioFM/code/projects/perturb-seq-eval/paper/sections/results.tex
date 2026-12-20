@@ -11,15 +11,20 @@ released with the code (\S\ref{sec:reproducibility}). It was amended four times 
 from this sweep existed, and twice more after the outcome was known: once changing only the
 title and one term, and once changing the title again and recording that the exploratory
 analyses of \S\ref{subsec:exploratory} were added after the outcome. Neither changes a
-hypothesis, a threshold, an estimator or an outcome. Table~\ref{tab:amendments} lists the amendments, and the run's provenance record
+hypothesis, a threshold, an estimator or an outcome. Table~\ref{tab:amendments} lists the amendments, and the experiment's provenance record
 identifies the revision of the pre-registration in force. Table~\ref{tab:gates} states the five
 hypotheses and their criteria. Each criterion is reported as supported, not supported or, when the
 data do not allow it to be computed, as not evaluable, with the reason; a criterion that cannot
 be evaluated is never counted as not supported, and the tally is always
 stated out of five. In the text we refer to the hypotheses by what they claim: the two
-\emph{attainable-error} hypotheses, one per screen; the \emph{backbone-choice} hypothesis; the
+\emph{attainable-error} hypotheses, one per screen (the name follows the pre-registration's wording; the
+quantity they test is an oracle lower bound on error, \S\ref{subsec:oracle}, not an error a
+deployable choice is known to attain); the \emph{backbone-choice} hypothesis; the
 \emph{trace-feature ranking} hypothesis; and the \emph{cross-dataset transfer} hypothesis.
-Bootstrap confidence intervals (CIs) are 95\% percentile intervals over \emph{tasks}, with $B=10\,000$
+The pre-registration (\path{paper/PREREGISTRATION.md}) numbers the same five hypotheses one
+to five, with the prefix H, in the order of Table~\ref{tab:gates}, and calls each criterion a
+\emph{gate}; Appendix~\ref{app:prereg-key} expands its other shorthand.
+Bootstrap confidence intervals (CIs) are 95\% percentile intervals over \emph{tasks}, with $n_{\mathrm{boot}}=10\,000$
 resamples from a generator seeded with 2026. In summary, \resGateSummary.
 
 The five criteria are of three kinds, and the tally should be read with that in mind. The two
@@ -37,13 +42,13 @@ is that of the ranking criterion (\S\ref{sec:tdi-real}).
 \toprule
 No. & Version label & Locked (UTC) & Lock commit(s) & Change \\
 \midrule
-1 & \resAmendOneVersion$^{\dagger}$ & \resAmendOneDate & \texttt{\resAmendOneCommit} & \resAmendOneChange \\
-2 & \texttt{\resAmendTwoVersion} & \resAmendTwoDate & \texttt{\resAmendTwoCommit} & \resAmendTwoChange \\
-3 & \texttt{\resAmendThreeVersion} & \resAmendThreeDate & \texttt{\resAmendThreeCommit} & \resAmendThreeChange \\
-4 & \texttt{\resAmendFourVersion} & \resAmendFourDate & \texttt{\resAmendFourCommit} & \resAmendFourChange \\
+1 & \resAmendOneVersion$^{\dagger}$ & \resAmendOneDate & \texttt{\anonhash{\resAmendOneCommit}} & \resAmendOneChange \\
+2 & \texttt{\resAmendTwoVersion} & \resAmendTwoDate & \texttt{\anonhash{\resAmendTwoCommit}} & \resAmendTwoChange \\
+3 & \texttt{\resAmendThreeVersion} & \resAmendThreeDate & \texttt{\anonhash{\resAmendThreeCommit}} & \resAmendThreeChange \\
+4 & \texttt{\resAmendFourVersion} & \resAmendFourDate & \texttt{\anonhash{\resAmendFourCommit}} & \resAmendFourChange \\
 \midrule
-5 & \texttt{\resAmendFiveVersion}$^{\ddagger}$ & \resAmendFiveDate & \texttt{\resAmendFiveCommit} & \resAmendFiveChange \\
-6 & \texttt{\resAmendSixVersion}$^{\ddagger}$ & \resAmendSixDate & \texttt{\resAmendSixCommit} & \resAmendSixChange \\
+5 & \texttt{\resAmendFiveVersion}$^{\ddagger}$ & \resAmendFiveDate & \texttt{\anonhash{\resAmendFiveCommit}} & \resAmendFiveChange \\
+6 & \texttt{\resAmendSixVersion}$^{\ddagger}$ & \resAmendSixDate & \texttt{\anonhash{\resAmendSixCommit}} & \resAmendSixChange \\
 \bottomrule
 \end{tabular}
 \caption{The six amendments to the pre-registration, numbered in order. For each, the table
@@ -56,7 +61,7 @@ sweep existed. $^{\ddagger}$Amendments 5 and 6 were locked \emph{after} the outc
 the fifth changes the title and one term only, the sixth changes the title again and records
 the exploratory analyses added after the outcome, and no run exists under either.
 $^{\dagger}$The first amendment predates the
-version labels, so it has none; the run was made under the fourth amendment's label. For the fourth
+version labels, so it has none; the experiment was made under the fourth amendment's label. For the fourth
 amendment, \resAmendFourNote. Dates and commits are taken from the repository history and
 checked against it automatically.}
 \label{tab:amendments}
@@ -106,7 +111,7 @@ not allow the test. Tally out of \resTallyOut: supported \resTallyPass, not supp
 (MSD) on the evaluation genes (\S\ref{subsec:eval}); the lowest MSD of the trainer sweep is an
 oracle quantity (\S\ref{subsec:oracle}). $\mathrm{ACE}_{\mathrm{norm}}$ is the normalised
 entropy of the agents' final-round confidences, $1-\Delta C$ is one minus the change in their
-mean confidence from the first round to the last, and $\mathrm{TDI}_{\mathrm{lifecycle}}$ is
+mean confidence from round $0$ to round $2$, and $\mathrm{TDI}_{\mathrm{lifecycle}}$ is
 the fixed-weight composite of the two (\S\ref{sec:tdi-real}); $\rho$ is Spearman's rank
 correlation across tasks. The six within-dataset tests of the ranking hypothesis are these
 three features in each of the two screens. The estimators are given in the subsections that follow
@@ -154,6 +159,12 @@ $\resHTwoN$ Norman tasks.}
 \label{tab:headline-msd}
 \end{table}
 
+\paragraph{Reading the Norman interval against the criterion.} The 95\% CI of the Norman
+median, [\resHTwoCILo, \resHTwoCIHi], contains the criterion value $\resHTwoThreshold$, and a
+fraction of \resHTwoFracOver{} of the Norman tasks lie above it. The criterion is met on the
+point estimate, as pre-registered; the interval does not by itself place the median below the
+criterion.
+
 \subsection{Does the Architect use its choice of backbone?}\label{subsec:h3}
 
 The backbone-choice hypothesis is tested with the plug-in Shannon entropy, in nats, of the
@@ -175,7 +186,12 @@ equalled the stated one on every step; the count of steps where they differ is
 $H+(K-1)/(2M)$, with $K=\resHThreeMenuSize$ backbones and $M=\resHThreeNCounted$ counted steps, is
 \resHThreeMillerMadowNats{} nats; the criterion uses the plug-in value, as pre-registered. The
 correction is pre-registered for breakdowns with $M<50$; the smallest breakdown here, by serving
-model, has $M=\resHThreeSmallestBreakdownN$, so the correction is \resHThreeMillerMadow. All
+model, has $M=\resHThreeSmallestBreakdownN$, so the correction is \resHThreeMillerMadow. The
+\resHThreeNCounted{} steps are not independent draws: they come from \resNLifecycleRuns{} runs of
+three rounds each over \resNTasks{} tasks, and each later round is stated after the earlier ones.
+$M$ therefore overstates the number of independent picks, which makes the bias correction look
+smaller and the breakdown look larger than an effective sample size would. No interval is
+reported for the entropy. All
 Architect steps were served by one model, Claude Haiku 4.5 (\resRosterHaiku;
 \resHThreeNModels{} distinct serving model), so the breakdown by serving model coincides with the pooled value. The pre-registration
 also lists per-role counts of distinct proposals as a descriptive statistic, but those counts
@@ -189,29 +205,33 @@ and the five-role lifecycle records no such matrix and has no per-round winner. 
 traces supply. For each run, with $C(r)$ the confidences of the LLM-sourced steps in round $r$,
 these are $\mathrm{ACE}_{\mathrm{norm}}$ of the final round, the entropy of the direct simplex
 projection of $C(\text{last})$ divided by $\ln N$ (range $[0,1]$); the unclipped $1-\Delta C$, with
-$\Delta C=\overline{C}(\text{last})-\overline{C}(\text{first})$ (range $[0,2]$, so a run whose
-confidence fell ranks above one whose confidence stayed flat); and
+$\Delta C=\overline{C}(\text{last})-\overline{C}(\text{first})$ (range $[0,2]$; it is high where mean confidence rose little or fell, and it ranks a run whose
+confidence fell above one whose confidence stayed flat); and
 \begin{equation}
   \mathrm{TDI}_{\mathrm{lifecycle}} = \tfrac{7}{12}\,\mathrm{ACE}_{\mathrm{norm}}
     + \tfrac{5}{12}\,\bigl(1-\Delta C\bigr) \in \bigl[0,\tfrac{17}{12}\bigr],
 \end{equation}
 which renormalises the default weights over the two terms and applies no outer clip. These forms
-replaced the softmax entropy and the clipped convergence term before any data were collected
+replaced the softmax entropy and the clipped form of $1-\Delta C$ before any data were collected
 (Table~\ref{tab:amendments}); the replaced forms are reported descriptively beside them.
-Undefined values are never imputed. In this run no component was undefined, because every run
+Undefined values are never imputed. In this experiment no component was undefined, because every run
 had exactly three rounds: \resHFourRunsUndefined{} runs were undefined and
 \resHFourTasksDropped{} tasks were dropped.
 
 \paragraph{Estimator.} The unit of analysis is the task: per task, each component and the
 lifecycle's final MSD, scored on the same evaluation genes as the attainable-error hypotheses, are
 medians over the three seeds. Spearman's rank correlation $\rho$ is computed \emph{within} Adamson and
-\emph{within} Norman separately, with the default weights and no in-sample calibration. All six
+\emph{within} Norman separately, with the default weights and no weights fitted in-sample. All six
 values are reported with the number of tasks $n$ and a bootstrap CI, and the criterion is met if any of the six
 exceeds $0.5$; the pooled $\rho$ is descriptive only. The six tests are dependent, because the
 composite is a fixed combination of the other two components. The pre-registered false-positive
 rate of the whole criterion under the null, measured by permutation through the estimator itself,
 is $2.35\%$ when the components have identical ranks, $4.71\%$ when their ranks are reversed and
-$5.84\%$ when they are independent, against $0.0475\%$ for a single pooled test at $n=41$. No
+$5.84\%$ when they are independent, against $0.0475\%$ for a single pooled test at $n=41$. The
+pre-registered rate of a single within-screen test is $1.07\%$ at $n=21$ (Adamson) and $1.32\%$
+at $n=20$ (Norman). All these rates are computed under a permutation null that treats tasks as
+exchangeable and does not model the error shown to the agents between rounds
+(\S\ref{par:feedback}), so that null is not a model of how the observed confidences were produced. No
 correction for multiple testing was pre-registered, and all six $\rho$ are reported whatever their
 outcome.
 
@@ -237,8 +257,8 @@ held-out error (the mean squared deviation on the evaluation genes), with its 95
 confidence interval (CI) in brackets and the number of tasks $n$. The first three rows are the
 six pre-registered within-dataset tests, all reported whatever their outcome:
 $\mathrm{ACE}_{\mathrm{norm}}$ is the normalised entropy of the agents' final-round
-confidences, $1-\Delta C$ is one minus the change in their mean confidence from the first round
-to the last, and $\mathrm{TDI}_{\mathrm{lifecycle}}$ is the weighted composite of the two. The
+confidences, $1-\Delta C$ is one minus the change in their mean confidence from round $0$
+to round $2$, and $\mathrm{TDI}_{\mathrm{lifecycle}}$ is the weighted composite of the two. The
 next two rows give, for description only, the softmax and clipped forms that the
 pre-registered forms replaced, and the last row the two metrics of \S\ref{sec:metrics}
 (Critique Severity Dispersion, CSD, and Winner Flip Rate, WFR) that this testbed does not
@@ -259,7 +279,10 @@ pre-registered.
 \paragraph{What the passing feature is conditioned on.} The confidences of rounds $1$ and $2$
 are stated after every role has been shown the previous round's held-out error (see the paragraph
 ``What each agent has seen when it states a confidence'' in \S\ref{par:feedback}).
-$1-\Delta C$ is therefore large when confidence fell after that error was shown. The
+$1-\Delta C$ is therefore large when mean confidence rose less, or fell, after that error was
+shown. Confidence mostly rose: over the Adamson tasks, as standardised for the transfer test of
+\S\ref{subsec:h5}, the mean of $1-\Delta C$ is \resHFiveStdMeanDc{}, below one; confidence rose
+in most Adamson tasks and in about half of the Norman tasks. The
 pre-registered outcome stands; how it is to be read is examined in \S\ref{subsec:exploratory}.
 Figure~\ref{fig:h4-scatter} shows the per-task values behind the six tests; the figure was
 added after the outcome was known, under the sixth amendment (Table~\ref{tab:amendments}).
@@ -268,23 +291,23 @@ added after the outcome was known, under the sixth amendment (Table~\ref{tab:ame
 negative ($\rho=\resHFourAdaAceRho$ on Adamson, where the CI excludes zero, and
 $\resHFourNorAceRho$ on Norman, where the Norman CI includes zero), against the pre-registered
 positive direction, so neither test meets the one-sided criterion. The support for the
-hypothesis comes from the confidence-drop component and from the composite that inherits it. The
+hypothesis comes from the confidence-change feature $1-\Delta C$ and from the composite that inherits it. The
 Adamson $\mathrm{ACE}_{\mathrm{norm}}$ values have a standard deviation of \resHFiveStdSdAce{}
 about a mean of \resHFiveStdMeanAce{} (the standardisation used for the transfer test of \S\ref{subsec:h5}), so
 the composite ranks tasks almost as $1-\Delta C$ alone does. Because
 $\mathrm{ACE}_{\mathrm{norm}}$ is an evenness index (\S\ref{sec:metrics}), it can fall when some
 roles lower their confidence and others do not: it does so when the roles that lower theirs
 were at or below the mean, and such a change also lowers the mean. The confidence-entropy rows
-may therefore be coupled to the confidence-drop rows; the coupling is a possibility that
+may therefore be coupled to the $1-\Delta C$ rows; the coupling is a possibility that
 follows from the definitions, not a property shown here. Any reading of the negative sign is
 exploratory and post hoc: it generates no claim here, and testing it would need a new
 pre-registration before any new data are collected.
 
-\subsection{Does the calibrated index transfer across screens?}\label{subsec:h5}
+\subsection{Does the fitted index transfer across screens?}\label{subsec:h5}
 
 The cross-dataset transfer hypothesis is tested by fitting ridge weights for
-$\mathrm{ACE}_{\mathrm{norm}}$ and $1-\Delta C$ on the Adamson tasks, with a penalty of
-$\alpha=1.0$ fixed in advance and the per-task lifecycle MSD as the target, and applying them
+$\mathrm{ACE}_{\mathrm{norm}}$ and $1-\Delta C$ on the Adamson tasks, with a ridge penalty of
+$\lambda_{\mathrm{ridge}}=1.0$ fixed in advance (not the TDI weight $\alpha$) and the per-task lifecycle MSD as the target, and applying them
 \emph{unchanged} to the Norman tasks; no Norman value enters the fit. The features are
 standardised with the Adamson mean and standard deviation: \resHFiveStdMeanAce{} $\pm$
 \resHFiveStdSdAce{} for $\mathrm{ACE}_{\mathrm{norm}}$ and \resHFiveStdMeanDc{} $\pm$
@@ -293,7 +316,7 @@ for $\mathrm{ACE}_{\mathrm{norm}}$ and \resHFiveWDc{} for $1-\Delta C$. On Norma
 index reaches $\rho=\resHFiveRho$ ($n=\resHFiveN$; CI [\resHFiveCILo, \resHFiveCIHi]) against the
 criterion $\rho>\resHFiveThreshold$, so the hypothesis is \resHFiveVerdict. The
 fitted index did not meet the pre-registered transfer criterion; no re-fit, threshold change or
-sign change is applied. The interval contains both zero and the criterion value, so this run
+sign change is applied. The interval contains both zero and the criterion value, so this experiment
 neither establishes nor excludes transfer at that level. The interval resamples Norman tasks
 with the Adamson weights held fixed, so it is conditional on that one fit and does not carry
 the uncertainty of the weights. The fitted weight on $1-\Delta C$ is negative although the
@@ -339,12 +362,12 @@ Final MSD of the lifecycle and lowest MSD of the trainer sweep & \explAdaOracleR
 \caption{Exploratory rank correlations; none was pre-registered and none enters a criterion. Each
 row gives Spearman's rank correlation $\rho$ across tasks between the two quantities named, with its 95\%
 bootstrap confidence interval (CI) in brackets and the number of tasks $n$. MSD is the mean squared
-deviation on the evaluation genes, the held-out error; the final MSD is that of the last round; rounds
+deviation on the evaluation genes, the held-out error; the final MSD is that of round $2$, the last; rounds
 are numbered from $0$; $\mathrm{ACE}_{\mathrm{norm}}$ is the normalised entropy of the agents'
 confidences in a round; and $1-\Delta C$ is one minus the change in mean confidence from round $0$
 to round $2$. The estimator is the pre-registered one: each quantity is the median over the three
 seeds of a task, $\rho$ is computed within each screen, and the bootstrap resamples tasks
-$B=\explBootstrapB$ times.
+$n_{\mathrm{boot}}=\explBootstrapB$ times.
 All \explNCorrelations{} correlations computed for this section are shown, \explNCorrelationsPerScreen{} per screen.}
 \label{tab:exploratory}
 \end{table}
@@ -371,7 +394,7 @@ Adamson tasks (top row) and the Norman tasks (bottom row), with one point per ta
 vertical axis is the held-out error, the mean squared deviation (MSD) on the evaluation genes,
 on a logarithmic scale. The horizontal axes are the three trace features:
 $\mathrm{ACE}_{\mathrm{norm}}$, the normalised entropy of the agents' final-round confidences;
-$1-\Delta C$, one minus the change in their mean confidence from the first round to the last;
+$1-\Delta C$, one minus the change in their mean confidence from round $0$ to round $2$;
 and $\mathrm{TDI}_{\mathrm{lifecycle}}$, the weighted composite of the two
 (\S\ref{sec:tdi-real}). Every value is the median over the three seeds of a task. No fitted
 line or statistic is drawn; Spearman's rank correlations $\rho$ are those of
@@ -380,12 +403,15 @@ amendment to the pre-registration (Table~\ref{tab:amendments}).}
 \label{fig:h4-scatter}
 \end{figure}
 
-\paragraph{Before feedback, mean confidence does not rank tasks.} The mean confidence stated in
+\paragraph{Before feedback, mean confidence shows no detectable rank association.} The mean confidence stated in
 round $0$ has no detectable rank association with the final error in either screen
 ($\rho=\explAdaConfRZeroMsdRho$ on Adamson and $\explNorConfRZeroMsdRho$ on Norman; both intervals
 include zero), and it hardly varies across tasks: its standard deviation across tasks is
 \explAdaConfSdRZero{} on Adamson and \explNorConfSdRZero{} on Norman, against \explAdaConfSdRTwo{}
-and \explNorConfSdRTwo{} in round $2$.
+and \explNorConfSdRTwo{} in round $2$. With so little spread, and many tied task values, the
+test has little power: the intervals ($[\explAdaConfRZeroMsdCILo, \explAdaConfRZeroMsdCIHi]$ and
+$[\explNorConfRZeroMsdCILo, \explNorConfRZeroMsdCIHi]$) do not exclude a moderate association, so
+this is an absence of evidence, not evidence of no association.
 
 \paragraph{After feedback, it does.} The mean confidence of rounds $1$ and $2$ is strongly and
 negatively rank-associated with the final error, and $1-\Delta C$ is associated with the errors
@@ -397,7 +423,7 @@ little on the agents' choices. Its level does depend on them: the lifecycle's pe
 within the trainer sweep differs between the screens (a median of \explAdaOraclePctRankMedian{}
 on Adamson and \explNorOraclePctRankMedian{} on Norman; see the paragraph ``Stability and the
 sweep'' at the end of this subsection). Read with
-the design, the pre-registered pass is consistent with \emph{stated confidence falling further
+the design, the pre-registered pass is consistent with \emph{mean confidence rising less, or falling,
 on tasks where the agents were shown a larger held-out error}; it is not evidence that the
 group's confidence anticipates difficulty before any error is measured. Nor does it isolate the
 error as the cause, because the prompts of rounds $1$ and $2$ carry more than the error
@@ -418,7 +444,7 @@ and its interval includes zero ($\explAdaAceRZeroMsdRho$). This is one of \explN
 unplanned correlations, in the direction opposite to the pre-registered one, and it generates no
 claim; testing it needs a new pre-registration.
 
-\paragraph{Stability and the sweep.} When one task at a time is left out, the pre-registered
+\paragraph{Stability and the single experiment.} When one task at a time is left out, the pre-registered
 $1-\Delta C$ correlation ranges over [\explAdaLotoDcRhoMin, \explAdaLotoDcRhoMax] on Adamson and
 [\explNorLotoDcRhoMin, \explNorLotoDcRhoMax] on Norman; the criterion is evaluated once, on all
 tasks, and this range re-decides nothing. Within each task's \resNTrainerRecordsPerTask{} trainer
@@ -428,7 +454,7 @@ descriptive: the lifecycle's applied hyperparameters are not on the trainer grid
 
 \subsection{Run record}\label{subsec:runrecord}
 
-The sweep was a single run, identified with its code revision and manifest in
+The experiment was executed once, identified with its code revision and manifest in
 \S\ref{sec:reproducibility}. It analysed \resNTasks{} tasks with \resNLifecycleRuns{} lifecycle
 runs, each of exactly three rounds, comprising \resNSteps{} agent steps, all LLM-sourced. A
 valid run admits no step from the rule-based fallback, from a mock or from an unknown source,
@@ -445,17 +471,17 @@ and \resRoleCallsTrainer{} calls respectively), and the Validator by Claude Sonn
 (\resRoleCallsValidator{} calls), with \resNFailover{} failovers. Prices, in US dollars per
 million input and output tokens, were \resPriceHaikuIn{} and \resPriceHaikuOut{} for Haiku and
 \resPriceSonnetIn{} and \resPriceSonnetOut{} for Sonnet, with cache reads and writes at the
-pinned multipliers. The preflight check found \resLivenessOkPairs{} of \resLivenessTotalPairs{}
+provider's fixed multipliers. The preflight check found \resLivenessOkPairs{} of \resLivenessTotalPairs{}
 model--role probes live. The trainer sweep wrote \resNTrainerRuns{} records
 (\resNTrainerRecordsPerTask{} per task).
 
 Spend was \$\resSpendLLM{} on LLM calls (Haiku \$\resSpendHaiku{} and Sonnet \$\resSpendSonnet{}
-in the sweep, plus \$\resSpendPreflight{} of preflight probes), \$\resSpendGPU{} on GPU time
-(\resGPUHours{} A100-hours) and \$\resSpendPrior{} carried in from an earlier attempt at the sweep that was aborted and from the dry run, a total of
-\$\resSpendTotal{} against a \$\resSpendStopLine{} stop-and-report line and a \$\resKillLine{}
-kill line. Neither line was reached (recorded stop reason: \resStopReasonNone).
+in the lifecycle sweep, plus \$\resSpendPreflight{} of preflight probes), \$\resSpendGPU{} on GPU time
+(\resGPUHours{} A100-hours) and \$\resSpendPrior{} spent earlier by an attempt at the experiment that was aborted and from the dry run, a total of
+\$\resSpendTotal{} against two pre-registered budget thresholds (spend lines): \$\resSpendStopLine{}, at which
+the experiment would stop and report, and \$\resKillLine{}, at which it would be ended.
+Neither line was reached (recorded stop reason: \resStopReasonNone).
 
-After the run, on \resRROneDate, the record of where the LLM API key was stored (no secret
-value) was removed from \resRROneFileCount{} run files, the run manifest among them, because it
-supports no claim. The manifest's SHA-256 prefix changed from \resManifestShaSuperseded{} to
-\resManifestSha; no result changed (Appendix~\ref{app:rr}).
+After the experiment, on \resRROneDate, the run record was amended to drop a field that
+supports no claim; the manifest's SHA-256 prefix changed from \resManifestShaSuperseded{} to
+\resManifestSha, and no result changed (Appendix~\ref{app:rr}).

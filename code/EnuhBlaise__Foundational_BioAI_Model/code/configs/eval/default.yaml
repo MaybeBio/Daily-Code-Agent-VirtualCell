@@ -1,5 +1,8 @@
 # Baselines are mandatory. This list may be extended, not emptied.
 split: test
+# Score the same architecture with random weights next to the trained model.
+# The gap between them is what pretraining contributed.
+untrained_control: true
 baselines:
   - {name: pca, n_components: 50}
   - {name: scaled_pca, n_components: 50}

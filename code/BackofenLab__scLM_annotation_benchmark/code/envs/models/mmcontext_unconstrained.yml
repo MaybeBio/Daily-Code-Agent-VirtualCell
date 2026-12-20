@@ -21,9 +21,7 @@ dependencies:
     - pandas==2.3.3
     - scipy==1.17.1
     - scanpy==1.11.5
-    # mmcontext is pinned to the commit used for the benchmark runs; later commits on its main
-    # branch do not install. That commit requires adata_hf_datasets from git without a ref, and
-    # pip refuses a second, pinned link to it, so adata_hf_datasets stays unpinned here. Its
-    # default branch is at 17c1830 (2026-11-27), the commit the benchmark runs used.
+    # mmcontext at the commit of the benchmark runs. It requires adata_hf_datasets from git without
+    # a ref, so that stays unpinned; its default branch is the commit the runs used (17c1830).
     - git+https://github.com/mengerj/adata_hf_datasets.git
     - git+https://github.com/mengerj/mmcontext.git@17d5e7f8c837a3a96012fe8e34c95b8d190089bc

@@ -15,7 +15,6 @@ from pathlib import Path
 
 import anndata
 
-# util is found because Python puts the script's directory (bin/) on sys.path.
 from util.cli import log_error, log_info
 from util.http import new_session, stream_to_file
 

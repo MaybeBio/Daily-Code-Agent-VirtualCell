@@ -3,9 +3,8 @@ that several of them use.
 
 A method is named by its base name, such as ``gpt-5.5``. A run of a method carries its setting as
 a suffix: ``_unconstrained`` for the unconstrained run and ``_constrained`` for the run constrained
-by the list of expected cell types. The chance model has no suffix. The figure modules, the table
-scripts, extract_statistics.py, rare_type_table.py and paper/experiments/src/lists.py import from
-this module, which needs no matplotlib.
+by the list of candidate cell types. The chance model has no suffix. The module needs no
+matplotlib.
 """
 from __future__ import annotations
 
@@ -19,9 +18,12 @@ import paths
 
 if str(paths.PIPELINE_BIN) not in sys.path:
     sys.path.insert(1, str(paths.PIPELINE_BIN))
-# The setting of a run from its suffix, and the row of all cells in the scores per cell type, as
-# the pipeline writes them.
-from util.runs import OVERALL, setting_of as derive_mode  # noqa: E402,F401
+# The method and the setting of a run from its name, the row of all cells in the scores per cell
+# type and the prediction categories, as the pipeline writes them.
+from util.categories import (CATEGORIES as ANSWER_TYPES, category_transitions,  # noqa: E402,F401
+                             cell_categories)
+from util.runs import (OVERALL, method_of as model_base,  # noqa: E402,F401
+                       setting_of as derive_mode)
 
 CHANCE_MODEL = "random_stratified"
 
@@ -97,10 +99,6 @@ METRIC_GROUPS = [
     ("text similarity", [("text_emb_norm_balanced_mapped", "text, mapped"),
                          ("text_emb_norm_balanced_raw", "text, raw")]),
 ]
-# Where an answer sits in the Cell Ontology relative to the true type (the ``lineage`` column of
-# the confusion pairs), in stacking order.
-ANSWER_TYPES = ["exact", "coarser", "broad", "finer", "other", "none"]
-
 # The conditions of the prompt-context ablation in the order of the figures, from the least to
 # the most the model is given, and their labels.
 MODE_ORDER = ["M6", "M1", "M3", "M2", "M4"]
@@ -112,15 +110,6 @@ STUDY_ARM_MODEL = {"A1_llm_percell": "gpt-oss-120b", "A4_llm_percluster": "gpt-o
                    "A3_scllm_percell": "c2s_scale_2B", "S1_mmcontext": "mmcontext",
                    "S2_langcell": "langcell", "B1_singler": "singler",
                    "B2_celltypist": "celltypist", "B3_sctype": "sctype", "B4_scsa": "scsa"}
-
-
-def model_base(model):
-    """Method of a run: the run's name without its setting."""
-    m = str(model)
-    for suffix in ("_unconstrained", "_constrained"):
-        if m.endswith(suffix):
-            return m[: -len(suffix)]
-    return m
 
 
 def categorize_model(model):
@@ -237,6 +226,22 @@ def _unlisted(pairs):
     listed = pd.MultiIndex.from_frame(pairs[["model", "dataset", "true_label"]])
     unlisted = (pairs["lineage"] != "none") & ~named.isin(listed)
     return _class_balanced(pairs, {"unlisted": pairs["n_cells"].where(unlisted, 0)})["unlisted"]
+
+
+def benchmark_cells(model, dataset, label_index, taxonomy, size=1000):
+    """``cell_categories`` of a benchmark run (a model of the result tables), from its stored
+    predictions mapped with the benchmark's mapping table and scored as the pipeline scores them."""
+    from evaluate import score_run
+    from map_predictions import map_frame
+    from util.ontology_mapping import load_review_status
+    from util.runs import prediction_stem, run_name
+    path, = (p for p in paths.PREDICTIONS.glob(f"*/{dataset}/{size}_stratified/predictions*.csv")
+             if run_name(p.parts[-4], prediction_stem(p)) == model)
+    frame, _ = map_frame(pd.read_csv(path, dtype={"cell_id": str}), path.parts[-4], path.stem,
+                         dataset, label_index, paths.MAPPINGS, paths.REPO / "cache", append=False)
+    reviewed, review_map = load_review_status(paths.MAPPINGS)
+    return cell_categories(score_run(frame, label_index, taxonomy, reviewed, review_map,
+                                     min_coverage=0.9)[2])
 
 
 def spread(targets, gap):

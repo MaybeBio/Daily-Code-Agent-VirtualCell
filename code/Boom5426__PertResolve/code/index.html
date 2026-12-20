@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PertResolve scores perturbation predictions against a split-half reference, the same metric applied to two disjoint cell halves of one perturbation, to distinguish measurement limitations from model limitations.">
+  <meta name="theme-color" content="#1e1e1e">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PertResolve: Distinguishing measurement and model limitations in perturbation prediction">
+  <meta property="og:description" content="PertResolve reports perturbation detection and identification separately and scores each prediction against a split-half reference from the same measurement.">
+  <meta property="og:image" content="https://boom5426.github.io/PertResolve/assets/fig1_overview.png">
+  <meta property="og:image:alt" content="PertResolve framework overview">
+  <title>PertResolve: Distinguishing measurement and model limitations in perturbation prediction</title>
+  <link rel="icon" href="assets/site/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site/site.css">
+  <link rel="stylesheet" href="assets/site/resolution.css">
+  <link rel="stylesheet" href="assets/site/science.css">
+  <script src="assets/site/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav-wrap">
+      <a class="brand" href="#top" aria-label="PertResolve home">
+        <span class="brand-mark">P</span>
+        <span class="brand-name">PertResolve</span>
+        <span class="brand-note">measurement resolution</span>
+      </a>
+      <button class="menu-toggle" aria-controls="site-nav" aria-expanded="false">Menu</button>
+      <nav id="site-nav" aria-label="Main navigation">
+        <a href="#framework">Framework</a>
+        <a href="#allele-results">Evidence</a>
+        <a href="#landscape">Landscape</a>
+        <a href="#drivers">Design</a>
+        <a href="#software">Software</a>
+        <a href="#paper">Paper</a>
+        <a class="github-link" href="https://github.com/Boom5426/PertResolve" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero" id="top">
+      <div>
+        <p class="kicker">PertResolve / diagnostic framework</p>
+        <h1>Distinguishing measurement and model limitations in perturbation prediction.</h1>
+        <p class="hero-lead">A poor prediction score may reflect the model, or an experiment that does not reproducibly resolve the difference being predicted.</p>
+        <p class="hero-description">PertResolve compares model predictions with split-half references from disjoint cell samples, scored with the same metric and candidate set as the models. Detection (separation from the reference cells) and identification (separation from the nearest competitors) are reported separately, which shows whether a prediction task is limited by the measurement or by the model.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="manuscript/PertResolve_manuscript.pdf" target="_blank" rel="noopener">Read the manuscript <span>↗</span></a>
+          <a class="button secondary" href="#allele-results">See the evidence <span>↓</span></a>
+        </div>
+        <div class="hero-meta">
+          <span><strong>470</strong> coding-variant conditions</span>
+          <span><strong>321,043</strong> cells in the allele arm</span>
+          <span><strong>31</strong> perturbation configurations</span>
+          <span><strong>14</strong> public resources</span>
+        </div>
+      </div>
+      <figure class="figure-shell">
+        <div class="figure-head"><span>Framework overview</span><span>Figure 1</span></div>
+        <a href="assets/fig1.pdf" target="_blank" rel="noopener"><img src="assets/fig1_overview.png" alt="PertResolve framework separating measurement resolution from model prediction"></a>
+        <figcaption>Detection and identification are properties of the measurement; prediction of a held-out allele from its molecular features is the model problem. PertResolve evaluates them separately.</figcaption>
+      </figure>
+    </section>
+
+    <section class="principle">
+      <div class="wrap principle-inner">
+        <span class="principle-label">Core principle</span>
+        <p>Measure the distinction first. Interpret the prediction second.</p>
+      </div>
+    </section>
+
+    <section class="wrap section" id="framework">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">01 / Framework</span>
+          <h2>Measurement support and model performance should not be collapsed into one score.</h2>
+        </div>
+        <p class="section-intro">PertResolve keeps measurement support and model performance separate. Detection asks whether a perturbation is reproducibly separated from its reference cells; identification asks whether it is separated from its nearest competitors; the split-half reference applies the same metric and candidate set to two disjoint cell halves of one perturbation; model-ranking resolution asks how many perturbations are needed to order predictors.</p>
+      </div>
+
+      <div class="diagnostics">
+        <div class="diagnostic-list" role="tablist" aria-label="PertResolve diagnostics">
+          <button class="diagnostic active" data-panel="detection" role="tab" aria-selected="true">
+            <span class="num">01</span><span><h3>Detection</h3><p>Perturbation versus reference.</p></span><span class="arrow">→</span>
+          </button>
+          <button class="diagnostic" data-panel="identification" role="tab" aria-selected="false">
+            <span class="num">02</span><span><h3>Identification</h3><p>Perturbation versus relevant competitors.</p></span><span class="arrow">→</span>
+          </button>
+          <button class="diagnostic" data-panel="reproducibility" role="tab" aria-selected="false">
+            <span class="num">03</span><span><h3>Split-half reference</h3><p>Disjoint cell halves of the same perturbation.</p></span><span class="arrow">→</span>
+          </button>
+          <button class="diagnostic" data-panel="ranking" role="tab" aria-selected="false">
+            <span class="num">04</span><span><h3>Model-ranking resolution</h3><p>Which predictor gaps can the data order?</p></span><span class="arrow">→</span>
+          </button>
+        </div>
+        <div class="diagnostic-panel" role="tabpanel" aria-live="polite">
+          <p class="eyebrow" id="panel-number">01 / Detection</p>
+          <h3 id="panel-title">Can the perturbation be distinguished from reference?</h3>
+          <p id="panel-copy">PertResolve measures whether a perturbation response separates reproducibly from the reference population under disjoint cell sampling.</p>
+          <div class="evidence-graphic" aria-hidden="true">
+            <span class="axis-y">response separation</span>
+            <span class="axis-x">measurement variability →</span>
+          </div>
+          <p class="panel-note" id="panel-note">Detection answers whether there is a measurable response. It does not imply that nearby perturbations can be identified.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="benchmark">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">02 / Study design</span>
+          <h2>A fine-grained allele case and a broader perturbation panel answer complementary questions.</h2>
+        </div>
+        <p class="section-intro">The allele-resolved arm tests whether experiments and models can distinguish variants of the same gene. The broader panel asks whether measurement-resolution constraints recur across genetic, chemical and cytokine perturbations, cellular contexts, donors and readout modalities.</p>
+      </div>
+
+      <div class="stats" aria-label="PertResolve benchmark summary">
+        <div class="stat"><strong>470</strong><span>coding-variant conditions</span></div>
+        <div class="stat"><strong>321k</strong><span>cells in the allele-resolved arm</span></div>
+        <div class="stat"><strong>31</strong><span>perturbation configurations</span></div>
+        <div class="stat"><strong>14</strong><span>public data resources</span></div>
+      </div>
+
+      <div class="benchmark-layout">
+        <table class="dataset-table">
+          <thead><tr><th>Allele dataset</th><th>Variants</th><th>Context</th><th>Assay</th></tr></thead>
+          <tbody>
+            <tr><td>TP53</td><td>98</td><td>A549</td><td>Perturb-seq</td></tr>
+            <tr><td>KRAS</td><td>92</td><td>A549</td><td>Perturb-seq</td></tr>
+            <tr><td>GATA1</td><td>254</td><td>Human HSPCs</td><td>Base editing</td></tr>
+            <tr><td>JAK1</td><td>26</td><td>HT-29</td><td>scSNV-seq</td></tr>
+          </tbody>
+        </table>
+        <div class="benchmark-note">
+          <h3>For allele-level prediction, the relevant competitors are sibling variants of the same gene.</h3>
+          <p>A model can recover the transcriptional programme shared by the variants of a gene while capturing little of what distinguishes one variant from another. PertResolve therefore scores identification within each gene and applies the same measurement criteria to a broader panel of public perturbation resources.</p>
+          <div class="gene-strip"><span>TP53</span><span>KRAS</span><span>GATA1</span><span>JAK1</span></div>
+          <div class="resource-links">
+            <a class="button secondary" href="https://huggingface.co/datasets/Boom5426/PertResolve_Bench" target="_blank" rel="noopener noreferrer">Benchmark data ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="allele-section" id="allele-results">
+      <div class="wrap section">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">03 / Fine-grained evidence</span>
+            <h2>The experiment itself can fail to resolve the allele distinction being scored.</h2>
+          </div>
+          <p class="section-intro">The split-half reference scores one cell half of each held-out variant against the other with the same PDS evaluation used for models. It is indistinguishable from chance in TP53 and KRAS, intermediate in GATA1 and high in JAK1, so similar model scores arise in different measurement regimes.</p>
+        </div>
+
+        <div class="result-strip" aria-label="Split-half allele discrimination by gene">
+          <article class="result-card">
+            <div class="result-gene"><h3>TP53</h3><span>98 variants</span></div>
+            <div class="result-pds"><strong>0.472</strong><small>split-half PDS · n=59 scored · 95% CI 0.441–0.505</small></div>
+            <div class="pds-track" aria-hidden="true"><span class="pds-fill" style="--pds:47.2%"></span><span class="pds-chance"></span></div>
+            <dl><dt>Sibling pairs resolved</dt><dd>0.0%</dd><dt>Detected at native depth*</dt><dd>0%</dd><dt>Top-10 split-half recovery</dt><dd>7.7% <small>(chance 10.2%)</small></dd></dl>
+          </article>
+          <article class="result-card">
+            <div class="result-gene"><h3>KRAS</h3><span>92 variants</span></div>
+            <div class="result-pds"><strong>0.481</strong><small>split-half PDS · n=51 scored · 95% CI 0.431–0.533</small></div>
+            <div class="pds-track" aria-hidden="true"><span class="pds-fill" style="--pds:48.1%"></span><span class="pds-chance"></span></div>
+            <dl><dt>Sibling pairs resolved</dt><dd>0.0%</dd><dt>Detected at native depth*</dt><dd>0%</dd><dt>Top-10 split-half recovery</dt><dd>8.9% <small>(chance 10.9%)</small></dd></dl>
+          </article>
+          <article class="result-card">
+            <div class="result-gene"><h3>GATA1</h3><span>254 variants</span></div>
+            <div class="result-pds"><strong>0.578</strong><small>split-half PDS · n=172 scored · 95% CI 0.552–0.604</small></div>
+            <div class="pds-track" aria-hidden="true"><span class="pds-fill" style="--pds:57.8%"></span><span class="pds-chance"></span></div>
+            <dl><dt>Sibling pairs resolved</dt><dd>3.8%</dd><dt>Detected at native depth*</dt><dd>2.4%</dd><dt>Top-10 split-half recovery</dt><dd>8.0% <small>(chance 3.9%)</small></dd></dl>
+          </article>
+          <article class="result-card jak1">
+            <div class="result-gene"><h3>JAK1</h3><span>26 variants</span></div>
+            <div class="result-pds"><strong>0.807</strong><small>split-half PDS · n=26 scored · 95% CI 0.729–0.880</small></div>
+            <div class="pds-track" aria-hidden="true"><span class="pds-fill" style="--pds:80.7%"></span><span class="pds-chance"></span></div>
+            <dl><dt>Sibling pairs resolved</dt><dd>78.5%</dd><dt>Detected at native depth*</dt><dd>90%</dd><dt>Top-10 split-half recovery</dt><dd>83.3% <small>(chance 38.5%)</small></dd></dl>
+          </article>
+        </div>
+        <p class="result-footnote">* Detected fractions (separable from the reference cells) are computed over the variants evaluable at native depth: 98 TP53, 92 KRAS, 254 GATA1 and 20 of 26 JAK1 variants. The split-half PDS and top-10 recovery use the scored counts printed above.</p>
+
+        <div class="result-note">
+          <article>
+            <span class="eyebrow">Measurement-limited comparison</span>
+            <h3>A near-chance split-half reference limits what a model score can show.</h3>
+            <p>In TP53 and KRAS, two disjoint cell halves of the same allele do not identify it among its siblings above chance, and no sibling pair is resolved. A near-chance model score in these datasets therefore does not show that the model missed a distinction that the experiment supports.</p>
+          </article>
+          <article>
+            <span class="eyebrow">Model-limited comparison</span>
+            <h3>JAK1 separates measurement support from model capability.</h3>
+            <p>The JAK1 split-half reference reaches <strong>0.807</strong>, against <strong>0.448</strong> for the best feature-based predictor. The measurement resolves most sibling pairs, and projecting held-out responses onto the span of the measured training responses gives PDS 0.690, so the training data already span allele-discriminative directions that the predictors do not recover.</p>
+          </article>
+          <article>
+            <span class="eyebrow">Candidate geometry</span>
+            <h3>Pairwise discrimination is easier than many-way identification.</h3>
+            <p>Resolved sibling pairs range from <strong>0%</strong> in TP53 and KRAS to <strong>78.5%</strong> in JAK1. In GATA1, resolved pairs were discriminated almost perfectly, yet the split-half reference placed the true allele among the top five for only 4.1% of variants (chance, 2.0%).</p>
+          </article>
+        </div>
+
+        <div class="model-block">
+          <div class="model-copy">
+            <span class="section-kicker">Released frameworks</span>
+            <h3>Released perturbation models show the same limit.</h3>
+            <p>Released perturbation-prediction frameworks, evaluated on the same held-out variants with the same PDS evaluation, did not reliably identify alleles and had lower direction recovery than the feature-based predictors (Pearson-δ 0.13–0.20). Biolord, CellFlow and the allele-conditioned adaptation of scGen gave PDS values of 0.474–0.493 with confidence intervals overlapping 0.50.</p>
+            <p class="model-callout"><strong>PerturbNet</strong> reached PDS 0.530 (95% CI 0.504–0.555), which did not exceed its task-matched permutation null (mean 0.515; one-sided P = 0.070).</p>
+          </div>
+          <div>
+            <table class="model-table" aria-label="Released model prediction metrics">
+              <thead><tr><th>Released model</th><th>PDS</th><th>PDS 95% CI</th><th>Pearson-δ</th></tr></thead>
+              <tbody>
+                <tr><td>CellFlow</td><td>0.493</td><td>0.467–0.520</td><td>0.156</td></tr>
+                <tr><td>Biolord</td><td>0.479</td><td>0.453–0.505</td><td>0.139</td></tr>
+                <tr><td>scGen<small>allele-conditioned adaptation</small></td><td>0.474</td><td>0.449–0.500</td><td>0.201</td></tr>
+                <tr class="highlight"><td>PerturbNet<small>task-matched null 0.515</small></td><td>0.530</td><td>0.504–0.555</td><td>0.134</td></tr>
+              </tbody>
+            </table>
+            <div class="source-row"><a href="https://github.com/Boom5426/PertResolve/blob/main/results/canonical/released_model_table3_summary.csv" target="_blank" rel="noopener noreferrer">Released-model summary ↗</a></div>
+          </div>
+        </div>
+
+        <div class="compatibility-callout">
+          <div class="compatibility-number">470 → 4<small>variant conditions → gene-level representations</small></div>
+          <div class="compatibility-copy">
+            <h3>Representation resolution must match evaluation resolution.</h3>
+            <p>Gene-conditioned frameworks such as scGPT, GEARS and STATE give every variant of a gene the same prediction, so the 470 variant conditions collapse onto four conditioning keys and cannot be scored at allele level. The Gene-mean baseline, which predicts the mean response of a gene's training variants, reaches Pearson-δ 0.668, against 0.673 for the best feature-based predictor, and PDS 0.478 (95% CI 0.450–0.504), consistent with chance.</p>
+          </div>
+        </div>
+
+        <div class="source-row">
+          <a href="https://github.com/Boom5426/PertResolve/blob/main/results/canonical/oracle_ceiling.csv" target="_blank" rel="noopener noreferrer">Split-half PDS table ↗</a>
+          <a href="https://github.com/Boom5426/PertResolve/blob/main/results/canonical/pairwise_resolvability.csv" target="_blank" rel="noopener noreferrer">Pairwise resolvability ↗</a>
+          <a href="https://github.com/Boom5426/PertResolve/blob/main/results/canonical/split_half_topk.csv" target="_blank" rel="noopener noreferrer">Split-half top-k ↗</a>
+          <a href="https://github.com/Boom5426/PertResolve/blob/main/results/canonical/best_model_pds.csv" target="_blank" rel="noopener noreferrer">Best feature-based predictor by gene ↗</a>
+          <a href="https://github.com/Boom5426/PertResolve/blob/main/results/canonical/definitive_summary.csv" target="_blank" rel="noopener noreferrer">Predictor and Gene-mean PDS ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="resolution-section" id="landscape">
+      <div class="wrap section">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">04 / Across-dataset generalization</span>
+            <h2>Measurement resolution varies across public perturbation resources and within the same resource.</h2>
+          </div>
+          <p class="section-intro">The same detection criterion was applied to 31 configurations from 14 public resources, covering genetic, chemical and cytokine perturbations with RNA or surface-protein readouts. Detected fractions differ across resources, across cell contexts and donors within a resource, and between RNA and protein readouts, and they depend on the choice of reference cells and expression representation.</p>
+        </div>
+
+        <div class="resolution-layout">
+          <div class="resolution-chart" role="img" aria-label="Detection-side measurement resolution across public perturbation resources. The horizontal axis is the fraction of perturbations detected, from zero to one.">
+            <div class="resolution-scale-head"><span>lower detection resolution</span><span>higher detection resolution</span></div>
+            <div class="resolution-legend" aria-hidden="true">
+              <span><i class="legend-dot"></i>RNA</span>
+              <span><i class="legend-square"></i>protein</span>
+              <span><i class="legend-demo"></i>demonstration subsample</span>
+            </div>
+
+            <div class="resolution-rows">
+              <div class="resolution-row"><span class="resolution-name">McFarland</span><div class="resolution-track"><span class="resolution-point demo" style="--x:90%" title="McFarland demonstration subsample: 0.900"></span></div></div>
+              <div class="resolution-row"><span class="resolution-name">GSE306429</span><div class="resolution-track"><span class="resolution-range" style="--from:42.2%;--to:100%"></span><span class="resolution-point rna" style="--x:42.2%" title="CD34+: 0.422 (plate-matched reference: 0.240)"><span class="point-label">CD34+</span></span><span class="resolution-point rna" style="--x:78.9%" title="A375: 0.789 (plate-matched reference: 0.632)"><span class="point-label">A375</span></span><span class="resolution-point rna label-left" style="--x:100%" title="A549: 1.000 (plate-matched reference: 0.411)"><span class="point-label">A549</span></span></div></div>
+              <div class="resolution-row"><span class="resolution-name">Tahoe-100M</span><div class="resolution-track"><span class="resolution-range" style="--from:69.2%;--to:87.3%"></span><span class="resolution-point rna" style="--x:69.2%" title="cell context: 0.692 (plate-matched reference: 0.665)"></span><span class="resolution-point demo" style="--x:71.4%" title="demonstration subsample: 0.714"></span><span class="resolution-point rna" style="--x:76.8%" title="cell context: 0.768 (plate-matched reference: 0.695)"></span><span class="resolution-point rna" style="--x:87.3%" title="cell context: 0.873 (plate-matched reference: 0.835)"></span></div></div>
+              <div class="resolution-row"><span class="resolution-name">Norman</span><div class="resolution-track"><span class="resolution-point rna" style="--x:68.7%" title="Norman 2019: 0.687"></span></div></div>
+              <div class="resolution-row"><span class="resolution-name">Replogle</span><div class="resolution-track"><span class="resolution-point rna" style="--x:51.2%" title="Replogle 2022: 0.512"></span></div></div>
+              <div class="resolution-row"><span class="resolution-name">Adamson</span><div class="resolution-track"><span class="resolution-point rna" style="--x:48.4%" title="Adamson 2016: 0.484"></span></div></div>
+              <div class="resolution-row"><span class="resolution-name">Parse 10M</span><div class="resolution-track"><span class="resolution-range" style="--from:25.6%;--to:67.8%"></span><span class="resolution-point rna" style="--x:25.6%" title="donor 1: 0.256"><span class="point-label">donor 1</span></span><span class="resolution-point rna" style="--x:41.1%" title="donor 12: 0.411"><span class="point-label">donor 12</span></span><span class="resolution-point rna" style="--x:67.8%" title="donor 5: 0.678"><span class="point-label">donor 5</span></span></div></div>
+              <div class="resolution-row"><span class="resolution-name">KOLF2.1J</span><div class="resolution-track"><span class="resolution-point rna" style="--x:31.2%" title="KOLF2.1J: 0.312"></span></div></div>
+              <div class="resolution-row"><span class="resolution-name">VCC</span><div class="resolution-track"><span class="resolution-point rna" style="--x:25.9%" title="Virtual Cell Challenge: 0.259"></span></div></div>
+              <div class="resolution-row"><span class="resolution-name">Papalexi</span><div class="resolution-track"><span class="resolution-range" style="--from:8.7%;--to:21.7%"></span><span class="resolution-point rna" style="--x:8.7%" title="RNA: 0.087"></span><span class="resolution-point protein" style="--x:21.7%" title="protein: 0.217"></span></div></div>
+              <div class="resolution-row"><span class="resolution-name">PerturbMulti</span><div class="resolution-track"><span class="resolution-range" style="--from:2.7%;--to:18.2%"></span><span class="resolution-point rna" style="--x:2.7%" title="RNA: 0.027"></span><span class="resolution-point protein" style="--x:18.2%" title="protein: 0.182"></span></div></div>
+              <div class="resolution-row"><span class="resolution-name">sci-Plex 3</span><div class="resolution-track"><span class="resolution-range" style="--from:5.3%;--to:7.3%"></span><span class="resolution-point rna" style="--x:5.3%" title="K562 / 24 h: 0.053"></span><span class="resolution-point rna" style="--x:5.4%" title="MCF7 / 24 h: 0.053"></span><span class="resolution-point rna" style="--x:7.3%" title="A549 / 24 h: 0.073"></span></div></div>
+              <div class="resolution-row"><span class="resolution-name">Frangieh</span><div class="resolution-track"><span class="resolution-range" style="--from:0%;--to:9.4%"></span><span class="resolution-point protein" style="--x:0%" title="IFNγ / protein: 0.000"></span><span class="resolution-point protein" style="--x:1.1%" title="Control / protein: 0.011"></span><span class="resolution-point rna" style="--x:2.3%" title="Control / RNA: 0.023"></span><span class="resolution-point rna" style="--x:3.4%" title="IFNγ / RNA: 0.034"></span><span class="resolution-point protein" style="--x:6.9%" title="Co-culture / protein: 0.069"></span><span class="resolution-point rna" style="--x:9.4%" title="Co-culture / RNA: 0.094"></span></div></div>
+              <div class="resolution-row"><span class="resolution-name">X-Atlas</span><div class="resolution-track"><span class="resolution-range" style="--from:.8%;--to:1.4%"></span><span class="resolution-point rna" style="--x:.8%" title="HCT116: 0.008"></span><span class="resolution-point rna" style="--x:1.4%" title="HEK293T: 0.014"></span></div></div>
+            </div>
+
+            <div class="resolution-axis" aria-hidden="true"><span>0</span><span>0.25</span><span>0.50</span><span>0.75</span><span>1.00</span></div>
+            <p class="resolution-axis-title">Fraction of perturbations detected (separable from the reference)</p>
+          </div>
+
+          <aside class="resolution-summary">
+            <span class="resolution-summary-kicker">What the broader panel shows</span>
+            <div class="resolution-summary-item"><strong>21 / 31</strong><p>Configurations have detected fractions below 0.50 with released reference cells, and 22 / 31 with plate-matched reference cells.</p></div>
+            <div class="resolution-summary-item"><strong>≤ 5.6%</strong><p>Of perturbations in the four full prespecified screens were identified against the nearest of 40 candidates, while 26–69% were detected (unnormalized counts). After normalization and log transformation, detection and identification were 92% and 36% in Norman and 67% and 32% in Replogle.</p></div>
+            <div class="resolution-summary-item"><strong>Context and reference</strong><p>Three Parse 10M donors at 10,900–13,100 cells per perturbation reach 0.256, 0.411 and 0.678. In GSE306429, matching reference cells by plate lowers A549, A375 and CD34+ from 1.000, 0.789 and 0.422 to 0.411, 0.632 and 0.240.</p></div>
+            <p class="resolution-caveat"><strong>Fractions are compared within one pipeline.</strong> Detected fractions here use 50 principal components of unnormalized counts; normalization and log transformation raised detection by 0.10–0.52 in six re-scored configurations. Identification, the split-half reference and model-ranking resolution are reported separately.</p>
+            <a class="resolution-data-link" href="https://github.com/Boom5426/PertResolve/blob/main/results/canonical/resolution_panel_v2_table.csv" target="_blank" rel="noopener noreferrer">Canonical broader-panel table <span>↗</span></a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="driver-section" id="drivers">
+      <div class="wrap section">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">05 / What shapes resolution</span>
+            <h2>Cell count alone does not explain measurement resolution.</h2>
+          </div>
+          <p class="section-intro">Across datasets, cells per perturbation is an incomplete proxy for resolution. Separation from the nearest competitors, sampling depth and the number of evaluated perturbations each affect what a benchmark can reproducibly distinguish and rank.</p>
+        </div>
+
+        <div class="driver-grid">
+          <article class="driver-card">
+            <span class="driver-value">ρ = 0.961</span><span class="driver-label">nearest-competitor separation vs split-half reference</span>
+            <h3>Which competitors are included matters more than how many.</h3>
+            <p>In 1,440 controlled response geometries and 12 measured gene-by-depth conditions, the split-half reference tracked cross-fitted nearest-competitor separation more closely than mean pairwise separation (Spearman 0.961 versus 0.767). Restricting candidates to the four nearest competitors lowered the JAK1 split-half reference from 0.798 to 0.453.</p>
+          </article>
+          <article class="driver-card">
+            <span class="driver-value">ρ = 0.68</span><span class="driver-label">cells per perturbation vs detected fraction</span>
+            <h3>The deepest configurations are not the most resolved.</h3>
+            <p>Across 25 configurations with recorded cell counts, detection rose with cells per perturbation (Spearman ρ = 0.68 with plate-matched reference cells), although depth and resource were confounded above 1,500 cells. Within one resource, three Parse 10M donors at 10,900–13,100 cells per perturbation, the deepest configurations in this comparison, reached 0.256, 0.411 and 0.678.</p>
+          </article>
+          <article class="driver-card">
+            <span class="driver-value">≤ 5 to 160</span><span class="driver-label">perturbations needed to rank predictors</span>
+            <h3>Benchmark size depends on reproducibility and the model difference.</h3>
+            <p>In a controlled predictor family with a known ordering, a 0.9 probability of recovering the ordering was reached with at most 5 perturbations when measurements were well resolved and the PDS difference was large, but required 160 when reproducibility was near chance and the difference was at most 0.01.</p>
+          </article>
+        </div>
+
+        <div class="pilot-block">
+          <div class="pilot-copy">
+            <span class="section-kicker">Pilot-based design</span>
+            <h3>Averaged pilot scores rank perturbations by later detectability.</h3>
+            <p>In Replogle, Norman and Adamson, pilot effect magnitude and a training-free signal-to-variation ratio from 25 or 50 cells, averaged over ten pilot draws, ranked perturbations detected in disjoint evaluation draws above undetected ones (AUROC 0.85–0.99 and 0.84–0.98). Identification among close competitors still requires assessing the candidate set.</p>
+            <p class="pilot-rule">Pilot and evaluation cells are disjoint within each of ten draws. The detection label requires the median perturbation-to-reference distance, minus the median split-half distance, to exceed the 95% range of split-half distances at 100 cells per half.</p>
+          </div>
+          <div>
+            <table class="pilot-table">
+              <thead><tr><th>Dataset</th><th>Pilot effect magnitude AUROC (25 cells)</th><th>Training-free signal-to-variation AUROC (25 cells)</th></tr></thead>
+              <tbody>
+                <tr><td>Replogle</td><td><span class="pilot-bar" aria-hidden="true"><i style="--auc:96.0%"></i></span>0.960</td><td>0.934</td></tr>
+                <tr><td>Norman</td><td><span class="pilot-bar" aria-hidden="true"><i style="--auc:91.6%"></i></span>0.916</td><td>0.851</td></tr>
+                <tr><td>Adamson</td><td><span class="pilot-bar" aria-hidden="true"><i style="--auc:89.4%"></i></span>0.894</td><td>0.856</td></tr>
+              </tbody>
+            </table>
+            <div class="source-row">
+              <a href="https://github.com/Boom5426/PertResolve/blob/main/results/canonical/resolution_law.json" target="_blank" rel="noopener noreferrer">Controlled resolution law ↗</a>
+              <a href="https://github.com/Boom5426/PertResolve/blob/main/results/fig6_derived/prospective_auc.csv" target="_blank" rel="noopener noreferrer">Pilot AUROC table ↗</a>
+              <a href="https://github.com/Boom5426/PertResolve/blob/main/results/pilot_validation/pilot_features.py" target="_blank" rel="noopener noreferrer">Pilot protocol ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="evidence-section" id="evidence">
+      <div class="wrap section">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">06 / Interpretation</span>
+            <h2>The same prediction score has different meaning in different measurement regimes.</h2>
+          </div>
+          <p class="section-intro">PertResolve does not replace prediction metrics with a composite resolution score. It reports the measurement context needed to interpret them: whether the measurement resolves the scored distinction, whether the model captures it, and whether the benchmark is large enough to order competing predictors.</p>
+        </div>
+        <div class="evidence-grid">
+          <article><span class="n">I</span><h3>Detection does not imply identification.</h3><p>A perturbation can separate clearly from its reference cells and still not separate from its nearest competitor. In the four full prespecified screens, 26–69% of perturbations were detected but at most 5.6% were identified against the nearest of 40 candidates.</p></article>
+          <article><span class="n">II</span><h3>Measurement limits and model limits differ.</h3><p>In TP53 and KRAS, disjoint cell halves of the same variant did not resolve sibling alleles, so allele-level evaluation was measurement-limited. In JAK1 the measurement resolved most sibling pairs, yet the evaluated predictors stayed near chance, so the limitation lies with the models.</p></article>
+          <article><span class="n">III</span><h3>Benchmark ranking is assessed separately.</h3><p>Even when perturbation responses are measurable, a finite benchmark may not reliably order small differences in model scores. The number of perturbations should follow from the measurement reproducibility and the model difference that the study aims to resolve.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="software-section" id="software">
+      <div class="wrap section">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">07 / Software</span>
+            <h2>Apply the same diagnostic questions to your own representation.</h2>
+          </div>
+          <p class="section-intro">The NumPy-first API accepts a cell-by-feature matrix or fixed representation and reports detection, nearest-competitor identification, the split-half reference and model-ranking resolution as separate quantities.</p>
+        </div>
+        <div class="software-grid">
+          <div class="software-copy">
+            <h3>From expression matrix to resolution report.</h3>
+            <p>Use the bundled demo for a deterministic interface check, or provide your own perturbation labels and reference condition.</p>
+            <div class="software-links">
+              <a href="https://github.com/Boom5426/PertResolve#quick-start" target="_blank" rel="noopener noreferrer"><span>Quick start</span><span>↗</span></a>
+              <a href="https://github.com/Boom5426/PertResolve#measure-your-dataset" target="_blank" rel="noopener noreferrer"><span>Resolution diagnostics</span><span>↗</span></a>
+              <a href="https://github.com/Boom5426/PertResolve#evaluate-your-predictions" target="_blank" rel="noopener noreferrer"><span>Prediction evaluation</span><span>↗</span></a>
+              <a href="https://huggingface.co/datasets/Boom5426/PertResolve_Bench" target="_blank" rel="noopener noreferrer"><span>Benchmark data</span><span>↗</span></a>
+            </div>
+          </div>
+          <div class="code-card">
+            <div class="code-toolbar"><span>resolution_report.py</span><button class="copy-button" data-copy-target="api-code">Copy</button></div>
+            <pre id="api-code"><code>from pertresolve.resolution import resolution_report
+
+report = resolution_report(
+    X,
+    labels,
+    control="non-targeting",
+    depth=50,
+)
+
+print(report.summary())</code></pre>
+            <p>Python ≥ 3.10 · NumPy / pandas core · MIT License</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="paper">
+      <div class="paper-layout">
+        <div class="paper-mark"><span>P</span><small>PertResolve<br>2026</small></div>
+        <div class="paper-copy">
+          <span class="section-kicker">Paper & resources</span>
+          <h2>Distinguishing measurement and model limitations in perturbation prediction</h2>
+          <p class="authors">Bo Li, Chengyang Zhang, Mengran Li, Bob Zhang, Lin Wang, Zhenchao Tang, Jun Liu, Chengliang Liu, Chen Wei, Yuhao Yi, Jiancheng Lv, and Yang Zhang</p>
+          <div class="resource-links">
+            <a class="button primary" href="manuscript/PertResolve_manuscript.pdf" target="_blank" rel="noopener">Manuscript ↗</a>
+            <a class="button secondary" href="manuscript/PertResolve_SI.pdf" target="_blank" rel="noopener">Supplementary information ↗</a>
+            <a class="button secondary" href="https://github.com/Boom5426/PertResolve" target="_blank" rel="noopener noreferrer">Source code ↗</a>
+          </div>
+          <p class="resource-note">The public repository includes the software, benchmark metadata, canonical result tables, analysis entry points and manuscript resources used by this project page.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <p><strong>PertResolve</strong> — measure the distinction, interpret the prediction.</p>
+      <div class="footer-links"><a href="https://github.com/Boom5426/PertResolve">GitHub ↗</a><a href="#top">Back to top ↑</a></div>
+    </div>
+  </footer>
+</body>
+</html>

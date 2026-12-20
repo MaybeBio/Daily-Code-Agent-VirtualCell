@@ -1,0 +1,94 @@
+# R4 checklist for the TMLR submission (C4, rule T4.2; CONA-200, CONA-206). One item per author-guideline
+# requirement read from TMLR's pages on 2026-12-18 (the 2026-12-17 captures in evidence/tmlr/, unchanged that day).
+# `met: true` only where the repository shows it, the author's recorded answer on a card included (statements.yaml
+# `confirmed_by`); an item that waits on the author is `met: false` with the reason,
+# and check.py package fails on it until it is met.
+#
+# Main-body length, in TMLR's measure (FAQ: reviews take 2 weeks "for submissions of up to 12 pages (main content,
+# before references)", 4 weeks above). Not a requirement, so not an item: it is reported, and no content was cut to
+# reach 12 pages. Measured on manuscript.pdf by build_anon.py (manuscript.provenance.yaml).
+main_body:
+  pages: 21.76
+  tmlr_pages: 22
+  within_12: false
+  how: >-
+    The References begin 76% of the way down page 22 of 30, so the main content fills 21 full pages and about three
+    quarters of page 22: 22 pages in TMLR's count, over 12, so the longer (4-week) review timescale applies.
+items:
+- item: Submission is a PDF generated with the TMLR LaTeX stylefile and template, unmodified
+  source_url: https://jmlr.org/tmlr/author-guide.html
+  met: true
+  how: >-
+    paper/styles/tmlr/ holds the stylefile unedited (sha256 pinned in SOURCE.yaml); scripts/paper/build_anon.py
+    builds with it. manuscript.pdf is the PDF the peer-review-anon CI job built with tectonic on a GitHub runner,
+    committed unchanged; its run, commit and sha256 are in manuscript.provenance.yaml.
+- item: Submission is anonymised (double-blind review)
+  source_url: https://jmlr.org/tmlr/author-guide.html
+  met: true
+  how: >-
+    The \ifanon build drops the author block and the repository link (F42). check.py anon (T4.3) ran on the built
+    PDF's text and metadata in the CI job, in the build and again as its own step, and found none of the author's
+    name, affiliation, e-mail, ORCID, GitHub handle, the repository URL or a paper DOI (manuscript.provenance.yaml).
+- item: No link to another version of the work that carries the author's name
+  source_url: https://jmlr.org/tmlr/author-guide.html
+  met: true
+  how: >-
+    In the source, the only such link (the repository URL, F42) is dropped by \ifanon, and the archive DOIs are
+    not cited. T4.3 on the built PDF confirms it: no repository URL, GitHub handle or paper DOI in its text or
+    metadata.
+- item: Language-model use is stated in a footnote on the first page
+  source_url: https://jmlr.org/tmlr/faq.html
+  met: true
+  how: >-
+    paper.tex footnote after \maketitle (F43, CH42); the author confirmed it as written, its responsibility sentence
+    included, on card a956ccd6 on CONA-146 (2026-12-18; statements.yaml language_model_assistance).
+- item: Supplementary material, if any, is PDF or ZIP, at most 100 MB, and anonymised
+  source_url: https://jmlr.org/tmlr/author-guide.html
+  met: true
+  how: >-
+    The anonymised paper points to the anonymised supplementary material for code, run files and pre-registration.
+    scripts/paper/build_supplement.py builds it as a ZIP of 9.1 MB (9099619 bytes) from the project's tracked files;
+    check.py supplement (T4.6) finds no author term, repository name, paper DOI, home path, commit hash of the
+    repository or .git directory in it; the shipped copy has the repository's commit hashes, name and home paths
+    replaced. It is rebuilt by command and is a
+    CI artifact, not committed; its sha256, size and the files left out (with reasons) are in supplementary.yaml.
+- item: All authors have complete and active OpenReview profiles (affiliations, conflicts, publication history)
+  source_url: https://jmlr.org/tmlr/author-guide.html
+  met: false
+  how: The author's own account; the agent creates no account. Awaits the author.
+- item: Funding and competing-interests information is supplied
+  source_url: https://jmlr.org/tmlr/author-guide.html
+  met: true
+  how: >-
+    The author answered card cf7ef6a7 on CONA-146 (2026-12-18): no competing interests and no external funding.
+    statements.yaml competing_interests and funding hold the two statements, confirmed (CONA-217).
+- item: Human-subjects reporting (IRB) information is supplied
+  source_url: https://jmlr.org/tmlr/author-guide.html
+  met: false
+  how: >-
+    The repository shows no human subjects: the data are public Perturb-seq screens of the K562 cell line (Adamson
+    2016, Norman 2019). The author guide says the authors "must provide information on ... human subjects reporting
+    (IRB)", so it is the author's word, and card cf7ef6a7 did not ask it. statements.yaml human_subjects drafts it;
+    met once the author confirms it on the submission card.
+- item: Broader Impact Statement included if the work carries a significant risk of harm
+  source_url: https://jmlr.org/tmlr/author-guide.html
+  met: true
+  how: >-
+    Not needed. On card cf7ef6a7 on CONA-146 (2026-12-18) the author judged that the work carries no significant
+    risk of harm, so TMLR requires no statement and none is added to the manuscript (statements.yaml broader_impact).
+- item: Original contribution, not submitted in parallel to another archival peer-reviewed venue
+  source_url: https://jmlr.org/tmlr/editorial-policies.html
+  met: false
+  how: >-
+    The policy is about the author's own submissions elsewhere, so it is a statement in the author's name.
+    statements.yaml no_parallel_submission holds it, decided by the CTO on the author's delegation (card cf7ef6a7,
+    2026-12-18) and drafted, not yet confirmed; met once the author accepts it on the submission card. venues.yaml
+    records prior_publication: allows (overlap with preprint servers is allowed).
+- item: Not a survey paper (TMLR no longer reviews surveys from 2026-09-01)
+  source_url: https://jmlr.org/tmlr/faq.html
+  met: true
+  how: The manuscript reports a pre-registered experiment.
+- item: Every author has authorship budget left for the year (Generalized Harmonic Quota Rule)
+  source_url: https://jmlr.org/tmlr/editorial-policies.html
+  met: false
+  how: Only the author's OpenReview record shows it; awaits the author.

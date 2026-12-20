@@ -60,6 +60,15 @@ def test_the_table_survives_its_file():
     assert kept == table
 
 
+def test_the_warning_names_the_types_of_a_dataset_own_list(tmp_path, monkeypatch, capsys):
+    write({"x cells": "x"}, tmp_path / "t.tsv")
+    (tmp_path / "list.txt").write_text("x\ny\n\n")
+    monkeypatch.setenv("CANDIDATE_LIST_FILE", str(tmp_path / "list.txt"))
+    constrain(["x cells"], tmp_path / "t.tsv", "test", ["x", "other"])
+    warning = capsys.readouterr().err
+    assert "1 of 2 listed" in warning and warning.rstrip().endswith("y")
+
+
 def test_closure_matches_a_brute_force_check_on_the_cell_ontology():
     ont = pinned_ontology()
     if ont is None:

@@ -2,7 +2,7 @@
 the C2S template keeps the benchmark wrapper's sorted candidate list, and greedy arms generate a
 prompt once whatever the seed, in a cache of their own.
 
-Run with pytest, or directly in the evaluation environment: python tests/test_local_arms.py
+Run with pytest, or directly in the evaluation environment: python paper/tests/test_local_arms.py
 """
 import sys
 import tempfile

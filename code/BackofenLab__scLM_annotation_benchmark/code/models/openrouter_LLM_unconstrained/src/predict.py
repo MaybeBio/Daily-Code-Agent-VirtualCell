@@ -19,7 +19,7 @@ with the cluster's marker genes ({marker_genes}, {num_genes}) and, for {unique_c
 cell types of the test set, as a list in a new order for each cluster. Every cell gets the answer
 to its cluster.
 
-A dataset's own list of expected cell types (EXPECTED_TYPES_FILE, one name per line) takes the
+A dataset's own candidate list (CANDIDATE_LIST_FILE, one name per line) takes the
 place of the cell types of the test set in both cases.
 
 Outputs per served model, in the folder of --output (out/predictions.csv):
@@ -96,10 +96,10 @@ def load_test_set(path, label_key):
     return adata
 
 
-def expected_types(found):
-    """The expected cell types: the names in EXPECTED_TYPES_FILE, one per line, if it is set (a
+def candidate_list(found):
+    """The candidate list: the names in CANDIDATE_LIST_FILE, one per line, if it is set (a
     dataset's own list in annotation mode), else the cell types found in the labels."""
-    path = os.environ.get("EXPECTED_TYPES_FILE")
+    path = os.environ.get("CANDIDATE_LIST_FILE")
     if not path:
         return found
     with open(path, encoding="utf-8") as fh:
@@ -127,7 +127,7 @@ def build_prompts(adata, template, label_key, seed, top_k_genes):
     cell_types = [None] * adata.n_obs
     if "{unique_cell_types}" in template:
         rng = np.random.default_rng(seed)
-        labels = expected_types(pd.unique(adata.obs[label_key].astype(str).values))
+        labels = candidate_list(pd.unique(adata.obs[label_key].astype(str).values))
         cell_types = [rng.permutation(labels).tolist() for _ in range(adata.n_obs)]
     cells, _ = cs.CSData.adata_to_arrow(adata=adata, random_state=seed, sentence_delimiter=" ")
     prompts = []
@@ -395,7 +395,7 @@ def main(argv=None):
         cell_clusters, markers = read_clusters(args.clusters, args.markers,
                                                [str(x) for x in adata.obs_names])
         found = adata.obs[label_key].astype(str).unique()
-        by_cluster = build_cluster_prompts(template, markers, expected_types(found),
+        by_cluster = build_cluster_prompts(template, markers, candidate_list(found),
                                            settings["seed"])
         clusters = sorted(set(cell_clusters))
         prompts = [by_cluster[cluster] for cluster in clusters]

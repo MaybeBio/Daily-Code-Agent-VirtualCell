@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sc-fm-bench"
-version = "0.1.0"
-description = "Reproducible audit of single-cell foundation models for perturbation prediction"
+version = "0.2.0"
+description = "Reproducible audit of perturbation-effect prediction models against simple baselines"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }

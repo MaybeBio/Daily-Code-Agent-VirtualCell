@@ -1,0 +1,33 @@
+id: cmc-vae
+kind: model
+name: CMC-VAE
+title: Multi-omics causal deep learning reveals regulatory structure while interventions refine perturbation
+  predictions
+year: 2026
+venue: bioRxiv
+category: grn
+tags:
+- gene-regulation
+- multi-omics
+- proteomics
+- perturbation
+modality: CITE-seq
+inputs:
+- expression
+- protein-abundance
+outputs:
+- gene-regulatory-network
+- perturbation-response
+architecture_family: vae
+key: Cross-modal causal VAE trained on ~0.8M CITE-seq cells that learns a gene-protein network in latent space
+  and translates knockout RNA responses into protein responses.
+links:
+  preprint: https://doi.org/10.64898/2026.11.22.768440
+  code: https://github.com/goodarzilab/CrossModalCausal-VAE
+citation: Goudarzi, Shervin, Vikram Nandi, Nuo Liu, and Hani Goodarzi. "Multi-omics causal deep learning reveals
+  regulatory structure while interventions refine perturbation predictions." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.11.22.768440
+review_basis: abstract
+reviewed: false

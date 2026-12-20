@@ -1,0 +1,43 @@
+# Downstream task model hyper-parameters
+train_lr: 0.0005
+train_eps: 1e-7
+train_weight_decay: 1e-15
+num_train_epoch: 50
+train_batch_size: 3
+train_num_workers: 0
+
+# Training base layer
+train_base_layer: &tr_layer gat
+
+# Training internal GNN encoder parameters
+train_internal_input_dim: 8 # This should match the value of final_fusion_output_dim
+train_internal_hidden_dim: 8
+train_internal_output_dim: 8
+train_internal_encoder_layers: 1
+train_internal_encoder_dropout: 0.3
+train_internal_bn: false
+train_internal_layer_type: *tr_layer
+train_internal_encoder_activation: 'leaky_relu'
+
+# Training graph GNN encoder parameters
+train_graph_input_dim: 8 # This should match the fused graph input after projected residual
+train_graph_hidden_dim: 8
+train_graph_output_dim: 8
+train_graph_encoder_layers: 3
+train_graph_encoder_dropout: 0.3
+train_graph_bn: false
+train_graph_layer_type: *tr_layer
+train_graph_encoder_activation: 'leaky_relu'
+
+# Training modual fusion parameters
+train_lm_emb_dim: 8
+train_cross_fusion_output_dim: 8
+pre_input_output_dim: 8
+final_fusion_output_dim: 8
+train_linear_hidden_dims: [512, 256, 64]
+train_linear_activation: 'leaky_relu'
+train_linear_dropout: 0.3
+
+# Training result saving names
+train_result_folder: 'CellTOSG_model_results'
+model_name: 'CellTOSG-Class'

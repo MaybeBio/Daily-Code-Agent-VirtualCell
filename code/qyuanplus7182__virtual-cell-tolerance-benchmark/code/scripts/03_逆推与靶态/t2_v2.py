@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 # --- portable path configuration (2026-12-12) ---
+import os
 # Workstation absolute paths were parameterized; set these env vars
 # to re-run against local originals. Defaults are neutral placeholders.
-import os
 LOCAL_RUNTIME = os.environ.get("VCTB_LOCAL_RUNTIME", "./local_runtime")
 
 """T2-v2: 重构靶态(真值+Tamura背书的髓系清扫耐受程序)后重新反推。

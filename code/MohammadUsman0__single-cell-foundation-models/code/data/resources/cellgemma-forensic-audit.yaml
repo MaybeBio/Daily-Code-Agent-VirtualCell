@@ -1,0 +1,23 @@
+id: cellgemma-forensic-audit
+kind: resource
+type: benchmark
+title: Benchmark Shortcuts, Literature Bias, and Clinical Confounding in Virtual-Cell Foundation Models
+year: 2026
+venue: bioRxiv
+tags:
+- foundation-model
+- perturbation
+- virtual-cell
+key: Audit of CellGemma's published results, checkpoints, knowledge graph and clinical applications for benchmark
+  shortcuts, literature bias and clinical confounding.
+links:
+  preprint: https://doi.org/10.64898/2026.12.06.771718
+evaluates:
+- cellgemma
+citation: Rocha-Gomes, João. "Benchmark Shortcuts, Literature Bias, and Clinical Confounding in Virtual-Cell
+  Foundation Models." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.12.06.771718
+review_basis: abstract
+reviewed: false

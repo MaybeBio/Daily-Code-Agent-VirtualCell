@@ -1,0 +1,31 @@
+id: sudoku
+kind: model
+name: SUDOKU
+title: 'Sudoku: Understanding Spatial Organization of Tissue by Learning to Generate'
+year: 2026
+venue: arXiv
+category: spatial
+tags:
+- spatial
+- foundation-model
+- generative
+modality: Spatial transcriptomics
+inputs:
+- expression
+- spatial-coordinates
+outputs:
+- cell-embedding
+- generated-cells
+architecture_family: diffusion
+key: Spatial foundation model trained by discrete denoising of hierarchical cell-state tokens given their neighbours,
+  across the full masking range, so one model both embeds and generates tissue.
+links:
+  preprint: https://arxiv.org/abs/2611.37044
+  code: https://github.com/Cyto-System/Cyto.Spatial
+citation: 'Chen, Mo, Junjie Pang, Adi Lin, Erpai Luo, Zhen Li, Yuxiang Li, Tao Qin et al. "Sudoku: Understanding
+  Spatial Organization of Tissue by Learning to Generate." arXiv (2026).'
+added: '2026-12-17'
+sources:
+- https://arxiv.org/abs/2611.37044
+review_basis: abstract
+reviewed: false

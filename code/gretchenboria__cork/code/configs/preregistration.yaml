@@ -1,0 +1,335 @@
+# Cork Revision 3 — Frozen Pre-Registration Manifest
+# Status: FROZEN_AT_M0A (2026-12-13)
+#
+# REPORTING-INTEGRITY INVARIANT (PLAN-r3 §8.2, §8.3, §12, §13, §14; HANDOFF §7):
+#   runs/report.py MUST verify this file's parameters (panels, tau_fraction, tau_min_lfc,
+#   dec_choice_min_confidence, dec_noul_min_confidence, and mandatory_controls) before
+#   emitting any report. A report computed under modified panels or thresholds CANNOT be emitted.
+#
+# NAMING-LINT INVARIANT (PLAN-r3 §12 & PLAN-r2 naming rules):
+#   No bare 'chitin', 'COS', 'NAG', 'vcc', bare 'stage', bare 'S', adjacent 'IFN'/'INF',
+#   un-namespaced Decisions vocabulary, or legacy gene symbols appear as identifiers here.
+
+schema_version: 1
+status: "FROZEN_AT_M0A"
+frozen_at: "2026-12-13"
+project_id: "gde-testing-505317"
+
+lm_reference:
+  repo_id: "google/cellgemma-e4b"
+  pinned_sha: "6212145e0131d3744171739ea5232afc6aaa7c76"
+  license: "Apache-2.0"
+  precision_gate: "bfloat16"
+  temperature: 0.7
+  do_sample: true
+  primary_immunology_decoder: "parse"
+  primary_chemical_decoder: "tahoe"
+  excluded_immunology_decoder: "dong"  # missing STING1, CHIA, FIBCD1 in output gene vocabulary
+
+locked_decisions_sec13:
+  d1_panel_scope: "chitin_primary_water_contingent_on_m3_and_budget"
+  d2_m3b_parse_gate: "blocking"
+  d3_m0a_extension: "completed_and_closed_2026_12_13"
+  d4_demonstration_target: "chitosan_adjuvant_reactogenicity_downstream_node"
+  d5_control_structure: "all_three_mandatory_enforced_in_code"
+  d6_rank_order_validation_stance: "publish_as_externally_unvalidated_in_abstract_with_m4c_mechanism_gate"
+  d7_tau_preserve_floor: "frozen_at_m0a_enforced_in_code"
+  d8_variant_tier_c_bar: "reported_machine_labelled_barred_from_headline_and_abstract"
+
+# §8.2 Pre-registered readout panels (all 26 unique symbols verified present in
+# decoder-parse [18,330], decoder-tahoe [19,720], and kg_sentences [19,881])
+readout_panels:
+  preserve_a_cellular:
+    metric_identifier: "ifn_score"
+    separation_identifier: "separation_index_cellular"
+    protective_correlate: "Th1, Th17, CD8 CTL, IgG2c"
+    genes: ["IFIT1", "ISG15", "MX1", "RSAD2", "OAS1", "CXCL10"]
+    literature_basis:
+      - "Carroll et al., Immunity 2016;44(3):597-608 (Fig 1C: Ifnar1-/- loses IgG2c/Th1)"
+      - "Hoover et al., Adv Funct Mater 2024;34(51):2410079 (Fig 3a, 4a: STING->IFN-beta; spared by VX765)"
+
+  preserve_b_humoral:
+    metric_identifier: "humoral_score"
+    separation_identifier: "separation_index_humoral"
+    protective_correlate: "IgG1, B-cell help, antibody-secreting plasmablast commitment"
+    genes: ["CD40", "ICOSLG", "TNFSF13B", "PRDM1", "XBP1", "JCHAIN"]
+    literature_basis:
+      - "Carroll et al., Immunity 2016;44(3):597-608 (Fig 1C, S6A-B: IgG1 survives Ifnar1-/-; IgG2c & ASCs preserved in Nlrp3-/-)"
+      - "Hoover et al., Adv Funct Mater 2024;34(51):2410079 (Fig S4a: CD40 costimulation not significantly reduced in St-KO BMDCs)"
+
+  preserve_c_apc:
+    metric_identifier: "apc_score"
+    separation_identifier: "separation_index_apc"
+    protective_correlate: "MHC class I antigen presentation and monocyte/DC polarisation competence"
+    genes: ["NLRC5", "HLA-A", "HLA-B", "B2M", "TAP1", "CD86", "CD163"]
+    literature_basis:
+      - "Vitiello & Sasso et al., Sci Rep 2023;13:19540 (PMC10636114: NLRC5 only partially restored by exogenous IFN-beta in STING-KO THP-1; CD86/CD163 rescued)"
+      - "Hoover et al., Adv Funct Mater 2024;34(51):2410079 (Fig 3e: BMDC activation unaltered under VX765)"
+
+  oppose_reactogenic:
+    metric_identifier: "inflammasome_score"
+    protective_correlate: "None (pyrogenic / injection-site reactogenicity adverse programme)"
+    genes: ["IL1B", "IL6", "TNF", "PTGS2", "CXCL8", "S100A8", "S100A9"]
+    literature_basis:
+      - "Hoover et al., Adv Funct Mater 2024;34(51):2410079 (Fig 3a, S2d: STING->lysosomal damage->NLRP3->caspase-1->IL-1beta; VX765 collapses IL-1beta)"
+
+# §8.3 Constrained optimisation floor (tau), frozen before any run and never tuned post-hoc.
+# For each preserve arm a in {cellular, humoral, apc}:
+#   tau_a = max(tau_min_lfc, tau_fraction * max_{p in in_dist_reference_grid} preserve_score_a(p, reference, c))
+preserve_floor_rule:
+  tau_fraction: 0.50
+  tau_min_lfc: 0.10
+  scale_space: "decoded_natural_log1p_lfc"
+  per_arm_independent: true
+
+# §5.4 & §10 Mandatory controls and blocking internal gates
+mandatory_controls:
+  control_1_noise_floor_m4b:
+    required: true
+    blocking_gate: true
+    description: "Independent reference-vs-reference replicate spread of response divergence D and delta_separation_index"
+  control_2_expression_matched_null_genotypes_m5a:
+    required: true
+    min_null_genes_per_target: 2
+    description: "Knockdown of non-immune/non-sensing genes matched on baseline expression decile and pathway breadth"
+  control_3_orthogonal_provocation_m5a:
+    required: true
+    chemical_orthogonal_control: "dexamethasone"
+    cytokine_orthogonal_control: "IL-2"
+    reported_statistic: "divergence_target_minus_divergence_orthogonal"
+  m4c_dissociation_positive_control:
+    required: true
+    blocking_gate: true
+    primary_in_dist_handle: "PYCARD"
+    secondary_in_dist_handle: "CARD8"
+    ood_confirmation_handle: "CASP1"
+    expected_direction: "ifn_score >= tau_cellular AND inflammasome_score significantly reduced vs unperturbed-handle provocation"
+  named_confound_banner: "preserve_handles_in_distribution_oppose_handles_mostly_out_of_distribution"
+
+# §14 Decisions layer (gemini-decision-2-eap) frozen abstention & calibration thresholds
+dec_layer_thresholds:
+  dec_model_id: "gemini-decision-2-eap"
+  dec_api_version: "v1beta"
+  dec_choice_min_confidence: 0.70
+  dec_noul_min_confidence: 0.75
+  dec_below_threshold_action: "abstain_route_to_indeterminate_or_manual_review"
+  dec_gold_audit_required: true
+  dec_gold_audit_min_n: 50
+  dec_uncalibrated_banner_until_audited: true
+  dec_prohibited_scopes:
+    - "m4b_noise_floor"
+    - "sec5_4_controls"
+    - "clinical_or_individual_risk_statements"
+
+# §2A & §8.4 Chemical representation probe (oligo_ladder)
+# TAUTOMER INVARIANT: All rungs use the uniform closed beta-D-pyranose ring topology
+# anchored on LINCS BRD-K70131229 (D-glucosamine) and MUST pass RDKit canonicalization
+# prior to prompt rendering so reducing-end open-chain aldehyde tautomers (e.g. PubChem
+# CID 123774 / CID 197182 defaults) never create a spurious structural discontinuity at n=3.
+oligo_ladder:
+  concentrations_um: [0.05, 5.0]
+  preregistered_manifold_hypothesis: "Predicted calibration/magnitude degrades or flattens at n >= 4 (>600 Da small-molecule training manifold)"
+  preregistered_formulation_hypothesis: "Formulation rungs modulate shared upstream signaling and do NOT selectively separate ifn_score from inflammasome_score"
+  rungs:
+    - rung: 0
+      identifier: "d_glucosamine"
+      drug_name: "Glucosamine"
+      degree_of_polymerisation: 1
+      acetylated: false
+      mw_da: 179.17
+      in_lincs: true
+      lincs_id: "BRD-K70131229"
+      pubchem_cid: 439213
+      smiles_closed_pyranose: "N[C@H]1[C@@H](O)O[C@H](CO)[C@@H](O)[C@@H]1O"
+    - rung: 1
+      identifier: "glcnac"
+      drug_name: "N-acetyl-D-glucosamine"
+      degree_of_polymerisation: 1
+      acetylated: true
+      mw_da: 221.21
+      in_lincs: false
+      pubchem_cid: 439174
+      smiles_closed_pyranose: "CC(=O)N[C@H]1[C@@H](O)O[C@H](CO)[C@@H](O)[C@@H]1O"
+    - rung: 2
+      identifier: "diacetylchitobiose"
+      drug_name: "N,N'-diacetylchitobiose"
+      degree_of_polymerisation: 2
+      acetylated: true
+      mw_da: 424.40
+      in_lincs: false
+      pubchem_cid: 439544
+      smiles_closed_pyranose: "CC(=O)N[C@H]1[C@@H](O)O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@@H](O)[C@H](O)[C@H]2NC(C)=O)[C@@H]1O"
+    - rung: 3
+      identifier: "triacetylchitotriose"
+      drug_name: "N,N',N''-triacetylchitotriose"
+      degree_of_polymerisation: 3
+      acetylated: true
+      mw_da: 627.59
+      in_lincs: false
+      pubchem_cid_open_tautomer_note: 123774
+      smiles_closed_pyranose: "CC(=O)N[C@H]1[C@@H](O)O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@@H](O[C@@H]3O[C@H](CO)[C@@H](O)[C@H](O)[C@H]3NC(C)=O)[C@H](O)[C@H]2NC(C)=O)[C@@H]1O"
+    - rung: 4
+      identifier: "tetraacetylchitotetraose"
+      drug_name: "N,N',N'',N'''-tetraacetylchitotetraose"
+      degree_of_polymerisation: 4
+      acetylated: true
+      mw_da: 830.79
+      in_lincs: false
+      pubchem_cid: 10985690
+      smiles_closed_pyranose: "CC(=O)N[C@H]1[C@@H](O)O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@@H](O[C@@H]3O[C@H](CO)[C@@H](O[C@@H]4O[C@H](CO)[C@@H](O)[C@H](O)[C@H]4NC(C)=O)[C@H](O)[C@H]3NC(C)=O)[C@H](O)[C@H]2NC(C)=O)[C@@H]1O"
+    - rung: 5
+      identifier: "pentaacetylchitopentaose"
+      drug_name: "N,N',N'',N''',N''''-pentaacetylchitopentaose"
+      degree_of_polymerisation: 5
+      acetylated: true
+      mw_da: 1033.98
+      in_lincs: false
+      pubchem_cid: 13846931
+      smiles_closed_pyranose: "CC(=O)N[C@H]1[C@@H](O)O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@@H](O[C@@H]3O[C@H](CO)[C@@H](O[C@@H]4O[C@H](CO)[C@@H](O[C@@H]5O[C@H](CO)[C@@H](O)[C@H](O)[C@H]5NC(C)=O)[C@H](O)[C@H]4NC(C)=O)[C@H](O)[C@H]3NC(C)=O)[C@H](O)[C@H]2NC(C)=O)[C@@H]1O"
+    - rung: 6
+      identifier: "hexaacetylchitohexaose"
+      drug_name: "N,N',N'',N''',N'''',N'''''-hexaacetylchitohexaose"
+      degree_of_polymerisation: 6
+      acetylated: true
+      mw_da: 1237.17
+      in_lincs: false
+      pubchem_cid_open_tautomer_note: 197182
+      smiles_closed_pyranose: "CC(=O)N[C@H]1[C@@H](O)O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@@H](O[C@@H]3O[C@H](CO)[C@@H](O[C@@H]4O[C@H](CO)[C@@H](O[C@@H]5O[C@H](CO)[C@@H](O[C@@H]6O[C@H](CO)[C@@H](O)[C@H](O)[C@H]6NC(C)=O)[C@H](O)[C@H]5NC(C)=O)[C@H](O)[C@H]4NC(C)=O)[C@H](O)[C@H]3NC(C)=O)[C@H](O)[C@H]2NC(C)=O)[C@@H]1O"
+
+  deacetylated_chitosan_oligomer_series:
+    - degree_of_polymerisation: 1
+      identifier: "d_glucosamine"
+      mw_da: 179.17
+      smiles_closed_pyranose: "N[C@H]1[C@@H](O)O[C@H](CO)[C@@H](O)[C@@H]1O"
+    - degree_of_polymerisation: 2
+      identifier: "deacetyl_chitobiose"
+      mw_da: 340.33
+      smiles_closed_pyranose: "N[C@H]1[C@@H](O)O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@@H](O)[C@H](O)[C@H]2N)[C@@H]1O"
+    - degree_of_polymerisation: 3
+      identifier: "deacetyl_chitotriose"
+      mw_da: 501.48
+      smiles_closed_pyranose: "N[C@H]1[C@@H](O)O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@@H](O[C@@H]3O[C@H](CO)[C@@H](O)[C@H](O)[C@H]3N)[C@H](O)[C@H]2N)[C@@H]1O"
+    - degree_of_polymerisation: 4
+      identifier: "deacetyl_chitotetraose"
+      mw_da: 662.64
+      smiles_closed_pyranose: "N[C@H]1[C@@H](O)O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@@H](O[C@@H]3O[C@H](CO)[C@@H](O[C@@H]4O[C@H](CO)[C@@H](O)[C@H](O)[C@H]4N)[C@H](O)[C@H]3N)[C@H](O)[C@H]2N)[C@@H]1O"
+    - degree_of_polymerisation: 5
+      identifier: "deacetyl_chitopentaose"
+      mw_da: 823.79
+      smiles_closed_pyranose: "N[C@H]1[C@@H](O)O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@@H](O[C@@H]3O[C@H](CO)[C@@H](O[C@@H]4O[C@H](CO)[C@@H](O[C@@H]5O[C@H](CO)[C@@H](O)[C@H](O)[C@H]5N)[C@H](O)[C@H]4N)[C@H](O)[C@H]3N)[C@H](O)[C@H]2N)[C@@H]1O"
+    - degree_of_polymerisation: 6
+      identifier: "deacetyl_chitohexaose"
+      mw_da: 984.95
+      smiles_closed_pyranose: "N[C@H]1[C@@H](O)O[C@H](CO)[C@@H](O[C@@H]2O[C@H](CO)[C@@H](O[C@@H]3O[C@H](CO)[C@@H](O[C@@H]4O[C@H](CO)[C@@H](O[C@@H]5O[C@H](CO)[C@@H](O[C@@H]6O[C@H](CO)[C@@H](O)[C@H](O)[C@H]6N)[C@H](O)[C@H]5N)[C@H](O)[C@H]4N)[C@H](O)[C@H]3N)[C@H](O)[C@H]2N)[C@@H]1O"
+
+  chemical_positive_controls:
+    - identifier: "n_acetylcysteine"
+      drug_name: "Acetylcysteine"
+      lincs_id: "BRD-K67174965"
+      smiles: "CC(=O)N[C@H](CS)C(O)=O"
+    - identifier: "sulforaphane"
+      drug_name: "Sulforaphane"
+      lincs_id: "BRD-A58955223"
+      smiles: "CS(=O)CCCCN=C=S"
+    - identifier: "dexamethasone"
+      drug_name: "Dexamethasone"
+      lincs_id: "BRD-K38775274"
+      smiles: "C[C@@H]1C[C@H]2[C@@H]3CCC4=CC(=O)C=C[C@]4(C)[C@@]3(F)[C@@H](O)C[C@]2(C)[C@@]1(O)C(=O)CO"
+
+# §7.1 & §8.5 Genotype-proxy strata with gnomAD v4 verified allele frequencies (2026-12-13)
+genotype_proxy_strata:
+  adjuvant_demonstration_sec8_5:
+    - stratum_id: "genotype_proxy_nlrp3_q705k_gof"
+      tier: "A"
+      gene: "NLRP3"
+      variant_label: "Q705K"
+      rsid: "rs35829419"
+      gnomad_v4_exome_af_global: 0.0445
+      gnomad_v4_exome_af_nfe: 0.0480
+      gnomad_v4_exome_af_eas: 0.0018
+      gnomad_v4_exome_af_afr: 0.0093
+      perturbation_proxy_direction: "Gene activation"
+      headline_permitted: true
+    - stratum_id: "genotype_proxy_card8_c10x_lof"
+      tier: "A"
+      gene: "CARD8"
+      variant_label: "C10X"
+      rsid: "rs2043211"
+      gnomad_v4_id: "19-48234449-A-T"
+      gnomad_v4_exome_af_global: 0.3255
+      gnomad_v4_exome_af_nfe: 0.3251
+      gnomad_v4_exome_af_eas: 0.4466
+      gnomad_v4_exome_af_afr: 0.2083
+      perturbation_proxy_direction: "Gene knockdown"
+      headline_permitted: true
+    - stratum_id: "genotype_proxy_sting1_hypomorph_contested"
+      tier: "B_CONTESTED"
+      gene: "STING1"
+      variant_label: "STING1 hypomorph (HAQ vs H232 allele identity CONTESTED)"
+      candidate_alleles_contested:
+        h232_r232h:
+          rsid: "rs1131769"
+          gnomad_v4_id: "5-139478334-T-C"
+          note: "GRCh38 reference T encodes minor H232; alt C (AF 0.8736) encodes wild-type R232"
+          gnomad_v4_h232_af_global: 0.1264
+          gnomad_v4_h232_af_nfe: 0.1293
+          gnomad_v4_h232_af_eas: 0.1268
+          gnomad_v4_h232_af_afr: 0.1100
+          gnomad_v4_h232_hom_rate_global: 0.0165
+        haq_r71h_tag:
+          rsid: "rs11554776"
+          gnomad_v4_id: "5-139481493-C-T"
+          gnomad_v4_exome_af_global: 0.1514
+          gnomad_v4_exome_af_nfe: 0.1298
+          gnomad_v4_exome_af_eas: 0.4311
+          gnomad_v4_exome_af_amr: 0.3410
+          gnomad_v4_exome_af_afr: 0.0309
+          gnomad_v4_hom_rate_eas: 0.1891
+        aq_g230a_r293q:
+          g230a_rsid: "rs78233829"
+          r293q_rsid: "rs7380824"
+          gnomad_v4_g230a_af_global: 0.1583
+          gnomad_v4_g230a_af_afr: 0.2393
+      perturbation_proxy_direction: "Gene knockdown"
+      contested_citations:
+        - "Ruiz-Moreno et al., PLoS Pathog 2018;14(1):e1006829"
+        - "Vitiello & Sasso et al., Sci Rep 2023;13:19540 (PMC10636114)"
+        - "Int Immunol 2025 doi:10.1093/intimm/dxaf054 (partial STING-independent CH-100 pathway caveat)"
+      single_allele_attribution_barred: true
+    - stratum_id: "genotype_proxy_tier_c_candidate_cytokines"
+      tier: "C"
+      genes: ["IL6", "IL1B", "IL1RN", "TNF"]
+      rsids: ["rs1800795", "rs16944", "rs1800629"]
+      headline_permitted: false
+
+  sensing_genes_sec7_1:
+    - stratum_id: "genotype_proxy_chit1_dup24_null"
+      gene: "CHIT1"
+      rsid: "rs3831317"
+      secondary_dbsnp_alias: "rs772902435"
+      gnomad_v4_id: "1-203217822-C-CAGACCATGGCCCCGCCCAGTCCCT"
+      gnomad_v4_exome_af_global: 0.2200
+      gnomad_v4_exome_af_nfe: 0.1989
+      gnomad_v4_exome_hom_rate_nfe: 0.0394
+      gnomad_v4_exome_af_eas: 0.5623
+      gnomad_v4_exome_hom_rate_eas: 0.3163
+      gnomad_v4_exome_af_afr: 0.0446
+      perturbation_proxy_direction: "Gene knockdown"
+    - stratum_id: "genotype_proxy_chi3l1_promoter_high"
+      gene: "CHI3L1"
+      rsid: "rs4950928"
+      gnomad_v4_id: "1-203186754-G-C"
+      note: "Multiallelic site in gnomAD v4: 1-203186754-G-C is the common promoter SNP (major high-expressing C AF 0.7949 exome / 0.7659 genome; minor low-expressing G AF 0.2051 exome / 0.2341 genome); G-A is rare (1.95e-5)"
+      gnomad_v4_minor_g_af_global_exome: 0.2051
+      gnomad_v4_minor_g_af_nfe_exome: 0.2090
+      perturbation_proxy_direction: "Gene activation"
+    - stratum_id: "genotype_proxy_clec7a_y238x_stop"
+      gene: "CLEC7A"
+      rsid: "rs16910526"
+      gnomad_v4_id: "12-10118488-A-C"
+      gnomad_v4_exome_af_global: 0.0751
+      gnomad_v4_exome_af_nfe: 0.0804
+      gnomad_v4_exome_af_sas: 0.0945
+      gnomad_v4_exome_af_eas: 0.00023
+      frequency_band_note: "Intermediate frequency (~8% NFE, ~9.5% SAS), corrected from earlier 'rare/low-frequency' recall estimate"
+      perturbation_proxy_direction: "Gene knockdown"

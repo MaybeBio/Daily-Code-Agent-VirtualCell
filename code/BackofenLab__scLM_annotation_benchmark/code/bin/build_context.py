@@ -9,10 +9,8 @@ The context contains every cell of the test sets (--subsets, e.g. those of 1,000
 cells). It is filled up to --max_size cells (default 100,000, or the whole dataset if smaller)
 with other cells of the dataset: first every cell type up to --min_cells_per_type cells
 (default 150), rarest type first, then in proportion to the type frequencies of the dataset.
-A type with fewer cells in the whole dataset contributes all of them. The default of 150
-follows the resolution limit of modularity clustering, about 2*sqrt(n/k) cells on a k-nearest
-neighbour graph, which is 141 to 163 cells for n = 100,000 and the k of scType (20) and SCSA
-(15). Sampling uses a fixed seed (RANDOM_SEED).
+A type with fewer cells in the whole dataset contributes all of them. Sampling uses a fixed seed
+(RANDOM_SEED).
 
 Writes the context h5ad and, with --qc_csv, a CSV of the counts per type in the dataset, the
 test sets and the context.
@@ -42,9 +40,7 @@ CONTEXT_MIN_CELLS_PER_TYPE = 150
 
 def slim_context(adata: anndata.AnnData) -> anndata.AnnData:
     """Remove layers, obsm, varm, obsp, varp, raw and uns from adata, in place, and return it.
-
-    scType and SCSA read only X (log-normalized expression), obs and var, which are kept, so
-    their results do not change and the file becomes smaller."""
+    scType and SCSA read only X, obs and var."""
     for attr in ("layers", "obsm", "varm", "obsp", "varp"):
         store = getattr(adata, attr)
         for key in list(store.keys()):
@@ -74,7 +70,6 @@ def build_context(
     labels = full.obs[annotation_key].astype(str)
     pos_by_id = {cid: i for i, cid in enumerate(obs_names)}
 
-    # Test cells
     seed_set = set(seed_ids)
     present = [c for c in seed_ids if c in pos_by_id]
     missing = seed_set - set(present)
@@ -192,7 +187,6 @@ def main():
         ids = anndata.read_h5ad(s, backed="r").obs_names.astype(str).tolist()
         seed_ids.extend(ids)
         logger.info("Seed subset %s: %d cells", s, len(ids))
-    # De-duplicate while preserving order.
     seed_ids = list(dict.fromkeys(seed_ids))
 
     context, qc_df = build_context(

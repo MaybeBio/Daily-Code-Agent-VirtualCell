@@ -57,7 +57,7 @@ class ComparisonReport:
         ]
         present = {
             k for r in self.rows.values() for k in r
-            if not k.endswith(("_lo", "_hi", "n_test"))
+            if not k.endswith(("_lo", "_hi", "n_test")) and not k.startswith("delta_vs_")
         }
         cols = [c for c in preferred if c in present]
         cols += sorted(present - set(cols))
@@ -129,6 +129,25 @@ class ComparisonReport:
             return "no verdict: no baselines were run"
         best_name = max(others, key=others.get)
         bv = others[best_name]
+        row = self.rows[model_key]
+        dlo = row.get(f"delta_vs_{best_name}_lo")
+        dhi = row.get(f"delta_vs_{best_name}_hi")
+        if dlo is not None and dhi is not None and np.isfinite(dlo) and np.isfinite(dhi):
+            # preferred path: paired test over held-out groups
+            d = mv - bv
+            ci = f"[{dlo:+.3f}, {dhi:+.3f}]"
+            if dlo > 0:
+                return (f"model beats best baseline ({best_name}) on {metric}: "
+                        f"{mv:.3f} vs {bv:.3f} ({d:+.3f}); the donor-level interval "
+                        f"for the difference {ci} excludes zero.")
+            if dhi < 0:
+                return (f"model does NOT beat {best_name} on {metric}: {mv:.3f} vs "
+                        f"{bv:.3f} ({d:+.3f}); it is worse, and the donor-level "
+                        f"interval for the difference {ci} excludes zero.")
+            lead = ("model is nominally ahead of" if d > 0 else "model does NOT beat")
+            return (f"{lead} {best_name} on {metric} ({mv:.3f} vs {bv:.3f}, {d:+.3f}), "
+                    f"but the donor-level interval for the difference {ci} includes "
+                    "zero -- not a demonstrated improvement.")
         lo = self.rows[model_key].get("probe_macro_f1_lo")
         hi_b = None
         delta = mv - bv

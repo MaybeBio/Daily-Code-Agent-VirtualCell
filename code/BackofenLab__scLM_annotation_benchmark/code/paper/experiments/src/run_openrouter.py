@@ -198,16 +198,11 @@ def parse_prompt_file(path):
 
 
 def _pooled_session(workers):
-    """A Session whose connection pool holds at least one connection per worker.
-
-    ``requests.Session()`` keeps 10 connections per host, and urllib3 discards the connections of
-    further workers instead of reusing them.
-    """
+    """A Session whose connection pool holds at least one connection per worker."""
     session = requests.Session()
     adapter = requests.adapters.HTTPAdapter(
         pool_connections=max(workers, 10),
         pool_maxsize=max(workers, 10),
-        # With pool_block=True a worker would wait for a free connection without a timeout.
         pool_block=False,
     )
     session.mount("https://", adapter)

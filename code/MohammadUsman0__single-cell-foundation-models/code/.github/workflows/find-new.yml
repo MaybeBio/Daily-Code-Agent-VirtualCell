@@ -29,8 +29,12 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: pip install pyyaml requests
+      - name: Collect papers listed in earlier candidates issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue list --label candidates --state all --limit 12 --json body --jq '.[].body' > seen.txt || touch seen.txt
       - name: Search
-        run: python scripts/find_new.py --days "${{ github.event.inputs.days || '8' }}"
+        run: python scripts/find_new.py --days "${{ github.event.inputs.days || '8' }}" --seen seen.txt
       - name: Open the weekly candidates issue
         env:
           GH_TOKEN: ${{ github.token }}

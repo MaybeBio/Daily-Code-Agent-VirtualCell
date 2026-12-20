@@ -58,6 +58,7 @@ from CASSIA.cli.result_schema import (
 
 @pytest.fixture
 def tmp_dir(tmp_path):
+    """Match the temporary Path used by this module's standalone runner."""
     return tmp_path
 
 
@@ -270,15 +271,40 @@ def test_cli_examples_generates_runnable_project(tmp_dir):
     env["PYTHONPATH"] = str(Path(__file__).parent.parent.parent / "CASSIA_python")
     env["CASSIA_CMD"] = f"{sys.executable} -m CASSIA.cli"
     env["PYTHON_BIN"] = sys.executable
-    completed = subprocess.run(
-        ["bash", "run_offline.sh"],
-        cwd=str(out_dir),
-        env=env,
-        text=True,
-        capture_output=True,
-        timeout=120,
-    )
-    assert completed.returncode == 0, completed.stderr or completed.stdout
+    if os.name == "nt":
+        toy_agent = f'"{sys.executable}" "{out_dir / "toy_agent.py"}" {{prompt_file}}'
+        commands = [
+            ["validate", str(out_dir / "markers.csv")],
+            ["validate", str(out_dir / "raw_markers.csv"), "--celltype-column", "cluster",
+             "--gene-column", "gene", "--n-genes", "5"],
+            ["annotate", "--input", str(out_dir / "markers.csv"), "--backend", "shell",
+             "--command-template", toy_agent, "--tissue", "blood", "--species", "human",
+             "--out", str(out_dir / "runs" / "offline_annotation")],
+            ["boost", "query", "--markers", str(out_dir / "raw_markers.csv"),
+             "--cluster", "T_cell", "--genes", "CD3D,TRAC,NKG7"],
+            ["boost", "auto", "--run", str(out_dir / "runs" / "offline_annotation"),
+             "--markers", str(out_dir / "raw_markers.csv"), "--backend", "shell",
+             "--plan-only", "--max-clusters", "2"],
+            ["subcluster", "run", "--markers", str(out_dir / "subcluster_markers.csv"),
+             "--major-cluster-info", "CD8 T cell in blood", "--backend", "shell",
+             "--command-template", toy_agent,
+             "--out", str(out_dir / "runs" / "offline_subcluster")],
+            ["consensus", "--inputs", str(out_dir / "consensus_inputs" / "codex"),
+             str(out_dir / "consensus_inputs" / "claude"),
+             "--out", str(out_dir / "runs" / "example_consensus.csv")],
+        ]
+        for argv in commands:
+            assert main(argv) == 0
+    else:
+        completed = subprocess.run(
+            ["bash", "run_offline.sh"],
+            cwd=str(out_dir),
+            env=env,
+            text=True,
+            capture_output=True,
+            timeout=120,
+        )
+        assert completed.returncode == 0, completed.stderr or completed.stdout
     assert (out_dir / "runs" / "offline_annotation" / "summary.csv").exists()
     assert (out_dir / "runs" / "offline_subcluster" / "subcluster_results.csv").exists()
     assert (out_dir / "runs" / "example_consensus.csv").exists()
@@ -452,6 +478,27 @@ def test_opencode_backend_uses_noninteractive_pure_run_and_model(tmp_dir, monkey
     assert captured["argv"][1:3] == ["run", "--pure"]
     assert "annotate this cluster" in captured["argv"]
     assert captured["argv"][-2:] == ["--model", "opencode/ling-3.0-flash-fin-free"]
+
+
+def test_dsh_backend_runs_headless_with_prompt_on_stdin(tmp_path, monkeypatch):
+    captured = {}
+
+    def fake_run(argv, **kwargs):
+        captured["argv"] = argv
+        captured["input"] = kwargs.get("input")
+        return SimpleNamespace(returncode=0, stdout='{"ok":true}\n', stderr="dsh: reasoning: ...")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    monkeypatch.setattr("CASSIA.cli.backends.shutil.which", lambda name: f"/usr/bin/{name}")
+    output = AgentCLIBackend("dsh-cli").run(
+        "annotate this", tmp_path / "prompt.md", tmp_path, {"agent_output_file": ""},
+    )
+    assert output == '{"ok":true}'
+    assert captured["argv"][1:] == ["--profile", "headless", "--approval-policy", "never"]
+    assert captured["input"] == "annotate this"
+    assert "annotate this" not in captured["argv"]
+    with pytest.raises(ValueError, match="dsh-cli does not accept --model"):
+        AgentCLIBackend("dsh-cli", model="deepseek-v4-pro")
 
 
 def test_annotation_prompt_uses_cassia_analysis_structure():

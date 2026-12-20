@@ -1,9 +1,15 @@
 # Current project status
 
-Last updated 2026-12-10. This page says where Liatir stands and what comes next. How each piece got
+Last updated 2026-12-15. This page says where Liatir stands and what comes next. How each piece got
 here is in the [status log, July to September 2026](https://github.com/Liatir/liatir-app/blob/HEAD/.context/history/status-log-2026-07-to-2026-09.md)
 and in the plans under `history/`; the readiness of each product area, with its evidence, is in
 [Beta 1 readiness](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/beta-readiness.md).
+
+## Research and architecture
+
+**CellGemma E4B, 2026-12-16.** The local candidate supports ranked and quantitative modes for Tahoe A549 and K562. A gene list that reaches the 8,192-token limit is now used as Google's reference uses it ([decision](https://github.com/Liatir/liatir-app/blob/HEAD/.context/decisions/cellgemma-token-limit-follows-reference.md)). All twelve registered G1 cases matched Google's reference on native Linux (an A40 on Runpod, seven cases at the limit). The [K562 study](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/cellgemma/G3_K562_STUDY.md) resumed after the owner approved the cost to complete all 83 conditions. All study Pods are stopped for credit. Of 1,328 predictions, 487 are verified locally, including 27 completed targets and 55 draws from interrupted cases. The recovery bundle covers the remaining 841. Separate H100 timing tests matched Google on H100. Independent samples differ across hardware. See the [session handoff](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/cellgemma/SESSION_HANDOFF.md) for resumption and saved inputs. Windows/WSL2 inference and the Tahoe comparison remain open. The candidate is unqualified for release. See the [implementation](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/cellgemma/IMPLEMENTATION.md), [measured results](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/cellgemma/VALIDATION_RESULTS.md) and [release checklist](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/cellgemma/RELEASE_CHECKLIST.md).
+
+**Model priorities, 2026-12-09.** The owner prioritized CellGemma validation on Runpod. [MedGemma research](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/medgemma.md) is deferred until after CellGemma.
 
 ## Active implementation
 

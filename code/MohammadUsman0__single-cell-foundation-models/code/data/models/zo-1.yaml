@@ -1,0 +1,38 @@
+id: zo-1
+kind: model
+name: Zo-1
+title: 'Retrieval, not pretraining: Zo-1 sets the state of the art in single-cell perturbation prediction'
+year: 2026
+venue: arXiv
+category: perturbation
+tags:
+- perturbation
+- virtual-cell
+- scrna-seq
+modality: scRNA-seq (perturbation)
+inputs:
+- expression
+- perturbation
+outputs:
+- perturbation-response
+- generated-cells
+architecture_family: other
+perturbation_type:
+- genetic
+- chemical
+generalization:
+- unseen-perturbation
+- unseen-cell-context
+- zero-shot
+key: 'No pretraining: a kernel retrieves measured responses to related perturbations and a small closed-form
+  reduced-rank operator (0.52M parameters) carries them into the query context.'
+links:
+  preprint: https://arxiv.org/abs/2612.04139
+  weights: https://huggingface.co/zolabs/zo1
+citation: 'Brilli, Danai and Maria Georgila. "Retrieval, not pretraining: Zo-1 sets the state of the art
+  in single-cell perturbation prediction." arXiv (2026).'
+added: '2026-12-17'
+sources:
+- https://arxiv.org/abs/2612.04139
+review_basis: abstract
+reviewed: false

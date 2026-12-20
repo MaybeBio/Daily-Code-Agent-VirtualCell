@@ -57,6 +57,8 @@ def references(path=paths.REFERENCES):
 
 
 REFS = references()
+# The paper also cites Yao et al. (2021) in Cell.
+REFS["yao2021motorcortex"] = "Yao et~al. (Nature, 2021)"
 
 
 # Rows of the table: (label, how to format a dataset's facts).
@@ -104,12 +106,14 @@ def caption(by):
     sources = ", and ".join(sentences)
     return (
         "\\textbf{Datasets of the benchmark.} Cells and genes of the files as downloaded and after "
-        "quality control. Cell types gives the number of distinct labels of a file. Cell types "
-        "scored counts those left after the labels were mapped to the Cell Ontology, which merged "
+        "quality control. Cell types correspond to the number of distinct labels of a file. Cell "
+        "types scored counts those left after the labels were mapped to the Cell Ontology, which "
+        "merged "
         f"some of the labels ({', '.join(merged)}), and that have at least 20 cells. A "
         "test set draws each scored cell type in proportion to its share of the dataset, with at "
-        f"least 20 cells. {sources[0].upper()}{sources[1:]}. HFRA is the Human Fetal Retina Atlas "
-        "and HIHA the Human Immune Health Atlas.")
+        f"least 20 cells. {sources[0].upper()}{sources[1:]}. Technology lists the protocols left "
+        "after quality control, which removed all SMARTer and Fluidigm C1 cells of the pancreas "
+        "data.")
 
 
 def _breakable(name):
@@ -127,10 +131,9 @@ BASELINE_ROWS = [
 ]
 BASELINE_CAPTION = (
     "\\textbf{Inputs of the baselines.} CellTypist model names the pretrained model CellTypist "
-    "used. SingleR reference gives the annotated data SingleR compared each cell with, a CELLxGENE "
-    "dataset or the MonacoImmuneData reference of the celldex package. scType tissue and SCSA "
-    "tissue name the tissue whose marker genes scType and SCSA scored. HFRA is the Human Fetal "
-    "Retina Atlas and HIHA the Human Immune Health Atlas.")
+    "used. SingleR reference corresponds to the annotated data SingleR compared each cell with, a "
+    "CELLxGENE dataset or the MonacoImmuneData reference of the celldex package. scType tissue and "
+    "SCSA tissue name the tissue whose marker genes scType and SCSA scored.")
 
 
 def _dataset_table(by, rows, caption_text, label):

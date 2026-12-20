@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/windmirrorai/nanomirrors
-- 快照日期: 2026-11-29
-- 快照 commit: [`e457b696004e`](https://github.com/windmirrorai/nanomirrors/commit/e457b696004e35115abf2e8f86441aaf8d372ac5)
+- 快照日期: 2026-12-20
+- 快照 commit: [`66562eec3a47`](https://github.com/windmirrorai/nanomirrors/commit/66562eec3a47ec697e585c6958b1147a4febb178)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (44 个文件, 1.0 MB)
@@ -10,11 +10,11 @@
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 构建/配置 | 2 | 785.4 KB |
-| 源码 | 39 | 227.3 KB |
+| 源码 | 39 | 250.9 KB |
+| README | 1 | 10.5 KB |
 | 文档 | 2 | 10.1 KB |
-| README | 1 | 9.6 KB |
 
-按后缀: `.lock` 1 (784.9 KB)、`.py` 39 (227.3 KB)、`无后缀` 2 (10.1 KB)、`.md` 1 (9.6 KB)、`pyproject.toml` 1 (478 B)
+按后缀: `.lock` 1 (784.9 KB)、`.py` 39 (250.9 KB)、`.md` 1 (10.5 KB)、`无后缀` 2 (10.1 KB)、`pyproject.toml` 1 (478 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

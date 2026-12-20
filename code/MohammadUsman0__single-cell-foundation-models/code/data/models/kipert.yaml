@@ -1,0 +1,37 @@
+id: kipert
+kind: model
+name: KiPERT
+title: KiPERT predicts responses to single- and double-gene perturbations and transfers perturbation effects
+  across cell lines
+year: 2026
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- scrna-seq
+modality: Perturb-seq
+inputs:
+- expression
+- perturbation
+- prior-network
+outputs:
+- perturbation-response
+architecture_family: other
+perturbation_type:
+- genetic
+- combination
+generalization:
+- unseen-perturbation
+- unseen-cell-context
+key: Kernel regression over biological similarity kernels for unseen single and double knockouts; optimal transport
+  between control cells moves effects to a new cell line.
+links:
+  preprint: https://doi.org/10.64898/2026.11.19.767987
+  code: https://github.com/qlyu1/KiPERT
+citation: Liang, Qiantong, Yi Wang, and Qing Rex Lyu. "KiPERT predicts responses to single- and double-gene
+  perturbations and transfers perturbation effects across cell lines." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.11.19.767987
+review_basis: abstract
+reviewed: false

@@ -164,3 +164,8 @@ def dataSettings(String dataset, boolean annotation_mode) {
 def fingerprint(settings) {
     return groovy.json.JsonOutput.toJson(settings).md5().take(12)
 }
+
+// A text as one single-quoted shell word.
+def shellQuoted(text) {
+    return "'" + text.toString().replace("'", "'\\''") + "'"
+}

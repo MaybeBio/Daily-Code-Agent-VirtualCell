@@ -5,7 +5,7 @@ import dgl
 import torch
 from torch.nn import Parameter
 
-from typing import Literal
+from typing import Literal, Optional
 
 
 # =====================================================================
@@ -25,7 +25,8 @@ class StructureLearning(torch.nn.Module):
                  threshold: float = 0.5,
                  temperature: float = 0.5,
                  candidate_top_k: int = 8,
-                 candidate_sim_threshold: float = 0.4):
+                 candidate_sim_threshold: float = 0.4,
+                 inference_threshold: Optional[float] = None):
         super().__init__()
         self.att = Parameter(torch.Tensor(1, input_dim * 2))
 
@@ -44,6 +45,7 @@ class StructureLearning(torch.nn.Module):
 
         self.sparse = sparse
         self.threshold = threshold
+        self.inference_threshold = threshold if inference_threshold is None else inference_threshold
         self.temperature = temperature
         self.candidate_top_k = candidate_top_k
         self.candidate_sim_threshold = candidate_sim_threshold
@@ -270,9 +272,7 @@ class StructureLearning(torch.nn.Module):
                 edges_hard = (edges_soft > self.threshold).float()
                 y = (edges_hard - edges_soft).detach() + edges_soft
             else:
-                # Inference: deterministic expected edge weight,
-                # E[1(sample > threshold)] = p, so embeddings are reproducible.
-                y = probs
+                y = (probs > self.inference_threshold).to(probs.dtype)
             # Under bf16 autocast y can come out in bf16; edge weights are stored in fp32.
             y = y.to(g.edata['weight'].dtype)
 
@@ -310,7 +310,8 @@ class GRAPHLayer(torch.nn.Module):
                  threshold: float = 0.5,
                  temperature: float = 0.5,
                  candidate_top_k: int = 8,
-                 candidate_sim_threshold: float = 0.4):
+                 candidate_sim_threshold: float = 0.4,
+                 inference_threshold: Optional[float] = None):
         super().__init__()
         if activation == 'relu':
             self.activation = torch.nn.ReLU()
@@ -339,6 +340,7 @@ class GRAPHLayer(torch.nn.Module):
             threshold=threshold, temperature=temperature,
             candidate_top_k=candidate_top_k,
             candidate_sim_threshold=candidate_sim_threshold,
+            inference_threshold=inference_threshold,
         )
         self.threshold = threshold
         self.temperature = temperature

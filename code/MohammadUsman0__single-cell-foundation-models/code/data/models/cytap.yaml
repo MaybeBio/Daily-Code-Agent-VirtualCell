@@ -1,0 +1,31 @@
+id: cytap
+kind: model
+name: CYTAP
+title: Task-aligned foundation model representations enable single-cell cytokine response inference
+year: 2026
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- scrna-seq
+- foundation-model
+modality: scRNA-seq (cytokine)
+inputs:
+- expression
+outputs:
+- perturbation-response
+architecture_family: other
+perturbation_type:
+- cytokine
+key: Classifier on frozen foundation-model embeddings (State SE, scFoundation) that scores cells' responses
+  to 90 cytokines relative to donor-matched control baselines.
+links:
+  preprint: https://doi.org/10.64898/2026.11.26.769597
+  code: https://github.com/CB-postech/CYTAP
+citation: Jeong, Yujin L. and Jong Kyoung Kim. "Task-aligned foundation model representations enable single-cell
+  cytokine response inference." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.11.26.769597
+review_basis: abstract
+reviewed: false

@@ -1,0 +1,109 @@
+[project]
+name = "scprint2"
+version = "1.1.0"
+description = "scPRINT-2 is a Large Cell Model for Gene Network Inference, Denoising and more from scRNAseq data"
+authors = [
+    {name = "jeremie kalfon", email = "jkobject@gmail.com"}
+]
+license = "GPL-3.0-or-later"
+readme = "README.md"
+requires-python = ">=3.10,<3.16"
+keywords = ["scRNAseq", "transformer", "GRN", "gene regulatory network", "scPRINT-2", "large cell model", "foundation model"]
+dependencies = [
+    "torch>=2.8",
+    "lightning>=2.5.2",
+    "scDataLoader>=2.2.0",
+    "simpler-flash>=1.4.0",
+    "GRnnData>=1.4.0",
+    "BenGRN>=1.4.0",
+    "anndata>=0.9",
+    "scanpy>=1.10",
+    "scib-metrics>=0.5.1",
+    "setuptools>=65",
+    "numpy>=1.24",
+    "pandas>=2",
+    "pyarrow>=12",
+    "scipy>=1.11",
+    "scikit-learn>=1.6",
+    "torch-geometric>=2.6",
+    "performer-pytorch>=1",
+    "einops>=0.6.1",
+    "huggingface-hub>=0.20",
+    "jsonargparse[signatures]>=4.36",
+    "omegaconf>=2.3",
+    "rich>=10",
+    "matplotlib>=3.9",
+    "seaborn>=0.11",
+    "bokeh>=3",
+    "colorcet>=3",
+    "ipython>=8",
+    "biopython>=1.80",
+    "tqdm>=4",
+    "networkx>=2.6",
+    "joblib>=1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4.3", "scib>=1.1.7", "pytest-cov>=4.1"]
+esm2 = ["fair-esm>=2"]
+sequences = ["gget>=0.29.1", "esm>=3.1.4"]
+dev = [
+    "scprint2[test]",
+    "wandb>=0.12",
+    "jupytext>=1.16",
+    "ipykernel>=6.20",
+    "coverage>=7.3.2",
+    "ruff>=0.6.4",
+    "pytest-cov>=4.1.0",
+    "gitchangelog>=3.0.4",
+    "mkdocs>=1.5.3",
+    "mkdocs-git-revision-date-localized-plugin>=1.0.0",
+    "mkdocstrings>=0.22.0",
+    "mkdocs-git-authors-plugin>=0.4.0",
+    "mkdocs-jupyter>=0.2.0",
+    "mkdocstrings-python>=0.10.0",
+    "datasets>=3.0.1",
+    "datamapplot>=0.4.2",
+    "celltypist>=0.1.1",
+    "magic-impute>=3.0.0",
+    "papermill>=2.5.0",
+]
+
+flash = [
+    "simpler-flash[flash]>=1.4.0",
+]
+
+[project.urls]
+repository = "https://github.com/cantinilab/scPRINT-2"
+
+[project.scripts]
+scprint2 = "scprint2.__main__:main"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501", "E203", "E266", "E265", "F401", "F403", "E722", "E741", "E731", "E721"]
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+    "scprint2",
+    "slurm",
+    "config",
+    "data/main/TFs.txt",
+]
+
+[tool.hatch.build.targets.wheel]
+only-include = [
+    "scprint2",
+    "slurm",
+    "config",
+    "data/main/TFs.txt",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+

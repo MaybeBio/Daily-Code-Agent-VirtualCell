@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 # --- portable path configuration (2026-12-12) ---
+import os
 # Workstation absolute paths were parameterized; set these env vars
 # to re-run against local originals. Defaults are neutral placeholders.
-import os
 LOCAL_WORKPLACE = os.environ.get("VCTB_LOCAL_WORKPLACE", "./local_workplace")
 
 """窥探v2: 跳过#注释行, 找真实CSV表头。"""

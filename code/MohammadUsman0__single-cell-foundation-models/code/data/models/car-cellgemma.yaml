@@ -1,0 +1,35 @@
+id: car-cellgemma
+kind: model
+name: CAR-CellGemma
+title: Single-cell perturbation and outcome prediction in CAR-T therapy with CAR-CellGemma
+year: 2026
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- llm
+- scrna-seq
+modality: scRNA-seq (CAR-T)
+inputs:
+- expression
+- perturbation
+- text
+outputs:
+- perturbation-response
+architecture_family: transformer-decoder
+perturbation_type:
+- genetic
+generalization:
+- unseen-perturbation
+key: CellGemma backbone adapted with LoRA and FiLM on 49 CAR-T cohorts (5.5M cells) to predict transcriptome-wide
+  perturbation residuals linked to clinical outcome.
+links:
+  preprint: https://doi.org/10.64898/2026.12.09.772501
+  code: https://github.com/Lings01/CAR-CellGemma
+citation: Ling, Rongsong, Caihua Zhang, Guanghua Zhou, Gan Xiong, Kang Li, Demeng Chen, Maosheng Cheng et al.
+  "Single-cell perturbation and outcome prediction in CAR-T therapy with CAR-CellGemma." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.12.09.772501
+review_basis: abstract
+reviewed: false

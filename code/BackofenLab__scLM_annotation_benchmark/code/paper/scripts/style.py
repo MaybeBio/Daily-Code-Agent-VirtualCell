@@ -12,6 +12,7 @@ import numpy as np
 import seaborn as sns
 
 from methods import ANSWER_TYPES, CATEGORY_TIERS, FAMILIES, model_tier
+from util.categories import CATEGORY_STYLE as ANSWER_TYPE_STYLE  # noqa: F401
 
 # Helvetica, with Arial for a glyph Helvetica lacks.
 FONT_FAMILY = ["Helvetica", "Arial"]
@@ -22,6 +23,7 @@ FS_TICK = 10
 FS_GROUP = 12   # group headings inside an axes
 FS_POINT = 7.5  # names beside points
 FS_LEGEND = 9
+FS_NAMES = 9.5  # names and keys in Figures 3 and 4 and S7 and S8
 
 RC = {
     "font.family": FONT_FAMILY,
@@ -49,17 +51,8 @@ TIER_STYLE = {tier: (marker, size) for tiers in CATEGORY_TIERS.values()
 FAMILY_HEADER = {"classical": "Marker- and reference-based baselines",
                  "scLLM": "Single-cell language models (scLMs)",
                  "LLM": "General-purpose LLMs"}
-SETTING_KEY = {"constrained": r"$\bf{C}$  constrained: expected cell types supplied",
-               "unconstrained": r"$\bf{U}$  unconstrained: no expected cell types"}
-# Legend text and colour of each of ANSWER_TYPES.
-ANSWER_TYPE_STYLE = {
-    "exact": ("exact type", "#1b7837"),
-    "coarser": ("coarser, specific\n(e.g. T cell)", "#7fbf7b"),
-    "broad": ("coarser, broad\n(e.g. neuron)", "#d9f0d3"),
-    "finer": ("finer", "#c2a5cf"),
-    "other": ("another cell type", "#bababa"),
-    "none": ("no usable answer", "#ffffff"),
-}
+SETTING_KEY = {"constrained": r"$\bf{C}$  constrained: candidate cell types supplied",
+               "unconstrained": r"$\bf{U}$  unconstrained: no candidate cell types"}
 
 
 def _harmonize(ax, text_size=FS_POINT):
@@ -78,11 +71,12 @@ def _blank(label=""):
     return plt.Line2D([], [], linestyle="none", marker="", label=label)
 
 
-def _panel_letters(fig, items):
+def _panel_letters(fig, items, followers=()):
     """Bold letters above the top-left corner of each axes of ``items``, ``[(ax, letter)]``.
 
     The panels that start in one figure column share the x of the leftmost tight box among them, so
-    that a panel without a y label is not indented against one with. Draws the canvas first.
+    that a panel without a y label is not indented against one with. ``followers``, ``[(ax, letter,
+    other)]``, take the x of the column of ``other``. Draws the canvas first.
     """
     pad_x, pad_y = 0.012, 0.008  # figure fraction
     fig.canvas.draw()
@@ -93,6 +87,8 @@ def _panel_letters(fig, items):
     column_x = {}
     for _letter, tight, column in measured:
         column_x[column] = min(column_x.get(column, 1.0), tight.x0)
+    measured += [(letter, ax.get_tightbbox(renderer).transformed(inv),
+                  round(other.get_position().x0, 2)) for ax, letter, other in followers]
     for letter, tight, column in measured:
         fig.text(max(column_x[column] - pad_x, 0.004), min(tight.y1 + pad_y, 0.997), letter,
                  fontsize=FS_PANEL_LETTER, fontweight="bold", va="bottom", ha="left")
@@ -200,24 +196,27 @@ def _place_point_labels(ax, labels, obstacles, fontsize, candidates=None, leader
                                         shrinkA=0, shrinkB=2), zorder=3)
 
 
-def _family_key(ax, encodings, drawn=None, extra=(), spacing=0.8):
-    """A key of one column of ``encodings``, then one column per family with its subcategories
-    under the family's name in bold, then one column per ``extra`` ``(heading, [lines])``.
+def _family_key(ax, encodings=(), drawn=None, extra=(), spacing=0.8, loc="center",
+                fontsize=FS_LEGEND):
+    """A key of one column per family with its subcategories under the family's name in bold,
+    then a column of ``encodings``, then one column per ``extra`` ``(heading, [lines])``.
     ``drawn`` keeps only those ``(family, subcategory)`` pairs. Columns are padded to equal length,
     so the legend fills them column by column."""
-    columns = [encodings] + [
+    columns = [
         [_blank(FAMILY_HEADER[family])] + [
             plt.Line2D([], [], linestyle="none", marker=marker, color=FAMILY_COLORS[family],
                        markersize=11 if marker == "*" else 7, label=label)
             for tier, label, marker, _size in CATEGORY_TIERS[family]
             if drawn is None or (family, tier) in drawn]
         for family, _ in FAMILIES]
+    if encodings:
+        columns.append([_blank()] + list(encodings))
     columns += [[_blank(heading)] + [_blank(line) for line in lines] for heading, lines in extra]
     headings = {*FAMILY_HEADER.values(), *(heading for heading, _ in extra)}
     rows = max(len(column) for column in columns)
     key = ax.legend(handles=[h for column in columns
                              for h in column + [_blank()] * (rows - len(column))],
-                    ncol=len(columns), loc="center", frameon=False, fontsize=FS_LEGEND,
+                    ncol=len(columns), loc=loc, frameon=False, fontsize=fontsize,
                     columnspacing=spacing, handlelength=1.4, handletextpad=0.5, borderaxespad=0)
     for text in key.get_texts():
         if text.get_text() in headings:

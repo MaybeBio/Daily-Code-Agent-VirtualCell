@@ -1,0 +1,52 @@
+model:
+  hf_gguf_repo: "galinilin/cellgemma-e4b-GGUF:Q6_K"
+  hf_base_repo: "google/cellgemma-e4b"
+  decoder_dataset: "tahoe"
+  control_cell_idx: 0
+
+llama_server:
+  url: "http://127.0.0.1:8080"
+  n_gpu_layers: 99
+  ctx_size: 8192
+  port: 8080
+
+sampling:
+  temperature: 0.7
+  top_k: 64
+  top_p: 0.95
+  min_p: 0.0
+  samplers: ["temperature", "top_k", "top_p"]
+  n_predict: 512
+  seeds: [42, 43, 44]
+
+cache:
+  drive_jsonl_path: "/content/drive/MyDrive/cellrank_uq_cache/inference_cache.jsonl"
+
+reranker_defaults:
+  w1: 1.0
+  w2: 0.35
+  w3: 0.35
+  w4: 0.20
+  tanimoto_threshold: 0.40
+
+smoke_test_drugs:
+  - drug_id: "smoke_panobinostat"
+    drug_name: "Panobinostat"
+    smiles: "Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(=O)NO)cc1"
+    dose_um: 0.5
+  - drug_id: "smoke_vorinostat"
+    drug_name: "Vorinostat"
+    smiles: "O=C(CCCCCCC(=O)Nc1ccccc1)NO"
+    dose_um: 0.5
+  - drug_id: "smoke_trametinib"
+    drug_name: "Trametinib"
+    smiles: "CC(=O)Nc1cccc(-n2c(=O)n(C3CC3)c(=O)c3c(Nc4ccc(I)cc4F)n(C)c(=O)c(C)c32)c1"
+    dose_um: 0.5
+  - drug_id: "smoke_bortezomib"
+    drug_name: "Bortezomib"
+    smiles: "CC(C)C[C@H](NC(=O)[C@H](Cc1ccccc1)NC(=O)c1cnccn1)B(O)O"
+    dose_um: 0.5
+  - drug_id: "smoke_gefitinib"
+    drug_name: "Gefitinib"
+    smiles: "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1"
+    dose_um: 0.5

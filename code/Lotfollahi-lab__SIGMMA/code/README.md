@@ -30,7 +30,7 @@ features are precomputed embeddings read from `AnnData.obsm` (for example
 ### 1. Set up the environment
 
 SIGMMA is published on PyPI as [`sigmma`](https://pypi.org/project/sigmma/)
-(current release: `0.1.0`). It targets:
+(current release: `0.1.1`). It targets:
 
 - **Linux x86_64**, **Python 3.11**
 - **PyTorch 2.3.1**, **torchvision 0.18.1**, **NumPy 1.x**
@@ -68,7 +68,7 @@ python -m pip install 'dgl==2.4.0+cu121' --find-links https://data.dgl.ai/wheels
 Then install SIGMMA and, from a source checkout, run the installation check:
 
 ```bash
-python -m pip install sigmma==0.1.0
+python -m pip install sigmma==0.1.1
 python -m pip check
 
 python scripts/check_install.py --device cpu
@@ -142,7 +142,7 @@ command with a local wheel installation:
 ```bash
 # Replace this path with the exact transferred DGL wheel filename.
 python -m pip install /path/to/dgl-wheel.whl
-python -m pip install sigmma==0.1.0
+python -m pip install sigmma==0.1.1
 python -m pip check
 python scripts/check_install.py --device cpu
 # Use --device cuda instead for the CUDA environment on a GPU host.

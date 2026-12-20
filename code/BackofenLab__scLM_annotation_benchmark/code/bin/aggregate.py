@@ -7,6 +7,9 @@ Reads the ``<run>.json`` files of evaluate.py and, next to each, ``<run>_pairs.c
   benchmark_metrics.csv   one row per dataset, model and test set size
   per_class_scores.csv    recall and ontology scores per true cell type and run
   confusion_pairs.csv     cells per pair of true and predicted cell type and run
+  category_flows.csv      share of cells per prediction category without and with the list of
+                          candidate cell types, for every method run in both settings
+  run_categories.csv      the category of every run whose method has one in its method.yml
 
     aggregate.py --input scores/*.json --output results
 """
@@ -18,7 +21,8 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from util.runs import setting_of  # noqa: E402
+from util.categories import category_transitions  # noqa: E402
+from util.runs import method_of, setting_of  # noqa: E402
 from util.text_embedding_similarity import TEXT_EMB_KEYS  # noqa: E402
 
 RUN = ["dataset", "model", "subset_size"]
@@ -56,6 +60,32 @@ def side_table(path, result, columns):
     return table.assign(**{key: result[key] for key in RUN})[columns]
 
 
+def category_flows(runs):
+    """Per method with both settings, dataset and test set size: the share of cells per prediction
+    category without and with the list, averaged over the true cell types."""
+    cells = {}
+    for path, result in runs:
+        table = path.with_name(path.stem + "_cells.csv")
+        if table.exists():
+            key = (result["dataset"], method_of(result["model"]), result["subset_size"])
+            cells.setdefault(key, {})[setting_of(result["model"])] = pd.read_csv(
+                table, dtype={"cell_id": str}).set_index("cell_id")
+    flows = []
+    for (dataset, method, size), settings in cells.items():
+        if len(settings) < 2:
+            continue
+        without, with_list = settings["unconstrained"], settings["constrained"]
+        if not (without.index.is_unique and with_list.index.is_unique
+                and without.index.sort_values().equals(with_list.index.sort_values())):
+            print(f"{method} on {dataset} ({size} cells): the two settings hold different cells, "
+                  "no category flows")
+            continue
+        flows.append(category_transitions(without, with_list)
+                     .rename_axis(["without_list", "with_list"]).rename("share").reset_index()
+                     .assign(dataset=dataset, method=method, subset_size=size))
+    return pd.concat(flows, ignore_index=True) if flows else None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--input", nargs="+", required=True, help="result files of evaluate.py")
@@ -63,7 +93,6 @@ def main():
     args = parser.parse_args()
 
     runs = [(Path(path), json.loads(Path(path).read_text())) for path in args.input]
-    # Per-class and pair tables list the runs by test set size, method folder, dataset and file.
     runs.sort(key=lambda run: (run[1]["subset_size"], run[1]["method"], run[1]["dataset"],
                                run[1]["prediction_file"]))
     out_dir = Path(args.output)
@@ -72,7 +101,7 @@ def main():
     rows = pd.DataFrame([metrics_row(result) for _, result in runs])
     values = [c for c in rows.columns if c not in RUN]
     rows[values] = rows[values].apply(pd.to_numeric, errors="coerce").astype(float)
-    # A run scored twice is averaged. The mean also writes a negative zero as 0.0.
+    # A run scored twice is averaged.
     metrics = rows.groupby(RUN, dropna=False)[values].mean().reset_index()
     metrics.insert(2, "mode", metrics["model"].map(setting_of))
     metrics.to_csv(out_dir / "benchmark_metrics.csv", index=False)
@@ -84,6 +113,16 @@ def main():
         tables = [table for table in tables if table is not None]
         if tables:
             pd.concat(tables, ignore_index=True).to_csv(out_dir / f"{name}.csv", index=False)
+
+    categories = pd.DataFrame(
+        [(result["model"], result["category"]) for _, result in runs if result.get("category")],
+        columns=["model", "category"]).drop_duplicates()
+    if len(categories):
+        categories.to_csv(out_dir / "run_categories.csv", index=False)
+
+    flows = category_flows(runs)
+    if flows is not None:
+        flows.to_csv(out_dir / "category_flows.csv", index=False)
 
     scored = metrics["balanced_accuracy"].notna().sum()
     print(f"{len(metrics)} runs, {scored} with metrics, written to {out_dir}")

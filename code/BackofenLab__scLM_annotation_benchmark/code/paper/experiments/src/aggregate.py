@@ -2,20 +2,33 @@
 """Collect the scored runs of the context ablation into ``results/context_ablation.csv``.
 
 One row per arm, dataset, mode, gene variant and seed, with the metrics of ``bin/evaluate.py``,
-the answer-format rates of ``parse_stats.json``, the sentence statistics of ``sentences.py`` and,
-for the cluster arms, the number of clusters among the eval cells. Prints a check of A1 at M2
-against the benchmark's balanced accuracy of gpt-oss-120b with the list.
+the shares of the prediction categories from the run's confusion pairs (``all_exact`` to
+``all_none``, averaged over true types as in ``results_lists/runs.csv``), the answer-format rates
+of ``parse_stats.json``, the sentence statistics of ``sentences.py`` and, for the cluster arms,
+the number of clusters among the eval cells. Prints a check of A1 at M2 against the benchmark's
+balanced accuracy of gpt-oss-120b with the list.
+
+Also writes ``results/repeated_runs.csv``: per arm and gene variant, the shares of cells per pair
+of prediction categories in two runs of the same cells, two runs of genes only (M1) with different
+seeds, two of genes + list (M2), and one of each. Shares are averaged over the true types of a
+dataset, then over the pairs of runs and the datasets.
 
     python src/aggregate.py
 """
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
 import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(REPO_ROOT / "bin"), str(REPO_ROOT / "paper" / "scripts")]
+from methods import _answer_shares, category_transitions, cell_categories  # noqa: E402
 
 # Metrics at the top level of the "metrics" block of evaluate.py's JSON.
 METRICS = ("balanced_accuracy", "accuracy", "agreement_score", "lin_avg_similarity",
@@ -78,6 +91,9 @@ def collect(root, cfg):
         report = block.get("summary_dict") or {}
         for name, (group, field) in REPORT_METRICS.items():
             row[name] = (report.get(group) or {}).get(field)
+        pairs = pd.read_csv(result.with_name(f"{result.stem}_pairs.csv"))
+        row.update(_answer_shares(pairs.assign(model=arm, dataset=dataset)).iloc[0]
+                   .add_prefix("all_"))
         rows.append(row)
 
     if not rows:
@@ -105,6 +121,29 @@ def collect(root, cfg):
             raise SystemExit(f"cluster merge changed the row count ({before} -> {len(frame)}); "
                              f"cluster_summary.csv has duplicate (dataset, resolution) keys")
     return frame
+
+
+def repeated_runs(root, cfg):
+    from lists import scorer
+    score = scorer(cfg)[0]
+    runs = {}
+    tree = root / cfg["studies"]["ablation"]
+    for mapped in sorted((tree / "scored").glob("*__M[12]__*/predictions_mapped.csv")):
+        arm, dataset, mode, variant, seed = mapped.parent.name.split("__")
+        runs.setdefault((arm, variant, dataset), {})[mode, seed] = (
+            cell_categories(score(mapped)[1][2]).set_index("cell_id"))
+    shares = []
+    for (arm, variant, dataset), cells in runs.items():
+        seeds = {m: sorted(s for mode, s in cells if mode == m) for m in ("M1", "M2")}
+        for a, b in (("M1", "M1"), ("M2", "M2"), ("M1", "M2")):
+            pairs = (itertools.combinations(seeds[a], 2) if a == b
+                     else itertools.product(seeds[a], seeds[b]))
+            per_pair = [category_transitions(cells[a, s], cells[b, t]) for s, t in pairs]
+            if per_pair:
+                shares.append(pd.concat(per_pair, axis=1).mean(axis=1).rename("share").reset_index()
+                              .assign(arm=arm, variant=variant, mode_a=a, mode_b=b))
+    keys = ["arm", "variant", "mode_a", "mode_b", "category_a", "category_b"]
+    return pd.concat(shares).groupby(keys, sort=False)["share"].mean().reset_index()
 
 
 def main(argv=None):
@@ -135,11 +174,16 @@ def main(argv=None):
         delta = mean - 0.554
         # The tolerance of 0.06 allows for the providers, which differ between the two runs.
         verdict = ("consistent (within provider variation)" if abs(delta) < 0.06
-                   else "OUT OF RANGE -- investigate before using any number")
+                   else "outside +/-0.06 tolerance (check provider routing or model version)")
         print(f"\nanchor check: A1/M2 balanced accuracy {mean:.3f} vs benchmark 0.554 "
               f"(delta {delta:+.3f}) -> {verdict}")
         print("  Different providers served the two runs, so this is a consistency check, not an "
               "exact reproduction.")
+
+    repeated = repeated_runs(root, cfg)
+    out = root / cfg["output"]["repeated_runs_csv"]
+    repeated.to_csv(out, index=False)
+    print(f"\n{len(repeated)} rows -> {out}")
     return 0
 
 

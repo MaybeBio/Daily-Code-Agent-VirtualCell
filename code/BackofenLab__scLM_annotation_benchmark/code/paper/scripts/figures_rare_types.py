@@ -1,13 +1,14 @@
-"""Figure 4 and Supplementary Figures S9 to S14: rare cell types.
+"""Figure 4 and Supplementary Figures S8 to S13: rare cell types.
 
 A cell type is rare below RARE_PREVALENCE_MAX of the full dataset. The test sets hold at least 20
 cells of every type, so a type's share of a test set says little about its rarity. Figure 4 shows
-balanced accuracy over the common and the rare types (A), what became of each rare type (B) and,
-for human pancreas, where the cells of the rarest types go (C). S9 shows every rare type per
-method group, S10 the answer types of the common and the rare types, and S11 to S14 where the
-cells of the rarest types go in every dataset. The inputs are the rare-type table
-(paths.RARE_TYPE_OUTCOMES, built by rare_type_table.py), the per-type scores, the confusion pairs
-and the benchmark metrics; figures.py builds the figures.
+balanced accuracy over the common and the rare types (A), what became of each rare type (B), the
+balanced accuracy of the LLMs over the common and the rare types per dataset (C) and, for human
+pancreas, where the cells of the rarest types go (D). S8 shows every rare type per method group,
+S9 the prediction categories of the common and the rare types, and S10 to S13 where the cells of
+the rarest types go in every dataset. The inputs are the rare-type table (paths.RARE_TYPE_OUTCOMES,
+built by rare_type_table.py), the per-type scores, the confusion pairs and the benchmark metrics;
+figures.py builds the figures.
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ import matplotlib.colors as mcolors
 import matplotlib.patches as mpatches
 import matplotlib.path as mpath
 import matplotlib.pyplot as plt
+import matplotlib.transforms as mtransforms
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -28,17 +30,19 @@ from methods import (DATASET_ORDER, FAMILIES, MAPPING_ROWS, OVERALL, REGIME_SHOR
                      _benchmark_pairs, _display, _group_means, categorize_model, dataset_label,
                      derive_mode, group_name, load_confusion_pairs, model_base, model_tier,
                      run_label, spread)
-from style import (FS_LEGEND, FS_POINT, FS_TITLE, RC, _harmonize, _paired_rows, _panel_letters,
-                   _save, _stacked_shares)
+from style import (FAMILY_COLORS, FS_LABEL, FS_LEGEND, FS_NAMES, FS_POINT, FS_TITLE, RC, _blank,
+                   _harmonize, _paired_rows, _panel_letters, _save, _stacked_shares)
 
 RARE_PREVALENCE_MAX = 0.01
 # The flows draw the rarest types below it, at most this many per dataset: HFRA has two, human
 # pancreas three, HIHA and Zeisel more than five.
 RARE_FLOW_MAX_TYPES = 5
-# Answers drawn per true type in a flow; the others are pooled as "other".
+# Predictions drawn per true type in a flow; the others are pooled as "other".
 FLOW_MAX_TARGETS = 6
-# An answer's name in a flow is cut to this many characters, so that it ends before the next panel.
-FLOW_LABEL_MAX = 48
+# A prediction's name in a flow is cut to this many characters.
+FLOW_LABEL_MAX = 60
+# The least and the most space between the columns of the key of S10 to S13, in font sizes.
+KEY_GAP = (1.5, 4.0)
 # The dataset of the flows in figure_rare_types.
 RARE_FLOW_EXAMPLE = "human_pancreas"
 # The closed-weight LLMs, a group within the LLM family, as recorded in CATEGORY_TIER_MEMBERS.
@@ -160,7 +164,7 @@ def _rare_dotplot(ax, rows, rare, per_class, blocks):
             if y_first is None:
                 y_first = y
             ax.text(-0.012, y, name, transform=ax.get_yaxis_transform(), ha="right",
-                    va="center", fontsize=FS_POINT, fontweight="bold", clip_on=False)
+                    va="center", fontsize=FS_NAMES, fontweight="bold", clip_on=False)
             y -= 0.80
             continue
         ypos[(kind, name)] = y
@@ -168,7 +172,7 @@ def _rare_dotplot(ax, rows, rare, per_class, blocks):
         # The Cell Ontology name with the share, wrapped at 52 characters.
         label = textwrap.fill(f"{names[(kind, name)]} ({pv})", width=52)
         ax.text(-0.012, y, label, transform=ax.get_yaxis_transform(), ha="right", va="center",
-                fontsize=FS_POINT, linespacing=1.2, clip_on=False)
+                fontsize=FS_NAMES, linespacing=1.2, clip_on=False)
         y -= 1.0
     for (ds, t), yy in ypos.items():
         for xi, block in enumerate(blocks):
@@ -186,7 +190,7 @@ def _rare_dotplot(ax, rows, rare, per_class, blocks):
     ax.set_xlim(-0.6, len(blocks) - 0.4)
     ax.set_ylim(y + 0.5, y_first + 0.45)
     ax.set_xticks(range(len(blocks)))
-    ax.set_xticklabels([BLOCK_LABEL[b] for b in blocks], fontsize=FS_POINT, rotation=30,
+    ax.set_xticklabels([BLOCK_LABEL[b] for b in blocks], fontsize=FS_NAMES, rotation=30,
                        ha="right", rotation_mode="anchor")
     ax.set_yticks([])
     ax.tick_params(axis="x", length=0, pad=2)
@@ -196,7 +200,7 @@ def _rare_dotplot(ax, rows, rare, per_class, blocks):
 
 
 def figure_rare_full(df, out_path, dpi):
-    """Supplementary Figure S9: every cell type below RARE_PREVALENCE_MAX per method group, sized
+    """Supplementary Figure S8: every cell type below RARE_PREVALENCE_MAX per method group, sized
     to print at the full text width with its caption within the text height."""
     rare = load_rare_outcomes()
     per_class = load_per_class_scores()
@@ -222,8 +226,8 @@ def figure_rare_full(df, out_path, dpi):
         # Inside the key axes, aligned with the column of markers.
         cax = ax_key.inset_axes([0.185, 0.30, 0.065, 0.32])
         cb = fig.colorbar(cm.ScalarMappable(norm=norm, cmap=plt.get_cmap("viridis")), cax=cax)
-        cb.set_label("Lin similarity to the true label", fontsize=FS_POINT)
-        cb.ax.tick_params(labelsize=FS_LEGEND)
+        cb.set_label("Lin similarity to the true cell type", fontsize=FS_NAMES)
+        cb.ax.tick_params(labelsize=FS_NAMES)
         handles = [plt.Line2D([0], [0], linestyle="none", marker="o", mfc="0.62", mec="0.25",
                               ms=np.sqrt(s_min + s_span * v) / 1.7, label=f"recall {v:g}")
                    for v in (0.0, 0.5, 1.0)]
@@ -234,15 +238,15 @@ def figure_rare_full(df, out_path, dpi):
                                    ms=4.2, mew=0.9)))
         labels = [h.get_label() for h in handles[:3]] + ["never named"]
         ax_key.legend(handles=handles, labels=labels, loc="upper left", frameon=False,
-                      fontsize=FS_LEGEND, labelspacing=1.0, handletextpad=0.6,
+                      fontsize=FS_NAMES, labelspacing=1.0, handletextpad=0.6,
                       borderaxespad=0.0, alignment="left",
                       handler_map={tuple: HandlerTuple(ndivide=1, pad=0.0)})
         return _save(fig, out_path, dpi)
 
 
 def figure_rare_answer_types(df, out_path, dpi):
-    """Supplementary Figure S10: the answer types of the cells of the common (A) and of the rare (B)
-    cell types, in RARITY_ROWS, averaged within each dataset first."""
+    """Supplementary Figure S9: the prediction categories of the cells of the common (A) and of the
+    rare (B) cell types, in RARITY_ROWS, averaged within each dataset first."""
     rare = load_rare_outcomes()
     pairs = _benchmark_pairs(df)
     prevalence = _prevalence(rare)
@@ -308,8 +312,8 @@ def _flow_types(pairs, prevalence, dataset, model):
 
 
 def _flows(pairs, model, rare):
-    """The ribbons ``(true type, answer, cells)`` of one run for the ``rare`` types, and the
-    answers ordered by the mean position of their true types, which limits crossings."""
+    """The ribbons ``(true type, prediction, cells)`` of one run for the ``rare`` types, and the
+    predictions ordered by the mean position of their true types, which limits crossings."""
     m = pairs[(pairs["model"] == model) & (pairs["true_label"].isin(rare))]
     flows = []
     for true_label, grp in m.groupby("true_label"):
@@ -327,16 +331,15 @@ def _flows(pairs, model, rare):
 
 
 def _sankey(ax, flows, left_order, right_order, colors, show_left_labels=True, label_pad=0.05,
-            right_margin=1.9):
-    """A two-column alluvial plot of ``flows``, ``[(true type, answer, cells)]``.
+            right_margin=1.9, label_size=7):
+    """A two-column alluvial plot of ``flows``, ``[(true type, prediction, cells)]``.
 
     Node heights are proportional to cells and ribbons are cubic Bezier curves. A ribbon to the
-    true type itself is opaque with a dark edge; an answer node is dark when the answer is one of
-    the true types on the left and light otherwise. The answers' names start at ``1 + label_pad``
-    in axes width and are not clipped, so ``right_margin``, the right x limit, leaves them their
-    room.
+    true type itself is opaque with a dark edge; a prediction's node is dark when the prediction
+    is one of the true types on the left and light otherwise. The predictions' names start at
+    ``1 + label_pad`` in axes width and are not clipped, so ``right_margin``, the right x limit,
+    leaves them their room.
     """
-    label_size = 7
     total = sum(v for _s, _t, v in flows)
     gap = 0.02 * total
 
@@ -382,8 +385,8 @@ def _sankey(ax, flows, left_order, right_order, colors, show_left_labels=True, l
         ax.add_patch(mpatches.Rectangle((-0.035, a), 0.03, b - a, color=colors[key], zorder=4))
         if show_left_labels:
             ax.text(-label_pad, (a + b) / 2, key, ha="right", va="center", fontsize=label_size)
-    # The names of small neighbouring answers would overlap: each goes as close to its node as one
-    # line of text between names allows, joined to it by a line where it had to move.
+    # The names of small neighbouring predictions would overlap: each goes as close to its node as
+    # one line of text between names allows, joined to it by a line where it had to move.
     points_high = ax.get_position().height * ax.figure.get_figheight() * 72
     centres = [(a + b) / 2 for a, b in (rpos[k] for k in right_order)]
     label_y = spread(centres, 1.15 * label_size * 1.04 / points_high)
@@ -405,37 +408,52 @@ def _sankey(ax, flows, left_order, right_order, colors, show_left_labels=True, l
     ax.axis("off")
 
 
-def _flow_key(ax, rare, colors, counts, label_size, notes, rows=None, ncol=None):
-    """The ribbon encoding and the cells per rare type beneath a grid of flows.
+def _flow_entries(rare, colors, counts):
+    """The key of the flows: the two kinds of ribbon, then each of the ``rare`` types with its
+    cells."""
+    styles = [mpatches.Patch(facecolor="0.55", edgecolor="0.15", linewidth=0.6, alpha=0.85,
+                             label="prediction matches the true cell type"),
+              mpatches.Patch(facecolor="0.55", edgecolor="none", alpha=0.38,
+                             label="prediction differs")]
+    types = [mpatches.Patch(facecolor=colors[t], edgecolor="none",
+                            label=f"{t} (n = {int(counts[t])})") for t in rare]
+    return styles, types
 
-    ``notes`` adds two lines on the ribbon width and on the answers drawn. With ``rows`` the
-    entries are packed into that many centred rows; otherwise ``ncol`` columns span the axes.
-    """
-    handles = [
-        mpatches.Patch(facecolor="0.55", edgecolor="0.15", linewidth=0.6, alpha=0.85,
-                       label="prediction matches the true type"),
-        mpatches.Patch(facecolor="0.55", edgecolor="none", alpha=0.38,
-                       label="prediction differs"),
-    ]
-    if notes:
-        handles += [
-            plt.Line2D([], [], linestyle="none", marker="", label="ribbon width: number of cells"),
-            plt.Line2D([], [], linestyle="none", marker="",
-                       label=f"top {FLOW_MAX_TARGETS} predictions per type;\n"
-                             f"remainder pooled as \"other\""),
-        ]
-    for t in rare:
-        handles.append(mpatches.Patch(facecolor=colors[t], edgecolor="none",
-                                      label=f"{t} (n = {int(counts[t])})"))
-    if rows:
-        ncol = -(-len(handles) // rows)
-    kw = dict(handles=handles, frameon=False, fontsize=label_size, ncol=ncol,
-              labelspacing=0.6, handlelength=1.6, handletextpad=0.7, alignment="left")
-    if rows:
-        ax.legend(loc="upper center", borderaxespad=0.0, columnspacing=2.5, **kw)
-    else:
-        ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.0, 1.0, 1.0), mode="expand",
-                  borderaxespad=0.0, columnspacing=1.2, **kw)
+
+def _flow_title(ax, model, fontsize, offset):
+    """The run's name centred over its diagram, which spans x = 0 to 1, ``offset`` points above
+    the axes."""
+    ax.annotate(_run_label(model), xy=(0.5, 1.0), xytext=(0, offset), textcoords="offset points",
+                xycoords=mtransforms.blended_transform_factory(ax.transData, ax.transAxes),
+                ha="center", va="bottom", fontsize=fontsize)
+
+
+def _spread_key(fig, key_ax, diagrams, styles, types, label_size):
+    """The key under the ``diagrams`` in the fewest rows that fit their drawn width, the ribbon
+    styles in columns of their own before the rare types. The columns spread over that width up
+    to KEY_GAP[1] font sizes apart. The key hangs from the top of ``key_ax``, which is removed so
+    that the saved figure ends right below the key."""
+    renderer = fig.canvas.get_renderer()
+    drawn = mtransforms.Bbox.union([ax.get_tightbbox(renderer) for ax in diagrams])
+    span = drawn.transformed(fig.transFigure.inverted())
+    top = key_ax.get_position().y1
+    key_ax.remove()
+    blank = _blank()
+    for rows in range(1, max(len(styles), len(types)) + 1):
+        columns = [part[i:i + rows] for part in (styles, types) for i in range(0, len(part), rows)]
+        handles = [h for column in columns for h in column + [blank] * (rows - len(column))]
+        kw = dict(handles=handles, ncol=len(columns), loc="upper center", frameon=False,
+                  fontsize=label_size, labelspacing=0.6, handlelength=1.6, handletextpad=0.7,
+                  borderpad=0.0, borderaxespad=0.0, bbox_to_anchor=(span.x0, top, span.width, 0.0),
+                  bbox_transform=fig.transFigure)
+        key = fig.legend(columnspacing=KEY_GAP[0], **kw)
+        spare = drawn.width - key.get_window_extent(renderer).width
+        key.remove()
+        if spare >= 0:
+            break
+    assert spare >= 0, "the key does not fit under the diagrams"
+    em = label_size * fig.dpi / 72
+    fig.legend(columnspacing=min(KEY_GAP[1], KEY_GAP[0] + spare / em / (len(columns) - 1)), **kw)
 
 
 def _align_left(fig, gridspec, ax, reference):
@@ -449,34 +467,73 @@ def _align_left(fig, gridspec, ax, reference):
     gridspec.update(left=gridspec.left + shift)
 
 
+def _llm_levels(rare):
+    """Balanced accuracy of the LLMs over the common and over the rare cell types of each dataset
+    in both settings, the mean recall over the types of a run averaged over the LLMs, and per
+    dataset the number of rare and of all cell types."""
+    llm = rare[(rare["method"] + "_" + rare["mode"]).map(categorize_model) == "LLM"]
+    llm = llm.assign(is_rare=llm["orig_prevalence"] < RARE_PREVALENCE_MAX)
+    levels = (llm.groupby(["dataset", "is_rare", "method", "mode"])["recall"].mean()
+              .unstack("mode").groupby(["dataset", "is_rare"]).mean())
+    types = rare.drop_duplicates(["dataset", "k"])
+    counts = ((types["orig_prevalence"] < RARE_PREVALENCE_MAX).groupby(types["dataset"])
+              .agg(["sum", "size"]))
+    return levels, counts
+
+
+def _llm_level_panels(fig, grid, levels, counts):
+    """One panel per dataset, a line from U to C for the common (open) and for the rare (filled)
+    cell types. Returns the axes."""
+    colour = FAMILY_COLORS["LLM"]
+    axes = []
+    for i, dataset in enumerate(d for d in DATASET_ORDER if d in counts.index):
+        ax = fig.add_subplot(grid[0, i], sharey=axes[0] if axes else None)
+        for is_rare, face in ((False, "white"), (True, colour)):
+            u, c = levels.loc[(dataset, is_rare), ["unconstrained", "constrained"]]
+            ax.plot([0, 1], [u, c], color=colour, linewidth=1.4, marker="o", markersize=7,
+                    markerfacecolor=face, markeredgecolor=colour, markeredgewidth=1.2, zorder=3)
+        ax.set_xticks([0, 1])
+        ax.set_xticklabels(["U", "C"], fontweight="bold")
+        ax.set_xlim(-0.35, 1.35)
+        ax.set_title(f"{dataset_label(dataset)}, {counts.loc[dataset, 'sum']} of "
+                     f"{counts.loc[dataset, 'size']} rare", fontsize=FS_LABEL)
+        ax.grid(axis="y", linestyle=":", alpha=0.5)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        if i:
+            ax.tick_params(labelleft=False)
+        axes.append(ax)
+    axes[0].set_ylim(0, 1)
+    axes[0].set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    axes[0].set_ylabel("Balanced accuracy\n(11 LLMs)")
+    return axes
+
+
 def figure_rare_types(df, out_path, dpi):
     """Figure 4: balanced accuracy over the common and over the rare cell types (A) and the
-    outcomes of the rare types (B) in RARITY_ROWS, and where the cells of the rare types of human
-    pancreas go in the runs of select_flow_models (C)."""
+    outcomes of the rare cell types (B) in RARITY_ROWS, the balanced accuracy of the LLMs over the
+    common and the rare cell types per dataset (C), and where the cells of the rare cell types of
+    human pancreas go in the runs of select_flow_models (D)."""
     rare = load_rare_outcomes()
     conf = load_confusion_pairs()
-    flow_models = select_flow_models(df)
     rates = _group_means(_rarity_rates(rare), RARITY_ROWS)
+    levels, counts = _llm_levels(rare)
 
     with plt.rc_context(RC):
-        # At the output dpi, since _align_left measures text and the text widths depend on it.
-        fig = plt.figure(figsize=(13.4, 9.4), dpi=dpi)
-        # A and B share their rows, so B carries no row names. A's left edge is aligned with C's
-        # at the end, so ``left`` here is only a start. The flows get the full width; ``wspace``
-        # leaves room for the answers' names, which _sankey draws outside its axes.
-        top = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.0, 0.30], wspace=0.10,
-                               left=0.16, right=0.985, top=0.985, bottom=0.64)
+        fig = plt.figure(figsize=(12.2, 12.1))
+        # A and B share their rows, so B carries no row names. The left edges of A and C are
+        # aligned with D's at the end, so ``left`` here is only a start.
+        top = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.0, 0.32], wspace=0.10,
+                               left=0.17, right=0.985, top=0.985, bottom=0.737)
+        middle = fig.add_gridspec(1, 4, wspace=0.18, left=0.17, right=0.985, top=0.649,
+                                  bottom=0.536)
+        bottom = fig.add_gridspec(3, 2, height_ratios=[1.0, 1.0, 0.16], width_ratios=[1.12, 1.0],
+                                  wspace=0.06, hspace=0.42, left=0.05, right=0.985, top=0.44,
+                                  bottom=0.0)
         ax_a = fig.add_subplot(top[0, 0])
         ax_b = fig.add_subplot(top[0, 1], sharey=ax_a)
         ax_bkey = fig.add_subplot(top[0, 2])
         ax_bkey.axis("off")
-        bottom = fig.add_gridspec(2, 4, height_ratios=[1.0, 0.11],
-                                  width_ratios=[1.16, 1.0, 1.0, 1.0], wspace=0.30, hspace=0.12,
-                                  left=0.05, right=0.985, top=0.53, bottom=0.0)
-        ax_c = [fig.add_subplot(bottom[0, i]) for i in range(4)]
-        ax_ckey = fig.add_subplot(bottom[1, :])
-        ax_ckey.axis("off")
-
         _paired_rows(ax_a, rates, RARITY_ROWS, "common", "rare")
         ax_a.set_xlim(0, 0.8)
         ax_a.set_xticks(np.arange(0, 0.81, 0.2))
@@ -486,58 +543,76 @@ def figure_rare_types(df, out_path, dpi):
                        markeredgecolor="0.3", markersize=7, label="common (≥ 1%)"),
             plt.Line2D([], [], linestyle="none", marker="o", color="0.3", markersize=7,
                        label="rare (< 1%)")],
-            loc="upper right", frameon=False, fontsize=FS_LEGEND, borderaxespad=0, borderpad=0)
-
+            loc="upper right", frameon=False, fontsize=FS_NAMES, borderaxespad=0, borderpad=0)
         _outcome_bars(ax_b, rates, np.arange(len(RARITY_ROWS))[::-1])
         ax_b.tick_params(labelleft=False)
         ax_b.set_xlabel("Share of rare cell types")
         ax_bkey.legend(handles=ax_b.get_legend_handles_labels()[0], loc="center left",
-                       frameon=False, fontsize=FS_LEGEND, borderaxespad=0, borderpad=0,
+                       frameon=False, fontsize=FS_NAMES, borderaxespad=0, borderpad=0,
                        handlelength=1.6, labelspacing=0.9)
         for ax in (ax_a, ax_b):
-            _harmonize(ax, text_size=FS_POINT)
+            _harmonize(ax, text_size=FS_NAMES)
 
-        # The constrained runs of the three methods, with the unconstrained run of the LLM before
-        # its constrained one.
-        c_models = [flow_models[0][0], flow_models[0][1], flow_models[1][2], flow_models[0][2]]
+        axes_c = _llm_level_panels(fig, middle, levels, counts)
+
+        # SCSA and C2S-Scale 2B with the list on top, the LLM without and with it beneath.
+        flow_models = select_flow_models(df)
+        d_models = [flow_models[0][0], flow_models[0][1], flow_models[1][2], flow_models[0][2]]
+        axes_d = [fig.add_subplot(bottom[r, c]) for r in range(2) for c in range(2)]
+        ax_dkey = fig.add_subplot(bottom[2, :])
+        ax_dkey.axis("off")
         pairs = conf[conf["dataset"] == RARE_FLOW_EXAMPLE]
-        rare_types, colors, counts = _flow_types(pairs, _prevalence(rare), RARE_FLOW_EXAMPLE,
-                                                 c_models[0])
-        for i, (ax, model) in enumerate(zip(ax_c, c_models)):
+        rare_types, colors, cells = _flow_types(pairs, _prevalence(rare), RARE_FLOW_EXAMPLE,
+                                                d_models[0])
+        for i, (ax, model) in enumerate(zip(axes_d, d_models)):
             flows, right = _flows(pairs, model, rare_types)
-            # A wider right margin than in the supplementary flows, for the longest answer.
-            _sankey(ax, flows, rare_types, right, colors, show_left_labels=(i == 0),
-                    label_pad=0.11, right_margin=2.9)
-            ax.set_title(_run_label(model), fontsize=FS_POINT)
-        _flow_key(ax_ckey, rare_types, colors, counts, label_size=FS_LEGEND, notes=False, ncol=5)
-        _align_left(fig, top, ax_a, ax_c[0])
-        _panel_letters(fig, [(ax_a, "A"), (ax_b, "B"), (ax_c[0], "C")])
+            _sankey(ax, flows, rare_types, right, colors, show_left_labels=(i % 2 == 0),
+                    label_pad=0.09, right_margin=2.35, label_size=10)
+        styles, types = _flow_entries(rare_types[::-1], colors, cells)
+        ax_dkey.legend(handles=styles + types, loc="upper left",
+                       bbox_to_anchor=(0.0, 0.0, 1.0, 1.0), mode="expand", ncol=5, frameon=False,
+                       fontsize=10, labelspacing=0.6, handlelength=1.6, handletextpad=0.7,
+                       alignment="left", borderaxespad=0.0, columnspacing=1.2)
+        for ax, model in zip(axes_d, d_models):
+            _flow_title(ax, model, 11, 16)
+        # The right column midway between the names of the left column and the right edge.
+        for ax in axes_d[1::2]:
+            ax.set_position(ax.get_position().translated(0.26 / fig.get_figwidth(), 0))
+        _align_left(fig, top, ax_a, axes_d[0])
+        _align_left(fig, middle, axes_c[0], axes_d[0])
+        _panel_letters(fig, [(ax_a, "A"), (ax_b, "B"), (axes_c[0], "C"), (axes_d[0], "D")])
         return _save(fig, out_path, dpi)
 
 
 def figure_rare_flows(df, out_path, dpi, dataset):
-    """Supplementary Figures S11 to S14: where the cells of the rarest types of ``dataset`` go, one
-    flow per run of select_flow_models, the constrained runs on top, with a key of the encoding and
-    of the cells per type."""
+    """Supplementary Figures S10 to S13: where the cells of the rarest cell types of ``dataset`` go,
+    one flow per run of select_flow_models, the constrained runs on top, with a key of the ribbons
+    and of the cells per cell type."""
     models = select_flow_models(df)
     conf = load_confusion_pairs()
     pairs = conf[conf["dataset"] == dataset]
     rare, colors, counts = _flow_types(pairs, _prevalence(load_rare_outcomes()), dataset,
                                        models[0][0])
     n_rows, n_cols = len(models), len(models[0])
-    panel_height, key_height = 0.62 * len(rare) + 2.4, 1.1
+    panel_height, key_height = 0.7 * len(rare) + 2.8, 1.15
     with plt.rc_context(RC):
-        fig = plt.figure(figsize=(6.2 * n_cols, panel_height * n_rows + key_height))
+        # The first column also holds the names of the rare cell types.
+        fig = plt.figure(figsize=(4.6 * (n_cols - 1 + 1.3), panel_height * n_rows + key_height))
         grid = fig.add_gridspec(n_rows + 1, n_cols,
-                                height_ratios=[panel_height] * n_rows + [key_height])
+                                height_ratios=[panel_height] * n_rows + [key_height],
+                                width_ratios=[1.3] + [1.0] * (n_cols - 1), wspace=0.12, hspace=0.3)
         key_ax = fig.add_subplot(grid[n_rows, :])
         key_ax.axis("off")
-        _flow_key(key_ax, rare, colors, counts, label_size=8, notes=True, rows=2)
+        diagrams = []
         for r, row in enumerate(models):
             for c, model in enumerate(row):
                 ax = fig.add_subplot(grid[r, c])
                 flows, right = _flows(pairs, model, rare)
                 # The true types are the same in every panel, so only the first column names them.
-                _sankey(ax, flows, rare, right, colors, show_left_labels=(c == 0))
-                ax.set_title(_run_label(model), fontsize=10)
+                _sankey(ax, flows, rare, right, colors, show_left_labels=(c == 0), label_pad=0.08,
+                        right_margin=3.8, label_size=11)
+                _flow_title(ax, model, 12, 18)
+                diagrams.append(ax)
+        styles, types = _flow_entries(rare[::-1], colors, counts)
+        _spread_key(fig, key_ax, diagrams, styles, types, 11)
         return _save(fig, out_path, dpi)

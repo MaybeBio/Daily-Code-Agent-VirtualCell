@@ -10,6 +10,7 @@ import torch.nn.functional as F
 from ...core.base import BaseHead
 from ...core.registry import register_head
 from ...core.types import CellBatch
+from ._norm import CellStandardize
 
 
 @register_head("cell_type")
@@ -26,8 +27,9 @@ class CellTypeHead(BaseHead):
         class_weights: Optional[list] = None,
     ):
         super().__init__(d_model, loss_weight)
+        # normalize across cells, not within a cell (see _norm.py)
         self.net = nn.Sequential(
-            nn.LayerNorm(d_model), nn.Dropout(dropout), nn.Linear(d_model, n_classes)
+            CellStandardize(d_model), nn.Dropout(dropout), nn.Linear(d_model, n_classes)
         )
         self.label_smoothing = label_smoothing
         self.register_buffer(
@@ -47,10 +49,16 @@ class CellTypeHead(BaseHead):
         target = batch.targets.get("cell_type")
         if target is None:
             return None, out
+        # labels unseen in training are encoded as -100; a batch can consist
+        # entirely of them (a held-out donor), and cross-entropy over zero
+        # cells is NaN -- score only cells with a known label
+        known = target >= 0
+        if not known.any():
+            return None, out
         loss = F.cross_entropy(
-            logits, target, weight=self.class_weights,
+            logits[known], target[known], weight=self.class_weights,
             label_smoothing=self.label_smoothing,
         )
         with torch.no_grad():
-            out["accuracy"] = (logits.argmax(-1) == target).float().mean()
+            out["accuracy"] = (logits[known].argmax(-1) == target[known]).float().mean()
         return loss, out

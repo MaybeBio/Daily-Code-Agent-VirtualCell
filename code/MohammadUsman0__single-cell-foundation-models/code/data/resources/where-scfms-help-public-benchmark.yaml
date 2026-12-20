@@ -1,0 +1,30 @@
+id: where-scfms-help-public-benchmark
+kind: resource
+type: benchmark
+title: 'Where single-cell foundation models help: a public-data benchmark of annotation, in silico perturbation
+  and gene regulatory inference'
+year: 2026
+venue: bioRxiv
+tags:
+- foundation-model
+- perturbation
+key: Pre-registered benchmark of ten foundation models against task-matched baselines on annotation, in-silico
+  perturbation and GRN inference across public Perturb-seq, organoid, cortex and tumour data.
+links:
+  preprint: https://doi.org/10.64898/2026.11.03.763968
+evaluates:
+- scgpt
+- geneformer
+- geneformer-v2
+- nicheformer
+- scfoundation
+- cellgemma
+findings: Foundation models helped most for cross-species label transfer; within a species their embeddings
+  rarely beat simple baselines.
+citation: 'Cupaioli, Francesca and Ivan Merelli. "Where single-cell foundation models help: a public-data
+  benchmark of annotation, in silico perturbation and gene regulatory inference." bioRxiv (2026).'
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.11.03.763968
+review_basis: abstract
+reviewed: false

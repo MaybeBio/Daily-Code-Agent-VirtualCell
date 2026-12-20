@@ -64,3 +64,27 @@ def test_training_masks_change_per_epoch_but_eval_masks_do_not(datamodule):
         assert np.array_equal(a_tr, tr[0]["mask_positions"])     # reproducible
     finally:
         tr.set_epoch(0); te.set_epoch(0)
+
+
+def test_unmasked_view_hides_nothing_and_leaves_training_masks_alone(datamodule):
+    tr = datamodule.datasets["train"]
+    assert tr.mask_ratio > 0
+    b = next(iter(datamodule.loader("train", shuffle=False, masked=False)))
+    assert not b.mask_positions.any()
+    assert tr.mask_ratio > 0                       # the original is untouched
+    assert next(iter(datamodule.loader("train", shuffle=False))).mask_positions.any()
+
+
+def test_embeddings_for_evaluation_are_computed_on_unmasked_cells(datamodule):
+    import torch
+    from src.models import build_model
+    from src.runners.pretrain import embed_split
+    cfg = {"d_model": 32, "stem": {"name": "expression", "n_genes": "AUTO", "n_value_bins": "AUTO"},
+           "backbone": {"name": "set_transformer", "n_layers": 1, "n_heads": 2}, "heads": {}}
+    torch.manual_seed(0)
+    m = build_model(cfg, n_genes=datamodule.vocab_size, n_value_bins=datamodule.n_value_bins).eval()
+    out = embed_split(m, datamodule, "test", torch.device("cpu"))
+    b = next(iter(datamodule.loader("test", shuffle=False, masked=False)))
+    with torch.no_grad():
+        ref = m.encode(b).numpy()
+    assert np.allclose(out["Z"][: len(ref)], ref, atol=1e-5)

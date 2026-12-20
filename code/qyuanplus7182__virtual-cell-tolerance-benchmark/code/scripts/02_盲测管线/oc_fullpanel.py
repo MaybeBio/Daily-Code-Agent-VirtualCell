@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 # --- portable path configuration (2026-12-12) ---
+import os
 # Workstation absolute paths were parameterized; set these env vars
 # to re-run against local originals. Defaults are neutral placeholders.
-import os
 LOCAL_RUNTIME = os.environ.get("VCTB_LOCAL_RUNTIME", "./local_runtime")
 
 """测试 OrbitCell top_k=1324 全面板: 若接受则拿到完整基因级delta向量。"""

@@ -72,6 +72,19 @@ class CellDataset(Dataset):
     def __len__(self) -> int:
         return self.normalized.shape[0]
 
+    def unmasked(self) -> "CellDataset":
+        """A view of this dataset with no masking, for computing embeddings.
+
+        Masking is a training corruption.  An embedding used for evaluation
+        must be computed from the cell as measured, otherwise every score is
+        measured on cells with ``mask_ratio`` of their values hidden.
+        """
+        import copy
+
+        view = copy.copy(self)
+        view.mask_ratio = 0.0
+        return view
+
     def set_epoch(self, epoch: int) -> None:
         """Advance the masking stream (training split only).
 
@@ -339,11 +352,15 @@ class SingleCellDataModule:
     def n_value_bins(self) -> int:
         return max(2, int(self.tokenizer.n_value_bins))
 
-    def loader(self, split: str, shuffle: Optional[bool] = None) -> DataLoader:
+    def loader(self, split: str, shuffle: Optional[bool] = None,
+               masked: bool = True) -> DataLoader:
+        """DataLoader for a split.  ``masked=False`` yields uncorrupted cells
+        (use it whenever embeddings are computed for evaluation)."""
         if split not in self.datasets:
             raise KeyError(f"no split '{split}'; have {list(self.datasets)}")
+        ds = self.datasets[split] if masked else self.datasets[split].unmasked()
         return DataLoader(
-            self.datasets[split],
+            ds,
             batch_size=self.batch_size,
             shuffle=(split == "train") if shuffle is None else shuffle,
             num_workers=self.num_workers,

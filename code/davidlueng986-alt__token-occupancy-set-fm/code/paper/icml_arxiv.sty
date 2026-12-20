@@ -1,0 +1,70 @@
+% Clean ICML-compatible two-column style for double-blind review & arXiv submission
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{icml_arxiv}[2026/12/18 ICML-compatible arXiv two-column style]
+
+\RequirePackage[letterpaper,top=0.85in,bottom=0.85in,left=0.72in,right=0.72in,columnsep=0.25in]{geometry}
+\RequirePackage{times}
+\RequirePackage{microtype}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{amsmath,amssymb,amsthm,mathtools}
+\RequirePackage{algorithm}
+\RequirePackage{algorithmic}
+\RequirePackage{xcolor}
+\RequirePackage{enumitem}
+\RequirePackage[round,authoryear]{natbib}
+\RequirePackage[colorlinks=true,citecolor=blue!55!black,linkcolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\RequirePackage{fancyhdr}
+\RequirePackage{placeins}
+\emergencystretch=1.5em
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.82}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\dblfloatpagefraction}{0.82}
+\setcounter{topnumber}{4}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{6}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\footnotesize\textit{Short-Step Token-Occupancy De-Quantization for Autoregressive Set Foundation Models}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% Tighter section spacing matching ICML
+\RequirePackage{titlesec}
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 1pt minus 1pt}{3pt plus 1pt minus 1pt}
+\titlespacing*{\paragraph}{0pt}{4pt plus 1pt minus 1pt}{6pt}
+
+\renewcommand{\arraystretch}{0.95}
+\newcommand{\icmltitle}[1]{%
+  \twocolumn[{%
+    \begin{center}
+      \rule{\textwidth}{1.5pt}\\[0.38em]
+      {\Large\bfseries #1\par}
+      \vspace{0.38em}
+      \rule{\textwidth}{0.75pt}\\[0.5em]
+      {\normalsize\bfseries Anonymous Authors}\\[0.15em]
+      {\small Anonymous Institution \quad\textbar\quad \texttt{anonymous@example.com}}\\[0.45em]
+    \end{center}
+  }]%
+}

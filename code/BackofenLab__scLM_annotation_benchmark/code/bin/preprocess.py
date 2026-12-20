@@ -54,6 +54,24 @@ def load_config(config_path: Path | None) -> dict:
     logger.info(f"Loaded configuration from {config_path}")
     return config or {}
 
+
+def _optional_int_or_float(text: str) -> int | float | None:
+    """Parse an int or float CLI flag, or None when given 'none' or 'null'."""
+    if str(text).strip().lower() in ("none", "null"):
+        return None
+    try:
+        return int(text)
+    except ValueError:
+        return float(text)
+
+
+def _optional_float(text: str) -> float | None:
+    """Parse a float CLI flag, or None when given 'none' or 'null'."""
+    if str(text).strip().lower() in ("none", "null"):
+        return None
+    return float(text)
+
+
 def preprocess_adata(
     adata: AnnData,
     *,
@@ -61,22 +79,17 @@ def preprocess_adata(
     ensembl_col: str | None = None,
     gene_names_col: str | None = None,
     species: str = "hsapiens",
-    nmads_main: int = 5,
-    nmads_mt: int = 3,
-    pct_counts_mt_threshold: float = 8.0,
+    nmads_main: int | float = 5,
+    nmads_mt: int | float | None = 3,
+    pct_counts_mt_threshold: float | None = 8.0,
     percent_top: list[int] | None = None,
     min_cells: int = 10,
     min_genes: int = 200,
     summary_path: str | Path | None = None,
     qc_plots_path: str | Path | None = None,
 ) -> AnnData:
-    """Preprocess adata and return the result.
-
-    The steps are: raw counts into X and layers["counts"] (adata.raw and the other layers are
-    dropped), removal of QC outliers (pp_quality_control), cell and gene filtering, normalization
-    and log1p, removal of genes with non-finite values and Ensembl IDs as var_names. A text
-    summary goes to summary_path and the QC plots next to qc_plots_path, if given.
-    """
+    """Preprocess adata with the steps of the module docstring and return the result. A text
+    summary goes to summary_path and the QC plots next to qc_plots_path, if given."""
     logger.info("Starting preprocessing pipeline.")
     logger.info(f"Input shape: {adata.n_obs} cells × {adata.n_vars} genes")
 
@@ -85,7 +98,6 @@ def preprocess_adata(
     initial_genes = adata.n_vars
 
     qc_plots_dir = Path(qc_plots_path).parent if qc_plots_path else None
-    # File name prefix of the QC plots, e.g. "HIHA_pp_qc_plots".
     qc_plots_prefix = Path(qc_plots_path).stem if qc_plots_path else None
 
     # Later steps read the gene symbols from adata.var["gene_names"].
@@ -98,7 +110,6 @@ def preprocess_adata(
     ensure_raw_counts_layer(adata, raw_layer_key=count_layer_key, raise_on_missing=True)
     logger.info("Raw counts set in adata.X and adata.layers['counts']")
 
-    # adata.raw and all layers except "counts" are not needed and take memory.
     if adata.raw is not None:
         logger.info("Removing adata.raw to free memory (counts already extracted)")
         adata.raw = None
@@ -303,15 +314,15 @@ Examples:
     )
     parser.add_argument(
         "--nmads_mt",
-        type=int,
+        type=_optional_int_or_float,
         default=3,
-        help="Number of MADs for mitochondrial outlier detection (default: 3)",
+        help="Number of MADs for mitochondrial outlier detection, or 'null' to disable (default: 3)",
     )
     parser.add_argument(
         "--pct_counts_mt_threshold",
-        type=float,
+        type=_optional_float,
         default=8.0,
-        help="Absolute threshold for %% mitochondrial counts (default: 8.0)",
+        help="Absolute threshold for %% mitochondrial counts, or 'null' to disable (default: 8.0)",
     )
     parser.add_argument(
         "--percent_top",
@@ -341,7 +352,7 @@ Examples:
 
     # Values in the config's 'preprocessing' section take precedence over the command line.
     if "preprocessing" in config:
-        prep_config = config["preprocessing"]
+        prep_config = config["preprocessing"] or {}
         count_layer_key = prep_config.get("count_layer_key", args.count_layer_key)
         ensembl_col = prep_config.get("ensembl_col", args.ensembl_col)
         gene_names_col = prep_config.get("gene_names_col", args.gene_names_col)
@@ -377,7 +388,6 @@ Examples:
     if summary_path is None:
         summary_path = args.output.parent / f"{args.output.stem}_summary.txt"
 
-    # Base name of the QC plot files.
     output_filename = args.output.stem
     if output_filename.endswith('.h5ad'):
         output_filename = output_filename[:-5]

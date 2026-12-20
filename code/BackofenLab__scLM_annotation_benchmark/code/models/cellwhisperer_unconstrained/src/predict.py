@@ -80,7 +80,6 @@ if ANNOTATION_KEY not in adata.obs.columns:
 batch_size = 32 if device.type == "mps" else 128 if device.type == "cuda" else 16
 print(f"Using batch size: {batch_size}")
 
-# Candidate cell types, one name per line
 print(f"Loading cell types from {CELL_TYPES_FILE}...")
 if not CELL_TYPES_FILE.exists():
     raise FileNotFoundError(f"Cell types file not found: {CELL_TYPES_FILE}")

@@ -3,7 +3,7 @@
 The model (jo-mengr/mmcontext-pubmedbert-gs10k from the Hugging Face Hub) embeds each cell from
 its gs10k initial embedding and every candidate label in a shared space, and each cell gets the
 most similar label. The candidates are the labels in obs[--annotation_key], or a dataset's own
-list in EXPECTED_TYPES_FILE.
+list in CANDIDATE_LIST_FILE.
 
 Input: preprocessed h5ad with human Ensembl IDs in var["ensembl_id"]. Output: CSV with cell_id,
 true_labels and predicted_labels; the processed data are also written next to it, as
@@ -106,18 +106,17 @@ if annotation_key not in adata.obs.columns:
     print(f"Available columns: {list(adata.obs.columns)}")
     sys.exit(1)
 
-def expected_types(found):
-    """The expected cell types: the names in EXPECTED_TYPES_FILE, one per line, if it is set (a
+def candidate_list(found):
+    """The candidate list: the names in CANDIDATE_LIST_FILE, one per line, if it is set (a
     dataset's own list in annotation mode), else the cell types found in the labels."""
-    path = os.environ.get("EXPECTED_TYPES_FILE")
+    path = os.environ.get("CANDIDATE_LIST_FILE")
     if not path:
         return found
     with open(path, encoding="utf-8") as fh:
         return list(dict.fromkeys(line.strip() for line in fh if line.strip()))
 
 
-# Candidates: the dataset's own labels, or its own list (expected_types)
-unique_labels = expected_types(adata.obs[annotation_key].unique())
+unique_labels = candidate_list(adata.obs[annotation_key].unique())
 print(f"Found {len(unique_labels)} unique cell type labels")
 
 # Writes the most similar label of each cell to obs["best_label"].

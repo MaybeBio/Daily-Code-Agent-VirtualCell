@@ -1,0 +1,34 @@
+id: bipert
+kind: model
+name: BiPert
+title: How Far Can Linear Go? BiPert, a Unified Framework for Single-Cell Perturbation Modelling
+year: 2026
+venue: arXiv
+category: perturbation
+tags:
+- perturbation
+- scrna-seq
+modality: Perturb-seq
+inputs:
+- expression
+- perturbation
+outputs:
+- perturbation-response
+- gene-prioritization
+architecture_family: other
+perturbation_type:
+- genetic
+generalization:
+- unseen-cell-context
+key: Linear model splitting responses into shared and perturbation-specific parts, used both forward (predict
+  responses in unseen cell lines, few-shot variant) and inverse (identify the perturbed gene).
+links:
+  preprint: https://arxiv.org/abs/2611.31227
+  code: https://github.com/bach-zouk/BiPert
+citation: Sharma, Abhishek and Aleksej Zelezniak. "How Far Can Linear Go? BiPert, a Unified Framework for
+  Single-Cell Perturbation Modelling." arXiv (2026).
+added: '2026-12-17'
+sources:
+- https://arxiv.org/abs/2611.31227
+review_basis: abstract
+reviewed: false

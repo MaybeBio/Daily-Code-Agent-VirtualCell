@@ -118,7 +118,6 @@ def main() -> None:
             sys.exit(f"[ERROR] label_key '{args.label_key}' not in obs columns: "
                      f"{list(obs.columns)[:40]}")
 
-        # Cells whose label is missing, empty or 'nan' are removed.
         lab = obs[args.label_key].astype(str)
         labelled = np.flatnonzero(
             (lab.notna() & (lab.str.strip() != "") & (lab.str.strip().str.lower() != "nan")).values)
@@ -143,15 +142,15 @@ def main() -> None:
 
     # The steps of preprocess_adata without QC and filtering.
     ensure_gene_names_column(adata)                              # symbols, before the index changes
-    ensure_raw_counts_layer(adata, raise_on_missing=True)        # raw counts in X and layers['counts']
+    ensure_raw_counts_layer(adata, raise_on_missing=True)
     if adata.raw is not None:
         adata.raw = None
     for k in [k for k in list(adata.layers) if k != "counts"]:
         del adata.layers[k]
-    ensure_norm_log(adata)                                       # normalize and log1p X
+    ensure_norm_log(adata)
     adata = remove_infinite_values(adata)
-    adata = ensure_ensembl_ids(adata, species=_biomart_species(args.species))  # Ensembl var_names
-    ensure_gene_names_column(adata, "gene_names")                # keep symbols in var['gene_names']
+    adata = ensure_ensembl_ids(adata, species=_biomart_species(args.species))
+    ensure_gene_names_column(adata, "gene_names")
 
     # Categorical and object columns of obs are written as strings, which zellkonverter's R
     # reader handles.

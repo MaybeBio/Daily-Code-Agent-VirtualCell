@@ -18,16 +18,9 @@ See the [project abstract](https://github.com/JonathanMa03/gene-complexity/blob/
 
 ## Reproduce with the notebook
 
-Clone the repository, download the two resources below, install the project in a virtual environment, and run **[workflow.ipynb](https://github.com/JonathanMa03/gene-complexity/blob/HEAD/workflow.ipynb) from top to bottom**. This setup has been verified in a clean checkout without previous results or the old `code/` directory.
+Extract the submission ZIP and open a terminal in the folder containing `workflow.ipynb`. A Git clone works the same way. The ZIP contains the code and notebook. Download both resources below separately.
 
-The default run trains and evaluates logistic classifiers using expression, sparse dictionary, and scGPT features. It displays validation metrics and figures and saves them under `results/workflow/ta_notebook_smoke_v2/`. This is a small real-data execution check; model selection, final test evaluation, and donor experiments require explicitly enabling the notebook's optional sections.
-
-### 1. Clone and download
-
-```bash
-git clone https://github.com/JonathanMa03/gene-complexity.git
-cd gene-complexity
-```
+### 1. Download the data and frozen scGPT resources
 
 **Google Drive download: [Link](https://drive.google.com/drive/folders/1Wks3KnIjiaiPzKcNCEdM5vZ8o10RO_yV?usp=sharing)**
 
@@ -65,7 +58,7 @@ gene-complexity/
     └── report_artifacts/           # Saved sources for optional paper snapshots
 ```
 
-Avoid an extra `external/external/` nesting level. Keep the downloaded files unchanged. No precomputed dictionary features, trained classifiers, or previous `results/` directory are needed. The default run uses supplied scGPT embeddings and requires neither R, GPU access, nor checkpoint weights.
+Avoid an extra `external/external/` nesting level. Keep the downloaded files unchanged. No precomputed dictionary features, trained classifiers, or previous `results/` directory are needed. The full downstream run uses supplied scGPT embeddings and requires neither R, GPU access, nor checkpoint weights.
 
 ### 2. Set up Python
 
@@ -101,13 +94,27 @@ python -m notebook workflow.ipynb
 
 Select **Python (gene-complexity)** and choose **Restart Kernel and Run All Cells**. In VS Code, open the notebook, select the same kernel or the project's `.venv`, and run all cells.
 
-Leave the configuration defaults in place for the first run. The notebook checks input files, provenance hashes, and stage dependencies before fitting models. It generates processed features, dictionary codes, classifiers, validation metrics, confusion matrices, and dictionary interpretation figures.
+Leave `PROFILE="reproduce"` unchanged. Run All performs the full downstream comparison, including the six-dictionary search, coarse-to-fine logistic regularization search, frozen test evaluation, four held-out donors, scaling comparison and three dictionary initializations. It starts from the supplied frozen embeddings and skips scGPT pretraining and extraction.
 
-## Changing or repeating a run
+Allow about three minutes for a fresh CPU run on the development machine, excluding downloads and installation. Runtime varies by hardware. The verified environment used Python 3.14.6, NumPy 2.5.3, SciPy 1.18.1, pandas 3.0.6 and scikit-learn 1.9.1. Other versions may change numerical results.
 
-- `PROFILE="smoke"` uses 256 genes, 8 dictionary atoms, and at most 2 epochs. `"standard"` uses 2,000 genes, 32 atoms, and at most 10 epochs. Neither preset performs model selection automatically.
-- The configuration cell exposes dictionary size, sparsity penalty, classifier regularization, and other settings. Set `RUN_END_TO_END=False` to run individual stages after setup.
-- Choose a new `RUN_NAME` after changing settings or code, or after a failed/partial run. An unchanged completed run verifies and reuses its saved outputs.
-- Optional model-selection, freezing, test-evaluation, and donor-study cells are disabled by default. Follow their notebook instructions when running the full experimental workflow.
+### 4. Find the results
 
-Component documentation is in [docs/logging/](https://github.com/JonathanMa03/gene-complexity/blob/HEAD/docs/logging). For the optional command-line interface, run `python -m gene_complexity --help`.
+Under `results/workflow/ta_reproduce_v3/`, use these files to check the paper.
+
+| Output | Contents |
+| --- | --- |
+| `model_selection/recommended_models.csv` | Validation-selected models and regularization |
+| `model_selection/dictionary_ranking.csv` | Six candidate dictionaries and sparsity metrics |
+| `selected/test_summary/summary.csv` | Final test metrics for all three methods |
+| `selected/test/<method>/per_class.csv` | Test F1 by cell type |
+| `dictionary_review/` | Gene weights and cell-type activity figures |
+| `donor_summary/summary.csv` | Donor means and standard deviations by scaling method |
+| `donor_study/` and `donor_summary/` | Fold predictions, initialization stability, optimization diagnostics and plots |
+| `notebook_run.json` | Stage status, inputs, software versions and file hashes |
+
+The early `summary/` table uses a fixed C for validation. Use the selected test summary for the reported comparison. The optional paper snapshot cell reads archived files from Drive and stays disabled during reproduction.
+
+For a quick validation check, set `PROFILE="smoke"` before Run All. Use `"standard"` for custom validation runs. Both skip selection, testing and donor analysis. Completed runs verify and reuse saved files. Choose a fresh `RUN_NAME` after a partial run or to refit from scratch.
+
+Component documentation is in [docs/logging/](https://github.com/JonathanMa03/gene-complexity/blob/HEAD/docs/logging).

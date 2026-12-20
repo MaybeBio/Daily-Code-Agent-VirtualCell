@@ -1,6 +1,6 @@
 """Names of runs and how they are written into file names.
 
-A method is a folder in ``models/``. Its name ends in ``_unconstrained`` (no list of expected cell
+A method is a folder in ``models/``. Its name ends in ``_unconstrained`` (no list of candidate cell
 types) or ``_constrained`` (with the list). Most methods write one ``predictions.csv`` per dataset.
 A wrapper for several served models writes one ``predictions_<provider>--<model>.csv`` per model,
 and each of these files is a run of its own.
@@ -28,6 +28,12 @@ def run_name(method: str, stem: str) -> str:
     served = stem.removeprefix("predictions_").split("--")[-1]
     setting = next((s for s in SETTINGS if method.endswith(s)), "")
     return f"{served}{setting}"
+
+
+def method_of(model: str) -> str:
+    """Name of a run without its setting."""
+    name = str(model)
+    return next((name.removesuffix(s) for s in SETTINGS if name.endswith(s)), name)
 
 
 def setting_of(model: str) -> str:

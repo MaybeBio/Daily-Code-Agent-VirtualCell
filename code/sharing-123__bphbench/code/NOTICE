@@ -1,0 +1,10 @@
+Third-party material. The MIT licence covers this project's code only.
+
+Anatomy models (web/public/models): HuBMAP Human Reference Atlas 3D Reference Objects
+(Visible Human Male), CC BY 4.0, recoloured and compressed.
+https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html
+
+Cell data (web/public/data): derived from NCBI GEO series GSE145928, GSE164695, GSE172357,
+GSE183676, GSE226237, GSE269205, GSE290213, GSE330752. Terms of the original submitters apply.
+
+Geneformer: Theodoris et al., Apache License 2.0. Model weights are not redistributed here.

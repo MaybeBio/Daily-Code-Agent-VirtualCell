@@ -1,0 +1,89 @@
+# sealed-dir-guard (HACA-525): the sealed challenge suite changes on main only by a merge of its
+# sealed branch.
+#
+# The sealed dir (agency.yaml tests.sealed_dir) lives on main as well as on the sealed branch.
+# tools/git-push limits a Test Author push to the sealed dir, but a PR to main could change it from
+# any branch, and the next re-sync would carry that change onto the sealed branch. This check
+# fails a PR to main that adds, edits, deletes or renames anything under the sealed dir unless its
+# head is a test/*-sealed branch of this repository. The CTO refuses the same at landing.
+#
+# Trigger (CONA-189): pull_request, not pull_request_target. GitHub blocks pull_request_target on
+# public repositories by default, so the pull_request_target version never started (every run
+# ended startup_failure: "GitHub restricts `pull_request_target` on public repositories by
+# default"). Allowing it takes a repository Actions policy, a board decision.
+#
+# Trust: the job checks out nothing and runs no code beyond this workflow file: it reads only the
+# PR's file list from the API with a read-only token, and expands no PR field into its script.
+# These hold for the copy that runs, which is the PR's own (see the first limit).
+#
+# Limits, stated:
+#   - It runs the PR's own copy of this file (pull_request, CONA-189), so a PR can edit the check
+#     away. That edit is in the PR's diff. The rule CONA-189 adds: the CTO reviews any diff to
+#     this file at landing as a change to the referee.
+#   - It does not run while the PR has a merge conflict with main (pull_request needs the merge
+#     ref), and a fork PR from an outside contributor can wait for a maintainer to approve the run.
+#     A missing run is not a pass.
+#   - It is advisory until main's branch protection lists it as a required status check: as of
+#     HACA-525 landing 1, main has no branch protection and no ruleset, so a red run does not stop
+#     a merge and nothing on the server stops a direct push to main. Until then the CTO's refusal
+#     at landing is the control.
+#   - It trusts the branch name: anyone with push rights can name a branch test/x-sealed, and
+#     nothing restricts who pushes one. The CTO checks who pushed it at landing.
+#   - It sees PRs to main only.
+#   - Since CONA-171 the sealed dir is the one root for every workstream's suite, so any
+#     test/*-sealed branch passes for a change under any workstream's directory. The CTO checks at
+#     landing that a sealed branch's diff stays in its own workstream's directory.
+name: sealed-dir-guard
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: sealed-dir-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  sealed-dir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Keep in step with agency.yaml tests.sealed_dir (a diff to either is a referee change).
+      SEALED_DIR: tests/sealed
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+    steps:
+      - name: Refuse sealed-dir changes from any head but a sealed branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Every file the PR touches (filename, and the old name of a rename). --paginate: past 30.
+          gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | [.filename, (.previous_filename // "")] | @tsv' > "$RUNNER_TEMP/files"
+          count="$(gh api "repos/$REPO/pulls/$PR" --jq '.changed_files')"
+          listed="$(grep -c '' "$RUNNER_TEMP/files" || true)"
+          if [ "$listed" -lt "$count" ]; then
+            echo "::error::The API listed $listed of $count changed files (it caps at 3000), so the sealed dir cannot be checked."
+            exit 1
+          fi
+          inside="$(tr '\t' '\n' < "$RUNNER_TEMP/files" | awk -v d="$SEALED_DIR/" 'index($0, d) == 1' | sort -u)"
+          if [ -z "$inside" ]; then
+            echo "No path under $SEALED_DIR/ changes: nothing to check."
+            exit 0
+          fi
+          echo "Paths under $SEALED_DIR/ this PR changes:"
+          printf '%s\n' "$inside" | sed 's/^/  /'
+          if [[ "$HEAD_REF" == test/*-sealed && "$HEAD_REPO" == "$REPO" ]]; then
+            echo "Head '$HEAD_REF' is a sealed branch of $REPO: allowed."
+            exit 0
+          fi
+          echo "::error::$SEALED_DIR/ may change on main only by a merge of a test/*-sealed branch of $REPO; this PR's head is '$HEAD_REF' from '$HEAD_REPO'. Move the change to the sealed branch (Test Author) or drop it."
+          exit 1

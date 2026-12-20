@@ -69,6 +69,88 @@ def test_prepare_run_report(tmp_path: Path) -> None:
     assert full.exit_code == 0
     assert "de_overlap_at_k" in full.output and "de_average_precision" in full.output
     assert "cell-eval (subgroup all)" not in full.output
+    assert "stratified by split seed" in full.output
+    ranged = runner.invoke(
+        app,
+        [
+            "report",
+            str(tmp_path / "results"),
+            "--no-cell-eval",
+            "--interval",
+            "seed_range",
+        ],
+    )
+    assert ranged.exit_code == 0 and "min, max of the per-seed means" in ranged.output
+    bad = runner.invoke(app, ["report", str(tmp_path / "results"), "--interval", "x"])
+    assert bad.exit_code != 0
+    compared = runner.invoke(
+        app,
+        [
+            "compare",
+            str(tmp_path / "results"),
+            "--a",
+            "additive",
+            "--b",
+            "linear",
+            "--n-resamples",
+            "200",
+        ],
+    )
+    assert compared.exit_code == 0, compared.output
+    assert "| synthetic | all_common | pearson_delta |" in compared.output
+    assert "mse_top20de (lower better)" in compared.output
+    assert "per seed" in compared.output
+    gene_level = runner.invoke(
+        app,
+        [
+            "compare",
+            str(tmp_path / "results"),
+            "--a",
+            "additive",
+            "--b",
+            "linear",
+            "--metric",
+            "pearson_delta",
+            "--n-resamples",
+            "100",
+            "--gene-bootstrap",
+            "--by",
+            "fit_seen",
+        ],
+    )
+    assert gene_level.exit_code == 0, gene_level.output
+    assert "genes resampled" in gene_level.output
+    missing = runner.invoke(
+        app, ["compare", str(tmp_path / "results"), "--a", "nope", "--b", "linear"]
+    )
+    assert missing.exit_code != 0
+    by_fit = runner.invoke(
+        app,
+        ["report", str(tmp_path / "results"), "--by", "fit_seen", "--no-cell-eval"],
+    )
+    assert by_fit.exit_code == 0, by_fit.output
+    assert "_fit_seen" in by_fit.output
+    bad_by = runner.invoke(app, ["report", str(tmp_path / "results"), "--by", "x"])
+    assert bad_by.exit_code != 0
+    unknown = runner.invoke(
+        app, ["report", str(tmp_path / "results"), "--metric", "pearson_delt"]
+    )
+    assert unknown.exit_code != 0
+    assert "Unknown metrics" in unknown.output
+    # A train+val run of the same predictors in the same tree is refused
+    # unless --allow-mixed, which shows each fit set in its own table.
+    tv = tmp_path / "config_tv.yaml"
+    tv.write_text(config.read_text() + "fit_on: train_val\n", encoding="utf-8")
+    assert runner.invoke(app, ["run", "--config", str(tv)]).exit_code == 0
+    refused = runner.invoke(app, ["report", str(tmp_path / "results")])
+    assert refused.exit_code != 0
+    assert "settings" in refused.output
+    allowed = runner.invoke(
+        app, ["report", str(tmp_path / "results"), "--allow-mixed", "--no-cell-eval"]
+    )
+    assert allowed.exit_code == 0, allowed.output
+    assert "baselines fit on train_val" in allowed.output
+    assert "baselines fit on train:" in allowed.output
 
 
 def test_evaluate_command(tmp_path: Path) -> None:

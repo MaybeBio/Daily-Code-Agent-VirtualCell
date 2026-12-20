@@ -1,0 +1,21 @@
+id: virtual-cell-challenge-2026-metrics
+kind: resource
+type: benchmark
+title: Model evaluation metrics of Virtual Cell Challenge 2026
+year: 2026
+venue: bioRxiv
+tags:
+- foundation-model
+- virtual-cell
+- perturbation
+key: The six evaluation metrics of the Virtual Cell Challenge 2026, designed to reflect biology, be calibrated
+  on a repeat experiment and resist shortcut solutions.
+links:
+  preprint: https://doi.org/10.64898/2026.11.17.767214
+citation: Dobin, Alexander, Abhinav Adduri, Jeremy Sullivan, Jonathan Lyda, Reshma Mehta, Dara E. Leto, Paul
+  Datlinger et al. "Model evaluation metrics of Virtual Cell Challenge 2026." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.11.17.767214
+review_basis: abstract
+reviewed: false

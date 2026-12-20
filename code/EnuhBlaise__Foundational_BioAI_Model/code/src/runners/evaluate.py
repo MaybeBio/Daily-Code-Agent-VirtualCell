@@ -14,7 +14,7 @@ import numpy as np
 from ..core.registry import BASELINES
 from ..data.datamodule import SingleCellDataModule
 from ..eval.metrics import evaluate_embedding
-from ..eval.probes import knn_probe, linear_probe
+from ..eval.probes import knn_probe, linear_probe, paired_group_bootstrap
 from ..eval.report import ComparisonReport
 from .pretrain import embed_split
 
@@ -31,10 +31,12 @@ DEFAULT_BASELINES = [
 ]
 
 
-def _probe_block(Ztr, ytr, Zte, yte, seed: int) -> Dict[str, float]:
-    lp = linear_probe(Ztr, ytr, Zte, yte, seed=seed)
+def _probe_block(Ztr, ytr, Zte, yte, seed: int, groups=None):
+    """Probe scores for one representation, plus its test predictions."""
+    lp = linear_probe(Ztr, ytr, Zte, yte, seed=seed, groups_test=groups,
+                      return_predictions=True)
     kp = knn_probe(Ztr, ytr, Zte, yte, seed=seed)
-    return {
+    row = {
         "probe_macro_f1": lp["macro_f1"],
         "probe_macro_f1_lo": lp.get("macro_f1_lo", float("nan")),
         "probe_macro_f1_hi": lp.get("macro_f1_hi", float("nan")),
@@ -42,6 +44,10 @@ def _probe_block(Ztr, ytr, Zte, yte, seed: int) -> Dict[str, float]:
         "knn_macro_f1": kp["macro_f1"],
         "knn_accuracy": kp["accuracy"],
     }
+    if "macro_f1_group_lo" in lp:
+        row["probe_macro_f1_group_lo"] = lp["macro_f1_group_lo"]
+        row["probe_macro_f1_group_hi"] = lp["macro_f1_group_hi"]
+    return row, lp
 
 
 def evaluate(
@@ -76,14 +82,37 @@ def evaluate(
         leakage=str(dm.leakage) if dm.leakage is not None else None,
     )
 
+    groups_te = (te["obs"][group_key].astype(str).to_numpy()
+                 if group_key and group_key in te["obs"].columns else None)
+    preds = {}
+
     # --- the model ---
-    m = _probe_block(tr["Z"], tr["y"], te["Z"], te["y"], seed)
+    m, preds["foundation_model"] = _probe_block(tr["Z"], tr["y"], te["Z"], te["y"], seed, groups_te)
     m.update(
         evaluate_embedding(
             te["Z"], te["y"], te["batch"], te["library_size"], seed=seed
         )
     )
     rep.add("foundation_model", m)
+
+    # --- the same architecture, untrained ---
+    # What pretraining contributed is the gap to this row, not the gap to
+    # chance: a randomly initialized network already separates cell types
+    # (Notebooks/05, 07).  Switch off with eval.untrained_control=false.
+    if cfg.get("eval", {}).get("untrained_control", True) and "model" in cfg:
+        import torch
+        from ..models import build_model
+
+        torch.manual_seed(seed)
+        ctrl = build_model(
+            cfg["model"], n_genes=dm.vocab_size, n_value_bins=dm.n_value_bins,
+            n_classes=max(dm.n_classes, 2), n_batches=max(dm.n_batches, 2),
+        ).to(device)
+        ctr, cte = embed_split(ctrl, dm, "train", device), embed_split(ctrl, dm, split, device)
+        row, preds["control:untrained_model"] = _probe_block(
+            ctr["Z"], ctr["y"], cte["Z"], cte["y"], seed, groups_te)
+        row.update(evaluate_embedding(cte["Z"], cte["y"], cte["batch"], cte["library_size"], seed=seed))
+        rep.add("control:untrained_model", row)
 
     # --- the controls, on identical splits and identical probes ---
     Xtr, obs_tr = dm.dense_split("train")
@@ -103,12 +132,24 @@ def evaluate(
             bl = BASELINES.build(bcfg)
             bl.fit(Xtr, obs_tr)  # fitted on train only
             Ztr, Zte = bl.embed(Xtr), bl.embed(Xte)
-            row = _probe_block(Ztr, ytr, Zte, yte, seed)
+            row, preds[f"baseline:{name}"] = _probe_block(Ztr, ytr, Zte, yte, seed, groups_te)
             row.update(evaluate_embedding(Zte, yte_raw, btest, lib_te, seed=seed))
             rep.add(f"baseline:{name}", row)
         except Exception as exc:
             log.warning("baseline '%s' failed: %s: %s", name, type(exc).__name__, exc)
             rep.notes.append(f"baseline '{name}' failed: {exc}")
+
+    # --- paired, donor-level test of model minus each baseline ---
+    if groups_te is not None and n_groups >= 2:
+        fm = preds["foundation_model"]
+        for name, bp in preds.items():
+            if name == "foundation_model" or len(bp["pred"]) != len(fm["pred"]):
+                continue
+            d, lo, hi = paired_group_bootstrap(fm["y_true"], fm["pred"], bp["pred"],
+                                               fm["groups"], seed=seed)
+            rep.rows["foundation_model"][f"delta_vs_{name}"] = d
+            rep.rows["foundation_model"][f"delta_vs_{name}_lo"] = lo
+            rep.rows["foundation_model"][f"delta_vs_{name}_hi"] = hi
 
     if rep.is_synthetic:
         rep.notes.append(

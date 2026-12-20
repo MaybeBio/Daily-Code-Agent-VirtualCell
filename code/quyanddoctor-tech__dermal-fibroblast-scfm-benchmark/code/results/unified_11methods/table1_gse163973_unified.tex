@@ -1,0 +1,25 @@
+\begin{table*}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\caption{MAIN COHORT BENCHMARK: 11,915 8-SUBTYPE FIBROBLASTS FROM 6 DONORS (GSE163973).}
+\label{tab:main}
+\begin{tabular}{llcccccccl}
+\hline
+Family & Method & OOF F1 & 95\% CI & BA & Donor F1 mean$\pm$SD & $\Delta$F1 vs PCA & Wins & $p_{\rm Holm}$ & 13-subtype OOF F1 \\
+\hline
+Traditional & HVG2000 + MLP (256) & 0.7556 & [0.7465, 0.7647] & 0.7542 & 0.7343$\pm$0.0478 & +0.0100 & 2/6 & 0.8750 & 0.7560 \\
+Deep generative & scVI + LR & 0.7493 & [0.7411, 0.7572] & 0.7953 & 0.7324$\pm$0.0573 & +0.0037 & 3/6 & 0.8750 & n.a. \\
+Traditional & PCA50 + LR & 0.7456 & [0.7378, 0.7538] & 0.7904 & 0.7352$\pm$0.0598 & ref & ref & ref & 0.7495 \\
+Fine-tuned FM & Geneformer V2-FT & 0.7454 & [0.7367, 0.7544] & 0.7644 & 0.7215$\pm$0.0609 & -0.0002 & 2/6 & 0.6562 & n.a. \\
+Zero-shot FM & TF-Sapiens (frozen) & 0.7276 & n.a. & 0.7375 & 0.7101$\pm$0.0419 & -0.0180 & 2/6 & 0.6250 & n.a. \\
+Zero-shot FM & Geneformer V2 (frozen) & 0.7231 & [0.7148, 0.7318] & 0.7432 & 0.7000$\pm$0.0436 & -0.0225 & 1/6 & 0.3125 & 0.7280 \\
+Traditional & CellTypist & 0.7216 & [0.7123, 0.7304] & 0.7268 & 0.7026$\pm$0.0466 & -0.0240 & 0/6 & 0.3125 & 0.7395 \\
+Fine-tuned FM & scGPT whole-FT & 0.7066 & [0.6975, 0.7155] & 0.7398 & 0.6868$\pm$0.0495 & -0.0390 & 0/6 & 0.3125 & n.a. \\
+Zero-shot FM & scGPT whole (frozen) & 0.6401 & [0.6304, 0.6497] & 0.6707 & 0.6108$\pm$0.0478 & -0.1055 & 0/6 & 0.3125 & 0.6056 \\
+Zero-shot FM & UCE 33L (frozen) & 0.6362 & n.a. & 0.6694 & 0.6172$\pm$0.0487 & -0.1094 & 0/6 & 0.3125 & n.a. \\
+Zero-shot FM & scGPT CP (frozen) & 0.5924 & [0.5825, 0.6020] & 0.6271 & 0.5596$\pm$0.0330 & -0.1532 & 0/6 & 0.3125 & 0.5647 \\
+\hline
+\end{tabular}
+\par\vspace{2pt}\footnotesize OOF, out-of-fold; BA, balanced accuracy; FM, foundation model; n.a., not available. Rows are sorted by OOF macro-F1. 95\% CI is a 1,000-replicate cell-level percentile bootstrap; not available for TF-Sapiens and UCE 33L because cell-level OOF predictions were not exported. Donor F1 is mean$\pm$SD over the six leave-one-donor-out folds; $\Delta$F1 is the pooled OOF difference (method minus PCA50+LR); Wins and $p_{\rm Holm}$ are from two-sided paired donor-level Wilcoxon signed-rank tests (Holm-adjusted across the ten non-reference methods). Donor-level bootstrap 95\% CIs for F1 are [0.6758, 0.7357] for TF-Sapiens and [0.5816, 0.6510] for UCE 33L. Full unrounded values, raw $p$, BH $q$ and donor-level $\Delta$ are in table1\_gse163973\_unified.csv. The 13-subtype task was not recomputed for the two newly added frozen configurations.
+\end{table*}

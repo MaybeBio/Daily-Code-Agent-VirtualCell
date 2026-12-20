@@ -1,0 +1,23 @@
+# Dataset loading parameters
+# dataset_root: '../OmniCellTOSG/CellTOSG_dataset_v2'
+dataset_root: './Data/dataset_8D'
+extract_mode: 'train'
+tissue_general: null
+tissue: null
+suspension_type: null
+cell_type: null
+disease_name: "Alzheimer's Disease"
+gender: null
+task: 'disease'
+label_column: 'disease'
+
+# Dataset loading parameters for shuffling and sampling
+shuffle: true
+sample_ratio: null
+sample_size: null
+stratified_balancing: false
+random_state: 2025
+train_text: false
+train_bio: false
+correction_method: 'combat_seq'
+dataset_output_dir: './Data/'

@@ -1,0 +1,23 @@
+id: uniperturb
+kind: resource
+type: tool
+title: 'UniPerturb: a unified end-to-end pipeline for reproducible analysis of consortium-scale single-cell
+  CRISPR screen datasets'
+year: 2026
+venue: bioRxiv
+tags:
+- perturbation
+- scrna-seq
+key: IGVF Nextflow pipeline taking single-cell CRISPR screens from reads to perturbation effects with shared
+  metadata and MuData output.
+links:
+  preprint: https://doi.org/10.64898/2026.12.08.772420
+  code: https://github.com/pinellolab/CRISPR_Pipeline
+citation: 'Silva, Lucas Ferreira da, Logan Blaine, Alejandro Barrera, Olga Pushkarev, Mpathi Nzima, Evelin
+  Jiang, Ian Whaling et al. "UniPerturb: a unified end-to-end pipeline for reproducible analysis of consortium-scale
+  single-cell CRISPR screen datasets." bioRxiv (2026).'
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.12.08.772420
+review_basis: abstract
+reviewed: false

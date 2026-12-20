@@ -1,10 +1,11 @@
 id: past
 kind: model
 name: PAST
-title: 'PAST: A multimodal single-cell foundation model for histopathology and spatial transcriptomics
-  in cancer'
-year: 2025
-venue: arXiv
+title: Single-cell morpho-molecular foundation modeling from histopathology with PAST
+aliases:
+- 'PAST: A multimodal single-cell foundation model for histopathology and spatial transcriptomics in cancer'
+year: 2026
+venue: Cell Systems
 category: multimodal
 tags:
 - histology
@@ -18,18 +19,19 @@ inputs:
 outputs:
 - expression-prediction
 - cell-embedding
-key: Pan-cancer model jointly encoding cell morphology and expression to predict single-cell expression
-  and virtual staining from routine slides.
+key: Pan-cancer model jointly encoding cell morphology and expression to predict single-cell expression and
+  virtual staining from routine slides.
 links:
+  paper: https://doi.org/10.1016/j.cels.2026.101786
   preprint: https://arxiv.org/abs/2507.06418
 code_status: none-found
 model_card:
   pretraining_cells: 20M paired image-transcriptome cells
-citation: 'Yang, Changchun, Haoyang Li, Yushuai Wu, Yilan Zhang, Yifeng Jiao, Yu Zhang, Rihan Huang et
-  al. "PAST: A multimodal single-cell foundation model for histopathology and spatial transcriptomics
-  in cancer." arXiv preprint arXiv:2507.06418 (2025).'
+citation: 'Yang, Changchun, Haoyang Li, Yushuai Wu, Yilan Zhang, Yifeng Jiao, Yu Zhang, Rihan Huang et al.
+  "Single-cell morpho-molecular foundation modeling from histopathology with PAST." Cell Systems (2026): 101786.'
 added: '2026-10-22'
 sources:
+- https://doi.org/10.1016/j.cels.2026.101786
 - https://arxiv.org/abs/2507.06418
 review_basis: abstract
 reviewed: false

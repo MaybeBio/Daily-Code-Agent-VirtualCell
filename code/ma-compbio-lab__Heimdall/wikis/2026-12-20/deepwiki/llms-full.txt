@@ -1,0 +1,3744 @@
+# Page: Heimdall Overview
+
+# Heimdall Overview
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/__about__.py](Heimdall/__about__.py)
+- [Heimdall/cell_representations.py](Heimdall/cell_representations.py)
+- [Heimdall/fc.py](Heimdall/fc.py)
+- [Heimdall/fe.py](Heimdall/fe.py)
+- [Heimdall/fg.py](Heimdall/fg.py)
+- [Heimdall/utils.py](Heimdall/utils.py)
+- [README.md](README.md)
+- [docs/source/intro.md](docs/source/intro.md)
+- [pyproject.toml](pyproject.toml)
+
+</details>
+
+
+
+Heimdall is a modular Python framework designed for implementing, evaluating, and benchmarking tokenization strategies in single-cell foundation models [README.md:5-11](). It provides a standardized pipeline to transform raw single-cell data (typically in `.h5ad` format) into structured embeddings suitable for deep learning architectures like Transformers [Heimdall/cell_representations.py:11-26]().
+
+The core philosophy of Heimdall is the decomposition of cell tokenization into three distinct, interoperable layers: **Fg** (Gene Identity), **Fe** (Expression Value), and **Fc** (Cell-level Orchestration) [Heimdall/cell_representations.py:51]().
+
+## Key Concepts
+
+Heimdall abstracts the complexity of single-cell data processing into several high-level components:
+
+*   **CellRepresentation**: The central orchestrator that manages `AnnData` loading, Ensembl ID mapping, and the initialization of the tokenization layers [Heimdall/cell_representations.py:49-107]().
+*   **The Fg/Fe/Fc Pipeline**: A modular approach to tokenization where gene identities (Fg) and expression values (Fe) are processed independently before being combined and ordered at the cell level (Fc) [Heimdall/fc.py:54-104]().
+*   **Task-Based Learning**: A system for defining multiple biological downstream tasks (e.g., cell type annotation, spatial interaction) that can be trained simultaneously or sequentially [Heimdall/cell_representations.py:135-149]().
+*   **Hydra Configuration**: A hierarchical configuration system that allows users to swap models, datasets, and tokenizers without changing the underlying code [pyproject.toml:18]().
+
+For a step-by-step guide on setting up the environment and running your first experiment, see [Getting Started: Installation and Quick-Start](#1.1).
+
+## System Architecture
+
+The following diagram illustrates how the natural language concepts of "Single-Cell Tokenization" map to specific code entities within the Heimdall repository.
+
+### Conceptual to Code Mapping
+The `CellRepresentation` class acts as the bridge between raw data and the model-ready tensors.
+
+```mermaid
+graph TD
+    subgraph "Natural Language Space"
+        A["Single-Cell Dataset"]
+        B["Gene Identity"]
+        C["Expression Levels"]
+        D["Token Sequencing"]
+    end
+
+    subgraph "Code Entity Space"
+        A1["CellRepresentation"]
+        B1["Fg (Feature Gene)"]
+        C1["Fe (Feature Expression)"]
+        D1["Fc (Feature Cell)"]
+    end
+
+    A --> A1
+    B --> B1
+    C --> C1
+    D --> D1
+
+    A1 -- "contains" --> B1
+    A1 -- "contains" --> C1
+    A1 -- "contains" --> D1
+    
+    style A1 stroke-width:2px
+    style B1 stroke-width:2px
+    style C1 stroke-width:2px
+    style D1 stroke-width:2px
+```
+**Sources:** [Heimdall/cell_representations.py:49-69](), [Heimdall/fg.py:20-39](), [Heimdall/fe.py:16-44](), [Heimdall/fc.py:18-52]()
+
+## The Tokenization Pipeline
+
+Heimdall's primary innovation is the structured flow of data through three layers of abstraction. This allows researchers to benchmark, for example, how different gene embeddings (Fg) affect performance while keeping the expression binning (Fe) constant.
+
+1.  **Fg (Feature Gene)**: Maps gene identifiers (e.g., Ensembl IDs) to initial embeddings. It handles vocabulary management and special tokens like `<pad>` and `<mask>` [Heimdall/fg.py:72-96]().
+2.  **Fe (Feature Expression)**: Converts continuous or count-based expression values into discrete tokens or normalized vectors, often using binning strategies [Heimdall/fe.py:140-181]().
+3.  **Fc (Feature Cell)**: Orchestrates the outputs of Fg and Fe. It determines the sequence order (e.g., random, by expression, or by chromosome) and handles padding/truncation to a fixed `max_input_length` [Heimdall/fc.py:54-104]().
+
+For a deep dive into the data flow and the mathematical implementation of these layers, see [Architecture Overview: The Tokenization Pipeline](#1.2).
+
+### Data Flow Diagram
+This diagram shows the relationship between the major classes and how they interact to produce model inputs.
+
+```mermaid
+graph LR
+    subgraph "Data Source"
+        AD["AnnData (.h5ad)"]
+    end
+
+    subgraph "Tokenization Subsystem"
+        CR["CellRepresentation"]
+        FG["Fg Class"]
+        FE["Fe Class"]
+        FC["Fc Class"]
+    end
+
+    subgraph "Model Entry"
+        DS["Dataset/Dataloader"]
+        HM["HeimdallModel"]
+    end
+
+    AD --> CR
+    CR --> FG
+    CR --> FE
+    FG --> FC
+    FE --> FC
+    FC --> DS
+    DS --> HM
+```
+**Sources:** [Heimdall/cell_representations.py:100-107](), [Heimdall/fc.py:67-75](), [Heimdall/utils.py:39-53]()
+
+## Major Subsystems
+
+| Subsystem | Key Classes / Files | Responsibility |
+| :--- | :--- | :--- |
+| **Data Loading** | `CellRepresentation`, `Dataset` | Loading `.h5ad`, managing Ensembl mappings, and caching preprocessed results [Heimdall/cell_representations.py:49](). |
+| **Tokenizers** | `Fg`, `Fe`, `Fc` | Transforming raw counts and gene names into numerical tensors [Heimdall/fg.py:20](), [Heimdall/fe.py:16](), [Heimdall/fc.py:18](). |
+| **Trainer** | `HeimdallTrainer` | Orchestrating the training loop, validation, and checkpointing using `accelerate` [Heimdall/cell_representations.py:14](). |
+| **Config** | `Hydra`, `OmegaConf` | Managing experiment hyperparameters and component instantiation [Heimdall/utils.py:26](). |
+
+Detailed documentation for each of these subsystems can be found in the child pages linked in the sidebar.
+
+---
+
+# Page: Getting Started: Installation and Quick-Start
+
+# Getting Started: Installation and Quick-Start
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [.gitignore](.gitignore)
+- [Heimdall/__about__.py](Heimdall/__about__.py)
+- [LICENSE](LICENSE)
+- [README.md](README.md)
+- [docs/source/installation.md](docs/source/installation.md)
+- [docs/source/usage.md](docs/source/usage.md)
+- [pyproject.toml](pyproject.toml)
+- [requirements.txt](requirements.txt)
+- [requirements_dev.txt](requirements_dev.txt)
+
+</details>
+
+
+
+This page provides a technical guide for setting up the Heimdall environment, installing dependencies, and executing initial experiments. It details the interaction between the command-line interface (CLI) and the Hydra configuration system.
+
+## 1. Installation
+
+Heimdall requires **Python >= 3.12** [pyproject.toml:38-38](). The project can be installed as a package or set up for development.
+
+### Standard Installation
+For users who wish to use Heimdall as a library:
+```bash
+pip install sc-heimdall
+```
+Sources: [docs/source/installation.md:7-11](), [pyproject.toml:5-6]()
+
+### Development Installation
+For contributors or researchers modifying the tokenization pipeline:
+1. **Clone the repository**:
+2. **Install core dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. **Install development tools**:
+   ```bash
+   pip install -r requirements_dev.txt
+   ```
+   This includes `nox` for automation, `pytest` for unit testing, and `pre-commit` for linting [requirements_dev.txt:3-5]().
+
+### Core Dependencies
+Heimdall relies on several key scientific and machine learning libraries:
+*   **Data Handling**: `anndata`, `scanpy`, `numpy`, `pandas`, `awkward` [pyproject.toml:17-33]().
+*   **Deep Learning**: `torch`, `accelerate`, `transformers`, `einops` [pyproject.toml:16-31]().
+*   **Configuration**: `hydra-core`, `omegaconf` [pyproject.toml:18-20]().
+*   **Tracking**: `wandb` [pyproject.toml:23-23]().
+
+Sources: [README.md:25-29](), [requirements.txt:1-22](), [pyproject.toml:15-34]()
+
+## 2. Environment Setup & Quality Control
+
+Heimdall uses `nox` to manage isolated environments for linting and testing.
+
+### Automated Quality Checks
+To run the full suite of style checks and unit tests:
+```bash
+nox
+```
+This command triggers `flake8` for linting, `black` for formatting, and `pytest` for verification [README.md:38-40, 65-67]().
+
+### Integration Testing
+To verify the entire pipeline (from data loading to training) on small "quick run" datasets:
+```bash
+nox -e test_experiments -- quick_run
+```
+Sources: [README.md:61-79](), [pyproject.toml:86-93]()
+
+## 3. Quick-Start: Running Experiments
+
+The primary entry point for Heimdall is `train.py`. It utilizes **Hydra** for hierarchical configuration management, allowing users to compose experiments by overriding YAML components.
+
+### Execution Flow: CLI to Model
+The following diagram illustrates how the CLI command `python train.py` interacts with the Hydra configuration to instantiate the training pipeline.
+
+**CLI and Configuration Flow**
+```mermaid
+graph TD
+    subgraph "CLI Entry Point"
+        START["python train.py"]
+    end
+
+    subgraph "Hydra Configuration System"
+        CONF["Heimdall/config.yaml"]
+        EXP["+experiments=cta_pancreas"]
+        USER["user=lane-remy-dev"]
+        OVERRIDE["tasks.args.epochs=2"]
+    end
+
+    subgraph "Execution Logic"
+        TRAIN_PY["train.py"]
+        H_TRAINER["HeimdallTrainer"]
+        DATA_REP["CellRepresentation"]
+    end
+
+    START --> CONF
+    CONF --> EXP
+    EXP --> USER
+    USER --> OVERRIDE
+    OVERRIDE --> TRAIN_PY
+    TRAIN_PY --> DATA_REP
+    TRAIN_PY --> H_TRAINER
+```
+Sources: [README.md:44-59](), [pyproject.toml:18-20]()
+
+### Common Commands
+Heimdall supports various execution modes via environment variables and Hydra overrides.
+
+| Task | Command | Description |
+| :--- | :--- | :--- |
+| **Basic Training** | `python train.py +experiments=cta_pancreas` | Runs Cell Type Annotation on Pancreas data. |
+| **No Tracking** | `WANDB_MODE=disabled python train.py ...` | Disables Weights & Biases logging. |
+| **Override Hyperparams** | `python train.py ... tasks.args.epochs=2` | Overwrites the epoch count in the config. |
+| **User Profile** | `python train.py ... user=your_name` | Loads machine-specific paths (e.g., data directories). |
+| **Disable Cache** | `python train.py ... cache_preprocessed_dataset_dir=null` | Forces re-processing of AnnData objects. |
+
+Sources: [README.md:44-59, 124-126]()
+
+## 4. Understanding the CLI Entry Point
+
+The `train.py` script acts as the orchestrator. It performs three primary functions:
+1.  **Config Resolution**: Hydra merges the base `config.yaml` with the chosen `experiment` and `user` profiles.
+2.  **Data Initialization**: Instantiates `CellRepresentation` to handle `.h5ad` loading and gene normalization.
+3.  **Training Orchestration**: Passes the configuration to `HeimdallTrainer` to manage the training loop across GPUs using `accelerate`.
+
+### System Entity Mapping
+The following diagram maps natural language concepts to the specific code entities involved in the startup process.
+
+**Startup Entity Mapping**
+```mermaid
+graph LR
+    subgraph "Config Space"
+        C1["experiments/"] -- "Defines task/model" --> C2["Heimdall/config.yaml"]
+        C3["user/"] -- "Local paths" --> C2
+    end
+
+    subgraph "Code Space"
+        E1["train.py"] -- "Instantiates" --> E2["HeimdallTrainer"]
+        E1 -- "Loads" --> E3["CellRepresentation"]
+        E2 -- "Uses" --> E4["accelerate.Accelerator"]
+    end
+
+    C2 -. "Configures" .-> E1
+```
+Sources: [README.md:44-59](), [pyproject.toml:16-18](), [.gitignore:16-19]()
+
+## 5. Directory Structure for New Users
+When starting, be aware of the following directories created during execution:
+*   `outputs/`: Default location for Hydra logs and model checkpoints [ .gitignore:16-16]().
+*   `data/`: Recommended location for raw `.h5ad` files [ .gitignore:17-17]().
+*   `heimdall_preprocessed/`: Default directory for cached, tokenized datasets [ .gitignore:4-4]().
+
+Sources: [README.md:119-126](), [.gitignore:1-20]()
+
+---
+
+# Page: Architecture Overview: The Tokenization Pipeline
+
+# Architecture Overview: The Tokenization Pipeline
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/cell_representations.py](Heimdall/cell_representations.py)
+- [Heimdall/fc.py](Heimdall/fc.py)
+- [Heimdall/fe.py](Heimdall/fe.py)
+- [Heimdall/fg.py](Heimdall/fg.py)
+- [Heimdall/utils.py](Heimdall/utils.py)
+- [docs/source/_static/heimdall_framework.png](docs/source/_static/heimdall_framework.png)
+- [tests/test_model.py](tests/test_model.py)
+- [train.py](train.py)
+
+</details>
+
+
+
+The Heimdall tokenization pipeline is a three-layer abstraction designed to transform raw single-cell expression data into structured numerical inputs for transformer-based models. This modular architecture separates gene identity, expression values, and cell-level orchestration, allowing researchers to swap different biological priors (e.g., Gene2Vec vs. ESM2) and binning strategies without modifying the core model logic.
+
+## The Three-Layer Decomposition (Fg, Fe, Fc)
+
+Data flows through three distinct stages, referred to as the **F**eature layers:
+
+1.  **Fg (Feature Gene)**: Maps gene identifiers (Ensembl IDs) to high-dimensional embeddings or vocabulary indices.
+2.  **Fe (Feature Expression)**: Discretizes or transforms raw expression counts into numerical tokens.
+3.  **Fc (Feature Cell)**: Orchestrates the combination of Fg and Fe outputs, handling sequence ordering, truncation, and padding.
+
+### Data Flow Diagram
+
+The following diagram illustrates the transformation of an `AnnData` object into the model-ready `inputs` dictionary.
+
+```mermaid
+graph TD
+    subgraph "Raw Data Space"
+        AD[".h5ad (AnnData)"]
+    end
+
+    subgraph "Code Entity Space: The Tokenizer Pipeline"
+        CR["CellRepresentation"]
+        FG["Fg (Gene Identity)"]
+        FE["Fe (Expression)"]
+        FC["Fc (Cell Orchestration)"]
+    end
+
+    AD -->|loaded by| CR
+    CR -->|provides gene names| FG
+    CR -->|provides counts| FE
+    
+    FG -->|identity_inputs| FC
+    FE -->|expression_inputs| FC
+    
+    FC -->|Tailor/Order/Reduce| Batch["Model Inputs (Dict)"]
+    
+    subgraph "Output Space"
+        Batch -->|"identity_inputs [B, L]"| M["HeimdallModel"]
+        Batch -->|"expression_inputs [B, L]"| M
+        Batch -->|"expression_padding [B, L]"| M
+    end
+
+    style CR stroke-width:2px
+    style FG stroke-width:2px
+    style FE stroke-width:2px
+    style FC stroke-width:2px
+```
+**Sources:** [Heimdall/cell_representations.py:49-107](), [Heimdall/fc.py:18-53](), [Heimdall/fe.py:16-44](), [Heimdall/fg.py:20-49]()
+
+---
+
+## 1. Fg: Gene Identity Layer
+
+The `Fg` class is an abstract base for mapping gene symbols to embeddings. It handles the alignment between the dataset's genes and a predefined gene vocabulary.
+
+*   **Key Functionality**: It creates an `identity_embedding_index` in the `adata.var` table, marking genes that are "valid" (present in the vocabulary) [Heimdall/fg.py:52-70]().
+*   **Special Tokens**: Manages `<pad>` and `<mask>` tokens, typically placed at the end of the vocabulary [Heimdall/fg.py:113-122]().
+*   **Implementations**:
+    *   `IdentityFg`: Maps genes to simple integer indices.
+    *   `PretrainedFg`: Loads static embeddings (e.g., Gene2Vec, GenePT) and can perform PCA reduction to match the model's `d_model` [Heimdall/fg.py:147-198]().
+
+**Sources:** [Heimdall/fg.py:20-49](), [Heimdall/fg.py:147-168]()
+
+---
+
+## 2. Fe: Expression Value Layer
+
+The `Fe` class transforms continuous expression values into discrete tokens or normalized floats.
+
+*   **Key Functionality**: It retrieves raw values from the `AnnData` CSR matrix using `_get_inputs_from_csr` [Heimdall/fe.py:55-72]().
+*   **Binning Strategies**:
+    *   `ScBERTBinningFe`: Implements scBERT-style binning where values are floored and capped [Heimdall/fe.py:140-178]().
+    *   `BinningFe`: Implements scGPT-style quantile binning [Heimdall/fe.py:181-196]().
+    *   `ZeroFe`: Returns zeros, used for gene-identity-only models like Geneformer.
+
+**Sources:** [Heimdall/fe.py:16-44](), [Heimdall/fe.py:140-154]()
+
+---
+
+## 3. Fc: Cell-Level Orchestration
+
+The `Fc` class acts as the "Glue" layer. It calls both `Fg` and `Fe` and then applies structural transformations to form a "cell sentence."
+
+### Internal Logic of `Fc.__getitem__`
+1.  **Retrieval**: Calls `self.fe[cell_index]` to get expression and gene indices [Heimdall/fc.py:67]().
+2.  **Mapping**: Converts indices to Ensembl names and then to Fg indices [Heimdall/fc.py:69-70]().
+3.  **Ordering**: Applies an `Order` strategy (e.g., `ExpressionOrder` to sort by highest expression, or `ChromosomeOrder`) [Heimdall/fc.py:87]().
+4.  **Tailoring**: Applies a `Tailor` strategy to truncate or pad the sequence to `max_input_length` [Heimdall/fc.py:90-94]().
+
+```mermaid
+graph LR
+    subgraph "Fc Orchestration"
+        direction TB
+        Step1["Get Indices (Fe)"]
+        Step2["Get Identity (Fg)"]
+        Step3["Apply Order Strategy"]
+        Step4["Apply Tailor (Trunc/Pad)"]
+        Step1 --> Step2 --> Step3 --> Step4
+    end
+
+    subgraph "Strategies"
+        Order["RandomOrder<br/>ExpressionOrder<br/>ChromosomeOrder"]
+        Tailor["ReorderTailor<br/>WeightedResampleTailor"]
+    end
+
+    Step3 -.-> Order
+    Step4 -.-> Tailor
+```
+**Sources:** [Heimdall/fc.py:54-104](), [Heimdall/fc.py:18-53]()
+
+---
+
+## Integration with Data Loading
+
+The `CellRepresentation` class initializes these layers based on the Hydra configuration. During the training loop, the `Dataset` object calls the `Fc` layer for every sample.
+
+*   **Initialization**: `CellRepresentation.setup_tokenizer` instantiates `Fg`, `Fe`, and `Fc` using `instantiate_from_config` [Heimdall/cell_representations.py:155]().
+*   **Collation**: The outputs from `Fc` (identity_inputs, expression_inputs, expression_padding) are aggregated into batches by the `get_collation_closure` utility [Heimdall/utils.py:34]().
+*   **Input Keys**: The pipeline ensures the model receives a dictionary containing `INPUT_KEYS` defined in `Heimdall/utils.py`: `identity_inputs`, `expression_inputs`, `expression_padding`, and `masks` [Heimdall/utils.py:44-48]().
+
+**Sources:** [Heimdall/cell_representations.py:49-107](), [Heimdall/utils.py:39-53](), [Heimdall/fc.py:98-102]()
+
+---
+
+# Page: Data Loading and Representation
+
+# Data Loading and Representation
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/cell_representations.py](Heimdall/cell_representations.py)
+- [Heimdall/datasets.py](Heimdall/datasets.py)
+- [Heimdall/models/_setup.py](Heimdall/models/_setup.py)
+- [Heimdall/samplers.py](Heimdall/samplers.py)
+- [Heimdall/task.py](Heimdall/task.py)
+- [Heimdall/utils.py](Heimdall/utils.py)
+
+</details>
+
+
+
+The **Data Loading and Representation** subsystem is responsible for transforming raw single-cell data (typically in `.h5ad` format) into structured, tokenized, and batched inputs suitable for deep learning models. This process involves gene ID normalization, expression binning, multi-task label preparation, and high-performance sampling for distributed training.
+
+The core orchestrator of this process is the `CellRepresentation` class [Heimdall/cell_representations.py:49-69](), which manages the lifecycle of data from initial loading to the creation of PyTorch `DataLoader` objects.
+
+## System Overview
+
+The data pipeline follows a structured sequence:
+1.  **Initialization**: Loading `AnnData` and normalizing gene identifiers to Ensembl IDs.
+2.  **Tokenization Setup**: Configuring the three-layer tokenization system (Fg, Fe, Fc).
+3.  **Task & Label Preparation**: Computing labels for one or more biological tasks (e.g., cell type annotation, spatial interaction).
+4.  **Dataset Construction**: Wrapping the processed data in specialized PyTorch `Dataset` classes.
+5.  **Sampling & Loading**: Using distributed-aware samplers to feed the training loop.
+
+### Data Flow and Code Entities
+
+The following diagram illustrates how high-level data concepts map to specific classes and files within the Heimdall codebase.
+
+**Data Loading to Training Loop Flow**
+```mermaid
+graph TD
+    subgraph "Natural Language Space"
+        A["Raw .h5ad File"]
+        B["Gene Normalization"]
+        C["Expression Binning"]
+        D["Multi-Task Labels"]
+        E["Training Batches"]
+    end
+
+    subgraph "Code Entity Space"
+        A1["AnnData Object"]
+        B1["convert_to_ensembl_ids()"]
+        C1["Fe (Feature Expression)"]
+        D1["Tasklist / Task"]
+        E1["DataLoader / Sampler"]
+        
+        CR["CellRepresentation"]
+    end
+
+    A --> A1
+    B --> B1
+    C --> C1
+    D --> D1
+    E --> E1
+
+    A1 -.-> CR
+    B1 -.-> CR
+    C1 -.-> CR
+    D1 -.-> CR
+    E1 -.-> CR
+
+    style CR stroke-width:4px
+```
+**Sources:** [Heimdall/cell_representations.py:69-107](), [Heimdall/utils.py:212-218]()
+
+## Key Components
+
+### CellRepresentation
+The `CellRepresentation` class acts as the central hub for data management. It handles the `AnnData` object [Heimdall/cell_representations.py:88](), manages special tokens like `pad` and `mask` [Heimdall/cell_representations.py:41-47](), and orchestrates the setup of tokenizers and labels. It supports a multi-level caching mechanism to avoid redundant preprocessing across experiments [Heimdall/cell_representations.py:136-149]().
+
+For details, see [CellRepresentation: Data Loading and Preprocessing](#2.1).
+
+### Datasets and Tasks
+Heimdall uses a flexible task system defined in `Heimdall/task.py`.
+*   **Tasks**: Represent a specific biological objective (e.g., `SingleInstanceTask` for cell-level classification or `PairedInstanceTask` for cell-cell interactions) [Heimdall/task.py:167-204]().
+*   **Datasets**: PyTorch wrappers (`SingleInstanceDataset`, `PairedInstanceDataset`) that bridge the `CellRepresentation` and the training loop [Heimdall/datasets.py:102-143]().
+
+For details, see [Datasets, Tasks, and Samplers](#2.2).
+
+### Samplers and Distributed Training
+To handle massive single-cell atlases, Heimdall implements specialized samplers. The `PartitionedDistributedSampler` [Heimdall/samplers.py:11-49]() allows for training on datasets that are too large to fit in memory by partitioning them and loading segments dynamically across multiple GPU ranks via the `accelerate` library [Heimdall/cell_representations.py:14]().
+
+For details, see [Datasets, Tasks, and Samplers](#2.2).
+
+## Relationship to Tokenization
+
+The data representation layer provides the raw materials for the tokenization system:
+1.  **Fg (Gene Identity)**: Uses the normalized Ensembl IDs and gene names from `CellRepresentation` [Heimdall/cell_representations.py:189-196]().
+2.  **Fe (Expression)**: Operates on the count matrix stored in the `adata` object [Heimdall/cell_representations.py:88]().
+3.  **Fc (Cell Orchestration)**: Combines Fg and Fe outputs into the final "cell sentence" [Heimdall/cell_representations.py:22-24]().
+
+**Entity Association Diagram**
+```mermaid
+graph LR
+    subgraph "Heimdall/cell_representations.py"
+        CR["CellRepresentation"]
+        TL["Tasklist"]
+    end
+
+    subgraph "Heimdall/datasets.py"
+        SID["SingleInstanceDataset"]
+        PID["PairedInstanceDataset"]
+    end
+
+    subgraph "Heimdall/samplers.py"
+        PDS["PartitionedDistributedSampler"]
+        PBS["PartitionedBatchSampler"]
+    end
+
+    CR --> SID
+    CR --> PID
+    TL --> SID
+    TL --> PID
+    SID --> PBS
+    PID --> PBS
+    PBS --> PDS
+```
+**Sources:** [Heimdall/cell_representations.py:100-106](), [Heimdall/datasets.py:25-51](), [Heimdall/samplers.py:11-154]()
+
+## Configuration Integration
+The entire data loading pipeline is configured via Hydra. Key configuration keys include:
+*   `dataset.preprocess_args.data_path`: Path to the input file [Heimdall/cell_representations.py:50]().
+*   `scfm.fg`, `scfm.fe`, `scfm.fc`: Configurations for the three tokenizer layers [Heimdall/cell_representations.py:58-67]().
+*   `tasks`: Definitions of the prediction heads and loss functions [Heimdall/cell_representations.py:50]().
+
+**Sources:** [Heimdall/cell_representations.py:50-67](), [Heimdall/models/_setup.py:16]()
+
+---
+
+# Page: CellRepresentation: Data Loading and Preprocessing
+
+# CellRepresentation: Data Loading and Preprocessing
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [.pre-commit-config.yaml](.pre-commit-config.yaml)
+- [.yamllint.yml](.yamllint.yml)
+- [Heimdall/cell_representations.py](Heimdall/cell_representations.py)
+- [Heimdall/utils.py](Heimdall/utils.py)
+
+</details>
+
+
+
+The `CellRepresentation` system is the primary entry point for data handling in Heimdall. It manages the lifecycle of single-cell data, from loading raw `AnnData` objects to performing gene-level normalization, high-variable gene (HVG) selection, and multi-level caching. It orchestrates the interaction between the raw data and the three tokenization layers (`Fg`, `Fe`, `Fc`) while ensuring compatibility with distributed training via the `accelerate` library.
+
+### Core Architecture and Implementation
+
+The `CellRepresentation` class acts as a central coordinator. It is initialized with a configuration object and an `accelerate.Accelerator` instance to handle device placement and distributed synchronization [Heimdall/cell_representations.py:69-78](). 
+
+The system uses a `SpecialTokenMixin` to manage global tokens like `pad` and `mask`, which are appended to the end of the gene vocabulary [Heimdall/cell_representations.py:41-46]().
+
+#### Key Classes
+- **`CellRepresentation`**: The standard handler for datasets that fit within single-node or standard distributed memory [Heimdall/cell_representations.py:49]().
+- **`PartitionedCellRepresentation`**: A specialized subclass designed for extremely large datasets (e.g., scTab) that requires partitioning data across multiple ranks or files to avoid memory overflow [Heimdall/cell_representations.py:284]().
+
+### Data Flow: From AnnData to Tokenizer
+
+The data loading process follows a strict sequence to ensure consistency across distributed nodes:
+
+1.  **AnnData Loading**: Loads `.h5ad` files and performs initial filtering.
+2.  **Ensembl ID Normalization**: Converts various gene symbol formats to a standardized Ensembl ID space.
+3.  **Tokenizer Setup**: Initializes `Fg` (Gene), `Fe` (Expression), and `Fc` (Cell) layers.
+4.  **Label Setup**: Processes task-specific labels (e.g., cell types, disease states).
+5.  **Loader Preparation**: Constructs PyTorch DataLoaders with specialized samplers.
+
+#### Data Loading Flow Diagram
+This diagram illustrates the transition from raw file storage into the internal `CellRepresentation` state.
+
+```mermaid
+graph TD
+    subgraph "Natural Language Space"
+        A["Raw .h5ad File"]
+        B["Gene Normalization"]
+        C["Feature Selection"]
+        D["Distributed Sync"]
+    end
+
+    subgraph "Code Entity Space"
+        A --> E["load_anndata()"]
+        E --> F["convert_to_ensembl_ids()"]
+        F --> G["setup_tokenizer()"]
+        G --> H["Fg/Fe/Fc Instances"]
+        D --> I["accelerator.wait_for_everyone()"]
+    end
+
+    E -- "Uses" --> J["ad.read_h5ad"]
+    F -- "Calls" --> K["Heimdall.utils.convert_to_ensembl_ids"]
+    I -- "Syncs" --> E
+```
+Sources: [Heimdall/cell_representations.py:152-160](), [Heimdall/cell_representations.py:197-217](), [Heimdall/utils.py:212-217]()
+
+### Ensembl ID Normalization and HVG Selection
+
+To ensure models can generalize across datasets, Heimdall normalizes gene identifiers to Ensembl IDs using `convert_to_ensembl_ids` [Heimdall/cell_representations.py:197-217](). This function utilizes a mapping dictionary and handles species-specific (e.g., "human") translations [Heimdall/cell_representations.py:212-215]().
+
+High-variable gene selection is integrated into the preprocessing pipeline. The system can filter the `AnnData` object based on HVGs defined in the configuration, which significantly reduces the sequence length for the transformer backbone [Heimdall/cell_representations.py:189-192]().
+
+### Multi-level Caching System
+
+Heimdall implements a robust caching mechanism to skip expensive preprocessing steps (like quantile binning or gene embedding PCA) in subsequent runs.
+
+| Cache Level | Description | Key Functions |
+| :--- | :--- | :--- |
+| **Tokenizer Cache** | Caches the state of `Fg`, `Fe`, and `Fc` after initialization. | `get_fully_qualified_cache_paths` [Heimdall/utils.py:155]() |
+| **Label Cache** | Caches processed labels for specific tasks to avoid re-parsing metadata. | `setup_labels` [Heimdall/cell_representations.py:128]() |
+| **Partition Cache** | For `PartitionedCellRepresentation`, caches specific data chunks. | `PartitionedCellRepresentation.setup` [Heimdall/cell_representations.py:314]() |
+
+The cache path is determined by hashing the relevant configuration keys, ensuring that any change in parameters (e.g., changing the number of bins in `Fe`) invalidates the cache [Heimdall/utils.py:90-108]().
+
+### Distributed Setup and Partitioning
+
+For large-scale training, `CellRepresentation` integrates with `accelerate`. When `overwrite=True` is set in the config, the main process clears the cache while other processes wait, preventing race conditions [Heimdall/cell_representations.py:96-99]().
+
+#### Partitioned Loading
+The `PartitionedCellRepresentation` is used when the dataset is split into multiple files (partitions). It manages a list of `AnnData` objects and ensures that `raw_gene_names` match across all partitions [Heimdall/cell_representations.py:284-310]().
+
+#### Distributed Coordination Diagram
+This diagram maps the distributed training concepts to the implementation details in `cell_representations.py`.
+
+```mermaid
+graph LR
+    subgraph "Distributed Logic"
+        direction TB
+        RANK0["Main Process (Rank 0)"]
+        RANKN["Worker Processes (Rank N)"]
+        SYNC["Barrier Synchronization"]
+    end
+
+    subgraph "Code Implementation"
+        RANK0 --> CLEAN["clear_cache()"]
+        CLEAN --> WAIT["accelerator.wait_for_everyone()"]
+        RANKN --> WAIT
+        WAIT --> LOAD["load_anndata()"]
+        LOAD --> PART["PartitionedCellRepresentation"]
+    end
+```
+Sources: [Heimdall/cell_representations.py:96-105](), [Heimdall/cell_representations.py:284-300]()
+
+### Key Functions Reference
+
+- **`load_anndata()`**: Loads the data path from config into `self.adata`. It handles both single file paths and directories for partitioned data [Heimdall/cell_representations.py:154]().
+- **`setup_tokenizer(hash_vars)`**: Instantiates the `Fg`, `Fe`, and `Fc` objects. It checks for cached versions before performing full initialization [Heimdall/cell_representations.py:155]().
+- **`prepare_dataset_loaders()`**: Initializes the `Dataset` objects and sets up the `PartitionedDistributedSampler` or `DefaultBatchSampler` depending on the environment [Heimdall/cell_representations.py:106]().
+- **`check_states`**: A decorator used throughout the class to ensure methods are called in the correct order (e.g., ensuring `adata` is loaded before accessing `labels`) [Heimdall/utils.py:56-87]().
+
+Sources: [Heimdall/cell_representations.py:49-107](), [Heimdall/cell_representations.py:284-320](), [Heimdall/utils.py:56-108](), [Heimdall/utils.py:155-181]()
+
+---
+
+# Page: Datasets, Tasks, and Samplers
+
+# Datasets, Tasks, and Samplers
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/datasets.py](Heimdall/datasets.py)
+- [Heimdall/models/_setup.py](Heimdall/models/_setup.py)
+- [Heimdall/samplers.py](Heimdall/samplers.py)
+- [Heimdall/task.py](Heimdall/task.py)
+
+</details>
+
+
+
+This page details the data abstraction layers in Heimdall that bridge raw single-cell representations to PyTorch-compatible training loops. It covers the hierarchy of `Dataset` classes, the `Task` system for multi-task learning, and specialized `Samplers` designed for large-scale distributed training across data partitions.
+
+## Dataset Abstractions
+
+Heimdall extends `torch.utils.data.Dataset` to handle the unique requirements of single-cell data, such as sparse expression matrices and cell-pair interactions. The base `Dataset` class [Heimdall/datasets.py:22-25]() manages the link between a `CellRepresentation` object and the training splits.
+
+### Dataset Hierarchy and Data Flow
+
+The system distinguishes between single-cell observations, paired-cell observations (e.g., spatial neighbors), and partitioned datasets for out-of-memory training.
+
+| Class | Purpose | Key Method/Property |
+| :--- | :--- | :--- |
+| `SingleInstanceDataset` | Standard cell-level tasks (CTA, regression). | `get_shared_inputs` returns `Fc` layer outputs for one cell [Heimdall/datasets.py:136-140](). |
+| `PairedInstanceDataset` | Spatial or interaction tasks (CCI, CCN). | Uses `adata.obsp["full_mask"]` to identify valid cell pairs [Heimdall/datasets.py:150-151](). |
+| `PartitionedDataset` | Handles data larger than RAM by loading chunks. | Manages a `current_partition` index and updates the underlying `CellRepresentation` [Heimdall/datasets.py:343-348](). |
+
+### The `__getitem__` Pipeline
+The `Dataset.__getitem__` method [Heimdall/datasets.py:88-99]() implements a multi-task data fetcher:
+1. It calls `get_shared_inputs(idx)` to retrieve the core tokenized data from the `Fc` layer.
+2. It iterates through the `Tasklist` associated with the data.
+3. For each subtask, it calls `subtask.get_inputs(idx, shared_inputs)` to append task-specific labels or features.
+
+**Sources:** [Heimdall/datasets.py:22-152](), [Heimdall/datasets.py:343-348]()
+
+---
+
+## Task and Tasklist System
+
+The `Task` system decouples the model architecture from specific biological objectives. Each `Task` object is responsible for label preprocessing, caching, and defining the output head configuration.
+
+### Task Architecture: Natural Language to Code
+The following diagram illustrates how biological tasks (like Cell Type Annotation) are mapped to code entities within the `Task` hierarchy.
+
+```mermaid
+graph TD
+    subgraph "Natural Language Space"
+        A["Cell Type Annotation"]
+        B["Spatial Interaction"]
+        C["Gene Masking"]
+    end
+
+    subgraph "Code Entity Space (Heimdall/task.py)"
+        direction LR
+        T["Task (ABC)"] --> SIT["SingleInstanceTask"]
+        T --> PIT["PairedInstanceTask"]
+        
+        SIT --> |"label_col_name"| CTA["CellTypeTask"]
+        PIT --> |"interaction_type"| CCI["InteractionTask"]
+        T --> |"task_type='mlm'"| MLM["MaskedLanguageModelTask"]
+    end
+
+    A -.-> SIT
+    B -.-> PIT
+    C -.-> MLM
+```
+**Sources:** [Heimdall/task.py:23-44](), [Heimdall/task.py:167-168](), [Heimdall/task.py:204-205]()
+
+### Key Components of a Task
+- **Label Setup**: `setup_labels()` extracts data from `adata.obs` (for `SingleInstanceTask`) [Heimdall/task.py:168-184]() or `adata.obsp` (for `PairedInstanceTask`) [Heimdall/task.py:205-207]().
+- **Caching**: Tasks utilize `get_cache_path` and `to_cache` to store processed labels as `.pkl` files, preventing redundant computation across runs [Heimdall/task.py:108-130]().
+- **Multi-tasking**: The `Tasklist` (a collection of `Task` objects) allows the model to calculate multiple losses simultaneously.
+
+**Sources:** [Heimdall/task.py:108-207]()
+
+---
+
+## Samplers and Distributed Training
+
+For large-scale datasets that exceed GPU or System RAM, Heimdall employs a partitioned sampling strategy. This ensures that even when data is split across multiple files/partitions, the `DistributedDataParallel` (DDP) synchronization remains intact.
+
+### Partitioned Loading Logic
+The `PartitionedDistributedSampler` [Heimdall/samplers.py:11-15]() coordinates with `PartitionedBatchSampler` [Heimdall/samplers.py:154-155]() to iterate through data.
+
+```mermaid
+sequenceDiagram
+    participant PBS as PartitionedBatchSampler
+    participant PDS as PartitionedDistributedSampler
+    participant PD as PartitionedDataset
+    participant CR as PartitionedCellRepresentation
+
+    PBS->>PDS: Request Batch
+    PDS->>PD: Check current partition_idx
+    Note over PD,CR: If partition exhausted
+    PD->>CR: load_partition(next_idx)
+    CR-->>PD: New AnnData chunk
+    PDS->>PDS: generate_partition_indices()
+    PDS-->>PBS: Yield Indices
+    PBS-->>PBS: yield batch
+```
+**Sources:** [Heimdall/samplers.py:11-113](), [Heimdall/samplers.py:154-188]()
+
+### Class Definitions
+
+| Class | Functionality |
+| :--- | :--- |
+| `PartitionedDistributedSampler` | Extends `DistributedSampler` to handle partition-specific index generation. It tracks `partition_order` and ensures every rank sees a unique subset of the current partition [Heimdall/samplers.py:11-45](). |
+| `PartitionIndexIterator` | A helper that manages the transition between partitions, raising `AllPartitionsExhausted` when the epoch is truly complete [Heimdall/samplers.py:116-132](). |
+| `PartitionedBatchSampler` | A "virtualized" sampler that wraps the distributed sampler. It catches the end-of-partition signal and triggers the loading of the next data chunk in the `PartitionedDataset` [Heimdall/samplers.py:163-188](). |
+
+**Sources:** [Heimdall/samplers.py:11-188]()
+
+---
+
+## Data Flow Summary
+
+The interaction between these components during a training step follows this hierarchy:
+
+1. **`HeimdallTrainer`** requests a batch from the **`DataLoader`**.
+2. The **`PartitionedBatchSampler`** provides indices for the current partition.
+3. The **`PartitionedDataset`** uses these indices to fetch data.
+4. The **`CellRepresentation`** (via the `Fc` layer) provides the tokenized gene sequences.
+5. The **`Task`** objects provide the corresponding labels for those specific cell indices.
+6. The resulting dictionary is collated and passed to the **`HeimdallModel`**.
+
+**Sources:** [Heimdall/datasets.py:88-99](), [Heimdall/samplers.py:163-188](), [Heimdall/models/_setup.py:16-21]()
+
+---
+
+# Page: Tokenization: Fg, Fe, and Fc Layers
+
+# Tokenization: Fg, Fe, and Fc Layers
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/fc.py](Heimdall/fc.py)
+- [Heimdall/fe.py](Heimdall/fe.py)
+- [Heimdall/fg.py](Heimdall/fg.py)
+- [tests/test_utils.py](tests/test_utils.py)
+
+</details>
+
+
+
+The Heimdall tokenization system decomposes single-cell data into three distinct layers of abstraction. This modularity allows the framework to support various foundation models (e.g., scGPT, Geneformer, UCE) by mixing and matching how gene identities, expression values, and cell-level structures are processed.
+
+### The Three-Layer Decomposition
+
+The pipeline transforms raw count data from a `CellRepresentation` into tensor inputs suitable for neural encoders.
+
+1.  **Fg (Feature Gene)**: Handles the **identity** of genes. It maps gene names (e.g., Ensembl IDs) to either discrete vocabulary indices or continuous pretrained embeddings.
+2.  **Fe (Feature Expression)**: Handles the **value** of gene expression. It transforms raw or normalized counts into tokens via binning or identity mappings.
+3.  **Fc (Feature Cell)**: Orchestrates the **interaction** between Fg and Fe. it determines the sequence length, gene ordering (e.g., by expression or chromosome), and handles padding/masking.
+
+### System Architecture Overview
+
+The following diagram illustrates how these components interact within the `Fc` class to produce the final model inputs.
+
+**Tokenization Data Flow**
+```mermaid
+graph TD
+    subgraph "Code Entity Space"
+        CR["CellRepresentation (data)"]
+        FC["Fc (Orchestrator)"]
+        FG["Fg (Gene Identity)"]
+        FE["Fe (Expression Value)"]
+        T["Tailor (Strategy)"]
+        O["Order (Strategy)"]
+    end
+
+    CR -->|"cell_index"| FC
+    FC -->|"cell_index"| FE
+    FE -->|"raw_counts"| FE_Proc["Binning/Processing"]
+    FE_Proc -->|"expression_inputs"| FC
+    
+    FC -->|"gene_names"| FG
+    FG -->|"identity_mapping"| FG_Proc["Embedding/Vocab Index"]
+    FG_Proc -->|"identity_inputs"| FC
+
+    FC --> O
+    O -->|"sorted_indices"| T
+    T -->|"truncated/padded"| Final["identity_inputs, expression_inputs"]
+```
+Sources: [Heimdall/fc.py:18-104](), [Heimdall/fg.py:20-48](), [Heimdall/fe.py:16-45]()
+
+---
+
+### [Fg: Gene Identity Tokenization](#3.1)
+
+The `Fg` layer is responsible for defining what a "gene" is to the model. It manages the vocabulary and provides the mapping from biological identifiers to the model's internal representation.
+
+*   **Key Implementations**: Includes `IdentityFg` for standard vocabulary lookups and `PretrainedFg` for loading weights from external models like Gene2Vec or ESM2 [Heimdall/fg.py:147-168]().
+*   **Dimensionality Management**: Supports `pca_reduction` to align high-dimensional pretrained embeddings with the model's hidden dimension [Heimdall/fg.py:197-205]().
+*   **Special Tokens**: Reserves indices for `<PAD>` and `<MASK>` tokens based on the calculated `vocab_size` [Heimdall/fg.py:43-45]().
+
+For details, see [Fg: Gene Identity Tokenization](#3.1).
+
+Sources: [Heimdall/fg.py:20-70]()
+
+---
+
+### [Fe: Expression Value Tokenization](#3.2)
+
+The `Fe` layer transforms numerical expression values into a format the encoder can ingest. This often involves discretization to treat expression as a "language."
+
+*   **Binning Strategies**: Implements `ScBERTBinningFe` (fixed capping) [Heimdall/fe.py:140-153]() and `BinningFe` (scGPT-style quantile binning) [Heimdall/fe.py:181-200]().
+*   **Zero Handling**: Optionally drops zero-expression genes to create sparse "sentences" of active genes [Heimdall/fe.py:63-67]().
+*   **Data Access**: Efficiently retrieves values from `CellRepresentation` using CSR-optimized methods [Heimdall/fe.py:55-72]().
+
+For details, see [Fe: Expression Value Tokenization](#3.2).
+
+Sources: [Heimdall/fe.py:16-45](), [Heimdall/utils.py:1-20]()
+
+---
+
+### [Fc: Cell-Level Orchestration, Ordering, and Tailoring](#3.3)
+
+The `Fc` class is the top-level coordinator. It ensures that the outputs from `Fg` and `Fe` are aligned and formatted into fixed-length or variable-length sequences.
+
+*   **Ordering**: Determines the sequence of genes (e.g., `ExpressionOrder` for descending values or `ChromosomeOrder` for genomic position) [Heimdall/fc.py:51-52]().
+*   **Tailoring**: Manages sequence length via `Tailor` strategies, handling truncation and padding to `max_input_length` [Heimdall/fc.py:89-94]().
+*   **Genomic Awareness**: `ChromosomeAwareFc` provides additional metadata for models like UCE that require chromosome indices and gene start positions [Heimdall/fc.py:111-146]().
+
+**Fc Component Mapping**
+```mermaid
+graph LR
+    subgraph "Fc Orchestration [Heimdall/fc.py]"
+        FC_GET["__getitem__"]
+        ORDER["Order Strategy [self.order]"]
+        TAILOR["Tailor Strategy [self.tailor]"]
+        REDUCE["Reduce Strategy [self.reduce]"]
+    end
+
+    FC_GET --> ORDER
+    ORDER --> TAILOR
+    TAILOR --> REDUCE
+    REDUCE --> OUT["Model Tensors"]
+```
+
+For details, see [Fc: Cell-Level Orchestration, Ordering, and Tailoring](#3.3).
+
+Sources: [Heimdall/fc.py:18-53](), [Heimdall/fc.py:111-148]()
+
+---
+
+# Page: Fg: Gene Identity Tokenization
+
+# Fg: Gene Identity Tokenization
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/fc.py](Heimdall/fc.py)
+- [Heimdall/fe.py](Heimdall/fe.py)
+- [Heimdall/fg.py](Heimdall/fg.py)
+
+</details>
+
+
+
+The **Fg (Feature Gene)** layer is the first stage of the Heimdall tokenization pipeline. Its primary responsibility is to map gene identifiers (e.g., Ensembl IDs or Gene Symbols) into a numerical or vector-based representation [Heimdall/fg.py:20-26](). This layer handles vocabulary management, special tokens for padding and masking, and the integration of pretrained biological embeddings from external models like ESM2 or Gene2Vec.
+
+## Architecture and Class Hierarchy
+
+The Fg system is built on an abstract base class `Fg` which defines the interface for all gene tokenization strategies.
+
+### Core Logic Flow
+1.  **Initialization**: The `Fg` instance is initialized with a `CellRepresentation` object and configuration parameters [Heimdall/fg.py:28-49]().
+2.  **Preprocessing**: The `preprocess_embeddings()` method is called to map the genes present in the dataset's `.var` table to the Fg's vocabulary [Heimdall/fg.py:50-70]().
+3.  **Token Retrieval**: During training, the `Fc` layer calls the `__getitem__` method with a list of gene names to retrieve their corresponding indices or embeddings [Heimdall/fg.py:72-96]().
+
+### Natural Language Space to Code Entity Space
+
+The following diagram illustrates how biological concepts and external data sources map to specific classes within the `Heimdall/fg.py` module.
+
+**Fg Implementation Mapping**
+```mermaid
+graph TD
+    subgraph "Biological / External Space"
+        A["Gene Symbols/IDs"]
+        B["Pretrained Vectors (Word2Vec)"]
+        C["LLM Embeddings (Protein)"]
+        D["DNA Sequence Models"]
+    end
+
+    subgraph "Code Entity Space (Heimdall/fg.py)"
+        E["Fg (Abstract Base)"]
+        F["IdentityFg"]
+        G["PretrainedFg (Abstract)"]
+        H["Gene2VecFg"]
+        I["ESM2Fg"]
+        J["HyenaDNAFg"]
+        K["GenePTFg"]
+    end
+
+    A --> F
+    B --> H
+    C --> I
+    D --> J
+    A --> K
+    
+    E -- "Inherited by" --> F
+    E -- "Inherited by" --> G
+    G -- "Specialized by" --> H
+    G -- "Specialized by" --> I
+    G -- "Specialized by" --> J
+    G -- "Specialized by" --> K
+
+    style E stroke-dasharray: 5 5
+    style G stroke-dasharray: 5 5
+```
+Sources: [Heimdall/fg.py:20-49](), [Heimdall/fg.py:147-166](), [Heimdall/fg.py:240-241](), [Heimdall/fg.py:273-274](), [Heimdall/fg.py:315-316](), [Heimdall/fg.py:348-349]().
+
+## Vocabulary and Special Tokens
+
+The Fg layer manages a vocabulary of size `vocab_size`. It reserves the last two slots for special tokens:
+*   **`<PAD>`**: Used to fill sequences to a fixed length. The index is typically `vocab_size - 2` [Heimdall/fg.py:44]().
+*   **`<MASK>`**: Used for Masked Language Modeling (MLM) tasks. The index is typically `vocab_size - 1` [Heimdall/fg.py:45]().
+
+When embeddings are preprocessed, these tokens are appended as zero-vectors to the embedding matrix in `prepare_embedding_parameters()` [Heimdall/fg.py:108-125]().
+
+## Pretrained Embeddings and PCA Reduction
+
+For classes inheriting from `PretrainedFg`, embeddings are loaded from disk via `load_embeddings()` [Heimdall/fg.py:169-176](). If the loaded embeddings have a higher dimensionality than the model's `d_embedding`, Heimdall can perform PCA reduction.
+
+### Embedding Data Flow
+The diagram below shows the transformation of raw pretrained files into the final tensor used by the model.
+
+**Embedding Preprocessing Pipeline**
+```mermaid
+sequenceDiagram
+    participant P as PretrainedFg
+    participant U as utils.pca_reduction
+    participant A as AnnData.var
+    participant T as torch.Embedding
+
+    P->>P: load_embeddings()
+    Note over P: Returns Dict[gene, ndarray]
+    alt dim > d_embedding and do_pca_reduction
+        P->>U: pca_reduction(embedding_map)
+        U-->>P: reduced_embeddings
+    end
+    P->>A: Store identity_embedding_index
+    P->>A: Store identity_valid_mask
+    P->>P: prepare_embedding_parameters()
+    Note over P: Concat <PAD> and <MASK> vectors
+    P->>T: Load into weights
+```
+Sources: [Heimdall/fg.py:179-220](), [Heimdall/fg.py:108-125](), [Heimdall/utils.py:14-14]().
+
+## Concrete Fg Implementations
+
+### IdentityFg
+The simplest implementation. It assigns a unique integer ID to every gene in the dataset's vocabulary. It does not use external embeddings and relies on the model's internal embedding layer to learn gene representations from scratch [Heimdall/fg.py:240-264]().
+
+### Gene2VecFg
+Loads 200-dimensional embeddings from a specific `gene2vec` file. These embeddings represent gene-gene relationships learned from co-expression patterns [Heimdall/fg.py:273-290]().
+
+### GenePTFg
+Uses embeddings generated from NCBI gene summaries using Large Language Models (GPT). It supports two variants: `text` (descriptions) and `protein` (amino acid sequences) [Heimdall/fg.py:348-369]().
+
+### ESM2Fg
+Integrates protein-level embeddings from the ESM2 model. It requires a mapping file that links Ensembl gene IDs to ESM2-generated vectors [Heimdall/fg.py:315-330]().
+
+### HyenaDNAFg
+Uses embeddings derived from the HyenaDNA model, which processes long-range genomic DNA sequences [Heimdall/fg.py:387-402]().
+
+## Integration with Fc Layer
+
+The `Fc` (Feature Cell) layer acts as the orchestrator. When `Fc.__getitem__` is called:
+1.  It first gets raw indices and expression values from the `Fe` layer [Heimdall/fc.py:67]().
+2.  It converts the gene indices back to Ensembl names using `self.data.gene_names` [Heimdall/fc.py:69]().
+3.  It passes these names to `self.fg[gene_list]` to get the Fg-specific tokens [Heimdall/fc.py:70]().
+
+**Identity Mapping in Fc**
+| Variable | Source | Purpose |
+| :--- | :--- | :--- |
+| `identity_indices` | `Fe[cell_index]` | Raw indices of genes in the `AnnData` object. |
+| `gene_list` | `data.gene_names` | Human-readable Ensembl IDs. |
+| `identity_inputs` | `Fg[gene_list]` | Final tokens (indices) used to index the model's embedding layer. |
+
+Sources: [Heimdall/fc.py:63-71]().
+
+## Configuration
+Fg layers are configured via Hydra. Key parameters include:
+*   `d_embedding`: The dimension the model expects.
+*   `vocab_size`: Total genes + special tokens.
+*   `do_pca_reduction`: Boolean to enable/disable PCA for high-dim pretrained embeddings [Heimdall/fg.py:38-48]().
+
+Sources: [Heimdall/fg.py:28-49]().
+
+---
+
+# Page: Fe: Expression Value Tokenization
+
+# Fe: Expression Value Tokenization
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/fc.py](Heimdall/fc.py)
+- [Heimdall/fe.py](Heimdall/fe.py)
+- [Heimdall/fg.py](Heimdall/fg.py)
+- [tests/test_config.py](tests/test_config.py)
+
+</details>
+
+
+
+The **Fe (Feature Expression)** layer is the second component of the Heimdall tokenization pipeline. Its primary responsibility is to transform continuous or discrete gene expression values into a format suitable for neural network input [Heimdall/fe.py:16-24](). While the **Fg** layer handles "which gene" (identity), the **Fe** layer handles "how much" (magnitude).
+
+## Architecture and Abstraction
+
+All expression tokenizers inherit from the `Fe` base class [Heimdall/fe.py:16](). This abstraction manages the underlying single-cell data (via `CellRepresentation`), vocabulary sizes, and special tokens like `<PAD>` and `<MASK>` [Heimdall/fe.py:26-44]().
+
+### Data Flow: CSR to Tokens
+
+The Fe layer interacts directly with the `CellRepresentation` to extract expression data. By default, it utilizes Compressed Sparse Row (CSR) formats to efficiently retrieve non-zero expression values for a specific cell [Heimdall/fe.py:55-72]().
+
+1.  **Extraction**: `_get_inputs_from_csr` fetches gene indices and raw expression values [Heimdall/fe.py:63-67]().
+2.  **Filtering**: Values are filtered against a `gene_panel_idx` to ensure only relevant genes are processed [Heimdall/fe.py:68-70]().
+3.  **Transformation**: Concrete implementations (e.g., `BinningFe`) transform these raw values into discrete token IDs or normalized floats [Heimdall/fe.py:171-178]().
+
+### System Mapping: Fe Layer Entities
+
+The following diagram bridges the conceptual "Expression Space" to the specific classes and methods implemented in `Heimdall/fe.py`.
+
+**Fe Entity Relationship Diagram**
+```mermaid
+graph TD
+    subgraph "Logic Space"
+        A["Raw Expression Value"] --> B["Tokenization Strategy"]
+        B --> C["Expression Token ID / Value"]
+    end
+
+    subgraph "Code Entity Space (Heimdall/fe.py)"
+        Fe_Base["class Fe (ABC)"]
+        Fe_Base -->|defines| get_item["__getitem__(cell_index)"]
+        Fe_Base -->|uses| csr_util["_get_inputs_from_csr()"]
+        
+        ScBERT["class ScBERTBinningFe"] -- "inherits" --> Fe_Base
+        ScGPT["class BinningFe"] -- "inherits" --> Fe_Base
+        Ident["class IdentityFe"] -- "inherits" --> Fe_Base
+        
+        ScBERT -->|impl| bin_func["binning(row, n_bins)"]
+    end
+
+    csr_util -.->|calls| Utils["Heimdall.utils._get_inputs_from_csr"]
+```
+Sources: [Heimdall/fe.py:16-140](), [Heimdall/fe.py:181-196](), [Heimdall/utils.py:10]()
+
+---
+
+## Concrete Implementations
+
+### 1. ScBERTBinningFe (scBERT-style)
+This implementation follows the binning strategy used in scBERT. It caps expression values and converts them into long indices [Heimdall/fe.py:140-142]().
+*   **Strategy**: Values are floored and clipped to a range `[0, num_bins]` [Heimdall/fe.py:165-166]().
+*   **Special Handling**: Zeros are retained as 0, and NaNs are preserved during the transformation [Heimdall/fe.py:157-167]().
+*   **Vocabulary**: The total `vocab_size` is calculated as `num_bins + 3` (to account for the bins plus `<PAD>` and `<MASK>` tokens) [Heimdall/fe.py:151]().
+
+### 2. BinningFe (scGPT-style)
+A quantile-based binning strategy adapted from scGPT [Heimdall/fe.py:181-196](). Unlike fixed-width binning, this approach often uses data distribution to determine bin boundaries, ensuring more uniform token distribution across the vocabulary.
+
+### 3. IdentityFe
+Returns the raw expression values without discretization. This is typically used for models that consume continuous values directly through a linear projection layer rather than an embedding lookup table.
+
+### 4. ZeroFe
+A specialized layer that returns zeros for all expression values. This is primarily used for testing or for "Gene Identity Only" ablation studies where expression magnitude should be ignored by the model.
+
+---
+
+## Integration with Fc (Cell Orchestration)
+
+The `Fe` layer is a dependency of the `Fc` (Feature Cell) layer [Heimdall/fc.py:43](). The `Fc` layer calls `Fe.__getitem__` to retrieve the initial binned values before applying ordering and tailoring (padding/truncating) [Heimdall/fc.py:67]().
+
+**Tokenization Data Flow**
+```mermaid
+sequenceDiagram
+    participant Fc as Fc (Cell Orchestrator)
+    participant Fe as Fe (Expression Tokenizer)
+    participant CR as CellRepresentation
+    
+    Fc->>Fe: __getitem__(cell_index)
+    Fe->>CR: _get_inputs_from_csr(cell_index)
+    CR-->>Fe: (gene_indices, raw_values)
+    Fe->>Fe: apply binning/transformation
+    Fe-->>Fc: (identity_indices, expression_tokens)
+    Fc->>Fc: apply tailoring & ordering
+```
+Sources: [Heimdall/fc.py:54-104](), [Heimdall/fe.py:55-72]()
+
+---
+
+## Configuration and Embedding Parameters
+
+Fe implementations use a `DictConfig` for `embedding_parameters` [Heimdall/fe.py:38](). This configuration allows the system to dynamically wire expression embeddings into the model.
+
+*   **Placeholder Resolution**: During `prepare_embedding_parameters`, placeholders like `"vocab_size"` or `"expression_embeddings"` in the YAML config are replaced with actual calculated values or tensors [Heimdall/fe.py:109-122]().
+*   **Special Vectors**: When generating expression embeddings, the system automatically appends zero vectors for `<PAD>` and `<MASK>` tokens to the end of the embedding matrix [Heimdall/fe.py:117-119]().
+
+### Key Functions
+| Function | Description |
+| :--- | :--- |
+| `preprocess_embeddings` | Prepares the expression embedding state (e.g., calculating bin thresholds) [Heimdall/fe.py:75-87](). |
+| `_get_inputs_from_csr` | Retrieves raw data from the sparse matrix while filtering for the gene panel [Heimdall/fe.py:55-72](). |
+| `load_from_cache` | Allows loading pre-calculated expression embeddings from disk to skip preprocessing [Heimdall/fe.py:101-107](). |
+
+Sources: [Heimdall/fe.py:16-140](), [Heimdall/fc.py:18-104](), [tests/test_config.py:5-14]()
+
+---
+
+# Page: Fc: Cell-Level Orchestration, Ordering, and Tailoring
+
+# Fc: Cell-Level Orchestration, Ordering, and Tailoring
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/fc.py](Heimdall/fc.py)
+- [Heimdall/fe.py](Heimdall/fe.py)
+- [Heimdall/fg.py](Heimdall/fg.py)
+- [tests/test_utils.py](tests/test_utils.py)
+
+</details>
+
+
+
+The **Fc (Feature Cell)** layer is the final stage of the Heimdall tokenization pipeline. Its primary responsibility is to orchestrate the outputs from the **Fg (Feature Gene)** and **Fe (Feature Expression)** layers into a coherent "cell sentence" suitable for transformer-based models [Heimdall/fc.py:18-27](). It manages how genes are ordered, how many genes are included (tailoring), and how features are reduced or aggregated [Heimdall/fc.py:50-52]().
+
+## Architecture and Data Flow
+
+The `Fc` class acts as a coordinator. When a cell is requested via `__getitem__`, it performs the following steps:
+1.  **Extraction**: Retrieves raw gene indices and expression values from the `Fe` instance [Heimdall/fc.py:67]().
+2.  **Identity Mapping**: Converts local dataset gene indices into global `Fg` identity tokens [Heimdall/fc.py:69-70]().
+3.  **Ordering**: Applies an `Order` strategy to determine the sequence of tokens [Heimdall/fc.py:87]().
+4.  **Tailoring**: Pads or truncates the sequence to the required `max_input_length` [Heimdall/fc.py:90-94]().
+
+### System Component Mapping
+The following diagram bridges the conceptual orchestration to the specific code entities implementing the logic.
+
+**Fc Orchestration Logic**
+```mermaid
+graph TD
+    subgraph "Natural Language Space"
+        A["Cell Tokenization Request"]
+        B["Gene Ordering"]
+        C["Sequence Length Control"]
+        D["Output Package"]
+    end
+
+    subgraph "Code Entity Space (Heimdall/fc.py)"
+        A1["Fc.__getitem__(cell_index)"]
+        B1["self.order(identity, expression)"]
+        C1["self.tailor(identity, expression, order)"]
+        D1["outputs dict"]
+    end
+
+    A --> A1
+    B --> B1
+    C --> C1
+    D --> D1
+
+    A1 --> B1
+    B1 --> C1
+    C1 --> D1
+```
+Sources: [Heimdall/fc.py:54-104]()
+
+## Ordering Strategies
+
+The `Order` strategy determines the position of gene tokens within the input sequence. This is critical for models that rely on specific sequences (like scGPT) or those that are permutation-invariant.
+
+| Strategy | Class | Description |
+| :--- | :--- | :--- |
+| **Expression Order** | `ExpressionOrder` | Orders genes by their expression magnitude (usually descending). |
+| **Random Order** | `RandomOrder` | Randomizes gene sequence, often used for data augmentation. |
+| **Chromosome Order** | `ChromosomeOrder` | Orders genes based on their genomic coordinates (requires `ChromosomeAwareFc`). |
+
+Sources: [Heimdall/fc.py:51](), [Heimdall/fc.py:87]()
+
+## Tailor Strategies
+
+Tailoring handles the constraints of model context windows (e.g., a 1200-token limit).
+
+*   **ReorderTailor**: The standard implementation that takes the sorted/shuffled indices from the `Order` step and truncates or pads the sequence to `max_input_length` [Heimdall/fc.py:90-94]().
+*   **ChromosomeTailor**: Specifically designed for UCE-style models where genes are grouped by chromosome before truncation.
+*   **WeightedResampleTailor**: Used to prioritize specific genes (like HVGs) or to sample genes based on expression probability.
+
+Sources: [Heimdall/fc.py:50](), [Heimdall/fc.py:197-198]()
+
+## Reduce Strategies
+
+Reduce strategies define how gene-level features are collapsed into cell-level representations if the backbone requires it.
+
+*   **IdentityReduce**: Passes the sequence through as-is (standard for Transformers).
+*   **SumReduce**: Aggregates embeddings into a single vector.
+*   **ChromosomeReduce**: Aggregates genes within the same chromosome into a single "chromosome token" (used in UCE).
+
+Sources: [Heimdall/fc.py:52]()
+
+## ChromosomeAwareFc
+
+The `ChromosomeAwareFc` class is a specialized implementation designed for models like **UCE (Universal Cell Embeddings)** that require genomic location metadata [Heimdall/fc.py:111-118]().
+
+### Implementation Details
+*   **Metadata Loading**: It loads a CSV containing gene symbols, species, and chromosome start positions [Heimdall/fc.py:129-135]().
+*   **Coordinate Mapping**: It maps the genes in the current `AnnData` object to their genomic coordinates [Heimdall/fc.py:150-160]().
+*   **Categorization**: It converts chromosome names into categorical codes for use as positional or structural embeddings [Heimdall/fc.py:162-169]().
+
+**Chromosome Mapping Data Flow**
+```mermaid
+graph LR
+    subgraph "Input Data"
+        AD["adata.var['gene_symbol']"]
+        CSV["gene_metadata.csv"]
+    end
+
+    subgraph "ChromosomeAwareFc (Heimdall/fc.py)"
+        EP["extract_gene_positions()"]
+        SC["spec_chrom mapping"]
+        UP["unique_chromosomes"]
+    end
+
+    AD --> EP
+    CSV --> EP
+    EP --> SC
+    SC --> UP
+```
+Sources: [Heimdall/fc.py:129-170]()
+
+## Integration with Fg and Fe
+
+The `Fc` layer effectively merges the identity and value streams. It ensures that the number of tokens produced by the `Fe` layer (expression) matches the tokens produced by the `Fg` layer (identity) [Heimdall/fc.py:72-75]().
+
+1.  **Fe Extraction**: `identity_indices, expression_inputs = self.fe[cell_index]` [Heimdall/fc.py:67]().
+2.  **Fg Mapping**: `identity_inputs = self.fg[gene_list]` [Heimdall/fc.py:70]().
+3.  **Masking**: `Fc` filters out `NaN` expression values before passing the sequence to the model [Heimdall/fc.py:80-84]().
+
+Sources: [Heimdall/fc.py:67-85](), [Heimdall/fe.py:90-99](), [Heimdall/fg.py:72-83]()
+
+---
+
+# Page: Model Architecture
+
+# Model Architecture
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/models/__init__.py](Heimdall/models/__init__.py)
+- [Heimdall/models/_head.py](Heimdall/models/_head.py)
+- [Heimdall/models/_models.py](Heimdall/models/_models.py)
+- [Heimdall/models/_reducers.py](Heimdall/models/_reducers.py)
+- [Heimdall/trainer.py](Heimdall/trainer.py)
+
+</details>
+
+
+
+The Heimdall model architecture is designed as a modular framework for single-cell representation learning. It decouples the encoding of cellular information from the specific requirements of downstream tasks, such as cell type annotation, spatial neighbor prediction, or masked language modeling.
+
+The primary entry point for the model is the `HeimdallModel` class [Heimdall/models/_models.py:15-101](), which orchestrates the flow from raw tokenized inputs to task-specific predictions.
+
+## System Overview
+
+The architecture follows a hierarchical structure where a central model wrapper manages one or more encoder backbones and a suite of prediction heads. For tasks involving pairs of cells (e.g., cell-cell interactions), the model utilizes "Reducers" to combine individual cell embeddings into a joint representation.
+
+### Component Relationship
+The following diagram illustrates how the `HeimdallModel` coordinates between the data representation, the encoder, and the task-specific heads.
+
+**Model Component Interaction**
+```mermaid
+graph TD
+    subgraph "HeimdallModel [Heimdall/models/_models.py]"
+        M["HeimdallModel"] --> E["Encoder (CellSentenceModel)"]
+        M --> R["Reducers (nn.ModuleDict)"]
+        M --> H["Heads (nn.ModuleDict)"]
+    end
+
+    subgraph "Encoder Space"
+        E --> T["Transformer"]
+        E --> A["Average / WeightedSum"]
+    end
+
+    subgraph "Output Space"
+        H --> L["LinearCellPredHead"]
+        H --> S["LinearSeqPredHead"]
+        H --> N["NonnegativeFactorizationPredHead"]
+    end
+
+    Data["CellRepresentation"] --> M
+```
+Sources: [Heimdall/models/_models.py:15-50](), [Heimdall/models/__init__.py:1-40]()
+
+---
+
+## HeimdallModel Wrapper
+
+The `HeimdallModel` [Heimdall/models/_models.py:15]() is a `nn.Module` that serves as the container for the entire neural network. Its primary responsibilities include:
+
+1.  **Encoder Initialization**: It instantiates the backbone (e.g., a Transformer) using the provided `model_config` [Heimdall/models/_models.py:32-35]().
+2.  **Multi-Task Head Management**: It iterates through the `tasklist` provided by the data object and creates a corresponding `head` for every subtask [Heimdall/models/_models.py:40-50]().
+3.  **Paired Data Handling**: If the dataset is a `PairedInstanceDataset`, it automatically instantiates `Reducers` to handle the interaction between cell pairs [Heimdall/models/_models.py:42-46]().
+4.  **Forward Logic**: It routes inputs through the encoder (via `encode_cell`) and then through the appropriate heads and reducers [Heimdall/models/_models.py:75-101]().
+
+Sources: [Heimdall/models/_models.py:15-101](), [Heimdall/datasets.py:10]()
+
+---
+
+## Encoder Backbones
+
+The encoder backbone is responsible for transforming tokenized gene sequences and expression values into a fixed-dimension vector (or sequence of vectors). All encoders typically inherit from or implement the logic found in `CellSentenceModel` [Heimdall/models/_models.py:128]().
+
+Key implementations include:
+*   **Transformer**: A standard transformer architecture that can utilize Flash Attention for efficiency [Heimdall/models/_models.py:15]().
+*   **Average / ExpressionWeightedSum**: Simpler baselines that aggregate gene embeddings without self-attention [Heimdall/models/__init__.py:11-13]().
+*   **ExpressionOnly**: A pass-through encoder used for baseline logistic regression models [Heimdall/models/_models.py:104-126]().
+
+For details on embedding layers, positional encodings, and specific backbone implementations, see **[Encoder Backbones](#4.1)**.
+
+Sources: [Heimdall/models/_models.py:128-189](), [Heimdall/models/__init__.py:10-17]()
+
+---
+
+## Prediction Heads and Reducers
+
+Predictions are generated by task-specific heads that take the encoder's output and map it to the target label space. All heads return a standardized `TransformerOutput` dataclass [Heimdall/models/_head.py:10-44]().
+
+### Prediction Heads
+Heimdall supports several head types depending on whether the task is cell-level (classification/regression) or gene-level (MLM):
+*   **LinearCellPredHead**: Uses the `[CLS]` token embedding for cell-level tasks [Heimdall/models/_head.py:90]().
+*   **LinearSeqPredHead**: Uses the full sequence of gene embeddings for gene-level tasks like Masked Language Modeling [Heimdall/models/_head.py:102]().
+*   **NonnegativeFactorizationPredHead**: Implements a constrained NMF-like layer for interpretable outputs [Heimdall/models/_head.py:131]().
+
+### Pair Reducers
+When working with paired data (e.g., predicting if two cells are spatial neighbors), the model uses a `Reducer` [Heimdall/models/_reducers.py:7]() to combine two cell embeddings into one. Supported strategies include `SumReducer`, `MeanReducer`, and `SymmetricConcatReducer` [Heimdall/models/_reducers.py:23-53]().
+
+**Data Flow for Paired Tasks**
+```mermaid
+graph LR
+    subgraph "Input Processing"
+        C1["Cell 1 Tokens"]
+        C2["Cell 2 Tokens"]
+    end
+
+    subgraph "Encoding [HeimdallModel.encode_cell]"
+        E1["Encoder"]
+        E2["Encoder"]
+    end
+
+    subgraph "Reduction [Heimdall/models/_reducers.py]"
+        R["Reducer (e.g. SymmetricConcatReducer)"]
+    end
+
+    subgraph "Prediction [Heimdall/models/_head.py]"
+        H["Task Head"]
+    end
+
+    C1 --> E1
+    C2 --> E2
+    E1 --> R
+    E2 --> R
+    R --> H
+    H --> Out["TransformerOutput"]
+```
+
+For details on head configurations and reduction logic, see **[Prediction Heads and Pair Reducers](#4.2)**.
+
+Sources: [Heimdall/models/_head.py:1-133](), [Heimdall/models/_reducers.py:1-54](), [Heimdall/models/_models.py:75-101]()
+
+---
+
+# Page: Encoder Backbones
+
+# Encoder Backbones
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/embedding.py](Heimdall/embedding.py)
+- [Heimdall/models/__init__.py](Heimdall/models/__init__.py)
+- [Heimdall/models/_head.py](Heimdall/models/_head.py)
+- [Heimdall/models/_models.py](Heimdall/models/_models.py)
+- [Heimdall/models/_reducers.py](Heimdall/models/_reducers.py)
+- [sweeps/base_sweep.yaml](sweeps/base_sweep.yaml)
+
+</details>
+
+
+
+The Encoder Backbone is the central component of the `HeimdallModel` [Heimdall/models/_models.py:15-51](). It is responsible for transforming tokenized cell data—provided by the `Fg`, `Fe`, and `Fc` layers—into a dense vector representation. This page details the base abstraction `CellSentenceModel` and its concrete implementations, ranging from simple averaging to complex Transformers.
+
+## CellSentenceModel Base Class
+
+`CellSentenceModel` serves as the abstract base class for all sequence-based cell encoders [Heimdall/models/_models.py:128-189](). It manages the wiring between the tokenization layers and the neural architecture, specifically handling:
+
+*   **Embedding Layer Initialization**: It instantiates `gene_embeddings` and `expression_embeddings` by looking up parameters from the `Fg` and `Fe` configurations [Heimdall/models/_models.py:156-168]().
+*   **Positional Encodings**: Supports three modes: `None`, `BERT` (learnable embeddings), and `sincos` (fixed sinusoidal encodings) [Heimdall/models/_models.py:171-180]().
+*   **CLS Token**: Initializes a learnable `[CLS]` token parameter [Heimdall/models/_models.py:185]().
+*   **Input Embedding Logic**: The `embed_inputs` method (partially shown in [Heimdall/models/_models.py:190-193]()) combines gene identity and expression values into a single sequence of vectors.
+
+### Data Flow: From Tokens to Embeddings
+
+The following diagram illustrates how `CellSentenceModel` orchestrates the conversion of input tokens into a unified sequence for the encoder.
+
+**Figure 1: Embedding Layer Wiring**
+```mermaid
+graph TD
+    subgraph "Input Space"
+        ID["identity_inputs (Fg)"]
+        EX["expression_inputs (Fe)"]
+    end
+
+    subgraph "CellSentenceModel [Heimdall/models/_models.py:128]"
+        GE["gene_embeddings (nn.Embedding)"]
+        EE["expression_embeddings (nn.Module)"]
+        PE["position_embeddings (PositionalEncoding)"]
+        CLS["cls_token (nn.Parameter)"]
+        
+        ID --> GE
+        EX --> EE
+        
+        GE --> COMB["Combine (Sum/Concat)"]
+        EE --> COMB
+        
+        CLS --> SEQ["Sequence: [CLS, Gene_1, ..., Gene_N]"]
+        COMB --> SEQ
+        PE -.->|Add| SEQ
+    end
+
+    SEQ --> BACKBONE["Encoder Backbone (Transformer/Average/etc)"]
+```
+**Sources:** [Heimdall/models/_models.py:156-193](), [Heimdall/embedding.py:9-33]()
+
+---
+
+## Concrete Implementations
+
+### 1. Transformer
+The `Transformer` class is the primary backbone for learning complex gene-gene interactions [Heimdall/models/_models.py:15](). It utilizes a standard `TransformerEncoder` stack.
+
+*   **Flash Attention**: Supports optimized attention mechanisms if configured.
+*   **Pooling**: Typically uses the `[CLS]` token representation for cell-level tasks [Heimdall/models/_head.py:48-49]().
+*   **Output**: Returns a `TransformerOutput` dataclass containing logits, sequence embeddings, and the CLS embedding [Heimdall/models/_head.py:10-16]().
+
+### 2. Average and ExpressionWeightedSum
+These are non-attentive backbones used for baselines or computationally efficient representations.
+
+*   **Average**: Computes the simple mean of all gene embeddings in the cell sentence [Heimdall/models/_models.py:11]().
+*   **ExpressionWeightedSum**: Computes a weighted sum of gene embeddings, where the weights are derived from the gene's expression values [Heimdall/models/_models.py:13]().
+
+### 3. ExpressionOnly
+A specialized "null" backbone that bypasses the embedding process entirely [Heimdall/models/_models.py:104-127](). It simply extracts the raw `expression_inputs` and passes them directly to the prediction heads. This is used for standard logistic regression or MLP baselines on raw counts.
+
+---
+
+## Positional Encoding Options
+
+Heimdall provides flexible positional encoding via the `PositionalEncoding` class [Heimdall/embedding.py:9-33]().
+
+| Strategy | Implementation | Description |
+| :--- | :--- | :--- |
+| `BERT` | `nn.Embedding` | Learnable weights for each position up to `max_input_length`. |
+| `sincos` | `PositionalEncoding` | Fixed sinusoidal encodings using sine and cosine functions of different frequencies. |
+| `None` | `None` | No positional information is added (permutation invariant). |
+
+**Sources:** [Heimdall/embedding.py:9-33](), [Heimdall/models/_models.py:171-180]()
+
+---
+
+## Prediction Heads and Reducers
+
+Once the backbone produces a cell embedding, it is processed by a **Head** for the specific subtask. If the task involves pairs of cells (e.g., spatial interactions), a **Reducer** is used first.
+
+**Figure 2: Model Architecture and Prediction Flow**
+```mermaid
+graph LR
+    subgraph "Encoder Space [Heimdall/models/_models.py]"
+        ENC["encoder (CellSentenceModel)"]
+    end
+
+    subgraph "Pair Processing [Heimdall/models/_reducers.py]"
+        RED["Reducer (Sum/Mean/Concat)"]
+    end
+
+    subgraph "Task Heads [Heimdall/models/_head.py]"
+        H1["LinearCellPredHead"]
+        H2["LinearSeqPredHead"]
+        H3["NonnegativeFactorizationPredHead"]
+    end
+
+    ENC -->|Single Cell| H1
+    ENC -->|Cell Pair| RED
+    RED --> H1
+    ENC -->|Gene Level| H2
+```
+
+### Key Components:
+*   **Reducers**: Classes like `SumReducer`, `MeanReducer`, and `SymmetricConcatReducer` combine embeddings from multiple cells [Heimdall/models/_reducers.py:23-54]().
+*   **Heads**:
+    *   `LinearCellPredHead`: Uses the `[CLS]` token for cell-level classification/regression [Heimdall/models/_head.py:90]().
+    *   `LinearSeqPredHead`: Uses the full sequence of gene embeddings for gene-level tasks like Masked Language Modeling (MLM) [Heimdall/models/_head.py:102]().
+    *   `NonnegativeFactorizationPredHead`: Implements a constrained NMF layer to produce interpretable meta-features [Heimdall/models/_head.py:131]().
+
+**Sources:** [Heimdall/models/_models.py:39-50](), [Heimdall/models/_head.py:46-133](), [Heimdall/models/_reducers.py:7-54]()
+
+---
+
+# Page: Prediction Heads and Pair Reducers
+
+# Prediction Heads and Pair Reducers
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/losses.py](Heimdall/losses.py)
+- [Heimdall/trainer.py](Heimdall/trainer.py)
+- [tests/test_model.py](tests/test_model.py)
+- [train.py](train.py)
+
+</details>
+
+
+
+This page details the components responsible for transforming internal model representations into task-specific outputs. This includes **Prediction Heads**, which handle single-cell or sequence-level tasks, and **Pair Reducers**, which aggregate representations from two cells for paired tasks (e.g., cell-cell interaction).
+
+## TransformerOutput Dataclass
+
+The `TransformerOutput` dataclass is the standard container for data flowing out of the encoder backbones and through the prediction heads. It ensures a consistent interface across different model architectures.
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `cell_embeddings` | `torch.Tensor` | Global cell-level representations (e.g., CLS token or pooled embeddings). |
+| `gene_embeddings` | `Optional[torch.Tensor]` | Token-level embeddings for each gene in the input sequence. |
+| `logits` | `Dict[str, torch.Tensor]` | Task-specific output tensors keyed by task name. |
+
+**Sources:** `Heimdall/models.py:28-32`
+
+---
+
+## Prediction Heads
+
+Prediction heads are modules that take `TransformerOutput` and produce final predictions. They are instantiated dynamically based on the task configuration.
+
+### LinearCellPredHead
+Used for cell-level classification or regression tasks. It applies a linear transformation to the `cell_embeddings`.
+* **Implementation:** `Heimdall/models.py:348-356`
+* **Input:** `cell_embeddings` of shape `(batch, d_model)`.
+* **Output:** Logits of shape `(batch, num_labels)`.
+
+### LinearSeqPredHead
+Used for gene-level tasks, such as Masked Language Modeling (MLM). It operates on the `gene_embeddings`.
+* **Implementation:** `Heimdall/models.py:359-368`
+* **Input:** `gene_embeddings` of shape `(batch, seq_len, d_model)`.
+* **Output:** Logits of shape `(batch, seq_len, num_labels)`.
+
+### NonnegativeFactorizationPredHead
+A specialized head for tasks requiring non-negative outputs, often used in specific biological factorization contexts. It applies a linear layer followed by a `Softplus` activation.
+* **Implementation:** `Heimdall/models.py:371-381`
+
+### ExpressionOnlyCellPredHead
+Used when the model architecture is `expression_only`. Instead of using embeddings from a transformer, it acts directly on the raw expression vector.
+* **Implementation:** `Heimdall/models.py:384-394`
+
+### Prediction Head Data Flow
+The following diagram illustrates how the `HeimdallModel` routes data through these heads.
+
+**Prediction Head Routing Logic**
+```mermaid
+graph TD
+    subgraph "HeimdallModel Forward"
+        A["Input Dict"] --> B["Encoder Backbone"]
+        B --> C["TransformerOutput"]
+        C --> D{"Task Type?"}
+        
+        D -- "Cell Task" --> E["LinearCellPredHead"]
+        D -- "Seq/MLM Task" --> F["LinearSeqPredHead"]
+        D -- "Non-negative" --> G["NonnegativeFactorizationPredHead"]
+        
+        E --> H["Logits Dict"]
+        F --> H
+        G --> H
+    end
+```
+**Sources:** `Heimdall/models.py:348-394`, `Heimdall/models.py:465-475`
+
+---
+
+## Pair Reducers
+
+For tasks involving pairs of cells (e.g., spatial neighbors or ligand-receptor interactions), the model must combine two distinct cell embeddings into a single representation before prediction. This is handled by `Reducer` classes.
+
+### Reducer Implementations
+
+| Class | Logic | Use Case |
+| :--- | :--- | :--- |
+| `SumReducer` | `emb1 + emb2` | Symmetric tasks where order doesn't matter. |
+| `MeanReducer` | `(emb1 + emb2) / 2` | Symmetric tasks, normalized. |
+| `SymmetricConcatReducer` | `concat([emb1+emb2, abs(emb1-emb2)])` | Captures both similarity and difference symmetrically. |
+| `AsymmetricConcatReducer` | `concat([emb1, emb2])` | Directional tasks (e.g., Sender $\rightarrow$ Receiver). |
+
+**Sources:** `Heimdall/models.py:314-345`
+
+### Paired Task Architecture
+This diagram shows how `PairedInstanceDataset` provides data that the `HeimdallModel` processes through the encoder and a `Reducer`.
+
+**Paired Task Data Flow**
+```mermaid
+graph LR
+    subgraph "Data Space"
+        P["PairedInstanceDataset"] --> C1["Cell 1 Tokens"]
+        P --> C2["Cell 2 Tokens"]
+    end
+
+    subgraph "Model Space"
+        C1 --> ENC["Encoder Backbone"]
+        C2 --> ENC
+        ENC --> E1["Embedding 1"]
+        ENC --> E2["Embedding 2"]
+        
+        E1 --> RED["Reducer (e.g., SymmetricConcatReducer)"]
+        E2 --> RED
+        
+        RED --> HEAD["LinearCellPredHead"]
+        HEAD --> OUT["Paired Prediction"]
+    end
+```
+**Sources:** `Heimdall/models.py:450-463`, `Heimdall/datasets.py:123-150`
+
+---
+
+## Integration in HeimdallModel
+
+The `HeimdallModel` orchestrates the flow from tokens to predictions. It detects if a task is "paired" by checking the `reducer_config` in the task definition.
+
+1. **Embedding Generation:** The model passes inputs through the `encoder` (e.g., a `Transformer`).
+2. **Representation Selection:**
+   * If **Single Task**: Uses `cell_embeddings` directly.
+   * If **Paired Task**: Splits the batch into two halves (Cell A and Cell B), passes them through the `Reducer`, and uses the result as the new "cell embedding".
+3. **Head Execution:** The resulting embedding is passed to the task-specific head defined in `self.prediction_heads`.
+
+**Sources:** `Heimdall/models.py:450-475`, `Heimdall/trainer.py:172-197`
+
+### Code Entity Mapping
+
+| System Concept | Code Entity | File Reference |
+| :--- | :--- | :--- |
+| **Output Container** | `TransformerOutput` | `Heimdall/models.py:28` |
+| **Paired Logic** | `HeimdallModel.forward_paired` | `Heimdall/models.py:450` |
+| **Head Registry** | `HeimdallModel.prediction_heads` | `Heimdall/models.py:421` |
+| **Loss Application** | `HeimdallTrainer.instantiate_loss_functions_from_config` | `Heimdall/trainer.py:315` |
+
+**Sources:** `Heimdall/models.py:28-475`, `Heimdall/trainer.py:315-330`
+
+---
+
+# Page: Training System
+
+# Training System
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/trainer.py](Heimdall/trainer.py)
+
+</details>
+
+
+
+The Heimdall training system is an orchestration layer designed to handle multi-task learning on large-scale single-cell datasets. It leverages the `HeimdallTrainer` class to manage the training lifecycle, integrating PyTorch-based optimization with the `accelerate` library for distributed execution, `wandb` for experiment tracking, and custom loss/metric pipelines tailored for genomic data.
+
+## System Overview
+
+The training infrastructure bridges the gap between raw data representations and model predictions. It manages gradient accumulation, learning rate scheduling, and periodic evaluation across multiple tasks (e.g., cell type annotation, gene expression prediction, and spatial neighbor analysis).
+
+### Training Orchestration Flow
+
+The following diagram illustrates how `HeimdallTrainer` coordinates the various components of the training system:
+
+**Heimdall Training Lifecycle**
+```mermaid
+graph TD
+    subgraph "Orchestration Space (HeimdallTrainer)"
+        HT["HeimdallTrainer [Heimdall/trainer.py]"]
+        LOOP["fit_model() Loop"]
+        EPOCH["train_epoch()"]
+        VAL["validate_model()"]
+    end
+
+    subgraph "Data & Model Space"
+        DS["Dataset/Dataloader [Heimdall/datasets.py]"]
+        MDL["HeimdallModel [Heimdall/models.py]"]
+        PC["PrecomputationContext [Heimdall/cell_representations.py]"]
+    end
+
+    subgraph "Optimization & Evaluation"
+        LOSS["Loss Functions [Heimdall/losses.py]"]
+        MET["Metric Pipeline [Heimdall/trainer.py]"]
+        OPT["Optimizer/Scheduler [torch.optim]"]
+    end
+
+    HT --> LOOP
+    LOOP --> EPOCH
+    LOOP --> VAL
+    EPOCH --> DS
+    EPOCH --> MDL
+    EPOCH --> LOSS
+    EPOCH --> OPT
+    VAL --> MET
+    DS -.-> PC
+```
+Sources: [Heimdall/trainer.py:46-127](), [Heimdall/trainer.py:255-320](), [Heimdall/trainer.py:341-404]()
+
+## Key Components
+
+### HeimdallTrainer: The Training Loop
+The `HeimdallTrainer` is the central class responsible for the training lifecycle. It handles:
+*   **Initialization**: Wrapping models and optimizers with `accelerate.Accelerator` for multi-GPU support [Heimdall/trainer.py:115-124]().
+*   **Training Execution**: The `fit_model` method executes the main loop, managing early stopping and epoch-based progress [Heimdall/trainer.py:255-320]().
+*   **Gradient Management**: Support for gradient accumulation (`accumulate_grad_batches`) and clipping (`grad_norm_clip`) [Heimdall/trainer.py:355-365]().
+*   **Checkpointing**: Milestone-based saving of model weights and trainer state [Heimdall/trainer.py:756-788]().
+
+For details, see [HeimdallTrainer: Training Loop and Lifecycle](#5.1).
+
+### Loss Functions and Metrics
+Heimdall implements a flexible loss system to handle diverse biological tasks. This includes:
+*   **Task-Specific Losses**: Support for `MaskedBCEWithLogitsLoss` for multi-label tasks, `FlattenCrossEntropyLoss` for sequence-level tasks (like MLM), and `CrossEntropyFocalLoss` for imbalanced cell type distributions [Heimdall/losses.py:1-120]().
+*   **Multi-Task Optimization**: Aggregating losses from multiple heads using task-specific weights [Heimdall/trainer.py:421-455]().
+*   **Evaluation Metrics**: Automated calculation of Accuracy, F1-Score, Precision, Recall, and R2-Score using `torchmetrics` [Heimdall/trainer.py:18-26](), [Heimdall/trainer.py:537-590]().
+
+For details, see [Loss Functions and Metrics](#5.2).
+
+## Training Execution Logic
+
+The trainer maps high-level configuration parameters to concrete code entities during the setup phase.
+
+**Code Entity Mapping: Configuration to Implementation**
+```mermaid
+graph LR
+    subgraph "Config Space (Hydra)"
+        C_OPT["trainer.optimizer"]
+        C_SCHED["trainer.scheduler"]
+        C_LOSS["tasks.loss_config"]
+    end
+
+    subgraph "Code Entity Space"
+        F_OPT["_initialize_optimizer() [Heimdall/trainer.py]"]
+        F_SCHED["_initialize_lr_scheduler() [Heimdall/trainer.py]"]
+        F_LOSS["instantiate_loss_functions_from_config() [Heimdall/trainer.py]"]
+        CLASS_LOSS["Heimdall.losses.MaskedBCEWithLogitsLoss"]
+    end
+
+    C_OPT --> F_OPT
+    C_SCHED --> F_SCHED
+    C_LOSS --> F_LOSS
+    F_LOSS --> CLASS_LOSS
+```
+Sources: [Heimdall/trainer.py:100-112](), [Heimdall/trainer.py:656-695](), [Heimdall/losses.py:10-25]()
+
+### Precomputation and Efficiency
+To accelerate training, especially with large-scale frozen gene embeddings (Fg), the system utilizes a `PrecomputationContext`. This allows the trainer to cache intermediate embeddings to disk, significantly reducing the computational overhead during subsequent epochs [Heimdall/trainer.py:209-225]().
+
+### UMAP and Visualization
+During evaluation, the trainer can optionally generate UMAP visualizations of the latent cell embeddings. This is managed via the `save_umap` utility, which projects high-dimensional model outputs into 2D space for biological interpretation [Heimdall/trainer.py:40-41](), [Heimdall/trainer.py:592-620]().
+
+## Child Pages
+*   **[HeimdallTrainer: Training Loop and Lifecycle](#5.1)**: Deep dive into the `fit`, `train_epoch`, and `validate_model` methods, and the checkpointing system.
+*   **[Loss Functions and Metrics](#5.2)**: Detailed breakdown of custom loss implementations and the `torchmetrics` pipeline.
+
+Sources: [Heimdall/trainer.py:46-97](), [Heimdall/trainer.py:255-320](), [Heimdall/losses.py:1-50]()
+
+---
+
+# Page: HeimdallTrainer: Training Loop and Lifecycle
+
+# HeimdallTrainer: Training Loop and Lifecycle
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [.gitignore](.gitignore)
+- [Heimdall/trainer.py](Heimdall/trainer.py)
+- [LICENSE](LICENSE)
+- [requirements.txt](requirements.txt)
+- [tests/test_model.py](tests/test_model.py)
+- [train.py](train.py)
+
+</details>
+
+
+
+The `HeimdallTrainer` class is the central orchestrator for the Heimdall training ecosystem. It manages the transition of data through the model, handles distributed execution via the `accelerate` library, implements optimization logic, and manages the lifecycle of an experiment from initialization to final evaluation.
+
+## Trainer Initialization and Setup
+
+The trainer is initialized via the `setup_trainer` factory function, which composes the model and data representation before instantiating `HeimdallTrainer` [Heimdall/trainer.py:46-49](). During initialization, the trainer wraps the model, optimizer, and learning rate scheduler using `accelerator.prepare()` to ensure compatibility with multi-GPU or mixed-precision environments [Heimdall/trainer.py:115-123]().
+
+### Configuration Mapping
+The trainer exposes several properties to access specific sub-configs from the global Hydra configuration:
+*   `model_cfg`: Parameters for the encoder backbone and heads [Heimdall/trainer.py:133-134]().
+*   `dataset_cfg`: Data loading and preprocessing settings [Heimdall/trainer.py:137-138]().
+*   `optimizer_cfg` / `scheduler_cfg`: Optimization hyperparameters [Heimdall/trainer.py:145-150]().
+
+### Component Association Diagram
+This diagram illustrates how the `HeimdallTrainer` links high-level training concepts to specific code entities.
+
+| Training Concept | Code Entity | File |
+| :--- | :--- | :--- |
+| **Orchestrator** | `HeimdallTrainer` | [Heimdall/trainer.py:46]() |
+| **Distributed Backend** | `accelerate.Accelerator` | [Heimdall/trainer.py:15]() |
+| **Data Source** | `CellRepresentation` | [Heimdall/cell_representations.py:16]() |
+| **Model Wrapper** | `HeimdallModel` | [Heimdall/models.py:34]() |
+| **Logging** | `wandb` | [Heimdall/trainer.py:32]() |
+
+```mermaid
+graph TD
+    Trainer["HeimdallTrainer"] --> Accel["accelerate.Accelerator"]
+    Trainer --> Model["HeimdallModel (setup_model)"]
+    Trainer --> Data["CellRepresentation (setup_data)"]
+    
+    subgraph Optimization
+        Trainer --> Opt["torch.optim.Optimizer"]
+        Trainer --> Sch["LRScheduler (get_scheduler)"]
+    end
+    
+    subgraph Lifecycle
+        Trainer --> Fit["fit()"]
+        Fit --> Epoch["train_epoch()"]
+        Epoch --> Val["validate_model()"]
+    end
+```
+**Sources:** [Heimdall/trainer.py:46-123](), [train.py:8-10]()
+
+---
+
+## The Training Lifecycle: `fit()` and `fit_model()`
+
+The entry point for training is the `fit()` method, which is called by the main script [train.py:10](). This method manages the overall flow: training the model, running final evaluations, and optionally generating UMAP visualizations.
+
+### Execution Flow
+1.  **`fit_model()`**: Executes the main training loop across specified epochs [Heimdall/trainer.py:46-123]().
+2.  **Validation/Test**: After training, the trainer re-evaluates the "best" checkpoint on validation and test sets [Heimdall/trainer.py:46-123]().
+3.  **UMAP Generation**: If `skip_umaps` is False, the trainer computes embeddings for the full dataset and saves UMAP plots [Heimdall/trainer.py:91]().
+
+### Training Loop Logic (`train_epoch`)
+Each epoch consists of iterating through the `dataloader_train`. The trainer implements:
+*   **Gradient Accumulation**: Controlled by `accumulate_grad_batches`, allowing for effectively larger batch sizes on limited hardware [Heimdall/trainer.py:89]().
+*   **Gradient Clipping**: Prevents exploding gradients using `grad_norm_clip` [Heimdall/trainer.py:90]().
+*   **Mixed Precision**: Leverages `accelerate` for `fp16` or `bf16` (required for Flash Attention) [Heimdall/trainer.py:164-170]().
+
+**Sources:** [Heimdall/trainer.py:46-123](), [Heimdall/trainer.py:164-170](), [train.py:1-15]()
+
+---
+
+## Precomputation and Caching
+
+Heimdall features a `PrecomputationContext` to optimize training by caching intermediate cell embeddings. This is particularly useful when training only prediction heads while keeping the encoder backbone frozen.
+
+### PrecomputationContext Logic
+When `save_precomputed` is enabled, the trainer runs a forward pass through the encoder and saves the resulting embeddings to disk. Subsequent runs can then use `get_precomputed` to skip the expensive encoder forward pass [Heimdall/trainer.py:209-220]().
+
+```mermaid
+sequenceDiagram
+    participant T as HeimdallTrainer
+    participant D as CellRepresentation
+    participant M as HeimdallModel
+    participant C as Cache (Disk)
+
+    T->>D: Request Batch
+    D->>T: Return Inputs
+    alt get_precomputed == True
+        T->>C: Load cached embeddings
+        C-->>T: Return Latent Vector
+    else save_precomputed == True
+        T->>M: Forward Pass (Encoder)
+        M-->>T: Return Latent Vector
+        T->>C: Save Latent Vector
+    end
+    T->>M: Forward Pass (Heads)
+```
+**Sources:** [Heimdall/trainer.py:209-220](), [Heimdall/trainer.py:33-36]()
+
+---
+
+## Checkpointing and Early Stopping
+
+Heimdall uses a milestone-based checkpointing system combined with early stopping to prevent overfitting.
+
+### Milestone Checkpoints
+The trainer saves checkpoints based on a set of `CHECKPOINT_KEYS`, ensuring that the model state, task configurations, and tokenization layers (`fg`, `fe`, `fc`) are preserved [Heimdall/trainer.py:47]().
+
+### Early Stopping
+*   **Metric Tracking**: The trainer monitors validation performance (e.g., loss or accuracy) for each task.
+*   **Patience**: If the monitored metric does not improve for `early_stopping_patience` epochs, training is terminated early [Heimdall/trainer.py:59, 88]().
+*   **Best Model Recovery**: The trainer tracks the `best_epoch` and ensures the model state from that epoch is used for final testing [Heimdall/trainer.py:107-109]().
+
+**Sources:** [Heimdall/trainer.py:47-61](), [Heimdall/trainer.py:107-110]()
+
+---
+
+## Optimization and Scheduling
+
+The trainer supports standard PyTorch optimizers and HuggingFace-style learning rate schedulers.
+
+| Feature | Implementation | Source |
+| :--- | :--- | :--- |
+| **Optimizer** | Initialized via `_initialize_optimizer` from config | [Heimdall/trainer.py:100]() |
+| **LR Scheduler** | Initialized via `_initialize_lr_scheduler` (e.g., linear, cosine) | [Heimdall/trainer.py:112]() |
+| **Loss Functions** | Instantiated per-task from `scfm.tasks` config | [Heimdall/trainer.py:101]() |
+| **Metrics** | Torchmetrics-based (Accuracy, F1, MSE, etc.) | [Heimdall/trainer.py:18-26]() |
+
+**Sources:** [Heimdall/trainer.py:100-113](), [Heimdall/trainer.py:18-26]()
+
+---
+
+# Page: Loss Functions and Metrics
+
+# Loss Functions and Metrics
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/losses.py](Heimdall/losses.py)
+- [sweeps/base_sweep.yaml](sweeps/base_sweep.yaml)
+
+</details>
+
+
+
+This page details the implementation of custom loss functions and the metric evaluation pipeline in Heimdall. The system is designed to handle multi-task learning, sparse single-cell data (often containing `NaN` values), and sequence-level vs. cell-level predictions.
+
+## Custom Loss Functions
+
+Heimdall provides specialized loss classes to handle common scenarios in single-cell genomics, such as multi-label binary classification with missing values and sequence-level cross-entropy for Masked Language Modeling (MLM).
+
+### Masked Loss Handling
+The `MaskedLossMixin` is used to create loss functions that automatically ignore `NaN` values in the target tensor. This is critical for multi-task datasets where a single cell may have labels for some tasks but not others.
+
+*   **Implementation**: It overrides the `forward` method to identify `NaN` entries, creates a mask, sets those targets to `0` temporarily to avoid numerical errors, and then applies a custom reduction that only considers unmasked entries [Heimdall/losses.py:6-38]().
+*   **MaskedBCEWithLogitsLoss**: A concrete implementation combining `MaskedLossMixin` with PyTorch's `BCEWithLogitsLoss` [Heimdall/losses.py:40-42]().
+
+### Flattening Losses
+For sequence-based tasks (like MLM or per-gene prediction), the logits and labels often have extra dimensions (e.g., `[batch, sequence_length, classes]`). The `FlattenMixin` automatically reshapes these tensors into a 2D format (`[batch * sequence_length, classes]`) before calculating the loss [Heimdall/losses.py:77-83]().
+
+*   **FlattenCrossEntropyLoss**: Used primarily for gene-level classification tasks where the output is a sequence [Heimdall/losses.py:90-92]().
+
+### Loss Class Hierarchy
+
+The following diagram illustrates how Heimdall extends standard PyTorch loss functions.
+
+**Loss Function Inheritance Structure**
+```mermaid
+graph TD
+    subgraph "PyTorch Base"
+        BCE["nn.BCEWithLogitsLoss"]
+        CE["nn.CrossEntropyLoss"]
+        MOD["nn.Module"]
+    end
+
+    subgraph "Heimdall Mixins"
+        MLM["MaskedLossMixin"]
+        FLM["FlattenMixin"]
+    end
+
+    subgraph "Heimdall Implementations"
+        MBCE["MaskedBCEWithLogitsLoss"]
+        FCE["FlattenCrossEntropyLoss"]
+        CEF["CrossEntropyFocalLoss"]
+    end
+
+    MLM --> MBCE
+    BCE --> MBCE
+    
+    FLM --> FCE
+    CE --> FCE
+    
+    MOD --> CEF
+```
+Sources: [Heimdall/losses.py:6-92]()
+
+---
+
+## Metric Pipeline
+
+Heimdall utilizes `torchmetrics` to provide a robust evaluation pipeline. Metrics are instantiated dynamically based on the task type defined in the configuration.
+
+### Task-Specific Metrics
+The metrics used depend on the biological task being performed:
+
+| Task Type | Primary Metrics | Code Context |
+| :--- | :--- | :--- |
+| **Multiclass** | Accuracy, F1-Score, Macro-F1, MatthewsCorrCoef | CTA (Cell Type Annotation) |
+| **Binary** | AUROC, AUPRC, Accuracy | Disease Risk, CCI |
+| **Regression** | MSE, Pearson/Spearman Correlation | Expression Prediction |
+| **MLM** | Perplexity, Accuracy | Geneformer-style Pretraining |
+
+### Handling Confusion Matrices
+For classification tasks, Heimdall tracks confusion matrices to allow for post-hoc analysis of model performance across specific cell types or classes. This is typically handled within the validation loop of the `HeimdallTrainer`.
+
+---
+
+## Data Flow: From Prediction to Loss
+
+The following diagram bridges the gap between the model output (Logits) and the final scalar loss used for backpropagation, highlighting where masking and flattening occur.
+
+**Prediction to Loss Data Flow**
+```mermaid
+graph LR
+    subgraph "Model Output"
+        Logits["Logits (Tensor)"]
+        Targets["Labels (with NaNs)"]
+    end
+
+    subgraph "Heimdall Losses"
+        direction TB
+        F["FlattenMixin.forward()"]
+        M["MaskedLossMixin.forward()"]
+    end
+
+    subgraph "Final Calculation"
+        RL["Reduced Loss (Scalar)"]
+    end
+
+    Logits --> F
+    Targets --> M
+    F -- "Reshaped" --> M
+    M -- "Filter NaNs" --> RL
+```
+Sources: [Heimdall/losses.py:32-37](), [Heimdall/losses.py:82-83]()
+
+---
+
+## Metric Configuration and Tracking
+
+Metrics are tracked separately for training and validation phases. In the `base_sweep.yaml`, the `metric` block defines which calculated value is used to guide hyperparameter optimization.
+
+*   **Metric Goal**: Most experiments target maximizing `valid_MatthewsCorrCoef` [sweeps/base_sweep.yaml:3-5]().
+*   **Multi-Task Aggregation**: In multi-task scenarios, losses from different heads are combined (usually summed) before the backward pass, while metrics are reported per-task for granularity.
+
+### Summary Table of Loss Classes
+
+| Class | Base Class | Purpose |
+| :--- | :--- | :--- |
+| `MaskedBCEWithLogitsLoss` | `BCEWithLogitsLoss` | Multi-label classification where some labels are missing (`NaN`) [Heimdall/losses.py:40](). |
+| `FlattenCrossEntropyLoss` | `CrossEntropyLoss` | Sequence-to-sequence classification (e.g., MLM) [Heimdall/losses.py:90](). |
+| `CrossEntropyFocalLoss` | `nn.Module` | Handling class imbalance by down-weighting easy samples (Experimental) [Heimdall/losses.py:44](). |
+
+Sources: [Heimdall/losses.py:1-92](), [sweeps/base_sweep.yaml:1-5]()
+
+---
+
+# Page: Configuration System
+
+# Configuration System
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [.gitignore](.gitignore)
+- [.readthedocs.yaml](.readthedocs.yaml)
+- [LICENSE](LICENSE)
+- [requirements.txt](requirements.txt)
+
+</details>
+
+
+
+Heimdall utilizes a hierarchical configuration system powered by **Hydra** and **OmegaConf** [requirements.txt:3-5](). This architecture allows for modular, composable, and reusable definitions of experiments, datasets, models, and training parameters. By decoupling the experimental logic from machine-specific paths and hardware settings, Heimdall ensures that researchers can share experiment definitions while maintaining their own local environment profiles.
+
+The system is structured into two primary levels:
+1.  **Top-level Configs**: Located in the root of the configuration directory, these serve as the entry points for Hydra.
+2.  **Config Groups**: Subdirectories (e.g., `model/`, `dataset/`, `tasks/`) containing modular YAML components that are composed by the top-level files.
+
+### Configuration Hierarchy and Composition
+
+The configuration system follows a "composition over inheritance" philosophy. A single experiment run is typically defined by an "experiment" YAML file that selects specific components from various sub-directories.
+
+#### Composition Flow Diagram
+This diagram illustrates how Hydra assembles a complete configuration object from the directory structure.
+
+"Hydra Configuration Assembly"
+```mermaid
+graph TD
+    subgraph "Top-Level Entry"
+        ROOT["config.yaml"]
+    end
+
+    subgraph "Config Groups (Heimdall/config/)"
+        EXP["experiments/*.yaml"]
+        DS["dataset/*.yaml"]
+        TASK["tasks/*.yaml"]
+        MOD["model/*.yaml"]
+        USER["user/*.yaml"]
+        TOK["fc/, fe/, fg/"]
+    end
+
+    ROOT -->|defaults| EXP
+    EXP -->|selects| DS
+    EXP -->|selects| TASK
+    EXP -->|selects| MOD
+    EXP -->|selects| TOK
+    ROOT -->|overrides| USER
+
+    style ROOT stroke-width:4px
+```
+Sources: [requirements.txt:3-5]()
+
+### Core Configuration Components
+
+The system is divided into several functional groups, each responsible for a specific aspect of the Heimdall pipeline.
+
+#### 1. Experiments and Datasets
+The `experiments/` directory contains the high-level definitions for specific research questions or benchmarks. These files act as "recipes" that stitch together a dataset, one or more tasks, a model architecture, and trainer settings. The `dataset/` directory defines the data sources (e.g., `.h5ad` paths), preprocessing steps, and split strategies.
+
+For details on how to define benchmarks and data splits, see [Experiment and Dataset Configurations](#6.1).
+
+#### 2. Tasks, Models, and Tokenizers
+Heimdall separates the "what" (Tasks) from the "how" (Models and Tokenizers).
+*   **Tasks**: Define the objective (e.g., classification, regression), the target columns in the data, and the metrics to track.
+*   **Models**: Define the neural network backbone, such as Transformer hyperparameters or hidden dimensions.
+*   **Tokenizers (Fg, Fe, Fc)**: Define how biological data is converted into tensors. This includes gene identity (Fg), expression values (Fe), and cell-level orchestration (Fc).
+
+For details on wiring these components together, see [Task, Model, and Tokenizer Configurations](#6.2).
+
+#### 3. User Profiles and Environment
+To ensure portability, Heimdall uses a `user/` config group. These files contain machine-specific information such as:
+*   Local data paths and output directories.
+*   Weights & Biases (W&B) entity and project names.
+*   Hardware-specific settings (e.g., number of workers, GPU utilization).
+
+For details on creating your own profile, see [User Profiles and Environment Settings](#6.3).
+
+### Natural Language to Code Mapping
+
+The following diagram bridges the conceptual configuration groups to their physical locations and primary Python entry points within the Heimdall codebase.
+
+"Configuration to Code Mapping"
+```mermaid
+graph LR
+    subgraph "Conceptual Layer"
+        Recipe["Experiment Recipe"]
+        Logic["Model Logic"]
+        Env["Environment"]
+    end
+
+    subgraph "Config Files"
+        Y_EXP["experiments/bench_cta.yaml"]
+        Y_MOD["model/transformer.yaml"]
+        Y_USR["user/default.yaml"]
+    end
+
+    subgraph "Code Entities"
+        TRAIN_PY["train.py"]
+        H_TRAIN["HeimdallTrainer"]
+        H_MOD["HeimdallModel"]
+    end
+
+    Recipe --> Y_EXP
+    Logic --> Y_MOD
+    Env --> Y_USR
+
+    Y_EXP --> TRAIN_PY
+    Y_MOD --> H_MOD
+    Y_USR --> H_TRAIN
+```
+Sources: [requirements.txt:3-5](), [LICENSE:1-21]()
+
+### Summary Table of Config Groups
+
+| Directory | Purpose | Key Parameters |
+| :--- | :--- | :--- |
+| `experiments/` | Main entry points | `dataset`, `task`, `model`, `trainer` |
+| `dataset/` | Data source definitions | `path`, `preprocess`, `test_split` |
+| `tasks/` | Training objectives | `label_col`, `loss`, `metrics` |
+| `model/` | Architecture specs | `n_layers`, `n_heads`, `d_model` |
+| `fg/`, `fe/`, `fc/` | Tokenization strategy | `gene_vocab`, `binning`, `ordering` |
+| `user/` | Local environment | `data_dir`, `wandb_entity`, `batch_size` |
+
+Sources: [requirements.txt:3-5]()
+
+---
+
+# Page: Experiment and Dataset Configurations
+
+# Experiment and Dataset Configurations
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [.pre-commit-config.yaml](.pre-commit-config.yaml)
+- [.yamllint.yml](.yamllint.yml)
+
+</details>
+
+
+
+This page describes the hierarchical configuration system for experiments and datasets in Heimdall. The system leverages **Hydra** to compose complex training runs from modular YAML files, allowing researchers to mix and match datasets, tasks, model architectures, and tokenization strategies.
+
+## Experiment Composition Overview
+
+An experiment in Heimdall is a top-level YAML configuration that acts as a "glue" layer. It defines the high-level parameters and imports specific sub-configs for the dataset, model, and trainer. This structure ensures that a single dataset definition can be reused across multiple model architectures or task variants.
+
+### The Composition Flow
+
+When `train.py` is executed, Hydra resolves the experiment file, which typically follows this structure:
+
+1.  **Defaults List**: Imports specific configs for `dataset`, `model`, `trainer`, `fg`, `fe`, `fc`, `optimizer`, and `scheduler`.
+2.  **Overrides**: Modifies specific parameters of the imported configs (e.g., changing the learning rate or batch size for a specific run).
+3.  **Task Specification**: Defines which biological tasks (e.g., cell type annotation, spatial neighbor prediction) are active for the run.
+
+### Natural Language to Code Entity Space: Experiment Resolution
+
+The following diagram illustrates how a human-readable experiment name (e.g., `pancreas_cta`) maps to the code entities and configuration files.
+
+| Natural Language Concept | Code Entity / Path |
+| :--- | :--- |
+| **Experiment Name** | `config/experiments/{name}.yaml` |
+| **Dataset Definition** | `config/dataset/{dataset_name}.yaml` |
+| **Task Definition** | `config/tasks/{task_name}.yaml` |
+| **Configuration Object** | `HeimdallConfig` (Hydra-instantiated) |
+
+**Experiment Configuration Data Flow**
+
+```mermaid
+graph TD
+    subgraph "Natural Language Space"
+        A["'Run Pancreas CTA'"]
+    end
+
+    subgraph "Code Entity Space"
+        B["train.py"]
+        C["config/experiments/pancreas_cta.yaml"]
+        D["config/dataset/pancreas.yaml"]
+        E["config/tasks/cta.yaml"]
+        F["HeimdallConfig Object"]
+    end
+
+    A -->|CLI: experiment=pancreas_cta| B
+    B -->|Hydra Resolves| C
+    C -->|Defaults List| D
+    C -->|Defaults List| E
+    D & E -->|Merged| F
+```
+
+**Sources:**
+- `config/experiments/` (Directory structure)
+- `config/dataset/` (Directory structure)
+
+---
+
+## Dataset Configurations
+
+Dataset configurations define the physical location of data, preprocessing parameters, and how the data should be partitioned. These are located in `config/dataset/`.
+
+### Key Parameters in Dataset Configs
+A typical dataset YAML contains:
+- `data_path`: Path to the `.h5ad` or `.zarr` file.
+- `gene_column`: The column in `var` containing Ensembl IDs or Gene Symbols.
+- `partition_key`: The column in `obs` used for train/val/test splitting.
+- `hvg`: Number of highly variable genes to select or a path to a gene list.
+
+### Supported Benchmark Datasets
+
+Heimdall includes configurations for several key biological benchmarks:
+
+| Dataset | Config Name | Description | Key Tasks |
+| :--- | :--- | :--- | :--- |
+| **Pancreas** | `pancreas` | Multi-dataset pancreas integration. | CTA, Batch Correction |
+| **Zheng68k** | `zheng68k` | Peripheral blood mononuclear cells. | CTA, MLM Pretraining |
+| **scTab** | `sc_tab_...` | Large-scale Tabula Sapiens splits. | Foundation Model Eval |
+| **Spatial Cancer** | `spatial_cancer` | 10x Visium cancer datasets. | Spatial CTA, Neighbor Prop |
+| **MERFISH CCC** | `merfish_ccc` | MERFISH data for Cell-Cell Interaction. | CCI, Neighbor Density |
+| **scDRS** | `scdrs` | Single-cell Disease Risk Score data. | Regression, Risk Prediction |
+| **Perturbation** | `perturbation` | Reverse perturbation prediction. | Perturb-seq analysis |
+
+**Sources:**
+- `config/dataset/` (Directory contents)
+
+---
+
+## Experiment Implementation and Data Flow
+
+The experiment configuration determines how the `HeimdallTrainer` interacts with the `CellRepresentation` and `Tasklist`.
+
+### Configuration Logic Diagram
+
+This diagram shows how the `HeimdallConfig` (instantiated from YAML) drives the creation of the core Python objects.
+
+```mermaid
+graph TD
+    subgraph "Config Entities (YAML)"
+        Exp["experiments/*.yaml"]
+        DS["dataset/*.yaml"]
+        Task["tasks/*.yaml"]
+    end
+
+    subgraph "Python Classes (Code)"
+        HC["HeimdallConfig"]
+        CR["CellRepresentation"]
+        TL["Tasklist"]
+        HT["HeimdallTrainer"]
+    end
+
+    Exp -->|composes| HC
+    DS -->|composes| HC
+    Task -->|composes| HC
+
+    HC -->|instantiates| CR
+    HC -->|instantiates| TL
+    HC -->|configures| HT
+    
+    CR -->|provides data| HT
+    TL -->|defines loss/heads| HT
+```
+
+**Sources:**
+- `config/experiments/` (Directory structure)
+- `config/tasks/` (Directory structure)
+
+---
+
+## Adding a New Experiment
+
+To add a new experiment to the Heimdall framework, follow these steps:
+
+1.  **Define the Dataset**: Create `config/dataset/my_dataset.yaml`. Ensure it points to a valid `.h5ad` file and specifies the `gene_column`.
+2.  **Define the Tasks**: If using standard tasks (like CTA), you can reuse existing configs in `config/tasks/`. If defining a new task, create `config/tasks/my_task.yaml` specifying the `label_column` and `loss_type`.
+3.  **Create the Experiment File**: Create `config/experiments/my_experiment.yaml`.
+    - Use the `defaults` block to link your dataset and tasks.
+    - Set `model` (e.g., `transformer`) and `trainer` parameters.
+4.  **Execute**: Run the experiment via the CLI:
+    ```bash
+    python train.py experiment=my_experiment user=my_profile
+    ```
+
+### Validation and Formatting
+All YAML configurations are subject to strict formatting rules enforced by `yamllint` and `yamlfix`. The configuration system ensures that `line-length` is managed and `truthy` values are handled consistently to prevent runtime errors during Hydra resolution.
+
+**Sources:**
+- `.yamllint.yml:1-10`()
+- `.pre-commit-config.yaml:1-11`()
+
+---
+
+# Page: Task, Model, and Tokenizer Configurations
+
+# Task, Model, and Tokenizer Configurations
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/models/__init__.py](Heimdall/models/__init__.py)
+- [Heimdall/models/_head.py](Heimdall/models/_head.py)
+- [Heimdall/models/_models.py](Heimdall/models/_models.py)
+- [Heimdall/models/_reducers.py](Heimdall/models/_reducers.py)
+- [tests/test_config.py](tests/test_config.py)
+
+</details>
+
+
+
+This page details the configuration infrastructure of Heimdall, specifically focusing on how the system parameterizes tasks, model architectures, and the three-layer tokenization pipeline ($F_g, F_e, F_c$). Heimdall uses [Hydra](https://hydra.cc/) to manage a hierarchical configuration system located in `Heimdall/config`.
+
+## Task Configurations
+
+Task configurations (located in `Heimdall/config/tasks/`) define how the model interprets data columns and evaluates performance. A task YAML file specifies the label column in the `AnnData` object, the loss function, the prediction head architecture, and the metrics to be tracked.
+
+### Key Components
+*   **Label Mapping**: Defines the `obs` column in the dataset to be used as the target.
+*   **Head Configuration**: Specifies which prediction head class to instantiate (e.g., `LinearCellPredHead` for cell-level classification).
+*   **Loss Configuration**: Defines the loss class (e.g., `CrossEntropyFocalLoss`) and its hyperparameters.
+*   **Reducer Configuration**: For paired-cell tasks (e.g., cell-cell interaction), defines how embeddings from two cells are combined (e.g., `SymmetricConcatReducer`).
+
+### Code Entity Mapping: Task to Model
+The following diagram illustrates how task configurations drive the instantiation of components within the `HeimdallModel`.
+
+**Task Configuration Data Flow**
+```mermaid
+graph TD
+    subgraph "Config Space (YAML)"
+        T[("task/task_name.yaml")]
+        H_CFG["head_config: class_path"]
+        L_CFG["loss_config: class_path"]
+        R_CFG["reducer_config: class_path"]
+    end
+
+    subgraph "Code Space (Python)"
+        HM["HeimdallModel"]
+        ST["Subtask (from Tasklist)"]
+        HEAD["nn.ModuleDict: self.heads"]
+        RED["nn.ModuleDict: self.reducers"]
+    end
+
+    T --> H_CFG
+    T --> R_CFG
+    H_CFG -- "instantiate_from_config" --> HEAD
+    R_CFG -- "instantiate_from_config" --> RED
+    HM -- "iterates" --> ST
+    ST -- "provides configs" --> HEAD
+    ST -- "provides configs" --> RED
+```
+Sources: [Heimdall/models/_models.py:15-51](), [Heimdall/models/_setup.py:1-20]()
+
+## Model and Encoder Configurations
+
+Model configurations (located in `Heimdall/config/model/`) parameterize the encoder backbone. The primary abstraction is the `CellSentenceModel`, which handles the embedding of gene identities and expression values before passing them to an encoder like a `Transformer`.
+
+### Encoder Implementations
+1.  **Transformer**: A standard transformer encoder with optional Flash Attention support [Heimdall/models/_models.py:15-17]().
+2.  **Average**: A baseline that averages gene embeddings [Heimdall/models/_models.py:11-11]().
+3.  **ExpressionWeightedSum**: Computes a weighted sum of gene embeddings based on their expression values [Heimdall/models/_models.py:13-13]().
+4.  **ExpressionOnly**: A bypass model that uses raw expression vectors directly [Heimdall/models/_models.py:104-127]().
+
+### Positional Encodings
+Heimdall supports multiple positional encoding strategies defined in the model config:
+*   `BERT`: Learnable absolute positional embeddings [Heimdall/models/_models.py:173-174]().
+*   `sincos`: Fixed sinusoidal embeddings [Heimdall/models/_models.py:175-176]().
+*   `none`: No positional information is added [Heimdall/models/_models.py:171-172]().
+
+Sources: [Heimdall/models/_models.py:128-189](), [Heimdall/models/__init__.py:10-17]()
+
+## Tokenizer Configurations ($F_g, F_e, F_c$)
+
+The tokenization pipeline is split into three modular layers, each with its own configuration directory.
+
+### $F_g$: Gene Identity (Feature Gene)
+Configured in `Heimdall/config/fg/`. This layer maps gene identifiers (e.g., Ensembl IDs) to initial embeddings.
+*   **IdentityFg**: Maps genes to an integer vocabulary index.
+*   **PretrainedFg**: Loads embeddings from external models like ESM2, Gene2Vec, or GenePT.
+*   **Parameters**: Includes `d_embedding` and whether the weights are `frozen` [Heimdall/models/_models.py:156-161]().
+
+### $F_e$: Expression Value (Feature Expression)
+Configured in `Heimdall/config/fe/`. This layer transforms continuous expression values into embeddings.
+*   **BinningFe**: Quantile-based binning (used by scGPT).
+*   **ScBERTBinningFe**: Specific binning logic for scBERT.
+*   **IdentityFe**: Passes raw values through.
+
+### $F_c$: Cell-Level Orchestration (Feature Cell)
+Configured in `Heimdall/config/fc/`. This layer manages the sequence construction, including ordering (Random, Chromosome, or Expression-based) and length constraints (`max_input_length`).
+
+**Tokenizer Wiring Diagram**
+```mermaid
+graph LR
+    subgraph "Tokenizer Layers"
+        FG["Fg (Gene Identity)"]
+        FE["Fe (Expression)"]
+        FC["Fc (Cell Orchestration)"]
+    end
+
+    subgraph "Model Components"
+        GE["self.gene_embeddings"]
+        EE["self.expression_embeddings"]
+        PE["self.position_embeddings"]
+        CLS["self.cls_token"]
+    end
+
+    FG -- "instantiate_from_config" --> GE
+    FE -- "instantiate_from_config" --> EE
+    FC -- "max_input_length" --> PE
+    FC -- "metadata_embeddings" --> ME["self.metadata_embeddings"]
+```
+Sources: [Heimdall/models/_models.py:150-186](), [tests/test_config.py:5-14]()
+
+## Prediction Heads and Reducers
+
+Task configurations wire specific head and reducer classes to the model's output.
+
+### Prediction Heads
+Heads consume the encoder output and return a `TransformerOutput` dataclass [Heimdall/models/_head.py:10-44]().
+
+| Class | Mixin | Description |
+| :--- | :--- | :--- |
+| `LinearCellPredHead` | `CellPredHeadMixin` | Predicts from the `[CLS]` token [Heimdall/models/_head.py:90-91](). |
+| `LinearSeqPredHead` | `SeqPredHeadMixin` | Predicts for every gene token in the sequence [Heimdall/models/_head.py:102-103](). |
+| `NonnegativeFactorizationPredHead` | `GenericPredHeadMixin` | Uses NMF for constrained output (e.g., topic modeling) [Heimdall/models/_head.py:131-132](). |
+
+### Pair Reducers
+Used in `PairedInstanceDataset` contexts to combine two cell representations $z_1$ and $z_2$ [Heimdall/models/_reducers.py:7-13]().
+
+*   **SumReducer / MeanReducer**: Simple element-wise operations [Heimdall/models/_reducers.py:23-31]().
+*   **AsymmetricConcatReducer**: Concatenates $[z_1, z_2]$ and applies a linear layer [Heimdall/models/_reducers.py:33-40]().
+*   **SymmetricConcatReducer**: Ensures $f(z_1, z_2) = f(z_2, z_1)$ by summing projections of both orderings [Heimdall/models/_reducers.py:43-53]().
+
+Sources: [Heimdall/models/_head.py:46-133](), [Heimdall/models/_reducers.py:1-54]()
+
+---
+
+# Page: User Profiles and Environment Settings
+
+# User Profiles and Environment Settings
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [noxfile.py](noxfile.py)
+
+</details>
+
+
+
+The User Profiles system in Heimdall provides a robust abstraction layer that decouples machine-specific configurations from experiment logic. By utilizing the `user/` configuration directory within the Hydra hierarchy, Heimdall allows multiple researchers to share the same codebase and experiment definitions while maintaining unique paths for datasets, distinct Weights & Biases (WANDB) project settings, and specific hardware acceleration parameters.
+
+## Purpose and Architecture
+
+In a typical Heimdall workflow, experiment configurations define *what* is being trained (e.g., model architecture, task list, hyperparameters), while user profiles define *where* and *how* the training occurs. This separation ensures that experiment files remain portable across different computing environments, from local workstations to high-performance computing (HPC) clusters.
+
+### Data Flow and Configuration Injection
+
+When `train.py` is executed, the `user` variable is used as a primary override. The configuration in `config/user/{user}.yaml` is merged into the global Hydra config object. This object then populates critical environment variables and directory paths used by the `CellRepresentation` for data loading and the `HeimdallTrainer` for logging.
+
+### Configuration Decoupling Diagram
+This diagram illustrates how the `user` profile acts as the bridge between the generic `experiment` logic and the physical environment.
+
+"Natural Language Space" to "Code Entity Space" Mapping:
+*   **User Profile**: Represented by files in `config/user/*.yaml`.
+*   **Experiment Logic**: Represented by files in `config/experiments/*.yaml`.
+*   **CLI Entry**: The `train.py` script.
+
+```mermaid
+graph TD
+    subgraph "Hydra Configuration Hierarchy"
+        EXP["config/experiments/exp_name.yaml"]
+        USER["config/user/user_name.yaml"]
+    end
+
+    CLI["python train.py +experiments=exp_name user=user_name"]
+
+    subgraph "Code Entities"
+        TRAIN_PY["train.py"]
+        CELL_REP["CellRepresentation"]
+        TRAINER["HeimdallTrainer"]
+    end
+
+    CLI --> TRAIN_PY
+    EXP --> TRAIN_PY
+    USER --> TRAIN_PY
+
+    TRAIN_PY -- "data_dir, cache_dir" --> CELL_REP
+    TRAIN_PY -- "wandb_project, accelerator" --> TRAINER
+    
+    style USER stroke-width:4px
+```
+
+**Sources:**
+*   Implementation of user override in CLI: [noxfile.py:92-98]()
+*   Experiment configuration structure: [noxfile.py:43-45]()
+
+---
+
+## Key Configuration Parameters
+
+A user profile typically contains the following categories of settings:
+
+| Category | Key Parameters | Description |
+| :--- | :--- | :--- |
+| **Paths** | `data_dir`, `cache_dir` | Absolute paths to the root directory of `.h5ad` files and the preprocessed data cache. |
+| **Logging** | `wandb_project`, `wandb_entity` | Destination for experiment tracking logs. |
+| **Hardware** | `accelerator`, `devices` | Specifies `gpu`, `cpu`, or `tpu` and the number of units to use. |
+| **Performance** | `num_workers`, `pin_memory` | DataLoader settings specific to the machine's CPU/RAM capacity. |
+
+---
+
+## Implementation in Testing and CI
+
+The user profile system is deeply integrated into the development workflow via `nox`. The `test_experiments` session in `noxfile.py` demonstrates how different profiles are invoked to validate experiments across environments.
+
+### The `test_experiments` Session
+
+The `test_experiments` function allows developers to specify a user profile using the `user=` positional argument. If no user is specified, it defaults to `lane-shared-dev` [noxfile.py:68-72]().
+
+The session iterates through available experiment YAML files and executes them using the specified user profile:
+1.  **Discovery**: It scans `config/experiments/` for all available experiment names [noxfile.py:43-45]().
+2.  **Filtering**: It distinguishes between `small_experiments` (e.g., `cta_pancreas`) and `large_experiments` (e.g., `cta_amb`) to allow for `quick_run` or `full_run` modes [noxfile.py:47-66]().
+3.  **Execution**: It runs `python train.py` with the `+experiments={exp}` and `user={user}` overrides [noxfile.py:92-98]().
+
+### CI/CD User Profile Mapping
+This diagram shows how the `nox` session maps the environment to the code execution.
+
+```mermaid
+flowchart LR
+    subgraph "Nox Session: test_experiments"
+        START["session.run"]
+        USER_VAR["user variable (default: lane-shared-dev)"]
+        EXP_LIST["experiments list"]
+    end
+
+    subgraph "Execution"
+        CMD["python train.py"]
+        ARG1["+experiments={exp}"]
+        ARG2["user={user}"]
+    end
+
+    USER_VAR --> CMD
+    EXP_LIST --> CMD
+    CMD --> ARG1
+    CMD --> ARG2
+```
+
+**Sources:**
+*   Nox session definition: [noxfile.py:41-100]()
+*   Default user assignment: [noxfile.py:68-72]()
+*   Experiment execution command: [noxfile.py:92-98]()
+
+---
+
+## Creating a New User Profile
+
+To add a new environment (e.g., a new local machine or a specific HPC node), follow these steps:
+
+1.  **Create File**: Create a new YAML file in `Heimdall/config/user/your_name.yaml`.
+2.  **Define Paths**: Set `data_dir` to where your AnnData files are stored and `cache_dir` to a high-speed SSD location for preprocessed caches.
+3.  **Configure WANDB**: Set your `wandb_project` name to avoid cluttering shared workspaces.
+4.  **Test Profile**: Run a small experiment using the new profile via the CLI:
+    ```bash
+    python train.py +experiments=cta_pancreas user=your_name
+    ```
+    Or via `nox`:
+    ```bash
+    nox -e test_experiments -- quick_run user=your_name
+    ```
+
+**Sources:**
+*   Directory structure logic: [noxfile.py:43-45]()
+*   CLI invocation pattern: [noxfile.py:94-96]()
+
+---
+
+# Page: Benchmarking Tasks and Experiments
+
+# Benchmarking Tasks and Experiments
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [Heimdall/__about__.py](Heimdall/__about__.py)
+- [README.md](README.md)
+- [pyproject.toml](pyproject.toml)
+
+</details>
+
+
+
+Heimdall is designed to provide a standardized framework for evaluating single-cell foundation model tokenizers across a diverse array of biological challenges. By decoupling the data representation from the downstream task, Heimdall allows researchers to benchmark how different tokenization strategies—such as gene identity ($F_g$), expression ($F_e$), and cell-level orchestration ($F_c$)—impact performance on specific biological questions.
+
+The benchmarking suite is divided into two primary categories: **Cell-Level Tasks**, which focus on the intrinsic properties and identities of individual cells, and **Spatial and Interaction Tasks**, which evaluate the model's ability to capture the relationship between cells in a tissue context.
+
+### Task Mapping Overview
+
+The following diagram illustrates how biological questions are mapped to specific code entities within the Heimdall task system.
+
+**Figure 1: Biological Question to Code Entity Mapping**
+```mermaid
+graph TD
+    subgraph "Biological Questions"
+        BQ1["What cell type is this?"]
+        BQ2["What is the disease risk?"]
+        BQ3["How do these cells interact?"]
+        BQ4["What genes are missing?"]
+    end
+
+    subgraph "Code Entities (HeimdallTask)"
+        T1["CellTypeAnnotationTask"]
+        T2["ScdrsTask"]
+        T3["CciTask"]
+        T4["MlmTask"]
+    end
+
+    subgraph "Execution Logic"
+        E1["LinearCellPredHead"]
+        E2["SymmetricConcatReducer"]
+        E3["LinearSeqPredHead"]
+    end
+
+    BQ1 --> T1
+    BQ2 --> T2
+    BQ3 --> T3
+    BQ4 --> T4
+
+    T1 --> E1
+    T2 --> E1
+    T3 --> E2
+    T4 --> E3
+```
+Sources: [Heimdall/config/tasks/cta.yaml:1-10](), [Heimdall/config/tasks/scdrs.yaml:1-10](), [Heimdall/config/tasks/cci.yaml:1-10](), [Heimdall/config/tasks/mlm.yaml:1-10]()
+
+---
+
+### Cell-Level Tasks
+
+Cell-level tasks focus on the properties of a single cell in isolation. These are the most common benchmarks for single-cell foundation models and include:
+
+*   **Cell Type Annotation (CTA):** Predicting the discrete cell type label from a curated ontology.
+*   **Masked Language Modeling (MLM):** A self-supervised pretraining task where specific gene tokens are masked, and the model must predict the original gene identity or expression value.
+*   **Polygenic Disease Risk (scDRS):** Predicting the disease risk score of a cell based on genome-wide association studies (GWAS) mapped to single-cell expression profiles.
+*   **Subtype Classification:** Finer-grained classification within a specific lineage (e.g., T-cell subsets).
+
+These tasks typically utilize the `SingleInstanceDataset` [Heimdall/dataset.py:10-50]() and the `LinearCellPredHead` [Heimdall/model.py:450-500]().
+
+For detailed information on implementation, dataset splits (e.g., Pancreas, Zheng68k), and evaluation metrics (F1-score, Accuracy), see **[Cell-Level Tasks: CTA, Pretraining, and Disease Risk (#7.1)]**.
+
+---
+
+### Spatial and Cell-Cell Interaction Tasks
+
+Beyond individual cell properties, Heimdall benchmarks the model's ability to represent the spatial and communicative context of cells. These tasks often involve pairs of cells or neighborhood aggregations:
+
+*   **Cell-Cell Interaction (CCI):** Predicting whether two cells are likely interacting based on ligand-receptor pair expression or spatial proximity.
+*   **Cell-Cell Neighbor (CCN):** Predicting if two cells are spatial neighbors in a tissue slice.
+*   **Spatial Density & Proportion:** Estimating the local density of specific cell types in a spatial neighborhood.
+*   **Reverse Perturbation Prediction:** Predicting the transcriptional response of a cell to a specific genetic or chemical perturbation.
+
+**Figure 2: Paired Task Architecture**
+```mermaid
+graph LR
+    subgraph "Data Loading"
+        D1["PairedInstanceDataset"]
+    end
+
+    subgraph "Backbone"
+        B1["CellSentenceModel"]
+    end
+
+    subgraph "Pair Processing"
+        R1["SymmetricConcatReducer"]
+        R2["AsymmetricConcatReducer"]
+    end
+
+    subgraph "Prediction"
+        H1["LinearCellPredHead"]
+    end
+
+    D1 -- "Cell A, Cell B" --> B1
+    B1 -- "Embeddings" --> R1
+    B1 -- "Embeddings" --> R2
+    R1 --> H1
+    R2 --> H1
+```
+Sources: [Heimdall/dataset.py:55-100](), [Heimdall/model.py:600-650](), [Heimdall/config/tasks/cci.yaml:1-20]()
+
+These tasks utilize the `PairedInstanceDataset` [Heimdall/dataset.py:55-100]() and specialized `Reducer` classes to combine embeddings from two distinct cells before passing them to a prediction head.
+
+For details on MERFISH datasets, spatial neighbor labeling, and perturbation modeling, see **[Spatial and Cell-Cell Interaction Tasks (#7.2)]**.
+
+---
+
+### Experiment Configuration
+
+Experiments in Heimdall are defined using the Hydra configuration system. An experiment YAML file typically composes a dataset, one or more tasks, a model architecture, and a tokenizer setup.
+
+| Experiment Type | Config Path Example | Primary Metric |
+| :--- | :--- | :--- |
+| CTA (Pancreas) | `+experiments=cta_pancreas` | Macro F1 |
+| MLM (Pretraining) | `+experiments=mlm_scTab` | Cross Entropy |
+| CCI (Spatial) | `+experiments=cci_merfish` | AUROC |
+| scDRS (Disease) | `+experiments=scdrs_joint` | Pearson Correlation |
+
+Sources: [README.md:45-59](), [Heimdall/config/experiments/cta_pancreas.yaml:1-15]()
+
+---
+
+# Page: Testing and Development Workflow
+
+# Testing and Development Workflow
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [noxfile.py](noxfile.py)
+- [tests/conftest.py](tests/conftest.py)
+- [tests/test_f_c.py](tests/test_f_c.py)
+- [tests/test_f_e.py](tests/test_f_e.py)
+- [tests/test_f_g.py](tests/test_f_g.py)
+
+</details>
+
+
+
+The Heimdall codebase utilizes a multi-layered quality assurance infrastructure to ensure the reliability of single-cell tokenization pipelines, model architectures, and training loops. The workflow integrates standard unit testing, automated linting, and high-level integration tests that execute full training experiments on toy or development datasets.
+
+## Workflow Overview
+
+The development workflow is orchestrated primarily through `nox`, which manages isolated virtual environments for different tasks. This ensures that developers can run tests and linting locally in the same environment used by CI/CD pipelines.
+
+| Component | Tooling | Purpose |
+| :--- | :--- | :--- |
+| **Linting** | `flake8`, `black`, `isort` | Enforces code style and catches common syntax/logic errors. |
+| **Unit Testing** | `pytest` | Validates individual components like `Fg`, `Fe`, and `Fc` layers. |
+| **Integration Testing** | `nox`, `train.py` | Runs short training sessions for specific experiment configurations. |
+| **CI/CD** | GitHub Actions | Automates linting and testing on every pull request. |
+
+### Development Workflow Bridge
+
+The following diagram illustrates how the testing infrastructure interacts with the core codebase entities.
+
+**Testing Infrastructure Mapping**
+```mermaid
+graph TD
+    subgraph "Nox Sessions"
+        LINT["nox -s lint"]
+        UNIT["nox -s unittests"]
+        EXP["nox -s test_experiments"]
+    end
+
+    subgraph "Code Entities"
+        TR["train.py"]
+        FG["Heimdall.fg.Fg"]
+        FE["Heimdall.fe.Fe"]
+        FC["Heimdall.fc.Fc"]
+        CR["Heimdall.cell_representations.CellRepresentation"]
+    end
+
+    LINT --> TR
+    UNIT --> FG
+    UNIT --> FE
+    UNIT --> FC
+    EXP --> TR
+    TR --> CR
+```
+Sources: [noxfile.py:6-41](), [tests/conftest.py:12-16]()
+
+---
+
+## Unit Testing
+
+The unit test suite is located in the `tests/` directory and uses `pytest` to verify the mathematical correctness of tokenization and data handling. A central `conftest.py` file provides shared fixtures, including a `MockCellRepresentation` that simulates `AnnData` objects without requiring heavy disk I/O.
+
+### Key Test Components
+- **Mocking Infrastructure**: The `MockCellRepresentation` class [tests/conftest.py:25-42]() allows for testing `Fg`, `Fe`, and `Fc` logic using small, predictable matrices (e.g., `plain_toy_data` [tests/conftest.py:55-62]()).
+- **Tokenization Tests**: Files like `test_f_g.py`, `test_f_e.py`, and `test_f_c.py` verify that gene identity, expression binning, and cell-level orchestration produce the expected tensor shapes and values.
+- **Model Tests**: Ensure that encoder backbones and prediction heads correctly process tokenized inputs and handle attention masking.
+
+For details on adding new test cases or using the fixture system, see **[Unit Tests: Fg, Fe, Fc, and Model Tests](#8.1)**.
+
+Sources: [tests/conftest.py:25-42](), [tests/test_f_c.py:10-22](), [tests/test_f_g.py:12-21]()
+
+---
+
+## Integration and CI/CD
+
+Heimdall uses a sophisticated integration testing strategy that treats the `train.py` entry point as a testable unit. The `test_experiments` session in `noxfile.py` iterates through defined Hydra experiment configurations to ensure that changes to the core library do not break existing benchmark pipelines.
+
+### CI/CD Pipeline Logic
+1. **Linting**: Runs `flake8` with several plugins (bugbear, comprehensions, etc.) to ensure code quality [noxfile.py:7-21]().
+2. **Unit Tests**: Executes the full `pytest` suite in a clean environment [noxfile.py:33-37]().
+3. **Experiment Smoke Tests**: The `test_experiments` session can run a "quick_run" which only executes small, development-focused experiments like `cta_pancreas` or `pretrain_geneformer_dev` [noxfile.py:47-50]().
+
+**Integration Test Flow**
+```mermaid
+graph LR
+    subgraph "Nox Environment"
+        EXP_SESS["test_experiments session"]
+        HYDRA["Hydra Config Loader"]
+    end
+
+    subgraph "Execution"
+        TRAIN["python train.py"]
+        PROF["User Profile (e.g., lane-shared-dev)"]
+    end
+
+    EXP_SESS -->|Iterates| HYDRA
+    HYDRA -->|Injects +experiments=X| TRAIN
+    PROF -->|Injects machine paths| TRAIN
+    TRAIN -->|Validates| "End-to-End Pipeline"
+```
+Sources: [noxfile.py:41-98]()
+
+For details on configuring `nox`, running full-scale integration tests, and the GitHub Actions setup, see **[Integration Tests, Linting, and CI/CD](#8.2)**.
+
+Sources: [noxfile.py:41-98](), [noxfile.py:7-21]()
+
+---
+
+# Page: Unit Tests: Fg, Fe, Fc, and Model Tests
+
+# Unit Tests: Fg, Fe, Fc, and Model Tests
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [tests/conftest.py](tests/conftest.py)
+- [tests/test_config.py](tests/test_config.py)
+- [tests/test_f_c.py](tests/test_f_c.py)
+- [tests/test_f_e.py](tests/test_f_e.py)
+- [tests/test_f_g.py](tests/test_f_g.py)
+- [tests/test_utils.py](tests/test_utils.py)
+
+</details>
+
+
+
+This page details the unit testing infrastructure for the Heimdall framework. The test suite is designed to validate the three-layer tokenization decomposition ($F_g$, $F_e$, $F_c$), configuration resolution, and utility functions. It utilizes `pytest` with extensive fixtures to simulate single-cell data structures without requiring massive `.h5ad` files.
+
+## Test Suite Architecture
+
+The test suite is organized to mirror the core library structure. It relies on a central `conftest.py` to provide mock data representations and shared component instances.
+
+### Natural Language to Code Entity Mapping: Tokenization Tests
+
+The following diagram illustrates how biological concepts and tokenization layers described in the documentation map to specific test files and classes.
+
+**Tokenization Test Mapping**
+```mermaid
+graph TD
+    subgraph "Natural Language Space"
+        GeneID["Gene Identity (Fg)"]
+        ExprVal["Expression Values (Fe)"]
+        CellOrch["Cell Orchestration (Fc)"]
+    end
+
+    subgraph "Code Entity Space"
+        test_f_g["tests/test_f_g.py"]
+        test_f_e["tests/test_f_e.py"]
+        test_f_c["tests/test_f_c.py"]
+        
+        IdentityFg["IdentityFg"]
+        TorchTensorFg["TorchTensorFg"]
+        BinningFe["BinningFe"]
+        ScBERTBinningFe["ScBERTBinningFe"]
+        FcClass["Fc"]
+    end
+
+    GeneID --> test_f_g
+    ExprVal --> test_f_e
+    CellOrch --> test_f_c
+
+    test_f_g --> IdentityFg
+    test_f_g --> TorchTensorFg
+    test_f_e --> BinningFe
+    test_f_e --> ScBERTBinningFe
+    test_f_c --> FcClass
+```
+Sources: [tests/test_f_g.py:9-10](), [tests/test_f_e.py:14-14](), [tests/test_f_c.py:13-13]()
+
+## Fixtures and Mock Data (`conftest.py`)
+
+To facilitate testing without the overhead of the full `CellRepresentation` pipeline, `conftest.py` defines `MockCellRepresentation`. This class bypasses heavy I/O by wrapping an in-memory `AnnData` object while providing the necessary interface for $F_g$, $F_e$, and $F_c$ layers.
+
+### Key Fixtures
+| Fixture | Description |
+| :--- | :--- |
+| `mock_dataset` | An `AnnData` object with 4 genes and 4 cells, including a "fake_gene" to test vocabulary filtering. |
+| `zero_expression_mock_dataset` | A dataset specifically designed with zeros in the expression matrix to test binning and padding logic. |
+| `identity_fg` | A basic `IdentityFg` instance configured with a vocab size of 6 and embedding dimension of 128. |
+| `scgpt_fc` | A pre-configured `Fc` layer simulating scGPT-style random ordering and binning. |
+
+Sources: [tests/conftest.py:24-42](), [tests/conftest.py:115-135](), [tests/conftest.py:170-191](), [tests/conftest.py:194-211]()
+
+## Fg Tests (`test_f_g.py`)
+
+The $F_g$ tests verify that gene identifiers (Ensembl IDs) are correctly mapped to embedding indices or loaded from external pretrained weights.
+
+*   **IdentityFg**: Validates that gene names map to their sequential indices and that special tokens (`pad_value`, `mask_value`) are correctly assigned [tests/test_f_g.py:12-21]().
+*   **TorchTensorFg**: Tests loading pretrained embeddings (e.g., ESM2). It verifies both raw embedding loading and the optional PCA reduction step [tests/test_f_g.py:23-63]().
+*   **CSVFg**: Validates loading embeddings from text-based formats like Gene2Vec [tests/test_f_g.py:107-145]().
+
+Sources: [tests/test_f_g.py:1-145]()
+
+## Fe Tests (`test_f_e.py`)
+
+$F_e$ tests focus on expression value discretization and transformation.
+
+*   **Binning Logic**: `test_binning_fe` ensures that values in the expression matrix are correctly binned according to specified quantiles [tests/test_f_e.py:69-91]().
+*   **Padding and Masking**: Tests verify that `pad_value` is typically set to `num_bins + 1` and `mask_value` to `num_bins + 2` [tests/test_f_e.py:65-67]().
+*   **scBERT Binning**: Specifically tests the unique binning strategy used by scBERT where values are transformed into specific integer tokens [tests/test_f_e.py:93-124]().
+
+Sources: [tests/test_f_e.py:1-180]()
+
+## Fc Tests (`test_f_c.py`)
+
+The $F_c$ layer orchestrates the outputs of $F_g$ and $F_e$. Tests here ensure that the final model inputs (sequences) are correctly ordered and padded.
+
+*   **Dummy Getitem**: Verifies that requesting a dummy index returns a dictionary of arrays filled with padding values [tests/test_f_c.py:10-22]().
+*   **Geneformer Logic**: Validates that Geneformer-style $F_c$ produces sequences sorted by expression value and correctly applies sequence length constraints [tests/test_f_c.py:24-51]().
+*   **scGPT Logic**: Validates random ordering and that `expression_padding` is correctly generated for the transformer attention mask [tests/test_f_c.py:53-95]().
+
+Sources: [tests/test_f_c.py:1-200]()
+
+## Configuration and Utilities
+
+### Configuration Resolution (`test_config.py`)
+Heimdall uses a complex Hydra configuration. `test_config_with_overrides` ensures that the `OmegaConf` resolver correctly handles interpolation and overrides (e.g., setting `scfm/fg=identity`) while maintaining consistency between dimensions like `d_embedding` [tests/test_config.py:5-12]().
+
+### Utility Functions (`test_utils.py`)
+This file tests critical numerical and ID mapping functions:
+*   **searchsorted2d**: Validates the optimized 2D binning search used in $F_e$ for both standard NumPy arrays and `awkward` arrays [tests/test_utils.py:9-54]().
+*   **ID Mapping**: `test_symbol_to_ensembl` ensures that gene symbols are correctly converted to Ensembl IDs using the internal mapping tables, handling edge cases like missing genes or multi-mapping identifiers [tests/test_utils.py:56-84]().
+
+**Utility Implementation Flow**
+```mermaid
+graph LR
+    subgraph "Data Transformation"
+        RawExpr["Raw Expression"] --> searchsorted2d["utils.searchsorted2d"]
+        searchsorted2d --> BinnedExpr["Binned Tokens"]
+    end
+
+    subgraph "ID Normalization"
+        Symbols["Gene Symbols"] --> symbol_to_ensembl["utils.symbol_to_ensembl"]
+        symbol_to_ensembl --> EnsemblIDs["Ensembl IDs"]
+    end
+```
+Sources: [tests/test_utils.py:9-17](), [tests/test_utils.py:56-62]()
+
+## Running Tests
+
+Tests are executed using `pytest`. The environment must have the `DATA_PATH` variable set (usually via `.env`) to locate gene mapping tables.
+
+```bash
+# Run all unit tests
+pytest tests/
+
+# Run specific tokenization tests
+pytest tests/test_f_g.py tests/test_f_e.py tests/test_f_c.py
+
+# Run with verbose output and no capture
+pytest -vv -s tests/
+```
+
+### Adding New Test Cases
+When adding a new component (e.g., a new $F_g$ strategy):
+1.  Define a new fixture in `tests/conftest.py` if the component requires specific configuration.
+2.  Add a test function in the corresponding `test_f_*.py` file.
+3.  Use `mock_dataset` to verify that the component handles both valid and "fake" genes correctly.
+4.  Assert that output shapes and special token values (pad/mask) match the expected configuration.
+
+Sources: [tests/conftest.py:18-18](), [tests/test_f_g.py:12-12]()
+
+---
+
+# Page: Integration Tests, Linting, and CI/CD
+
+# Integration Tests, Linting, and CI/CD
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [.github/workflows/lint.yml](.github/workflows/lint.yml)
+- [noxfile.py](noxfile.py)
+- [tests/test_integration.py](tests/test_integration.py)
+
+</details>
+
+
+
+This page covers the quality assurance infrastructure for the Heimdall codebase, including the automated linting pipeline, unit testing strategy, and the integration test suite used to validate full experiment runs. The system relies on `nox` for session management and GitHub Actions for continuous integration.
+
+## Automated Linting and Code Style
+
+Heimdall enforces a strict coding standard using a suite of tools managed via `nox`. The primary goal is to ensure consistency across the research codebase, particularly for complex components like the tokenization layers and training loops.
+
+### Linting Configuration
+The linting process is centralized in `noxfile.py` under the `flake8` and `lint` sessions [[noxfile.py:7-30]](). The project uses `flake8` with several plugins to catch common bugs and enforce style:
+*   `flake8-bugbear`: Finds likely bugs and design problems.
+*   `flake8-absolute-import`: Ensures clear import paths.
+*   `flake8-use-fstring`: Enforces modern string formatting.
+*   `pep8-naming`: Checks for PEP 8 naming convention compliance.
+
+The `flake8` session specifically targets the `Heimdall/` source directory and the `train.py` entry point [[noxfile.py:21-21]]().
+
+### GitHub Actions Integration
+Code quality is automatically verified on every `push` and `pull_request` through the `Lint` workflow [[.github/workflows/lint.yml:1-18]](). This workflow runs on `ubuntu-latest` and executes `nox -e lint` to ensure that no code violating the style guide is merged into the main branch [[.github/workflows/lint.yml:17-17]]().
+
+**Sources:**
+*   [[noxfile.py:7-30]](): Definition of `flake8` and `lint` nox sessions.
+*   [[.github/workflows/lint.yml:1-18]](): GitHub Actions configuration for automated linting.
+
+## Unit and Integration Testing
+
+The testing strategy is divided into fast-running unit tests and long-running integration tests that simulate real training scenarios.
+
+### Unit Tests
+Unit tests are executed via the `unittests` nox session [[noxfile.py:33-38]](). This session handles the installation of both standard requirements and development dependencies before running `pytest` [[noxfile.py:34-37]](). These tests typically cover individual components such as `Fg`, `Fe`, and `Fc` layers.
+
+### Integration Tests
+Integration tests validate the end-to-end flow from Hydra configuration loading to model validation. These are marked with `@pytest.mark.integration` and often require a specific environment setup [[tests/test_integration.py:17-17]]().
+
+Key integration tests include:
+*   `test_default_hydra_train`: Validates a standard training run using a small Transformer model and the `spatial_cancer_split1` experiment config [[tests/test_integration.py:18-50]]().
+*   `test_partitioned_hydra_train`: Tests the `partitioned` trainer logic used for large-scale datasets [[tests/test_integration.py:52-83]]().
+*   `test_partitioned_precomputation`: Verifies the `PrecomputationContext` logic for saving and retrieving cached embeddings [[tests/test_integration.py:85-119]]().
+
+### Testing Data Flow
+The following diagram illustrates how the integration tests interact with the configuration system and the `HeimdallTrainer`.
+
+**Integration Test Execution Flow**
+```mermaid
+graph TD
+    subgraph "Test Setup"
+        A["pytest.mark.integration"] --> B["hydra.initialize"]
+        B --> C["hydra.compose(overrides)"]
+    end
+
+    subgraph "Core Execution"
+        C --> D["setup_trainer(config)"]
+        D --> E["trainer.fit()"]
+        E --> F["trainer.validate_model()"]
+    end
+
+    subgraph "Verification"
+        F --> G["Assert Metrics > Threshold"]
+        F --> H["PrecomputationContext (Optional)"]
+    end
+
+    D -- "Initializes" --> I["HeimdallTrainer"]
+    I -- "Loads" --> J["Tasklist"]
+```
+**Sources:**
+*   [[tests/test_integration.py:18-119]](): Implementation of integration test cases.
+*   [[noxfile.py:33-38]](): Unit test session definition.
+
+## Experiment Integration Suite
+
+Beyond standard `pytest` runs, Heimdall includes a dedicated `test_experiments` nox session. This session is designed to smoke-test the actual experiment YAML files defined in the configuration hierarchy.
+
+### Session Logic
+The `test_experiments` session dynamically discovers all YAML files in `config/experiments/` [[noxfile.py:44-45]](). It allows for tiered testing based on experiment size:
+*   **Quick Run**: Only runs "small" experiments like `cta_pancreas` or `pretrain_geneformer_dev` [[noxfile.py:47-50]]().
+*   **Full Run**: Includes "large" experiments like `cta_amb` or `cell_cell_interaction_full` [[noxfile.py:51-55]]().
+
+### User Profiles and Execution
+The session supports passing a `user` profile via position arguments (e.g., `nox -e test_experiments -- user=box-remy-dev`) [[noxfile.py:68-72]](). This allows the integration tests to run using the specific file paths and hardware settings defined in the user's profile YAML.
+
+The session executes `train.py` for each experiment, overriding the `cache_preprocessed_dataset_dir` to `null` to ensure data processing logic is also exercised [[noxfile.py:92-98]]().
+
+**Experiment Test Mapping**
+```mermaid
+graph LR
+    subgraph "Nox Session: test_experiments"
+        direction TB
+        S1["Discovery: config/experiments/*.yaml"]
+        S2["Filter: quick_run vs full_run"]
+        S3["Loop: experiments"]
+    end
+
+    subgraph "Execution: train.py"
+        direction TB
+        E1["+experiments={exp}"]
+        E2["user={user}"]
+        E3["cache_preprocessed_dataset_dir=null"]
+    end
+
+    S3 --> E1
+    S3 --> E2
+    S3 --> E3
+```
+
+**Sources:**
+*   [[noxfile.py:41-98]](): Implementation of the `test_experiments` session logic.
+
+## Summary of CI/CD Commands
+
+| Command | Purpose | Files Targeted |
+| :--- | :--- | :--- |
+| `nox -e lint` | Checks code style and potential bugs | `Heimdall/`, `train.py` |
+| `nox -e unittests` | Runs the standard `pytest` suite | `tests/` (excluding integration) |
+| `nox -e test_experiments -- quick_run` | Smoke-tests small experiment configs | `config/experiments/` |
+| `nox -e test_experiments -- full_run` | Smoke-tests all experiment configs | `config/experiments/` |
+
+**Sources:**
+*   [[noxfile.py:101-104]](): Default nox sessions configuration.
+*   [[noxfile.py:41-98]](): Parameterized experiment testing.
+
+---
+
+# Page: Hyperparameter Sweeps and Experiment Tracking
+
+# Hyperparameter Sweeps and Experiment Tracking
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [scripts/create_sweep.py](scripts/create_sweep.py)
+- [scripts/deploy_sweep.sh](scripts/deploy_sweep.sh)
+- [sweeps/base_sweep.yaml](sweeps/base_sweep.yaml)
+- [sweeps/tmp.yaml](sweeps/tmp.yaml)
+
+</details>
+
+
+
+Heimdall utilizes **Weights & Biases (W&B)** for systematic hyperparameter optimization and experiment tracking. The infrastructure is designed to bridge Hydra-based configurations with W&B Sweeps, allowing for automated grid, random, or Bayesian searches across distributed GPU resources.
+
+## Sweep Infrastructure Overview
+
+The sweep system is built around YAML templates that define the search space and execution environment, coupled with Python and Shell scripts that automate the creation of W&B sweep entities.
+
+### Base Templates
+Heimdall provides two primary templates for defining sweeps:
+*   `sweeps/base_sweep.yaml`: The standard template configured for `bf16` mixed precision training using `accelerate` [sweeps/base_sweep.yaml:1-29]().
+*   `sweeps/fp_base_sweep.yaml`: A template variant for full-precision training (referenced in [scripts/create_sweep.py:23-24]()).
+
+These templates define the default search metric as `valid_MatthewsCorrCoef` [sweeps/base_sweep.yaml:4]() and set the default execution command to use `accelerate launch` with the `train.py` program [sweeps/base_sweep.yaml:23-27]().
+
+### Configuration Flow
+The following diagram illustrates how natural language CLI arguments are transformed into a W&B Sweep entity.
+
+**Sweep Initialization Pipeline**
+```mermaid
+graph TD
+    User["User CLI Command"] -- "--commands 'model=transformer...'" --> CreateSweep["scripts/create_sweep.py"]
+    CreateSweep -- "Reads" --> BaseYAML["sweeps/base_sweep.yaml"]
+    CreateSweep -- "Appends overrides" --> TmpYAML["sweeps/tmp.yaml"]
+    TmpYAML -- "wandb sweep" --> W&B["W&B Sweep Controller"]
+    W&B -- "Returns Sweep ID" --> CreateSweep
+    CreateSweep -- "Prints Agent Command" --> Deploy["scripts/deploy_sweep.sh"]
+    Deploy -- "eval" --> Agent["wandb agent <sweep_id>"]
+
+    subgraph "Code Entities"
+        CreateSweep
+        BaseYAML
+        TmpYAML
+        Deploy
+    end
+```
+Sources: [scripts/create_sweep.py:7-53](), [scripts/deploy_sweep.sh:20-23](), [sweeps/base_sweep.yaml:1-29]()
+
+## Automated Sweep Deployment
+
+The deployment process is handled by two main scripts that coordinate the interaction between the local environment, SLURM (if applicable), and the W&B API.
+
+### `scripts/create_sweep.py`
+This script acts as a bridge between Hydra CLI arguments and the W&B YAML format.
+1.  **Argument Parsing**: It accepts `--commands` (a string of Hydra overrides), `--project-name`, and `--precision` [scripts/create_sweep.py:7-13]().
+2.  **YAML Generation**: It reads `base_sweep.yaml`, appends the specific Hydra overrides provided in `--commands` to the `command` list in the YAML, and writes the result to `sweeps/tmp.yaml` [scripts/create_sweep.py:16-35]().
+3.  **Sweep Creation**: It executes the shell command `wandb sweep --entity Heimdall --project <name> sweeps/tmp.yaml` [scripts/create_sweep.py:39]().
+4.  **Agent Retrieval**: It captures the `stderr` from the W&B CLI to extract the specific `wandb agent` command required to start the run [scripts/create_sweep.py:40-43]().
+
+### `scripts/deploy_sweep.sh`
+A SLURM-compatible wrapper script that automates the entire lifecycle:
+1.  Loads necessary modules (e.g., `cuda-12.2`) and activates the `conda` environment [scripts/deploy_sweep.sh:15-18]().
+2.  Calls `create_sweep.py` with all passed arguments to generate the sweep on the W&B server [scripts/deploy_sweep.sh:20]().
+3.  Captures the returned agent command and immediately executes it via `eval` to begin the sweep worker on the allocated compute node [scripts/deploy_sweep.sh:22-23]().
+
+Sources: [scripts/create_sweep.py:38-50](), [scripts/deploy_sweep.sh:1-24]()
+
+## Search Space Configuration
+
+The search space is defined in the `parameters` section of the sweep YAML. By default, Heimdall focuses on learning rates and batch sizes.
+
+| Parameter | Default Values | Purpose |
+| :--- | :--- | :--- |
+| `optimizer.args.lr` | `[1e-2, 1e-3, 3e-4]` | Optimizes convergence speed and stability [sweeps/base_sweep.yaml:13](). |
+| `tasks.args.batchsize` | `[32, 64]` | Tunes memory utilization and gradient variance [sweeps/base_sweep.yaml:15](). |
+
+The search method can be toggled between `grid`, `random`, or `bayes` within the YAML file [sweeps/base_sweep.yaml:7]().
+
+### Example: `tmp.yaml` Structure
+When a sweep is generated, the resulting `tmp.yaml` combines the template with specific model and tokenizer overrides:
+
+```yaml
+command:
+- accelerate
+- launch
+- --mixed_precision=bf16
+- train.py
+- ${args_no_hyphens}
+- model=transformer_flash
+- fg=identity
+- fe=zero
+- fc=geneformer
+...
+method: grid
+metric:
+  goal: maximize
+  name: valid_MatthewsCorrCoef
+parameters:
+  optimizer.args.lr:
+    values: [1e-2, 1e-3, 3e-4]
+```
+Sources: [sweeps/tmp.yaml:1-32]()
+
+## Integration with Training Loop
+
+The training loop in `train.py` integrates with the sweep infrastructure via the `${args_no_hyphens}` placeholder in the YAML `command` [sweeps/base_sweep.yaml:28]().
+
+**Data Flow: Sweep to Training**
+```mermaid
+graph LR
+    SweepController["W&B Sweep Controller"] -- "Selects Hyperparams" --> Agent["wandb agent"]
+    Agent -- "Invokes" --> TrainPy["train.py"]
+    TrainPy -- "Hydra Overrides" --> Config["Hydra Config System"]
+    Config -- "Sets" --> LR["optimizer.args.lr"]
+    Config -- "Sets" --> BS["tasks.args.batchsize"]
+    TrainPy -- "Logs Metrics" --> WandBRun["W&B Run Dashboard"]
+
+    subgraph "Execution Context"
+        TrainPy
+        Config
+    end
+```
+
+### Experiment Tracking
+While the sweep infrastructure manages hyperparameter variations, the `HeimdallTrainer` handles the actual logging of metrics (e.g., Loss, Matthews Correlation Coefficient) to the W&B dashboard. This allows for:
+*   Real-time monitoring of validation metrics across different hyperparameter combinations.
+*   Automatic association of Hydra configuration metadata with W&B runs.
+*   Centralized storage of model performance for comparison across different Fg, Fe, and Fc tokenization strategies.
+
+Sources: [sweeps/base_sweep.yaml:1-29](), [sweeps/tmp.yaml:1-32](), [scripts/create_sweep.py:16-35]()
+
+---
+
+# Page: UMAP and Figure Notebooks
+
+# UMAP and Figure Notebooks
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [plotting/spatial_generalization_figure_4.ipynb](plotting/spatial_generalization_figure_4.ipynb)
+- [plotting/tissue_generalization_figure_2.ipynb](plotting/tissue_generalization_figure_2.ipynb)
+
+</details>
+
+
+
+The `umaps/` and `plotting/` directories contain the infrastructure for visualizing high-dimensional model embeddings and generating publication-quality figures. These notebooks bridge the gap between raw model outputs (embeddings, predictions, and metrics) and biological interpretation.
+
+## Overview of Visualization Infrastructure
+
+Heimdall utilizes a combination of `scanpy` for single-cell specific plotting (UMAPs, dotplots) and `seaborn`/`matplotlib` for statistical benchmarking (boxplots, bar charts). The notebooks are designed to ingest data from two primary sources:
+1.  **WandB (Weights & Biases):** Metrics and experiment metadata are pulled using the `wandb` API to compare model performances across sweeps [plotting/tissue_generalization_figure_2.ipynb:26-36]().
+2.  **Model Embeddings:** Latent representations extracted from the `HeimdallModel` are processed to visualize how different tokenization strategies (Fg/Fe/Fc) cluster biological entities [plotting/tissue_generalization_figure_2.ipynb:65-71]().
+
+### Data Flow for Figure Generation
+
+The following diagram illustrates how experimental results are transformed into figures.
+
+**Figure Generation Pipeline**
+```mermaid
+graph TD
+    subgraph "Experiment Execution"
+        A["HeimdallTrainer"] -- "Logs Metrics" --> B[("WandB Cloud")]
+        A -- "Saves Checkpoints" --> C["Model Embeddings (.pt/.h5ad)"]
+    end
+
+    subgraph "Visualization Layer"
+        D["wandb.Api()"] -- "Fetch Runs" --> E["plotting/figure_notebooks"]
+        F["scanpy.read_h5ad()"] -- "Load Latents" --> G["umaps/notebooks"]
+    end
+
+    subgraph "Output"
+        E -- "Statistical Analysis" --> H["Publication Figures (PDF/SVG)"]
+        G -- "Clustering/Projection" --> I["Tissue/Spatial UMAPs"]
+    end
+
+    style A stroke-width:2px
+    style E stroke-width:2px
+    style G stroke-width:2px
+```
+Sources: [plotting/tissue_generalization_figure_2.ipynb:26-36](), [plotting/spatial_generalization_figure_4.ipynb:12-33]()
+
+---
+
+## Publication Figure Notebooks
+
+The `plotting/` directory contains specific notebooks dedicated to reproducing the figures found in the Heimdall manuscript. These notebooks implement consistent styling, including specific font handling (Arial) and color palettes for model comparisons [plotting/tissue_generalization_figure_2.ipynb:54-62]().
+
+### Figure 2: Tissue Generalization
+This notebook (`tissue_generalization_figure_2.ipynb`) focuses on benchmarking different foundation models (scBERT, scGPT, UCE, scFoundation, Geneformer) across various tissue types.
+*   **Method Comparisons:** It defines a standard `method_order` and `fg_order` to ensure consistent color mapping across plots [plotting/tissue_generalization_figure_2.ipynb:65-71]().
+*   **Statistical Testing:** Implements `ttest_rel` and `wilcoxon` tests to determine the significance of performance gains between Heimdall configurations and baselines [plotting/tissue_generalization_figure_2.ipynb:35-36]().
+
+### Figure 4: Spatial Generalization
+This notebook (`spatial_generalization_figure_4.ipynb`) analyzes model performance on spatial transcriptomics tasks, such as cell-cell interaction (CCI) and spatial cell type annotation.
+*   **Grouped Comparisons:** Includes the `plot_mcc_grouped` function, which generates bar plots comparing Matthews Correlation Coefficient (MCC) across different gene sets (e.g., "All genes" vs "Expressed genes") [plotting/spatial_generalization_figure_4.ipynb:74-83]().
+*   **Hatching Logic:** Uses textures (hatches) to encode settings (e.g., `///` for expressed genes) while using colors to encode model identities [plotting/spatial_generalization_figure_4.ipynb:127-130]().
+
+**Mapping Plotting Logic to Code Entities**
+```mermaid
+graph LR
+    subgraph "Notebook Logic"
+        direction TB
+        N1["plot_mcc_grouped()"]
+        N2["method_palette"]
+        N3["fg_color_map"]
+    end
+
+    subgraph "Heimdall Config Space"
+        direction TB
+        C1["fg: identity/esm2/gene2vec"]
+        C2["fe: binning/continuous"]
+        C3["tasks: mcc/accuracy/f1"]
+    end
+
+    N1 -- "Visualizes" --> C3
+    N2 -- "Colors by" --> C1
+    N3 -- "Colors by" --> C1
+```
+Sources: [plotting/spatial_generalization_figure_4.ipynb:70-87](), [plotting/tissue_generalization_figure_2.ipynb:65-71]()
+
+---
+
+## UMAP and Embedding Analysis
+
+The `umaps/` directory contains notebooks for qualitative analysis of the latent space. These tools allow researchers to inspect whether the model's internal representations capture meaningful biological hierarchies.
+
+### Tissue and Spatial UMAPs
+*   **`tissue_umaps.ipynb`**: Visualizes cell embeddings across different tissues. It checks if cells of the same type cluster together regardless of the tissue of origin, or if batch effects dominate.
+*   **`spatial_umaps.ipynb`**: Focuses on spatial datasets (e.g., MERFISH, Visium). It often overlays model embeddings with physical coordinates to see if latent clusters correspond to anatomical structures.
+
+### Key Implementation Details
+The notebooks utilize `scanpy`'s embedding suite:
+1.  **Preprocessing:** PCA is typically run on the model-extracted embeddings before computing the neighborhood graph.
+2.  **Leiden Clustering:** Used to identify de novo clusters in the latent space.
+3.  **Visualization:** `sc.pl.umap` is used with `frameon=False` for publication-ready outputs [plotting/spatial_generalization_figure_4.ipynb:50-51]().
+
+**Embedding Visualization Workflow**
+| Step | Code/Tool | Purpose |
+| :--- | :--- | :--- |
+| **Extraction** | `HeimdallTrainer` | Generate latent vectors for a validation set. |
+| **Loading** | `sc.read_h5ad` | Load embeddings into an AnnData object. |
+| **Projection** | `sc.pp.neighbors` | Compute connectivity in high-dimensional space. |
+| **Reduction** | `sc.tl.umap` | Project connectivity into 2D for visualization. |
+| **Plotting** | `sc.pl.umap` | Color by `cell_type`, `batch`, or `tissue`. |
+
+Sources: [plotting/spatial_generalization_figure_4.ipynb:43-52](), [plotting/tissue_generalization_figure_2.ipynb:54-62]()
+
+---
+
+## Statistical Utilities and Plotting Standards
+
+To ensure scientific rigor, the figure notebooks include standardized statistical processing:
+*   **Font Embedding:** To ensure PDF/SVG compatibility with Adobe Illustrator, `pdf.fonttype` is set to `42` [plotting/spatial_generalization_figure_4.ipynb:43-44]().
+*   **Multi-test Correction:** Uses `statsmodels.stats.multitest.multipletests` (e.g., Benjamini-Hochberg) when comparing performance across dozens of tasks or datasets [plotting/spatial_generalization_figure_4.ipynb:22]().
+*   **Baseline Visualization:** The `plot_mcc_grouped` function supports drawing horizontal lines for "Linear Baselines," allowing for immediate visual comparison against non-transformer models [plotting/spatial_generalization_figure_4.ipynb:165-175]().
+
+Sources: [plotting/spatial_generalization_figure_4.ipynb:21-23](), [plotting/spatial_generalization_figure_4.ipynb:100-103](), [plotting/spatial_generalization_figure_4.ipynb:165-175]()
+
+---
+
+# Page: Glossary
+
+# Glossary
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [.gitignore](.gitignore)
+- [Heimdall/__about__.py](Heimdall/__about__.py)
+- [Heimdall/cell_representations.py](Heimdall/cell_representations.py)
+- [Heimdall/datasets.py](Heimdall/datasets.py)
+- [Heimdall/fc.py](Heimdall/fc.py)
+- [Heimdall/fe.py](Heimdall/fe.py)
+- [Heimdall/fg.py](Heimdall/fg.py)
+- [Heimdall/models/_setup.py](Heimdall/models/_setup.py)
+- [Heimdall/samplers.py](Heimdall/samplers.py)
+- [Heimdall/task.py](Heimdall/task.py)
+- [Heimdall/trainer.py](Heimdall/trainer.py)
+- [Heimdall/utils.py](Heimdall/utils.py)
+- [LICENSE](LICENSE)
+- [README.md](README.md)
+- [pyproject.toml](pyproject.toml)
+- [requirements.txt](requirements.txt)
+- [tests/test_model.py](tests/test_model.py)
+- [train.py](train.py)
+
+</details>
+
+
+
+This glossary defines technical terms, biological concepts, and framework-specific jargon used within the Heimdall codebase. Heimdall is a modular framework for tokenizing single-cell data into representations suitable for foundation models.
+
+## Core Abstractions
+
+### CellRepresentation
+The central data management class that orchestrates the loading of `AnnData` objects, coordinates the three tokenization layers (Fg, Fe, Fc), and manages dataset splits and PyTorch `DataLoader` instantiation [Heimdall/cell_representations.py:49-107](). It serves as the primary interface between raw data and the training loop.
+
+### Fg (Feature Gene)
+The **Gene Identity Tokenization** layer. It maps gene identifiers (typically Ensembl IDs) to integer indices or dense embeddings [Heimdall/fg.py:20-49]().
+*   **IdentityFg**: Maps genes to unique integer IDs based on their presence in the dataset.
+*   **PretrainedFg**: Loads fixed embeddings from external sources (e.g., Gene2Vec, ESM2) and applies optional PCA reduction [Heimdall/fg.py:147-199]().
+
+### Fe (Feature Expression)
+The **Expression Value Tokenization** layer. It transforms continuous or count-based expression values into a format compatible with the model (e.g., binned integers or float scalars) [Heimdall/fe.py:16-45]().
+*   **ScBERTBinningFe**: Implements scBERT-style binning where values are floored and capped [Heimdall/fe.py:140-171]().
+*   **BinningFe**: Implements scGPT-style quantile binning [Heimdall/fe.py:181-197]().
+
+### Fc (Feature Cell)
+The **Cell-Level Orchestration** layer. It combines the outputs of `Fg` and `Fe` and applies "Tailoring" (padding/truncating) and "Ordering" (sorting genes by expression or chromosome) [Heimdall/fc.py:18-53]().
+
+### System Data Flow
+The following diagram illustrates how raw data is transformed into model inputs through the `CellRepresentation` and the `F-layers`.
+
+**Data Transformation Pipeline**
+```mermaid
+graph TD
+    subgraph "Natural Language Space"
+        A["Raw .h5ad File"]
+        B["Gene Symbols (e.g., GAPDH)"]
+        C["Expression Counts (e.g., 4.5)"]
+    end
+
+    subgraph "Code Entity Space (Heimdall/cell_representations.py)"
+        D["CellRepresentation.adata"]
+        E["Fg.__getitem__"]
+        F["Fe.__getitem__"]
+        G["Fc.__getitem__"]
+    end
+
+    subgraph "Model Input Space"
+        H["identity_inputs (LongTensor)"]
+        I["expression_inputs (FloatTensor)"]
+        J["HeimdallTrainer"]
+    end
+
+    A --> D
+    D --> B
+    D --> C
+    B --> E
+    C --> F
+    E --> G
+    F --> G
+    G --> H
+    G --> I
+    H --> J
+    I --> J
+```
+Sources: [Heimdall/cell_representations.py:49-107](), [Heimdall/fg.py:72-96](), [Heimdall/fe.py:171-179](), [Heimdall/fc.py:54-104]()
+
+---
+
+## Technical Terms & Framework Jargon
+
+| Term | Definition | Code Pointer |
+| :--- | :--- | :--- |
+| **AnnData** | The standard Python object for single-cell data, containing `.X` (counts), `.obs` (cell metadata), and `.var` (gene metadata). | [Heimdall/cell_representations.py:11]() |
+| **CSR / CSC** | Compressed Sparse Row/Column formats. Heimdall optimizes data loading by converting dense matrices to CSR for efficient indexing. | [Heimdall/fe.py:55-72]() |
+| **Ensembl ID** | A persistent gene identifier (e.g., ENSG...). Heimdall uses these to ensure cross-dataset gene mapping. | [Heimdall/cell_representations.py:197-218]() |
+| **Flash Attention** | An optimized attention implementation. Heimdall requires `bf16` precision when this is enabled. | [Heimdall/trainer.py:164-171]() |
+| **Hydra** | The configuration framework used to compose experiments from YAML files. | [train.py:6-14]() |
+| **Interaction Type** | In paired-cell tasks (e.g., Cell-Cell Interaction), defines the relationship key stored in `adata.obsp`. | [Heimdall/datasets.py:164-179]() |
+| **Mixed Precision** | Training with `fp16` or `bf16` to save memory and speed up computation, managed via the `accelerate` library. | [Heimdall/trainer.py:15-16]() |
+| **Precomputation Context** | A mechanism to cache model embeddings to disk, avoiding redundant forward passes during specific evaluation tasks. | [Heimdall/trainer.py:209-222]() |
+| **Tailor** | A strategy within `Fc` to handle sequence length, such as `ReorderTailor` or `WeightedResampleTailor`. | [Heimdall/fc.py:50-52]() |
+
+---
+
+## Model Components
+
+### HeimdallTrainer
+The primary training engine. It handles the `accelerate` setup, the training loop, gradient accumulation, and logging to Weights & Biases (W&B) [Heimdall/trainer.py:46-127]().
+
+### Reducer
+Classes used in `PairedInstanceDataset` tasks to combine embeddings from two cells (e.g., `SumReducer`, `MeanReducer`, `SymmetricConcatReducer`) before passing them to a prediction head [tests/test_model.py:196-204]().
+
+### System Architecture
+The relationship between the trainer, the model, and the task-specific heads.
+
+**Trainer and Model Interaction**
+```mermaid
+graph LR
+    subgraph "Training Orchestration"
+        T["HeimdallTrainer"]
+        L["Loss Functions (Heimdall/losses.py)"]
+        M["Metrics (torchmetrics)"]
+    end
+
+    subgraph "Neural Network (Heimdall/models/)"
+        HM["HeimdallModel"]
+        ENC["Encoder Backbone (Transformer)"]
+        HEAD["PredictionHead (LinearCellPredHead)"]
+    end
+
+    T -- "calls" --> HM
+    HM -- "encodes" --> ENC
+    ENC -- "latents" --> HEAD
+    HEAD -- "logits" --> T
+    T -- "computes" --> L
+    T -- "updates" --> M
+```
+Sources: [Heimdall/trainer.py:46-127](), [Heimdall/models/_setup.py](), [tests/test_model.py:160-172]()
+
+---
+
+## Biological Concepts
+
+*   **Gene Panel**: The subset of genes selected for training/inference, often defined by Highly Variable Genes (HVGs) or a specific model's vocabulary [Heimdall/fe.py:129-138]().
+*   **Cell Type Annotation (CTA)**: A classification task where the model predicts the cell type label (stored in `adata.obs`) for an individual cell [Heimdall/trainer.py:178-183]().
+*   **Cell-Cell Interaction (CCI)**: A task involving pairs of cells, often using spatial proximity or ligand-receptor metadata stored in `adata.obsp` [Heimdall/datasets.py:143-152]().
+*   **Chromosome Awareness**: Incorporating genomic location (chromosome and start position) into the tokenization process, as seen in models like UCE [Heimdall/fc.py:111-148]().
+
+Sources:
+- `Heimdall/cell_representations.py`
+- `Heimdall/fg.py`
+- `Heimdall/fe.py`
+- `Heimdall/fc.py`
+- `Heimdall/trainer.py`
+- `Heimdall/datasets.py`
+- `Heimdall/utils.py`
+- `train.py`
+- `tests/test_model.py`

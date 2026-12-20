@@ -1,0 +1,21 @@
+# Transcription factor analysis (04_tf_analysis), main environment ("nvrep" conda environment, Windows or Linux).
+# Versions were not pinned during the analysis; these are the packages the scripts import.
+numpy
+scipy
+pandas
+matplotlib
+anndata
+scanpy
+statsmodels
+scikit-learn
+torch            # steps 18 to 22 and 25
+decoupler        # steps 4, 5, 32 (CollecTRI network and ulm activity)
+gseapy           # steps 33 to 35
+adjustText       # label placement in several figures
+loompy           # step 6a, export for pySCENIC
+openpyxl         # step 10, supplementary workbook
+# scgpt          # only for step 17 with the scGPT source
+
+# Separate environments, installed automatically by the shell scripts (Linux or WSL):
+#   pySCENIC   06b_run_pyscenic.sh   pyscenic 0.12.1, numpy 1.23.5, pandas 1.5.3, Python 3.10
+#   CellOracle 09_run_celloracle.sh  celloracle 0.20.0, numpy < 2, pandas 1.5.3, setuptools < 70, Python 3.10

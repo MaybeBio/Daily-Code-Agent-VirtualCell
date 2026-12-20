@@ -1,0 +1,38 @@
+id: pertomni
+kind: model
+name: PertOmni
+title: Learning Perturbation Effects Through Contrastive Alignment of Multimodal Biological Embeddings
+year: 2026
+venue: Bioinformatics
+category: perturbation
+tags:
+- perturbation
+- scrna-seq
+- text
+- imaging
+modality: scRNA-seq (perturbation)
+inputs:
+- expression
+- perturbation
+- text
+- cell-image
+outputs:
+- perturbation-response
+architecture_family: contrastive-dual-encoder
+perturbation_type:
+- genetic
+- chemical
+generalization:
+- cross-dataset
+key: CLIP-style alignment of transcriptomic perturbation signatures with text embeddings of gene and compound
+  descriptions and with Cell Painting image embeddings.
+links:
+  paper: https://doi.org/10.1093/bioinformatics/btag915
+  code: https://github.com/VivLon/PertOmni_codes
+citation: Long, Wenxin, Tianyu Liu, Artur Szałata, Fabian J Theis, Lingzhou Xue, and Hongyu Zhao. "Learning
+  Perturbation Effects Through Contrastive Alignment of Multimodal Biological Embeddings." Bioinformatics (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.1093/bioinformatics/btag915
+review_basis: abstract
+reviewed: false

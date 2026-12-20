@@ -1,28 +1,28 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/ElliotXie/CASSIA
-- 快照日期: 2026-12-13
-- 快照 commit: [`7ab3a0876ad3`](https://github.com/ElliotXie/CASSIA/commit/7ab3a0876ad389ecf04d73d0482c211f56ac9e5e)
+- 快照日期: 2026-12-20
+- 快照 commit: [`2fef4e326dc3`](https://github.com/ElliotXie/CASSIA/commit/2fef4e326dc3b976bae42f93604240d86e3d7bf7)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (734 个文件, 8.7 MB)
+## 保留 (747 个文件, 9.0 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 567 | 7.4 MB |
-| 构建/配置 | 21 | 696.0 KB |
-| 文档 | 130 | 598.1 KB |
-| README | 16 | 83.3 KB |
+| 源码 | 577 | 7.6 MB |
+| 构建/配置 | 21 | 696.7 KB |
+| 文档 | 133 | 655.1 KB |
+| README | 16 | 88.6 KB |
 
-按后缀: `.py` 241 (5.1 MB)、`.tsx` 195 (984.2 KB)、`.md` 143 (667.2 KB)、`.yaml` 4 (525.6 KB)、`.html` 7 (343.4 KB)、`.r` 25 (316.7 KB)、`.js` 16 (315.1 KB)、`.ts` 56 (248.9 KB)、`package-lock.json` 3 (156.1 KB)、`.ipynb` 2 (64.2 KB)、`.css` 6 (27.6 KB)、`.rmd` 1 (13.2 KB)、`.sql` 12 (12.7 KB)、`package.json` 6 (6.9 KB)、`.mjs` 7 (6.1 KB)、`manifest.json` 1 (3.5 KB)、`tsconfig.json` 3 (1.7 KB)、`setup.py` 1 (1.7 KB)、`无后缀` 2 (1.1 KB)、`.toml` 2 (318 B)、`pyproject.toml` 1 (94 B)
+按后缀: `.py` 247 (5.3 MB)、`.tsx` 195 (984.4 KB)、`.md` 145 (728.4 KB)、`.yaml` 4 (525.6 KB)、`.r` 29 (356.7 KB)、`.html` 7 (343.4 KB)、`.js` 16 (315.1 KB)、`.ts` 56 (248.9 KB)、`package-lock.json` 3 (156.1 KB)、`.ipynb` 2 (64.2 KB)、`.css` 6 (27.6 KB)、`.rmd` 1 (13.2 KB)、`.sql` 12 (12.7 KB)、`package.json` 6 (6.9 KB)、`.mjs` 7 (6.1 KB)、`manifest.json` 1 (3.5 KB)、`setup.py` 1 (2.4 KB)、`无后缀` 3 (2.1 KB)、`tsconfig.json` 3 (1.7 KB)、`.toml` 2 (318 B)、`pyproject.toml` 1 (94 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (266 个文件, 74.7 MB)
+## 省略 (270 个文件, 74.7 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 266 | 74.7 MB |
+| 后缀不在白名单 | 270 | 74.7 MB |
 
 体积最大的省略文件:
 

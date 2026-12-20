@@ -156,6 +156,13 @@ jobs:
           fi
           echo "paper.pdf: $(wc -c < paper.pdf) bytes"
 
+      # Text past the margin compiles green: TeX only warns about an overfull box. A paper
+      # that sets `max_overfull_pt` in its arxiv.toml fails here when its log reports a wider
+      # one (HACA-524: a clipped table and ledger paths off the page shipped in a green build).
+      # A paper without the key is reported as NOT CHECKED and its result is unchanged.
+      - name: Fail on text past the margin (papers that set max_overfull_pt)
+        run: python scripts/arxiv_package.py overfull "${{ matrix.paper_dir }}"
+
       - name: Preflight and build the arXiv bundle
         run: python scripts/arxiv_package.py build "${{ matrix.paper_dir }}" --out dist/arxiv
 

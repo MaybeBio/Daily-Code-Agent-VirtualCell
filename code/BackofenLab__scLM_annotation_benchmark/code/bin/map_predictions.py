@@ -66,11 +66,8 @@ def annotations(mapped: pd.DataFrame, label_index, mappings) -> pd.DataFrame:
     return table
 
 
-def map_file(path, method, dataset, out_dir, label_index, mappings, cache_dir, append):
-    frame = pd.read_csv(path)
-    if PRED_COL not in frame.columns:
-        raise SystemExit(f"{path}: no column '{PRED_COL}'")
-    stem = Path(path).stem
+def map_frame(frame, method, stem, dataset, label_index, mappings, cache_dir, append):
+    """The rows of a prediction file mapped, and the labels that were replaced by their match."""
     frame[PRED_COL] = normalize_predicted_labels(frame[PRED_COL])
     if TRUE_COL in frame.columns:
         frame[TRUE_COL] = normalize_true_labels(frame[TRUE_COL])
@@ -78,6 +75,16 @@ def map_file(path, method, dataset, out_dir, label_index, mappings, cache_dir, a
     frame[PRED_COL], replaced = resolve_labels(
         frame[PRED_COL].tolist(), label_index, mappings, cache_dir,
         origin=mapping_origin(method, stem, dataset), append=append)
+    return frame, replaced
+
+
+def map_file(path, method, dataset, out_dir, label_index, mappings, cache_dir, append):
+    frame = pd.read_csv(path)
+    if PRED_COL not in frame.columns:
+        raise SystemExit(f"{path}: no column '{PRED_COL}'")
+    stem = Path(path).stem
+    frame, replaced = map_frame(frame, method, stem, dataset, label_index, mappings, cache_dir,
+                                append)
     frame.to_csv(out_dir / f"{stem}_mapped.csv", index=False)
 
     table = annotations(frame, label_index, mappings)

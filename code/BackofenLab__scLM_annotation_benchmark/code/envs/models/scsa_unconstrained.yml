@@ -1,7 +1,6 @@
 name: scsa
-# All packages come from conda-forge, which has binary builds of llvmlite, numba, scikit-misc and
-# louvain for every platform. With pip, scanpy's dependency llvmlite is built from source, which
-# fails under osx-64 (Rosetta). SCSA itself is cloned by prepare.sh.
+# All packages come from conda-forge, which has binary builds for every platform (with pip,
+# llvmlite fails to build under osx-64). SCSA itself is cloned by prepare.sh.
 channels:
   - conda-forge
 dependencies:

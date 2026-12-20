@@ -9,6 +9,13 @@ matters versus the architecture.
 The zero-inflation term is optional (``zero_inflated=False`` gives plain NB).
 For UMI protocols the evidence is that plain NB is usually sufficient and
 zero-inflation mostly absorbs model misspecification.
+
+By default the likelihood is scored only at **masked** positions
+(``masked_only=True``), like the masked-value head.  Scoring every token
+would reward the model for reproducing values it can already see in its
+input -- largely a copying task, not a test of what it learned about cells.
+The rate is still normalized over all of a cell's tokens, so library size
+enters through the full cell.
 """
 from __future__ import annotations
 
@@ -45,6 +52,7 @@ class ZINBDecoderHead(BaseHead):
         zero_inflated: bool = False,
         hidden_ratio: float = 1.0,
         eps: float = 1e-8,
+        masked_only: bool = True,
     ):
         super().__init__(d_model, loss_weight)
         hidden = int(d_model * hidden_ratio)
@@ -56,6 +64,7 @@ class ZINBDecoderHead(BaseHead):
         self.log_theta = nn.Linear(hidden, 1)  # per-gene dispersion
         self.dropout_logit = nn.Linear(hidden, 1) if zero_inflated else None
         self.eps = eps
+        self.masked_only = masked_only
 
     def forward(
         self, token_states: torch.Tensor, cell_embedding: torch.Tensor,
@@ -81,5 +90,10 @@ class ZINBDecoderHead(BaseHead):
             nonzero_case = -F.softplus(-pi) + lp
             lp = torch.where(counts < self.eps, zero_case, nonzero_case)
             out["dropout_logit"] = pi
-        loss = -(lp * pad).sum() / pad.sum().clamp(min=1)
+        scored = pad
+        if self.masked_only:
+            if batch.mask_positions is None or not batch.mask_positions.any():
+                return None, out
+            scored = pad & batch.mask_positions
+        loss = -(lp * scored).sum() / scored.sum().clamp(min=1)
         return loss, out

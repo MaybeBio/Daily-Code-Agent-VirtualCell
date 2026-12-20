@@ -1,14 +1,14 @@
-"""Figure 3 and Supplementary Figures S4 to S8: the prompt-context ablation and the imperfect-list
+"""Figure 3 and Supplementary Figures S4 to S7: the prompt-context ablation and the imperfect-list
 study.
 
 Figure 3 shows balanced accuracy by what the prompt carries (A), with the exact list and with
-imperfect lists (B), and where the cells of the types missing from a list go (C). S4 shows the
-ablation per dataset with the seeds, S5 the answer format of the base model Gemma-2-2B, S6
-annotation quality against cost, S7 the list study per dataset, and S8 the list study on the
-agreement score. The inputs are the results of the two studies (paths.ABLATION_RESULTS,
-paths.LIST_RUNS), the benchmark metrics and, for S6, the OpenRouter log
-(paths.OPENROUTER_ACTIVITY) and the ablation's spend per run (paths.ABLATION_SPEND); figures.py
-builds the figures.
+imperfect lists (B), and where the cells of the cell types missing from a list go (C). S4 shows the
+ablation per dataset with the seeds and how often the prediction category of a cell changes between
+two runs, S5 annotation quality against cost, S6 the list study per dataset, and S7 the list study
+on the agreement score and where the cells go that a method labeled correctly without any list.
+The inputs are the results of the two studies (paths.ABLATION_RESULTS, paths.REPEATED_RUNS,
+paths.LIST_RUNS), the benchmark metrics and, for S5, the OpenRouter log (paths.OPENROUTER_ACTIVITY)
+and the ablation's spend per run (paths.ABLATION_SPEND); figures.py builds the figures.
 """
 from __future__ import annotations
 
@@ -24,8 +24,8 @@ import paths
 from methods import (ANSWER_TYPES, CATEGORY_TIERS, DATASET_ORDER, FAMILIES, MODE_LABELS,
                      MODE_ORDER, STUDY_ARM_MODEL, _display, _list_study_arms, categorize_model,
                      dataset_label, derive_mode, model_base, model_tier, spread)
-from style import (ANSWER_TYPE_STYLE, FAMILY_COLORS, FS_GROUP, FS_LABEL, FS_LEGEND, FS_POINT,
-                   FS_TICK, FS_TITLE, RC, SETTING_KEY, _family_key, _harmonize, _panel_letters,
+from style import (ANSWER_TYPE_STYLE, FAMILY_COLORS, FS_GROUP, FS_LABEL, FS_LEGEND, FS_NAMES,
+                   FS_POINT, FS_TITLE, RC, SETTING_KEY, _family_key, _harmonize, _panel_letters,
                    _place_point_labels, _save, _stacked_shares, _tier_marker, _tiered_offsets)
 
 # The ablation's arms: family colour, marker, line style and name. The marker is that of the arm's
@@ -49,16 +49,18 @@ PROMPT_MODES = ["M1", "M3", "M2", "M4"]
 LIST_CONDITIONS = [("E", "exact list"), ("L1", "A1"), ("L2-5", "A2"), ("L3", "A3"),
                    ("L4", "A1 + A2 + A3")]
 LIST_KEY = ("Imperfect lists", ["A1  parents or children added",
-                                "A2  five absent types added",
-                                "A3  a quarter of the types removed"])
-# _missing_types_panel: its conditions, and the answer types worded for the cells of a type the
-# list left out.
-MISSING_TYPE_CONDITIONS = [("L3", "a quarter of the types removed (A3)"),
+                                "A2  five absent cell types added",
+                                "A3  a quarter of the cell types removed"])
+# Figure 3C: its conditions, and the prediction categories worded for the cells of a cell type the
+# list left out. S7B: the cells of the removed cell types that the method labeled correctly
+# without any list.
+MISSING_TYPE_CONDITIONS = [("L3", "a quarter of the cell types removed (A3)"),
                            ("L4", "all three errors (A1 + A2 + A3)")]
-MISSING_TYPE_KEY = {"exact": "the missing type itself",
+MISSING_TYPE_KEY = {"exact": "the missing cell type itself",
                     "coarser": "coarser, specific\n(e.g. a listed parent)",
                     "broad": "coarser, broad", "finer": "finer", "other": "another cell type",
-                    "none": "no usable answer\n(incl. uncertain, Unknown)"}
+                    "none": "no usable prediction\n(incl. uncertain, Unknown)"}
+KNOWN_TITLE = "cells labeled correctly without any list (A3)"
 # x positions in _imperfect_lists_panel: the no-list reference and the union stand apart, and the
 # gap between families holds the methods' names.
 REF_GAP, UNION_GAP, FAMILY_GAP = 1.3, 1.3, 2.6
@@ -77,6 +79,19 @@ COST_MODE = "M2"
 # Gemini 3.1 Pro per cell is taken from the benchmark: its constrained run, priced as in panel A.
 GEMINI_PERCELL = {"model": "gemini-3.1-pro-preview_constrained",
                   "label": "Gemini 3.1 Pro, per cell"}
+# S4E and F: the pairs of runs of the same cells (modes of the two runs, legend text, colour), the
+# arms whose responses are sampled (arm, variant, name) and the changes that F shows (name, from,
+# to). C2S-Scale decodes greedily, so its repeated runs are identical.
+RUN_PAIRS = [(("M1", "M1"), "two runs without the candidate list", "0.86"),
+             (("M2", "M2"), "two runs with the candidate list", "0.62"),
+             (("M1", "M2"), "one run without and one with the candidate list", "0.2")]
+SAMPLED_ARMS = [("A1_llm_percell", "expression_ranked", "GPT-OSS-120B\nper cell"),
+                ("A4_llm_percluster", "res1.0", "GPT-OSS-120B\nper cluster"),
+                ("A8_gemini_percluster", "res1.0", "Gemini 3.1 Pro\nper cluster")]
+CATEGORY_CHANGES = [("coarser to exact", ["coarser", "broad"], ["exact"]),
+                    ("coarser to\nanother cell type", ["coarser", "broad"], ["other"]),
+                    ("another cell type\nto exact", ["other"], ["exact"]),
+                    ("exact to\nanother cell type", ["exact"], ["other"])]
 # OpenRouter model identifiers in the log and the benchmark's method names.
 OPENROUTER_MODELS = {
     "anthropic/claude-4.7-opus-20260416": "claude-opus-4.7",
@@ -162,8 +177,9 @@ def _prompt_content_panel(ax, ablation, bench):
     ax.set_ylabel("Balanced accuracy")
     ax.grid(axis="y", linestyle=":", alpha=0.5)
     sns.despine(ax=ax)
-    ax.legend(handles=handles, loc="lower right", frameon=False, fontsize=FS_LEGEND - 0.5,
-              handlelength=2.6, borderaxespad=0.1)
+    legend = ax.legend(handles=handles, loc="lower right", frameon=False, fontsize=FS_LEGEND,
+                       handlelength=2.6, borderaxespad=0.1)
+    plt.setp(legend.get_texts(), fontsize=FS_NAMES)
 
 
 def _no_list_reference(ablation, bench, arms, dataset=None, metric="balanced_accuracy"):
@@ -220,20 +236,32 @@ def _imperfect_lists_panel(ax, runs, reference, metric):
     ax.set_ylabel(label)
     ax.grid(axis="y", linestyle=":", alpha=0.5)
     sns.despine(ax=ax)
-    _place_point_labels(ax, labels, points, FS_POINT, candidates=NAME_BESIDE, leader_min=10)
+    # The lines are obstacles too, so that no name lands on the line of another method.
+    for line in ax.lines:
+        xy = line.get_xydata()
+        points += [(x0 + t * (x1 - x0), y0 + t * (y1 - y0), 1.0)
+                   for (x0, y0), (x1, y1) in zip(xy[:-1], xy[1:]) for t in np.linspace(0, 1, 60)]
+    _place_point_labels(ax, labels, points, FS_NAMES, candidates=NAME_BESIDE, leader_min=10)
 
 
-def _missing_types_panel(axes, runs):
-    """Where the cells of the types left off the list go, one bar per method and condition,
-    averaged over the missing types as balanced accuracy averages."""
+def _category_shares(runs, condition, prefix):
+    """Per arm, the shares of ANSWER_TYPES in the columns ``prefix`` + category of the list
+    study's runs under ``condition``, averaged over the seeds of a dataset, then over the
+    datasets."""
+    columns = [f"{prefix}{key}" for key in ANSWER_TYPES]
+    return (runs[runs["condition"] == condition].groupby(["arm", "dataset"])[columns].mean()
+            .groupby("arm").mean().set_axis(ANSWER_TYPES, axis=1))
+
+
+def _category_bars(axes, runs, panels):
+    """For each axes and panel ``(title, shares)`` of ``_category_shares``, one stacked bar per
+    method, the list study's first method on top, named with its marker left of the first axes.
+    Returns the methods' arms and the heights of their bars."""
     arms = _list_study_arms(runs)[::-1]  # the first method on top
     family = [categorize_model(STUDY_ARM_MODEL[a]) for a in arms]
     y = np.cumsum([0.0] + [1.0 + 0.5 * (b != a) for a, b in zip(family, family[1:])])
-    for ax, (condition, title) in zip(axes, MISSING_TYPE_CONDITIONS):
-        shares = (runs[runs["condition"] == condition].groupby("arm")
-                  [[f"removed_{k}" for k in ANSWER_TYPES]].mean().loc[arms]
-                  .set_axis(ANSWER_TYPES, axis=1))
-        _stacked_shares(ax, shares, y)
+    for ax, (title, shares) in zip(axes, panels):
+        _stacked_shares(ax, shares.loc[arms], y)
         ax.set_ylim(y.min() - 0.55, y.max() + 0.55)
         ax.set_title(title, fontsize=FS_LABEL, pad=4)
         ax.set_yticks(y)
@@ -249,9 +277,20 @@ def _missing_types_panel(axes, runs):
         colour, marker, size = _arm_style(arm)
         axes[0].scatter(-0.022, yy, s=size * 0.8, marker=marker, color=colour, edgecolor="white",
                         linewidth=0.4, transform=beside, clip_on=False, zorder=5)
+    return arms, y
 
 
-def _list_study_key(fig, cell, same_method=True, spacing=1.5):
+def _missing_type_key(ax):
+    """The key of the prediction categories of the cells of a missing cell type."""
+    ax.axis("off")
+    ax.legend(handles=[mpatches.Patch(facecolor=ANSWER_TYPE_STYLE[key][1], edgecolor="0.55",
+                                      linewidth=0.4, label=MISSING_TYPE_KEY[key])
+                       for key in ANSWER_TYPES],
+              loc="center left", frameon=False, fontsize=FS_NAMES, borderaxespad=0, borderpad=0,
+              handlelength=1.6, labelspacing=0.7)
+
+
+def _list_study_key(fig, cell, same_method=True, spacing=1.5, fontsize=FS_LEGEND):
     """The key of the list study's panels in the gridspec ``cell``: line styles, the families and
     subcategories of the methods, and A1 to A3. ``same_method`` keys the thin grey line that joins
     one method's points; ``spacing`` is the gap between the key's columns."""
@@ -262,14 +301,14 @@ def _list_study_key(fig, cell, same_method=True, spacing=1.5):
         lines.append(plt.Line2D([], [], color="0.62", linewidth=0.7, label="same method"))
     ax_key = fig.add_subplot(cell)
     ax_key.axis("off")
-    _family_key(ax_key, lines, drawn=drawn, extra=[LIST_KEY], spacing=spacing)
+    _family_key(ax_key, lines, drawn=drawn, extra=[LIST_KEY], spacing=spacing, fontsize=fontsize)
 
 
 def figure_context_and_lists(df, out_path, dpi):
-    """Figure 3: what the list of expected cell types adds (A, the prompt-context ablation), what an
-    imperfect list costs (B, the list study) and where the cells of the types missing from the list
-    go (C). The benchmark metrics supply Gemini 3.1 Pro per cell in A and the runs without a list
-    of the methods that take no prompt in B."""
+    """Figure 3: what the candidate list adds (A, the prompt-context ablation), what an imperfect
+    list costs (B, the list study) and where the cells of the cell types missing from the list go
+    (C). The benchmark metrics supply Gemini 3.1 Pro per cell in A and the runs without a list of
+    the methods that take no prompt in B."""
     ablation, runs = load_ablation(), load_list_runs()
     with plt.rc_context(RC):
         fig = plt.figure(figsize=(12.2, 9.6))
@@ -287,23 +326,18 @@ def figure_context_and_lists(df, out_path, dpi):
         # An invisible heading as tall as B's family names, so that the letters of A and B align.
         ax_a.text(0.5, 1.02, "baseline", transform=ax_a.transAxes, ha="center", va="bottom",
                   fontsize=FS_GROUP, alpha=0)
-        _list_study_key(fig, outer[2])
+        _list_study_key(fig, outer[2], fontsize=FS_NAMES)
 
         bottom = outer[4].subgridspec(1, 3, width_ratios=[1.0, 1.0, 0.42], wspace=0.07)
         ax_c = [fig.add_subplot(bottom[0, 0])]
         ax_c.append(fig.add_subplot(bottom[0, 1], sharey=ax_c[0]))
-        _missing_types_panel(ax_c, runs)
-        ax_c_key = fig.add_subplot(bottom[0, 2])
-        ax_c_key.axis("off")
-        ax_c_key.legend(handles=[mpatches.Patch(facecolor=ANSWER_TYPE_STYLE[key][1],
-                                                edgecolor="0.55", linewidth=0.4,
-                                                label=MISSING_TYPE_KEY[key])
-                                 for key in ANSWER_TYPES],
-                        loc="center left", frameon=False, fontsize=FS_LEGEND, borderaxespad=0,
-                        borderpad=0, handlelength=1.6, labelspacing=0.7)
+        _category_bars(ax_c, runs, [(title, _category_shares(runs, condition, "removed_"))
+                                    for condition, title in MISSING_TYPE_CONDITIONS])
+        _missing_type_key(fig.add_subplot(bottom[0, 2]))
         left, right = ax_c[0].get_position(), ax_c[1].get_position()
-        fig.text((left.x0 + right.x1) / 2, left.y0 - 0.03, "Share of the missing types' cells",
-                 ha="center", va="top", fontsize=FS_LABEL)
+        fig.text((left.x0 + right.x1) / 2, left.y0 - 0.03,
+                 "Share of the cells of the missing cell types", ha="center", va="top",
+                 fontsize=FS_LABEL)
 
         _panel_letters(fig, [(ax_a, "A"), (ax_b, "B"), (ax_c[0], "C")])
         return _save(fig, out_path, dpi)
@@ -346,56 +380,84 @@ def _ablation_dataset_panel(ax, ablation, dataset, bench, arms, offsets, gemini_
     sns.despine(ax=ax)
 
 
+def _run_pair_shares(runs, arm, variant, cells):
+    """Per pair of runs of RUN_PAIRS, the share of the arm's cells in the pairs of prediction
+    categories that the mask ``cells`` selects among the rows of ``runs`` (repeated_runs.csv)."""
+    rows = runs[(runs["arm"] == arm) & (runs["variant"] == variant) & cells]
+    totals = rows.groupby(["mode_a", "mode_b"])["share"].sum()
+    return [totals[modes] for modes, *_ in RUN_PAIRS]
+
+
+def _run_pair_bars(ax, groups, values):
+    """Per group, a bar for each pair of runs of RUN_PAIRS, its value on top."""
+    x = np.arange(len(groups))
+    width = 0.26
+    for i, (_modes, _label, color) in enumerate(RUN_PAIRS):
+        xs = x + (i - 1) * width
+        heights = [v[i] for v in values]
+        ax.bar(xs, heights, width=width * 0.92, color=color, edgecolor="0.3", linewidth=0.4,
+               zorder=2)
+        for xi, h in zip(xs, heights):
+            ax.text(xi, h + 0.006, f"{h:.2f}", ha="center", va="bottom", fontsize=FS_POINT)
+    ax.set_xticks(x)
+    ax.set_xticklabels(groups, fontsize=FS_LEGEND)
+    ax.grid(axis="y", color="0.92", linewidth=0.6, zorder=0)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+
+
 def figure_context_per_dataset(df, out_path, dpi):
     """Supplementary Figure S4: the prompt-context ablation per dataset, with every arm and the
     shuffled gene order, each arm's mean and standard error over the seeds and the seeds as small
-    points."""
+    points (A to D), and the share of cells whose prediction category differs between two runs
+    (E), for GPT-OSS-120B per cell by change (F)."""
     ablation = load_ablation()
+    runs = pd.read_csv(paths.REPEATED_RUNS)
     arms = list(ABLATION_ARMS)
     offsets = np.linspace(-0.16, 0.16, len(arms) + 1)  # the last one is Gemini's
     with plt.rc_context(RC):
-        fig = plt.figure(figsize=(11.6, 10.4))
-        outer = fig.add_gridspec(2, 1, height_ratios=[9.4, 1.0], hspace=0.12)
+        # A to D, their tick labels, their key, E and F's titles, E and F, their tick labels,
+        # their key.
+        rows = [6.8, 0.72, 0.5, 0.42, 2.4, 0.5, 0.32]
+        fig = plt.figure(figsize=(11.6, 12.9 * sum(rows) / 13.0))
+        outer = fig.add_gridspec(7, 1, height_ratios=rows, hspace=0, left=0.08, right=0.99,
+                                 top=0.98, bottom=0.02)
         grid = outer[0].subgridspec(2, 2, hspace=0.45, wspace=0.18)
         panels = [fig.add_subplot(grid[i // 2, i % 2]) for i in range(len(DATASET_ORDER))]
         for ax, dataset in zip(panels, DATASET_ORDER):
             _ablation_dataset_panel(ax, ablation, dataset, df, arms, offsets[:len(arms)],
                                     offsets[-1])
-        ax_key = fig.add_subplot(outer[1])
+        ax_key = fig.add_subplot(outer[2])
         ax_key.axis("off")
         ax_key.legend(*panels[0].get_legend_handles_labels(), loc="center", ncol=3,
                       frameon=False, fontsize=FS_LEGEND)
-        _panel_letters(fig, [(ax, chr(65 + i)) for i, ax in enumerate(panels)])
-        return _save(fig, out_path, dpi)
 
-
-def figure_context_supporting(df, out_path, dpi):
-    """Supplementary Figure S5: the answer format of the base model Gemma-2-2B, the share of its
-    answers that name no Cell Ontology term and that run past eight words, with its balanced
-    accuracy on the same axis."""
-    a2 = _arm_rows(load_ablation(), "A2_base_percell")
-    modes = [m for m in MODE_ORDER if m in set(a2["mode"])]  # the arm had no shuffled order
-    x = np.arange(len(modes), dtype=float)
-    with plt.rc_context(RC):
-        fig, ax = plt.subplots(figsize=(12.2, 4.6))
-        for col, style, label in [("non_cl_ratio", "-", "no ontology term"),
-                                  ("frac_over_8_words", "--", "answer over 8 words")]:
-            vals = [a2[a2["mode"] == m][col].mean() for m in modes]
-            ax.plot(x, vals, linestyle=style, marker="s", markersize=5,
-                    color=FAMILY_COLORS["LLM"], linewidth=1.4, label=label, zorder=3)
-        acc = [a2[a2["mode"] == m]["balanced_accuracy"].mean() for m in modes]
-        ax.plot(x, acc, linestyle=":", marker="o", markersize=4, color="0.35", linewidth=1.2,
-                label="balanced accuracy", zorder=3)
-        ax.set_xticks(x)
-        ax.set_xticklabels([MODE_LABELS[m] for m in modes], fontsize=FS_TICK - 1)
-        ax.set_ylabel("Share")
-        ax.set_ylim(0, 1.05)
-        ax.grid(axis="y", linestyle=":", alpha=0.5)
-        # Lower right, above the balanced-accuracy line: on the left the lines rise steeply.
-        ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.08), frameon=False,
-                  fontsize=FS_LEGEND - 1)
-        ax.set_title("Gemma-2-2B (base)", fontsize=FS_TITLE)
-        sns.despine(ax=ax)
+        bottom = outer[4].subgridspec(1, 2, width_ratios=[1.05, 1.35], wspace=0.22)
+        ax_e, ax_f = fig.add_subplot(bottom[0, 0]), fig.add_subplot(bottom[0, 1])
+        changed = runs["category_a"] != runs["category_b"]
+        _run_pair_bars(ax_e, [name for *_, name in SAMPLED_ARMS],
+                       [_run_pair_shares(runs, arm, variant, changed)
+                        for arm, variant, _ in SAMPLED_ARMS])
+        ax_e.set_ylabel("Share of cells whose\nprediction category changes", fontsize=FS_LEGEND)
+        ax_e.set_ylim(0, 0.45)
+        ax_e.set_title("All changes of prediction category", fontsize=FS_TITLE)
+        arm, variant, _ = SAMPLED_ARMS[0]
+        _run_pair_bars(ax_f, [name for name, *_ in CATEGORY_CHANGES],
+                       [_run_pair_shares(runs, arm, variant, runs["category_a"].isin(src)
+                                         & runs["category_b"].isin(dst))
+                        for _name, src, dst in CATEGORY_CHANGES])
+        ax_f.set_ylabel("Share of cells", fontsize=FS_LEGEND)
+        ax_f.set_ylim(0, 0.16)
+        ax_f.set_title("GPT-OSS-120B per cell, by change of prediction category",
+                       fontsize=FS_TITLE)
+        ax_legend = fig.add_subplot(outer[6])
+        ax_legend.axis("off")
+        ax_legend.legend(handles=[mpatches.Patch(facecolor=color, edgecolor="0.3", linewidth=0.4,
+                                                 label=label)
+                                  for _modes, label, color in RUN_PAIRS],
+                         loc="center", ncol=3, frameon=False, fontsize=FS_LEGEND)
+        _panel_letters(fig, [(ax, chr(65 + i)) for i, ax in enumerate(panels)]
+                       + [(ax_e, "E"), (ax_f, "F")])
         return _save(fig, out_path, dpi)
 
 
@@ -531,7 +593,7 @@ def _cost_panel(ax, ablation, bench):
 
 
 def figure_cost_performance(df, out_path, dpi):
-    """Supplementary Figure S6: annotation quality against the spend of every LLM of the benchmark
+    """Supplementary Figure S5: annotation quality against the spend of every LLM of the benchmark
     (A) and against the model calls of the prompt-context ablation, per cell or per cluster (B)."""
     ablation = load_ablation()
     with plt.rc_context(RC):
@@ -587,7 +649,7 @@ def _list_dataset_panel(ax, runs, reference, dataset):
 
 
 def figure_lists_per_dataset(df, out_path, dpi):
-    """Supplementary Figure S7: the list study per dataset."""
+    """Supplementary Figure S6: the list study per dataset."""
     ablation, runs = load_ablation(), load_list_runs()
     arms = _list_study_arms(runs)
     with plt.rc_context(RC):
@@ -605,16 +667,36 @@ def figure_lists_per_dataset(df, out_path, dpi):
 
 
 def figure_context_ontology(df, out_path, dpi):
-    """Supplementary Figure S8: the list study on the agreement score, which gives half credit for
-    a finer type or a coarser type that is not broad."""
+    """Supplementary Figure S7: the list study on the agreement score, which gives half credit for
+    a finer cell type or a coarser one that is not broad (A), and where the cells of the cell types
+    removed from the list (A3) go that the same method labeled correctly without any list, with
+    their number (B)."""
     ablation, runs = load_ablation(), load_list_runs()
     with plt.rc_context(RC):
-        fig = plt.figure(figsize=(12.2, 6.0))
-        outer = fig.add_gridspec(3, 1, height_ratios=[4.0, 1.0, 1.2], hspace=0,
-                                 left=0.075, right=0.985, top=0.94, bottom=0.02)
-        ax = fig.add_subplot(outer[0])
-        _imperfect_lists_panel(ax, runs, _no_list_reference(ablation, df, _list_study_arms(runs),
-                                                            metric="agreement"), "agreement")
-        ax.set_ylim(0, 0.72)
-        _list_study_key(fig, outer[2])
+        fig = plt.figure(figsize=(12.2, 10.0))
+        # A, its tick labels, its key, a spacer, then B beside its key.
+        outer = fig.add_gridspec(5, 1, height_ratios=[4.0, 1.0, 1.2, 0.35, 3.2], hspace=0,
+                                 left=0.075, right=0.985, top=0.97, bottom=0.06)
+        ax_a = fig.add_subplot(outer[0])
+        _imperfect_lists_panel(ax_a, runs, _no_list_reference(ablation, df, _list_study_arms(runs),
+                                                              metric="agreement"), "agreement")
+        ax_a.set_ylim(0, 0.72)
+        _list_study_key(fig, outer[2], fontsize=FS_NAMES)
+
+        bottom = outer[4].subgridspec(1, 2, width_ratios=[1.0, 0.42], wspace=0.12)
+        ax_b = fig.add_subplot(bottom[0, 0])
+        arms, y = _category_bars([ax_b], runs, [(KNOWN_TITLE,
+                                                 _category_shares(runs, "L3", "known_"))])
+        counts = runs[runs["condition"] == "L3"].groupby("arm")["known_cells"].sum().astype(int)
+        beside = mtransforms.blended_transform_factory(ax_b.transAxes, ax_b.transData)
+        for yy, arm in zip(y, arms):
+            ax_b.text(1.015, yy, f"{counts[arm]:,}", transform=beside, va="center", ha="left",
+                      fontsize=FS_NAMES, color="0.3")
+        ax_b.text(1.015, y.max() + 0.75, "cells", transform=beside, va="center", ha="left",
+                  fontsize=FS_NAMES, color="0.3")
+        ax_b.set_xlabel("Share of these cells", fontsize=FS_LABEL)
+        # The markers sit at a fixed share of the axes width, further out on this wider panel.
+        ax_b.tick_params(axis="y", pad=22)
+        _missing_type_key(fig.add_subplot(bottom[0, 1]))
+        _panel_letters(fig, [(ax_a, "A"), (ax_b, "B")])
         return _save(fig, out_path, dpi)

@@ -1,5 +1,5 @@
 # Served models and request settings of the OpenRouter wrapper, shared by the settings with and
-# without the list of expected cell types. The prompt template is prompt.txt in the method folder.
+# without the list of candidate cell types. The prompt template is prompt.txt in the method folder.
 
 # OpenRouter model ids, read by the pipeline through served_models in method.yml. Each model
 # writes predictions_<id with "/" replaced by "--">.csv.
@@ -52,6 +52,6 @@ generation:
   # Not sent to meta-llama and mistralai models; deepseek-r1 models get only exclude.
   reasoning:
     enabled: true
-    effort: medium      # sent to all models except anthropic and google ones
+    effort: medium      # sent to all models except anthropic and google ones (openai/gpt-5.5 was run with effort: xhigh)
     max_tokens: 10000   # sent to anthropic and google models instead of effort
     exclude: false

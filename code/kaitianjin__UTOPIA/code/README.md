@@ -1,8 +1,19 @@
 
 <h1> Multiscale confidence quantification for virtual spatial transcriptomics with <img src="https://github.com/kaitianjin/UTOPIA/raw/HEAD/assets/logo.png" alt="Logo" width="120" align="absmiddle"></h1>
 
+[![Version](https://img.shields.io/badge/UTOPIA-v0.2.0--alpha.0-brightgreen?style=flat)](https://github.com/kaitianjin/UTOPIA/releases/tag/v0.2.0-alpha.0)
+[![GitHub last commit](https://img.shields.io/github/last-commit/kaitianjin/UTOPIA?style=flat)](https://github.com/kaitianjin/UTOPIA/commit/main)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white&style=flat)](https://www.python.org/)
+[![License](https://img.shields.io/badge/License-Penn-blue?style=flat)](LICENSE)
 
 UTOPIA (Uncertainty-aware Trustworthy Tools for Spatial Omics Predictions in All Scales), a general, model-agnostic framework for quantifying prediction confidence in virtual ST.
+## System Requirements
+
+### Hardware 
+Requires standard servers or workstations with at least 16GB RAM and a GPU with at least 8GB VRAM supporting CUDA library. 
+
+### Software
+We recommend installing the software on Linux systems, including docker containers using Linux kernels or Windows Subsystem for Linux 2 (WSL2). The code requires Python 3.8+ and the specific packages needed are listed in `requirements.txt`.
 
 ## Installation
 
@@ -14,10 +25,12 @@ conda activate utopia
 pip install -r requirements.txt
 pip install -e .
 ```
+The above installation process shall take less than 15 minutes on a standard server with enough internet bandwidth.
+
 The feature extractor is the pathology foundation model
 [UNI](https://huggingface.co/MahmoodLab/UNI). Download `pytorch_model.bin` from
 its page and modify `features.model_dir` in `config.yaml` to be the folder 
-that contains `pytorch_model.bin`.
+that contains `pytorch_model.bin`. 
 
 
 ## Quick start
@@ -32,11 +45,12 @@ utopia run   config.yaml            # run UTOPIA
 utopia view  UTOPIA_output          # build interactive html pages for the results
 ```
 
+The demo dataset for gastric TLS takes 1-2 hours to run. 
 
 
 ## Output structure
 
-Everything is written to the `UTOPIA_output` folder named in `config.yaml`.
+Everything is written to the `UTOPIA_output` folder named in `config.yaml`. For detailed output structure with documentaions on all output files, see [here](https://github.com/kaitianjin/UTOPIA/blob/HEAD/docs/output.md).
 
 ```
 UTOPIA_output/
@@ -66,7 +80,7 @@ with others without asking them to install UTOPIA.
 ![interactive webpage](https://github.com/kaitianjin/UTOPIA/raw/HEAD/assets/demo_interactive_webpage.jpg)
 ## Input structure
 
-Use the demo dataset as an illustration. 
+Use the demo dataset as an illustration. See the full documentation [here](https://github.com/kaitianjin/UTOPIA/blob/HEAD/docs/input.md).
 
 ```
 demo_gastric_TLS/
@@ -76,12 +90,11 @@ demo_gastric_TLS/
     └── <sample>/
         ├── he.jpg               # H&E image (.png, .tif, .svs, .btf, .ome.tif)
         └── genes/
-            ├── positions.npy    # (N, 2) pixel coordinates in (row,column) of the top-left corner of the N superpixels
+            ├── positions.npy    # (N, 2) pixel coordinates in (row,column) of the top-left corner of the N pixels or superpixels
             ├── expression.npy   # (N, G) transcript counts for G genes
             └── gene_names.json  # the G gene names, in column order
 ```
 
-By default, one superpixel is 8 um. Each row `(x,y)` in `positions.npy` is the top-left corner for the superpixels. If the resolution of `he.jpg` is 0.5 um/px, the superpixel include all pixels in the rectangle defined by four corners `(x,y)`, `(x+15,y)`, `(x,y+15)`, `(x+15,y+15)`. If the resolution of `he.jpg` is 0.25 um/px, these four corners are then `(x,y)`, `(x+31,y)`, `(x,y+31)`, `(x+31,y+31)`. Each row in `expression.npy` contains the transcript counts for G genes in the above superpixel. 
 
 
 ## The basic setting for `config.yaml`

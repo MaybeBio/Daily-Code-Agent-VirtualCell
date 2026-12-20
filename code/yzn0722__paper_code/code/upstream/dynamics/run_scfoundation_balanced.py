@@ -1,1004 +1,324 @@
-# -*- coding: utf-8 -*-
-# scFoundation (MaeAutobin) MULTI-DATASET iterative inference w/ gene-index alignment (->19266)
-# - Pseudotime early/late split (quantile)
-# - Evaluation mode: "topk" (top-X% of mapped genes) or "all_mapped" 
-#   * topk: rank by |true_delta| in ORIGINAL gene space, score top-X% of mapped genes
-#   * all_mapped: score all mapped genes
-# - Save per-gene CSV: early/late/pred means + deltas + direction match
-# - Plot normalized confusion matrix heatmap (direction: down/zero/up)
-# - Add PCA plot: Early(True) / Late(True) / Early(Pred)
-#
-# Output:
-#   OUTDIR/
-#     accuracy_curves.json
-#     diagnostics.json
-#     convergence_curves.png
-#     pca_data/
-#       <dataset_name>_pca_expression.npy
-#       <dataset_name>_pca_labels.npy
-#       <dataset_name>_pca_genes.csv
-#     pca_plots/
-#       <dataset_name>_pca.png
-#       <dataset_name>_pca.pdf
-#     <dataset_name>/
-#        preds_910_mae.npy
-#        preds_full_mae.npy
-#        acc_curve.npy
-#        gene_mapping_to_model.csv
-#        gene_delta_compare.csv
-#        norm_confusion_matrix.png
-#        meta.json
-
-import os
+"""Fixed scFoundation pseudotime protocol. See docs/scfoundation_dynamics.md."""
+import argparse
+import copy
+import hashlib
 import json
-import random
-import warnings
+import sys
+from contextlib import nullcontext
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import torch
-from sklearn.decomposition import PCA
-from sklearn.preprocessing import StandardScaler
-import matplotlib.pyplot as plt
 
-warnings.filterwarnings("ignore")
-os.environ["KMP_WARNINGS"] = "off"
-os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "max_split_size_mb:128")
+try:
+    from .pseudotime_utils import load_aligned_pseudotime, split_pseudotime_quantiles
+    from .scfoundation_backend import enable_flash_encoder, init_weights_xavier_normal
+except ImportError:
+    from pseudotime_utils import load_aligned_pseudotime, split_pseudotime_quantiles
+    from scfoundation_backend import enable_flash_encoder, init_weights_xavier_normal
 
-# =========================================================
-# Fixed paths
-# =========================================================
-SCFOUNDATION_ROOT = "/mnt/10T/yzn/scFoundation-main/model"
-CKPT_PATH = "/mnt/10T/yzn/scFoundation-main/model/models/models.ckpt"
-MMF_KEY = "gene"
-GENE_INDEX_TSV = "/mnt/10T/yzn/scFoundation-main/model/OS_scRNA_gene_index.19264.tsv"
-
-# =========================================================
-# Multi-dataset config
-# =========================================================
-OUTDIR = str(Path(__file__).resolve().parents[2] / "outputs" / "scfoundation_balanced_run")
-
-DATASETS = {
-      "hESC": {
-        "expr_csv": "/mnt/10T/yzn/benchmark_GRN/input_process/CHIP/hESC_chip_matched-ExpressionData.csv",
-        "pt_csv":   "/mnt/10T/yzn/benchmark_GRN/PseudoTime/hESC/PseudoTime.csv",
-        "species": "human",
-    },
-    "hHep": {
-        "expr_csv": "/mnt/10T/yzn/benchmark_GRN/input_process/CHIP/hHep_chip_matched-ExpressionData.csv",
-        "pt_csv": "/mnt/10T/yzn/benchmark_GRN/PseudoTime/hHep/PseudoTime.csv",
-        "species": "human",
-    },
-    "mDC": {
-        "expr_csv": "/mnt/10T/yzn/benchmark_GRN/input_process/CHIP/mDC_chip_matched-ExpressionData.csv",
-        "pt_csv": "/mnt/10T/yzn/benchmark_GRN/PseudoTime/mDC/PseudoTime.csv",
-        "species": "mouse",
-    },
-    "mHSC-E": {
-        "expr_csv": "/mnt/10T/yzn/benchmark_GRN/input_process/CHIP/mHSC-E_chip_matched-ExpressionData.csv",
-        "pt_csv": "/mnt/10T/yzn/benchmark_GRN/PseudoTime/mHSC-E/PseudoTime.csv",
-        "species": "mouse",
-    },
-    "mHSC-GM": {
-        "expr_csv": "/mnt/10T/yzn/benchmark_GRN/input_process/CHIP/mHSC-GM_chip_matched-ExpressionData.csv",
-        "pt_csv": "/mnt/10T/yzn/benchmark_GRN/PseudoTime/mHSC-GM/PseudoTime.csv",
-        "species": "mouse",
-    },
-     "mHSC-L": {
-        "expr_csv": "/mnt/10T/yzn/benchmark_GRN/input_process/CHIP/mHSC-L_chip_matched-ExpressionData.csv",
-        "pt_csv":   "/mnt/10T/yzn/benchmark_GRN/PseudoTime/mHSC-L/PseudoTime.csv",
-        "species": "mouse",
-    },
-}
-
-# =========================================================
-# Key params
-# =========================================================
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-MODE = "mae"  # "zero" or "mae"
-
-# pseudotime split
-PT_QUANTILE = 0.2
-
-# evaluation
-EVAL_MODE = "topk"  # ONLY: "topk" | "all_mapped"
-TOP_PERCENT = 30  # MODIFIED: 评估前5%的mapped基因（替代固定TOPK）
-EPS_DIR = 1e-3  # direction threshold for defining up/down/zero
-
-# iterative inference
-N_ITERS = 16
-BATCH_CELLS = 16
-# Paper α (retention): x <- α x + (1-α) x_hat. Formerly stored as update-rate 0.1.
-EMA_ALPHA = 0.9
-UPDATE_ALPHA = EMA_ALPHA  # alias kept for downstream JSON keys
-
-# MAE mask params
-VALUE_MASK_PROB = 0.3
-ZERO_MASK_PROB = 0.0
-SEED = 1234
-
-# scGPT-like option A
-REFRESH_ENCODER_EACH_ITER = True
-RESAMPLE_MASK_EACH_ITER = True
-
-# update scope: "mask" | "zero" | "present_all"
-UPDATE_SCOPE = "present_all"
-
-# calibration
-ENABLE_MEAN_MATCH_CALIBRATION = True
-CALIBRATE_ON = "present"  # "present" or "present_nonzero"
-
-# input transform:
-# your data is already log: keep identity (no log1p, no 0-50 scaling)
-USE_IDENTITY_INPUT = True
-
-# outputs
-SAVE_GENE_CSV = True
-PLOT_NORM_CONFUSION = True
-
-# PCA params
-TOP_VAR_GENES = 5000  # 用于PCA的高变异基因数
-PCA_FIG_SIZE = (5, 4)
-PCA_DPI = 300
-
-# =========================================================
-# Model config template
-# =========================================================
-MODEL_CFG = {
-    "model": "mae_autobin",
-    "seq_len": 19266,
-    "n_class": 100,
-    "bin_alpha": 1.0,
-    "bin_num": 100,
-    "pad_token_id": 0,
-    "mask_token_id": 1,
-    "encoder": {
-        "module_type": "transformer",
-        "hidden_dim": 768,
-        "depth": 12,
-        "heads": 12,
-        "dim_head": 64,
-        "ff_dropout": 0.0,
-        "attn_dropout": 0.0,
-    },
-    "decoder": {
-        "module_type": "transformer",
-        "hidden_dim": 512,
-        "depth": 6,
-        "heads": 8,
-        "dim_head": 64,
-        "ff_dropout": 0.0,
-        "attn_dropout": 0.0,
-    },
-    "ppi_edge": None,
-}
-
-# =========================================================
-# Import scFoundation select_model
-# =========================================================
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pseudotime_utils import load_aligned_pseudotime, split_pseudotime_quantiles
-
-if SCFOUNDATION_ROOT not in sys.path:
-    sys.path.insert(0, SCFOUNDATION_ROOT)
-
-from pretrainmodels import select_model  # noqa: E402
+STEPS, KEEP, EPS = 16, 0.9, 1e-3
+MODEL_SHA = "078c5938c3bcaf5b8381b7d12fd00de888775b4fe6ce3c54d6c07e1d7132d52e"
+PROTOCOL = Path(__file__).with_name("scfoundation_panels.json")
 
 
-# =========================================================
-# Utils
-# =========================================================
-def seed_all(seed: int):
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
+def sha(path):
+    h = hashlib.sha256()
+    with Path(path).open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
-def convert_mouse_to_human_gene(g):
-    # simple rule consistent with your other scripts
-    return str(g).upper()
+def model_hash(model):
+    digest = hashlib.sha256()
+    for name, tensor in model.state_dict().items():
+        digest.update(name.encode())
+        digest.update(tensor.detach().cpu().contiguous().numpy().tobytes())
+    return digest.hexdigest()
 
 
-def _strip_prefix(sd: dict, prefix: str):
-    out = {}
-    for k, v in sd.items():
-        out[k[len(prefix) :] if k.startswith(prefix) else k] = v
+def signs(x):
+    x = np.asarray(x, dtype=np.float64)
+    if not np.isfinite(x).all():
+        raise ValueError("Non-finite change")
+    return (x > EPS).astype(int) - (x < -EPS).astype(int)
+
+
+def score(truth, prediction):
+    t, y = signs(truth), signs(prediction)
+    if t.ndim != 1 or t.shape != y.shape or not t.size or (t == 0).any():
+        raise ValueError("Expected aligned non-neutral reference labels")
+    recalls = {name: float(np.mean(y[t == v] == v)) if (t == v).any() else None
+               for name, v in (("up", 1), ("down", -1))}
+    defined = [r for r in recalls.values() if r is not None]
+    metric = "BA" if len(defined) == 2 else ("Down_recall" if t[0] < 0 else "Up_recall")
+    return dict(metric=metric, score_pct=float(100 * np.mean(defined)),
+                recall_up=recalls["up"], recall_down=recalls["down"],
+                pred_up=int((y == 1).sum()), pred_down=int((y == -1).sum()),
+                pred_flat=int((y == 0).sum()))
+
+
+def prepare(full, panel, pt_path, vocab, dataset):
+    """Full measured context for inference, frozen panel for retrospective evaluation."""
+    for frame in (full, panel):
+        if not frame.index.is_unique or not frame.columns.is_unique:
+            raise ValueError("Duplicate expression identifiers")
+    if not np.array_equal(full.loc[panel.index, panel.columns].values, panel.values):
+        raise ValueError("Panel does not match full expression matrix")
+    full, pt, stats = load_aligned_pseudotime(full.loc[:, panel.columns], pt_path)
+    early, late, _, _ = split_pseudotime_quantiles(pt, .2)
+    lookup = {g: i for i, g in enumerate(vocab)}
+    if len(lookup) != len(vocab):
+        raise ValueError("Duplicate vocabulary gene")
+    names = full.index.str.upper() if dataset == "mHSC-L" else full.index
+    ix = np.array([lookup.get(g, -1) for g in names])
+    mapped = ix >= 0
+    if len(set(ix[mapped])) != mapped.sum():
+        raise ValueError("Duplicate mapped gene")
+    present = np.zeros(len(vocab) + 2, bool)
+    present[ix[mapped]] = True
+    counts = np.exp2(full.to_numpy(float).T) - 1
+    if not np.isfinite(counts).all() or counts.min() < 0:
+        raise ValueError("Check published log2 expression scale")
+    aligned = np.zeros((len(pt), len(vocab)), dtype=np.float64)
+    aligned[:, ix[mapped]] = counts[:, mapped]
+    total = aligned.sum(1)
+    if (total <= 0).any() or not np.isfinite(total).all():
+        raise ValueError("Invalid mapped total")
+    norm = np.log1p(aligned / total[:, None] * 10000).astype(np.float32)
+    depth = np.log10(total).astype(np.float32)
+    inputs = np.column_stack((norm, depth, depth))
+
+    # Freeze the original top 30% BEFORE the full-context scale conversion.
+    panel = panel.loc[:, full.columns]
+    ids = pd.Series(ix, index=full.index).loc[panel.index].to_numpy()
+    pool = np.flatnonzero(ids >= 0)
+    x = panel.to_numpy(np.float32).T
+    raw_change = x[late].mean(0) - x[early].mean(0)
+    rank = pool[np.argsort(-np.abs(raw_change[pool]), kind="stable")]
+    k = len(pool) * 3 // 10
+    if k == 0 or abs(raw_change[rank[k-1]]) == abs(raw_change[rank[k]]):
+        raise ValueError("Empty or ambiguous evaluation panel")
+    selected = np.isin(pool, rank[:k])
+    index = ids[pool]
+    genes = panel.index.to_numpy()[pool]
+    early_mean = norm[early].mean(0)[index]
+    truth = norm[late].mean(0)[index] - early_mean
+    stats.update(available=len(full), mapped=int(mapped.sum()), n_early=int(early.sum()),
+                 n_late=int(late.sum()), panel_mapped=len(pool), evaluated=k,
+                 up=int((truth[selected] > EPS).sum()), down=int((truth[selected] < -EPS).sum()),
+                 selection_sha256=hashlib.sha256("\n".join(sorted(genes[selected])).encode()).hexdigest())
+    return inputs[early], present, index, genes, selected, early_mean, truth, stats
+
+
+def forward(model, gather, values, measured, mask):
+    visible = (values > 0) & measured & ~mask
+    visible[:, -2:] = True
+    positions = torch.arange(values.shape[1], device=values.device).expand_as(values)
+    enc, padding = gather(values, visible, 103)
+    ep, _ = gather(positions, visible, 103)
+    ep[padding] = values.shape[1]
+    dec = values.clone()
+    dec[mask] = 102
+    with torch.cuda.amp.autocast() if values.is_cuda else nullcontext():
+        out = model(x=enc, padding_label=padding, encoder_position_gene_ids=ep,
+                    encoder_labels=visible, decoder_data=dec, mask_gene_name=False,
+                    mask_labels=None, decoder_position_gene_ids=positions,
+                    decoder_data_padding_labels=torch.zeros_like(mask))
+    if out.shape != values.shape:
+        raise RuntimeError("Unexpected decoder output shape")
     return out
 
 
-def gatherData(data: torch.Tensor, labels: torch.Tensor, pad_token_id: int):
-    value_nums = labels.sum(1)
-    max_num = int(value_nums.max().item())
-
-    fake_data = torch.full((data.shape[0], max_num), pad_token_id, device=data.device)
-    data2 = torch.hstack([data, fake_data])
-
-    fake_label = torch.full((labels.shape[0], max_num), 1, device=labels.device)
-
-    none_labels = ~labels
-    labels_f = labels.float()
-    labels_f[none_labels] = torch.tensor(-float("Inf"), device=labels.device)
-
-    tmp_data = torch.tensor([(i + 1) * 20000 for i in range(labels.shape[1], 0, -1)], device=labels.device)
-    labels_f = labels_f + tmp_data
-
-    labels_f = torch.hstack([labels_f, fake_label])
-    idx = labels_f.topk(max_num).indices
-
-    new_data = torch.gather(data2, 1, idx)
-    padding_labels = new_data.eq(pad_token_id)
-    return new_data, padding_labels
-
-
-def load_model_mmf_gene(ckpt_path: str, device: torch.device, mmf_key: str = "gene"):
-    ckpt = torch.load(ckpt_path, map_location="cpu")
-    if mmf_key not in ckpt:
-        raise RuntimeError(f"Top keys={list(ckpt.keys())}, missing key='{mmf_key}'")
-
-    gene_block = ckpt[mmf_key]
-    if not isinstance(gene_block, dict) or "state_dict" not in gene_block:
-        raise RuntimeError(f"ckpt['{mmf_key}'] should contain 'state_dict'")
-
-    sd = _strip_prefix(gene_block["state_dict"], "model.")
-
-    if "pos_emb.weight" in sd:
-        seq_len = int(sd["pos_emb.weight"].shape[0] - 1)
-    else:
-        seq_len = int(MODEL_CFG["seq_len"])
-
-    has_enc_performer = any(k.startswith("encoder.performer.") for k in sd.keys())
-    has_dec_performer = any(k.startswith("decoder.performer.") for k in sd.keys())
-    enc_type = "performer" if has_enc_performer else "transformer"
-    dec_type = "performer" if has_dec_performer else "transformer"
-
-    config = dict(MODEL_CFG)
-    config["seq_len"] = seq_len
-    config["encoder"] = dict(config["encoder"])
-    config["decoder"] = dict(config["decoder"])
-    config["encoder"]["module_type"] = enc_type
-    config["decoder"]["module_type"] = dec_type
-
-    print(f"[INFO] encoder.module_type={enc_type}, decoder.module_type={dec_type}, seq_len={seq_len}")
-
-    model = select_model(config)
-    missing, unexpected = model.load_state_dict(sd, strict=False)
-    model.to(device)
-    model.eval()
-    if device.type == "cuda":
-        model.half()
-
-    if missing:
-        print(f"[WARN] missing keys (first 20): {missing[:20]}")
-    if unexpected:
-        print(f"[WARN] unexpected keys (first 20): {unexpected[:20]}")
-
-    return model, config
-
-
-def read_gene_index_tsv(path: str, G_model: int):
-    df = pd.read_csv(path, sep="\t", header=0)
-    cols = {c.lower(): c for c in df.columns}
-    gene_col = cols.get("gene_name", df.columns[0])
-    idx_col = cols.get("index", None)
-    if idx_col is None:
-        raise RuntimeError(f"TSV missing 'index' column. Columns={list(df.columns)}")
-
-    df = df[[gene_col, idx_col]].dropna()
-    df[gene_col] = df[gene_col].astype(str)
-    df[idx_col] = pd.to_numeric(df[idx_col], errors="coerce")
-    df = df.dropna()
-    df[idx_col] = df[idx_col].astype(int)
-    df = df[(df[idx_col] >= 0) & (df[idx_col] < G_model)].copy()
-
-    gene2idx = dict(zip(df[gene_col].tolist(), df[idx_col].tolist()))
-    print(f"[INFO] gene_index loaded rows={len(df)}, index range=({df[idx_col].min()}..{df[idx_col].max()})")
-    return gene2idx
-
-
-def build_aligned_matrix(X: np.ndarray, genes: list, gene2idx_model: dict, G_model: int):
-    """
-    X: [cells, n_genes]
-    return:
-      X_full [cells, G_model]
-      present_mask [G_model] bool
-      map_idx [n_genes] -> model idx or -1
-    """
-    n_cells, n_genes = X.shape
-    X_full = np.zeros((n_cells, G_model), dtype=np.float32)
-    present_mask = np.zeros((G_model,), dtype=bool)
-    map_idx = np.full((n_genes,), -1, dtype=np.int64)
-
-    found = 0
-    for j, g in enumerate(genes):
-        idx = gene2idx_model.get(g, None)
-        if idx is None:
-            continue
-        idx = int(idx)
-        if 0 <= idx < G_model:
-            X_full[:, idx] = X[:, j]
-            present_mask[idx] = True
-            map_idx[j] = idx
-            found += 1
-
-    return X_full, present_mask, map_idx, found
-
-
-def make_masks_present_only(
-    raw_full: torch.Tensor,
-    present_mask: torch.Tensor,
-    mode: str,
-    value_mask_prob: float,
-    zero_mask_prob: float,
-    seed: int,
-):
-    """
-    returns encoder_visible, update_pos (all confined to present genes only)
-    """
-    assert mode in ("zero", "mae")
-    device = raw_full.device
-    B, G = raw_full.shape
-    present = present_mask.view(1, G).expand(B, G)
-    nonzero_present = (raw_full > 0) & present
-
-    if mode == "zero":
-        encoder_visible = nonzero_present
-        update_pos = (~nonzero_present) & present
-        bad = encoder_visible.sum(dim=1) == 0
-        if bad.any():
-            first_present = torch.nonzero(present_mask, as_tuple=False).min().item()
-            encoder_visible[bad, first_present] = True
-            update_pos[bad, first_present] = False
-        return encoder_visible, update_pos
-
-    seed_all(seed)
-    rnd = torch.rand((B, G), device=device)
-    masked_nonzero = nonzero_present & (rnd < value_mask_prob)
-
-    if zero_mask_prob > 0:
-        masked_zero = ((~nonzero_present) & present) & (torch.rand((B, G), device=device) < zero_mask_prob)
-    else:
-        masked_zero = torch.zeros((B, G), dtype=torch.bool, device=device)
-
-    update_pos = masked_nonzero | masked_zero
-    encoder_visible = (~update_pos) & nonzero_present
-
-    bad = encoder_visible.sum(dim=1) == 0
-    if bad.any():
-        encoder_visible[bad] = nonzero_present[bad]
-        update_pos[bad] = masked_nonzero[bad]
-        bad2 = encoder_visible.sum(dim=1) == 0
-        if bad2.any():
-            first_present = torch.nonzero(present_mask, as_tuple=False).min().item()
-            encoder_visible[bad2, first_present] = True
-            update_pos[bad2, first_present] = False
-
-    return encoder_visible, update_pos
-
-
-def build_io(vals: torch.Tensor, encoder_visible: torch.Tensor, config: dict):
-    device = vals.device
-    B, G = vals.shape
-
-    decoder_data = vals
-    decoder_data_padding = torch.full_like(decoder_data, False, dtype=torch.bool, device=device)
-
-    encoder_data, encoder_data_padding = gatherData(decoder_data, encoder_visible, config["pad_token_id"])
-
-    gene_ids = torch.arange(G, device=device).unsqueeze(0).repeat(B, 1)
-    encoder_pos, _ = gatherData(gene_ids, encoder_visible, config["pad_token_id"])
-    decoder_pos = gene_ids
-
-    encoder_pos[encoder_data_padding] = config["seq_len"]
-    decoder_pos[decoder_data_padding] = config["seq_len"]
-
-    return encoder_data, encoder_data_padding, encoder_pos, encoder_visible, decoder_data, decoder_data_padding, decoder_pos
-
-
-def mean_match_calibration(
-    vals: torch.Tensor,
-    inp: torch.Tensor,
-    present_mask: torch.Tensor,
-    raw_full: torch.Tensor,
-    mode: str = "present",
-):
-    B, G = vals.shape
-    present = present_mask.view(1, G).expand(B, G)
-    if mode == "present_nonzero":
-        sel = present & (raw_full > 0)
-    else:
-        sel = present
-
-    denom = sel.sum(dim=1).clamp_min(1)
-    m_in = (inp * sel).sum(dim=1) / denom
-    m_out = (vals * sel).sum(dim=1) / denom
-    shift = (m_in - m_out).view(B, 1)
-    vals = vals + shift * present.float()
-    return vals
-
-
 @torch.no_grad()
-def iterative_predict_curve(
-    model,
-    config: dict,
-    values_full_init: torch.Tensor,  # [B,G]
-    raw_full: torch.Tensor,  # [B,G]
-    present_mask: torch.Tensor,  # [G]
-    update_scope: str,
-    eval_model_idx: np.ndarray,  # indices in model space (length K_mapped)
-    n_iters: int,
-    seed0: int,
-):
-    """
-    Run iterative inference and return per-iteration batch means and final cell predictions.
-    """
-    device = next(model.parameters()).device
-    vals = values_full_init.to(device)
-    inp = values_full_init.to(device)
-    raw_full = raw_full.to(device)
-    present_mask = present_mask.to(device)
-    B, G = vals.shape
-
-    pred_mean_curve = []
-
-    encoder_visible, update_pos = make_masks_present_only(
-        raw_full=raw_full,
-        present_mask=present_mask,
-        mode=MODE,
-        value_mask_prob=VALUE_MASK_PROB,
-        zero_mask_prob=ZERO_MASK_PROB,
-        seed=seed0,
-    )
-
-    for it in range(n_iters):
-        if MODE == "mae" and RESAMPLE_MASK_EACH_ITER:
-            encoder_visible, update_pos = make_masks_present_only(
-                raw_full=raw_full,
-                present_mask=present_mask,
-                mode=MODE,
-                value_mask_prob=VALUE_MASK_PROB,
-                zero_mask_prob=ZERO_MASK_PROB,
-                seed=seed0 + it + 1,
-            )
-
-        if it == 0 or REFRESH_ENCODER_EACH_ITER:
-            encoder_data, padding_label, enc_pos, enc_labels, dec_data, dec_pad, dec_pos = build_io(
-                vals, encoder_visible, config
-            )
-
-        use_cuda = device.type == "cuda"
-        with torch.cuda.amp.autocast(enabled=use_cuda):
-            pred = model(
-                x=encoder_data,
-                padding_label=padding_label,
-                encoder_position_gene_ids=enc_pos,
-                encoder_labels=enc_labels,
-                decoder_data=dec_data,
-                mask_gene_name=False,
-                mask_labels=None,
-                decoder_position_gene_ids=dec_pos,
-                decoder_data_padding_labels=dec_pad,
-            )  # [B,G]
-
-        present = present_mask.view(1, G).expand(B, G)
-        if update_scope == "mask":
-            pos = update_pos
-        elif update_scope == "zero":
-            pos = ((raw_full <= 0) & present)
-        else:  # present_all
-            pos = present
-
-        # EMA update (paper α retention): x <- α x + (1-α) x_hat
-        if UPDATE_ALPHA <= 0.0:
-            vals[pos] = pred[pos]
-        else:
-            vals[pos] = UPDATE_ALPHA * vals[pos] + (1.0 - UPDATE_ALPHA) * pred[pos]
-
-        if ENABLE_MEAN_MATCH_CALIBRATION:
-            vals = mean_match_calibration(vals, inp, present_mask, raw_full, mode=CALIBRATE_ON)
-
-        # Save each batch mean; dataset-level BA is calculated after all cells are combined.
-        pred_mean_eval = vals[:, eval_model_idx].detach().float().mean(dim=0).cpu().numpy()  # [K]
-        pred_mean_curve.append(pred_mean_eval)
-
-    return pred_mean_curve, vals.detach().float().cpu().numpy()
+def simulate(initial, present, batch, device, predict, index):
+    if present[-2:].any():
+        raise ValueError("Depth slots must be excluded from the update mask")
+    digest = hashlib.sha256()
+    output = np.empty_like(initial)
+    sums = np.zeros((STEPS, len(index)), dtype=np.float64)
+    measured = torch.tensor(present, device=device, dtype=torch.bool)
+    for start in range(0, len(initial), batch):
+        part = initial[start:start + batch]
+        values = torch.tensor(part, dtype=torch.float16, device=device)
+        positive = torch.tensor(part > 0, device=device) & measured
+        for step in range(1, STEPS + 1):
+            # Match archived CUDA stream, including shared seed keys across batches.
+            rng = torch.Generator(device=device).manual_seed(1234 + start + step)
+            mask = (torch.rand(values.shape, device=device, generator=rng) < .30) & positive
+            mask |= (torch.rand(values.shape, device=device, generator=rng) < .03) & measured & ~positive
+            digest.update(mask.cpu().numpy().tobytes())
+            pred = predict(values, measured, mask)
+            values[mask] = KEEP * values[mask] + (1 - KEEP) * pred[mask].clamp_min(0)
+            if not torch.isfinite(values).all():
+                raise FloatingPointError("Non-finite masked reconstruction")
+            sums[step - 1] += values[:, index].float().sum(0).cpu().numpy()
+        output[start:start + len(part)] = values.float().cpu().numpy()
+    means = sums / len(initial)
+    # Preserve the endpoint reduction order used by the saved gene-level scorer.
+    means[-1] = output[:, index].mean(0)
+    return output, means, digest.hexdigest()
 
 
-def plot_norm_confusion(true_dir, pred_dir, outpath_png: Path, title: str = ""):
-    true_dir = np.asarray(true_dir)
-    pred_dir = np.asarray(pred_dir)
+def save_run(folder, data, batch, device, predict):
+    initial, present, idx, genes, selected, early, truth, _ = data
+    output, means, mask_hash = simulate(initial, present, batch, device, predict, idx)
+    delta = output[:, idx].mean(0) - early
+    metrics = score(truth[selected], delta[selected])
+    folder.mkdir()
+    np.save(folder / "predictions_full.npy", output)
+    frame = pd.DataFrame(dict(gene=genes, model_index=idx, mapped=True, in_eval_set=selected,
+                              early_mean=early, true_delta=truth, pred_delta=delta))
+    frame.to_csv(folder / "gene_delta_compare.csv", index=False)
+    curve = [score(truth[selected], change[selected])["score_pct"] for change in means - early]
+    curve[-1] = metrics["score_pct"]
+    pd.DataFrame({"iteration": range(1, STEPS + 1), "score_pct": curve}).to_csv(
+        folder / "trajectory.csv", index=False)
+    return dict(metrics, mask_sha256=mask_hash, prediction_sha256=sha(folder / "predictions_full.npy"))
 
-    def m(x):
-        return np.where(x == -1, 0, np.where(x == 0, 1, 2))
 
-    t = m(true_dir)
-    p = m(pred_dir)
-
-    cm = np.zeros((3, 3), dtype=np.float32)
-    for i in range(len(t)):
-        cm[t[i], p[i]] += 1
-
-    row_sum = cm.sum(axis=1, keepdims=True)
-    cm_norm = np.divide(cm, np.maximum(row_sum, 1e-6))
-
-    fig, ax = plt.subplots(figsize=(3.8, 3.4))
-    im = ax.imshow(cm_norm, vmin=0.0, vmax=1.0)
-
-    labels = ["Down(-1)", "Zero(0)", "Up(+1)"]
-    ax.set_xticks([0, 1, 2])
-    ax.set_yticks([0, 1, 2])
-    ax.set_xticklabels(labels, rotation=30, ha="right")
-    ax.set_yticklabels(labels)
-    ax.set_xlabel("Predicted direction")
-    ax.set_ylabel("True direction")
-    if title:
-        ax.set_title(title)
-
-    for r in range(3):
-        for c in range(3):
-            ax.text(c, r, f"{cm_norm[r, c]:.2f}", ha="center", va="center", fontsize=9)
-
-    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-    fig.tight_layout()
-    fig.savefig(outpath_png, dpi=300)
-    plt.close(fig)
-
-# =========================================================
-# PCA Utils
-# =========================================================
-def save_pca_data(name: str, outdir: Path, early_true: np.ndarray, late_true: np.ndarray, early_pred: np.ndarray, genes: list):
-    """保存PCA绘图所需的原始数据"""
-    # 整理数据：合并所有样本 + 标记类型
-    all_data = np.vstack([early_true, late_true, early_pred])
-    labels = ["Early (True)"] * early_true.shape[0] + ["Late (True)"] * late_true.shape[0] + ["Early (Pred)"] * early_pred.shape[0]
-    
-    # 计算基因方差，取前TOP_VAR_GENES个高变异基因
-    gene_var = np.var(all_data, axis=0)
-    top_var_genes = np.argsort(gene_var)[-min(TOP_VAR_GENES, len(gene_var)):]
-    all_data_topvar = all_data[:, top_var_genes]
-    genes_topvar = [genes[i] for i in top_var_genes]
-    
-    # 创建保存目录
-    pca_data_dir = outdir / "pca_data"
-    pca_data_dir.mkdir(parents=True, exist_ok=True)
-    
-    # 保存数据
-    np.save(pca_data_dir / f"{name}_pca_expression.npy", all_data_topvar)
-    np.save(pca_data_dir / f"{name}_pca_labels.npy", np.array(labels))
-    pd.DataFrame({"gene_name": genes_topvar}).to_csv(pca_data_dir / f"{name}_pca_genes.csv", index=False)
-    
-    print(f"  [INFO] PCA数据已保存到: {pca_data_dir}")
-    return all_data_topvar, labels, genes_topvar
-
-def plot_pca(name: str, outdir: Path, data: np.ndarray, labels: list):
-    """绘制PCA图（三种散点：早期真实、晚期真实、早期预测）"""
-    # 标准化
-    scaler = StandardScaler()
-    data_scaled = scaler.fit_transform(data)
-    
-    # PCA降维到2维
-    pca = PCA(n_components=2)
-    pca_result = pca.fit_transform(data_scaled)
-    
-    # 整理绘图数据
-    label_set = ["Early (True)", "Late (True)", "Early (Pred)"]
-    colors = ["#3366CC", "#FF9933", "#33AA33"]  # 蓝、橙、绿
-    markers = ["o", "o", "x"]
-    
-    # 绘图配置
-    plt.rcParams.update({
-        'font.family': 'Arial',
-        'font.size': 10,
-        'axes.linewidth': 0.8,
-        'figure.dpi': PCA_DPI,
-        'savefig.dpi': PCA_DPI,
-        'savefig.bbox': 'tight',
-        'savefig.pad_inches': 0.05
-    })
-    
-    fig, ax = plt.subplots(figsize=PCA_FIG_SIZE)
-    for i, label in enumerate(label_set):
-        mask = np.array(labels) == label
-        ax.scatter(
-            pca_result[mask, 0], pca_result[mask, 1],
-            c=colors[i], marker=markers[i], alpha=0.7, s=20,
-            label=label, edgecolors='none'
-        )
-    
-    # 标注PCA解释方差
-    ax.set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0]:.1%})")
-    ax.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1]:.1%})")
-    ax.set_title(f"{name} - PCA (Early/Late/Pred)")
-    ax.legend(frameon=False, loc='best')
-    ax.spines['top'].set_visible(False)
-    ax.spines['right'].set_visible(False)
-    
-    # 保存图片
-    pca_plot_dir = outdir / "pca_plots"
-    pca_plot_dir.mkdir(parents=True, exist_ok=True)
-    fig.savefig(pca_plot_dir / f"{name}_pca.png")
-    fig.savefig(pca_plot_dir / f"{name}_pca.pdf")
-    plt.close(fig)
-    print(f"  [INFO] PCA图已保存到: {pca_plot_dir}")
-
-# =========================================================
-# Dataset runner
-# =========================================================
-def run_one_dataset(name: str, cfg: dict, model, config, gene2idx_model, out_root: Path):
-    print(f"\n{'='*70}\nRunning {name}\n{'='*70}")
-
-    # ----- load expr -----
-    expr = pd.read_csv(cfg["expr_csv"], index_col=0)  # genes x cells
-    genes_original = expr.index.astype(str).tolist()
-
-    # ----- load pseudotime -----
-    expr, pt, pt_stats = load_aligned_pseudotime(expr, cfg["pt_csv"])
-    early, late, lo, hi = split_pseudotime_quantiles(pt, PT_QUANTILE)
-    print(f"  [INFO] Dropped invalid matched pseudotime cells: {pt_stats['invalid_matched_pseudotime_cells']}")
-
-    # ----- gene name normalize -----
-    species = cfg.get("species", "human")
-    if species == "mouse":
-        genes = [convert_mouse_to_human_gene(g) for g in genes_original]
-        print("  [INFO] Mouse data detected, converting gene names to uppercase.")
+def baseline(initial, present, kind, device):
+    if kind == "early_mean":
+        value = initial.mean(axis=0, dtype=np.float64)
+    elif kind == "scalar":
+        x = initial[:, present].astype(float)
+        value = np.average(x, weights=np.where(x > 0, .30, .03))
     else:
-        genes = genes_original
+        raise ValueError(kind)
+    target = torch.tensor(value, device=device, dtype=torch.float16)
+    return lambda values, measured, mask: target.expand_as(values)
 
-    # ----- matrix [cells, n_genes] -----
-    X = expr.T.to_numpy(dtype=np.float32)
-    X = np.nan_to_num(X, nan=0.0)
-    print(f"  [INFO] Cells: {X.shape[0]}  Genes: {X.shape[1]}")
-    print(f"  [SANITY] X min/max: {float(X.min()):.4f} / {float(X.max()):.4f}")
 
-    # identity input for log-already
-    X_proc = X.astype(np.float32) if USE_IDENTITY_INPUT else X.astype(np.float32)
-    X_raw = X_proc.copy()  # for nonzero detection
-
-    # ----- early/late by pseudotime quantiles -----
-    print(f"  [INFO] pt quantiles: lo={lo:.3f} hi={hi:.3f}")
-    print(f"  [INFO] Early cells: {int(early.sum())}  Late cells: {int(late.sum())}")
-
-    # ----- align into model gene space -----
-    G_model = int(config["seq_len"])
-    X_full, present_mask_np, map_idx, mapped = build_aligned_matrix(X_proc, genes, gene2idx_model, G_model)
-    X_full_raw, _, _, _ = build_aligned_matrix(X_raw, genes, gene2idx_model, G_model)
-    present_mask = torch.tensor(present_mask_np, dtype=torch.bool)
-
-    mapped_rate = mapped / max(1, len(genes))
-    print(f"  [INFO] Mapped genes into model space: {mapped}/{len(genes)} ({mapped_rate*100:.1f}%)  (G_model={G_model})")
-    if mapped < 50:
-        print("  [WARN] Very low mapping count; results likely unreliable.")
-
-    # ----- true stats in ORIGINAL gene space -----
-    early_mean_910 = X_proc[early].mean(axis=0)
-    late_mean_910 = X_proc[late].mean(axis=0)
-    true_delta_910 = late_mean_910 - early_mean_910
-
-    # ----- choose evaluation set in ORIGINAL gene space (then map to model indices) -----
-    mapped_mask_910 = map_idx >= 0
-    if EVAL_MODE == "topk":
-        idx_pool = np.where(mapped_mask_910)[0]
-        if len(idx_pool) == 0:
-            print("  [ERROR] No mapped genes. Skip.")
-            return None, None
-        
-        # MODIFIED: 动态计算前TOP_PERCENT%的mapped基因（至少1个）
-        total_mapped = len(idx_pool)
-        top_n = max(int(total_mapped * TOP_PERCENT / 100), 1)
-        print(f"  [INFO] EVAL_MODE=topk: selecting top {TOP_PERCENT}% of mapped genes ({top_n}/{total_mapped})")
-        
-        order = np.argsort(np.abs(true_delta_910[idx_pool]))[::-1]
-        eval_910 = idx_pool[order[:top_n]].copy()  # 取前top_n个
-        
-    elif EVAL_MODE == "all_mapped":
-        eval_910 = np.where(mapped_mask_910)[0].copy()
+def build_model(select_model, cfg, weights, seed, use_flash):
+    key = seed or 20261008
+    torch.manual_seed(key)
+    torch.cuda.manual_seed_all(key)
+    np.random.seed(key)
+    model = select_model(copy.deepcopy(cfg))
+    if seed == 0:
+        model.load_state_dict(weights, strict=True)
     else:
-        raise ValueError("EVAL_MODE must be 'topk' or 'all_mapped'")
-
-    eval_model_idx = map_idx[eval_910]
-    keep = eval_model_idx >= 0
-    eval_910 = eval_910[keep]
-    eval_model_idx = eval_model_idx[keep].astype(np.int64)
-
-    if len(eval_model_idx) == 0:
-        print("  [ERROR] No mapped genes in evaluation set. Skip.")
-        return None, None
-
-    # model-space true stats for per-iter scoring
-    early_mean_eval = X_full[early][:, eval_model_idx].mean(axis=0)
-    late_mean_eval = X_full[late][:, eval_model_idx].mean(axis=0)
-    true_delta_eval = (late_mean_eval - early_mean_eval).astype(np.float32)
-
-    # ----- run iterative inference on EARLY cells only -----
-    early_idx = np.where(early)[0]
-    values_early_full = X_full[early_idx]
-    raw_early_full = X_full_raw[early_idx]
-
-    pred_mean_sum_by_iter = np.zeros((N_ITERS, len(eval_model_idx)), dtype=np.float64)
-    preds_full_all = np.zeros_like(values_early_full, dtype=np.float32)
-
-    for s in range(0, len(early_idx), BATCH_CELLS):
-        batch = slice(s, min(s + BATCH_CELLS, len(early_idx)))
-        vals0 = torch.tensor(
-            values_early_full[batch],
-            dtype=torch.float16 if DEVICE.type == "cuda" else torch.float32,
-        )
-        rawb = torch.tensor(raw_early_full[batch], dtype=torch.float32)
-
-        pred_mean_curve, preds_full = iterative_predict_curve(
-            model=model,
-            config=config,
-            values_full_init=vals0,
-            raw_full=rawb,
-            present_mask=present_mask,
-            update_scope=UPDATE_SCOPE,
-            eval_model_idx=eval_model_idx,
-            n_iters=N_ITERS,
-            seed0=SEED + s,
-        )
-
-        preds_full_all[batch] = preds_full
-        pred_mean_sum_by_iter += np.asarray(pred_mean_curve, dtype=np.float64) * preds_full.shape[0]
-
-        if DEVICE.type == "cuda":
-            torch.cuda.empty_cache()
-
-        print(f"  [INFO] done batch {s}..{min(s+BATCH_CELLS, len(early_idx))}")
-
-    pred_mean_by_iter = pred_mean_sum_by_iter / len(early_idx)
-    final_mean = preds_full_all[:, eval_model_idx].mean(axis=0)
-    if not np.allclose(pred_mean_by_iter[-1], final_mean, rtol=1e-5, atol=1e-5):
-        raise RuntimeError("Final dataset mean does not match saved cell predictions")
-    true_dir_eval = np.where(true_delta_eval > EPS_DIR, 1,
-                             np.where(true_delta_eval < -EPS_DIR, -1, 0))
-    valid_eval = true_dir_eval != 0
-    acc_curve = []
-    for pred_mean_eval in pred_mean_by_iter:
-        pred_delta_eval = pred_mean_eval - early_mean_eval
-        pred_dir_eval = np.where(pred_delta_eval > EPS_DIR, 1,
-                                 np.where(pred_delta_eval < -EPS_DIR, -1, 0))
-        recalls = [float((pred_dir_eval[valid_eval & (true_dir_eval == cls)] == cls).mean())
-                   for cls in (-1, 1) if np.any(valid_eval & (true_dir_eval == cls))]
-        acc_curve.append(float(np.mean(recalls)) if recalls else float("nan"))
-    
-    # MODIFIED: 更新结果打印，显示百分比信息
-    if EVAL_MODE == "topk":
-        print(f"  [RESULT] Final acc({EVAL_MODE}, Top-{TOP_PERCENT}%) = {acc_curve[-1]:.3f}")
-    else:
-        print(f"  [RESULT] Final acc({EVAL_MODE}) = {acc_curve[-1]:.3f}")
-
-    # ----- map predictions back to input gene order for saving -----
-    preds_910 = np.zeros((values_early_full.shape[0], X_proc.shape[1]), dtype=np.float32)  # [n_early, n_genes_input]
-    for j in range(len(genes)):
-        idx = map_idx[j]
-        if idx >= 0:
-            preds_910[:, j] = preds_full_all[:, idx]
-        else:
-            preds_910[:, j] = X_proc[early_idx, j]  # unmapped: keep original early values
-
-    # ----- 新增：保存PCA数据并绘图 -----
-    # 提取PCA所需数据
-    early_true_data = X_proc[early]  # 早期真实细胞表达
-    late_true_data = X_proc[late]    # 晚期真实细胞表达
-    early_pred_data = preds_910      # 早期细胞的预测表达
-    
-    # 保存PCA数据
-    pca_data, pca_labels, pca_genes = save_pca_data(
-        name=name,
-        outdir=out_root,
-        early_true=early_true_data,
-        late_true=late_true_data,
-        early_pred=early_pred_data,
-        genes=genes_original
-    )
-    
-    # 绘制PCA图
-    plot_pca(
-        name=name,
-        outdir=out_root,
-        data=pca_data,
-        labels=pca_labels
-    )
-
-    # ----- save per-dataset outputs -----
-    outdir = out_root / name
-    outdir.mkdir(parents=True, exist_ok=True)
-
-    np.save(outdir / f"preds_910_{MODE}.npy", preds_910)
-    np.save(outdir / f"preds_full_{MODE}.npy", preds_full_all)
-    np.save(outdir / "acc_curve.npy", np.array(acc_curve, dtype=np.float32))
-
-    map_df = pd.DataFrame(
-        {
-            "gene": genes_original,
-            "gene_used": genes,
-            "model_index": map_idx,
-            "mapped": (map_idx >= 0),
-        }
-    )
-    map_df.to_csv(outdir / "gene_mapping_to_model.csv", index=False)
-
-    # ----- gene-level CSV comparison -----
-    pred_mean_910 = preds_910.mean(axis=0)
-    pred_delta_910 = pred_mean_910 - early_mean_910
-
-    true_dir_910 = np.where(true_delta_910 > EPS_DIR, 1, np.where(true_delta_910 < -EPS_DIR, -1, 0))
-    pred_dir_910 = np.where(pred_delta_910 > EPS_DIR, 1, np.where(pred_delta_910 < -EPS_DIR, -1, 0))
-    dir_match = true_dir_910 == pred_dir_910
-
-    in_eval = np.zeros(len(genes), dtype=bool)
-    in_eval[eval_910] = True
-
-    if SAVE_GENE_CSV:
-        df_cmp = pd.DataFrame(
-            {
-                "gene": genes_original,
-                "gene_used": genes,
-                "mapped": (map_idx >= 0),
-                "model_index": map_idx,
-                "in_eval_set": in_eval,
-                "early_mean": early_mean_910,
-                "late_mean": late_mean_910,
-                "true_delta": true_delta_910,
-                "pred_mean": pred_mean_910,
-                "pred_delta": pred_delta_910,
-                "true_dir": true_dir_910,
-                "pred_dir": pred_dir_910,
-                "dir_match": dir_match,
-            }
-        )
-        df_cmp.to_csv(outdir / "gene_delta_compare.csv", index=False)
-
-    # ----- normalized confusion matrix (only on eval set) -----
-    if PLOT_NORM_CONFUSION:
-        td = true_dir_910[in_eval]
-        pd_ = pred_dir_910[in_eval]
-        # MODIFIED: 更新混淆矩阵标题，显示百分比
-        if EVAL_MODE == "topk":
-            title = f"{name} (Top-{TOP_PERCENT}%)"
-        else:
-            title = f"{name} ({EVAL_MODE})"
-        plot_norm_confusion(td, pd_, outdir / "norm_confusion_matrix.png", title=title)
-
-    # MODIFIED: 更新meta信息，记录百分比和实际评估基因数
-    meta = {
-        "dataset": name,
-        "expr_csv": cfg["expr_csv"],
-        "pt_csv": cfg["pt_csv"],
-        "species": species,
-        "device": str(DEVICE),
-        "mode": MODE,
-        "ckpt": CKPT_PATH,
-        "gene_index_tsv": GENE_INDEX_TSV,
-        "G_model": int(config["seq_len"]),
-        "n_cells_total": int(X.shape[0]),
-        "pseudotime_filter": pt_stats,
-        "n_genes_input": int(X.shape[1]),
-        "mapped_genes": int(mapped),
-        "mapped_rate": float(mapped_rate),
-        "pt_quantile": PT_QUANTILE,
-        "n_early": int(early.sum()),
-        "n_late": int(late.sum()),
-        "eval_mode": EVAL_MODE,
-        "top_percent": float(TOP_PERCENT) if EVAL_MODE == "topk" else None,  # 新增：百分比参数
-        "top_n_actual": int(top_n) if EVAL_MODE == "topk" else None,        # 新增：实际评估基因数
-        "eval_genes_mapped_used": int(len(eval_model_idx)),
-        "iters": N_ITERS,
-        "batch_cells": BATCH_CELLS,
-        "update_alpha": UPDATE_ALPHA,
-        "refresh_encoder_each_iter": REFRESH_ENCODER_EACH_ITER,
-        "resample_mask_each_iter": RESAMPLE_MASK_EACH_ITER,
-        "update_scope": UPDATE_SCOPE,
-        "value_mask_prob": VALUE_MASK_PROB,
-        "zero_mask_prob": ZERO_MASK_PROB,
-        "calibration": ENABLE_MEAN_MATCH_CALIBRATION,
-        "calibrate_on": CALIBRATE_ON if ENABLE_MEAN_MATCH_CALIBRATION else None,
-        "final_acc": float(acc_curve[-1]),
-    }
-    (outdir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
-
-    # MODIFIED: 更新diagnostics，记录百分比相关信息
-    diagnostics = {
-        "n_cells": int(X.shape[0]),
-        "pseudotime_filter": pt_stats,
-        "n_genes": int(X.shape[1]),
-        "mapped_genes": int(mapped),
-        "mapped_rate": float(mapped_rate),
-        "n_early": int(early.sum()),
-        "n_late": int(late.sum()),
-        "eval_mode": EVAL_MODE,
-        "top_percent": float(TOP_PERCENT) if EVAL_MODE == "topk" else None,
-        "top_n_actual": int(top_n) if EVAL_MODE == "topk" else None,
-        "eval_genes_used": int(len(eval_model_idx)),
-        "final_acc": float(acc_curve[-1]),
-    }
-    return acc_curve, diagnostics
+        init_weights_xavier_normal(model)
+    digest = model_hash(model)
+    if (digest == MODEL_SHA) != (seed == 0):
+        raise ValueError("Unexpected scFoundation parameter hash")
+    model = model.cuda().eval().half()
+    if use_flash:
+        enable_flash_encoder(model)
+    return model, digest
 
 
-# =========================================================
-# Plot curves across datasets
-# =========================================================
-def plot_curves(all_curves: dict, outdir: Path):
-    import matplotlib.pyplot as plt
-
-    fig = plt.figure(figsize=(5.2, 3.2))
-    ax = fig.add_subplot(111)
-    for name, curve in all_curves.items():
-        ax.plot(range(1, len(curve) + 1), curve, marker="o", linewidth=1.5, label=name)
-    
-    # MODIFIED: 更新Y轴标签，显示百分比
-    if EVAL_MODE == "topk":
-        ax.set_ylabel(f"Direction accuracy (Top-{TOP_PERCENT}%)")
-    else:
-        ax.set_ylabel(f"Direction accuracy ({EVAL_MODE})")
-        
-    ax.set_xlabel("Iteration")
-    ax.set_xlim(0.5, max(len(v) for v in all_curves.values()) + 0.5)
-    ax.set_ylim(0.0, 1.0)
-    ax.legend(frameon=False, ncol=2)
-    fig.tight_layout()
-    fig.savefig(outdir / "convergence_curves.png", dpi=200)
-    plt.close(fig)
+def load_inputs(dataset, input_root, vocab, expected):
+    root = input_root / dataset
+    full, panel, time = [root / f for f in ("ExpressionData.csv", "Panel.csv", "PseudoTime.csv")]
+    data = prepare(pd.read_csv(full, index_col=0), pd.read_csv(panel, index_col=0), time,
+                   vocab, dataset)
+    data[-1]["panel_file_sha256"] = sha(panel)
+    mismatches = {k: (data[-1].get(k), v) for k, v in expected.items() if data[-1].get(k) != v}
+    if mismatches:
+        raise ValueError(f"{dataset} differs from the frozen evaluation cohort: {mismatches}")
+    return data, {f.name: sha(f) for f in (full, panel, time)}
 
 
-# =========================================================
-# Main
-# =========================================================
-def main():
-    print(f"Using device: {DEVICE}")
-    # MODIFIED: 打印百分比参数
-    if EVAL_MODE == "topk":
-        print(f"[INFO] EVAL_MODE={EVAL_MODE} (Top-{TOP_PERCENT}% of mapped genes)")
-    else:
-        print(f"[INFO] EVAL_MODE={EVAL_MODE} (only 'topk' or 'all_mapped')")
-
-    model, config = load_model_mmf_gene(CKPT_PATH, DEVICE, mmf_key=MMF_KEY)
-    G_model = int(config["seq_len"])
-    print(f"[INFO] G_model={G_model} MODE={MODE} iters={N_ITERS} batch={BATCH_CELLS}")
-    print(f"[INFO] REFRESH={REFRESH_ENCODER_EACH_ITER} RESAMPLE={RESAMPLE_MASK_EACH_ITER} UPDATE_SCOPE={UPDATE_SCOPE}")
-    print(f"[INFO] CALIBRATION={ENABLE_MEAN_MATCH_CALIBRATION} CALIBRATE_ON={CALIBRATE_ON}")
-
-    gene2idx_model = read_gene_index_tsv(GENE_INDEX_TSV, G_model)
-
-    out_root = Path(OUTDIR)
-    out_root.mkdir(parents=True, exist_ok=True)
-
-    all_curves = {}
-    all_diags = {}
-
-    for name, cfg in DATASETS.items():
-        curve, diag = run_one_dataset(name, cfg, model, config, gene2idx_model, out_root)
-        if curve is None:
+def run(args):
+    root = args.model_dir.resolve()
+    vocab_path = root / "OS_scRNA_gene_index.19264.tsv"
+    tab = pd.read_csv(vocab_path, sep="\t")
+    if not np.array_equal(tab["index"], np.arange(19264)):
+        raise ValueError("Wrong scFoundation vocabulary order")
+    vocab = tab.gene_name.tolist()
+    specs = json.loads(PROTOCOL.read_text())
+    datasets = args.datasets or list(specs)
+    if len(set(datasets)) != len(datasets) or not set(datasets) <= set(specs):
+        raise ValueError("Select distinct dataset names from " + str(list(specs)))
+    args.out.mkdir(parents=True, exist_ok=False)
+    if not args.check_inputs:
+        if not torch.cuda.is_available():
+            raise RuntimeError("Full inference requires CUDA")
+        torch.set_num_threads(4)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+        sys.path.insert(0, str(root))
+        from load import convertconfig, gatherData
+        from pretrainmodels import select_model
+        checkpoint = args.checkpoint or root / "models/models.ckpt"
+        # Only use the trusted upstream gene checkpoint.
+        cp = convertconfig(torch.load(checkpoint, map_location="cpu", weights_only=False)["gene"])
+        cfg, weights = cp["config"], cp["model_state_dict"]
+        required = dict(seq_len=19266, pad_token_id=103, mask_token_id=102, n_class=104,
+                        value_mask_prob=.30, zero_mask_prob=.03)
+        if any(cfg.get(k) != v for k, v in required.items()):
+            raise ValueError("Unsupported scFoundation gene configuration")
+        hashes = {str(f.relative_to(root)): sha(f) for f in
+                  [root / "load.py", *sorted((root / "pretrainmodels").glob("*.py"))]}
+        hashes["checkpoint"] = sha(checkpoint)
+    summaries = []
+    for ds in datasets:
+        data, files = load_inputs(ds, args.data, vocab, specs[ds])
+        out = args.out / ds
+        out.mkdir()
+        batch = 12 if ds.startswith("mHSC") else 8
+        flash = ds != "mHSC-L"
+        files.update(vocabulary=sha(vocab_path), runner=sha(__file__),
+                     backend=sha(Path(__file__).with_name("scfoundation_backend.py")))
+        manifest = dict(dataset=ds, cohort=data[-1], files=files, batch=batch,
+                        iterations=STEPS, retention=KEEP, threshold=EPS, flash_encoder=flash,
+                        torch=torch.__version__, numpy=np.__version__, pandas=pd.__version__,
+                        cuda=torch.version.cuda, mean_calibration=False,
+                        mask_probabilities=[.3, .03], mask_seed="1234 + batch_start + step_1based")
+        if not args.check_inputs:
+            manifest.update(model_files=hashes, gpu=torch.cuda.get_device_name())
+        (out / "protocol.json").write_text(json.dumps(manifest, indent=2))
+        if args.check_inputs:
+            print(ds, data[-1])
             continue
-        all_curves[name] = curve
-        all_diags[name] = diag
+        seen = set()
+        runs = []
+        for seed in range(11):
+            model, digest = build_model(select_model, cfg, weights if not seed else None, seed, flash)
+            if digest in seen:
+                raise RuntimeError("Repeated model parameters")
+            seen.add(digest)
+            before = model_hash(model)
+            tag = f"random_{seed:02d}" if seed else "pretrained"
+            m = save_run(out / tag, data, batch, "cuda",
+                         lambda x, present, mask: forward(model, gatherData, x, present, mask))
+            if model_hash(model) != before:
+                raise RuntimeError("Inference mutated model state")
+            del model
+            runs.append(dict(condition=tag, seed=seed, model_sha256=digest, **m))
+            print(ds, tag, m["score_pct"], flush=True)
+        for kind in ("early_mean", "scalar"):
+            predict = baseline(data[0], data[1], kind, "cuda")
+            runs.append(dict(condition=kind, **save_run(out / kind, data, batch, "cuda", predict)))
+        if len({r["mask_sha256"] for r in runs}) != 1:
+            raise RuntimeError("Unpaired mask schedules")
+        pd.DataFrame(runs).to_csv(out / "runs.csv", index=False)
+        trained = runs[0]["score_pct"]
+        rand = np.array([r["score_pct"] for r in runs[1:11]])
+        summaries.append(dict(dataset=ds, metric=runs[0]["metric"], pretrained=trained,
+                              random_mean=rand.mean(), random_sd=rand.std(ddof=1),
+                              gap_pp=trained-rand.mean(), random_higher=int((rand > trained).sum()),
+                              early_mean=runs[-2]["score_pct"], scalar=runs[-1]["score_pct"]))
+    if summaries:
+        results = pd.DataFrame(summaries)
+        results.to_csv(args.out / "summary.csv", index=False)
+        print(results.to_string(index=False))
+        print("Macro BA (%)", results.loc[results.metric == "BA",
+                                           ["pretrained", "random_mean", "gap_pp"]].mean())
 
-    (out_root / "accuracy_curves.json").write_text(json.dumps(all_curves, indent=2), encoding="utf-8")
-    (out_root / "diagnostics.json").write_text(json.dumps(all_diags, indent=2), encoding="utf-8")
 
-    if len(all_curves) > 0:
-        plot_curves(all_curves, out_root)
-
-    # summary
-    print("\n" + "=" * 80)
-    print("SUMMARY")
-    print("=" * 80)
-    # MODIFIED: 扩展汇总表格，显示百分比和实际评估基因数
-    if EVAL_MODE == "topk":
-        print(f"{'Dataset':<12} {'Mapped%':<10} {'EvalGenes':<10} {'Early':<8} {'Late':<8} {'FinalAcc':<10}")
-        print("-" * 80)
-        for name, d in all_diags.items():
-            print(f"{name:<12} {100*d['mapped_rate']:<10.1f} {d['top_n_actual']:<10d} {d['n_early']:<8d} {d['n_late']:<8d} {d['final_acc']:<10.3f}")
-    else:
-        print(f"{'Dataset':<12} {'Mapped%':<10} {'Early':<8} {'Late':<8} {'FinalAcc':<10}")
-        print("-" * 80)
-        for name, d in all_diags.items():
-            print(f"{name:<12} {100*d['mapped_rate']:<10.1f} {d['n_early']:<8d} {d['n_late']:<8d} {d['final_acc']:<10.3f}")
-    print("=" * 80)
-    print(f"[OK] Saved to: {out_root.resolve()}")
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--model-dir", type=Path, required=True)
+    parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--out", type=Path, required=True, help="New output directory")
+    parser.add_argument("--datasets", nargs="+", help="Default: all six datasets")
+    parser.add_argument("--check-inputs", action="store_true", help="CPU cohort check only")
+    run(parser.parse_args())
 
 
 if __name__ == "__main__":

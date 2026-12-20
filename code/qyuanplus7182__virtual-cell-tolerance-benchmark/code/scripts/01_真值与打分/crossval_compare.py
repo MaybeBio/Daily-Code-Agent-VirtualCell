@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 
-# --- portable path configuration (2026-12-12) ---
-# Workstation absolute paths were parameterized; set these env vars
-# to re-run against local originals. Defaults are neutral placeholders.
-LOCAL_RUNTIME = os.environ.get("VCTB_LOCAL_RUNTIME", "./local_runtime")
 
 """CellGemma vs OrbitCell 交叉对账: 同一程序基因集在两边榜单的表现。"""
 import gzip
 import json
 import os
 
+# --- portable path configuration (2026-12-12) ---
+# Workstation absolute paths were parameterized; set these env vars
+# to re-run against local originals. Defaults are neutral placeholders.
+LOCAL_RUNTIME = os.environ.get("VCTB_LOCAL_RUNTIME", "./local_runtime")
 CR = LOCAL_RUNTIME
 OC = os.path.join(CR, "orbitcell_crossval")
 TOPN = 50

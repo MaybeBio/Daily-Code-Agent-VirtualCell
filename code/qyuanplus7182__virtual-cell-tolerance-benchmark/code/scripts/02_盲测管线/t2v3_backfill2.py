@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 # --- portable path configuration (2026-12-12) ---
+import os
 # Workstation absolute paths were parameterized; set these env vars
 # to re-run against local originals. Defaults are neutral placeholders.
-import os
 LOCAL_RUNTIME = os.environ.get("VCTB_LOCAL_RUNTIME", "./local_runtime")
 
 """后台v2: 先探活(每5分钟一 probe, 最多24次=2小时), 探活成功才开始批跑。"""

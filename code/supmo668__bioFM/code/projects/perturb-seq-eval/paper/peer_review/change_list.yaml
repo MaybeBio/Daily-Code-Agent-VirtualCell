@@ -1,0 +1,462 @@
+# R2 change list (C2 of workstreams/perturb-seq-peer-review/AND.md). One entry per edit, each tied to a finding of
+# review_report.yaml. `files` are project-relative; `commit` is the fix commit in v0.6.3..HEAD, which touches only
+# these files (T2.3). Checked by scripts/peer_review/check.py changes.
+base: v0.6.3
+changes:
+- id: CH01
+  finding: F14
+  location: references.bib norman2019perturbseq; CITATION.cff references (Norman et al.)
+  files:
+  - CITATION.cff
+  - paper/references.bib
+  commit: 1750e7923f43b16b261d0ca76e1d14fc83b00519
+  before: Cell 179(7):1541--1554, doi 10.1016/j.cell.2019.05.031
+  after: Science 365(6455):786--793, doi 10.1126/science.aax4438
+- id: CH02
+  finding: F15
+  location: paper.tex Introduction, TTC paragraph
+  files:
+  - paper/paper.tex
+  commit: 4a407e9c765fdded0b4a0e54edebb5d46c83f386
+  before: internal chain-of-thought trained via RL [deepseek2025r1, muennighoff2025s1]
+  after: RL [deepseek2025r1] or SFT on a small set of reasoning traces plus budget forcing [muennighoff2025s1]
+- id: CH03
+  finding: F16
+  location: paper.tex Introduction multi-agent paragraph; Related work, Multi-agent TTC
+  files:
+  - paper/paper.tex
+  commit: 15db428e242ce95358c389985deec1915e603e09
+  before: CellForge dispatches data curator/literature/architect/trainer/validator agents that propose, critique, vote;
+    applies pattern to single-cell experimental design
+  after: CellForge described per its abstract (perturbation modelling, critic-mediated discussion); five-role propose/critique/vote
+    design is this paper's, inspired by CellForge
+- id: CH04
+  finding: F17
+  location: paper.tex Related work (new calibration paragraph, Multi-agent TTC, Perturb-seq paragraph); references.bib
+  files:
+  - paper/paper.tex
+  - paper/references.bib
+  commit: fc2908a4ba70d83b9716d5fa713ce35ced4f4bec
+  before: no calibration, debate or linear-baseline references
+  after: Kadavath/Tian/Xiong calibration paragraph; Du and Liang debate; scGen and Ahlmann-Eltze 2025 linear baselines
+- id: CH05
+  finding: F18
+  location: paper.tex Related work, Multi-agent TTC; references.bib lifshitz2025mav
+  files:
+  - paper/paper.tex
+  - paper/references.bib
+  commit: 8edb33b382dcc77642ee0a9ff18eac7119567bcb
+  before: title '...with Goal Verifiers'; Archon and MAV treat architecture as the search space
+  after: title '...with Multiple Verifiers'; Archon searches architectures, MAV scales the number of verifiers with best-of-n
+- id: CH06
+  finding: F19
+  location: paper.tex Introduction, first paragraph
+  files:
+  - paper/paper.tex
+  commit: b092e1a18dbef0b18ef799c4c5cc62686315f4e2
+  before: small model matches a 14x larger model when FLOPs-matched, allocation depends on difficulty
+  after: outperforms a 14x larger model on problems with non-trivial small-model success; on hardest problems pretraining
+    compute more effective
+- id: CH07
+  finding: F20
+  location: references.bib zhang2025ttssurvey, saad2024archon
+  files:
+  - paper/references.bib
+  commit: 924423f58a515a4cecf74a8da5edfca4f069fd7b
+  before: survey omits Hua and Wu, title 'What, How, Where, and How Well? A Survey...'; Archon omits Etash Guha
+  after: 'authors in arXiv order incl. Hua, Wu, Guha; title ''A Survey on Test-Time Scaling in LLMs: What, How, Where,
+    and How Well?'''
+- id: CH08
+  finding: F21
+  location: references.bib deepseek2025r1, snell2024scaling, wu2024smalltllm, hao2024scfoundation, kalfon2025scprint,
+    peidli2024scperturb, lotfollahi2023cpa, roohani2024gears
+  files:
+  - paper/references.bib
+  commit: 5cc1469c4db3f6427fab8e93aef3a0babeac1760
+  before: arXiv preprints for R1/Snell/Wu; journal entries without volume/pages; 'and others' author lists
+  after: Nature 645:633-638 and ICLR 2025 versions; volume/number/pages and full author lists from Crossref
+- id: CH09
+  finding: F22
+  location: paper.tex Related work TTC paragraph and SPRT sentence; Metrics, What ACE measures; references.bib
+  files:
+  - paper/paper.tex
+  - paper/references.bib
+  commit: 8a3ba4672b954600ab074948ecb5b424e83f1b87
+  before: self-refine, MCTS, Wald's SPRT and Theil index uncited
+  after: cited madaan2023selfrefine, hao2023rap, wald1945sequential, theil1967economics
+- id: CH10
+  finding: F21
+  location: references.bib deepseek2025r1 author list
+  files:
+  - paper/references.bib
+  commit: 08e8983c67dc21f70552f24f308d4060b64c5ec4
+  before: all 194 Crossref authors
+  after: first ten authors and others (Guo et al.)
+- id: CH11
+  finding: F16
+  location: CITATION.cff references, CellForge notes
+  files:
+  - CITATION.cff
+  commit: 484b5078e08ce62da9bde14839cd7e9cecb1a0f4
+  before: the five-agent propose/critique/vote system on which the orchestrator is modelled
+  after: CellForge's own pipeline; the five roles and rounds are this study's design, inspired by it
+- id: CH12
+  finding: F06
+  location: results.tex after Table tab:headline-msd; paper.tex sec:limits 'Point-estimate criteria'
+  files:
+  - paper/paper.tex
+  - paper/sections/results.tex
+  commit: 7fe66d26ee7e12a2ec6b77cbcb61ae864b9ab0ed
+  before: no caveat that the H2 CI contains 0.30
+  after: 'paragraph: Norman CI contains the criterion, met on the point estimate; limits sentence lists it'
+- id: CH13
+  finding: F07
+  location: results.tex sec:tdi-real, paragraph 'Estimator'
+  files:
+  - paper/sections/results.tex
+  - tests/test_fill_v060_numbers.py
+  commit: 8439ad9727d05417dae5f7cca78fb8b412ba6b75
+  before: only the 2.35-5.84% gate range
+  after: adds per-test 1.07%/1.32% and the exchangeable, no-feedback null clause
+- id: CH14
+  finding: F08
+  location: results.tex subsec:h3, after the Miller-Madow sentence
+  files:
+  - paper/sections/results.tex
+  commit: 61352fcc1e53cd51582d69228c55ea6336746f64
+  before: M=369 treated as independent draws, no caveat
+  after: steps clustered in 123 runs over 41 tasks; M overstates independent picks; no interval reported
+- id: CH15
+  finding: F09
+  location: paper.tex Contributions lead-in and item 1; sec:limits new paragraph 'Only the confidence features are tested'
+  files:
+  - paper/paper.tex
+  commit: b23b1685a652c634e237e66b51133472c7dd697b
+  before: '''applicable to any system built on rounds of proposal, critique and voting''; limits silent'
+  after: '''defined for'' such systems, only confidence features evaluated; limits paragraph: CSD, WFR, four-term TDI
+    never evaluated'
+- id: CH16
+  finding: F10
+  location: paper.tex sec:limits, new paragraph 'Pretraining familiarity and dataset contamination'
+  files:
+  - paper/paper.tex
+  commit: 5f33f11bfc51a01a09a5314338ce6c3e2f2f28e1
+  before: no contamination/memorisation limitation
+  after: 'paragraph: models may have seen screens and genes; confidences may reflect familiarity; no held-out, renamed
+    or masked perturbation'
+- id: CH17
+  finding: F11
+  location: paper.tex sec:limits 'Point-estimate criteria, no power analysis, one sweep'
+  files:
+  - paper/paper.tex
+  commit: 185ebf6d1dbdc68332496c43b69bca321bdc56e1
+  before: stops at 'no replicate sweep'
+  after: 'adds: seed medians, task-only bootstrap, CIs omit LLM sampling variance, replicate sweeps needed'
+- id: CH18
+  finding: F12
+  location: paper.tex sec:limits 'The passing feature is conditioned on a shown error'
+  files:
+  - paper/paper.tex
+  commit: 161aeea7a003f711bcf1dba07f839f2bb865605b
+  before: rationale listed sign agreement and verdict only
+  after: adds the constant placeholder 'foundation-model cosine'; constant, cannot reorder tasks, still uncontrolled
+- id: CH19
+  finding: F13
+  location: paper.tex sec:limits 'Cell-line and dataset scope'
+  files:
+  - paper/paper.tex
+  commit: 6573258062bee4ff8bf399a407bf23e5a1e66055
+  before: K562 scope only
+  after: 'adds: one transfer fit, Adamson to Norman only, no reverse or third screen, generalisation not established'
+- id: CH20
+  finding: F01
+  location: paper.tex abstract, Agent Confidence Entropy sentence
+  files:
+  - paper/paper.tex
+  commit: d7a60f5efb48b377b1f80505357db135859d76dd
+  before: this observation is exploratory and supports no claim
+  after: the two pre-registered tests ... do not meet the one-sided criterion; any reading of that direction is exploratory
+- id: CH21
+  finding: F02
+  location: paper.tex abstract, intro, metrics, discussion, limits, conclusion; results.tex sec:tdi-real and exploratory;
+    experimental_setup.tex par:feedback
+  files:
+  - paper/paper.tex
+  - paper/sections/experimental_setup.tex
+  - paper/sections/results.tex
+  commit: 9c145d07400ff58ee28a3c9f88714715acb0d6d9
+  before: stated confidence falling further / the drop in confidence / confidence-drop / lack of convergence
+  after: the confidence-change feature 1-dC, high where mean confidence rose less or fell; confidence mostly rose (mean
+    1-dC = resHFiveStdMeanDc on Adamson)
+- id: CH22
+  finding: F03
+  location: paper.tex abstract, intro, Discussion probe paragraph, Conclusion; results.tex subsec:exploratory heading and
+    paragraph
+  files:
+  - paper/paper.tex
+  - paper/sections/results.tex
+  commit: 0f4a02884030a510e35c6994fd204ba63a4d6857
+  before: mean confidence stated before any feedback does not rank tasks (by error)
+  after: shows no detectable rank association with error; it hardly varies across tasks, so a moderate association is not
+    excluded (intervals from the explConfRZeroMsdCI macros)
+- id: CH23
+  finding: F23
+  location: paper.tex abstract (results sentence) and Conclusion
+  files:
+  - paper/paper.tex
+  commit: 08741782fc7c1b7f3ab23956192e59e45154aa7d
+  before: 'We find that \resGateSummary. / The test gives this answer: \resGateSummary.'
+  after: the answer to the title question first, then 'As a tally, \resGateSummary' split into feasibility checks, a design-lever
+    check and the ranking hypothesis
+- id: CH24
+  finding: F24
+  location: paper.tex abstract; Reproducibility opening paragraph
+  files:
+  - paper/paper.tex
+  commit: dd880b275973799e60819fb6f6762f40ae924ed6
+  before: abstract of about 600 words, one sentence of five nested hypotheses, provenance and v0.5.0 details
+  after: abstract of about 400 words in the order question, testbed, design, answer, caveat; v0.5.0 supersession and invalid-run
+    rule stated at the top of the Reproducibility section
+- id: CH25
+  finding: F25
+  location: experimental_setup.tex subsec:oracle; paper.tex Limitations 'Oracle, not held-out, error'; results.tex hypothesis
+    names
+  files:
+  - paper/paper.tex
+  - paper/sections/experimental_setup.tex
+  - paper/sections/results.tex
+  commit: 34b951175b6e5ffe471e497c0d64726759201192
+  before: an attainable upper bound on what the configuration space can reach
+  after: an optimistic (oracle) lower bound on the error the configuration grid can reach, selected on the test cells; the
+    attainable-error name glossed once
+- id: CH26
+  finding: F26
+  location: paper.tex contributions, eq:tdi definition, recommender, Procedure 1, tab:contrib, what we have not done, code
+    map; results.tex sec:tdi-real and subsec:h5 heading
+  files:
+  - paper/paper.tex
+  - paper/sections/results.tex
+  commit: 17cd68ac03c160a7cefac70dfcc0acd474a3bf86
+  before: calibrated / calibration for fitted weights, estimated means, the severity rater and in-sample fitting
+  after: fitted (ridge weights), estimated (recommender means), validated (severity rater); calibration only in the probabilistic
+    sense
+- id: CH27
+  finding: F27
+  location: experimental_setup.tex new Terms paragraph, datasets, eval genes, lifecycle, LLM calls, compute; results.tex amendments,
+    run record, spend, stability; paper.tex Discussion, Limitations, Reproducibility
+  files:
+  - paper/paper.tex
+  - paper/sections/experimental_setup.tex
+  - paper/sections/results.tex
+  commit: 26a26c7bdce48d40f2352c6ef6af857b2b12beeb
+  before: run = the whole execution, an agent episode or a trainer fit; sweep = the experiment or a grid
+  after: 'Terms paragraph: experiment, trainer sweep, trainer fit, lifecycle sweep, run (one agent episode); whole-execution
+    uses read ''experiment'''
+- id: CH28
+  finding: F28
+  location: experimental_setup.tex subsec:eval, new paragraph 'What held-out means'
+  files:
+  - paper/sections/experimental_setup.tex
+  commit: 37aea11ac6108e0b724c9e84359a52d6aff9ad33
+  before: held-out error used with no statement that the agents see it
+  after: held-out defined once as held out from the trained model only; the agents see the error from round 1
+- id: CH29
+  finding: F29
+  location: paper.tex Contribution 1; sec:metrics TDI sentence; Conclusion
+  files:
+  - paper/paper.tex
+  commit: 0170ab36203254275719d844194196dc2f681f35
+  before: four observables (five listed); the four signals; four features
+  after: five trace metrics (ACE, CSD, dC, dACE, WFR), four of which (all but dACE) enter the TDI
+- id: CH30
+  finding: F30
+  location: results.tex subsec:h5 (ridge penalty), bootstrap sentence and exploratory caption; paper.tex Contribution 1 and
+    Related work (CATTS)
+  files:
+  - paper/paper.tex
+  - paper/sections/results.tex
+  commit: b07454895c38d2d07c1c6b3a596ab45668f68704
+  before: alpha=1.0 ridge penalty; B=10000 and B=explBootstrapB bootstraps; N candidate actions (CATTS)
+  after: lambda_ridge=1.0; n_boot; M candidate actions; R kept with the existing warning (pinned)
+- id: CH31
+  finding: F31
+  location: paper.tex sec:reproducibility and new appendix app:repro; results.tex subsec:runrecord amendment paragraph
+  files:
+  - paper/paper.tex
+  - paper/sections/results.tex
+  commit: f69b5cf6352e9fe8b6958fa6d5a0443b04ffbe4b
+  before: provenance table, run-file and manifest paragraph, merge-revision diff and ulp notes in sec:reproducibility; secret-store
+    bookkeeping in results; internal tracker path
+  after: 'sec:reproducibility: supersession, one command, preflight, run identity; details in appendix app:repro; tracker
+    path dropped; results says only that a field supporting no claim was dropped'
+- id: CH32
+  finding: F24
+  location: paper.tex abstract (opening and roster sentences); publish.yml description; CITATION.cff abstract
+  files:
+  - CITATION.cff
+  - paper/paper.tex
+  - publish.yml
+  commit: fe9f9ea94ccaf63b1c651f754a40e236770970b3
+  before: shorter abstract without the roster sentence; deposit descriptions rendered from the 0.6.3 abstract
+  after: roster sentence and 'group-generation' kept in the abstract; both descriptions re-rendered by render_publish_description.py
+- id: CH33
+  finding: F32
+  location: experimental_setup.tex LLM condition and Compute; results.tex run record (prices, spend); paper.tex Limitations
+    single-family paragraph
+  files:
+  - paper/paper.tex
+  - paper/sections/experimental_setup.tex
+  - paper/sections/results.tex
+  commit: d6fce2902933b110ab9a765543525b122d7b4b25
+  before: pinned roster, fails over, tier, asserted, liveness table, spend lines, carried in, stop-and-report/kill line; 'reported,
+    not a remedy'; 'bias is acknowledged'
+  after: fixed list of model versions (roster), retried on the other model (failover), served model checked, budget thresholds,
+    spent earlier; plain same-family-bias statement
+- id: CH34
+  finding: F33
+  location: paper.tex Discussion (paragraph moved and retitled); appendix app:repro run-files sentence
+  files:
+  - paper/paper.tex
+  commit: 19132a0488ef751abecfd4ae02faddb402d47bd2
+  before: Discussion opens with 'Why the question is posed as a question'; 'The run files of this release (v0.6.0)'
+  after: Discussion opens with 'Reading the criteria together', closes with 'Amendments made after the outcome'; 'the pre-registered
+    experiment (artifact tag v0.6.0)'
+- id: CH35
+  finding: F34
+  location: paper.tex Introduction, Implementation (metric layer, adapter, MassGen observability, skill), Discussion recommendation,
+    Code and data
+  files:
+  - paper/paper.tex
+  commit: a6684cb8a1d0f32c7763d7753649c3ff8127b9d8
+  before: first-class axis; exploding; privacy posture; for free; mature; audit-friendly; first-class outputs; for any orchestrator
+  after: neutral statements; the skill is a draft, not yet submitted, its severity rater not yet validated
+- id: CH36
+  finding: F35
+  location: paper.tex abstract, sec:setup, sec:metrics; experimental_setup.tex par:feedback; results.tex tab:gates note, sec:tdi-real,
+    exploratory table and figure captions; publish.yml and CITATION.cff descriptions
+  files:
+  - CITATION.cff
+  - paper/paper.tex
+  - paper/sections/experimental_setup.tex
+  - paper/sections/results.tex
+  - publish.yml
+  commit: 55499d6161758161ea3908657d0f40dedd15daa9
+  before: from the second round on; first round / last round
+  after: rounds are zero-based (0, 1, 2), stated once; from round 1 (the second of three) on; round 0 / round 2
+- id: CH37
+  finding: F36
+  location: experimental_setup.tex subsec:lifecycle (rule-based adjustment), par:feedback; paper.tex sec:setup; Limitations
+    feedback paragraph
+  files:
+  - paper/paper.tex
+  - paper/sections/experimental_setup.tex
+  commit: c06e4b6da8260163d090f9cabd71b97cbd6d9f43
+  before: Validator's rotation rule undefined; the Literature genes; latent difficulty d_t; Agentic hyperparameter tuning
+    (unused)
+  after: rotation rule defined from validator_gate.py; genes the Literature role expects up/down-regulated; d_t dropped; problem
+    tied to sec:probe
+- id: CH38
+  finding: F37
+  location: paper.tex Limitations 'Sample size' paragraph, sec:setup; experimental_setup.tex subsec:eval
+  files:
+  - paper/paper.tex
+  - paper/sections/experimental_setup.tex
+  commit: 8a92afb72d2e1e392aa55adb6e5bb0f47052069f
+  before: a few percent; mean squared deviation (MSD) unglossed
+  after: below six percent for every dependence (rates in sec:tdi-real); MSD glossed as a mean squared error
+- id: CH39
+  finding: F38
+  location: results.tex hypothesis names paragraph (sec:results opening)
+  files:
+  - paper/sections/results.tex
+  commit: 50450c3e85dd4570a5bbc27ec60fbb137400bf83
+  before: no mapping between the descriptive names and the pre-registration's H1 to H5 and 'gate'
+  after: the pre-registration numbers the five hypotheses one to five with prefix H, in the order of tab:gates, and calls
+    criteria gates
+- id: CH40
+  finding: F39
+  location: paper.tex new appendix app:prereg-key; results.tex hypothesis-mapping sentence
+  files:
+  - paper/paper.tex
+  - paper/sections/results.tex
+  commit: 3dbe3c3f9942787fc9ec2590320973323e4f6c97
+  before: no key to the pre-registration's internal shorthand
+  after: Appendix 'Reader's key to the pre-registration' expanding principal, CTO, RULED, H-numbering, gate, identifier schemes,
+    tracker and log references, evidence paths
+- id: CH41
+  finding: F42
+  location: paper.tex preamble (\ifanon switch); Code and data paragraph
+  files:
+  - paper/paper.tex
+  commit: 3d2dbdba9fe98ef00d8c7e1b921937e63dd27f0d
+  before: Code and data links https://github.com/supmo668/bioFM in every build
+  after: \ifanon switch added (\anonfalse); anonymised build points to the anonymised supplementary material; named build
+    keeps the URL
+- id: CH42
+  finding: F43
+  location: paper.tex first page (footnote after \maketitle)
+  files:
+  - paper/paper.tex
+  commit: 753d2673ff4544fc9ea24f074bd84e9cb6b1bac5
+  before: no statement of language-model use
+  after: 'first-page footnote: Claude models via Claude Code wrote and revised most code and text under the author''s direction;
+    the author decided hypotheses, criteria and amendments and is responsible for ideas, claims and results'
+- id: CH43
+  finding: F41
+  location: paper.tex sec:probe and sec:impl moved to the appendix; pointer paragraph in sec:metrics
+  files:
+  - paper/paper.tex
+  commit: 23123db05c015b2d21de27163a5b123b18807131
+  before: main body pages 1 to 24 (article class), probe/recommender and implementation in the body
+  after: main body pages 1 to 22; probe/recommender (sec:probe) and implementation (sec:impl) in the appendix; re-measure
+    in the TMLR stylefile at R4
+- id: CH44
+  finding: F43
+  location: paper.tex first page, TeX comment above the language-model footnote (Reviewer's verdict on CONA-192)
+  files:
+  - paper/paper.tex
+  commit: 4cf7853547b29c869cc4dae176bd3a250c2ffb83
+  before: no record in the source that the footnote's responsibility sentence is the author's to confirm
+  after: a TeX comment that the sentence "The hypotheses, criteria and amendments were decided by the author, who is responsible
+    for the ideas, claims and results" awaits the author's confirmation (card on CONA-146); the sentence is unchanged and
+    nothing changes in the built PDF
+- id: CH45
+  finding: F42
+  location: paper.tex preamble (\ifanon switch) and author block
+  files:
+  - paper/paper.tex
+  commit: 14d6121c1a8c4f8cc2a22697d372fee6e4d7fcb1
+  before: \anonfalse fixed in the source; the author block (name, affiliation, e-mail, ORCID) in every build
+  after: \anontrue when scripts/paper/build_anon.py defines \paperanon; the anonymised build's author block reads "Anonymous
+    authors"; the named build defines nothing and is unchanged
+- id: CH46
+  finding: F41
+  location: paper.tex preamble (page layout) and bibliography style
+  files:
+  - paper/paper.tex
+  commit: 7b4806ef5eeeee778cef12d16cbf1c424b1aa0c3
+  before: article layout (geometry, 1in margins) and plainnat in every build
+  after: a venue build (build_anon.py) loads the venue's stylefile (TMLR, vendored unedited in paper/styles/tmlr) and its
+    bibliography style, where F41's main-body length is re-measured; the named build is unchanged
+- id: CH47
+  finding: F42
+  location: paper.tex preamble, after the generated macros (amendments table and the corrections appendix)
+  files:
+  - paper/paper.tex
+  commit: 3183b9d9ae4d6de5f34318f555c54475effb1d11
+  before: the anonymised build printed the lock commit hashes of the six amendments and the 0.5.0 record commit, each
+    searchable to the named repository
+  after: under \ifanon the seven commit macros read "withheld for review"; the locked generated files are not edited and the
+    named build is unchanged (pr-prep quality-gate finding S1)
+- id: CH48
+  finding: F42
+  location: paper.tex preamble (\anonhash), the amendments table (results.tex) and the corrections appendix (corrections.tex)
+  files:
+  - paper/paper.tex
+  - paper/sections/results.tex
+  - paper/sections/corrections.tex
+  commit: a500878bc477c4973130cca4fd10802b9f5d346e
+  before: CH47 withheld the seven commit hashes by redefining their result macros under \ifanon, which the v0.6.0
+    invariant forbids (a result macro is defined only by the locked generator)
+  after: each of the seven use sites is wrapped in \anonhash, which prints the hash in the named build and "withheld for
+    review" in the anonymised one; no result macro is redefined and the named build is unchanged (pr-prep finding S1)

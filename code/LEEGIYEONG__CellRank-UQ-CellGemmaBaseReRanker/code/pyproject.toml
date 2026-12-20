@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cellrank-uq"
+version = "0.1.0"
+description = "Uncertainty- and applicability-domain-aware multi-objective re-ranker for drug perturbation experiment prioritization on CellGemma"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "pyarrow",
+    "pandas",
+    "torch",
+    "safetensors",
+    "huggingface_hub",
+    "httpx",
+    "pyyaml",
+    "rdkit",
+    "matplotlib",
+    "plotly",
+    "streamlit>=1.50.0",
+    "pytest",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

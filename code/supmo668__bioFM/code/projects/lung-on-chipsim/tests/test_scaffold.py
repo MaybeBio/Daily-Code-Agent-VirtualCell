@@ -309,7 +309,6 @@ def _check_ignore(rel: str) -> bool:
     return r.returncode == 0
 
 
-@pytest.mark.integration
 @pytest.mark.parametrize(
     "rel,should_be_ignored",
     [
@@ -335,7 +334,6 @@ def test_s7_gitignore_keeps_pointers_trackable(rel, should_be_ignored):
     assert _check_ignore(rel) is should_be_ignored
 
 
-@pytest.mark.integration
 def test_s7_dvc_store_is_never_committable():
     """The DVC remote holds the DrugBank snapshot as extensionless md5 blobs.
     T11's test_drugbank_not_vendored matches *.tsv and would not catch them."""

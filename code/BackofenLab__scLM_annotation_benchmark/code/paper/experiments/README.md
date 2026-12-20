@@ -20,8 +20,8 @@ Leiden clusters at the resolutions 0.5 and 1.0. `results/context_ablation.csv` h
 
 **Imperfect candidate lists** (study tree `results_lists/`). Mode M2 with other lists than the
 exact one: E (exact), EU (exact, "uncertain" allowed), L1 (a parent or child added for half of the
-types), L2-2 and L2-5 (2 or 5 absent types added), L3 (a quarter of the types removed, "uncertain"
-allowed) and L4 (L1, L2-5 and L3 together). The arms are A1, A3 and A8, four baselines that get
+types), L2-5 (5 absent types added), L3 (a quarter of the types removed, "uncertain" allowed) and
+L4 (L1, L2-5 and L3 together). The arms are A1, A3 and A8, four baselines that get
 the list as a label constraint (B1 SingleR, B2 CellTypist, B3 scType, B4 SCSA; not EU), and two
 single-cell language models that compare each cell with the listed names (S1 mmContext, S2
 LangCell; not EU), run with the benchmark's wrappers `mmcontext_unconstrained` and `langcell_unconstrained`.
@@ -34,15 +34,16 @@ LangCell; not EU), run with the benchmark's wrappers `mmcontext_unconstrained` a
 | `src/` | the scripts; each one describes itself at its top |
 | `slurm/` | scripts that run the local arms and the scLM arms on a SLURM cluster |
 | `results/context_ablation.csv` | result table of the ablation |
-| `results/spend.csv` | spend of the OpenRouter arms at genes + list per run, summed over their distinct calls from the response caches (Figure S6) |
+| `results/repeated_runs.csv` | how the prediction categories of the same cells pair up in two runs (Figure S4E and F) |
+| `results/spend.csv` | spend of the OpenRouter arms at genes + list per run, summed over their distinct calls from the response caches (Figure S5) |
 | `results_lists/runs.csv` | result table of the list analysis, one row per run |
 | `results_lists/lists/` | the drawn lists, one file per dataset, condition and seed |
 
-Of the study trees, only the last four entries are in the repository. The predictions, the model
+Of the study trees, only the last five entries are in the repository. The predictions, the model
 answers (`cache/` of each tree), the clusters, the sentence statistics, the request log of the list
 analysis and the rows of the studies' mapping table that scoring needs are on Zenodo
 (`additional_analyses_data.zip`, doi:10.5281/zenodo.24590958). Unzipped in this folder, they let
-`score.py`, `aggregate.py` and `lists.py --score` rebuild the two result tables; the README in the
+`score.py`, `aggregate.py` and `lists.py --score` rebuild the result tables; the README in the
 archive gives the commands. The prompts and the scored runs are not stored, and the steps below
 rebuild them.
 
@@ -80,10 +81,11 @@ for f in results/prompts/*__A4_*; do cp "$f" "${f/A4_llm_percluster/A8_gemini_pe
 python src/run_openrouter.py --arms A1_llm_percell A4_llm_percluster A8_gemini_percluster
 python src/run_local.py --arms A2_base_percell A3_scllm_percell
 python src/score.py --study ablation --python <python of the evaluation environment>
-python src/aggregate.py                 # results/context_ablation.csv
+python src/aggregate.py                 # results/context_ablation.csv and repeated_runs.csv
 ```
 
-Imperfect candidate lists, after the ablation's `cluster.py` (A8 uses its clusters at 1.0):
+Imperfect candidate lists, after the ablation's `cluster.py` (A8 uses its clusters at 1.0) and,
+for `lists.py --score`, its `score.py`:
 
 ```bash
 python src/lists.py --write             # results_lists/lists/

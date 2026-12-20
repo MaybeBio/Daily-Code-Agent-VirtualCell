@@ -49,6 +49,7 @@ dev = [
     # The sandbox's aviary Environment is async (aviary's contract is two async methods),
     # so its tests are coroutines and need a runner.
     "pytest-asyncio",
+    "pypdf>=7.4.0",
 ]
 
 [project.optional-dependencies]
@@ -60,10 +61,16 @@ sandbox = ["fhaviary"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The sealed challenge suite (tests/sealed/lung-on-chipsim-preprint, under tests.sealed_dir) is run
+# ONLY by the referee command, from the sealed branch's copy (agency.yaml
+# tests.referee_command_lung-on-chipsim; the runner's header says which files it reads). The
+# module loop must not collect it: the implementer never sees its results.
+norecursedirs = ["sealed", "*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}"]
 asyncio_mode = "auto"
 markers = [
     "network: hits a live remote endpoint (T19 UniProt verification); deselect with -m 'not network'",
     "integration: requires a human-gated artifact or the fetched snapshot on disk; deselect with -m 'not integration'",
+    "v2r_category(name): register category a sealed test reports under (the referee's result plugin)",
 ]
 
 [tool.ruff]

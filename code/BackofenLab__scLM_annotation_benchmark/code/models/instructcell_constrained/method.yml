@@ -1,4 +1,5 @@
 name: InstructCell
-description: "Single-cell language model that follows text instructions. Runs with the list of expected cell types."
+description: "Single-cell language model that follows text instructions. Runs with the list of candidate cell types."
+category: scLM
 needs:
   human_genes: true

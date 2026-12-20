@@ -3,8 +3,15 @@
 What this module is for
 -----------------------
 The evidence ledger states a result: over a 26-compound ATC R03 roster, a pre-registered
-(then principal-amended) P-glycoprotein substrate bar yields ``yes=3, no=0, unknown=23``, so
-the pre-registered grouping variable is UNPOPULATABLE and ``pgp_groups_usable`` is False.
+(then principal-amended) P-glycoprotein substrate bar yields, FROM THE LITERATURE ALONE,
+``yes=3, no=0, unknown=23``, so the grouping variable is unpopulatable from the literature.
+
+Revised 2026-12-08 (HACA-158, decision card 85fa7539 accepted by the principal): FDA review
+documents (read through the GXL corpus) settle three more rows -- indacaterol ``yes``, roflumilast
+``no``, aclidinium ``no``. The tracked file now yields ``yes=4, no=2, unknown=20`` and
+``pgp_groups_usable`` is True. Every regulatory determination is Caco-2 or transfected-cell
+(intestinal, off-tissue), so the result characterizes the method, not lung P-gp biology. Both
+results are pinned below: the combined one, and the literature-only one (rows cited by DOI).
 
 Until this module existed, **nothing in the suite pinned any of that.** The counts rested on
 commands run once in a session. The only test that read the real tracked file at all was
@@ -61,14 +68,20 @@ CITED_REQUIRES = ("evidence_doi", "adjudicated_by")
 ATTRIBUTION_COLUMNS = ("adjudicated_by", "adjudicated_on")
 #: A DOI's SHAPE. Resolvability cannot be tested offline — that limit is stated, not papered over.
 DOI_PATTERN = r"10\.\d{4,9}/\S+"
+#: A regulatory citation's SHAPE, authorized in `evidence_doi` by decision card 85fa7539: an FDA
+#: review cites by application number, not DOI.
+REGULATORY_PATTERN = r"FDA NDA\d{6}"
+CITATION_PATTERN = rf"(?:{DOI_PATTERN})|(?:{REGULATORY_PATTERN})"
 #: An ISO date. The ratifier's identity is NOT pinned: it is one tracked value, principal-owned.
 DATE_PATTERN = r"\d{4}-\d{2}-\d{2}"
 
 # The principal's ratified verdicts, as `label_counts` derives them. See the module docstring:
 # a failure here is a publication decision, never a literal to edit.
 PUBLISHED_ROSTER_SIZE = 26
-PUBLISHED_COUNTS = {"yes": 3, "no": 0, "unknown": 23}
-PUBLISHED_GROUPS_USABLE = False
+PUBLISHED_COUNTS = {"yes": 4, "no": 2, "unknown": 20}
+PUBLISHED_GROUPS_USABLE = True
+#: The literature-only result (rows whose citation is a DOI), unchanged since 2026-10-26.
+LITERATURE_ONLY_CITED = {"yes": 3, "no": 0}
 
 
 def tracked_adjudication_path() -> Path:
@@ -158,20 +171,25 @@ def test_label_counts_returns_the_WHOLE_domain__a_LIBRARY_contract_not_a_data_ch
     assert total == PUBLISHED_ROSTER_SIZE
 
 
-def test_the_grouping_variable_is_unusable_AND_for_the_published_reason():
-    """False is not enough: it must be false because the NEGATIVE group is empty.
-
-    `pgp_groups_usable` is also false when BOTH groups are empty, which would be a different
-    result with a different meaning (nothing adjudicated, versus adjudicated and one-sided).
-    Pinning only the boolean would let those two states swap without a failure.
-    """
+def test_the_grouping_variable_is_usable_AND_both_groups_are_populated():
+    """True must mean both groups are populated, not a quirk of the deriver."""
     counts = label_counts(_labels(_read_tracked_frame()))
     assert pgp_groups_usable(counts) is PUBLISHED_GROUPS_USABLE
-    assert counts["no"] == 0, "the published result is that the NEGATIVE group is empty"
-    assert counts["yes"] > 0, (
-        "the published result is a populated POSITIVE group against an empty negative one; "
-        "an empty positive group would be a different result entirely"
-    )
+    assert counts["no"] > 0 and counts["yes"] > 0
+
+
+def test_the_LITERATURE_ONLY_result_is_still_one_sided():
+    """The literature alone still yields no `no` verdict; the regulatory rows are what fill it.
+
+    Without this pin the revision would erase the original finding: that the negative group
+    cannot be populated from the published literature.
+    """
+    frame = _read_tracked_frame()
+    by_doi = frame[DOI_COLUMN].str.fullmatch(DOI_PATTERN)
+    lit = frame.loc[by_doi, LABEL_COLUMN].value_counts().to_dict()
+    assert {k: lit.get(k, 0) for k in LITERATURE_ONLY_CITED} == LITERATURE_ONLY_CITED
+    regulatory = frame[DOI_COLUMN].str.fullmatch(REGULATORY_PATTERN)
+    assert int(frame.loc[regulatory, LABEL_COLUMN].eq("no").sum()) == PUBLISHED_COUNTS["no"]
 
 
 def test_every_cited_verdict_carries_EVERY_column_the_LIBRARY_requires():
@@ -204,7 +222,7 @@ def test_every_cited_doi_has_the_SHAPE_of_a_doi():
     """
     frame = _read_tracked_frame()
     cited = frame[LABEL_COLUMN].isin(CITED_LABELS)
-    n_bad = int((~frame.loc[cited, DOI_COLUMN].str.fullmatch(DOI_PATTERN)).sum())
+    n_bad = int((~frame.loc[cited, DOI_COLUMN].str.fullmatch(CITATION_PATTERN)).sum())
     assert n_bad == 0, (
         f"{n_bad} cited verdict(s) carry an `evidence_doi` that is not shaped like a DOI "
         "(counts only). Shape only — resolvability is not tested here."

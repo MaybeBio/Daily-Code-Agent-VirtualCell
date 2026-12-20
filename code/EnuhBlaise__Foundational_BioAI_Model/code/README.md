@@ -49,7 +49,7 @@ Python ≥ 3.10. CPU is fine for the smoke test and ablations.
 ```bash
 python run.py +experiment=smoke_test        # ~10s, end-to-end
 python run.py --list                        # every registered component
-pytest tests/ -q                            # 96 tests
+pytest tests/ -q                            # 114 tests
 ```
 
 Then the real experiments:
@@ -189,13 +189,14 @@ src/runners/        pretrain | evaluate
 docs/
   CONSTRAINTS.md    the ten recurring failure modes and how each is handled
   BIBLIOGRAPHY.md   verified sources for every idea implemented
-tests/              96 tests
+tests/              114 tests
 ```
 
 ## Exploring the data methods
 
-`Notebooks/` holds four executed notebooks that call the repo's own curation
-and tokenization code and chart what each step does to the data:
+`Notebooks/` holds nine executed notebooks that call the repo's own code and
+chart what each part does. Each ends with a plain-language summary of what it
+found and what it proposes.
 
 | notebook | covers |
 |---|---|
@@ -203,14 +204,30 @@ and tokenization code and chart what each step does to the data:
 | `02_curation_qc_normalization_hvg` | QC thresholds, raw-count guard, CP10K and `log1p`, gene selection flavors, vocabulary alignment |
 | `03_splitting_and_leakage` | splitters, leakage audit, what a random split buys, fit-on-train, donor-level uncertainty |
 | `04_tokenization` | the three tokenizers, bin occupancy and chance level, truncation, depth robustness, sweeps, masking |
+| `05_model_architecture` | registry, data contract, parameter budget, order and padding invariance, compute cost, untrained-model control |
+| `06_pretraining_dynamics` | loss against no-learning references, the embedding during training, masking ratio, seed variability |
+| `07_design_ablations` | tokenizer, attention, count likelihood and labels, each against its own untrained version |
+| `08_batch_correction_tradeoff` | the adversarial head versus per-batch centering, confounded composition, unseen batches |
+| `09_evaluation_harness` | metric validation, gameability, the full report on test donors, probe sensitivity, label efficiency |
 
 ```bash
 pip install jupyterlab matplotlib
 jupyter lab Notebooks/
 ```
 
-Each notebook has a `DATA_PATH` switch at the top: `None` uses the simulator,
-a path to an `.h5ad` runs the same analysis on real data.
+Notebooks 01–04 have a `DATA_PATH` switch at the top: `None` uses the
+simulator, a path to an `.h5ad` runs the same analysis on real data.
+Notebooks 05–09 train small models on the simulator and run in under three
+minutes each on a laptop CPU.
+
+**What they found, in one paragraph.** On the simulated data, masked-value
+pretraining did not improve the cell embedding: a pretrained model beat the
+same architecture untrained by +0.016 probe F1 (donor-level interval −0.005 to
++0.028) and trailed PCA by 0.31. Training taught the model sequencing depth
+instead. The adversarial batch head fooled its own discriminator without
+removing batch information. Per-batch centering removed it, including from a
+batch never seen in training. These are small models on simulated data; the
+notebooks show how to measure, not what a large model achieves.
 
 ## Extending it
 
@@ -237,12 +254,29 @@ backbone: {name: mamba, d_model: 512, n_layers: 12}
 loudly with suggestions; a component registered against the wrong base class
 is rejected at import.
 
+## Defects found by the notebooks (fixed)
+
+| Defect | Effect before the fix | Found in |
+| --- | --- | --- |
+| Evaluation embedded cells through the training loader | 15% of every cell's values were hidden when its embedding was scored | 06 |
+| Adversarial head read target `batch`; the data module supplies `batch_id` | The head trained nothing whenever enabled, silently | 08 |
+| Label heads returned NaN for a batch of unseen labels | Validation loss NaN; best-checkpoint selection broken | 08 |
+| Label heads normalized each cell across its own features | Cell-type head could barely learn (train accuracy 0.26 vs 0.65 fixed) | 08 |
+| Count-likelihood head scored visible tokens | Largely a copy-the-input task | 07 |
+| Report intervals resampled cells | Uncertainty understated; now donor-level, with a paired test | 03, 09 |
+
+Training now also stops after the first epoch if any head never received its
+targets, and every evaluation report includes the same architecture untrained.
+
 ## Known gaps
 
 - `configs/execution/fsdp_cluster.yaml` is a placeholder. The training loop
   marks the two call sites a Fabric/FSDP wrapper replaces, but multi-node has
   not been run.
 - The real-data sources are unvalidated against live services (see above).
+- The adversarial batch head does not remove batch information (Notebook 08).
+  It is off by default; making it work is untested.
+- No length-bucketed batching yet; mixed-length batches can be ~45% padding.
 - `graph_connectivity` saturates at 1.0 on small well-separated test sets;
   it discriminates only at realistic scale.
 - No trajectory or cell-cycle conservation metrics yet; scIB has both.

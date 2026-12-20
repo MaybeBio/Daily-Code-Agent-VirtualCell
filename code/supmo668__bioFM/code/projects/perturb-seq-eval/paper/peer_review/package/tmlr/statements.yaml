@@ -1,0 +1,120 @@
+# R4 statements for the TMLR submission (C4 of workstreams/perturb-seq-peer-review/AND.md, rule T4.1; CONA-200).
+# Every statement here is made in the author's name. `author_confirmation` says where each one stands:
+# - confirmed: the author gave or confirmed it on a card on CONA-146; `confirmed_by` names the card and its date.
+#   competing_interests, funding and broader_impact come from the author's answers on card cf7ef6a7 (2026-12-18);
+#   language_model_assistance was confirmed as written on card a956ccd6 (2026-12-18) (CONA-217).
+# - awaiting: a DRAFT the agent (or the CTO) wrote from the repository; the author confirms it on the submission card.
+# T4.1 requires the first five keys; funding, licence, authorship, human subjects and parallel submission are asked
+# for by TMLR's author guide or editorial policies, or are statements in the author's name, and are kept here for the
+# same confirmation. broader_impact records that no statement is added to the manuscript.
+# Nothing in this file goes into the anonymised PDF or its supplementary material.
+# `form_text` is the text the author enters in the submission form's field for that statement (competing_interests:
+# Competing Interests; human_subjects: Human Subjects Reporting), as the author's kit on
+# CONA-146 (document tmlr-submission, revised 2026-12-19) gives it; both fields take "N/A" and are read by the
+# editors and the authors only (form_guide.md). The form has no field for funding, broader_impact or
+# no_parallel_submission: they are recorded here, not entered.
+data_and_code_availability:
+  text: >-
+    The code, the run files and the pre-registration are in the anonymised supplementary material, a ZIP file of
+    9.1 MB (within TMLR's 100 MB limit), under the Apache-2.0 licence. The named repository is not linked from the
+    submission (review finding F42). The ZIP leaves out the third-party Perturb-seq data (Adamson et al. 2016),
+    which its scripts download from the public source; the manuscript sources, which the submitted PDF replaces;
+    and the project's internal notes, its release and archive-deposit records and its peer-review tooling, which
+    name the author or the archive DOIs. In the files it ships, the repository's commit hashes, its name and local
+    paths are replaced by neutral names, as the anonymised paper withholds its commit hashes.
+  author_confirmation: awaiting
+  note: >-
+    Built by scripts/paper/build_supplement.py and checked by check.py supplement (T4.6); supplementary.yaml
+    records its sha256, size, the command and each file left out with the reason.
+  source: paper.tex Code and data paragraph (\ifanon branch); TMLR author guide (supplementary material); supplementary.yaml
+prior_versions:
+  text: >-
+    Versions of this manuscript are archived on Zenodo (concept DOI 10.5281/zenodo.19716140; version 0.6.3 is
+    10.5281/zenodo.24519260) and on Figshare (10.6084/m9.figshare.32086920). They are preprint-style archive
+    records, not publications in proceedings or at a peer-reviewed venue. They are not linked from the anonymised
+    submission, as TMLR's author guide requires for a version that carries the author's name. Version 0.6.4 is
+    archived after the submission (archive_timing: after, venues.yaml).
+  author_confirmation: awaiting
+  source: CITATION.cff; AND.md CR8; venues.yaml archive_timing; TMLR editorial policies (dual submission)
+preregistration:
+  text: >-
+    The hypotheses, criteria and estimator were pre-registered in paper/PREREGISTRATION.md, locked before any
+    v0.6.0 data existed; every later amendment is listed in the manuscript's table of amendments. In the anonymised
+    submission the pre-registration is in the supplementary material.
+  author_confirmation: awaiting
+  source: paper/PREREGISTRATION.md (header); paper.tex table of amendments
+language_model_assistance:
+  text: >-
+    As the manuscript's first-page footnote states: "Language-model agents (Anthropic Claude models, run through
+    the Claude Code harness) wrote and revised most of the code and of the text of this manuscript under the
+    author's direction, ran internal reviews of both, and coordinated the work. The hypotheses, criteria and
+    amendments were decided by the author, who is responsible for the ideas, claims and results."
+  author_confirmation: confirmed
+  confirmed_by: card a956ccd6 on CONA-146, 2026-12-18 (the author confirmed the footnote as written)
+  note: >-
+    The author confirmed the footnote unchanged, its second sentence (the author's responsibility) included, which
+    the Reviewer had left for the author on CONA-192. It names no author in the anonymised build. The LaTeX comment
+    above the footnote in paper.tex still reads "AWAITS THE AUTHOR'S CONFIRMATION"; it is not in the PDF, and
+    paper.tex was left unchanged in CONA-217 (the manuscript and its recorded hashes stay as built), so the comment
+    is updated with the next change to paper.tex.
+  source: paper.tex F43 footnote; TMLR FAQ (first-page footnote) and editorial policies (LLM use)
+competing_interests:
+  text: The author declares no competing interests.
+  form_text: N/A. The author declares no competing interests.
+  author_confirmation: confirmed
+  confirmed_by: card cf7ef6a7 on CONA-146, 2026-12-18 (answer "None")
+  source: the author's answer; TMLR author guide (competing interests)
+funding:
+  text: This work received no external funding.
+  author_confirmation: confirmed
+  confirmed_by: card cf7ef6a7 on CONA-146, 2026-12-18 (answer "No external funding")
+  source: the author's answer; TMLR author guide (funding)
+broader_impact:
+  text: >-
+    Not needed: no Broader Impact Statement is added to the manuscript. TMLR requires one only for work that carries
+    a significant risk of harm, and the author judged that this work does not.
+  author_confirmation: confirmed
+  confirmed_by: card cf7ef6a7 on CONA-146, 2026-12-18 (answer "Not needed", the author's judgement)
+  source: the author's answer; TMLR author guide and editorial policies (Broader Impact Statement)
+no_parallel_submission:
+  text: >-
+    This manuscript is an original contribution. It is not under review at, and has not been published in, any
+    other archival peer-reviewed venue. Earlier versions are archived on Zenodo and on Figshare; these are archive
+    records without peer review.
+  author_confirmation: awaiting
+  decided_by: >-
+    the CTO, on the author's delegation (card cf7ef6a7 on CONA-146, 2026-12-18: "decide about this . the only site
+    published is Zenodo (you have all the context)")
+  note: >-
+    Basis: agents submitted the paper nowhere; the author names no venue; venues.yaml records TMLR as the one chosen
+    venue and no parallel venue; TMLR's editorial policies allow overlap with a version on a preprint server. The
+    author named Zenodo only; the repository also records the Figshare record 10.6084/m9.figshare.32086920
+    (citations.yaml, prior_versions above), whose DOI resolved on 2026-12-18, so Figshare stays in the text. The
+    CTO shows the difference to the author, who confirms this statement on the submission card.
+  source: venues.yaml chosen venue; citations.yaml; TMLR editorial policies (dual submissions and originality)
+human_subjects:
+  text: >-
+    The work involves no human subjects. Its data are public Perturb-seq screens of the K562 cell line (Adamson et
+    al. 2016; Norman et al. 2019), downloaded from their public source; no human participant was recruited or
+    studied, so no IRB review applied.
+  form_text: >-
+    N/A. The work involves no human subjects. Its data are public Perturb-seq screens of the K562 cell line (Adamson
+    et al. 2016; Norman et al. 2019).
+  author_confirmation: awaiting
+  note: >-
+    Drafted from the repository (paper.tex data and scope paragraphs; the supplementary ZIP's download scripts).
+    TMLR's author guide asks the authors to provide human-subjects (IRB) information, so it is the author's word;
+    card cf7ef6a7 did not ask it, and the author confirms it on the submission card.
+  source: paper.tex (K562 Perturb-seq screens); TMLR author guide (human subjects reporting, IRB)
+licence:
+  text: >-
+    The submission is licensed under CC BY 4.0 from submission to final publication, as TMLR states for all
+    submissions; the author keeps the copyright. The code is under the Apache-2.0 licence.
+  author_confirmation: awaiting
+  source: TMLR author guide (copyright and licence); CITATION.cff license
+authorship:
+  text: >-
+    The manuscript has one author, the author listed in CITATION.cff; the exact set of authors is entered on
+    OpenReview at submission and cannot change afterwards. Language models are not authors.
+  author_confirmation: awaiting
+  source: CITATION.cff authors; TMLR editorial policies (authorship, LLM use)

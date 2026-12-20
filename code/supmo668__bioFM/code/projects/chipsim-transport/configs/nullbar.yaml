@@ -1,0 +1,24 @@
+# Pre-registered null bar — R5 / A&D D-4.
+#
+# REGISTERED 2026-12-18, BEFORE the first scored trial. The LBM arm is declared
+# to beat the fallback only if the mean held-out improvement exceeds
+# sd_multiple x the pooled across-seed SD, with the right sign. A delta inside
+# that band is a NULL, which R6 makes an accepted, publishable outcome.
+#
+# registered_sha256 is the sha256 of the substantive content below (see
+# eval/nullbar.content_hash). load_null_bar REFUSES a bar whose content no
+# longer matches its stamp: moving the bar after registration is an error, not
+# a judgement call, and re-stamping is a visible act in the diff.
+#
+# Why the seed spread is the yardstick: a delta smaller than the run-to-run
+# noise of the measurement is not evidence of anything, however large it looks
+# in absolute terms.
+
+sd_multiple: 2.0
+
+metrics:
+  rmse: lower_is_better
+  spearman: higher_is_better
+  roc_auc: higher_is_better
+
+registered_sha256: "2e0f59e33655061b54169e7fc35a4c1f0fe3ec6a9cf1e50429a841adac3414c2"

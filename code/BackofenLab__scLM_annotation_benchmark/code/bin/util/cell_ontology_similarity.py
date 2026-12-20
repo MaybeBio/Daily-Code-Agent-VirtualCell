@@ -13,9 +13,7 @@ is_a hierarchy below 'cell' (CL:0000000):
   mismatch 0, averaged over cell types. Hou & Ji judge a partial match by hand-assigned broad cell
   types; here it is a coarser type (an ancestor, at any distance) or a finer one (a descendant).
   A broad ancestor (BROAD_TERMS_BELOW) such as "neuron" earns nothing, and neither does "cell" or
-  a sibling type, which is a wrong label rather than an imprecise one. Counting is_a steps instead
-  would follow how unevenly the ontology is subdivided: "neuron" is the direct parent of a
-  glutamatergic neuron, while "T cell" lies three steps above a naive CD4-positive T cell.
+  a sibling type.
 
 A prediction that does not resolve to a term of the hierarchy scores 0 on all three, because it is
 a wrong answer, not a missing one.
@@ -38,17 +36,15 @@ import pronto
 
 from .label_normalization import label_key
 
-# Pinned Cell Ontology release (stated in Methods). The local file name carries the release
-# date, so a cache holding any other version is never mistaken for this one.
+# Pinned Cell Ontology release, used as the cached file name.
 CL_RELEASE = "2026-06-08"
 CL_URL = f"https://purl.obolibrary.org/obo/cl/releases/{CL_RELEASE}/cl-basic.obo"
 CL_FILE = f"cl-basic_{CL_RELEASE}.obo"
 CL_ROOT = "CL:0000000"  # 'cell'
 # CL tags species-specific versions of a general term, e.g. "microglial cell (Mmus)".
 SPECIES_TAG = re.compile(r" \((?:Mmus|Homo sapiens)\)$|, (?:human|mouse)$")
-# A coarser answer is broad when more than this many terms sit at or below it: neuron (829),
-# epithelial cell (713), leukocyte (573), lymphocyte (348), myeloid cell (260), but not T cell
-# (172). The cut treats the two lineage-level immune classes alike.
+# A coarser answer is broad when more than this many terms sit at or below it, e.g. neuron or
+# leukocyte, but not T cell.
 BROAD_TERMS_BELOW = 250
 # Agreement score of each answer type of ``CellTaxonomy.lineage``.
 AGREEMENT = {"exact": 1.0, "coarser": 0.5, "finer": 0.5, "broad": 0.0, "other": 0.0, "none": 0.0}
@@ -81,9 +77,7 @@ def _cl_terms(ont: pronto.Ontology):
 def species_neutral(term: pronto.Term) -> pronto.Term:
     """The general term for a species-tagged one ("X (Mmus)" -> "X"), else the term itself.
 
-    Each dataset holds one species, so the tag carries no information there, and without this an
-    answer naming the general type would count as wrong. Only a species tag whose general term is
-    a direct parent of the same name is dropped; tissue or marker qualifiers are never touched.
+    Only a species tag whose general term is a direct parent of the same name is dropped.
     """
     general = SPECIES_TAG.sub("", term.name or "")
     if general != term.name:

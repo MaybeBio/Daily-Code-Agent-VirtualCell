@@ -1,7 +1,6 @@
 name: sctype
 # Bioconductor 3.20 with R 4.4, the oldest release with builds of all packages for linux-64 and
-# osx-arm64 (Bioconductor 3.18 with R 4.3 has no osx-arm64 builds of scran and scater). Build
-# strings and system libraries are left to conda.
+# osx-arm64.
 channels:
   - conda-forge
   - bioconda

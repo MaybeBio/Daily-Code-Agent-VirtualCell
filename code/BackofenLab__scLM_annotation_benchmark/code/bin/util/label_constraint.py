@@ -1,7 +1,8 @@
-"""Restrict a method's labels to a list of expected cell types: the constrained mode of a method
+"""Restrict a method's labels to a list of candidate cell types: the constrained mode of a method
 whose labels come from a fixed vocabulary (a reference, a marker database, a trained classifier).
 
-The list holds the dataset's true cell types as raw labels. A label counts for a listed type when
+The list holds the dataset's true cell types as raw labels, or in annotation mode the dataset's
+own candidate list (CANDIDATE_LIST_FILE). A label counts for a listed type when
 its Cell Ontology term is that type or lies below it, and is then answered as the listed type's raw
 name: the nearest one if several lie above (fewest is_a steps, ties by term id). A coarser label
 never counts, since that would stretch a broad answer down to a specific type, and a label without
@@ -12,11 +13,10 @@ a term counts for nothing.
 vocabulary and runs before the methods. A method keeps the labels the table contains
 (``constrain``, mirrored for the R wrappers in ``label_constraint.R``) and warns about the listed
 types none of them reaches.
-
-Only pandas is imported at module level, so every method's environment can use ``constrain``.
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -57,10 +57,14 @@ def write(table, path):
 
 def constrain(labels, path, method, truth):
     """``{label: listed name}`` for the method's labels that the table at ``path`` contains. Warns
-    on stderr about the listed types (``truth``) that none of them reaches."""
+    on stderr about the listed types that none of them reaches: the names in CANDIDATE_LIST_FILE
+    if it is set, else ``truth``."""
     table = pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False)
     lookup = dict(zip(table["label"], table["listed"]))
     kept = {label: lookup[label_key(label)] for label in labels if label_key(label) in lookup}
+    if os.environ.get("CANDIDATE_LIST_FILE"):
+        truth = [n.strip() for n in Path(os.environ["CANDIDATE_LIST_FILE"]).read_text().splitlines()
+                 if n.strip()]
     missing = sorted(set(truth) - set(kept.values()))
     if missing:
         print(f"WARNING {method} ({Path(path).name}): {len(missing)} of {len(set(truth))} listed "

@@ -1,0 +1,99 @@
+/* The finish: gilding, ornament and choreography layered over the theatre. */
+:root {
+  --ink: #0a050d;
+  --hair: rgba(226, 192, 126, 0.16);
+  --foil: linear-gradient(100deg, #b48c4e 0%, #fff0c4 28%, #c9a262 50%, #ffe9b4 74%, #a98247 100%);
+}
+body { text-rendering: optimizeLegibility; font-kerning: normal; }
+.vignette { background: radial-gradient(118% 96% at 50% 44%, transparent 48%, rgba(5, 2, 7, 0.94)); }
+
+/* header: double gold rule with a centred lozenge */
+.top { border-bottom-color: rgba(226, 192, 126, 0.42); box-shadow: 0 4px 0 -3px var(--hair), 0 18px 40px -24px #000; }
+.top::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 7px; height: 7px; margin-left: -4px; rotate: 45deg; background: var(--ink); border: 1px solid #cda86a; z-index: 1; }
+.brand { letter-spacing: 0.005em; }
+.brand svg { transition: rotate 0.9s var(--out); }
+.brand:hover svg { rotate: 120deg; }
+nav > a { letter-spacing: 0.03em; }
+
+/* headlines in gold leaf */
+h1 em .w > span, h2 em .w > span, h2 em, h1 em { background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h1, h2 { text-wrap: balance; font-optical-sizing: auto; }
+h1 em, h2 em { padding-right: 0.04em; }
+/* room for italic descenders and overshoot inside the rising-word masks */
+.w { padding: 0 0.1em 0.3em; margin: 0 -0.1em -0.3em; }
+.w > span { padding: 0 0.04em 0.14em; margin-bottom: -0.14em; translate: 0 130%; }
+.on .w > span { translate: 0 0; }
+.lead, .fact { text-wrap: pretty; hanging-punctuation: first; }
+
+/* cards: inner hairline frame and four gilt corners */
+.card:not(:where(.hero .card)) {
+  --c: #e8cb8e;
+  background:
+    linear-gradient(var(--c), var(--c)) 7px 7px / 18px 1px, linear-gradient(var(--c), var(--c)) 7px 7px / 1px 18px,
+    linear-gradient(var(--c), var(--c)) calc(100% - 7px) 7px / 18px 1px, linear-gradient(var(--c), var(--c)) calc(100% - 7px) 7px / 1px 18px,
+    linear-gradient(var(--c), var(--c)) 7px calc(100% - 7px) / 18px 1px, linear-gradient(var(--c), var(--c)) 7px calc(100% - 7px) / 1px 18px,
+    linear-gradient(var(--c), var(--c)) calc(100% - 7px) calc(100% - 7px) / 18px 1px, linear-gradient(var(--c), var(--c)) calc(100% - 7px) calc(100% - 7px) / 1px 18px,
+    radial-gradient(280px circle at var(--mx, 50%) var(--my, -30%), rgba(243, 220, 166, 0.13), transparent 70%),
+    linear-gradient(158deg, rgba(44, 24, 44, 0.8), rgba(9, 4, 12, 0.92));
+  background-repeat: no-repeat;
+}
+.meta { padding-bottom: 14px; border-bottom: 1px solid var(--hair); letter-spacing: 0.02em; }
+.meta span:last-child { font-family: var(--display); letter-spacing: 0.16em; font-variant-numeric: lining-nums; }
+
+/* divider: rule, lozenge, rule */
+.lead::before { width: 64px; background: linear-gradient(90deg, transparent, #cda86a); }
+.lead::after { content: ''; position: absolute; top: -3px; left: 70px; width: 5px; height: 5px; rotate: 45deg; border: 1px solid #e8cb8e; box-shadow: 14px -14px 0 -2px transparent; }
+
+/* each card settles line by line */
+.card > :is(.meta, .lead, .cta, .chips, .fact, .small, .slide) { opacity: 0; translate: 0 14px; transition: opacity 0.8s var(--out), translate 1s var(--out); }
+.on .card > :is(.meta, .lead, .cta, .chips, .fact, .small, .slide) { opacity: 1; translate: 0 0; }
+.on .card > .lead { transition-delay: 0.16s; }
+.on .card > :is(.chips, .cta) { transition-delay: 0.26s; }
+.on .card > :is(.fact, .small, .slide) { transition-delay: 0.34s; }
+
+/* buttons */
+.cta .btn { gap: 14px; letter-spacing: 0.02em; }
+.cta .btn::after { content: '\2192'; transition: translate 0.45s var(--out); }
+.cta .btn:hover::after { translate: 5px 0; }
+.cta .btn:not(.solid) { border-color: rgba(226, 192, 126, 0.55); background: rgba(10, 5, 13, 0.55); box-shadow: inset 0 0 0 3px rgba(10, 5, 13, 0.6), inset 0 0 0 4px var(--hair); }
+.cta .btn.solid { box-shadow: inset 0 0 0 3px rgba(255, 244, 210, 0.3), inset 0 0 0 4px rgba(74, 50, 18, 0.45), 0 18px 40px -18px rgba(236, 210, 154, 0.7); }
+.chips button { letter-spacing: 0.01em; box-shadow: inset 0 1px 0 rgba(255, 238, 194, 0.08); }
+
+/* labels and rail */
+.pin span { border-color: rgba(226, 192, 126, 0.55); box-shadow: inset 0 0 0 2px rgba(10, 5, 13, 0.7), 0 10px 24px -12px #000; letter-spacing: 0.02em; }
+.rail { right: 22px; }
+.rail a { color: rgba(226, 192, 126, 0.26); }
+.rail li:nth-child(5n + 1) a::after { width: 16px; }
+.rail li.on a::after { width: 30px; }
+.dock { border-color: rgba(226, 192, 126, 0.45); box-shadow: inset 0 0 0 3px rgba(10, 5, 13, 0.55), inset 0 0 0 4px var(--hair), 0 20px 40px -20px #000; }
+.ghost { -webkit-text-stroke-color: rgba(226, 192, 126, 0.22); }
+
+/* workbench and footer */
+.benchHead { text-align: center; align-items: center; }
+.benchHead::after { content: ''; width: min(320px, 60%); height: 9px; margin-top: 34px;
+  background: conic-gradient(from 45deg, #cda86a 0 0) center / 5px 5px no-repeat,
+    linear-gradient(90deg, transparent, #cda86a 44%, transparent 44% 56%, #cda86a 56%, transparent) center / 100% 1px no-repeat; }
+.bench .btn { letter-spacing: 0.02em; }
+.intake { text-align: center; }
+.drop { align-items: center; }
+.history li { justify-content: center; }
+.group h3 { padding-bottom: 8px; border-bottom: 1px solid var(--hair); }
+.bar i { height: 5px; }
+.bar i::after { background: linear-gradient(90deg, #7d5f31, #e8cb8e); }
+footer { align-items: center; text-align: center; }
+
+@media (max-width: 860px) {
+  .top::after { display: none; }
+  .hero .stick { padding-bottom: 28px; }
+  .hero .card { max-height: none; overflow: visible; }
+  .hero .card::before { content: ''; position: absolute; z-index: -1; inset: -70px -12px -28px; background: linear-gradient(transparent, rgba(10, 5, 13, 0.9) 24%, #0a050d 62%); }
+  .hero .meta { border: 0; margin-bottom: 4px; }
+  .hero .meta span:last-child { display: none; }
+  .hero .cta { flex-direction: column; margin-top: 20px; gap: 10px; }
+  .card { max-height: 56svh; }
+  .chips { flex-wrap: wrap; overflow: visible; gap: 7px; }
+  .chips button { padding: 0 12px; gap: 8px; font-size: 0.82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card > * { transition: none !important; }
+}

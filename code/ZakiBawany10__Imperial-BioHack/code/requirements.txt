@@ -1,0 +1,10 @@
+pandas
+numpy
+scipy
+requests
+pyarrow
+scanpy
+anndata
+gseapy
+openpyxl
+tabulate

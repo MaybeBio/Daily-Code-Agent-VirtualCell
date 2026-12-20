@@ -2,7 +2,8 @@
 
 CellWhisperer embeds each cell's transcriptome and every candidate label, and each cell gets the
 label with the highest similarity. The candidates are the labels in obs[--annotation_key], or a
-dataset's own list in EXPECTED_TYPES_FILE. The script also prints exact-match accuracy and per-label ROC AUC for the log.
+dataset's own list in CANDIDATE_LIST_FILE. The script also prints exact-match accuracy and
+per-label ROC AUC for the log.
 
 Input: preprocessed h5ad with raw counts in layers["counts"] and human Ensembl IDs in
 var["ensembl_id"]. Output: CSV with cell_id, true_labels and predicted_labels. The checkpoint
@@ -89,18 +90,17 @@ if annotation_key not in adata.obs.columns:
     print(f"Available columns: {list(adata.obs.columns)}")
     sys.exit(1)
 
-def expected_types(found):
-    """The expected cell types: the names in EXPECTED_TYPES_FILE, one per line, if it is set (a
+def candidate_list(found):
+    """The candidate list: the names in CANDIDATE_LIST_FILE, one per line, if it is set (a
     dataset's own list in annotation mode), else the cell types found in the labels."""
-    path = os.environ.get("EXPECTED_TYPES_FILE")
+    path = os.environ.get("CANDIDATE_LIST_FILE")
     if not path:
         return found
     with open(path, encoding="utf-8") as fh:
         return list(dict.fromkeys(line.strip() for line in fh if line.strip()))
 
 
-# Candidates: the dataset's own labels, or its own list (expected_types)
-cell_type_labels = expected_types(adata.obs[annotation_key].unique().tolist())
+cell_type_labels = candidate_list(adata.obs[annotation_key].unique().tolist())
 print(f"Computing similarity scores to {len(cell_type_labels)} cell type labels...")
 
 # Softmax-normalized similarities, shape [n_cell_types, n_cells]

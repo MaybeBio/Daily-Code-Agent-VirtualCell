@@ -95,3 +95,7 @@ def test_leakage_guard_is_on_by_default():
 def test_default_split_is_donor_held_out_not_random():
     cfg = _compose()
     assert cfg["data"]["splitter"]["name"] == "donor_held_out"
+
+
+def test_untrained_control_is_on_by_default():
+    assert _compose()["eval"]["untrained_control"] is True

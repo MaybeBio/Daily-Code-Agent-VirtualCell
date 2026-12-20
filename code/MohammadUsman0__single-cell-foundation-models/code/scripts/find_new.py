@@ -4,10 +4,11 @@
     python scripts/find_new.py                 # last 8 days -> reports/candidates.md
     python scripts/find_new.py --days 30       # a longer window
     python scripts/find_new.py --min-score 4   # stricter
+    python scripts/find_new.py --seen old.md   # skip papers already listed in earlier reports
 
 Searches three free, keyless sources for the date window:
   bioRxiv / medRxiv   every preprint posted (relevant subject areas), via api.biorxiv.org
-  arXiv               q-bio and cs.LG papers matching single-cell / virtual-cell terms
+  arXiv               papers in any category matching single-cell / virtual-cell terms
   Europe PMC          journal articles matching the same terms (preprints come from bioRxiv)
 
 Each paper is scored on its title and abstract (single-cell context + model, benchmark or
@@ -38,12 +39,16 @@ TOPICS = [
     (r"virtual cells?\b|world model[^.]{0,80}cell|cell[^.]{0,80}world model|digital twin", 3, "virtual cell"),
     (r"perturbation (?:response|effect|prediction|model)|predict\w* (?:\w+ ){0,3}(?:responses?|effects?) (?:to|of) (?:\w+ ){0,2}perturbation", 2, "perturbation"),
     (r"interpretab|sparse autoencoder|mechanistic interpretability|probing (?:classifier|analysis)|feature attribution", 2, "interpretability"),
-    (r"large language model|\bllm\b|\bagent(?:s|ic)?\b", 2, "LLM / agent"),
+    (r"large language model|\bllms?\b|" + r"(?:ai|llm|autonomous|multi-?agent|research|scientist) agents?\b|\bagentic\b", 2, "LLM / agent"),
     (r"benchmark|systematic evaluation|we evaluate", 2, "benchmark"),
     (r"pre-?train|transformer|self-supervised|diffusion model|flow matching", 1, "deep model"),
     (r"we (?:present|introduce|propose|develop)", 1, "new method"),
 ]
 CORE = {"foundation model", "virtual cell", "perturbation", "interpretability", "LLM / agent"}
+# Titles that are never papers in their own right (conference abstract books, notices).
+NOT_A_PAPER = re.compile(r"abstract supplement|^abstracts?\b|conference abstracts|proceedings of|poster session|"
+                         r"^(?:erratum|corrigendum|correction|retraction)\b|meeting report", re.I)
+AGENT = re.compile(r"(?:ai|llm|autonomous|multi-?agent|research|scientist) agents?\b|\bagentic\b|ai scientist", re.I)
 GITHUB = re.compile(r"https?://(?:www\.)?(?:github\.com|huggingface\.co)/[\w.-]+/[\w.-]+", re.I)
 
 
@@ -66,7 +71,7 @@ def suggested_type(title, text):
         return "interpretability"
     if re.search(r"opportunities|challenges", t):
         return "survey / perspective"
-    if re.search(r"\bagent(?:s|ic)?\b", text, re.I):
+    if AGENT.search(text):
         return "agent"
     if re.search(r"atlas|dataset|resource|compendium|catalog", t):
         return "dataset"
@@ -98,8 +103,10 @@ def from_biorxiv(http, server, start, end):
 
 
 def from_arxiv(http, start):
-    q = ("(cat:q-bio.GN OR cat:q-bio.QM OR cat:q-bio.CB OR cat:q-bio.MN OR cat:cs.LG) AND "
-         '(abs:"single-cell" OR abs:"single cell" OR abs:"virtual cell" OR abs:"perturb-seq" OR abs:"spatial transcriptomics")')
+    # No category filter: relevant papers are also filed under cs.CV, cs.AI, stat.ML, physics.bio-ph and
+    # others, and every paper is scored on its text anyway.
+    q = ('abs:"single cell" OR abs:scRNA OR abs:"virtual cell" OR abs:"perturb seq" OR '
+         'abs:"spatial transcriptomics" OR abs:"spatial omics"')
     out = []
     for offset in range(0, 600, 200):
         st, text = http.fetch("https://export.arxiv.org/api/query", kind="text", params={
@@ -197,7 +204,15 @@ def main():
     ap.add_argument("--days", type=int, default=8, help="window length in days, ending today (default 8)")
     ap.add_argument("--min-score", type=int, default=3, help="minimum relevance score (default 3)")
     ap.add_argument("--out", default=OUT, help="markdown report path")
+    ap.add_argument("--seen", help="text file (e.g. earlier candidates issues); papers whose DOI or arXiv id "
+                                   "appears in it are not listed again")
     args = ap.parse_args()
+    already = set()
+    if args.seen and os.path.exists(args.seen):
+        text = open(args.seen, encoding="utf-8").read()
+        # DOIs here sit inside markdown links, so drop the link's closing bracket.
+        already = {clean_doi(m.rstrip(")]|,")) for m in DOI_RE.findall(text)}
+        already |= set(re.findall(r"arxiv\.org/abs/(\d{4}\.\d{4,5})", text))
 
     end = datetime.date.today()
     start = (end - datetime.timedelta(days=args.days)).isoformat()
@@ -214,13 +229,17 @@ def main():
         papers += got
         print(f"  {name}: {len(got)} papers")
 
-    idx, seen, rows = known_index(), set(), []
+    idx, seen, rows, skipped = known_index(), set(), [], 0
     for p in papers:
         text = f"{p['title']} {p['abstract']}"
-        key = p.get("doi") or p.get("arxiv") or norm_title(p["title"])
-        if key in seen or not CONTEXT.search(text):
+        # The same paper can come from several sources (bioRxiv + arXiv, or a journal + its preprint).
+        keys = {k for k in (p.get("doi"), p.get("arxiv"), norm_title(p["title"])) if k}
+        if keys & seen or NOT_A_PAPER.search(p["title"]) or not CONTEXT.search(text):
             continue
-        seen.add(key)
+        seen |= keys
+        if keys & already:
+            skipped += 1
+            continue
         pts, why = score(text)
         if pts < args.min_score or in_catalogue(p, idx):
             continue
@@ -228,7 +247,8 @@ def main():
                      "code": sorted({c.rstrip(".)") for c in GITHUB.findall(p["abstract"])})})
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     write_report(rows, start, end, counts, args.out)
-    print(f"{len(rows)} candidates -> {os.path.relpath(args.out, ROOT)}")
+    print(f"{len(rows)} candidates -> {os.path.relpath(args.out, ROOT)}"
+          + (f" ({skipped} already listed in earlier issues)" if skipped else ""))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,153 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb,graphicx,url,textcomp}
+\usepackage{booktabs}
+\usepackage{longtable}
+\graphicspath{{figs/}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\begin{document}
+\title{Supplementary Material for ``Lightweight Classical Models Remain Competitive With Single-Cell Foundation Models for Fine-Grained Dermal Fibroblast Annotation''}
+\author{Yan Qu, Xinyao Chen, Yuyang Du, Jiapeng Li, and Sai Luo\\ Department of Plastic and Reconstructive Surgery, The First Affiliated Hospital of Harbin Medical University, Harbin 150001, China}
+\maketitle
+
+\section*{Supplementary Figures}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig2_heatmap.pdf}
+\caption{Per-subtype OOF F1 heatmap across all 13 GSE163973 fibroblast clusters and six local methods. Top bar distinguishes the 8 clusters annotated by Deng et al. (blue) from 5 author-excluded minor clusters (gray). Black boxes highlight keloid-enriched mesenchymal cluster c3 (sC4) and RGS5+NOTCH3+TAGLN+ cluster c10 (sC11).}
+\label{fig:heatmap}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{supp_fig_2d_all5_models.pdf}
+\caption{Donor-by-cell-budget grid for all five frozen foundation-model configurations in GSE195452 (3 seeds $\times$ 5 folds = 15 paired folds per setting). (A)--(E) Mean difference in pooled OOF macro-F1 (frozen FM $-$ PCA50+LR) across training donors $n\in\{6,15,40,100\}$ and cells per class per donor $k\in\{8,32,128,\mathrm{all}\}$. Asterisks mark within-model Holm-adjusted paired Wilcoxon $p<0.05$ across each model's 16 settings. Under global 80-test Holm adjustment across all five models, only the two extreme-scarcity cells at $(n=6, k=8)$ for TF-Sapiens and Geneformer V2 remain positive and significant; TF-Sapiens at $(n=6, k=32)$ is $p_{\mathrm{Holm,80}}=0.0623$.}
+\label{fig:supp_grid}
+\end{figure*}
+\clearpage
+
+\section*{Supplementary Tables}
+\begin{table}[!t]
+\centering
+\footnotesize
+\caption{BALANCED ACCURACY AND ADJACENT-SUBTYPE ERROR ROUTING ACROSS ALL 11 METHODS (MAIN COHORT, GSE163973, 8 SUBTYPES)}
+\label{tab:s1}
+\begin{tabular}{lcc}
+\hline
+Method & Balanced accuracy & c3 errors to c0 (\% of all c3) \\
+\hline
+scVI + LR & 0.7953 & 4.2 \\
+PCA50 + LR & 0.7904 & 3.3 \\
+Geneformer V2-FT & 0.7644 & 8.9 \\
+HVG2000 + MLP (256) & 0.7542 & 10.1 \\
+Geneformer V2 (frozen) & 0.7432 & 11.0 \\
+scGPT whole-FT & 0.7398 & 5.8 \\
+TF-Sapiens (frozen) & 0.7375 & n.a. \\
+CellTypist & 0.7268 & 10.4 \\
+scGPT whole (frozen) & 0.6707 & 9.5 \\
+UCE 33L (frozen) & 0.6694 & n.a. \\
+scGPT CP (frozen) & 0.6271 & 9.1 \\
+\hline
+\end{tabular}
+\par\vspace{2pt}\footnotesize Rows are sorted by unified OOF balanced accuracy (matching Table~I of the main text). All five frozen foundation-model BA values use the unified AutoDL linear-probe protocol (\texttt{eval\_paperA\_frozen\_main.py}); c3-to-c0 error routing is marked n.a. for TF-Sapiens and UCE 33L because per-cell OOF predictions were not exported. A 5-donor full refit of Geneformer V2-FT reached BA 0.7644, below PCA50+LR (0.7904) and scVI+LR (0.7953).
+\end{table}
+\clearpage
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\caption{DONOR-LEVEL PAIRED WILCOXON TESTS VERSUS PCA50+LR (GSE195452, $n=141$ DONORS, 8 MODELS WITH CELL-LEVEL OOF)}
+\label{tab:s2}
+\begin{tabular}{llccccc}
+\hline
+Model (vs PCA50+LR) & Metric & Mean paired $\Delta$ (95\% CI) & Wins/141 & $p$ & Holm $p$ & BH $q$ \\
+\hline
+scGPT CP (frozen) & F1 & -0.1080 [-0.1175, -0.0983] & 7/141 & 2.01e-24 & 1.61e-23 & 1.61e-23 \\
+ & BA & -0.0974 [-0.1085, -0.0857] & 10/141 & 4.99e-23 & 3.50e-22 & 2.00e-22 \\
+scGPT whole (frozen) & F1 & -0.0971 [-0.1062, -0.0880] & 7/141 & 9.53e-24 & 6.67e-23 & 3.81e-23 \\
+ & BA & -0.0900 [-0.1000, -0.0799] & 7/141 & 2.53e-23 & 2.02e-22 & 2.00e-22 \\
+CellTypist & F1 & -0.0677 [-0.0785, -0.0572] & 17/141 & 8.53e-21 & 5.12e-20 & 2.27e-20 \\
+ & BA & -0.1028 [-0.1145, -0.0911] & 9/141 & 1.54e-22 & 9.21e-22 & 4.10e-22 \\
+Geneformer V2 (frozen) & F1 & -0.0358 [-0.0450, -0.0265] & 34/141 & 7.81e-12 & 3.90e-11 & 1.56e-11 \\
+ & BA & -0.0532 [-0.0638, -0.0426] & 22/141 & 6.99e-16 & 2.80e-15 & 1.12e-15 \\
+Geneformer V2-FT & F1 & +0.0208 [0.0109, 0.0311] & 94/141 & 1.54e-05 & 6.16e-05 & 2.46e-05 \\
+ & BA & -0.0119 [-0.0229, -0.0005] & 60/141 & 5.29e-02 & 1.59e-01 & 7.06e-02 \\
+scVI+LR & F1 & -0.0073 [-0.0139, -0.0003] & 52/141 & 3.89e-03 & 1.17e-02 & 5.18e-03 \\
+ & BA & -0.0045 [-0.0115, 0.0026] & 57/141 & 9.69e-02 & 1.94e-01 & 1.11e-01 \\
+HVG2000+MLP(256) & F1 & -0.0123 [-0.0208, -0.0039] & 53/141 & 9.04e-03 & 1.81e-02 & 1.03e-02 \\
+ & BA & -0.0636 [-0.0731, -0.0540] & 15/141 & 1.47e-20 & 7.34e-20 & 2.94e-20 \\
+scGPT whole-FT & F1 & +0.0104 [0.0020, 0.0187] & 80/141 & 1.81e-02 & 1.81e-02 & 1.81e-02 \\
+ & BA & -0.0042 [-0.0135, 0.0049] & 62/141 & 2.92e-01 & 2.92e-01 & 2.92e-01 \\
+\hline
+\end{tabular}
+\par\vspace{2pt}\footnotesize Two-sided paired Wilcoxon signed-rank tests versus PCA50+LR using donor-level macro-F1 and BA across 141 independent donors. Mean paired $\Delta$ is the mean of donor-level paired differences; 95\% CI is its donor bootstrap interval. Wins are the number of donors with a positive difference. Raw $p$, Holm--Bonferroni and Benjamini--Hochberg values are the unified table2\_gse195452\_unified.csv values, Holm-adjusted within endpoint across the eight non-reference methods with donor-level tests. TF-Sapiens (frozen) and UCE 33L (frozen) did not export cell-level OOF predictions and have no 141-donor test; their formal comparisons are in Supplementary Fig. S2 and Supplementary Table S5.
+\end{table*}
+\clearpage
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\caption{PRACTICAL MODEL SELECTION GUIDE FOR DERMAL FIBROBLAST ANNOTATION (11-METHOD UNIFIED SCOPE)}
+\label{tab:guide}
+\begin{tabular}{p{2.3cm}p{2.1cm}p{3.2cm}}
+\hline
+Scenario & Recommended & Rationale \\
+\hline
+Coarse cross-lineage annotation & PCA50+LR or CellTypist & Already saturated (above 0.96 OOF macro-F1) in seconds on CPU \\
+Extreme scarcity ($n=6$ donors, $k\le 8$ cells/class/donor) & Frozen TF-Sapiens or Geneformer V2 & Only regime where frozen FMs outperform PCA50+LR significantly ($\Delta$F1 $+0.0598$ and $+0.0335$, global Holm $p<0.05$); avoid fine-tuning (collapses to 0.1920 at $k=2$) \\
+Fine-grained intra-lineage subtyping ($n\ge 15$ donors, CPU or limited compute) & PCA50+LR (all-round) or HVG2000+MLP (macro-F1) & Leads all five frozen FMs (TF-Sapiens, Geneformer V2, scGPT whole/CP, UCE 33L) on both F1 and BA in both cohorts and achieves the highest BA at 141 donors \\
+Fine-grained subtyping with batch-corrected latent space & scVI+LR & Highest 8-subtype BA (0.7953), ties top macro-F1 at 68 MB VRAM \\
+Deploying scFMs at standard cohort sizes ($n\ge 15$) & Supervised fine-tuning at $n\ge 100$ only & Frozen probes trail PCA50+LR across all $n\ge 15$ grid points (TF-Sapiens narrows the gap to $-0.0087$ F1 on GSE195452, UCE 33L and scGPT fall in the lower tier at 0.63--0.66). At $n=6$, FT stays below PCA50+LR \\
+Large multi-donor cohort (100+ donors) & Fine-tune only if macro-F1 is the endpoint & Geneformer V2-FT reaches 0.7747 vs 0.7542 ($+0.0205$ full; $+0.0237$ paired 15-fold at $n=100$) for roughly 2 h GPU, while PCA50+LR retains higher BA (0.8145 vs 0.7865) \\
+Rare sub-states or recall-weighted endpoints & Class-balanced weights, report both F1 and BA & $+0.0131$ BA at the cost of $-0.0091$ macro-F1 against the unweighted MLP \\
+Fine-grained sub-states with CellTypist & Disable majority voting & Voting over-smooths continuous states, $-0.0905$ macro-F1 and $-0.1023$ BA \\
+\hline
+\end{tabular}
+\end{table}
+\clearpage
+
+\onecolumn
+\section*{Supplementary Tables: Unified 2D Grid and Fine-Tuning Corners}
+\input{tables/supp_table_ft_corners_60folds}
+\clearpage
+\input{tables/supp_table_2d_grid_5models}
+\clearpage
+
+\twocolumn
+\section*{Supplementary Methods}
+
+\subsection*{Model Configuration Details}
+Eleven methods spanning four model families were benchmarked on both GSE163973 (8 subtypes, 6-donor LODO) and GSE195452 (10 subtypes, 141-donor 5-fold CV):
+
+\subsubsection*{Classical and Deep Generative Baselines}
+PCA50+LR selected 2,000 highly variable genes (HVGs) per training fold, applied per-cell library-size normalization ($10^{4}$) and log1p transformation in Scanpy, fitted 50-component PCA and StandardScaler on training cells, and trained an L2-regularized LogisticRegression ($C=1.0$, \texttt{max\_iter=2000}, \texttt{class\_weight="balanced"}) from scikit-learn. HVG robustness was verified against Scanpy \texttt{flavor="seurat"} log-normalized HVGs. HVG2000+MLP(256) trained a multilayer perceptron with a single 256-unit ReLU hidden layer on the same per-fold scaled HVGs (scikit-learn \texttt{MLPClassifier}: Adam optimizer with default learning rate $10^{-3}$, L2 penalty $\alpha=10^{-4}$, batch size 200, early stopping on a 10\% internal validation split with patience 10 and a maximum of 400 epochs). Unlike PCA50+LR, scVI+LR, and the fine-tuned scFMs, the MLP was trained with default unweighted cross-entropy loss. CellTypist was retrained per fold on training donors' 2,000 HVGs with majority voting disabled. scVI+LR trained an scArches-compatible variational autoencoder (\texttt{n\_latent=30}) on per-fold 2,000 HVGs using training donors only; test donors were projected unsupervised via \texttt{SCVI.load\_query\_data}, followed by StandardScaler and balanced LR.
+
+\subsubsection*{Zero-Shot Foundation Models (Five Configurations)}
+Five frozen scFM configurations were evaluated under the identical per-fold linear probe (\texttt{StandardScaler} + \texttt{LogisticRegression(C=1.0, max\_iter=2000, solver="lbfgs", class\_weight="balanced", random\_state=0)} via \texttt{eval\_paperA\_frozen\_main.py}):
+\begin{itemize}
+\item \textbf{Geneformer V2-104M} (12-layer BERT, 104.4M parameters, \texttt{max\_len=4096}, \texttt{special\_token=True}): tokenized full raw counts via the official \texttt{TranscriptomeTokenizer} and \texttt{gene\_median\_dictionary\_gc104M} (19,671/33,538 genes mapped on GSE163973, covering 97.02\% of the 20,275-gene vocabulary; 19,251/20,275 or 94.95\% on GSE195452). Primary embeddings were extracted as non-padding mean-pooled representations from the final hidden layer (\texttt{hidden\_states[12]}, 768-dim) using SDPA. Sensitivity runs on GSE163973 tested penultimate-layer mean pooling (\texttt{hidden\_states[11]}), \texttt{<cls>} pooling, and bf16 precision.
+\item \textbf{scGPT (whole-human and continual-pretrained)} (12 layers, 512-dim; 51.3M and 51.9M parameters): evaluated with \texttt{use\_fast\_transformer=False} and official \texttt{embed\_data} preprocessing (normalize\_total($10^{4}$), log1p, 51-bin value binning; 33,234/33,538 = 99.09\% Ensembl-to-symbol coverage on GSE163973 after resolving 24 duplicate-symbol Ensembl entries by highest total count; 36,617/57,782 = 63.37\% direct match on GSE195452).
+\item \textbf{TranscriptFormer-Sapiens (TF-Sapiens)}: official \texttt{transcriptformer} (v0.6.1) \texttt{tf\_sapiens} checkpoint extracted on AutoDL (RTX 4090D, 16-mixed precision, batch size 16) from verified non-negative integer raw counts (\texttt{count\_validation.json} passed for both cohorts). Unique Ensembl gene IDs mapped 33,538/33,538 genes on GSE163973 and 37,450/57,782 on GSE195452 (deduplicating repeated Ensembl IDs by highest total count). Extracted 2,048-dim \texttt{float32} embeddings passed finiteness and variance checks (GSE163973: 13,477$\times$2,048, std 0.421, wall time 1,767.8~s; GSE195452: 48,932$\times$2,048, std 0.163, wall time 6,328.4~s).
+\item \textbf{UCE 33L}: official \texttt{snap-stanford/UCE} 33-layer checkpoint (\texttt{33l\_8ep\_1024t\_1280.torch}, \texttt{--species human}, \texttt{--filter False}, batch size 32) extracted on AutoDL (RTX 4090D) from verified non-negative integer raw counts (\texttt{count\_validation.json} passed for both cohorts). Gene symbols were taken directly on GSE195452 (18,853 human UCE vocabulary hits) and reverse-mapped from Ensembl IDs via \texttt{gene\_name\_id\_dict\_gc104M.pkl} prioritizing human UCE symbols on GSE163973 (19,279 human UCE vocabulary hits). Extracted 1,280-dim \texttt{float32} embeddings passed finiteness and variance checks (GSE163973: 13,477$\times$1,280, std 0.280, wall time 865.2~s; GSE195452: 48,932$\times$1,280, std 0.279, wall time 3,004.4~s). Under the unified linear-probe protocol, UCE 33L ranked in the lower performance tier alongside the scGPT frozen checkpoints on both cohorts and across all 16 settings of the 2D scarcity grid.
+\end{itemize}
+
+\subsubsection*{Supervised Fine-Tuned Foundation Models and 2D Scarcity Protocol}
+On GSE163973 (8 subtypes), Geneformer V2-FT (bf16, \texttt{max\_len=2048}, top 4 Transformer layers + 2-layer head, 28.95M/104.96M = 27.58\% trainable) and scGPT whole-FT (pure PyTorch 2.x SDPA backbone matching all 153/153 pretrained tensors, bf16, \texttt{seq\_len=1200}, top 4 layers + 3-layer head, 6.84M/50.81M = 13.47\% trainable) were fine-tuned with inverse-frequency class-weighted cross-entropy. Early stopping used a nested donor-level validation split strictly inside the five training donors (holding out one same-condition donor per fold: KF1$\to$KF2, KF2$\to$KF3, KF3$\to$KF1, NF1$\to$NF2, NF2$\to$NF3, NF3$\to$NF1), keeping the test donor blind throughout. A separate 5-donor refit then trained on all five training donors per fold for the round-1 optimal epochs (KF1=4, KF2=9, KF3=2, NF1=7, NF2=5, NF3=6). On GSE195452, the same top-layer protocol was applied with bf16, \texttt{max\_len=1024}, dynamic per-batch padding, and 10\% of training donors held out for early stopping.
+
+For the unified 2D donor-by-cell scarcity grid on GSE195452 (main Fig.~3 and Fig.~S2), the five sealed test folds were held fixed and training pools were subsampled across $n\in\{6,15,40,100\}$ donors crossed with $k\in\{8,32,128,\mathrm{all}\}$ cells per class per donor across three random seeds ($\{42, 2026, 2027\}$), yielding 15 paired folds per grid cell for classical PCA50+LR and all five frozen FMs. Supervised Geneformer V2-FT was additionally evaluated at the four extreme corners $(n\in\{6,100\}\times k\in\{2,\mathrm{all}\})$ across all three seeds and five folds (60 folds total; Table~S4), paired directly against PCA50+LR on the identical donor/cell splits. The complete 80-setting, five-model grid is given in Supplementary Table S5.
+
+\subsection*{Software Environment and Cross-Platform Protocol Alignment}
+Local analyses used Python 3.12.10, NumPy 2.5.5, pandas 3.1.2, SciPy 1.18.1, scikit-learn 1.9.1, Scanpy 1.12.6, AnnData 0.13.4, CellTypist 1.7.1, PyTorch 2.11.0+cu128, transformers 4.46.3, datasets 2.21.0, scgpt 0.2.4, and scvi-tools 1.3.3. Cloud extraction and unified frozen-probe evaluation of all five frozen FMs ran on AutoDL Linux (RTX 4090D, PyTorch 2.5.1+cu124). Re-running the exact same linear probe locally versus on AutoDL Linux yielded small numerical solver differences ($\le 0.0019$ macro-F1 on GSE163973 and $\le 0.0006$ on GSE195452); all five frozen-FM rows in Tables~I--II and Table~S1 are therefore anchored to the single AutoDL Linux run for strict within-family comparability. Unified bootstrap CIs and paired Wilcoxon adjustments used fixed seed 2026.
+
+\subsection*{Cohort Filtering}
+To eliminate confounding and donor leakage, we excluded non-skin tissues (blood, lung), non-SSc/HC conditions (GVHD, morphea, hip), pooled healthy controls (Ctrl\_pool), low-quality Fibro\_Bad cells, non-CD90$^{+}$ or targeted LGR5$^{+}$-enriched FACS plates, three leg-skin plates ($-$506 cells), six SSc donors with $<$30 cells ($-$99 cells), and 92 ERCC spike-ins.
+
+\subsection*{Sensitivity Checks}
+We tested a series of potential confounders on the 8-subtype task. To ask whether quantization of expression amplitude alone explains the gap, we applied the same per-cell operations that the foundation models perform internally to the identical 2,000-HVG matrix and reused the identical PCA50+LR head. Per-cell rank transformation, mimicking Geneformer, yielded 0.7351, 51-bin quantization, mimicking scGPT, 0.7389, and untransformed log-normalized input 0.7456. Quantization therefore costs 0.7 to 1.0 macro-F1 points, far less than the 1.8 to 15.3 points separating PCA50+LR from the five frozen scFMs. Nested probe tuning then crossed $C \in \{0.01, 0.1, 1, 10, 100\}$ with raw, L2-normalized, or standardized embeddings, selecting on held-out training donors. It moved frozen Geneformer V2 from 0.7250 (local run; 0.7231 under unified AutoDL probe) to 0.7358, left scGPT unchanged at 0.6392 and scGPT\_CP at 0.5983, and preserved the ranking; tuned Geneformer V2 remained 1.0 point below PCA50+LR and 2.0 points below MLP.
+
+Two symmetric controls clarified the metric dependence. Retraining the MLP with class-balanced sample weights reproduced the precision-recall trade-off directly: BA rose from 0.7542 to 0.7674 ($+0.0131$ [$+0.0073$, $+0.0194$]) and the rare c8 subtype from 0.6014 to 0.6230, while macro-F1 fell from 0.7556 to 0.7465 ($-0.0091$ [$-0.0149$, $-0.0031$]) and became indistinguishable from PCA50+LR ($+0.0009$ [$-0.0061$, $+0.0077$]). The balanced MLP still trailed PCA50+LR on BA by 0.0230 [0.0159, 0.0303]. Enabling CellTypist majority voting was markedly harmful at this granularity: macro-F1 fell by 9.1 points (0.7216 to 0.6310) and BA by 10.2 points (0.7268 to 0.6245), with c8 collapsing from 0.5817 to 0.3523 (paired $\Delta = -0.0905$ [$-0.1021$, $-0.0786$] and $-0.1023$ [$-0.1135$, $-0.0902$]). Majority voting was therefore disabled in all reported CellTypist runs.
+
+Resampling the six donors instead of cells widened the 95\% CIs roughly fourfold (PCA50+LR [0.7203, 0.7844] versus [0.7378, 0.7538] from cell-level bootstrap). Across all 11 methods on GSE163973, donor-level paired Wilcoxon tests (Table~I) had minimum achievable two-sided $p=0.03125$ at $N=6$ donors. On GSE195452, 13 of the 16 donor-level Wilcoxon comparisons across the eight non-reference models with cell-level OOF (Table~S2) remained significant after Holm--Bonferroni correction; the three exceptions were the BA contrasts for Geneformer V2-FT, scGPT whole-FT and scVI+LR. in the 15-fold 2D scarcity grid covering all five frozen FMs (Fig.~S2), PCA50+LR significantly outperformed every frozen FM across all $n\ge 15, k\ge 32$ settings (within-model Holm $p\le 9.77\times10^{-4}$). Finally, to test whether the ranking depended on labels defined in a PCA-like space, we re-annotated all 11,915 cells from four canonical lineage marker sets (MF: POSTN, COMP, COL11A1, ASPN, ADAM12; PIF: APOE, CCL19, CXCL3; SRF: WISP2, ANGPTL1, MFAP5; SPF: APCDD1, COL18A1, COL13A1, COL23A1) using per-cell z-scored marker scores without clustering or dimensionality reduction. These marker-only labels agreed with the author clusters in 62.1\% of cells (ARI 0.306), yet six-fold evaluation preserved the ordering: CellTypist 0.8429, MLP 0.8304, and PCA50+LR 0.8282 against Geneformer V2 0.7868, scGPT whole-human 0.7597, and scGPT\_CP 0.7341.
+
+\end{document}

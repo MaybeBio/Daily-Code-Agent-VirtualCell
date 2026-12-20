@@ -1,0 +1,23 @@
+id: perturbnmf
+kind: resource
+type: tool
+title: 'PerturbNMF: Scalable inference, analysis, and annotation of gene programs from Perturb-seq experiments'
+year: 2026
+venue: bioRxiv
+tags:
+- perturbation
+- scrna-seq
+- gene-regulation
+key: GPU consensus-NMF workflow to infer, evaluate and annotate gene programs and their regulators from Perturb-seq
+  data.
+links:
+  preprint: https://doi.org/10.64898/2026.12.09.772704
+  code: https://github.com/EngreitzLab/PerturbNMF
+citation: 'Mo, Yanyan Alexandra, Olga Pushkarev, Xiaochen Fan, Tri C. Nguyen, Revant Gupta, Tony Zeng, Philine
+  Guckelberger et al. "PerturbNMF: Scalable inference, analysis, and annotation of gene programs from Perturb-seq
+  experiments." bioRxiv (2026).'
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.12.09.772704
+review_basis: abstract
+reviewed: false

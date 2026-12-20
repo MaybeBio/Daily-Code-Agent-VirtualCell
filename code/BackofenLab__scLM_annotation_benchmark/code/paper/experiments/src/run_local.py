@@ -129,8 +129,6 @@ def load_model(model_id, dtype="bfloat16", device=None):
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
     step("tokenizer ready; calling from_pretrained (weights -> GPU)")
-    # low_cpu_mem_usage avoids a full copy of the checkpoint in host memory; on CUDA, device_map
-    # loads the shards straight to the GPU instead of moving the model there afterwards.
     kwargs = {"torch_dtype": getattr(torch, dtype), "low_cpu_mem_usage": True}
     if device == "cuda":
         kwargs["device_map"] = {"": 0}      # all weights on GPU 0

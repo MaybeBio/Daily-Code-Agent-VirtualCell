@@ -1,0 +1,17 @@
+\section{Application: an inhaled-drug roster and its P-gp grouping}
+\label{sec:application}
+
+\paragraph{The roster.} Candidates were derived mechanically from a pinned drug-database snapshot
+as every compound carrying an ATC code for drugs for obstructive airway diseases; a principal then
+selected those whose exposure, deposition or pharmacology citation resolved. The tracked roster
+holds \claimRosterCompounds, each with one cited DOI. Compounds are named here by public name only.
+
+\paragraph{The grouping variable.} Each roster compound was searched for evidence that it is or is
+not a P-gp substrate, under the pre-registered tri-state rule and its amended bar, which accepts a
+platform-agnostic efflux determination and records the tissue it was made in. Verdicts were given
+by the principal. The literature search covered \claimRosterSearched.
+
+\paragraph{A second named source.} After the literature-only result, the FDA review documents for
+the approved products were read as a second named evidence source. A regulatory determination is
+cited by its NDA application number in place of a DOI, so every verdict names its source class.
+The literature-only result is kept and reported beside the combined one.

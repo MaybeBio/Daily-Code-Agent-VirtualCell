@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cork"
+version = "0.1.0"
+description = "Cork: Steroid-sparing cytokine-storm discovery lab powered by Google CellGemma and Gemini Decision 2"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "PolyForm-Noncommercial-1.0.0 OR LicenseRef-Cork-Commercial"}
+authors = [
+  {name = "Dr. Gretchen Boria"}
+]
+dependencies = []
+
+[project.optional-dependencies]
+gpu = [
+  "torch>=2.4",
+  "transformers>=4.46",
+  "accelerate>=0.34",
+  "safetensors>=0.4",
+  "huggingface_hub>=0.26",
+]
+
+[project.scripts]
+cork-ui = "cork.ui.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

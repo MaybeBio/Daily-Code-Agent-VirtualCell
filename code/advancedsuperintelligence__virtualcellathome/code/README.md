@@ -1,5 +1,7 @@
 # VirtualCellAtHome
 
+[Explore the live project](https://virtualcellathome.advancedsuperintelligence.workers.dev/)
+
 **Distributed volunteer GPU compute for open-science single-cell perturbation prediction.**
 
 VirtualCellAtHome (`@advancedsuperintelligence`) coordinates volunteer GPUs (`16+ GB bf16`) to run open-weight virtual cell foundation models (CellGemma) over unmeasured drug, CRISPR, and combinatorial perturbations — producing a **CC0-1.0 public-domain** virtual perturbation atlas with immediate single-run publishing and reproducible cohort findings.

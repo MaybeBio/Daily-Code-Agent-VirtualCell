@@ -18,8 +18,6 @@ dependencies:
     - torch==2.14.1
     - transformers==4.39.3
     - sentence_transformers==3.1.1
-    - numpy==1.26.4   # the osx-64 torch wheel is built against NumPy 1; with NumPy 2, importing
-                  # torch for the text-embedding metric fails ("_ARRAY_API not found") and
-                  # score_predictions crashes.
+    - numpy==1.26.4   # the osx-64 torch wheel fails to import with NumPy 2
 # The evaluation does not need omicverse or torch_geometric, whose compiled dependencies fail to
 # build under osx-64 (Rosetta).

@@ -19,7 +19,7 @@ into `src/SCSA`, at the commit used for the paper. `src/run.sh` reads `annotatio
    "Unknown". Only the test cells are written (`cell_id`, `true_labels`, `predicted_labels`);
    the marker table and the SCSA result are kept next to the output.
 
-With `LABEL_CONSTRAINT`, only the candidates that count for the expected cell types compete
+With `LABEL_CONSTRAINT`, only the SCSA cell types that count for the candidate cell types compete
 (`bin/util/label_constraint.py`).
 
 ## SCSA settings

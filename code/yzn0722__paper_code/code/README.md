@@ -187,6 +187,8 @@ These examples retain default TF filtering. EPR ranks by absolute weight and use
 
 ### 6.1 Entry points
 
+For scFoundation use the [masked reconstruction protocol and reproduction commands](https://github.com/yzn0722/paper_code/blob/HEAD/docs/scfoundation_dynamics.md). It includes a CPU input check, ten paired random initializations and two early-state controls.
+
 | Analysis | Entry point |
 | --- | --- |
 | Formal scGPT gene results | [run_scgpt_gene_results.py](https://github.com/yzn0722/paper_code/blob/HEAD/upstream/dynamics/run_scgpt_gene_results.py) |

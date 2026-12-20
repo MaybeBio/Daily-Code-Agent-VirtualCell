@@ -1,0 +1,22 @@
+{
+  "name": "minimum-viable-biology",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimum Viable Biology — A Code-First Bio x AI Speedrun for Machine Learning Engineers",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "start": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build && node scripts/export-markdown.mjs --out-dir dist",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
+    "astro": "ASTRO_TELEMETRY_DISABLED=1 astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.34.3",
+    "astro": "^5.7.0",
+    "katex": "^0.16.21",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "sharp": "^0.34.1"
+  }
+}

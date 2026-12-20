@@ -1,0 +1,77 @@
+# R5 evidence for TMLR, the chosen venue (C5 of workstreams/perturb-seq-peer-review/AND.md; approvals row 14).
+# `file` is relative to paper/peer_review/ (CR1). Checked by scripts/peer_review/check.py evidence (T5.1, T5.2).
+# The captures are the 2026-12-17 ones already used by venues.yaml and review_report.yaml. Each page was fetched
+# again on 2026-12-18 and its sha256 was unchanged, so none was re-captured (`rechecked`). No Wayback Machine save
+# was triggered (AS5, Q5): `wayback_url` is absent. Venue messages after submission (T5.2) are added as items, in
+# date order, from the author's Submit on (PLAN task 4.4). The last item (2026-12-19, CONA-221) is the source of the
+# submission form at a pinned openreview-py commit, saved as text (`.py.txt`) so no tool runs or lints it.
+items:
+- kind: policy
+  title: Editorial policies (review process, dual submission, conflicts, LLM use)
+  source_url: https://jmlr.org/tmlr/editorial-policies.html
+  captured_at: "2026-12-17T02:13:47Z"
+  file: evidence/tmlr/peer_review-2026-12-17.html
+  sha256: b9b0dee910f617f3b4e60665e3ef5c7477ecd89c8db1829cee9f7637fcba9420
+  rechecked: "2026-12-18"
+- kind: board
+  title: Editorial board
+  source_url: https://jmlr.org/tmlr/editorial-board.html
+  captured_at: "2026-12-17T02:13:47Z"
+  file: evidence/tmlr/editorial_board-2026-12-17.html
+  sha256: 8b29f027ace92f942ffe5fdf1c1b3a3bbdb18a564837a59e914cf19ff92ece65
+  rechecked: "2026-12-18"
+- kind: policy
+  title: Author guidelines (anonymity, stylefile, supplementary material, licence, preprints)
+  source_url: https://jmlr.org/tmlr/author-guide.html
+  captured_at: "2026-12-17T09:54:17Z"
+  file: evidence/tmlr/author_guide-2026-12-17.html
+  sha256: 117ed02f6791f8167c861560a36d6efe3f12811a55ed416b84c4bf4c483055f1
+  rechecked: "2026-12-18"
+- kind: policy
+  title: Submissions (OpenReview, mandatory stylefile)
+  source_url: https://jmlr.org/tmlr/submissions.html
+  captured_at: "2026-12-17T09:54:17Z"
+  file: evidence/tmlr/submissions-2026-12-17.html
+  sha256: 6dbc3f785bbcf30efcce0293bce6ba4d942a1927ba5d49e5a331ba95c02bd9f9
+  rechecked: "2026-12-18"
+- kind: policy
+  title: Acceptance criteria
+  source_url: https://jmlr.org/tmlr/acceptance-criteria.html
+  captured_at: "2026-12-17T09:54:17Z"
+  file: evidence/tmlr/acceptance_criteria-2026-12-17.html
+  sha256: 14acb90e1530e6f318164e6f6e1ac2d954a8fba7f65ac58a7dca125bbebf8be7
+  rechecked: "2026-12-18"
+- kind: policy
+  title: FAQ (main-body length, language-model footnote, preprints)
+  source_url: https://jmlr.org/tmlr/faq.html
+  captured_at: "2026-12-17T09:54:17Z"
+  file: evidence/tmlr/faq-2026-12-17.html
+  sha256: 1671178e7ac00044edafb60629cfdfb4192a5a48c6b5d09d70f17e002ad0dcbb
+  rechecked: "2026-12-18"
+- kind: other
+  title: TMLR home page (ISSN, submission reopening date)
+  source_url: https://jmlr.org/tmlr/
+  captured_at: "2026-12-17T09:54:17Z"
+  file: evidence/tmlr/home-2026-12-17.html
+  sha256: 34fe4ad4f096bca265291eda0b9cb4ab4ac9197024cb498bfcdd02abf455149a
+  rechecked: "2026-12-18"
+- kind: other
+  title: >-
+    TMLR's OpenReview submission form as OpenReview's open-source journal code defines it (openreview-py
+    openreview/journal/invitation.py, set_submission_invitation; CONA-221). The live form was not read: TMLR is
+    closed to submissions until 2027-01-04.
+  source_url: https://raw.githubusercontent.com/openreview/openreview-py/7490e93deab0650d23abc26e9d7e2887d0882831/openreview/journal/invitation.py
+  commit: 7490e93deab0650d23abc26e9d7e2887d0882831
+  commit_date: "2026-12-04T23:05:20Z"
+  captured_at: "2026-12-19T00:55:09Z"
+  file: evidence/tmlr/openreview_py-journal_invitation-7490e93-2026-12-19.py.txt
+  sha256: 9c06f99571de8bf6a03063034b881c1f36c696f3bbf45b56f61990e8f285c1a7
+- kind: other
+  title: >-
+    The licence of openreview-py at the same commit (MIT), kept with the form-source capture above, which is a copy of
+    one of its files (QG S2, CONA-221).
+  source_url: https://raw.githubusercontent.com/openreview/openreview-py/7490e93deab0650d23abc26e9d7e2887d0882831/LICENSE
+  commit: 7490e93deab0650d23abc26e9d7e2887d0882831
+  captured_at: "2026-12-19T01:13:17Z"
+  file: evidence/tmlr/openreview_py-LICENSE-7490e93-2026-12-19.txt
+  sha256: 9f5c0544e4910f63d7e2a90486c37b858ea27ff4dbc454d4ace0794ef447433e

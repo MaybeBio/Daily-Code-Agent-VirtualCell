@@ -1,0 +1,21 @@
+id: cell-state-language
+kind: resource
+type: perspective
+title: What is a cell state? A Schrödinger-inspired cell state language for foundation models of life
+year: 2026
+venue: bioRxiv
+tags:
+- virtual-cell
+- perturbation
+- foundation-model
+key: Proposes describing cells by sparse regulatory-program activities (a cell state language) and tests three
+  of its eight predictions on K562 Perturb-seq data.
+links:
+  preprint: https://doi.org/10.64898/2026.12.02.770721
+citation: Liu, Liang and Jie Yan. "What is a cell state? A Schrödinger-inspired cell state language for foundation
+  models of life." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.12.02.770721
+review_basis: abstract
+reviewed: false

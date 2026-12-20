@@ -1,0 +1,24 @@
+id: cellgemma-ood-audit
+kind: resource
+type: benchmark
+title: Mechanistic out-of-distribution audit of static-prior anchoring and post-hoc calibration in CellGemma
+year: 2026
+venue: bioRxiv
+tags:
+- foundation-model
+- perturbation
+key: Pre-registered out-of-distribution audit of CellGemma and its expression decoders across five human cohorts,
+  with post-hoc calibration.
+links:
+  preprint: https://doi.org/10.64898/2026.12.06.771668
+evaluates:
+- cellgemma
+- geneformer
+findings: CellGemma trailed a population mean-shift baseline and a gene-mapped Geneformer out of distribution.
+citation: Pham, The Lam, Dinh Ky Nguyen, Phuc Duy Dang Dinh, Linh Chi Nguyen Dang, and Cam Phuong Pham. "Mechanistic
+  out-of-distribution audit of static-prior anchoring and post-hoc calibration in CellGemma." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.12.06.771668
+review_basis: abstract
+reviewed: false

@@ -125,6 +125,7 @@ execution:
 
 output:
   aggregate_csv: results/context_ablation.csv    # written by aggregate.py
+  repeated_runs_csv: results/repeated_runs.csv   # written by aggregate.py
 
 # Study trees, chosen with --study. Each holds its own prompts/, predictions/, cache/ and scored/,
 # so the list condition E, whose prompts equal those of M2, is asked again, and each study scores
@@ -145,7 +146,6 @@ lists:
     E: {}
     EU: {uncertain: true}
     L1: {relatives: 0.5}
-    L2-2: {extra: 2}
     L2-5: {extra: 5}
     L3: {remove: 0.25, uncertain: true}
     L4: {relatives: 0.5, extra: 5, remove: 0.25, uncertain: true}

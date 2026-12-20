@@ -1,9 +1,5 @@
 # -*- coding: utf-8 -*-
 
-# --- portable path configuration (2026-12-12) ---
-# Workstation absolute paths were parameterized; set these env vars
-# to re-run against local originals. Defaults are neutral placeholders.
-LOCAL_RUNTIME = os.environ.get("VCTB_LOCAL_RUNTIME", "./local_runtime")
 
 """A 预测: senolytic 盲测(主会话书面规格 2026-12-10 深夜).
 
@@ -26,6 +22,10 @@ import os
 import sys
 
 # 加载主会话的 wire 模块(只读, 不修改)
+# --- portable path configuration (2026-12-12) ---
+# Workstation absolute paths were parameterized; set these env vars
+# to re-run against local originals. Defaults are neutral placeholders.
+LOCAL_RUNTIME = os.environ.get("VCTB_LOCAL_RUNTIME", "./local_runtime")
 spec = importlib.util.spec_from_file_location("ocw", os.path.join(LOCAL_RUNTIME, "oc_wire_upload.py"))
 ocw = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ocw)

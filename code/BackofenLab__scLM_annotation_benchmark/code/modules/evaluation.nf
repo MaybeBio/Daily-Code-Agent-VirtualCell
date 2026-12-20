@@ -1,6 +1,6 @@
 // Processes that map the answers to the Cell Ontology and score them.
 
-include { testSetLabel } from './functions'
+include { methodSpec; shellQuoted; testSetLabel } from './functions'
 
 process map_predictions {
     container params.container_image
@@ -50,6 +50,7 @@ process score_predictions {
     """
     set -euo pipefail
     evaluate.py --pred ${[mapped].flatten().join(',')} --method ${method} --dataset ${dataset} \\
+        --category=${shellQuoted(methodSpec(method).category ?: '')} \\
         --subset-size ${size} --out-dir scores --mappings ${mappings} --cache_dir ${cache_dir} \\
         --min-scoring-coverage ${params.min_scoring_coverage} \\
         --use_text_encoder ${params.use_text_encoder} \\
@@ -69,6 +70,8 @@ process combine_results {
     path "benchmark_metrics.csv"
     path "per_class_scores.csv", optional: true
     path "confusion_pairs.csv", optional: true
+    path "category_flows.csv", optional: true
+    path "run_categories.csv", optional: true
     path "plots/*", optional: true
 
     script:

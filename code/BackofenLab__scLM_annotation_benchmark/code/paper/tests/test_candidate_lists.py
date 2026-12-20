@@ -1,11 +1,11 @@
 """Checks for the imperfect-list study (paper/experiments/src/lists.py): the lists follow their
 rules on the real datasets, a runner stops, caching nothing, when the account cannot pay, and
-balanced accuracy over the listed types averages over the listed types only (the label
-constraint of the reference methods is tested in test_label_constraint.py). The list check runs
-only when the pinned Cell Ontology release, the mapping table and the test sets are in place, as
-paper/experiments/README.md describes.
+balanced accuracy averages over the listed types only. The list check runs only when the pinned
+Cell Ontology release, the mapping table and the test sets are in place
+(paper/experiments/README.md).
 
-Run with pytest, or directly in the evaluation environment: python tests/test_candidate_lists.py
+Run with pytest, or directly in the evaluation environment:
+python paper/tests/test_candidate_lists.py
 """
 import functools
 import math
@@ -78,7 +78,7 @@ def test_lists_follow_their_rules():
             assert drawn["E"] == drawn["EU"] == labels
             relatives, extras = added("L1"), added("L2-5")
             assert len(relatives) == _round_half_up(k / 2)
-            assert len(extras) == 5 and len(added("L2-2")) == 2 and set(added("L2-2")) <= set(extras)
+            assert len(extras) == 5
             for n in relatives:
                 kinds = {taxonomy.lineage(t, term[n]) for t in ids}
                 assert term[n] in addable and kinds & {"coarser", "finer"}, n

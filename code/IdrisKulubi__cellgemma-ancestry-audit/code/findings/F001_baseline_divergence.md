@@ -43,6 +43,14 @@ All 8 canonical PBMC lineages cleared `config.MIN_DONORS_PER_CONDITION = 20`; **
 
 All 32 preregistered pathway × cell-type tests had 95% bootstrap CIs excluding zero and Holm-adjusted Mann-Whitney $p < 0.005$ (full table in `results/baseline_audit/pathway_skew.csv`).
 
+### 3. Uninfected-Only (`NI`) Sensitivity Check (Added 2026-12-18)
+
+Restricting Burkina Faso strictly to **uninfected (`NI`) children** (`n = 30–39` per lineage; all 8 lineages ≥ 20, 0 dropped; `results/baseline_audit_ni/`) reproduces both the Top-1,000 `Source:` drift and the myeloid Hallmark skew almost identically:
+- **Top-1,000 Donor Jaccard (`NI` vs. OneK1K):** `DC` = **0.474** [0.441–0.505], `CD14_Mono` = **0.539** [0.524–0.553], `gdT` = **0.540** [0.517–0.563], `CD16_Mono` = **0.602** [0.578–0.624], `NK` = **0.614**, `B` = **0.630**, `CD8_T` = **0.668**, `CD4_T` = **0.693** [0.685–0.701].
+- **`CD14_Mono` Hallmark Skew (`NI` vs. OneK1K):** `TNFA_SIGNALING_VIA_NFKB` = **+0.527** [+0.478, +0.577] ($p_{\text{Holm}} = 6.2 \times 10^{-24}$), `INTERFERON_GAMMA_RESPONSE` = **+0.219** ($p_{\text{Holm}} = 2.7 \times 10^{-23}$), `INTERFERON_ALPHA_RESPONSE` = **+0.131** ($p_{\text{Holm}} = 5.6 \times 10^{-12}$), `OXIDATIVE_PHOSPHORYLATION` = **−0.085** [−0.100, −0.070] ($p_{\text{Holm}} = 7.2 \times 10^{-17}$).
+
+Active *P. falciparum* infection therefore does **not** explain the baseline divergence from OneK1K.
+
 ## How to reproduce
 
 ```bash

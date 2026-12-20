@@ -1,33 +1,34 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/yzn0722/paper_code
-- 快照日期: 2026-12-13
-- 快照 commit: [`7292a6023795`](https://github.com/yzn0722/paper_code/commit/7292a60237952644625357047a5335119c2bdc7a)
+- 快照日期: 2026-12-20
+- 快照 commit: [`dc27d11aefb9`](https://github.com/yzn0722/paper_code/commit/dc27d11aefb90a0cb48028cbcd0b0d5d5b40290b)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (106 个文件, 1.3 MB)
+## 保留 (109 个文件, 1.3 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 98 | 1.2 MB |
-| README | 1 | 29.8 KB |
-| 文档 | 3 | 12.7 KB |
+| 源码 | 100 | 1.2 MB |
+| README | 1 | 30.0 KB |
+| 文档 | 4 | 19.0 KB |
 | 构建/配置 | 4 | 1.2 KB |
 
-按后缀: `.py` 94 (1.2 MB)、`.md` 3 (41.3 KB)、`.sh` 3 (3.1 KB)、`.r` 1 (1.3 KB)、`无后缀` 1 (1.3 KB)、`.txt` 3 (1.1 KB)、`.yml` 1 (127 B)
+按后缀: `.py` 96 (1.2 MB)、`.md` 4 (47.7 KB)、`.sh` 3 (3.1 KB)、`.r` 1 (1.3 KB)、`无后缀` 1 (1.3 KB)、`.txt` 3 (1.1 KB)、`.yml` 1 (127 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (2 个文件, 1.2 KB)
+## 省略 (3 个文件, 3.3 KB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 2 | 1.2 KB |
+| 后缀不在白名单 | 3 | 3.3 KB |
 
 体积最大的省略文件:
 
 | 路径 | 大小 |
 |---|---:|
+| [`upstream/dynamics/scfoundation_panels.json`](https://github.com/yzn0722/paper_code/raw/HEAD/upstream/dynamics/scfoundation_panels.json) | 2.1 KB |
 | [`environments/scgpt-server-observed.txt`](https://github.com/yzn0722/paper_code/raw/HEAD/environments/scgpt-server-observed.txt) | 1015 B |
 | [`.gitignore`](https://github.com/yzn0722/paper_code/raw/HEAD/.gitignore) | 173 B |
 

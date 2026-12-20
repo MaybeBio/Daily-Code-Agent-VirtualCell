@@ -1,5 +1,6 @@
 name: SCSA
-description: "Marker-based annotation of clusters with the CellMarker database. Runs with the list of expected cell types."
+description: "Marker-based annotation of clusters with the CellMarker database. Runs with the list of candidate cell types."
+category: baseline
 needs:
   clustering_context: true
   label_constraint: true

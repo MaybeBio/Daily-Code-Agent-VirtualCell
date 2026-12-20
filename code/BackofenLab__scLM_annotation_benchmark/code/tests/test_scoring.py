@@ -145,7 +145,7 @@ def test_broad_cut_on_the_cell_ontology():
         return
     index, taxonomy = build_label_index(ont), CellTaxonomy.from_ontology(ont)
     term = lambda name: map_string_to_term(name, index).id  # noqa: E731
-    # the counts quoted where BROAD_TERMS_BELOW is set
+    # terms at or below each class in the pinned release
     counts = {"neuron": 829, "epithelial cell": 713, "leukocyte": 573, "lymphocyte": 348,
               "myeloid cell": 260, "T cell": 172}
     assert {name: taxonomy.n_below[term(name)] for name in counts} == counts

@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/leelieber2025/AnnoTuneAgent
-- 快照日期: 2026-12-13
-- 快照 commit: [`593b7d72c319`](https://github.com/leelieber2025/AnnoTuneAgent/commit/593b7d72c319d735ea6fc87a8aef6f5d7526a369)
+- 快照日期: 2026-12-20
+- 快照 commit: [`afc17f28cdd0`](https://github.com/leelieber2025/AnnoTuneAgent/commit/afc17f28cdd02d8a092677b6667b805e6dadff76)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (73 个文件, 5.6 MB)
@@ -10,19 +10,19 @@
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 源码 | 51 | 5.5 MB |
-| 文档 | 12 | 84.4 KB |
+| 文档 | 12 | 84.7 KB |
 | 构建/配置 | 8 | 9.5 KB |
-| README | 2 | 8.7 KB |
+| README | 2 | 8.8 KB |
 
-按后缀: `.ipynb` 4 (4.8 MB)、`.py` 46 (696.9 KB)、`.md` 12 (70.8 KB)、`无后缀` 2 (22.4 KB)、`.yml` 3 (6.2 KB)、`pyproject.toml` 1 (2.7 KB)、`.css` 1 (1.2 KB)、`.yaml` 2 (436 B)、`.txt` 1 (90 B)、`setup.cfg` 1 (37 B)
+按后缀: `.ipynb` 4 (4.8 MB)、`.py` 46 (703.1 KB)、`.md` 12 (71.2 KB)、`无后缀` 2 (22.4 KB)、`.yml` 3 (6.2 KB)、`pyproject.toml` 1 (2.7 KB)、`.css` 1 (1.2 KB)、`.yaml` 2 (436 B)、`.txt` 1 (90 B)、`setup.cfg` 1 (37 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (12 个文件, 22.3 MB)
+## 省略 (13 个文件, 22.5 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 12 | 22.3 MB |
+| 后缀不在白名单 | 13 | 22.5 MB |
 
 体积最大的省略文件:
 
@@ -32,6 +32,7 @@
 | [`src/annotuneagent/tokenizer/vocab.json`](https://github.com/leelieber2025/AnnoTuneAgent/raw/HEAD/src/annotuneagent/tokenizer/vocab.json) | 6.4 MB |
 | [`src/annotuneagent/tokenizer/merges.txt`](https://github.com/leelieber2025/AnnoTuneAgent/raw/HEAD/src/annotuneagent/tokenizer/merges.txt) | 3.2 MB |
 | [`src/annotuneagent/ontology/cl_isa.json`](https://github.com/leelieber2025/AnnoTuneAgent/raw/HEAD/src/annotuneagent/ontology/cl_isa.json) | 259.6 KB |
+| [`docs/_static/overview.png`](https://github.com/leelieber2025/AnnoTuneAgent/raw/HEAD/docs/_static/overview.png) | 209.7 KB |
 | [`src/annotuneagent/markers.tsv`](https://github.com/leelieber2025/AnnoTuneAgent/raw/HEAD/src/annotuneagent/markers.tsv) | 136.7 KB |
 | [`src/annotuneagent/ontology/ontology_map.jsonl`](https://github.com/leelieber2025/AnnoTuneAgent/raw/HEAD/src/annotuneagent/ontology/ontology_map.jsonl) | 112.8 KB |
 | [`src/annotuneagent/tokenizer/tokenizer_config.json`](https://github.com/leelieber2025/AnnoTuneAgent/raw/HEAD/src/annotuneagent/tokenizer/tokenizer_config.json) | 16.3 KB |

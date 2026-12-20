@@ -1,0 +1,14 @@
+# Core scientific stack (inferred from source imports in agents.py / skills.py / tools.py)
+numpy>=1.23
+pandas>=1.5
+scipy>=1.10
+scikit-learn>=1.2
+anndata>=0.9
+scanpy>=1.9
+harmonypy>=0.0.9
+scvi-tools>=0.20.0
+openai>=1.0
+langgraph>=0.0.20
+
+# Testing
+pytest>=7.0

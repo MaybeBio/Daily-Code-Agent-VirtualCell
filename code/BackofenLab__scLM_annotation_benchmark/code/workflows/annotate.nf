@@ -39,8 +39,8 @@ workflow ANNOTATE {
     take:
     append          // whether answers and labels that are new are added to the mapping table
     sizes           // test set sizes; 'all' stands for all cells of a dataset
-    annotation_mode // annotate.nf: labels are optional, and a dataset's expected_cell_types
-                    // replace the cell types of its labels
+    annotation_mode // annotate.nf: labels are optional, and a dataset's candidate_list
+                    // replaces the cell types of its labels
 
     main:
     def cache_dir = absolutePath(params.cache_dir)
@@ -56,16 +56,16 @@ workflow ANNOTATE {
         }
     }
 
-    // The expected cell types that a dataset lists for the constrained methods, used in
+    // The candidate list that a dataset gives for the constrained methods, used in
     // annotation mode; an empty list leaves the methods with the cell types of the labels.
     def listed = { dataset ->
-        def names = annotation_mode ? datasetConfig(dataset).expected_cell_types : null
+        def names = annotation_mode ? datasetConfig(dataset).candidate_list : null
         if (names != null && !(names instanceof List)) {
-            error "expected_cell_types of ${dataset} must be a list of cell type names"
+            error "candidate_list of ${dataset} must be a list of cell type names"
         }
         return (names ?: []).collect { it.toString() }
     }
-    // A dataset without its own list and without labels has no expected cell types.
+    // A dataset without its own list and without labels has no candidate cell types.
     def without_list = { method, dataset ->
         method.endsWith('_constrained') && !listed(dataset) &&
             !datasetConfig(dataset).annotation_key
@@ -82,7 +82,7 @@ workflow ANNOTATE {
         params.datasets.each { dataset ->
             if (without_list(method, dataset)) {
                 log.info "${method} is left out for ${dataset}: datasets/${dataset}.yml gives no " +
-                         "expected cell types (expected_cell_types, or labels in annotation_key)"
+                         "candidate cell types (candidate_list, or labels in annotation_key)"
             } else {
                 method_sizes.each { size -> runs << [method, dataset, size] }
             }
@@ -101,8 +101,7 @@ workflow ANNOTATE {
     def context_from_record = { dataset ->
         params.fetch_context_from_zenodo && on_record(context_name(dataset)) }
 
-    // The settings of the data that a run gets. Data built here are cached under the fingerprint
-    // of their settings, and the prediction store notes the settings of each run.
+    // The settings of the data that a run gets.
     def test_set_settings = { dataset, size ->
         if (test_set_from_record(dataset, size)) {
             return [zenodo: test_set_name(dataset, size)]
@@ -129,7 +128,7 @@ workflow ANNOTATE {
                 datasetConfig(dataset).subMap(['batch_key', 'cluster_key'])
         }
         if (method.endsWith('_constrained') && listed(dataset)) {
-            settings.expected_cell_types = listed(dataset)
+            settings.candidate_list = listed(dataset)
         }
         return groovy.json.JsonOutput.toJson(settings)
     }
@@ -156,8 +155,6 @@ workflow ANNOTATE {
     def test_set_keys = pending.collect { it[1..2] }.unique()
     def ortholog_keys = pending
         .findAll { needs(it, 'human_genes') && orthologTable(it[1]) }.collect { it[1..2] }.unique()
-    // A drawn test set is clustered within the clustering sample that contains it; all cells of
-    // a dataset are clustered as they are.
     def context_datasets = pending
         .findAll { drawn(it) && (needs(it, 'clustering_context') || needs(it, 'clusters')) }
         .collect { it[1] }.unique()

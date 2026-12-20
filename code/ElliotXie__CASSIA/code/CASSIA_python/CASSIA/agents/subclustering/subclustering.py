@@ -33,17 +33,22 @@ except ImportError:
 
 
 def _get_get_top_markers():
-    """Lazy import of get_top_markers to avoid circular imports."""
+    """Lazy import of the marker-table preparer to avoid circular imports.
+
+    Returns ``prepare_marker_table``, which behaves like ``get_top_markers`` for raw
+    differential expression tables and also accepts layered marker tables (from
+    ``compute_subcluster_marker_sets`` / ``compute_hierarchical_marker_sets``).
+    """
     try:
-        from CASSIA.core.marker_utils import get_top_markers
-        return get_top_markers
+        from CASSIA.core.marker_utils import prepare_marker_table
+        return prepare_marker_table
     except ImportError:
         try:
-            from ...core.marker_utils import get_top_markers
-            return get_top_markers
+            from ...core.marker_utils import prepare_marker_table
+            return prepare_marker_table
         except ImportError:
-            from marker_utils import get_top_markers
-            return get_top_markers
+            from marker_utils import prepare_marker_table
+            return prepare_marker_table
 
 
 def _prepare_subcluster_marker_dataframe(marker, n_genes=50):
@@ -79,6 +84,9 @@ def _parse_marker_values(marker_value, n_genes=50):
     seen = set()
     for marker in raw_markers:
         marker = str(marker).strip().strip("'\"`")
+        # Layered tables prefix each list with a label, e.g. "Subtype markers: CXCL10"
+        if ":" in marker:
+            marker = marker.rsplit(":", 1)[1].strip()
         if not marker:
             continue
         marker_key = marker.upper()
@@ -273,7 +281,8 @@ _REASONING_MODEL_HINTS = (
     "gpt-5", "gpt5", "gpt-6", "gpt6",
     "claude-opus-4-5", "claude-opus-4-6", "claude-opus-4-7",
     "claude-sonnet-4-5", "claude-sonnet-4-6", "claude-sonnet-4-7",
-    "claude-opus-5", "claude-sonnet-5",
+    "claude-opus-5", "claude-sonnet-5", "claude-haiku-5", "claude-fable",
+    "gemini-4", "kimi-k3",
     "gemini-3", "gemini-3.8", "gemini-2.5-pro",
 )
 

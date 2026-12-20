@@ -1,0 +1,32 @@
+id: inflammation-aging-signals-scfm
+kind: resource
+type: interpretability
+title: 'Inflammation-linked aging signals in frozen single-cell foundation models: donor-aware detection
+  and robustness testing'
+year: 2026
+venue: Biogerontology
+tags:
+- interpretability
+- foundation-model
+- scrna-seq
+key: 'A nine-step test of whether frozen scGPT and Geneformer encode donor age in PBMCs: probes, age axes,
+  sparse features, cross-model agreement, feature interventions and composition-matched resampling.'
+links:
+  paper: https://doi.org/10.1007/s10522-026-10471-8
+  preprint: https://doi.org/10.21203/rs.3.rs-9289672/v1
+evaluates:
+- scgpt
+- geneformer
+findings: Age is readable from the embeddings, but a 50-component PCA of expression matches or beats the
+  best foundation-model probe in all five cohorts.
+interp_method:
+- probing
+- sparse-autoencoder
+citation: 'Kendiukhov, Ihor. "Inflammation-linked aging signals in frozen single-cell foundation models:
+  donor-aware detection and robustness testing." Biogerontology 27, no. 4 (2026): 132.'
+added: '2026-11-27'
+sources:
+- https://doi.org/10.1007/s10522-026-10471-8
+- https://doi.org/10.21203/rs.3.rs-9289672/v1
+review_basis: abstract
+reviewed: false

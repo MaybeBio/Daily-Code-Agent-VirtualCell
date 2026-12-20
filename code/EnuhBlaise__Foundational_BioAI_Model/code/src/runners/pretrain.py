@@ -40,7 +40,7 @@ def embed_split(model, dm: SingleCellDataModule, split: str, device) -> Dict[str
     model.eval()
     Z, y, b, lib = [], [], [], []
     obs = dm.obs.iloc[dm.splits[split]].reset_index(drop=True)
-    for batch in dm.loader(split, shuffle=False):
+    for batch in dm.loader(split, shuffle=False, masked=False):   # embed cells as measured
         batch = batch.to(device)
         Z.append(model.encode(batch).float().cpu().numpy())
         y.append(batch.targets["cell_type"].cpu().numpy())
@@ -57,8 +57,21 @@ def embed_split(model, dm: SingleCellDataModule, split: str, device) -> Dict[str
     }
 
 
-def pretrain(cfg: Dict[str, Any], dm: Optional[SingleCellDataModule] = None):
-    """Train and return ``(model, datamodule, history)``."""
+def pretrain(
+    cfg: Dict[str, Any],
+    dm: Optional[SingleCellDataModule] = None,
+    callbacks: Optional[list] = None,
+    save: bool = True,
+):
+    """Train and return ``(model, datamodule, history)``.
+
+    ``callbacks`` are called after each epoch's validation as
+    ``cb(epoch=..., model=..., dm=..., device=..., record=...)``.  A callback
+    may return a dict, which is merged into that epoch's history record --
+    e.g. a probe score on frozen embeddings, so representation quality can be
+    tracked alongside the training loss.  The model is put back into training
+    mode afterwards.  ``save=False`` skips writing the checkpoint.
+    """
     train_cfg = cfg["train"]
     device = resolve_device(cfg.get("execution", {}).get("device", "auto"))
     log.info("device: %s", device)
@@ -141,14 +154,31 @@ def pretrain(cfg: Dict[str, Any], dm: Optional[SingleCellDataModule] = None):
                 running[k] = running.get(k, 0.0) + float(v) * bs
 
         tr = {k: v / max(n_seen, 1) for k, v in running.items()}
+        if epoch == 0:
+            # A head whose targets never arrive returns no loss and trains
+            # nothing -- silently.  Catch that after the first epoch.
+            silent = [n for n, h in model.heads.items()
+                      if getattr(h, "requires_targets", True) and n not in running]
+            if silent:
+                raise RuntimeError(
+                    f"head(s) {silent} produced no loss in a full epoch, so they are not "
+                    "training. Usually their targets are missing from the batch: the data "
+                    "module provides targets "
+                    f"{sorted(next(iter(loader)).targets)}. Check the head's target key "
+                    "and data.label_columns.")
         va = _validate(model, dm, device)
         rec = {"epoch": epoch, "lr": lr, **{f"train/{k}": v for k, v in tr.items()},
                **{f"val/{k}": v for k, v in va.items()}}
+        for cb in callbacks or []:
+            extra = cb(epoch=epoch, model=model, dm=dm, device=device, record=rec)
+            if extra:
+                rec.update(extra)
+        model.train()
         history.append(rec)
         log.info(
             "epoch %2d | train loss %.4f | val loss %.4f | %s | %.1fs",
             epoch, tr.get("loss", float("nan")), va.get("loss", float("nan")),
-            " ".join(f"{k.split('/')[-1]}={v:.3f}" for k, v in tr.items()
+            " ".join(f"{k}={v:.3f}" for k, v in tr.items()
                      if "accuracy" in k or k.endswith("r2")),
             time.time() - t0,
         )
@@ -167,6 +197,8 @@ def pretrain(cfg: Dict[str, Any], dm: Optional[SingleCellDataModule] = None):
         model.load_state_dict(best_state)
         log.info("restored best checkpoint (val loss %.4f)", best_val)
 
+    if not save:
+        return model, dm, history
     out_dir = Path(cfg.get("output_dir", "outputs/run"))
     out_dir.mkdir(parents=True, exist_ok=True)
     torch.save(

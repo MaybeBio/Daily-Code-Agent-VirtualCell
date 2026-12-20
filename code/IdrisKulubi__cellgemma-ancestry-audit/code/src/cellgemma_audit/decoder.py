@@ -39,6 +39,7 @@ __all__ = [
     "DecoderBundle",
     "load_hf_json",
     "load_decoder",
+    "load_local_decoder",
     "build_decoder",
     "parse_genes",
     "decoder_features",
@@ -112,6 +113,24 @@ def load_decoder(name: str) -> DecoderBundle:
     model.load_state_dict(safetensors.torch.load_file(weights))
     mean_deltas = load_hf_json(f"decoders/{name}/mean_delta_global.json")
     return DecoderBundle(name=name, model=model.eval(), mean_deltas=mean_deltas, config=cfg)
+
+
+def load_local_decoder(decoder_dir: str | Path) -> DecoderBundle:
+    """Load a locally saved or Hugging Face-downloaded AfriDecoder directory.
+
+    Expects DeepMind's exact shipped layout: `config.json`, `model.safetensors`, and
+    `mean_delta_global.json`. Returns a `DecoderBundle` drop-in compatible with `reconstruct()`.
+    """
+    import json
+    from pathlib import Path
+    import safetensors.torch
+
+    d = Path(decoder_dir)
+    cfg = json.loads((d / "config.json").read_text(encoding="utf-8"))
+    model = ExpressionDecoder(cfg["input_dim"], cfg["hidden_dims"])
+    model.load_state_dict(safetensors.torch.load_file(str(d / "model.safetensors")))
+    mean_deltas = json.loads((d / "mean_delta_global.json").read_text(encoding="utf-8"))
+    return DecoderBundle(name=d.name, model=model.eval(), mean_deltas=mean_deltas, config=cfg)
 
 
 def build_decoder(input_dim: int, hidden_dims: list[int]) -> ExpressionDecoder:

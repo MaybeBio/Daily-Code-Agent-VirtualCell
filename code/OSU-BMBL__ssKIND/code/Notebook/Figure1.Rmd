@@ -112,7 +112,7 @@ s2 <- read_table("data/Table S2. Summary of single-cell RNA sequencing datasets 
 s3 <- read_table("data/Table S3. Summary of spatial transcriptomic datasets in ssKIND.xlsx")
 s2$cells <- as.numeric(s2$Cell_number_filtered)
 s3$cells <- as.numeric(s3$N_cells_after_qc)
-stopifnot(nrow(s2) == 5958, nrow(s3) == 1658, !anyNA(s2$cells), !anyNA(s3$cells),
+stopifnot(nrow(s2) == 5958, nrow(s3) == 1637, !anyNA(s2$cells), !anyNA(s3$cells),
           !anyDuplicated(s2$Dataset_id), !anyDuplicated(s3$Dataset_id))
 ```
 

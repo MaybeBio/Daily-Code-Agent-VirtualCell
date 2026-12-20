@@ -1,0 +1,31 @@
+id: sae-ground-truth-evaluation-bio-embeddings
+kind: resource
+type: interpretability
+title: Ground-truth evaluation of sparse autoencoder features on spatial, single-cell and language-model
+  embeddings
+year: 2026
+venue: bioRxiv
+tags:
+- interpretability
+- foundation-model
+- scrna-seq
+- spatial
+key: Tests whether SAE features that reproduce across seeds are also meaningful, using embeddings with
+  known concepts (cell lineages in spatial and Geneformer embeddings, planted states in synthetic data,
+  token classes in a small language model).
+links:
+  preprint: https://doi.org/10.64898/2026.10.27.762296
+evaluates:
+- geneformer
+findings: Rotations such as varimax are reproducible but miss most concepts; single SAE fits cover concepts
+  but rarely reproduce; a consensus over several SAE fits gets both, at some cost.
+interp_method:
+- sparse-autoencoder
+citation: Shahsavand, Amirhossein, Shayan Forghani, Saba Akbarzadeh, and Fatemeh Mahdavi Sabet. "Ground-truth
+  evaluation of sparse autoencoder features on spatial, single-cell and language-model embeddings." bioRxiv
+  (2026).
+added: '2026-11-27'
+sources:
+- https://doi.org/10.64898/2026.10.27.762296
+review_basis: abstract
+reviewed: false

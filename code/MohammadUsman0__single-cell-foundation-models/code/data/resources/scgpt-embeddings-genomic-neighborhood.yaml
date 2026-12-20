@@ -1,0 +1,28 @@
+id: scgpt-embeddings-genomic-neighborhood
+kind: resource
+type: interpretability
+title: 'Reading Mechanism off Biological Foundation Models: An Empirical Analysis of Genomic Neighborhood
+  Structure in scGPT Gene Embeddings'
+year: 2026
+venue: Research Square
+tags:
+- interpretability
+- foundation-model
+- scrna-seq
+key: Checks whether scGPT's static gene embeddings place genomic neighbours (within 1 Mb) closer together,
+  a property the model is never given.
+links:
+  preprint: https://doi.org/10.21203/rs.3.rs-10462221/v1
+evaluates:
+- scgpt
+findings: A small, reproducible association concentrated below 100 kb (macro-AUROC 0.59; permuted labels
+  give 0.50).
+interp_method:
+- geometry
+citation: 'Chen, Liu. "Reading Mechanism off Biological Foundation Models: An Empirical Analysis of Genomic
+  Neighborhood Structure in scGPT Gene Embeddings." Research Square (2026).'
+added: '2026-11-27'
+sources:
+- https://doi.org/10.21203/rs.3.rs-10462221/v1
+review_basis: abstract
+reviewed: false

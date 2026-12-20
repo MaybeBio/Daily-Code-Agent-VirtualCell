@@ -1,6 +1,6 @@
 """Finite-pseudotime regression tests, including both independent dataset runners."""
 
-from contextlib import ExitStack, redirect_stdout
+from contextlib import redirect_stdout
 import importlib.util
 import io
 import json
@@ -129,30 +129,22 @@ class PseudotimeTests(unittest.TestCase):
                                       {"<pad>": 0, "<cls>": 1, "G0": 2, "G1": 3, "G2": 4},
                                       torch.device("cpu"), out)
 
-    def run_foundation(self, cfg, out):
-        out.mkdir()
-        module = self.foundation
-        def predict(**kwargs):
-            values = kwargs["values_full_init"].numpy() + 1
-            means = values[:, kwargs["eval_model_idx"]].mean(0)
-            return [means], values
-        with ExitStack() as stack:
-            stack.enter_context(patch.multiple(module, N_ITERS=1, TOP_PERCENT=100,
-                                               DEVICE=torch.device("cpu"), PLOT_NORM_CONFUSION=False))
-            stack.enter_context(patch.object(module, "iterative_predict_curve", side_effect=predict))
-            stack.enter_context(patch.object(module, "save_pca_data", return_value=(None, None, None)))
-            stack.enter_context(patch.object(module, "plot_pca"))
-            stack.enter_context(redirect_stdout(io.StringIO()))
-            return module.run_one_dataset("toy", cfg, None, {"seq_len": 3},
-                                          {"G0": 0, "G1": 1, "G2": 2}, out)
-
     def test_scgpt_runner_matches_manually_cleaned_results(self):
         self.compare_clean_run(self.run_scgpt, "toy_gene_result.csv")
 
-    def test_foundation_runner_matches_manually_cleaned_results(self):
-        self.compare_clean_run(self.run_foundation, "toy/gene_delta_compare.csv")
-        meta = json.loads((self.root / "dirty/toy/meta.json").read_text())
-        self.assertEqual(meta["pseudotime_filter"]["invalid_matched_pseudotime_cells"], 4)
+    def test_foundation_cohort_matches_cleaned_input(self):
+        def prepare():
+            return self.foundation.prepare(self.expr, self.expr, self.root / "pt.csv",
+                                           list(self.expr.index), "toy")
+        # Add a fourth gene for a non-empty top 30 percent.
+        self.expr.loc["G3"] = 0
+        self.expr.loc["G0", "late"] = 6
+        dirty = prepare()
+        self.assertEqual(dirty[-1]["invalid_matched_pseudotime_cells"], 4)
+        self.write_pt(["late", "early", "mid1", "mid2"], [1, 0, .33, .67])
+        clean = prepare()
+        for a, b in zip(dirty[:-1], clean[:-1]):
+            np.testing.assert_equal(a, b)
 
     def compare_clean_run(self, run, result_file):
         curve, diag = run(self.cfg, self.root / "dirty")
@@ -169,13 +161,13 @@ class PseudotimeTests(unittest.TestCase):
         for values in ([np.nan] * 8, [1] * 8):
             self.write_pt(self.cells, values)
             for runner, method, inference in ((self.scgpt, "run_dataset", "iterative_direction_accuracy"),
-                                               (self.foundation, "run_one_dataset", "iterative_predict_curve")):
+                                               (self.foundation, "prepare", "simulate")):
                 with self.subTest(method=method, values=values), patch.object(runner, inference) as infer, redirect_stdout(io.StringIO()):
                     with self.assertRaises(ValueError):
                         if method == "run_dataset":
                             runner.run_dataset("toy", self.cfg, None, {}, torch.device("cpu"), self.root)
                         else:
-                            runner.run_one_dataset("toy", self.cfg, None, {}, {}, self.root)
+                            runner.prepare(self.expr, self.expr, self.root / "pt.csv", list(self.expr.index), "toy")
                     infer.assert_not_called()
 
 

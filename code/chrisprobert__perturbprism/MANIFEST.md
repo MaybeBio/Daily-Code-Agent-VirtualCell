@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/chrisprobert/perturbprism
-- 快照日期: 2026-12-13
-- 快照 commit: [`e351b1beae71`](https://github.com/chrisprobert/perturbprism/commit/e351b1beae71871f5138fbccd6c2bb81ddaf45ca)
+- 快照日期: 2026-12-20
+- 快照 commit: [`03dcb94caaa7`](https://github.com/chrisprobert/perturbprism/commit/03dcb94caaa794aa9fa157864a9a6defe3c260eb)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (36 个文件, 465.2 KB)
+## 保留 (36 个文件, 466.8 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 源码 | 24 | 403.5 KB |
 | 文档 | 8 | 45.3 KB |
-| README | 2 | 13.1 KB |
+| README | 2 | 14.7 KB |
 | 构建/配置 | 2 | 3.3 KB |
 
-按后缀: `.py` 24 (403.5 KB)、`.md` 9 (48.1 KB)、`无后缀` 1 (10.3 KB)、`pyproject.toml` 1 (2.0 KB)、`.yml` 1 (1.3 KB)
+按后缀: `.py` 24 (403.5 KB)、`.md` 9 (49.7 KB)、`无后缀` 1 (10.3 KB)、`pyproject.toml` 1 (2.0 KB)、`.yml` 1 (1.3 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

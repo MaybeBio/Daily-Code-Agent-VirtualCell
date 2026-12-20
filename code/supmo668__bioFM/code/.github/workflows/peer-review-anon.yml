@@ -1,0 +1,160 @@
+name: peer-review-anon
+
+# Builds the anonymised TMLR manuscript and the anonymised supplementary ZIP of the Perturb-seq paper
+# (workstreams/perturb-seq-peer-review, C7 and R4; CONA-206), and checks both, on a GitHub runner.
+#
+# WHY IN CI. tectonic, pdftotext and pdfinfo (poppler) are not installed where the agents run, and
+# the agents do not install around that. arxiv-package builds the named paper here for the same
+# reason; this job builds the double-blind copy beside it.
+#
+# WHAT IT PROVES, per run:
+#   - scripts/paper/build_anon.py builds paper.tex with the vendored TMLR stylefile and the \ifanon
+#     switch, reports the main-body page count in TMLR's measure (page_count.json), and runs T4.3
+#     (check.py anon) on the built PDF's text and metadata;
+#   - T4.3 is then run again on its own, so a green step is the checker's verdict, not the build's;
+#   - scripts/paper/build_supplement.py builds the supplementary ZIP (code, run files,
+#     pre-registration) and check.py supplement checks it: no author name, e-mail, ORCID,
+#     affiliation, GitHub handle, repository URL, paper DOI or .git directory, at most 100 MB.
+# The PDF, its text, the page count, the ZIP and their sha256 values are uploaded as one artifact.
+#
+# WHAT IT DOES NOT DO: submit anything, or publish the ZIP. The author uploads both to OpenReview.
+#
+# Referee note (agency.yaml tests block): a PR that adds or edits a workflow is reviewed as a change
+# to the referee. This file runs no PR field as code and uses its own concurrency group.
+
+on:
+  pull_request:
+    paths:
+      - "projects/perturb-seq-eval/**"
+      - ".github/workflows/peer-review-anon.yml"
+  # This workstream's branches build on push too, so the PDF and the ZIP exist (and can be
+  # committed from the artifact) before a PR is opened; a PR runs it again on its head.
+  push:
+    branches: ["main", "perturb-seq-peer-review-*"]
+    paths:
+      - "projects/perturb-seq-eval/**"
+      - ".github/workflows/peer-review-anon.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: peer-review-anon-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: projects/perturb-seq-eval
+
+jobs:
+  build-anon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The PR head, not the merge commit: the artifact must be the bytes of the commit it names.
+      # Full history: check.py supplement looks for every commit hash of the repository in the
+      # ZIP, and fails on a shallow clone rather than miss one.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python deps
+        run: python -m pip install --upgrade pip pyyaml
+
+      - name: Install poppler (pdftotext, pdfinfo)
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+
+      # Third-party action pinned to the commit of its v3 tag (v3.1.5), not the movable tag: the
+      # PDF this job builds is what the author uploads.
+      - name: Install tectonic
+        uses: wtfjoke/setup-tectonic@8a63d072f8390efdff59da7fa08aa49e3c1f5e1b # v3.1.5
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tool versions
+        run: |
+          tectonic --version
+          pdftotext -v 2>&1 | head -1
+          pdfinfo -v 2>&1 | head -1
+
+      - name: Build the anonymised manuscript (C7; runs T4.3 and the page count)
+        run: python scripts/paper/build_anon.py --style tmlr --out build/anon
+
+      - name: T4.3 on the built PDF (check.py anon)
+        run: python scripts/peer_review/check.py anon --pdf build/anon/paper.pdf
+
+      # The committed package manuscript (a CI build downloaded and committed; CONA-206) is what the
+      # author uploads: T4.3 runs on it too, so a later edit to it cannot pass unchecked.
+      - name: T4.3 on the committed package manuscript (check.py anon)
+        run: python scripts/peer_review/check.py anon
+
+      - name: Assert the page count was measured
+        run: |
+          set -euo pipefail
+          python - <<'EOF'
+          import json, sys
+          m = json.load(open("build/anon/page_count.json"))
+          if not m:
+              sys.exit("::error::the main-body page count was not measured")
+          print(json.dumps(m))
+          EOF
+
+      - name: Build the anonymised supplementary ZIP
+        run: python scripts/paper/build_supplement.py --out build/supplement/supplementary.zip
+
+      - name: check.py supplement on the built ZIP
+        run: python scripts/peer_review/check.py supplement --zip build/supplement/supplementary.zip
+
+      - name: Record sha256 and sizes
+        run: |
+          set -euo pipefail
+          cd build
+          sha256sum anon/paper.pdf supplement/supplementary.zip | tee SHA256SUMS
+          {
+            echo '## Anonymised TMLR build'
+            echo
+            echo "Commit: \`${{ github.event.pull_request.head.sha || github.sha }}\`"
+            echo
+            echo '```'
+            cat SHA256SUMS
+            echo "paper.pdf bytes: $(stat -c %s anon/paper.pdf)"
+            echo "supplementary.zip bytes: $(stat -c %s supplement/supplementary.zip)"
+            echo "page count: $(cat anon/page_count.json | tr -d '\n ')"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Only a green run uploads under the name the form guide points the author to.
+      - name: Upload the PDF, the ZIP and the record
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peer-review-anon-tmlr
+          path: |
+            projects/perturb-seq-eval/build/anon/paper.pdf
+            projects/perturb-seq-eval/build/anon/paper.txt
+            projects/perturb-seq-eval/build/anon/paper.bbox.html
+            projects/perturb-seq-eval/build/anon/page_count.json
+            projects/perturb-seq-eval/build/supplement/supplementary.zip
+            projects/perturb-seq-eval/build/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 90
+
+      # A red run keeps what it built for diagnosis, under a name that says it must not be
+      # submitted. (A ZIP that fails its check is deleted by build_supplement.py.)
+      - name: Upload what a red run built (not for submission)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peer-review-anon-FAILED-not-for-submission
+          path: |
+            projects/perturb-seq-eval/build/anon/
+            projects/perturb-seq-eval/build/supplement/
+          if-no-files-found: warn
+          retention-days: 14

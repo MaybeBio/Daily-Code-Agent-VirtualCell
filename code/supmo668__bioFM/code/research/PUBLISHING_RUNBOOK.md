@@ -568,6 +568,66 @@ Read those sections if you need to debug a 400 or add a new venue.
 Zero cost. All three API venues are free for the upload volumes
 relevant here (< 25 GB). No Modal spend either — this runs locally.
 
+## 12. lung-on-chipsim pre-print — Zenodo draft before arXiv
+
+Config: [`projects/lung-on-chipsim/publish.yml`](https://github.com/supmo668/bioFM/blob/HEAD/projects/lung-on-chipsim/publish.yml), read by the
+generic [`scripts/publish/submit.py`](https://github.com/supmo668/bioFM/blob/HEAD/scripts/publish/submit.py). It is GENERATED from
+`CITATION.cff` and the title page of `paper/paper.tex`; never edit it by hand. Deposit record:
+`projects/lung-on-chipsim/publish.state.json` (tracked). Steps 1-2 run in
+`projects/lung-on-chipsim`; steps 3-8 run from the repository root. `submit.py` needs `httpx` and
+`pyyaml`: `uv run --no-project --with httpx --with pyyaml python scripts/publish/submit.py ...`.
+
+1. 🤖 `uv run python -m chipsim.paper deposit-render --check`
+   (rerun without `--check` after a CFF or title-page change).
+2. 🤖 Download the `arxiv-package` CI artifact of the trunk commit
+   (`gh run download <run-id> -D <empty dir>`), then
+   `uv run python -m chipsim.paper deposit-stage --ci-artifact <dir>/arxiv-bundle-<hash>`.
+   It stages `build/deposit/` (PDF, arXiv bundle, `claims.json`, the two configs, the approval log,
+   the ledgers the paper cites by `\ledger{}`, `SHA256SUMS`) and refuses on any InChIKey or
+   database accession: in every staged text, in each member of the arXiv bundle and in
+   `paper.pdf` (its text layer, metadata, link targets and outline, read with `pypdf`, a dev
+   dependency that `uv sync` installs). The PDF text is also matched with its whitespace removed
+   and dash variants read as hyphens, so a key a wrap or a kerning space splits is still caught.
+   A PDF it cannot read, or one with no text layer, is refused: the stage fails closed. The roster and
+   adjudication are deposited keyed by compound name, without their structure keys; the
+   drug-database snapshot is never deposited.
+3. 🤖 `python scripts/publish/submit.py validate --config projects/lung-on-chipsim/publish.yml`, then
+   `zenodo --dry-run` and `figshare --dry-run` with the same `--config`.
+4. 🤖 Sandbox rehearsal. It needs `ZENODO_SANDBOX_TOKEN`, a sandbox.zenodo.org token: the
+   Infisical `dev` and `staging` variants of `ZENODO_TOKEN` are sandbox tokens (production answers
+   403); the `prod` and `dev/research` ones are the production token (the sandbox answers 403).
+   Use a scratch copy of `publish.yml` so its `state_file` is not the tracked record, then run
+   `zenodo --sandbox --draft`, `zenodo-replace-files --sandbox --confirm-replace <id>` and
+   `zenodo-publish --sandbox --confirm-publish <id>` against it (these two take only
+   `ZENODO_SANDBOX_TOKEN`, never the production token). The sandbox reserves a
+   `10.5281/zenodo.<id>` DOI on the draft but mints `10.5072/zenodo.<id>` on publish, so the
+   publish step prints a DOI-mismatch warning there; production mints the reserved DOI.
+5. 🤖 Production: `zenodo --draft` creates the deposit with a **reserved DOI** and stops; it
+   never calls the publish action (a published record cannot be deleted). `draft_only: true` in
+   the config makes a production run without `--draft` refuse, and a second `--draft` refuses
+   while the state file records a deposit. `draft_only` guards that ordinary `zenodo` run only;
+   `zenodo-publish` (step 8) is gated by its confirm flag and by step 7.
+6. 🤖 Replace the draft's files (a rebuilt `paper.pdf` or bundle) before publishing: rerun step 2,
+   then `zenodo-replace-files --confirm-replace <deposit_id> --config
+   projects/lung-on-chipsim/publish.yml`. It acts on the recorded deposit only (same deposit, same
+   reserved DOI, never a new one) and refuses before any call unless the confirm flag names that
+   deposit and every artifact is present; it refuses a deposit that is not `unsubmitted`. It
+   deletes every file on the draft, uploads the config's artifacts, and rewrites the state file's
+   `files` from the bytes it sent. Before the first delete it empties that list and sets
+   `replace_pending`; if it is interrupted, rerun it (publishing refuses until it completes).
+   Commit the rewritten state file.
+7. 👤 Publishing waits for the delivery review and the CTO's word on the task (HACA-492,
+   HACA-520). Figshare is the mirror: `dry_run_only: true` makes any real Figshare run refuse,
+   and `all` refuses a real run while a venue is guarded.
+8. 🤖 Publish, once the CTO gives the word:
+   `zenodo-publish --confirm-publish <deposit_id> --config projects/lung-on-chipsim/publish.yml`.
+   It publishes the recorded draft and never creates a deposit. It refuses unless the confirm
+   flag names the recorded deposit, the record is not already `published` and carries a reserved
+   DOI, no replace is pending, the deposit is `unsubmitted` (and not submitted) with that DOI, and the files on the deposit
+   (downloaded and hashed) are exactly the recorded SHA-256 list. On success it records `doi`,
+   `published: true`, the record `url` and `state: done` in the state file; commit it. **This step
+   cannot be undone.**
+
 ---
 
 *Last updated: 2026-04-22. Maintained at repo-root `research/` because it

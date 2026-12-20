@@ -147,10 +147,10 @@ def materialize(dataset, cfg, out_dir, arms=None, modes=None, candidates=None):
     """Write the prompt files of the per-cell arms for one dataset.
 
     One file per arm, mode (the arm's ``modes``, default all), gene variant and seed; the runners
-    read these files and build no sentences. The seed draws the order of the candidate list (``prompts.ordered_candidates``) and,
-    in a mode with ``shuffle_genes``, the order of the genes. ``modes`` and
-    ``candidates(mode, seed)`` come from ``lists.prompt_args`` for the imperfect-list study;
-    without them every mode lists the dataset's true types. Returns the file names.
+    read these files and build no sentences. The seed draws the order of the candidate list and, in
+    a mode with ``shuffle_genes``, the order of the genes. ``modes`` and ``candidates(mode, seed)``
+    come from ``lists.prompt_args`` for the imperfect-list study; without them every mode lists the
+    dataset's true types. Returns the file names.
     """
     import numpy as np
     from prompts import build_prompt, ordered_candidates

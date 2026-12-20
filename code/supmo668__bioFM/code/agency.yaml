@@ -42,7 +42,7 @@ project:
   # Monorepo app modules. Each becomes a workstream + a worktree (one worktree
   # agent per module) when you run `/aiadlc-init-monorepo`. Leave empty for a
   # single-app repo. Populated by init-monorepo; safe to edit by hand.
-  modules: ["perturb-seq-eval", "cellforge-agents", "lung-on-chipsim"]
+  modules: ["perturb-seq-eval", "cellforge-agents", "lung-on-chipsim", "chipsim-transport"]
 
 # ── Plugin source (autonomous feedback loop) ──────────────────────────────────
 # The plugin runs from a READ-ONLY install cache (${CLAUDE_PLUGIN_ROOT}), so an
@@ -68,7 +68,7 @@ paths:
 
 # ── Framework version tracking ──────────────────────────────────────────────
 framework:
-  version: "0.7.1"
+  version: "0.12.0"
 
 # ── Agent defaults ──────────────────────────────────────────────────────────
 agents:
@@ -101,12 +101,28 @@ quality:
   lint_command_perturb-seq-eval: "cd projects/perturb-seq-eval && .venv/bin/ruff check --select E9,F63,F7,F82 src tests scripts"
   typecheck_command_perturb-seq-eval: ""
   test_command_perturb-seq-eval: "cd projects/perturb-seq-eval && .venv/bin/python -m pytest -q -p no:cacheprovider tests"
-  # lung-on-chipsim per-agent keys (G-14, principal-approved 2026-09-16; re-added on main by the CTO 2026-09-29 after #521 — the branch copy is superseded by this one; the extended accession oracle is REQUIRED in every gate for that role)
+  # CTO 2026-12-19 (CONA-226, from CONA-225): the test record runs this list as batches (test-result, AIR-1651), not test_command_perturb-seq-eval as one 900s run (cut twice at 900s on CONA-225). Generated from git ls-files, so a new test file is batched with no edit here; a tracked path under tests/ with a character outside [A-Za-z0-9_./-] fails the list (QG CONA-226: such a name would be dropped, or run as shell in a batch line). Measured per file on this host 2026-12-19: test_peer_review.py 1367s (538 tests) runs as 6 fixed shards (collected index mod 6; together exactly the file); test_freedom_e2e.py 465s alone at limit=1800; test_fill_v060_exploratory.py 189s and test_fill_v060_numbers.py 101s alone at limit=900; every other file 3-112s (test_qg_p0p5_fixes.py 112s at load 29), grouped 8 per batch in sorted order (a group measured 10-186s as the sum of its files run alone). Same interpreter and flags as test_command_perturb-seq-eval, which stays for the whole-suite run.
+  test_batches_command_perturb-seq-eval: 'cd projects/perturb-seq-eval || exit 1 && all=$(git -c core.quotePath=false ls-files tests) || exit 1; bad=$(printf ''%s\n'' "$all" | grep -vE ''^[A-Za-z0-9_./-]*$''); [ -z "$bad" ] || { echo "refusing: a tracked path under projects/perturb-seq-eval/tests has a character outside [A-Za-z0-9_./-]; the batch lines are shell, so it would be dropped or run as code: $bad" >&2; exit 1; }; fs=$(printf ''%s\n'' "$all" | grep -E ''(^|/)(test_[^/]*|[^/]*_test)\.py$'' | LC_ALL=C sort); [ -n "$fs" ] || { echo ''no test files under projects/perturb-seq-eval/tests'' >&2; exit 1; }; P=''cd projects/perturb-seq-eval && .venv/bin/python''; O=''-q -p no:cacheprovider''; PY=''import sys,types,pytest;n,k=map(int,sys.argv[1:3]);f=lambda config,items:(config.hook.pytest_deselected(items=[x for i,x in enumerate(items) if i%n!=k]),items.__setitem__(slice(None),[x for i,x in enumerate(items) if i%n==k]));sys.exit(pytest.main(sys.argv[3:],plugins=[types.SimpleNamespace(pytest_collection_modifyitems=f)]))''; alone=''tests/test_freedom_e2e.py:1800 tests/test_fill_v060_exploratory.py:900 tests/test_fill_v060_numbers.py:900''; shard=''tests/test_peer_review.py:6''; rest=$fs; for e in $alone; do f=${e%:*}; printf ''%s\n'' "$fs" | grep -qxF "$f" || continue; echo "limit=${e##*:} $P -m pytest $O $f"; rest=$(printf ''%s\n'' "$rest" | grep -vxF "$f"); done; for e in $shard; do f=${e%:*}; n=${e##*:}; printf ''%s\n'' "$fs" | grep -qxF "$f" || continue; k=0; while [ $k -lt $n ]; do echo "$P -c \"$PY\" $n $k $O $f"; k=$((k+1)); done; rest=$(printf ''%s\n'' "$rest" | grep -vxF "$f"); done; [ -z "$rest" ] || printf ''%s\n'' "$rest" | xargs -n 8 echo "$P -m pytest $O"'
+  # lung-on-chipsim per-agent keys (G-14, principal-approved 2026-09-16; re-added on main by the CTO 2026-09-29 after #521 — the branch copy is superseded by this one). The extended accession oracle key (accession_oracle_extended_command_lung-on-chipsim) was RETIRED by the board 2026-12-16 (HACA-500, card 1d401d02): approvals row 24 excluded its test (tests/test_accession_pattern_matrix.py) and A1's exclusions (rows 15, 27) the E-22 modules it checks, from every line after Stage 1, and row 47 keeps the Stage 1 archive off origin, so the key checked code main does not carry.
   format_command_lung-on-chipsim: "cd projects/lung-on-chipsim && uv run ruff format --check ."
   lint_command_lung-on-chipsim: "cd projects/lung-on-chipsim && uv run ruff check ."
   typecheck_command_lung-on-chipsim: ""   # deliberate: no mypy/pyright configured (grep 0)
-  test_command_lung-on-chipsim: "cd projects/lung-on-chipsim && uv run pytest -q"
-  accession_oracle_extended_command_lung-on-chipsim: "cd projects/lung-on-chipsim && AIADLC_ACCESSION_ORACLE_EXTENDED=1 uv run pytest -q -p no:cacheprovider tests/test_accession_pattern_matrix.py"
+  test_command_lung-on-chipsim: "cd projects/lung-on-chipsim && if [ -f .dvc/config.local ]; then uv run pytest -q; else echo 'SNAPSHOT-ABSENT no .dvc/config.local on this host: integration tests deselected (pyproject marker: requires the fetched snapshot on disk)'; uv run pytest -q -m 'not integration'; fi"   # CTO 2026-12-16 (HACA-414): a host with the machine-local DVC remote runs the full suite, as before. A host without it (the snapshot is CC BY-NC and never leaves the principal's machine) deselects only the `integration` marker, which pyproject.toml defines as needing that snapshot, and prints SNAPSHOT-ABSENT into the record. `network` tests still run. if/else, never `&& cmd || echo` (#565). Paperclip names the agent `worktree-agent`; the test role is the module's (.aiadlc-agent), AIR-4488.
+  # chipsim-transport per-module keys (CTO 2026-12-19, HACA-648/HACA-654): the module onboarding that
+  # every other module already carries. `uv run --all-extras` so the `obs` extra (weave/wandb) is present
+  # — obs/weave.py imports the backend at module import and fails loud from init_tracing(), and
+  # tests/test_obs.py imports weave directly (not importorskip), so a bare `uv run pytest` fails without
+  # the extra; the referee env is separate (referee_command_chipsim-transport) and installs no weave.
+  # pyproject addopts already deselects the `slow` real-pipeline test. No DVC/snapshot dependency.
+  # NOTE (AIR-4793 / AIR-4488): a generic worktree-agent run resolves role `worktree-agent` (Paperclip
+  # pins AIADLC_AGENT, which wins over the module marker in tools/agent-identity), so this key is NOT
+  # reached unless the gate runs with the role named explicitly (AIADLC_AGENT=chipsim-transport). The
+  # key is still the module's own suite, never a shared worktree-agent key (that anti-pattern runs
+  # sibling modules' suites, #565). The sealed referee stays the authoritative land gate.
+  format_command_chipsim-transport: "cd projects/chipsim-transport && uv run ruff format --check ."
+  lint_command_chipsim-transport: "cd projects/chipsim-transport && uv run ruff check ."
+  typecheck_command_chipsim-transport: ""   # deliberate: no [tool.ty] config pinned yet (ty surfaces by-design import/negative diagnostics); a bounded config is a separate hygiene pass
+  test_command_chipsim-transport: "cd projects/chipsim-transport && uv run --all-extras pytest -q -p no:cacheprovider tests"
   # Definition of Done (Scrum) — the explicit, shared statement of what "complete"
   # means, checked at /phase-complete by tools/dod-check. Recognised MECHANICAL
   # keys are verified automatically (qg-receipt, docs-ticket-linked, ticket-linked,
@@ -268,8 +284,14 @@ docs:
 
 # ── Sealed-referee TDD (P2) ───────────────────────────────────────────────────
 tests:
-  sealed_dir: "tests/sealed"           # challenge suite root; test-seal hook blocks
-                                       # all agents except test-author/referee from reading it
+  # CONA-171: the one sealed root in this repo, one directory per workstream under it
+  # (<sealed_dir>/<ws>/, REFERENCE-SEALED-TDD.md): tests/sealed/lung-on-chipsim-preprint/ and
+  # tests/sealed/perturb-seq-peer-review/. tools/git-push matches it from the repository root and
+  # takes one value, so every sealed suite must sit under it (HACA-525 had
+  # projects/lung-on-chipsim/tests/sealed). The test-seal hook guards "tests/sealed" too (it always
+  # adds that default). A diff to this key is a change to the referee.
+  sealed_dir: "tests/sealed"  # challenge suite root; the test-seal hook
+                                       # blocks all agents except test-author/referee from reading it
   referee_command: ""                  # how `referee` runs the sealed suite; emits
                                        # per-test "RESULT pass|fail <category>" (or TAP) lines.
                                        # Empty = sealed-referee TDD disabled.
@@ -281,6 +303,78 @@ tests:
   # aviary-biosim (#429 G1, 2026-09-26): the separate Aviary-BioSim repo has no agency.yaml and may not get one (it
   # would shadow this file), so its referee command lives here. Runs from the aviary worktree root.
   referee_command_aviary-biosim: "sh paper/scripts/sealed_suite_results.sh"
+  # lung-on-chipsim (HACA-159, 2026-11-30): runs from the repository root (tools/referee cds there). The
+  # output is `PLAN <n>` once and one `RESULT pass|fail|skip <category>` per item (category = the test's
+  # `v2r_category` marker), written by the result plugin to a results file the runner prints.
+  # The module loop does not collect the sealed suite (pyproject norecursedirs).
+  # HACA-498: the runner is fetched from the sealed branch at run time, not read from the branch under
+  # test (a branch could otherwise plant a forged pass). A failed fetch emits nothing, which the referee
+  # refuses. See the header of projects/lung-on-chipsim/scripts/sealed_suite_results.sh.
+  # HACA-525: that runner reads the suite, the result plugin and the shared conftest from the
+  # suite's directory under the sealed dir on the sealed branch (CONA-171:
+  # tests/sealed/lung-on-chipsim-preprint; the last two from its _referee/), to which
+  # tools/git-push limits a Test Author push (it does not limit who pushes the sealed branch).
+  # This line pipes the runner from the suite's _referee/ too, so a trunk change to scripts/
+  # that reaches the sealed branch on re-sync does not change the result (second landing,
+  # HACA-525). It also exports GIT_NO_REPLACE_OBJECTS=1, so a
+  # git replace ref an earlier run's install step left in the shared .git cannot swap in another runner
+  # (the runner sets it for its own reads). On the trunk, a PR touching the sealed dir from
+  # any head but test/*-sealed fails sealed-dir-guard: advisory until main's branch protection requires
+  # it, so the CTO's refusal at landing is the control. The test-seal hook lets no reviewer read the
+  # _referee/ copies, so nothing checks them against the trunk sources they are copied from.
+  # NOT CLOSED (AIR-4491): tools/referee reads THIS line from the checkout it referees, so a branch that
+  # edits it bypasses all of the above; tools/git-push and the test-seal hook read tests.sealed_dir from
+  # the same checkout. Review any diff to a tests.referee_command_* or tests.sealed_dir key, or to
+  # .github/workflows/sealed-dir-guard.yml (a PR runs its own copy of it, CONA-189), as a change to
+  # the referee. So is a PR that adds or edits any other file under .github/workflows/: it runs too,
+  # and can cancel the guard's run (same concurrency group) or post its check name.
+  referee_command_lung-on-chipsim: "export GIT_NO_REPLACE_OBJECTS=1 && git fetch -q origin refs/heads/test/lung-on-chipsim-preprint-sealed && git show FETCH_HEAD:tests/sealed/lung-on-chipsim-preprint/_referee/sealed_suite_results.sh | sh -s -- FETCH_HEAD"
+  # perturb-seq-eval (CONA-170, 2026-12-17): the perturb-seq-peer-review sealed suite (CONA-169). Same
+  # pattern as lung-on-chipsim (HACA-498, HACA-525): the runner is fetched from the sealed branch and piped
+  # from the suite's _referee/ under the sealed dir, never read from the branch under test; a failed fetch
+  # gives no PLAN or RESULT line, which the referee refuses. It prints `PLAN <n>` and one
+  # `RESULT pass|fail|skip <category>` per test.
+  # Interpreter: the runner uses $REFEREE_PYTHON (it must import pytest and yaml; the code under test
+  # imports yaml and requests). This line ALWAYS builds the referee's own env with uv and sets
+  # REFEREE_PYTHON to it, overriding any inherited value: the caller is the run being refereed, and the
+  # interpreter decides the result (the runner's -I covers only its import check, not the pytest run).
+  # The env: a uv-managed Python 3.12 (--managed-python, so a python3.12 on PATH is never used; the
+  # module needs <3.13), pytest and pyyaml at the module's poetry.lock versions, requests pinned, no
+  # editable install, no checkout's .venv. Before any uv call the line unsets every inherited UV_*,
+  # PYTHON* and PYTEST_* variable (one loop, one pattern): --no-config turns off uv config FILES only, so
+  # UV_OVERRIDE, UV_INDEX_URL etc. would reach uv; and the runner drops only PYTHONPATH, PYTEST_ADDOPTS
+  # and PYTEST_PLUGINS, so PYTHONOPTIMIZE (strips the asserts in the suite's helper module), PYTHONHOME
+  # etc. would reach the pytest run that decides the result (CONA-170 S1). It then exports
+  # PYTHONSAFEPATH=1: the runner starts `$REFEREE_PYTHON -m pytest` from the checkout root with no -P, so
+  # without it a pytest.py, _pytest/, pluggy/ or yaml.py at the refereed checkout's root would load ahead
+  # of the env's packages and could report every test passed (CONA-170 SEC1); the runner's env call keeps
+  # it. Of the UV_* variables it sets only UV_CACHE_DIR and UV_PYTHON_INSTALL_DIR. Not an env -i
+  # allowlist: the fetch takes its credentials from the run's environment. Everything (env, uv cache,
+  # managed Python) goes in a fresh dir under $TMPDIR, removed on exit. If $TMPDIR is unset, the build
+  # fails or the fetch fails, the chain stops before the runner: an error message may reach the referee,
+  # but no PLAN or RESULT line, so the referee refuses. The code under test is the refereed checkout's
+  # (the runner passes it as PEER_REVIEW_REPO).
+  # Open, accepted on CONA-170: transitive deps are not pinned and nothing is hash-checked; uv, git and
+  # sh come from the caller's PATH; proxy and CA variables (HTTPS_PROXY, SSL_CERT_FILE, ...) reach uv;
+  # and the fetch trusts the checkout's remote and git config (the AIR-4491 gap, the same as for
+  # lung-on-chipsim).
+  # Sealed dir (decided on CONA-170): tests.sealed_dir is tests/sealed (CONA-171), one directory per
+  # workstream; this suite sits under it at tests/sealed/perturb-seq-peer-review/.
+  # Pinned, and run against a forged origin with a stub uv and a stub runner, by
+  # projects/perturb-seq-eval/tests/test_referee_command.py. A diff to this key is a change to the
+  # referee (AIR-4491).
+  referee_command_perturb-seq-eval: 'export GIT_NO_REPLACE_OBJECTS=1 && unset REFEREE_PYTHON && for v in $(env | sed -n -E "s/^((UV_|PYTHON|PYTEST_)[A-Za-z0-9_]*)=.*/\1/p"); do unset "$v"; done && export PYTHONSAFEPATH=1 && rd="$(mktemp -d "${TMPDIR:?}/referee-perturb-seq-eval.XXXXXXXX")" && trap ''rm -rf "$rd"'' EXIT && export UV_CACHE_DIR="$rd/cache" UV_PYTHON_INSTALL_DIR="$rd/python" && uv venv -q --no-config --no-project --managed-python --python 3.12 "$rd/venv" >/dev/null 2>&1 && uv pip install -q --no-config --python "$rd/venv/bin/python" pytest==9.0.3 pyyaml==6.0.3 requests==2.34.2 >/dev/null 2>&1 && REFEREE_PYTHON="$rd/venv/bin/python" && export REFEREE_PYTHON && git fetch -q origin refs/heads/test/perturb-seq-peer-review-sealed && git show FETCH_HEAD:tests/sealed/perturb-seq-peer-review/_referee/sealed_suite_results.sh | sh -s -- FETCH_HEAD'
+  # chipsim-transport (HACA-654, HACA-648): the sealed suite of workstream chipsim-transport-poc, at
+  # tests/sealed/chipsim-transport-poc/ on test/chipsim-transport-poc-sealed. Same line as
+  # perturb-seq-eval above, and the same open gaps: only the env's packages, the temp-dir name, the
+  # sealed branch and the suite path differ. Hermetic uv env (pytest, PyTDC 0.4.17, setuptools<81,
+  # rdkit<2024.3.1, numpy<2, pandas, scikit-learn; no weave or wandb, so the package must import with no
+  # tracing backend); the runner, the suite and the result plugin are fetched from the sealed branch and
+  # piped in, never read from the branch under test (HACA-498, HACA-525); a failed build or fetch emits no
+  # PLAN or RESULT line, which the referee refuses. Registered by the CTO, not by the implementer or the
+  # Test Author (tools/git-push keeps a test/*-sealed push inside the sealed dir). A diff to this key is
+  # a change to the referee (AIR-4491).
+  referee_command_chipsim-transport: 'export GIT_NO_REPLACE_OBJECTS=1 && unset REFEREE_PYTHON && for v in $(env | sed -n -E "s/^((UV_|PYTHON|PYTEST_)[A-Za-z0-9_]*)=.*/\1/p"); do unset "$v"; done && export PYTHONSAFEPATH=1 && rd="$(mktemp -d "${TMPDIR:?}/referee-chipsim-transport.XXXXXXXX")" && trap ''rm -rf "$rd"'' EXIT && export UV_CACHE_DIR="$rd/cache" UV_PYTHON_INSTALL_DIR="$rd/python" && uv venv -q --no-config --no-project --managed-python --python 3.12 "$rd/venv" >/dev/null 2>&1 && uv pip install -q --no-config --python "$rd/venv/bin/python" pytest==9.0.3 "setuptools<81" "numpy<2" "rdkit<2024.3.1" pandas scikit-learn PyTDC==0.4.17 >/dev/null 2>&1 && REFEREE_PYTHON="$rd/venv/bin/python" && export REFEREE_PYTHON && git fetch -q origin refs/heads/test/chipsim-transport-poc-sealed && git show FETCH_HEAD:tests/sealed/chipsim-transport-poc/_referee/sealed_suite_results.sh | sh -s -- FETCH_HEAD'
 
 # ── Review fan-out ──────────────────────────────────────────────────────────
 review:
@@ -477,3 +571,8 @@ collaboration:
   auto_sync: false
   news_expiry_days: 7
   repos: {}
+
+# Resource probes (tools/resource-check): one command each, no shell. A design names a probe, never a command.
+resources:
+  probes:
+    citation-apis: "curl -sf --fail-early -m 20 -o /dev/null https://api.openalex.org/works?per-page=1 -o /dev/null https://api.datacite.org/dois/10.5281/zenodo.24519260 -o /dev/null https://api.opencitations.net/index/v2/citation-count/doi:10.1186/1756-8722-6-59 -o /dev/null https://api.crossref.org/works?rows=0"

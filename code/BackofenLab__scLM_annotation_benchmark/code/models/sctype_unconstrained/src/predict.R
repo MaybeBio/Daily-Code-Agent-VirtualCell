@@ -26,10 +26,7 @@ opt$annotation_key <- as.character(cfg$annotation_key %||% "cell_type")
 source(file.path(opt$sctype_dir, "gene_sets_prepare.R"))
 source(file.path(opt$sctype_dir, "sctype_score_.R"))
 
-# With CONTEXT_H5AD, a larger sample that contains the test cells (bin/build_context.py) is
-# clustered and scored, so that rare cell types can form their own cluster and the z-scores
-# reflect the whole sample. Every test cell gets the label of its context cluster. Without it,
-# the test set itself is clustered.
+# With CONTEXT_H5AD the context is clustered and scored, else the test set itself.
 ctx_path <- Sys.getenv("CONTEXT_H5AD", "")
 cluster_src <- if (nzchar(ctx_path) && file.exists(ctx_path)) ctx_path else opt$input
 if (identical(cluster_src, opt$input)) {
@@ -79,9 +76,8 @@ if (nzchar(constraint)) {
   if (length(kept) < 2) stop("fewer than 2 cell types count for the listed cell types")
   gs <- lapply(gs, function(s) s[names(s) %in% names(kept)])
 }
-# Only the marker genes are made dense and scaled. scale() works per gene, so their z-scores
-# are the same as when all genes are scaled, and sctype_score() uses only these genes. The dense
-# matrix of cells by marker genes fits in memory for a context of 100,000 cells.
+# Only the marker genes are made dense and scaled; scale() works per gene, so their z-scores are
+# those of scaling all genes.
 marker_genes <- intersect(unique(c(unlist(gs$gs_positive), unlist(gs$gs_negative))), rownames(sce))
 scaled <- t(scale(t(as.matrix(assay(sce, "logcounts")[marker_genes, , drop = FALSE]))))
 scaled[is.na(scaled)] <- 0
@@ -101,7 +97,7 @@ for (cl in unique(clusters)) {
   assign[idx] <- top
 }
 
-# Output only the test cells. The context contains every test cell (bin/build_context.py).
+# Output only the test cells.
 missing <- setdiff(out_cells, names(assign))
 if (length(missing) > 0)
   cat(sprintf("scType: WARNING %d/%d eval cells absent from the clustering context; labeled Unknown.\n",

@@ -91,6 +91,7 @@ A collection of large-scale pretrained models built specifically for biological 
 - [ProtGPT2](https://huggingface.co/nferruz/ProtGPT2): autoregressive model generating de novo protein sequences
 - [ProTrek](https://github.com/westlake-repl/ProTrek): tri-modal protein language model aligning protein sequence, structure, and text representations
 - [ProtTrans](https://github.com/agemagician/ProtTrans): transformer models trained on large protein corpora
+- [Proust](https://github.com/Furkan9015/proust-inference): causal protein language model pretrained on about 167 million UniRef50 and specialized database sequences for zero-shot fitness estimation
 - [RITA](https://github.com/lightonai/RITA): family of autoregressive protein language models pretrained on UniRef100 for protein sequence generation and representation learning
 - [SaProt](https://github.com/westlake-repl/SaProt): structure-aware protein language model
 - [Tranception](https://github.com/OATML-Markslab/Tranception): autoregressive protein language model with inference-time retrieval for protein fitness prediction

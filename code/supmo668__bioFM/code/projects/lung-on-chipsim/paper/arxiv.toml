@@ -1,0 +1,35 @@
+# arXiv packaging manifest for the lung-on-chipsim pre-print (HACA-158 / HACA-414).
+#
+# This file is the ONLY thing that ties the generic pipeline (scripts/arxiv_package.py +
+# .github/workflows/arxiv-package.yml) to this paper: the workflow discovers every arxiv.toml.
+# Publication-ready means a compiled PDF plus this bundle, NOT a submission (PVR A2, approvals
+# row 5). Submitting is a person's act, asked for after the delivery review.
+
+root_tex = "paper.tex"
+bundle_name = "lung-on-chipsim"
+
+# Title, authors and abstract are read from the CFF so there is one place each can be wrong.
+citation_cff = "../CITATION.cff"
+
+license = "CC BY 4.0"
+
+comments = """
+Draft pre-print; text unratified until the author of record ratifies it. \
+Every count is derived from tracked files at build time (python -m chipsim.paper check).
+"""
+
+# Every \usepackage in paper.tex is in the pipeline's vouched TeX Live set.
+acknowledge_packages = []
+
+# Overfull-box guard (HACA-524): the arxiv-package job fails when the compile log reports an
+# Overfull \hbox wider than this many points. 1pt is about 0.35mm, under what a reader sees at
+# the margin, and leaves room for the sub-point overfulls font metrics and microtype can produce;
+# the defects it guards against (a clipped table and ledger paths past the margin) measured 80pt
+# to 311pt. Opt-in per paper: perturb-seq-eval's build carries two 1.2pt boxes and is not opted in.
+max_overfull_pt = 1.0
+
+# NOTE: [categories] is LAST on purpose: a TOML table header captures every key after it.
+[categories]
+# q-bio.QM primary (PVR A3): a methods-and-evidence paper on a quantitative-biology question.
+primary = "q-bio.QM"
+cross_list = []

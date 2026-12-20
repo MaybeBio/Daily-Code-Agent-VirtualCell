@@ -104,7 +104,6 @@ if ANNOTATION_KEY not in adata.obs.columns:
     print(f"Available columns: {list(adata.obs.columns)}")
     sys.exit(1)
 
-# Candidate cell types, one name per line
 print(f"\nLoading cell types from {CELL_TYPES_FILE}")
 if not CELL_TYPES_FILE.exists():
     raise FileNotFoundError(f"Cell types file not found: {CELL_TYPES_FILE}")

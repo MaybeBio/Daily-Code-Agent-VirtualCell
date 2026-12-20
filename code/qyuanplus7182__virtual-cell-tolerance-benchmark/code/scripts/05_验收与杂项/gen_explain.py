@@ -1,9 +1,5 @@
 # -*- coding: utf-8 -*-
 
-# --- portable path configuration (2026-12-12) ---
-# Workstation absolute paths were parameterized; set these env vars
-# to re-run against local originals. Defaults are neutral placeholders.
-LOCAL_WORKPLACE = os.environ.get("VCTB_LOCAL_WORKPLACE", "./local_workplace")
 
 """科普解释版 PDF 生成(中文+英文): 高中+大学基础生物知识讲清楚本研究。"""
 import os
@@ -22,6 +18,10 @@ from reportlab.platypus import (KeepTogether, Paragraph, SimpleDocTemplate,
 import sys
 
 # Font-fallback helper lives only in the authoring environment; skip if absent.
+# --- portable path configuration (2026-12-12) ---
+# Workstation absolute paths were parameterized; set these env vars
+# to re-run against local originals. Defaults are neutral placeholders.
+LOCAL_WORKPLACE = os.environ.get("VCTB_LOCAL_WORKPLACE", "./local_workplace")
 try:
     from pdf import install_font_fallback  # noqa: F401
     _INSTALL_FONT_FALLBACK = install_font_fallback
@@ -228,7 +228,7 @@ def build_cn():
         "生物课都学过：实验要有对照组。测 AI 也一样——在新功能上看到“惊喜”时，"
         "先拿已知答案试一试。我们曾在一个新分析工具上看到“耐受窗口”的诱人信号，"
         "补跑了一次干扰素对照后才发现：对照也出现同样的信号——那是工具的缺陷，"
-        "不是生物学发现。五次自我修正里，每一次都是更严格的检验纠正了更乐观的"
+        "不是生物学发现。六次自我修正里，每一次都是更严格的检验纠正了更乐观的"
         "初判。科学的价值不在于从不犯错，而在于<b>有一套能抓住自己错误的流程</b>。", bodyc))
 
     s.append(Paragraph("<b>八、名词小词典</b>", h1c))
@@ -248,12 +248,18 @@ def build_cn():
         ],
         [0.26, 0.74], thc, tdc, None, None)
 
-    s.append(Paragraph("<b>九、声明</b>", h1c))
+    s.append(Paragraph("<b>九、声明与本版更新（v3）</b>", h1c))
+    s.append(Paragraph(
+        "<b>本版更新（2026-12-16）</b>：新增组合实验轮——四个“沉默”的单独"
+        "因子（TGFB1/IL37/NMN/雷帕霉素）在两两组合里涌现出放大器、压制者"
+        "或全新表型；senolytic 归因经组成感知复测修正（第六次自我修正）；"
+        "并确立两条平台硬边界（每次查询至多 2 个扰动；响应板免疫聚焦），"
+        "详见正式报告 v3 与 docs/ 平台边界文档。", bodyc))
     s.append(Paragraph(
         "本研究是<b>计算假设生成器</b>：所有结论都是给未来实验室提供的候选与"
         "教训，不构成任何医疗建议；涉及的药物与剂量只出现在模型预测的语境中。"
         "配套文件：正式研究报告（中）、方法学文档（METHODS.md）、结果总表"
-        "（results_master.csv）。研究日期 2026-12-10/11。", bodyc))
+        "（results_master.csv）。研究日期 2026-12-10/16。", bodyc))
 
     OUT = os.path.join(LOCAL_WORKPLACE, "虚拟细胞研究科普版_中文.pdf")
     doc = SimpleDocTemplate(OUT, pagesize=A4, leftMargin=MARGIN,
@@ -384,7 +390,7 @@ def build_en():
         "on an answer you already know. A tempting \u201ctolerance window\u201d "
         "signal we saw in a new analysis mode vanished once the IFN\u03b3 "
         "control reproduced the same pattern: a tool artifact, not biology. "
-        "All five of our self-corrections were triggered by stricter checks "
+        "All six of our self-corrections were triggered by stricter checks "
         "overturning more optimistic first reads. Science is not about never "
         "being wrong — it is about <b>having a process that catches your own "
         "errors</b>.", bodye))
@@ -418,13 +424,21 @@ def build_en():
         ],
         [0.28, 0.72], the, tde, None, None)
 
-    s.append(Paragraph("<b>9. Disclaimer</b>", h1e))
+    s.append(Paragraph("<b>9. Disclaimer and this version (v3)</b>", h1e))
+    s.append(Paragraph(
+        "<b>What is new (2026-12-16)</b>: a combination-experiments round — four"
+        "“silent” single factors (TGFB1/IL37/NMN/rapamycin) turn into"
+        "amplifiers, suppressors, or entirely new phenotypes in pairs; the senolytic"
+        "attribution was revised by composition-aware re-scoring (the sixth"
+        "self-correction); and two hard platform limits were established (at most"
+        "2 perturbations per query; immune-focused response panel) — see the full"
+        "report v3 and the platform-limits document.", bodye))
     s.append(Paragraph(
         "This work is a <b>computational hypothesis generator</b>. Everything "
         "here is a candidate or a lesson for future laboratory work — not "
         "medical advice; drugs and doses appear only in the context of model "
         "predictions. Companion files: full research report (Chinese), "
-        "METHODS.md, results_master.csv. December 10\u201311, 2026.", bodye))
+        "METHODS.md, results_master.csv. December 10-16, 2026.", bodye))
 
     OUT = os.path.join(LOCAL_WORKPLACE, "Virtual_Cell_Project_Explained_EN.pdf")
     doc = SimpleDocTemplate(OUT, pagesize=A4, leftMargin=MARGIN,

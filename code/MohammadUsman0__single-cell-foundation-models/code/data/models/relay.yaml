@@ -1,0 +1,36 @@
+id: relay
+kind: model
+name: RELAY
+title: Transferring Dense Response Contrasts to Distinguish Unseen Perturbations
+year: 2026
+venue: arXiv
+category: perturbation
+tags:
+- perturbation
+- scrna-seq
+modality: scRNA-seq (perturbation)
+inputs:
+- expression
+- perturbation
+- prior-network
+outputs:
+- perturbation-response
+architecture_family: other
+perturbation_type:
+- genetic
+- chemical
+generalization:
+- unseen-perturbation
+- unseen-cell-context
+key: 'Lightweight non-LLM predictor of differential expression and direction of change: anchors on each gene''s
+  typical training response and transfers dense response contrasts over a knowledge kernel.'
+links:
+  preprint: https://arxiv.org/abs/2611.37414
+  code: https://github.com/Cyto-System/Cyto.Perturbation
+citation: Zheng, Haoran, Sheng Yin, Yunlong Bie, Qiuyi Li, Yuan He, Yong Zhang, Yan Gao et al. "Transferring
+  Dense Response Contrasts to Distinguish Unseen Perturbations." arXiv (2026).
+added: '2026-12-17'
+sources:
+- https://arxiv.org/abs/2611.37414
+review_basis: abstract
+reviewed: false

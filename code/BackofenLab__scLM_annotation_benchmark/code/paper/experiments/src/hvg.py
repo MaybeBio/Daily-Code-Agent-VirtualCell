@@ -4,8 +4,7 @@
 Reads each dataset's clustering context (``hvg.source_dir``), drops genes by symbol prefix
 (``hvg.exclude_prefixes``: ribosomal, mitochondrial, haemoglobin) and selects ``hvg.n_top_genes``
 genes with ``scanpy.pp.highly_variable_genes``, per batch where the dataset's YAML names a batch
-key. The flavor is ``seurat`` because the contexts hold log-normalised expression without counts,
-which the ``seurat_v3`` flavors need. Writes one CSV per dataset to ``hvg.out_dir``.
+key (flavor ``seurat``, see config.yml). Writes one CSV per dataset to ``hvg.out_dir``.
 
 Run from paper/experiments, since the data paths in config.yml are relative:
     python src/hvg.py [--datasets ...] [--force]
@@ -62,8 +61,8 @@ def gene_symbols(adata):
 def excluded_mask(adata, prefixes):
     """Genes whose symbol starts with one of ``prefixes``. Returns ``(mask, how, symbol_col)``.
 
-    The mask comes from the symbols because the ``mt``, ``ribo`` and ``hb`` columns of the
-    contexts are all zero for HFRA and HIHA.
+    The mask comes from the symbols directly rather than precomputed ``mt``, ``ribo`` and ``hb``
+    columns (which are all zero in the Zenodo context files of HFRA and HIHA).
     """
     symbols, symbol_col, ens_frac = gene_symbols(adata)
     upper = pd.Index([s.upper() for s in symbols])

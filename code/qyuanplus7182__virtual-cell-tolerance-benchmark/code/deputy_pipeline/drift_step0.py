@@ -1,10 +1,5 @@
 # -*- coding: utf-8 -*-
 
-# --- portable path configuration (2026-12-12) ---
-# Workstation absolute paths were parameterized; set these env vars
-# to re-run against local originals. Defaults are neutral placeholders.
-LOCAL_RUNTIME = os.environ.get("VCTB_LOCAL_RUNTIME", "./local_runtime")
-LOCAL_WORKSPACE = os.environ.get("VCTB_LOCAL_WORKSPACE", "./local_workspace")
 
 r"""
 drift_step0.py — 步0 漂移定量(2026-12-11): 今日后端重预测 IL-10/TGFB1 并对拍旧值
@@ -28,6 +23,11 @@ import urllib.request
 import numpy as np
 from scipy.stats import spearmanr
 
+# --- portable path configuration (2026-12-12) ---
+# Workstation absolute paths were parameterized; set these env vars
+# to re-run against local originals. Defaults are neutral placeholders.
+LOCAL_RUNTIME = os.environ.get("VCTB_LOCAL_RUNTIME", "./local_runtime")
+LOCAL_WORKSPACE = os.environ.get("VCTB_LOCAL_WORKSPACE", "./local_workspace")
 BASE = "https://api.orbitcell.cn"
 KEY_FILE = r"orbitcell_keys.txt"
 SRC = os.path.join(LOCAL_RUNTIME, "orbitcell_crossval")

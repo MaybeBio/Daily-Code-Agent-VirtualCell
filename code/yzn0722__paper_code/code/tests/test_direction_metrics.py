@@ -117,19 +117,12 @@ class RunnerTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_scfoundation_actual_iteration_and_export(self):
-        args = args_for(unified, "--model", "scfoundation", "--top-percent", "100", "--gen-iters", "2", "--batch-size", "1", "--print-every", "0")
-        curves, diag, art = unified.run_scfoundation_dataset(
-            "toy", self.cfg, TinyModel(), {"seq_len": 4, "pad_token_id": 0},
-            {f"G{i}": i for i in range(4)}, torch.device("cpu"), args)
-        self.assertEqual(curves, [.5, .5])
-        self.assertEqual(diag["metric"], "balanced_accuracy")
-        self.assertEqual(diag["final_acc_inv_truth"], .5)
-        self.assertNotIn(4, art["top_idx"])
-        unified.save_dataset_artifacts(self.root, "toy", args, diag, art)
-        frame = pd.read_csv(self.root / "toy_gene_result.csv")
-        self.assertEqual(frame["is_mapped"].tolist(), [1, 1, 1, 1, 0])
-        self.assertEqual(frame["in_eval"].tolist(), [1, 1, 1, 1, 0])
+    def test_scfoundation_cli_uses_dedicated_protocol(self):
+        with patch.object(sys, "argv", ["runner", "--model", "scfoundation", "--help"]), \
+             patch("run_scfoundation_balanced.main") as run:
+            unified.main()
+            run.assert_called_once()
+            self.assertEqual(sys.argv[1:], ["--help"])
 
     def test_scgpt_iteration_export_and_figure_consumers(self):
         (self.root / "args.json").write_text('{"n_bins": 51}')

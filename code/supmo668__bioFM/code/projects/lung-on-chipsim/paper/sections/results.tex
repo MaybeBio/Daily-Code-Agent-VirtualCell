@@ -1,0 +1,23 @@
+\section{Results}
+\label{sec:results}
+
+\input{tables/adjudication_outcome}
+\input{figures/fig_adjudication_outcome}
+
+\paragraph{From the literature alone, the grouping variable could not be populated.} The
+literature yielded \claimPgpYesLiterature{} and \claimPgpNoLiterature, leaving
+\claimPgpUnknownLiterature{} (Table~\ref{tab:adjudication}, Figure~\ref{fig:adjudication}). With
+no non-substrate, one contrast group is empty, so the pre-registered grouping is unusable on the
+literature alone. The variable was reported as it came out; it was not swapped for one that would
+populate.
+
+\paragraph{With the FDA review documents, both groups are populated.} The combined adjudication
+has \claimPgpYes, \claimPgpNo{} and \claimPgpUnknown. Of these verdicts,
+\claimPgpYesRegulatory{} and \claimPgpNoRegulatory{} rest on the regulatory source; the rest rest
+on literature DOIs. Each verdict's source, a DOI or an NDA id, is listed in
+Table~\ref{tab:adjudication}.
+
+\paragraph{The regulatory verdicts are off-tissue.} Every regulatory P-gp determination is made in
+Caco-2 or transfected cells, which model intestinal or engineered efflux rather than lung
+epithelium. The populated grouping is therefore a statement about the documents, not a
+measurement of P-gp in the lung (Section~\ref{sec:limitations}).

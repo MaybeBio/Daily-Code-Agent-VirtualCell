@@ -1,0 +1,342 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\definecolor{linkblue}{HTML}{1D4ED8}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue,
+  pdftitle={CellSim: An In-Weights Embedding Cell Simulator for CellGemma},
+  pdfauthor={Tyler Roost}
+}
+
+\setlength{\parskip}{0.42em}
+\setlength{\parindent}{0pt}
+\emergencystretch=2em
+\setlist[itemize]{leftmargin=1.25em,itemsep=0.18em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=1.35em,itemsep=0.18em,topsep=0.25em}
+
+\title{\textbf{CellSim: An In-Weights Embedding Cell Simulator for CellGemma}}
+\author{
+  \textbf{Tyler Roost}\\
+  \small Code: \url{https://github.com/TimeLordRaps/cellgemma-plus}\\
+  \small Model: \url{https://huggingface.co/TimeLordRaps/cellsim}\\
+  \small Base model: \url{https://huggingface.co/google/cellgemma-e4b}
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Foundation models for single-cell transcriptomics are typically used as autoregressive generators: a perturbation is rendered as text, the model samples signed gene tokens, and a decoder converts them into an expression change. We ask a different question: does the frozen checkpoint's embedding geometry already encode a usable gene-regulatory graph, and can that graph be executed as an exact dynamical simulation rather than sampled as text?
+
+Two regulator-free probes suggest the geometry carries regulatory structure: DoRothEA target pairs sit closer in embedding space than random pairs (cosine distance $0.936$ vs.\ $0.976$ over $410$ edges), and measured knockdown responses of genes sharing a regulator correlate more strongly than random pairs ($+0.150$ vs.\ $+0.080$; only $3$ distinct gene pairs, so directional only). We extract a sparse operator from embedding geometry alone --- cosine similarity minus a global baseline, top-$k$ sparsified, spectrally capped --- and execute it in a purpose-built transformer block implementing one contractive update $\psi \leftarrow u_0 + A\psi$ with normalization, activation bias, and residual addition algebraically canceled. The block matches the NumPy reference to relative error below $10^{-2}$ (observed $\sim\!10^{-7}$) before any biological score is consulted; this certifies implementation fidelity, not biological validity, which rests on the measured-data scores and controls below.
+
+On measured K562 CRISPRi knockdowns, the compiled embedding cell predicts held-out perturbation deltas at mean full-profile Pearson $r = +0.599$ ($69$ knockdowns, hyperparameters selected on a disjoint fit half), versus $+0.239$ for the decoder's own \texttt{mean\_delta\_global} baseline. Full-profile correlation is dominated by the knocked-down target coordinate, which every method predicts by construction (a diagonal-only operator with no edges scores $+0.608$), so we headline the \emph{target-excluded} score throughout: the unsigned operator's downstream signal is small ($+0.040$, $95\%$ CI $[+0.024, +0.055]$) but real, while norm-matched random Gaussian embeddings and shuffled gene labels score $\approx 0$ under identical conditions. Signing edges by the first principal component of the embedding cloud (an activator/repressor axis read from the weights, not from curated data) raises target-excluded correlation to $+0.167$ ($[+0.124, +0.210]$) on K562 and transfers to HepG2 ($+0.122$), Jurkat ($+0.145$), and RPE1 ($+0.045$; all intervals exclude zero), while both controls remain at zero. In a fair same-split head-to-head on identical knockdowns and gene coordinates, the compiled cell's full-profile score ($+0.578$) exceeds stock \texttt{CellGemma}'s ($+0.352$) and the mean shift's ($+0.254$) over all $138$ measured panel knockdowns. Two stronger baselines bound the interpretation: $k$NN smoothing over other knockdowns' measured deltas reaches target-excluded $+0.396$ (an oracle-flavored comparator that uses measured responses), and a co-regulation operator estimated from other cell lines' measured deltas reaches $+0.078$ on K562 --- below the embedding operator, indicating the checkpoint geometry carries line-general structure beyond any single screen. Top embedding neighbours recover known gene families at $6\times$ the panel base rate ($39\%$ vs.\ $6\%$). The operator is derived from the checkpoint's embeddings only: no gradient updates, no curated regulon signs, and no measured deltas at construction time. We do not claim the checkpoint was compiled into; the operator is executed in a purpose-built block whose weights are solved from the operator and certified against a NumPy specification. Whether the embedding geometry reflects regulatory knowledge acquired in pretraining or memorization of screens in the training corpus cannot be separated with the released checkpoint (Section~\ref{sec:limitations}).
+\end{abstract}
+
+\section{Preliminaries}
+\label{sec:prelim}
+This section defines the terms the rest of the paper relies on, briefly.
+
+\textbf{Biology.} A \emph{transcriptome} is the vector of mRNA amounts across $\sim\!20{,}000$ genes in a cell. In CRISPR interference (CRISPRi), a guide RNA silences transcription of one chosen gene (a \emph{knockdown}); pooled Perturb-seq screens \cite{replogle,nadig,pie} measure the consequence in each cell, giving labelled (intervention, response) pairs. Individual cells are sparse and noisy, so we work with \emph{pseudobulk} profiles (averages over cells of a condition) and score the differential profile $\Delta_p = x^{\mathrm{pert}}_p - x^{\mathrm{ctrl}}$ on a $\log(1+\text{CP10k})$ scale. The knocked-down gene is the \emph{target}; every other responding gene is \emph{downstream}. The target is silenced by construction, so predicting only ``the target went down'' is trivially correct --- the meaningful question is which other genes respond.
+
+\textbf{Machine learning.} CellGemma generates autoregressively: one token at a time, emitting signed gene symbols (the ``generative'' pathway). A \emph{fixed point} $\psi^\ast$ of $f$ satisfies $f(\psi^\ast)=\psi^\ast$; if $f$ is a \emph{contraction} (spectral norm $\lVert A\rVert_2 < 1$ for linear $A$; we cap at $0.8$), iteration converges to it geometrically. We score predictions by Pearson correlation $r$ (scale/offset invariant), and --- centrally --- by \emph{target-excluded} $r$, recomputed with the target coordinate removed (Section~\ref{sec:controls} shows why the full-profile version misleads). \emph{Negative controls} (random Gaussian embeddings, shuffled gene labels) must score $\approx 0$ if a result is real.
+
+\section{Introduction}
+A perturbation screen pairs an intervention with the resulting change in expression. For CRISPRi, the intervention reduces transcription of a chosen gene; the useful prediction is the differential profile
+\[
+\Delta_p = x^{\mathrm{pert}}_p - x^{\mathrm{ctrl}},
+\]
+not absolute expression, which is dominated by genes that do not respond.
+
+\texttt{google/cellgemma-e4b} (\texttt{CellGemma}) casts perturbation prediction as autoregressive generation of signed gene tokens, which a dataset-specific \texttt{ExpressionDecoder} converts into a residual expression change around a dataset-wide mean shift. Our companion paper (\texttt{CellGemma+}) found that, under $512$- and $2048$-token generation caps that are shorter than the model card's recommended $8192$, this generation can trail the mean-shift baseline it is meant to improve upon, and that inference-time additions (a grammar-constrained decoder, shrinkage, and a target prior) recover part of the gap. That work left a deeper question open: \emph{can the model simulate a cell at all, or does it merely sample plausible-looking tokens?}
+
+This paper pursues the constructive version of that question. Rather than asking the checkpoint to \emph{describe} a perturbation response in text, we ask whether its weights already encode a regulatory operator that can be \emph{extracted} and \emph{executed}. Building on the weight-compilation (\emph{Program-As-Weights}) tradition of Zhang et al.~\cite{zhang2026programasweights}, RASP~\cite{weiss2021rasp}, Tracr~\cite{lindner2023tracr}, Transformer Programs~\cite{friedman2023learning}, looped programmable transformers~\cite{giannou2023looped}, and analog neural computation~\cite{siegelmann1995}---which compile human-specified algorithms into neural weights---and distinct from symbolic/world-model probing~\cite{cranmer2020,li2023,vafa2024} and single-cell foundation-model fine-tuning (scGPT~\cite{cui2024scgpt}, Geneformer~\cite{theodoris2023}), we contribute the inverse empirical step: \emph{zero-SGD, specification-first, fail-closed trace-gated simulator extraction from frozen foundation model weights}. We build the system in a fixed order, borrowed from exact-compilation practice. The order is the argument: each step makes the next one interpretable.
+
+\begin{enumerate}
+  \item \textbf{Reference first.} A NumPy simulator defines the dynamics: a regulatory state $\psi$ (one number per gene), a contractive operator $A$ (a matrix describing how each gene's level feeds into the others), and the update $\psi \leftarrow u_0 + A\psi$ (the new state equals a constant input plus the operator applied to the old state). NumPy is the specification: it is the single place where the dynamics are defined, and it is easy to read and to check by hand. \emph{Why first:} if we defined the dynamics inside a neural network, we could not tell a modelling choice from a bug in the network.
+  \item \textbf{Compile exactly.} We then write that same update as a transformer block, a standard component of language models, with its internal normalization, activation bias, and residual addition algebraically cancelled so that the block computes the NumPy update and nothing else. Repeating the block five times must match NumPy to relative error below $10^{-2}$ before any biological score is consulted. \emph{Why second:} this proves the network is a faithful copy of the specification. Without it, a good biological score could come from a hidden approximation in the network rather than from the operator we chose.
+  \item \textbf{Only then, biology.} The operator is improved --- here, derived from the checkpoint's own embedding geometry --- and every richer model must pass the same trace-equality test. \emph{Why last:} biology is the uncertain part. Once the mechanics are certified, any disagreement with measured data is attributable to the operator, which is the thing we are trying to evaluate.
+\end{enumerate}
+
+Our contributions are:
+\begin{itemize}
+  \item \textbf{Evidence} that frozen \texttt{CellGemma} embeddings encode regulatory structure, from two regulator-free probes against measured data (Section~\ref{sec:probes}).
+  \item \textbf{CellSim}, an operator extracted from embedding geometry alone and compiled into an exact in-weight simulator, with a trace gate that blocks biological evaluation until compilation is verified (Sections~\ref{sec:operator}--\ref{sec:compilation}).
+  \item \textbf{External validation} on measured K562 knockdowns: held-out full-profile $+0.599$ vs.\ $+0.239$ for the mean-shift baseline, with target-excluded scores ($+0.040$ unsigned, $+0.167$ PC1-signed) as the downstream-response claim, and a fair same-split head-to-head on all $138$ knockdowns (Section~\ref{sec:results}).
+  \item \textbf{Negative controls and biology checks}: target-excluded scoring with random-embedding and shuffled-label controls, a PC1-signed operator variant, cross-line transfer, family recovery, and stratification (Section~\ref{sec:controls}).
+\end{itemize}
+
+\texttt{CellSim} builds on the \texttt{cellgemma-plus} codebase, which provides the exact-compilation machinery (\texttt{virtual\_cell.py}), the pseudobulk conditioning and inference engine used for the stock-model arm, and the measured-data pipeline. The inference-time invariants of \texttt{CellGemma+} are a separate contribution and are not re-claimed here; this paper is about the simulator.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{cellsim_architecture.pdf}
+\caption{CellSim architecture. The frozen \texttt{CellGemma} checkpoint (blue) is never trained or edited. Its token embeddings are read out into a regulatory operator $A$ (teal, top), which is compiled into an exact transformer block. Compilation is fail-closed: the NumPy specification must be reproduced on random shocks (amber gate) before any biological scoring is permitted. The compiled block is replayed to its fixed point for each knockdown shock, and the predicted delta is compared against measured PIE Replogle deltas.}
+\label{fig:arch}
+\end{figure}
+
+\section{Background: the exact-compilation contract}
+\label{sec:contract}
+\textbf{The idea in plain terms.} A transformer is usually trained: its weights are adjusted by gradient descent until it produces good outputs, and nothing guarantees what it computes internally. \emph{Compilation} is the opposite. We start from a simulator we fully understand, write it down as explicit equations, and then solve for transformer weights that reproduce those equations. The network does not learn the dynamics; it is set up to execute them. A useful analogy is a compiler for a programming language: the source program (here, the NumPy equations) is the specification, and the compiled binary (here, the transformer block) is accepted only if it behaves identically on test inputs.
+
+This matters for the claim in the paper. If the network is trained, a good result could come from many unknown internal mechanisms. If it is compiled and certified, then any biological result is a property of the \emph{operator} we wrote down, not of an opaque fit, and the only remaining question is whether the operator is biologically right.
+
+The simulator is defined outside the network. A \texttt{ReferenceCell} holds a square operator $A \in \mathbb{R}^{n \times n}$ and a readout $R$; its step is
+\[
+\psi_{t+1} = u_0 + A\psi_t, \qquad \hat y = R\psi .
+\]
+The constructor is fail-closed on the operator itself: it rejects any $A$ with spectral norm $\lVert A \rVert_2 \ge 1$ at construction time, so a non-contractive operator cannot exist inside the system long enough to be compiled, let alone scored. Admissible operators are contractions with a unique fixed point $\psi^\ast = (I-A)^{-1}u_0$. Richer references (bilinear Hill interactions, first-order mass-action consumption) exist in the same framework, but the linear contract is the one used here.
+
+\textbf{Why a contraction.} A biological cell is a stable system: a perturbation to one gene produces a response that settles, rather than growing without bound. A contraction encodes that stability directly. It also gives a clean target for the simulator, because the fixed point $\psi^\ast$ is a steady state with a closed-form value $(I-A)^{-1}u_0$. That lets us compute the predicted response exactly rather than running a dynamical simulation to an unknown endpoint.
+
+\textbf{Why a fixed point rather than a finite run.} Measured Perturb-seq profiles are snapshots of cells at steady state, not time courses, so the comparable quantity is the steady-state response. We therefore compare fixed points. The $100$ compiled steps are a numerical device to reach that steady state; because the contraction shrinks the remaining error by a factor of at least $0.8$ per step, after $100$ steps the residual is about $0.8^{100} \approx 2\times10^{-10}$, far below the measurement noise.
+
+Compilation turns one step into one pre-norm GeGLU transformer block. The block concatenates state and shock, applies RMSNorm, a gated MLP, and a residual add. Three algebraic cancellations make the block \emph{exact} rather than approximate:
+\begin{itemize}
+  \item \textbf{Residual cancellation.} The block emits a residual, so the up-projection stores $A - I$; then $\psi + \text{residual} = u_0 + A\psi$ identically.
+  \item \textbf{Activation-bias cancellation.} The gate projection is zero-weighted with bias equal to a constant shift $s$; GeLU at a constant input is a known constant, and dividing by it removes the activation bias.
+  \item \textbf{Normalization cancellation.} Multiplying by the RMS norm that RMSNorm divided out restores the pre-norm scale.
+\end{itemize}
+The result is a block whose weights are \emph{solved} from $A$, not trained. The compilation contract is \textbf{fail-closed}: the default state of the system is refusal. \texttt{verify\_transition} replays random shocks through both NumPy and the block and requires relative error $< 10^{-2}$ and correlation $> 0.99$; any violation raises an exception and halts the pipeline before a single biological score is computed. There is no warning path, no override flag, and no partial credit --- an uncertified block produces no output at all. Only a block that has proven, on random inputs it was not fitted to, that it reproduces the specification may proceed to biology. In practice the observed trace error is $\sim\!10^{-7}$, limited by float32 arithmetic --- five orders of magnitude inside the gate, but the gate, not the margin, is what licenses the claim.
+
+\section{Do the frozen weights encode a regulatory operator?}
+\label{sec:probes}
+Before extracting anything, we test whether the checkpoint's representations carry regulatory signal at all. Both probes are regulator-free in the sense that neither uses a regulator's own measured knockdown (the top DoRothEA regulators are absent from the K562 screen); they test structure that must be present in the weights or the data, not in our construction.
+
+\textbf{Probe 1: embedding geometry.} For each DoRothEA regulator in a $64$-gene panel, we compare the cosine distance from the regulator's token embedding to its direct targets' embeddings against distances to random genes. Targets sit closer: mean cosine distance $0.936$ for target pairs vs.\ $0.976$ for random pairs, an effect of $+0.040$ over $410$ edges. The checkpoint's embedding space is not regulatory noise; genes that co-regulate are embedded near each other.
+
+\textbf{Probe 2: response geometry.} Using measured K562 knockdown deltas, we ask whether two genes that share a DoRothEA regulator respond more similarly than random gene pairs. They do: mean correlation $+0.150$ for shared-regulator target pairs vs.\ $+0.080$ for random pairs (effect $+0.070$). The count deserves scrutiny: only $3$ of the $64$ panel genes (PCNA, BRCA1, MAT2A) appear in the screen, so there are just $3$ \emph{distinct} gene pairs; the probe counts $9$ regulator--pair incidences (SP1 contributes all $3$ pairs; E2F1, TP53, E2F4, NFKB1, CEBPA, and JUN contribute one each, with PCNA--BRCA1 counted four times). The $+0.070$ effect is therefore directional evidence from effectively three pairs, not a powered test --- which is exactly why the operator below is built and validated on the $383$-gene panel with $138$ measured knockdowns instead. The measured biology and the curated regulon agree that co-regulated genes move together --- which is precisely the structure an embedding-derived operator would need to capture.
+
+A positive result on both probes licenses the extraction step: if embedding proximity tracks co-regulation, then an operator built from embedding proximity should predict measured co-regulation. Section~\ref{sec:race} tests exactly that.
+
+\subsection{Embedding prior vs.\ curated regulon}
+\label{sec:race}
+We race two priors against a regulator-free ground truth: the measured K562 delta co-regulation graph (pairwise correlations of knockdown deltas over $1{,}314$ measured knockdowns). The \emph{embedding prior} assigns each ordered pair the cosine similarity of its token embeddings minus the global median baseline. The \emph{DoRothEA prior} assigns each pair the fixed-point response of the curated signed operator to a knockdown of the source gene. Scoring is sign agreement and Pearson correlation between prior edge weights and measured pair correlations.
+
+The embedding prior agrees in sign on $6/6$ scored pairs (correlation $0.984$); the DoRothEA prior agrees on $0/6$. The scored set is small --- only $3$ of the $64$ panel genes are measured knockdowns, so only $6$ ordered pairs are comparable --- and we do not over-claim from it. But the direction is unambiguous and it motivates the construction: the checkpoint's own geometry explains measured co-regulation at least as well as the curated regulon, without using any curated signs. The compiled fixed-point leg of the race was inconclusive for the same reason (only $3$ shared genes), which is why the operator below is built on a larger, expression-selected panel.
+
+\section{The CellSim operator}
+\label{sec:operator}
+The operator is built from embedding geometry only. No DoRothEA signs, no measured deltas, and no gradient updates enter its construction.
+
+\textbf{What an embedding is, and why it can carry biology.} A token embedding is the vector the language model stores for each vocabulary item; CellGemma has one for each gene symbol. Training shapes these vectors so that tokens used in similar contexts end up close together. Genes that co-occur in the training text and in the single-cell data (for example, members of the same complex) tend to be embedded nearby. We therefore treat the cosine similarity between two gene embeddings as a rough estimate of how strongly the two genes are related. The question the paper asks is whether that estimate is good enough to predict measured responses, and Section~\ref{sec:probes} gives the first evidence that it is.
+
+\textbf{Why cosine similarity, and why subtract a baseline.} Cosine similarity measures the angle between two vectors, ignoring their length, which is the right invariance for a relatedness score. But in this embedding space almost all pairs share a large common component, so every raw similarity sits near a high offset. Subtracting the median pairwise similarity $b$ removes that shared offset, so that only pairs more related than typical receive a positive weight.
+
+\textbf{Why keep only $k$ neighbours and only positive weights.} A dense operator connects every gene to every other, which is hard to interpret and lets noise accumulate. Keeping the $k$ strongest neighbours per gene gives a sparse, interpretable graph. Discarding negative weights is a deliberate limitation: an unsigned operator cannot represent repression, which is the main reason the signed variant of Section~\ref{sec:controls} exists.
+
+\textbf{Why decay and gain.} The decay $d$ sets how quickly a perturbation fades, and the gain $g$ sets how strongly genes influence one another. Both were chosen so that the spectral cap binds at a value that keeps the contraction condition with margin. The operator-family sweep (74 variants on K562) found that the shipped configuration (raw cosine, PC1 sign, dense, decay $0.45$) is the top scorer. The decay value itself is not sharply selected: decay $0.2$ scores $+0.1448$, against $+0.1455$ for $0.45$, a difference well inside noise. The shipped decay was therefore not tuned to a sharp optimum, and the held-out results of Section~\ref{sec:heldout} are the appropriate test of the choice.
+
+\textbf{Panel.} The $400$ highest-expressed genes in K562 control means from the PIE Replogle preprocessing. Of these, $383$ tokenize atomically (single token, not UNK) in the \texttt{CellGemma} vocabulary and are retained. The remaining $17$ are dropped because each splits into two to five subword tokens, so the vocabulary has no single embedding for it. They are long non-coding RNAs (for example \texttt{MALAT1}, \texttt{NEAT1}, \texttt{GAS5}, and the \texttt{SNHG} family), histone variants (for example \texttt{H3F3A}, \texttt{H2AFZ}, \texttt{HIST1H4C}), and a few others (\texttt{PHB}, \texttt{EPRS}). None of them is a mitochondrial gene. Dropping them removes some of the most highly expressed genes, so the panel is biased toward protein-coding genes that the vocabulary can represent cleanly. Panel selection uses control expression only, never perturbation outcomes.
+
+\textbf{Edges.} For each gene $i$, take its $k$ nearest neighbours by cosine similarity of token embeddings, with edge weight $w_{ji} = \cos(e_j, e_i) - b$, where $b$ is the median pairwise similarity (a global baseline that removes the shared offset dominating raw cosine distances in this embedding space). Only positive weights are kept. The operator is
+\[
+A = (1-d)\,I + g\,W,
+\]
+with decay $d = 0.45$, gain $g = 0.05$, and sparsity $k = 8$ by default. If $\lVert A \rVert_2$ exceeds the spectral cap $0.8$, the whole operator is rescaled so the cap binds exactly; the realized spectral norm of the default operator is $0.612$. The cap is enforced by construction, not checked after the fact --- an earlier version of this scaling shrank the norm by only $\sim\!8\%$ and left the operator at $0.985$; the fix rescales the operator so the bound is tight for any decay, and a unit test (\texttt{test\_spectral\_cap\_binds\_as\_specified}) pins the behavior.
+
+\textbf{Readout and shocks.} A \emph{shock} is the constant input $u_0$ that drives the system; here it sets the basal level of every gene. The control state is the fixed point under the unperturbed shock $u_0 = \mathbf{1}$, meaning every gene at a baseline level of $1$. A knockdown of gene $p$ replaces that input at coordinate $p$ with $0$, silencing the target while leaving every other gene's input unchanged. The \emph{readout} is the map from the internal state to the reported quantity. We use the identity: the state is the expression profile, so no extra transformation is applied. The predicted delta is the difference between the knockdown and control fixed points, $\psi^\ast_{\text{KD}} - \psi^\ast_{\text{ctrl}}$, reached by $100$ compiled steps (the contraction makes the tail negligible long before that).
+
+\emph{Why the identity readout.} A learned readout would add parameters that could be tuned to the measured data, which would make the scores harder to interpret. The identity keeps every number in the paper traceable to the operator itself. Section~\ref{sec:generalization} reports that a decoder-scaled readout changes nothing under Pearson correlation, so the choice costs no accuracy.
+
+\section{Compilation}
+\label{sec:compilation}
+The operator is compiled with \texttt{ExactTransitionBlock} (Section~\ref{sec:contract}): one block, weights solved from $A$, replayed for $100$ steps per knockdown. Compilation is fail-closed end to end. The trace gate runs first --- three random shocks, five steps each, NumPy vs.\ block --- and must pass relative error $< 10^{-2}$ and correlation $> 0.99$; on any failure the pipeline raises and produces no biological output whatsoever. There is no degraded mode in which an uncertified block is allowed to score biology ``approximately.'' Observed maximum absolute trace error for the embedding operator is $1.67 \times 10^{-7}$.
+
+This ordering is the methodological point of the paper. A compiled simulator that cannot reproduce its own specification has no standing to make biological claims; conversely, once the trace gate passes, every biological number below is a property of the \emph{operator}, not of compilation error. The same fail-closed gate guards the DoRothEA-compiled cell used in earlier work (sign recovery $410/410$ at correlation $1.0$ on its own specification), so embedding-derived and curated operators are compared under identical compilation discipline.
+
+\section{Results}
+\label{sec:results}
+\subsection{External validation}
+\label{sec:external}
+Running every panel knockdown through the compiled block and scoring fixed-point deltas against measured K562 deltas on shared genes gives mean Pearson $r = +0.6084$ over $138$ measured knockdowns on $383$ shared genes. The operator has never seen a measured delta; this is a purely external validation of embedding geometry as a regulatory prior.
+
+\subsection{Held-out head-to-head against baselines}
+\label{sec:heldout}
+To exclude hyperparameter leakage, we split the $138$ measured knockdowns in half: $(k, g)$ are selected on the fit half over $k \in \{4, 8, 16\} \times g \in \{0.02, 0.05, 0.10\}$, and the eval half is scored untouched. The sweep is flat --- fit $+0.621$ to $+0.623$, eval $+0.595$ to $+0.599$ across all nine configurations --- so the result is not a tuning artifact. The best configuration ($k{=}16$, $g{=}0.10$, selected on fit) scores \textbf{held-out eval $+0.599$} over $69$ knockdowns. Baselines on the same split: \texttt{mean\_delta\_global} $+0.239$; the zero predictor is undefined (constant variance). The compiled cell is $\sim\!2.5\times$ the zero-LLM baseline, with hyperparameters that barely matter.
+
+\subsection{Fair head-to-head against stock CellGemma}
+\label{sec:fair}
+The strongest comparison runs stock \texttt{CellGemma} itself on the \emph{same} measured knockdowns and the \emph{same} gene coordinates as the compiled cell. We follow the model card's guidance where we can: pseudobulk conditioning of the baseline, sampling at $T{=}0.7$, the card's prompt format, and one unconstrained sample ($K{=}1$). We deviate in one respect that matters: the card recommends \texttt{max\_new\_tokens=8192}, and we cap generation at $512$ tokens to bound GPU time. The stock arm is therefore a \emph{capped} variant of the recommended configuration, not the recommended configuration itself. We subsequently measured the $8192$-token configuration on the full $138$-knockdown cohort (below): it improves the stock score materially ($+0.448$ vs.\ $+0.352$ at $512$ tokens) but does not close the gap to the compiled cell. Every arm is scored on the identical $354$ genes that stock \texttt{CellGemma} can predict (panel $\cap$ PIE $\cap$ pseudobulk control genes), so no arm benefits from a friendlier coordinate set. We first ran a deterministic $40$-knockdown subset (seed $0$) to bound the GPU leg, then extended to all $138$ measured panel knockdowns (Table~\ref{tab:fair}).
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+System & Mean Pearson $r$ & Median $r$ & Scored \\
+\midrule
+\textbf{CellSim (compiled embedding cell)} & $\mathbf{+0.578}$ & $+0.549$ & $138$ \\
+Stock \texttt{CellGemma} (8192-token cap, card recipe) & $+0.448$ & $+0.440$ & $138$ \\
+Stock \texttt{CellGemma} (512-token cap) & $+0.352$ & --- & $138$ \\
+\texttt{mean\_delta\_global} (decoder file) & $+0.254$ & $+0.208$ & $138$ \\
+\bottomrule
+\end{tabular}
+\caption{Fair same-split head-to-head on all $138$ measured K562 panel knockdowns, $354$ shared genes, identical coordinates for all arms. Stock \texttt{CellGemma}: pseudobulk conditioning, $T{=}0.7$, $K{=}1$; the $8192$-token row is the card's recommended configuration, the $512$-token row our compute-bounded cap. CellSim: default operator ($k{=}8$, $g{=}0.05$), $100$ compiled steps. The earlier $40$-knockdown subset gave $+0.574$ / $+0.331$ / $+0.232$ --- the full run confirms it.}
+\label{tab:fair}
+\end{table}
+
+The compiled cell beats stock \texttt{CellGemma} by $\sim\!1.6\times$ and the mean shift by $\sim\!2.3\times$ (Table~\ref{tab:fair}), at roughly three orders of magnitude less compute: a CellSim knockdown is $100$ replays of a single $383$-dimensional block on CPU ($\sim\!30\,\mathrm{ms}$; all $138$ measured knockdowns in $\sim\!4\,\mathrm{s}$), whereas one stock \texttt{CellGemma} sample is autoregressive generation of up to $512$ tokens through a $4$B-parameter model on an RTX~4090 ($\sim\!65\,\mathrm{s}$ per knockdown with the GPU uncontended; $\sim\!2.5$ hours for the $138$-knockdown leg above). The workloads differ --- generation over the full vocabulary vs.\ replay of a fixed panel operator --- but for the scored task (predicted delta vs.\ measured delta) the compiled cell is both faster and more accurate. Two caveats belong with this table. First, the panel is dominated by ribosomal-protein and translation genes (RPS/RPL, EIF families), whose knockdowns produce strong, coherent responses that a co-regulation operator captures well; the held-out result of Section~\ref{sec:heldout} ($+0.599$ over $69$ knockdowns) is the less selection-prone estimate. Second, stock \texttt{CellGemma} is scored with a single sample and a $512$-token cap, which is not the card's recommended $8192$. We therefore also ran the recommended configuration on the full $138$-knockdown cohort, changing only the token cap: stock scores $+0.448$ at $8192$ tokens (DEG50-excluded $+0.487$, sign accuracy $0.814$, RMSE $0.263$; mean $2{,}728$ generated tokens per knockdown, maximum $6{,}407$, and no trajectory hit the cap). The cap thus accounts for $+0.096$ of the stock score --- a paired $10$-knockdown subset had suggested only $+0.006$ ($95\%$ CI $[-0.045, +0.060]$), which the full cohort does not support --- but the remaining gap to the compiled cell ($+0.578$ vs.\ $+0.448$) is not explained by configuration. The \texttt{CellGemma+} inference invariants improve capped generation (companion paper), but the comparison here concerns what the \emph{weights} contain rather than how sampling is configured.
+
+\subsection{Negative controls, signed edges, and biology checks}
+\label{sec:controls}
+A skeptical reviewer should ask whether the headline correlations reflect regulatory structure or a scoring artifact. They are right to ask: the full-profile correlation is dominated by the knocked-down target coordinate itself, which every method predicts by construction (a diagonal-only operator with no edges at all scores $+0.607$ full-profile). We therefore re-score everything \emph{excluding the target coordinate} --- the downstream response is the actual scientific claim --- and run the controls that must fail if the claim is real.
+
+\textbf{Negative controls.} Replacing the checkpoint embeddings with norm-matched random Gaussian vectors, or permuting gene labels over the real embeddings, leaves full-profile scores unchanged ($+0.607$ / $+0.605$ vs.\ real $+0.608$) but collapses target-excluded correlation to $\approx 0$ ($-0.001$ / $-0.028$ at dense $k$), while the real embeddings retain $+0.091$. The downstream signal is in the pretrained weights, not in the pipeline.
+
+\textbf{Stronger baselines.} Two comparators bound what embedding geometry adds. (i) \emph{$k$NN smoothing over measured deltas} (leave-target-out): predict each knockdown's delta as the embedding-neighbour-weighted average of other knockdowns' measured deltas. This oracle-flavored baseline reaches target-excluded $+0.396$ ($[+0.336, +0.457]$) --- it uses measured responses the operator never sees, so it is an upper-bound comparator, not a deployable predictor; it shows neighbour-averaged measured biology is stronger than any fixed-point operator here. What the operator adds beyond neighbour-averaging is precisely the absence of that requirement: it is constructed from embeddings alone, applies to knockdowns with no measured neighbours, and transfers across lines without target-line measurements. Where measured deltas for neighbouring perturbations exist, smoothing should be preferred; the operator's niche is the zero-measurement regime. (ii) \emph{Cross-line data operator}: a co-regulation graph estimated from HepG2+Jurkat+RPE1 measured deltas ($474$ perturbations, never K562), in the same operator form, scores target-excluded $+0.078$ ($[+0.059, +0.096]$) on K562 --- above the unsigned embedding operator ($+0.040$) but well below PC1-signed ($+0.167$). Measured co-regulation from other lines therefore does not explain the embedding result. A supervised floor (fit-half mean delta, scored on the eval half) reaches target-excluded $+0.285$ on eval knockdowns, reflecting the shared proliferation response every method inherits. Amplitude metrics for the shipped operators: unsigned RMSE $0.146$, DEG50 sign accuracy $0.61$; PC1-signed RMSE $0.145$, sign accuracy $0.66$ (diagonal-only RMSE $0.146$ --- amplitude is dominated by the target coordinate for every arm). A single calibration scalar fit on the fit half ($\alpha = 0.85$ unsigned, $1.76$ PC1-signed) improves eval RMSE only slightly ($0.147 \to 0.144$ unsigned; $0.146 \to 0.141$ PC1-signed) and leaves sign accuracy unchanged, as expected for a positive rescaling; magnitudes are therefore approximately calibrated up to one global constant, with per-gene amplitude errors remaining.
+
+\textbf{Signed operator.} Embedding proximity is unsigned, which caps the downstream signal. Signing each edge by the product of endpoint signs along the first principal component of the centered embedding cloud --- an activator/repressor axis read from the weights, using no curated data --- raises target-excluded correlation to $+0.167$ ($95\%$ CI $[+0.124, +0.210]$) on K562 ($138$ knockdowns), with Gaussian ($-0.004$) and shuffled ($-0.001$) controls at zero. The signed operator transfers across lines: HepG2 $+0.122$ ($[+0.089, +0.153]$, $156$), Jurkat $+0.145$ ($[+0.094, +0.191]$, $144$), RPE1 $+0.045$ ($[+0.005, +0.086]$, $174$). (The unsigned operator does not transfer: HepG2 $+0.010$, Jurkat $+0.029$, RPE1 $-0.012$ --- sign structure is what generalizes.) PC1 was selected among PCs $1$--$10$ on a fit half (Discussion item iii); the rank-1 sign assumption $s_is_j$ is a strong simplification, and we report the signed variant as a selected variant, not the shipped default.
+
+\textbf{Family recovery.} Top-$k$ embedding neighbours share the source gene's family prefix (RPL/RPS/MRPL/MRPS/PSM/NDUF/COX/ATP5/TUB/HSP/EIF/MT-) in $39\%$ of cases vs.\ a $6\%$ panel base rate --- a $6\times$ enrichment. The embedding geometry recovers known protein complexes (ribosomal proteins, proteasome, oxidative phosphorylation) without ever being told they exist.
+
+\textbf{Stratification.} Target-excluded performance is present across expression quartiles (Q1 $+0.555$ full-profile through Q4 $+0.574$; the signed operator's downstream signal is not confined to the highest expressors) and is stronger for small-effect knockdowns ($+0.738$ below-median effect vs.\ $+0.479$ above, full-profile), consistent with large-effect perturbations engaging biology beyond a linear co-regulation operator.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Operator (target-excluded) & K562 ($138$) & Controls \\ \midrule
+Unsigned, $k{=}8$ (default) & $+0.040$ & Gauss $-0.004$ \\
+Unsigned, dense ($k{=}382$) & $+0.091$ & Gauss $-0.001$, shuffled $-0.028$ \\
+\textbf{PC1-signed, dense} & $\mathbf{+0.167}$ & Gauss $-0.004$, shuffled $-0.001$ \\
+\bottomrule
+\end{tabular}
+\caption{Target-excluded mean Pearson correlation. Full-profile scores ($+0.60$--$+0.63$ for every arm including controls) are dominated by the target coordinate and are reported in the text for transparency; the target-excluded column is the downstream-response claim. Cross-line signed transfer: HepG2 $+0.122$, Jurkat $+0.145$, RPE1 $+0.045$.}
+\label{tab:controls}
+\end{table}
+
+\subsection{Generalization across panels and lines}
+\label{sec:generalization}
+We ask whether the operator generalizes beyond the panel it was tuned on. The operator is the same single object for every line: it is built once from the shared checkpoint embeddings and scored unchanged on each dataset. Table~\ref{tab:general} reports target-excluded Pearson for the PC1-signed and unsigned dense operators across four panels. Two facts are fixed in advance: the sign axis is chosen on embeddings alone, and no panel or hyperparameter was selected using the lines being scored.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Panel & Operator & K562 & HepG2 & Jurkat & RPE1 \\
+\midrule
+atomic383 (shipped) & PC1-signed & $+0.167$ & $+0.122$ & $+0.145$ & $+0.045$ \\
+atomic383 (shipped) & unsigned & $+0.055$ & $-0.051$ & $-0.016$ & $-0.143$ \\
+pooled400 & PC1-signed & $+0.146$ & $+0.093$ & $+0.101$ & $+0.029$ \\
+union428 & PC1-signed & $+0.142$ & $+0.093$ & $+0.088$ & $+0.032$ \\
+pooled2000 & PC1-signed & $+0.024$ & $+0.014$ & $+0.013$ & $+0.005$ \\
+\bottomrule
+\end{tabular}
+\caption{Target-excluded mean Pearson by panel and line (PIE Replogle). $n$ per line is $138$--$181$ knockdowns. The shipped panel is atomic383; pooled400 keeps all top-400 genes via mean-pooled subtokens; union428 adds the Norman-perturbed genes; pooled2000 widens to the top-2000 expressed genes.}
+\label{tab:general}
+\end{table}
+
+Three findings bound the claim. First, the PC1-signed operator is the only variant that transfers across lines; the unsigned operator is near zero or negative off K562. Second, widening the panel to $2000$ genes dilutes the downstream signal by roughly $6\times$, so the operator captures high-expression biology rather than the whole transcriptome. Third, on the non-PIE Norman CRISPRa overexpression data the signal is null on every panel. Only $9$ perturbations are scorable on the union panel, so that null is uninformative rather than a clean negative. We therefore claim generalization across the four PIE lines in the knockdown regime, and we do not claim generalization to overexpression or to the other decoder datasets in the checkpoint.
+
+\section{Discussion}
+The headline finding is not that a linear operator beats a $4$B-parameter generator --- on a $383$-gene panel of highly expressed genes, with identity readout, that is less surprising than it sounds. The finding is \emph{where the operator came from}: the frozen checkpoint's token embeddings, with no training, no curated signs, and no measured deltas. \texttt{CellGemma} was trained to generate perturbation tokens; whatever regulatory structure its embeddings absorbed during that training is apparently strong enough to drive an exact dynamical simulation that outperforms the model's own generative pathway on measured data.
+
+This reframes what ``the model thinks like a cell'' can mean operationally. The generative pathway samples text about a cell; the compiled pathway \emph{executes} a cell model whose parameters were read out of the weights. The trace gate is what separates the two epistemically: the compiled block's outputs are certified against a NumPy specification to $10^{-7}$, so disagreements with measured biology are attributable to the operator, and improvements to the operator (sparsity, gain, richer Hill or mass-action terms --- all supported by the same framework) can be evaluated without compilation confounds. Two qualifications bound this framing. First, the block is purpose-built, not CellGemma's own layers: any linear operator can be written into such a block with solved weights, so compilation fidelity alone licenses no biological claim --- the evidence is the operator's measured-data scores and controls, not the gate. Second, the checkpoint's pretraining corpus is not fully disclosed; if PIE/Replogle screens were in it, embedding geometry may encode memorized co-regulation rather than generalizable regulatory knowledge. The cross-line data-operator baseline ($+0.078$ target-excluded on K562, fit on other lines) shows measured co-regulation alone does not explain the embedding operator's $+0.167$ (PC1-signed), but it cannot exclude pretraining exposure.
+
+We have begun the natural next steps, each under the same trace gate. \textbf{(i) Panel extension:} mean-pooled subtoken embeddings handle multi-token symbols with no genes dropped ($17$ pooled at panel $400$; $63$ at $2000$). Extending to the top-$2000$ expressed genes is mechanically clean but dilutes the downstream signal (target-excluded $+0.036$ vs.\ $+0.047$ at panel $400$, unsigned dense) --- the top-expressed panel is where the coherent signal lives. \textbf{(ii) Decoder readout:} scaling the readout by the k562 decoder's \texttt{mean\_delta\_global} geometry is a no-op under correlation scoring (per-gene positive scaling cancels in Pearson $r$), so the identity readout is not the bottleneck. \textbf{(iii) Sign axis:} selecting among PCs $1$--$10$ on a fit half confirms PC1 (fit $+0.143$; held-out eval $+0.148$; all other PCs $\le +0.05$ fit and $\le +0.05$ eval) --- the activator/repressor axis is the dominant direction of embedding variation, not an arbitrary choice. \textbf{(iv) Non-PIE validation:} on Norman et al.\ CRISPRa overexpression data (GSE133344, different assay and laboratory), the operator's target-excluded signal is weak ($+0.025$ unsigned on the union panel; controls $\approx 0$) and the signed variant does not transfer ($-0.050$). Only $9$ perturbations are scorable under the strict atomic-panel criteria used for the headline tables (Limitations); the $30$-perturbation union-panel count uses pooled subtoken embeddings. Either way the signal is null. Overexpression of mostly-transcription-factor targets is a harder, different regime; we report the null rather than bury it. \textbf{(v) Full fair head-to-head:} all $138$ measured knockdowns (Section~\ref{sec:fair}, Table~\ref{tab:fair}) --- CellSim $+0.578$ vs.\ stock $+0.352$, confirming the $40$-knockdown subset result.
+
+\section{Limitations}
+\label{sec:limitations}
+\begin{itemize}
+  \item \textbf{Pretraining contamination.} The checkpoint's training corpus is not fully disclosed. If PIE/Replogle Perturb-seq screens were in pretraining, embedding geometry may encode memorized co-regulation from those screens rather than generalizable regulatory knowledge, and our ``external validation'' would not be external. We cannot separate these with the released checkpoint. The cross-line data-operator baseline (Section~\ref{sec:controls}) bounds the contribution of measured co-regulation from other lines but cannot exclude pretraining exposure. A contamination-free test requires a checkpoint with documented exclusion of the evaluation screens, or evaluation on screens published after the checkpoint's training cutoff. As a weak probe, we stratified target-excluded scores by two fame proxies: embedding norm (Spearman $\rho = 0.10$ with per-knockdown score; quartile means flat) and control expression ($\rho = 0.32$; top quartile $+0.355$ vs.\ $+0.066$--$0.158$ below). The expression gradient is confounded by effect size (highly expressed genes have stronger responses), so neither proxy is decisive; the flat embedding-norm profile argues against a purely memorization-driven account, no more.
+  \item \textbf{Operator-family selection.} The shipped configuration (raw cosine, PC1 sign, dense, decay $0.45$) was originally selected from a $74$-variant sweep on K562 before the held-out split was defined, which leaves a family-level leakage concern the split alone does not remove. We therefore re-ran the selection blind to K562: scoring all $74$ variants on HepG2+Jurkat+RPE1 only (never K562), the shipped configuration ranks $1/74$ (pooled selection score $+0.101$, tied with its pc123/pc1-mutual siblings, which coincide at dense $k$; \texttt{scripts/blind\_selection.py}). The family choice is thus reproducible without touching the evaluation line, and the original K562-based selection was not load-bearing. The flat $(k,g)$ sweep in Section~\ref{sec:heldout} additionally shows the two continuous hyperparameters are not knife-edge within the family.
+  \item \textbf{Panel bias.} The panel is the top-$400$ expressed K562 genes ($383$ after tokenization). Highly expressed genes have stronger, more coherent knockdown responses; performance on low-expression or tissue-specific genes is untested.
+  \item \textbf{Unsigned edges (default operator).} Embedding proximity carries no sign, so the shipped operator models co-regulation magnitude, not activation vs.\ repression. The PC1-signed variant (Section~\ref{sec:controls}) recovers part of the missing structure from the weights themselves, but its sign axis is heuristic. The DoRothEA race (Section~\ref{sec:race}) is based on $6$ scored pairs and should be read as directional, not definitive.
+  \item \textbf{Panel composition.} The measured panel knockdowns over-represent ribosomal/translation genes. The held-out $69$-knockdown estimate is the primary number; the $138$-knockdown table is the primary \emph{comparison} because all arms share it.
+  \item \textbf{Cell lines and datasets.} Headline validation is K562 (PIE Replogle). The PC1-signed operator transfers across HepG2, Jurkat, and RPE1 with a smaller effect outside K562 (Section~\ref{sec:generalization}); the unsigned default operator does not. The checkpoint ships $13$ dataset decoders. We have measured ground truth only for PIE and Norman. Most of the remaining sources are small-molecule, cytokine, or clinical screens whose perturbation is not a single-gene knockdown, so the target-excluded metric does not apply to them; the one knockdown source not yet scored (VCC) has no verified repository in our data, so we make no claim about it. On Norman CRISPRa overexpression the signal is null, and that null rests on only $9$ scorable perturbations.
+  \item \textbf{Identity readout.} The state is the panel expression profile itself. Scaling the readout by the decoder's per-gene baseline left the target-excluded score unchanged ($+0.1456$ with either readout), because a positive per-gene scale cancels under Pearson correlation. A readout that mixes genes, or a learned one, could still change the result; we have not tested either.
+  \item \textbf{Stock-model configuration.} The stock arm uses $K{=}1$, $T{=}0.7$, and a $512$-token cap; the card recommends $8192$ tokens. The full $138$-knockdown $8192$ run scores $+0.448$ (vs.\ $+0.352$ at $512$): the cap is worth $+0.096$, roughly a third of the stock--CellSim gap, and the remainder is not explained by configuration. \texttt{CellGemma+}'s inference invariants improve stock generation (companion paper); the claim here is about weight content, not about the best possible generative pipeline.
+  \item \textbf{Nonlinear circuit terms.} Adding mass-action consumption (uniform rate $0.05$--$0.2$) or bounded bilinear Hill interactions (rank-4, embedding-PC factors) to the PC1-signed linear operator does not improve held-out target-excluded scores: linear eval $+0.208$; mass-action $+0.195$--$0.204$; Hill $+0.159$--$0.184$. The compiled nonlinear machinery (Section~\ref{sec:contract}) is verified to trace tolerance, but at this panel/data scale the extra terms only add variance. Richer circuits are therefore not claimed as improvements; they are available in the framework for regimes with more measured responses per gene.
+  \item \textbf{External signed regulons.} Two attempts to sign the panel edges from outside the weights failed structurally. A DoRothEA consensus overlay is vacuous on this panel: $0$ of $6{,}613$ signed edges have both endpoints among the top-expressed panel genes (only $3$ DoRothEA transcription-factor sources are panel genes), and propagating signs through embedding neighbors does not help because neighbor sets contain essentially no DoRothEA sources either. An LLM sign prior extracted from $30$-token constrained probes over all $138$ measured knockdowns likewise does not improve the compiled cell: eval Pearson $+0.571$--$+0.579$ versus $+0.595$ unsigned, with sign accuracy falling from $0.43$ to $0.32$--$0.42$. The panel's genes are overwhelmingly downstream targets rather than regulators, so external regulons have almost nothing to attach to; the PC1-signed variant above remains the only signing that helps, and it derives from the weights themselves.
+\end{itemize}
+
+\section{Conclusion}
+\texttt{CellGemma}'s frozen embeddings contain a graph whose diffusion predicts measured knockdown responses on a panel of highly expressed genes: target-excluded Pearson $+0.040$ unsigned and $+0.167$ with PC1 signing on K562, transferring across PIE lines, against $\approx 0$ for random-embedding and shuffled-label controls and $+0.078$ for a co-regulation operator estimated from other lines' measured data. The operator is executed in a purpose-built block certified against a NumPy specification before biology is consulted, so the scores are properties of the operator, not of compilation error or fitting. We do not claim the checkpoint itself was reprogrammed, nor that the geometry reflects emergent regulatory knowledge rather than pretraining exposure to perturbation screens; separating those requires training-data provenance the release does not provide. Within those bounds, the result is a readout of structure present in the weights, executed exactly.
+
+\appendix
+\section{Reproducibility}
+All experiments are scripts in the \texttt{cellgemma-plus} repository, run against the local \texttt{google/cellgemma-e4b} checkpoint and PIE Replogle preprocessing:
+\begin{itemize}
+  \item \texttt{scripts/probe\_grn\_in\_weights.py} --- embedding and response geometry probes (Section~\ref{sec:probes}).
+  \item \texttt{scripts/race\_embedding\_vs\_regulon.py} --- embedding prior vs.\ DoRothEA prior against the measured co-regulation graph (Section~\ref{sec:race}).
+  \item \texttt{scripts/build\_embedding\_cell.py} --- panel, operator, trace gate, external validation (Sections~\ref{sec:operator}--\ref{sec:external}).
+  \item \texttt{scripts/head\_to\_head\_embedding\_cell.py} --- held-out sweep vs.\ baselines (Section~\ref{sec:heldout}).
+  \item \texttt{scripts/blind\_selection.py} --- K562-blind family re-selection (Limitations).
+  \item \texttt{scripts/fair\_head\_to\_head.py} --- same-split GPU head-to-head vs.\ stock \texttt{CellGemma} (Section~\ref{sec:fair}); results cached in \texttt{fair\_head\_to\_head.json}, resumable per knockdown.
+  \item \texttt{scripts/export\_cellsim\_model.py} --- exports the trace-gated operator, compiled block weights, panel, and config to the \texttt{TimeLordRaps/cellsim} Hugging Face model repo.
+  \item \texttt{scripts/validate\_cellsim\_biology.py} --- negative controls, family recovery, cross-line transfer, stratification, signed-edge checks (Section~\ref{sec:controls}); results in \texttt{cellsim\_validation.json}.
+  \item \texttt{scripts/extend\_panel\_experiment.py} --- panel extension, sign-axis selection, decoder-readout test (Discussion).
+  \item \texttt{scripts/test\_cellsim\_norman.py} --- non-PIE Norman CRISPRa validation (Discussion).
+  \item \texttt{src/cellgemma\_plus/virtual\_cell.py} --- \texttt{ReferenceCell}, \texttt{ExactTransitionBlock}, trace verification.
+\end{itemize}
+GPU runs require a CUDA-capable Python (the default system Python is CPU-only torch); on this machine: \texttt{C:\textbackslash Users\textbackslash tyler\textbackslash miniforge3\textbackslash python.exe} with \texttt{PYTHONPATH} set to the repo \texttt{src/}. Test suite: \texttt{python -m pytest tests/ -q} (51 passed), including \texttt{test\_spectral\_cap\_binds\_as\_specified}.
+
+\section*{References}
+\begin{thebibliography}{22}
+\small
+\bibitem{zhang2026programasweights} Zhang, X. et al. Program-As-Weights: Compiling programs into neural network weights. \emph{arXiv preprint arXiv:2607.02512}, 2026.
+
+\bibitem{weiss2021rasp} Weiss, G., Goldberg, Y., and Yahav, E. Thinking like transformers. In \emph{Proceedings of the 38th International Conference on Machine Learning (ICML)}, PMLR 139, pp.~11080--11090, 2021. Introduces RASP, the domain-specific sequence-processing language underlying transformer weight compilation.
+
+\bibitem{lindner2023tracr} Lindner, D., Kram\'ar, J., Farquhar, S., Rahtz, M., McGrath, T., and Mikulik, V. Tracr: Compiled transformers as a laboratory for interpretability. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 36, 2023. Compiles RASP programs directly into transformer weights.
+
+\bibitem{friedman2023learning} Friedman, D., Wettig, A., and Chen, D. Learning transformer programs. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 36, 2023.
+
+\bibitem{giannou2023looped} Giannou, A., Rajput, S., Sohn, J.-Y., Lee, K., Lee, J.~D., and Papailiopoulos, D. Looped transformers as programmable computers. In \emph{Proceedings of the 40th International Conference on Machine Learning (ICML)}, PMLR 202, pp.~11398--11442, 2023. Analytically constructs transformer block weights to execute iterative linear-algebra and algorithmic loops.
+
+\bibitem{cranmer2020} Cranmer, M., Sanchez-Gonzalez, A., Battaglia, P., Xu, R., Cranmer, K., Spergel, D., and Ho, S. Discovering symbolic models from deep learning with inductive biases. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 33, 2020.
+
+\bibitem{li2023} Li, K., Hopkins, A.~K., Bau, D., Vi\'egas, F., Pfister, H., and Wattenberg, M. Emergent world representations: Exploring a sequence model trained on a synthetic task. In \emph{International Conference on Learning Representations (ICLR)}, 2023.
+
+\bibitem{vafa2024} Vafa, K., Chen, J.~Y., Rambachan, A., Kleinberg, J., and Mullainathan, S. Evaluating the world model implicit in a generative model. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 37, 2024.
+
+\bibitem{cui2024scgpt} Cui, H., Wang, C., Maan, H., Pang, K., Luo, F., Duan, N., and Wang, B. scGPT: toward building a foundation model for single-cell multi-omics using generative AI. \emph{Nature Methods}, 21:1470--1480, 2024.
+
+\bibitem{theodoris2023} Theodoris, C.~V. et al. Transfer learning enables predictions in network biology. \emph{Nature}, 618:616--624, 2023. (Geneformer).
+
+\bibitem{siegelmann1995} Siegelmann, H.~T. and Sontag, E.~D. On the computational power of neural nets. \emph{Journal of Computer and System Sciences}, 50(1):132--150, 1995. Classical universality of fixed-weight recurrent neural networks.
+
+\bibitem{cellgemma} Google DeepMind. \emph{CellGemma-E4B model card} (revision 6212145). Hugging Face, 2026. \url{https://huggingface.co/google/cellgemma-e4b}. Documents the pseudobulk preprocessing pipeline (raw counts $\to$ protein-coding subset $\to$ library-size normalization $\to$ \texttt{log1p}) used for conditioning throughout this work.
+
+\bibitem{replogle} Replogle, J.~M. et al. Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq. \emph{Cell} 185(14), 2022. Genome-scale CRISPRi screens in K562 and RPE1; the PIE Replogle preprocessing (\texttt{delta\_p}, \texttt{ctrl\_means}) used here derives from this resource.
+
+\bibitem{norman} Norman, T.~M. et al. Exploring genetic interaction manifolds constructed from rich single-cell phenotypes. \emph{Science} 365(6455), 2019. CRISPRa overexpression Perturb-seq in K562 (GEO: GSE133344); the non-PIE validation set of the Discussion.
+
+\bibitem{dorothea} Garcia-Alonso, L. et al. Benchmark and integration of resources for the estimation of human transcription factor activities. \emph{Genome Research} 29(8), 2019. DoRothEA curated regulons used for the probes (Section~\ref{sec:probes}) and the prior race (Section~\ref{sec:race}) --- validation only, never operator construction.
+
+\bibitem{nadig} Nadig, A. et al. Transcriptome-wide characterization of genetic perturbations across diverse human cell types. \emph{Nature Genetics} 57(5):1228--1237, 2025. doi:\texttt{10.1038/s41588-025-02169-3}. CRISPRi Perturb-seq screens in HepG2 and Jurkat cells.
+
+\bibitem{pie} Arc Institute. \emph{PIE: Replogle-Nadig essential Perturb-seq} benchmark. Hugging Face dataset card and GitHub repository (\url{https://github.com/ArcInstitute/pie}), built from the CRISPRi essential-gene screens of Replogle et al.\ (2022) in K562 and RPE1 and of Nadig et al.\ (2025) in HepG2 and Jurkat. The preprocessed deltas and control means used here are taken from this benchmark.
+
+\bibitem{gemma} Gemma Team, Google DeepMind. \emph{Gemma 4 technical report}. \emph{arXiv preprint arXiv:2607.02770}, 2026. Architecture underlying \texttt{cellgemma-e4b} (pre-norm GeGLU blocks, RMSNorm), whose algebraic structure the exact-compilation contract exploits (Section~\ref{sec:contract}).
+
+\bibitem{roost2026plus} Roost, T. \emph{CellGemma+: Inference-Time Constraints and a Compiled Dynamical Adapter for Perturbation Transcriptomics}. Companion paper, 2026 (\texttt{paper/cellgemma\_plus.tex} in the repository). Grammar-constrained decoding, Empirical-Bayes shrinkage, and a CRISPRi target prior; the stock-model arm of Section~\ref{sec:fair} uses its inference engine.
+
+\bibitem{string} Szklarczyk, D. et al. The STRING database in 2023. \emph{Nucleic Acids Research} 51(D1), 2023. Protein--protein association network referenced for signed-edge validation context.
+
+\bibitem{corum} Giurgiu, M. et al. CORUM: the comprehensive resource of mammalian protein complexes. \emph{Nucleic Acids Research} 47(D1), 2019. Complex catalogue against which family recovery (Section~\ref{sec:controls}) is interpreted.
+\end{thebibliography}
+
+\end{document}

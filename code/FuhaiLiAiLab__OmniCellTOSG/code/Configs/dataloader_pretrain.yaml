@@ -1,0 +1,22 @@
+# Dataset loading parameters
+dataset_root: './Data/dataset_8D'
+extract_mode: 'train'
+tissue_general: ''
+tissue: ''
+suspension_type: ''
+cell_type: ''
+disease_name: ""
+gender: ''
+task: 'pretrain'
+label_column: 'disease'
+
+# Dataset loading parameters for shuffling and sampling
+shuffle: true
+sample_ratio: 0.05
+sample_size: null
+stratified_balancing: false
+random_state: 2025
+train_text: false
+train_bio: false
+correction_method: 'combat_seq'
+dataset_output_dir: './Data/pretrain_data'

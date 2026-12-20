@@ -1,9 +1,5 @@
 # -*- coding: utf-8 -*-
 
-# --- portable path configuration (2026-12-12) ---
-# Workstation absolute paths were parameterized; set these env vars
-# to re-run against local originals. Defaults are neutral placeholders.
-LOCAL_WORKPLACE = os.environ.get("VCTB_LOCAL_WORKPLACE", "./local_workplace")
 
 r"""
 download_data.py — 研究原始数据分步下载器(2026-12-11) · W3 可用性包
@@ -28,6 +24,10 @@ import ssl
 import sys
 import urllib.request
 
+# --- portable path configuration (2026-12-12) ---
+# Workstation absolute paths were parameterized; set these env vars
+# to re-run against local originals. Defaults are neutral placeholders.
+LOCAL_WORKPLACE = os.environ.get("VCTB_LOCAL_WORKPLACE", "./local_workplace")
 CTX = ssl._create_unverified_context()
 UA = {"User-Agent": "research-data-availability/1.0"}
 DEFAULT_DEST = os.path.join(LOCAL_WORKPLACE, "downloads")

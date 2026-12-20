@@ -1,28 +1,28 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/qyuanplus7182/virtual-cell-tolerance-benchmark
-- 快照日期: 2026-12-13
-- 快照 commit: [`16da7b62ef06`](https://github.com/qyuanplus7182/virtual-cell-tolerance-benchmark/commit/16da7b62ef0651d7eb022027ffc320f2daafce51)
+- 快照日期: 2026-12-20
+- 快照 commit: [`80f369aa3785`](https://github.com/qyuanplus7182/virtual-cell-tolerance-benchmark/commit/80f369aa37851d4feb6b5383af515172806ffe6f)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (73 个文件, 429.6 KB)
+## 保留 (75 个文件, 450.3 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 59 | 331.6 KB |
-| 文档 | 10 | 72.1 KB |
-| README | 3 | 25.7 KB |
+| 源码 | 59 | 336.2 KB |
+| 文档 | 12 | 83.6 KB |
+| README | 3 | 30.3 KB |
 | 构建/配置 | 1 | 188 B |
 
-按后缀: `.py` 59 (331.6 KB)、`.md` 12 (96.7 KB)、`无后缀` 1 (1.1 KB)、`.txt` 1 (188 B)
+按后缀: `.py` 59 (336.2 KB)、`.md` 14 (112.8 KB)、`无后缀` 1 (1.1 KB)、`.txt` 1 (188 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (179 个文件, 35.0 MB)
+## 省略 (211 个文件, 35.4 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 179 | 35.0 MB |
+| 后缀不在白名单 | 211 | 35.4 MB |
 
 体积最大的省略文件:
 

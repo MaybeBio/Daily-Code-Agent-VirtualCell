@@ -1,28 +1,28 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/Liatir/liatir-app
-- 快照日期: 2026-12-13
-- 快照 commit: [`7d3a5e342548`](https://github.com/Liatir/liatir-app/commit/7d3a5e3425487a71b0421f3abe8b45e1307a5d36)
+- 快照日期: 2026-12-20
+- 快照 commit: [`e8cb1d0268d9`](https://github.com/Liatir/liatir-app/commit/e8cb1d0268d9b9fbe6b42618fca93c2e833f4907)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (1809 个文件, 15.4 MB)
+## 保留 (1843 个文件, 15.9 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 1405 | 10.0 MB |
-| 构建/配置 | 143 | 2.9 MB |
-| 文档 | 243 | 2.4 MB |
+| 源码 | 1418 | 10.1 MB |
+| 构建/配置 | 147 | 3.1 MB |
+| 文档 | 260 | 2.6 MB |
 | README | 18 | 49.0 KB |
 
-按后缀: `.ts` 776 (4.6 MB)、`.md` 258 (2.4 MB)、`.lock` 30 (1.8 MB)、`.mjs` 148 (1.5 MB)、`.svelte` 145 (1.3 MB)、`.rs` 69 (1.3 MB)、`.py` 94 (800.7 KB)、`package-lock.json` 6 (589.3 KB)、`.js` 107 (254.2 KB)、`Cargo.lock` 3 (230.3 KB)、`.yml` 36 (171.7 KB)、`.tsx` 27 (106.2 KB)、`.vue` 10 (48.1 KB)、`.sh` 9 (44.1 KB)、`无后缀` 2 (44.1 KB)、`.txt` 5 (39.0 KB)、`.toml` 33 (27.2 KB)、`.css` 4 (22.7 KB)、`package.json` 13 (19.4 KB)、`.r` 4 (15.7 KB)、`.hpp` 2 (14.8 KB)、`manifest.json` 5 (14.7 KB)、`.ps1` 2 (11.9 KB)、`.html` 4 (9.1 KB)、`Cargo.toml` 4 (4.4 KB)、`tsconfig.json` 8 (3.2 KB)、`.cpp` 2 (1.5 KB)、`CMakeLists.txt` 1 (1.2 KB)、`.nf` 1 (833 B)、`.sql` 1 (265 B)
+按后缀: `.ts` 779 (4.7 MB)、`.md` 275 (2.6 MB)、`.lock` 32 (2.0 MB)、`.mjs` 149 (1.5 MB)、`.svelte` 146 (1.3 MB)、`.rs` 69 (1.3 MB)、`.py` 100 (893.8 KB)、`package-lock.json` 6 (589.3 KB)、`.js` 107 (254.2 KB)、`Cargo.lock` 3 (230.3 KB)、`.yml` 36 (171.7 KB)、`.tsx` 27 (106.2 KB)、`.sh` 11 (48.7 KB)、`.vue` 10 (48.1 KB)、`无后缀` 2 (44.1 KB)、`.txt` 5 (39.0 KB)、`.toml` 35 (27.9 KB)、`.css` 4 (22.7 KB)、`package.json` 13 (19.4 KB)、`.r` 4 (15.7 KB)、`.hpp` 2 (14.8 KB)、`manifest.json` 5 (14.7 KB)、`.ps1` 2 (11.9 KB)、`.html` 4 (9.1 KB)、`Cargo.toml` 4 (4.4 KB)、`tsconfig.json` 8 (3.2 KB)、`.cpp` 2 (1.5 KB)、`CMakeLists.txt` 1 (1.2 KB)、`.nf` 1 (833 B)、`.sql` 1 (265 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (1232 个文件, 55.0 MB)
+## 省略 (1242 个文件, 55.1 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 1232 | 55.0 MB |
+| 后缀不在白名单 | 1242 | 55.1 MB |
 
 体积最大的省略文件:
 

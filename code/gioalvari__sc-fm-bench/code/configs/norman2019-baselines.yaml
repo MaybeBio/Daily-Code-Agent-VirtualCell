@@ -16,13 +16,18 @@ predictors:
   - no_change
   - train_mean
   - additive
+  # Additive with the train_mean delta for genes without a training single,
+  # so that it is defined on every test perturbation (not a published model).
+  - additive_fallback
   # Two Norman targets (C19orf26, C3orf72) are absent from var under these
   # symbols (KIAA1804 is excluded by gears_compat); they get the control (zero)
   # embedding instead of an error.
   - name: linear
     kwargs: {on_missing_gene: control}
 seeds: [1, 2, 3]
-fit_on: train_val
+# Fit on the GEARS train set only, the set GEARS trains on (it uses val only
+# for epoch selection). Train + val: norman2019-baselines-trainval.yaml.
+fit_on: train
 n_hvg: 5000
 n_top_de: 20
 n_cells_per_perturbation: 100

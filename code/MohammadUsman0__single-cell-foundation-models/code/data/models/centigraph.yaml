@@ -1,0 +1,34 @@
+id: centigraph
+kind: model
+name: CentiGraph
+title: 'CentiGraph: a cell-centric graph Transformer for self-supervised single-cell representation learning
+  in spatial proteomics'
+year: 2026
+venue: bioRxiv
+category: proteomics
+tags:
+- proteomics
+- spatial
+- imaging
+- graph
+- foundation-model
+modality: Spatial proteomics
+inputs:
+- protein-abundance
+- spatial-coordinates
+- cell-image
+outputs:
+- cell-embedding
+architecture_family: transformer-encoder
+key: Self-supervised graph transformer with cells as tokens, pretrained on ~204M cells from 18 fluorescence
+  sources with masked-marker reconstruction and a DINO objective.
+links:
+  preprint: https://doi.org/10.64898/2026.12.10.773108
+  code: https://github.com/s4n9hyun/CentiGraph
+citation: 'Lee, Sanghyun, Seungho Han, and Kwangsoo Kim. "CentiGraph: a cell-centric graph Transformer for
+  self-supervised single-cell representation learning in spatial proteomics." bioRxiv (2026).'
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.12.10.773108
+review_basis: abstract
+reviewed: false

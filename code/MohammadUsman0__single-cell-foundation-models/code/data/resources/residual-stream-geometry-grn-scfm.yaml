@@ -1,0 +1,31 @@
+id: residual-stream-geometry-grn-scfm
+kind: resource
+type: interpretability
+title: Residual-stream geometry of single-cell foundation models carries incremental gene-regulatory signal
+  across tissues
+year: 2026
+venue: BMC Bioinformatics
+tags:
+- interpretability
+- foundation-model
+- scrna-seq
+- gene-regulation
+key: Asks whether distances between gene vectors in the scGPT and Geneformer residual streams predict
+  TRRUST TF-target edges beyond expression confounds, across four Tabula Sapiens tissues.
+links:
+  paper: https://doi.org/10.1186/s12859-026-06538-5
+evaluates:
+- scgpt
+- geneformer
+findings: Geometry adds a small, null-controlled gain (AUROC 0.60-0.69 with it) that holds under TF-out
+  and target-out splits but not when both are held out.
+interp_method:
+- geometry
+- probing
+citation: 'Kendiukhov, Ihor. "Residual-stream geometry of single-cell foundation models carries incremental
+  gene-regulatory signal across tissues." BMC Bioinformatics 27 (2026): 162.'
+added: '2026-11-27'
+sources:
+- https://doi.org/10.1186/s12859-026-06538-5
+review_basis: abstract
+reviewed: false

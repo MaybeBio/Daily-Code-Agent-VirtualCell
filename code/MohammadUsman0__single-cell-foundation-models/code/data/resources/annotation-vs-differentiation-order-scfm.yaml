@@ -1,0 +1,26 @@
+id: annotation-vs-differentiation-order-scfm
+kind: resource
+type: benchmark
+title: Annotation accuracy and differentiation order dissociate in fine-tuned single-cell foundation models
+year: 2026
+venue: bioRxiv
+tags:
+- foundation-model
+- perturbation
+key: Measures annotation accuracy and preservation of differentiation order on the same corneal epithelium
+  cells before and after fine-tuning three foundation models.
+links:
+  preprint: https://doi.org/10.64898/2026.12.07.772107
+evaluates:
+- geneformer
+- scgpt
+- cellplm
+findings: 'The two can move in opposite directions: fine-tuned Geneformer annotates better but loses the differentiation
+  order.'
+citation: Xu, Kunhui, Chenchen Wang, Fenfen Li, Xiaoyu Chen, Xinyu Wang, Yi Zhang, Tiancheng Pu et al. "Annotation
+  accuracy and differentiation order dissociate in fine-tuned single-cell foundation models." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.12.07.772107
+review_basis: abstract
+reviewed: false

@@ -1,0 +1,41 @@
+id: sparsekg-flow
+kind: model
+name: SparseKG-Flow
+title: 'SparseKG-Flow: A Virtual Cell Generative Architecture Unifying Structural Causal Models and Knowledge
+  Graph Priors for Single-Cell Drug Perturbation Prediction'
+year: 2026
+venue: Advanced Science
+category: perturbation
+tags:
+- perturbation
+- drug-response
+- virtual-cell
+- graph
+- generative
+modality: scRNA-seq (drug perturbation)
+inputs:
+- expression
+- perturbation
+- prior-network
+outputs:
+- perturbation-response
+- generated-cells
+architecture_family: flow-matching
+perturbation_type:
+- chemical
+generalization:
+- unseen-perturbation
+- unseen-cell-context
+key: 'Generative drug-response model: sparse gated drug encoder, a drug-target-pathway graph adapter and a
+  residual flow decoder, evaluated on unseen drugs and cell lines in Tahoe-100M.'
+links:
+  paper: https://doi.org/10.1002/advs.78922
+code_status: none-found
+citation: 'Peng, Chongxiao, Menglong Gao, Xinkang Li, Ke Zhang, Hongliang Duan, Henry H. Y. Tong, Yuguang Mu
+  et al. "SparseKG-Flow: A Virtual Cell Generative Architecture Unifying Structural Causal Models and Knowledge
+  Graph Priors for Single-Cell Drug Perturbation Prediction." Advanced Science (2026).'
+added: '2026-12-17'
+sources:
+- https://doi.org/10.1002/advs.78922
+review_basis: abstract
+reviewed: false

@@ -10,7 +10,7 @@ Our model is pretrained on **69,355,092 cells** from **1,610 slices**.
 
 - **SpatialCorpus-110M**: [https://huggingface.co/datasets/theislab/SpatialCorpus-110M]
 - **SToCorpus-88M**: [https://huggingface.co/datasets/Toycat/SToCorpus-88M]
-- 
+
 ---
 
 ## 💽 Pre-processed training datasets, checkpoints, embeddings and Technical Appendix

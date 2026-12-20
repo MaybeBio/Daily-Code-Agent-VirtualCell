@@ -1,35 +1,10 @@
-"""
-Biomedical text-encoder similarity for cell-type annotation evaluation.
+"""Similarity of predicted and true cell type labels under a biomedical text encoder (default
+SapBERT), an optional score next to the Cell Ontology metrics (--use_text_encoder true).
 
-This module provides a *mapping-free* complementary metric to the Cell-Ontology graph
-metrics in ``cell_ontology_similarity.py``. It encodes predicted and true cell-type labels
-with a biomedical text encoder (default: SapBERT) and scores them by cosine similarity.
-
-Why it complements the ontology metrics
----------------------------------------
-The ontology metrics (Lin, Rada, agreement) only credit labels that resolve to a Cell-Ontology
-(CL) term, which in this pipeline requires the curated ``cell_type_ontology_mappings.csv`` +
-manual ``reviewed=True`` step. A text encoder scores *any* string, so it also covers free-text
-output the ontology path can only count as wrong.
-
-Crucially, the encoder is the only metric that can put the **raw model output** and the
-**ontology-mapped label** on the *same* scale (graph metrics cannot score non-CL raw labels;
-exact-match on raw labels sits near the floor). We therefore report both, plus their
-difference (``mapping_lift``) as a diagnostic of how much the curated mapping inflates
-apparent semantic performance.
-
-Caveats (intentional, surfaced in the metric)
----------------------------------------------
-Cosine similarity from biomedical encoders is uncalibrated and anisotropic: even unrelated
-terms score well above zero. Scores are therefore rescaled as in BERTScore (Zhang et al., ICLR
-2020), (s - b) / (1 - b), with ONE baseline b per encoder: the mean cosine between two different
-Cell Ontology cell-type names. Every model and dataset shares it, so rescaling changes how the
-numbers read but never how models rank.
-
-Depends only on ``transformers`` + ``torch`` (already in ``envs/evaluation.yml``); SapBERT is
-a plain BERT, so we use [CLS]-token pooling per its documented usage. Sentence-transformer
-models (e.g. ``all-MiniLM-L6-v2``) use mean pooling instead; pooling is auto-selected from
-the model name and can be overridden.
+The encoder scores any string, so it compares both the raw answers and the mapped labels with the
+true labels; ``mapping_lift`` is the difference. Cosines are rescaled as in BERTScore (Zhang et al.,
+2020), (s - b) / (1 - b), with b the mean cosine between two different Cell Ontology names, so that
+0 is chance and 1 an exact match. Needs transformers and torch (envs/evaluation.yml).
 """
 from __future__ import annotations
 
@@ -46,8 +21,6 @@ import pandas as pd
 # Default biomedical entity encoder (UMLS self-aligned). Good for short cell-type strings.
 DEFAULT_TEXT_ENCODER = "cambridgeltl/SapBERT-from-PubMedBERT-fulltext"
 
-# Module-level cache so the (expensive) model load happens once per process even if
-# load_text_encoder is called multiple times with the same args.
 _ENCODER_CACHE: Dict[Tuple[str, str], "TextEncoder"] = {}
 
 
@@ -58,7 +31,6 @@ def _select_pooling(model_name: str) -> str:
         return "cls"
     if "sentence-transformers" in name or "minilm" in name or "mpnet" in name:
         return "mean"
-    # Default for unknown plain BERT-style encoders: CLS (matches SapBERT-family usage).
     return "cls"
 
 
@@ -66,7 +38,7 @@ class TextEncoder:
     """Thin wrapper around a HuggingFace encoder that returns L2-normalized label embeddings."""
 
     def __init__(self, model_name: str, cache_dir: Optional[Path] = None):
-        import torch  # local import so the module is importable without torch installed
+        import torch
         from transformers import AutoModel, AutoTokenizer
 
         self.model_name = model_name
@@ -77,8 +49,6 @@ class TextEncoder:
         self.model = AutoModel.from_pretrained(model_name, cache_dir=cache_dir_str)
         self.model.eval()
 
-        # cuda if available, else cpu. (mps is skipped to avoid op-coverage surprises on
-        # short-text BERT; label counts are tiny so cpu is fine.)
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.model.to(self.device)
         self._torch = torch
@@ -94,10 +64,10 @@ class TextEncoder:
                     batch, padding=True, truncation=True, max_length=max_length, return_tensors="pt"
                 ).to(self.device)
                 out = self.model(**toks)
-                last = out.last_hidden_state  # (B, T, H)
+                last = out.last_hidden_state
                 if self.pooling == "cls":
-                    vec = last[:, 0]  # [CLS] token
-                else:  # mean pooling over real tokens
+                    vec = last[:, 0]
+                else:
                     mask = toks["attention_mask"].unsqueeze(-1).to(last.dtype)
                     vec = (last * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1e-9)
                 vec = torch.nn.functional.normalize(vec, p=2, dim=1)
@@ -112,17 +82,9 @@ def load_text_encoder(
     model_name: str = DEFAULT_TEXT_ENCODER,
     cache_dir: Optional[Path] = None,
 ) -> TextEncoder:
-    """
-    Load (and process-cache) a text encoder, downloading weights into ``cache_dir`` using the
-    standard HuggingFace cache layout (``cache_dir/models--<org>--<name>/``), matching the
-    existing ``cache/models--sentence-transformers--all-MiniLM-L6-v2/``.
-
-    Raises on failure (missing package, download error) — callers should wrap in try/except
-    to keep evaluation running.
-    """
+    """Load a text encoder once per process, with its weights cached in ``cache_dir``."""
     key = (model_name, str(cache_dir) if cache_dir is not None else "")
     if key not in _ENCODER_CACHE:
-        # Keep HF's hub cache co-located with the repo cache so containers/HPC reuse it.
         if cache_dir is not None:
             os.environ.setdefault("HF_HOME", str(cache_dir))
         _ENCODER_CACHE[key] = TextEncoder(model_name, cache_dir=cache_dir)
@@ -174,10 +136,7 @@ def reference_baseline(encoder: TextEncoder, names: Iterable[str],
                        cache_dir: Optional[Path] = None) -> float:
     """Mean cosine between two different reference names: the rescaling baseline.
 
-    The BERTScore baseline is the mean score of random text pairs; with the full vocabulary at
-    hand, the mean over all pairs is exact. For L2-normalized embeddings e_i it needs no n x n
-    matrix: sum_{i != j} e_i.e_j = |sum_i e_i|^2 - sum_i |e_i|^2. The value is cached in
-    ``cache_dir``, keyed by encoder and vocabulary, so a run encodes the vocabulary only once.
+    The value is cached in ``cache_dir``, keyed by encoder and vocabulary.
     """
     names = sorted(set(names))
     key = hashlib.sha1("\n".join([encoder.model_name, *names]).encode()).hexdigest()[:16]
@@ -189,7 +148,7 @@ def reference_baseline(encoder: TextEncoder, names: Iterable[str],
     n = len(names)
     baseline = float((total @ total - (emb * emb).sum()) / (n * (n - 1)))
     if path is not None:
-        tmp = path.with_suffix(f".{os.getpid()}.tmp")  # atomic: parallel runs may race here
+        tmp = path.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_text(json.dumps({"encoder": encoder.model_name, "n_names": n,
                                    "baseline": baseline}))
         tmp.replace(path)
@@ -200,9 +159,7 @@ def normalize_similarity(avg: float, baseline: float) -> Tuple[float, bool]:
     """Rescale a raw cosine so the baseline sits at 0 and an exact match at 1.
 
     Returns ``(value, clipped)``. ``clipped`` is True when the unclipped value fell outside
-    [0, 1], i.e. the output is no closer to the truth than two random cell-type names. That case
-    is real (InstructCell, the chance baselines) and stays visible, because a clipped score
-    understates any difference computed from it, such as the mapping lift.
+    [0, 1], i.e. the output is no closer to the truth than two random cell-type names.
     """
     if np.isnan(avg) or np.isnan(baseline) or (1.0 - baseline) <= 1e-9:
         return float("nan"), False
@@ -233,16 +190,9 @@ def compute_text_embedding_similarities(
 ) -> Tuple[pd.DataFrame, Dict[str, float]]:
     """Cosine similarity between the true labels and both the raw and the mapped predictions.
 
-    ``raw_pred_col`` is the model's own output (normalized, before ontology mapping), including
-    free text; ``mapped_pred_col`` is the ontology-mapped label. Means are class-balanced, like
-    balanced accuracy, and rescaled with ``baseline`` (see ``reference_baseline``). The lift is
-    the difference of the two rescaled scores, so it is on their scale. ``no_answer`` holds the
-    placeholders for a missing or unusable answer. They are not encoded as if they were labels but
-    score the baseline, i.e. like a random cell-type name (0 after rescaling): in both variants
-    when the model gave no answer, in the mapped one only when just the mapping is missing.
-
-    Returns one row per unique (true, raw, mapped) triple with its cosines and cell count, and
-    the scalar metrics named in ``TEXT_EMB_KEYS``.
+    Means are class-balanced, like balanced accuracy, and rescaled with ``baseline``. Answers in
+    ``no_answer`` score the baseline, i.e. 0 after rescaling. Returns one row per unique (true, raw,
+    mapped) triple with its cosines and cell count, and the metrics named in ``TEXT_EMB_KEYS``.
     """
     true_s = _clean_labels(df[true_col])
     raw_s = _clean_labels(df[raw_pred_col])

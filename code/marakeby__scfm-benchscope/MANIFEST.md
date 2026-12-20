@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/marakeby/scfm-benchscope
-- 快照日期: 2026-12-13
-- 快照 commit: [`ae8962be4189`](https://github.com/marakeby/scfm-benchscope/commit/ae8962be418957125e3f8d12271cffba6c99b08b)
+- 快照日期: 2026-12-20
+- 快照 commit: [`f6c7d907f450`](https://github.com/marakeby/scfm-benchscope/commit/f6c7d907f450debd0a0fe864b54545b96b07ab2b)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (515 个文件, 7.6 MB)

@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/advancedsuperintelligence/virtualcellathome
-- 快照日期: 2026-12-13
-- 快照 commit: [`20f67773c093`](https://github.com/advancedsuperintelligence/virtualcellathome/commit/20f67773c093c0c5fe15414c494bd8519a4da970)
+- 快照日期: 2026-12-20
+- 快照 commit: [`a4d8d94fee60`](https://github.com/advancedsuperintelligence/virtualcellathome/commit/a4d8d94fee60f210c78185351704a4db569435be)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (65 个文件, 2.0 MB)
@@ -12,9 +12,9 @@
 | 源码 | 55 | 1.9 MB |
 | 构建/配置 | 5 | 70.2 KB |
 | 文档 | 3 | 22.0 KB |
-| README | 2 | 7.2 KB |
+| README | 2 | 7.3 KB |
 
-按后缀: `.ts` 18 (1.2 MB)、`.py` 29 (502.2 KB)、`.js` 3 (73.0 KB)、`.sql` 2 (70.7 KB)、`package-lock.json` 1 (68.3 KB)、`.md` 4 (18.1 KB)、`.ps1` 1 (15.0 KB)、`无后缀` 1 (11.1 KB)、`.sh` 1 (8.4 KB)、`.mjs` 1 (1.4 KB)、`.toml` 1 (614 B)、`package.json` 1 (560 B)、`.txt` 1 (400 B)、`tsconfig.json` 1 (382 B)
+按后缀: `.ts` 18 (1.2 MB)、`.py` 29 (502.2 KB)、`.js` 3 (73.0 KB)、`.sql` 2 (70.7 KB)、`package-lock.json` 1 (68.3 KB)、`.md` 4 (18.2 KB)、`.ps1` 1 (15.0 KB)、`无后缀` 1 (11.1 KB)、`.sh` 1 (8.4 KB)、`.mjs` 1 (1.4 KB)、`.toml` 1 (614 B)、`package.json` 1 (560 B)、`.txt` 1 (400 B)、`tsconfig.json` 1 (382 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

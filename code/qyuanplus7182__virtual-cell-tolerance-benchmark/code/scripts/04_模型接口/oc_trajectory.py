@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 # --- portable path configuration (2026-12-12) ---
+import os
 # Workstation absolute paths were parameterized; set these env vars
 # to re-run against local originals. Defaults are neutral placeholders.
-import os
 LOCAL_RUNTIME = os.environ.get("VCTB_LOCAL_RUNTIME", "./local_runtime")
 
 r"""
@@ -59,7 +59,7 @@ def traj_forecast(hours, actions, preset="pbmc", watch_genes=None,
         payload["preset_name"] = str(preset)
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
 
-    order = list(keys)[-2:]  # 只用 key2/3(key1 日配额已死)
+    order = list(keys)[-2:]  # 取可用的密钥
     last = None
     for att, key in enumerate(order * 2):
         req = urllib.request.Request(

@@ -8,6 +8,7 @@ each run this writes, named ``<dataset>__<model>__sub<size>``:
   <run>_pairs.csv              cells per pair of true and predicted cell type, with the ontology
                                scores of the pair
   <run>_per_class.csv          recall and ontology scores per true cell type
+  <run>_cells.csv              true and predicted cell type and prediction category per cell
   <run>_confusion_matrix.pdf
   <run>_text_similarity.csv    only with --use_text_encoder true
 
@@ -31,6 +32,7 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, classificat
 from util.cell_ontology_similarity import (
     ONTOLOGY_KEYS, compute_ontology_similarities, load_ontology_context, map_string_to_term,
 )
+from util.categories import cell_categories
 from util.cli import boolean
 from util.label_normalization import EMPTY_PREDICTION_LABEL, label_key
 from util.ontology_mapping import canonical_names, load_review_status
@@ -220,6 +222,8 @@ def main():
     parser.add_argument("--pred", required=True,
                         help="mapped prediction file, or several separated by commas")
     parser.add_argument("--method", required=True, help="name of the method folder in models/")
+    parser.add_argument("--category", default="",
+                        help="the method's category in method.yml, for the plots")
     parser.add_argument("--dataset", required=True)
     parser.add_argument("--subset-size", type=int, default=None,
                         help="number of cells in the test set")
@@ -262,6 +266,8 @@ def main():
         else:
             tables["pairs"].to_csv(out_dir / f"{run}_pairs.csv", index=False)
             tables["per_class"].to_csv(out_dir / f"{run}_per_class.csv", index=False)
+            if "cell_id" in tables["frame"].columns:
+                cell_categories(tables).to_csv(out_dir / f"{run}_cells.csv", index=False)
             if "text_similarity" in tables:
                 tables["text_similarity"].to_csv(out_dir / f"{run}_text_similarity.csv", index=False)
             try:
@@ -280,7 +286,8 @@ def main():
                         ("reviewed_fraction", "non_cl_ratio", "n_non_cl_labels",
                          "n_unique_pred_raw")})
         metrics["subset_size"] = args.subset_size
-        result = {"dataset": args.dataset, "method": args.method, "model": model,
+        result = {"dataset": args.dataset, "method": args.method, "category": args.category,
+                  "model": model,
                   "subset_size": args.subset_size, "prediction_file": stem,
                   "coverage": coverage, "metrics": metrics}
         (out_dir / f"{run}.json").write_text(json.dumps(result, indent=4, default=json_default))

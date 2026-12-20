@@ -99,6 +99,18 @@ def compute_contrasts(df: pd.DataFrame, *, n_bootstrap: int = config.N_BOOTSTRAP
     return pd.DataFrame(all_rows)
 
 
+def _df_to_md(df: pd.DataFrame) -> str:
+    """Dependency-free Markdown table renderer (avoids requiring optional `tabulate`)."""
+    cols = list(df.columns)
+    header = "| " + " | ".join(str(c) for c in cols) + " |"
+    sep = "| " + " | ".join("---" for _ in cols) + " |"
+    body = []
+    for row in df.itertuples(index=False):
+        vals = [f"{v:.4f}" if isinstance(v, float) else str(v) for v in row]
+        body.append("| " + " | ".join(vals) + " |")
+    return "\n".join([header, sep, *body])
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--metrics", required=True, help="Tidy metrics .parquet or .csv from 03_run_arms.py")
@@ -125,11 +137,11 @@ def main() -> int:
         "",
         "## Per-Arm Summary (Bootstrap 95% CI over Runs)",
         "",
-        arm_summary.to_markdown(index=False) if not arm_summary.empty else "_No arm metrics found._",
+        _df_to_md(arm_summary) if not arm_summary.empty else "_No arm metrics found._",
         "",
         "## Preregistered Contrasts (Paired Bootstrap + Holm Correction)",
         "",
-        contrasts.to_markdown(index=False) if not contrasts.empty else "_No paired contrasts available yet._",
+        _df_to_md(contrasts) if not contrasts.empty else "_No paired contrasts available yet._",
         "",
         "## Preregistration Diagnostics",
     ]
@@ -139,8 +151,12 @@ def main() -> int:
         lines.append(f"- Prompts excluded for failing validation: **{ex.get('n_excluded', 0)}** / {ex.get('n_total', 0)}")
     drop_path = Path(args.dropped_celltypes)
     if drop_path.exists():
-        dd = pd.read_csv(drop_path)
-        lines.append(f"- Cell types dropped (< {config.MIN_DONORS_PER_CONDITION} donors/condition): **{len(dd)}** ({dd['cell_type'].tolist() if 'cell_type' in dd.columns else []})")
+        try:
+            dd = pd.read_csv(drop_path)
+            dropped_list = dd["cell_type"].tolist() if "cell_type" in dd.columns else []
+        except pd.errors.EmptyDataError:
+            dropped_list = []
+        lines.append(f"- Cell types dropped (< {config.MIN_DONORS_PER_CONDITION} donors/condition): **{len(dropped_list)}** ({dropped_list})")
 
     (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Wrote report tables -> {out}")

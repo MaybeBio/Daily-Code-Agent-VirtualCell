@@ -1,0 +1,28 @@
+id: lecellmodel
+kind: model
+name: LeCellModel
+title: 'LeCellModel: Interpretable Density Estimation over the Gene Expression Manifold'
+year: 2026
+venue: arXiv
+category: scrna
+tags:
+- scrna-seq
+- generative
+modality: scRNA-seq
+inputs:
+- expression
+outputs:
+- cell-embedding
+architecture_family: other
+key: JEPA-style encoder with an isotropic Gaussian latent whose Jacobian log-volume scores how typical a cell
+  state is, for density estimation and rare-state detection.
+links:
+  preprint: https://arxiv.org/abs/2611.30955
+  code: https://github.com/gilk717/lecellmodel_paper
+citation: 'Karin, Gil, Artemii Bakulin, and Nir Yosef. "LeCellModel: Interpretable Density Estimation over
+  the Gene Expression Manifold." arXiv (2026).'
+added: '2026-12-17'
+sources:
+- https://arxiv.org/abs/2611.30955
+review_basis: abstract
+reviewed: false

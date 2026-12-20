@@ -1,0 +1,56 @@
+# Build record of the anonymised supplementary ZIP (TMLR author guide: PDF or ZIP, up to 100 MB, anonymised;
+# CONA-206). The ZIP is not committed: it is rebuilt from the repository by the command below and uploaded by the CI
+# job as an artifact (peer-review-anon-tmlr). Its members are sorted and time-stamped 1980-01-01, so the same files
+# give the same bytes: 9099619
+# In the text files and file names it ships, the repository's commit hashes are replaced by anoncommit<N>, its name by
+# anonrepo and local home-directory paths by /anon/ (README.txt in the ZIP says so).
+# The run URL names the repository: this file is a record for the author, not part of the submission.
+command: python scripts/paper/build_supplement.py --out build/supplement/supplementary.zip
+check_command: python scripts/peer_review/check.py supplement --zip build/supplement/supplementary.zip
+run_url: https://github.com/supmo668/bioFM/actions/runs/50377934798
+commit: 092be61f771bfdb6d317c089c3c972d010a1021c
+sha256: 935b1b2b924aa30b9d6f362fbb313150fd3a53eb8af18bad101414929e3d5d1b
+bytes: 9099619
+files: 226
+contents: >-
+  projects/perturb-seq-eval as tracked in git, with a generated README.txt: src/ (the code), scripts/ (run, analysis
+  and figure scripts), configs/runs/ and artifacts/ (the run files), tests/, examples/, massgen_skill_draft/ (the
+  draft MassGen skill the paper names), pyproject.toml, poetry.lock, requirements.txt, LIVE_RUN.md, and
+  paper/PREREGISTRATION.md (the pre-registration).
+# check.py supplement (T4.6): no author name, affiliation, e-mail, ORCID, GitHub handle, repository URL or name, paper
+# DOI, home-directory path, commit hash of the repository or .git directory in any member's name, comment or content
+# (read by content: nested ZIPs, compressed members, PDF streams; a member it cannot read fails), and at most 100 MB.
+check: clean
+left_out:
+- path: CITATION.cff
+  reason: 'citation metadata of the named release: the author''s name, ORCID, e-mail, affiliation, the repository URL
+    and the archive DOIs'
+- path: README.md
+  reason: 'the named project README: the author''s name and the archive DOIs (the ZIP carries its own README.txt)'
+- path: CHANGELOG.md
+  reason: 'release notes of the named releases: the author, the repository and the archive DOIs'
+- path: publish.yml
+  reason: 'archive deposit settings of the named release: the author and the repository'
+- path: publish.state
+  reason: 'archive deposit records (publish.state*.json): the paper''s DOIs'
+- path: paper/
+  reason: 'the manuscript sources and the peer-review records: the submission itself is the anonymised PDF; only paper/PREREGISTRATION.md
+    is shipped'
+- path: docs/
+  reason: internal design, planning and review notes, not code, run files or the pre-registration; some name the repository
+    and the archive DOIs
+- path: scripts/peer_review/
+  reason: 'this submission''s own peer-review tooling: it holds the paper''s DOIs to check for them'
+- path: scripts/publish/
+  reason: the archive deposit tooling of the named release
+- path: scripts/modal/app_biofm.py
+  reason: an earlier Modal app no current script imports; it sends the repository URL as an HTTP referer
+- path: tests/test_peer_review.py
+  reason: tests of the peer-review tooling left out above; they hold the paper's DOIs
+- path: tests/test_publish_deposit.py
+  reason: tests of the deposit tooling left out above; they name the author
+- path: tests/fixtures/peer_review/
+  reason: fixtures of the peer-review tests left out above
+- path: data/
+  reason: third-party Perturb-seq data (Adamson et al. 2016), not the author's work; scripts/fetch_adamson.py downloads
+    it

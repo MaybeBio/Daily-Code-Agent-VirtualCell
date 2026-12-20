@@ -1,34 +1,34 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/BackofenLab/scLM_annotation_benchmark
-- 快照日期: 2026-12-06
-- 快照 commit: [`4f3079c1e375`](https://github.com/BackofenLab/scLM_annotation_benchmark/commit/4f3079c1e375eb2179a4d62b8890786dc33ee7c5)
+- 快照日期: 2026-12-20
+- 快照 commit: [`3e9a6c7c83c7`](https://github.com/BackofenLab/scLM_annotation_benchmark/commit/3e9a6c7c83c7830a7d549a4bf4e32b3237b7da9b)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (205 个文件, 964.2 KB)
+## 保留 (210 个文件, 1010.7 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 125 | 850.7 KB |
+| 源码 | 129 | 891.8 KB |
 | 构建/配置 | 68 | 45.4 KB |
-| 文档 | 6 | 38.6 KB |
-| README | 6 | 29.4 KB |
+| 文档 | 7 | 42.3 KB |
+| README | 6 | 31.2 KB |
 
-按后缀: `.py` 80 (744.8 KB)、`.md` 10 (56.2 KB)、`.sh` 30 (43.3 KB)、`.yml` 67 (42.8 KB)、`.nf` 8 (42.5 KB)、`.r` 4 (14.9 KB)、`.bib` 1 (10.8 KB)、`.sbatch` 3 (5.2 KB)、`Dockerfile` 1 (2.6 KB)、`无后缀` 1 (1.0 KB)
+按后缀: `.py` 84 (786.4 KB)、`.md` 11 (61.6 KB)、`.sh` 30 (43.3 KB)、`.yml` 67 (42.8 KB)、`.nf` 8 (42.3 KB)、`.r` 4 (14.7 KB)、`.bib` 1 (10.8 KB)、`.sbatch` 3 (5.2 KB)、`Dockerfile` 1 (2.6 KB)、`无后缀` 1 (1.0 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (398 个文件, 99.8 MB)
+## 省略 (377 个文件, 99.2 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 398 | 99.8 MB |
+| 后缀不在白名单 | 377 | 99.2 MB |
 
 体积最大的省略文件:
 
 | 路径 | 大小 |
 |---|---:|
-| [`paper/data/openrouter_activity.csv`](https://github.com/BackofenLab/scLM_annotation_benchmark/raw/HEAD/paper/data/openrouter_activity.csv) | 14.2 MB |
+| [`paper/data/openrouter_activity.csv`](https://github.com/BackofenLab/scLM_annotation_benchmark/raw/HEAD/paper/data/openrouter_activity.csv) | 13.0 MB |
 | [`paper/results/confusion_pairs.csv`](https://github.com/BackofenLab/scLM_annotation_benchmark/raw/HEAD/paper/results/confusion_pairs.csv) | 4.0 MB |
 | [`util/test_adata.h5ad`](https://github.com/BackofenLab/scLM_annotation_benchmark/raw/HEAD/util/test_adata.h5ad) | 1.7 MB |
 | [`models/celltypist_unconstrained/src/GENCODEv44_Gene_id2name.csv`](https://github.com/BackofenLab/scLM_annotation_benchmark/raw/HEAD/models/celltypist_unconstrained/src/GENCODEv44_Gene_id2name.csv) | 1.6 MB |

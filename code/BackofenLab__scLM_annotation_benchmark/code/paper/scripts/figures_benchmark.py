@@ -1,13 +1,16 @@
 """Figure 2 and Supplementary Figures S1 to S3: the benchmark results.
 
-Figure 2 ranks every run (A), shows balanced accuracy per family and setting over all datasets and
-per dataset (B to F), how much of each family's score rests on the curated mapping (G) and where
-the answers sit in the Cell Ontology relative to the true type (H). S1 shows the curated mapping
-per method, S2 the answer types per dataset and per subcategory, and S3 how alike the metrics rank
-the methods. The inputs are the benchmark metrics and the confusion pairs; figures.py builds the
+Figure 2 ranks every run (A), shows balanced accuracy per family and setting over all datasets (B)
+and per dataset (C), and where the cells of each subcategory go from their prediction category
+without the list to that with it (D). S1 shows how much of the scores rests on the curated mapping,
+S2 the prediction categories per family, per dataset and their change from U to C, and S3 how alike
+the metrics rank the methods. The inputs are the benchmark metrics, the confusion pairs and, for
+Figure 2D and S2C and D, the stored predictions, mapped and scored per cell; figures.py builds the
 figures.
 """
 from __future__ import annotations
+
+import functools
 
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
@@ -15,27 +18,38 @@ import matplotlib.transforms as mtransforms
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from matplotlib.offsetbox import AnchoredOffsetbox, DrawingArea, HPacker, TextArea
 
+import paths
 from methods import (ANSWER_TYPES, CATEGORY_TIERS, CHANCE_MODEL, DATASET_ORDER, FAMILIES,
                      MAPPING_ROWS, METRIC_GROUPS, REGIME_SHORT, _answer_shares,
                      _benchmark_pairs, _display, _group_means, _mapping_scores, _needs_mapping,
-                     categorize_model, dataset_label, derive_mode, model_base, model_tier)
-from style import (FAMILY_COLORS, FS_LABEL, FS_LEGEND, FS_POINT, RC, SETTING_KEY, _family_key,
-                   _harmonize, _paired_rows, _panel_letters, _place_point_labels, _save,
-                   _stacked_shares, _tier_marker, _tiered_offsets)
+                     benchmark_cells, categorize_model, category_transitions, dataset_label,
+                     derive_mode, model_base, model_tier)
+from plot_results import category_sankey
+from style import (ANSWER_TYPE_STYLE, FAMILY_COLORS, FS_LABEL, FS_LEGEND, FS_POINT, RC,
+                   SETTING_KEY, _family_key, _harmonize, _paired_rows, _panel_letters,
+                   _place_point_labels, _save, _stacked_shares, _tier_marker, _tiered_offsets)
 
 # The chance level, black and heavier than the grid so that it reads over the bars.
 CHANCE_LINE = dict(linestyle="--", linewidth=1.2, color="black")
 # One dot per dataset, light for a score without the curated mapping.
 DOT_SIZE, DOT_COLOR, DOT_COLOR_NO_MAPPING = 6, "0.15", "0.6"
-# Where _list_effect_panel tries a method's name, in points from its marker: above it, higher up
-# over its own column, and only then beside it, so that a name stays over its column. Far enough
-# out for the line that joins a name to its marker to be visible.
+# Where _list_effect_panel tries a method's name, in points from its marker, in order.
 LABEL_CANDIDATES = [(0, 12, "center", "bottom"), (0, 20, "center", "bottom"),
                     (0, 28, "center", "bottom"), (-12, 0, "right", "center"),
                     (12, 0, "left", "center"), (-10, 8, "right", "bottom"),
                     (10, 8, "left", "bottom"), (0, -12, "center", "top"),
                     (-20, 0, "right", "center"), (20, 0, "left", "center")]
+# The subcategories in the order of the figures: (family, subcategory, name).
+SUBCATEGORIES = [(family, tier, f"{name}, {label}") for family, name in FAMILIES
+                 for tier, label, *_ in CATEGORY_TIERS[family]]
+# The categories that S2C pools, with their colours, and the titles of the panels of S2D.
+POOLED = [(["exact", "finer", "coarser", "broad"], "#4d9b59"),
+          (["other"], ANSWER_TYPE_STYLE["other"][1]), (["none"], ANSWER_TYPE_STYLE["none"][1])]
+CHANGE_TITLES = {"exact": "exact\ntype", "coarser": "coarser, specific\n(e.g. T cell)",
+                 "broad": "coarser, broad\n(e.g. neuron)", "finer": "finer\ntype",
+                 "other": "another\ncell type", "none": "no usable\nprediction"}
 
 
 def _ranked_panel(ax, df):
@@ -133,10 +147,7 @@ def _list_effect_panel(ax, frame, title):
         if mode == "constrained" and y > best.get(family, ("", 0, -1))[2]:
             best[family] = (base, x, y)
 
-    # A name goes centred above its marker first, then beside it. The LLM's name is lifted and
-    # centred over both LLM columns, clear of the scLMs' names, unless the best LLM is too close to
-    # the top for that. When the space right above the scLM's marker is taken, its name goes
-    # centred over both scLM columns, above the family's highest marker, before it tries the sides.
+    # A name goes centred above its marker first, then beside it.
     def family_points(family):
         return [(px, py) for (b, _m), (px, py, _r) in points.items()
                 if categorize_model(b) == family]
@@ -166,22 +177,23 @@ def _list_effect_panel(ax, frame, title):
 
 
 def _mapping_panel(ax, pairs):
-    """Balanced accuracy with the curated mapping (filled) and counting only the answers that
+    """Balanced accuracy with the curated mapping (filled) and counting only the predictions that
     needed none (open), per family and setting, averaged over the methods and the datasets."""
     means = _group_means(_mapping_scores(pairs).groupby("model").mean(), MAPPING_ROWS)
     _paired_rows(ax, means, MAPPING_ROWS, "without", "with")
-    ax.set_xlim(0, 0.7)  # room for the key on the right
+    ax.set_xlim(0, 0.6)
     ax.set_xlabel("Balanced accuracy (averaged over methods and datasets)")
     ax.legend(handles=[
         plt.Line2D([], [], linestyle="none", marker="o", markerfacecolor="white",
                    markeredgecolor="0.3", markersize=7, label="no curated mapping"),
         plt.Line2D([], [], linestyle="none", marker="o", color="0.3", markersize=7,
                    label="with curated mapping")],
-        loc="upper right", frameon=False, fontsize=FS_LEGEND, borderaxespad=0, borderpad=0)
+        loc="upper left", bbox_to_anchor=(1.02, 1.0), frameon=False, fontsize=FS_LEGEND,
+        borderaxespad=0, borderpad=0)
 
 
 def _lineage_panel(ax, pairs):
-    """Where the answers sit in the Cell Ontology relative to the true type, per family and
+    """Where the predictions sit in the Cell Ontology relative to the true type, per family and
     setting, averaged over the methods and the datasets."""
     shares = _group_means(_answer_shares(pairs).groupby("model").mean(), MAPPING_ROWS)
     y = np.arange(len(MAPPING_ROWS))[::-1]
@@ -192,21 +204,154 @@ def _lineage_panel(ax, pairs):
     ax.set_xlabel("Share of cells (averaged over cell types, methods and datasets)")
 
 
-def figure_benchmark(df, out_path, dpi):
-    """Figure 2: ranking, effect of the list per dataset, dependence on the curated mapping, and
-    where the answers sit in the Cell Ontology."""
-    pairs = _benchmark_pairs(df)
+@functools.cache
+def _setting_transitions(runs):
+    """Share of the cells per subcategory (``group``), prediction category without the list
+    (``category_a``) and with it (``category_b``), averaged over the cell types of each run, then
+    over the datasets of each method and over the methods. ``runs`` holds ``(method, dataset)``
+    pairs, whose predictions in both settings are mapped and scored per cell."""
+    from util.cell_ontology_similarity import load_ontology_context
+    label_index, taxonomy = load_ontology_context(paths.REPO / "cache")
+    per_run = {}
+    for base, dataset in sorted(runs):
+        u, c = (benchmark_cells(f"{base}_{mode}", dataset, label_index, taxonomy)
+                .set_index("cell_id") for mode in ("unconstrained", "constrained"))
+        per_run[base, dataset] = category_transitions(u, c)
+    per_method = pd.DataFrame(per_run).T.groupby(level=0).mean()
+    names = {(family, tier): name for family, tier, name in SUBCATEGORIES}
+    group = per_method.index.map(lambda base: names[categorize_model(base), model_tier(base)])
+    return (per_method.groupby(group).mean().rename_axis("group")
+            .stack(["category_a", "category_b"], future_stack=True))
 
+
+def _transitions(df):
+    """``_setting_transitions`` of the runs in ``df``."""
+    pairs = _benchmark_pairs(df)
+    return _setting_transitions(frozenset(zip(pairs["model"].map(model_base), pairs["dataset"])))
+
+
+def _category_patches(labels):
+    """A legend patch per prediction category, named by ``labels``."""
+    return [mpatches.Patch(facecolor=ANSWER_TYPE_STYLE[k][1], edgecolor="0.3", linewidth=0.4,
+                           label=labels[k]) for k in ANSWER_TYPES]
+
+
+def _setting_key(ax):
+    """The two settings and the chance level, in the top right of ``ax``."""
+    ax.legend(handles=[
+        mpatches.Patch(facecolor="0.75", edgecolor="white", label=SETTING_KEY["constrained"]),
+        mpatches.Patch(facecolor="0.75", edgecolor="black", hatch="///",
+                       label=SETTING_KEY["unconstrained"]),
+        plt.Line2D([], [], label="chance (random, stratified)", **CHANCE_LINE)],
+        loc="upper right", ncol=2, frameon=False, fontsize=FS_LEGEND, columnspacing=1.8,
+        handlelength=1.6, borderaxespad=0.3)
+
+
+def _marker_title(ax, family, tier):
+    """The subcategory's marker and the family's name, centred above ``ax``."""
+    marker = next(m for t, _label, m, _size in CATEGORY_TIERS[family] if t == tier)
+    # One box size for every marker, so that all names sit on the same line.
+    area = DrawingArea(13, 13, 0, 0)
+    area.add_artist(plt.Line2D([6.5], [6.5], marker=marker, markersize=11 if marker == "*" else 7,
+                               color=FAMILY_COLORS[family], linestyle="none"))
+    name = TextArea(dict(FAMILIES)[family], textprops=dict(fontsize=FS_LABEL))
+    ax.add_artist(AnchoredOffsetbox(loc="lower center", frameon=False, pad=0, borderpad=0,
+                                    child=HPacker(children=[area, name], align="center", pad=0,
+                                                  sep=4),
+                                    bbox_to_anchor=(0.5, 1.1), bbox_transform=ax.transAxes))
+
+
+def _span_like(fig, gridspec, axes, reference, rounds=3):
+    """Widen or narrow ``gridspec`` until ``axes``, labels included, span the same width of the
+    figure as what is drawn in the axes of ``reference``, which have no axis lines."""
+    for _ in range(rounds):
+        fig.canvas.draw()
+        renderer = fig.canvas.get_renderer()
+        inv = fig.transFigure.inverted()
+        boxes = [a.get_tightbbox(renderer).transformed(inv) for a in axes]
+        drawn = [item.get_window_extent(renderer).transformed(inv) for a in reference
+                 for item in (*a.texts, *a.patches, *a.artists)]
+        x0, x1 = min(b.x0 for b in boxes), max(b.x1 for b in boxes)
+        t0, t1 = min(b.x0 for b in drawn), max(b.x1 for b in drawn)
+        gridspec.update(left=gridspec.left + t0 - x0, right=gridspec.right + t1 - x1)
+
+
+def _value_labels(ax, y, values):
+    """Each change from 0.005 on, signed, at the end of its bar."""
+    for yi, value in zip(y, values):
+        if abs(value) >= 0.005:
+            ax.text(value + (0.008 if value > 0 else -0.008), yi, f"{value:+.2f}",
+                    ha="left" if value > 0 else "right", va="center", fontsize=6.5)
+
+
+def _category_changes(fig, cell, transitions):
+    """Into the gridspec ``cell``: the change from U to C per subcategory of the pooled categories
+    of POOLED, then one panel per prediction category. Returns the axes."""
+    names = [name for *_, name in SUBCATEGORIES]
+    margins = [transitions.groupby(level=["group", side]).sum().unstack()
+               .reindex(index=names, columns=ANSWER_TYPES)
+               for side in ("category_a", "category_b")]
+    change = margins[1] - margins[0]
+    limit = np.ceil(change.abs().max().max() / 0.05) * 0.05 + 0.05
+    rows = np.arange(len(names))[::-1]
+    grid = cell.subgridspec(1, 8, width_ratios=[1.5, 0.22, 1, 1, 1, 1, 1, 1], wspace=0.14)
+    ax_pooled = fig.add_subplot(grid[0, 0])
+    height = 0.8 / len(POOLED)
+    for i, (members, color) in enumerate(POOLED):
+        y = rows + 0.4 - height * (i + 0.5)
+        pooled = change[members].sum(axis=1)
+        ax_pooled.barh(y, pooled, height=height * 0.88, color=color, edgecolor="0.3",
+                       linewidth=0.4, zorder=2)
+        _value_labels(ax_pooled, y, pooled)
+    ax_pooled.set_title("exact, finer and coarser\ntypes pooled", fontsize=FS_LEGEND)
+    axes = [ax_pooled]
+    for j, key in enumerate(ANSWER_TYPES):
+        ax = fig.add_subplot(grid[0, j + 2], sharey=ax_pooled)
+        ax.barh(rows, change[key], height=0.6, color=ANSWER_TYPE_STYLE[key][1], edgecolor="0.3",
+                linewidth=0.4, zorder=2)
+        _value_labels(ax, rows, change[key])
+        ax.set_title(CHANGE_TITLES[key], fontsize=FS_LEGEND)
+        ax.tick_params(labelleft=False)
+        axes.append(ax)
+    for ax in axes:
+        for separator in rows[:-1] - 0.5:
+            ax.axhline(separator, color="0.88", linewidth=0.6, zorder=0)
+        ax.axvline(0, color="0.2", linewidth=0.8, zorder=1)
+        ax.set_xlim(-limit, limit)
+        ax.set_xticks([-0.2, 0.0, 0.2])
+        ax.set_ylim(-0.55, len(names) - 0.45)
+        ax.grid(axis="x", color="0.92", linewidth=0.6, zorder=0)
+        ax.tick_params(axis="x", labelsize=FS_POINT)
+        ax.tick_params(axis="y", length=0)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+    ax_pooled.set_yticks(rows)
+    ax_pooled.set_yticklabels(names, fontsize=FS_LEGEND)
+    return axes
+
+
+def figure_benchmark(df, out_path, dpi):
+    """Figure 2: every run ranked (A), balanced accuracy per family and setting over all datasets
+    (B) and per dataset (C), and where the cells of each subcategory go from their prediction
+    category without the list to that with it (D)."""
+    transitions = _transitions(df)
     with plt.rc_context(RC):
-        fig = plt.figure(figsize=(12.2, 14.56))
-        # A, its slanted run names, the key for A to F, a spacer, B to F, their family names and
-        # G with H. The spacers make the white gaps above B to F and above G and H equal (0.3 in).
-        outer = fig.add_gridspec(7, 1, height_ratios=[3.4, 1.65, 1.5, 0.73, 2.8, 1.27, 2.9],
+        fig = plt.figure(figsize=(12.2, 15.4))
+        # A, its run names, B and C, their family names, the key of B and C, D's titles, D and its
+        # key.
+        outer = fig.add_gridspec(9, 1, height_ratios=[3.3, 1.6, 0.6, 2.8, 0.85, 1.2, 0.8, 3.2,
+                                                      0.55],
                                  hspace=0, left=0.075, right=0.985)
         ax_a = fig.add_subplot(outer[0])
         _ranked_panel(ax_a, df)
+        _setting_key(ax_a)
+        ax_key = fig.add_subplot(outer[5])
+        ax_key.axis("off")
+        _family_key(ax_key, [plt.Line2D([], [], color="0.62", linewidth=0.7, label="same method"),
+                             plt.Line2D([], [], label="chance (random, stratified)",
+                                        **CHANCE_LINE)], spacing=3.0, loc="upper center")
 
-        middle = outer[4].subgridspec(1, 5, wspace=0.08)
+        middle = outer[3].subgridspec(1, 5, wspace=0.08)
         panels = [fig.add_subplot(middle[0, 0])]
         panels += [fig.add_subplot(middle[0, i], sharey=panels[0]) for i in range(1, 5)]
         _list_effect_panel(panels[0], df, "All four datasets")
@@ -215,34 +360,34 @@ def figure_benchmark(df, out_path, dpi):
             _list_effect_panel(ax, df[df["dataset"] == dataset], dataset_label(dataset))
             ax.tick_params(labelleft=False)
 
-        # G, then H with its key close beside it, so that the key stays within the page width.
-        bottom = outer[6].subgridspec(1, 2, width_ratios=[1.0, 1.75], wspace=0.25)
-        right = bottom[0, 1].subgridspec(1, 2, width_ratios=[1.0, 0.36], wspace=0.04)
-        ax_g, ax_h = fig.add_subplot(bottom[0, 0]), fig.add_subplot(right[0, 0])
-        _mapping_panel(ax_g, pairs)
-        _lineage_panel(ax_h, pairs)
-        ax_h_key = fig.add_subplot(right[0, 1])
-        ax_h_key.axis("off")
-        ax_h_key.legend(handles=ax_h.get_legend_handles_labels()[0], loc="center left",
-                        frameon=False, fontsize=FS_LEGEND, borderaxespad=0, borderpad=0,
-                        handlelength=1.6)
-
-        ax_key = fig.add_subplot(outer[2])
-        ax_key.axis("off")
-        _family_key(ax_key, [
-            mpatches.Patch(facecolor="0.75", edgecolor="white", label=SETTING_KEY["constrained"]),
-            mpatches.Patch(facecolor="0.75", edgecolor="black", hatch="///",
-                           label=SETTING_KEY["unconstrained"]),
-            plt.Line2D([], [], label="chance (random, stratified)", **CHANCE_LINE),
-            plt.Line2D([], [], color="0.62", linewidth=0.7, label="same method")])
-        _panel_letters(fig, [(ax_a, "A"), *zip(panels, "BCDEF"), (ax_g, "G"), (ax_h, "H")])
+        # D has no y axis, so it takes the full width of the figure.
+        cell = outer[7].get_position(fig)
+        flows = fig.add_gridspec(1, len(SUBCATEGORIES), left=0.006, right=0.997, bottom=cell.y0,
+                                 top=cell.y1, wspace=0.03)
+        sankeys = []
+        for i, (family, tier, name) in enumerate(SUBCATEGORIES):
+            ax = fig.add_subplot(flows[0, i])
+            category_sankey(ax, transitions.loc[name].unstack()
+                             .reindex(index=ANSWER_TYPES, columns=ANSWER_TYPES))
+            _marker_title(ax, family, tier)
+            sankeys.append(ax)
+        ax_legend = fig.add_subplot(outer[8])
+        ax_legend.axis("off")
+        labels = {k: label.replace("\n", " ") for k, (label, _color) in ANSWER_TYPE_STYLE.items()}
+        ax_legend.legend(handles=_category_patches({**labels, "exact": "exact cell type"}),
+                         loc="lower center", ncol=len(ANSWER_TYPES), frameon=False,
+                         fontsize=FS_LEGEND, handlelength=1.6, columnspacing=1.8)
+        _span_like(fig, outer, [ax_a, *panels], sankeys)
+        _panel_letters(fig, [(ax_a, "A"), (panels[0], "B"), (panels[1], "C")],
+                       followers=[(sankeys[0], "D", ax_a)])
         return _save(fig, out_path, dpi)
 
 
 def figure_harmonization(df, out_path, dpi):
-    """Supplementary Figure S1: per method and setting, the share of cells whose answer needed the
-    curated mapping (A) and balanced accuracy without and with it (B), the rows ordered by the gap
-    within each setting."""
+    """Supplementary Figure S1: balanced accuracy without and with the curated mapping per family
+    and setting (A), and per method and setting the share of cells whose prediction needed the
+    mapping (B) and balanced accuracy without and with it (C), the rows ordered by the gap within
+    each setting."""
     pairs = _benchmark_pairs(df)
     scores = _mapping_scores(pairs).rename(columns={"without": "ba_direct", "with": "ba_mapped"})
     scores["needs_mapping"] = _needs_mapping(pairs)
@@ -271,16 +416,20 @@ def figure_harmonization(df, out_path, dpi):
     agg = pd.DataFrame(rows)
 
     with plt.rc_context(RC):
-        fig = plt.figure(figsize=(12.2, 11.6))
-        # The panels, then the key across the full width beneath them.
-        outer = fig.add_gridspec(2, 1, height_ratios=[10.0, 0.9], hspace=0.25, left=0.15,
-                                 right=0.985)
-        # A carries one bounded share and is narrow; B is read off segment lengths and gets the
-        # width. The gap keeps A's last tick label clear of B's first.
-        top = outer[0].subgridspec(1, 2, width_ratios=[0.52, 1.0], wspace=0.08)
-        ax_a = fig.add_subplot(top[0, 0])
-        ax_b = fig.add_subplot(top[0, 1], sharey=ax_a)
-        ax_key = fig.add_subplot(outer[1])
+        fig = plt.figure(figsize=(12.2, 16.0))
+        # A, its axis label, B and C, their axis labels, then the key across the full width.
+        outer = fig.add_gridspec(5, 1, height_ratios=[2.3, 1.1, 11.6, 1.25, 0.9], hspace=0,
+                                 left=0.15, right=0.985)
+        # A leaves room for its key on the right.
+        ax_a = fig.add_subplot(outer[0].subgridspec(1, 2, width_ratios=[0.7, 0.3],
+                                                     wspace=0.0)[0, 0])
+        _mapping_panel(ax_a, pairs)
+        # B carries one bounded share and is narrow; C is read off segment lengths and gets the
+        # width. The gap keeps B's last tick label clear of C's first.
+        top = outer[2].subgridspec(1, 2, width_ratios=[0.52, 1.0], wspace=0.08)
+        ax_b = fig.add_subplot(top[0, 0])
+        ax_c = fig.add_subplot(top[0, 1], sharey=ax_b)
+        ax_key = fig.add_subplot(outer[4])
         ax_key.axis("off")
 
         y = agg["ypos"].to_numpy()
@@ -295,45 +444,45 @@ def figure_harmonization(df, out_path, dpi):
             ax.scatter(values, np.full(len(values), yy), s=DOT_SIZE, color=color, linewidths=0,
                        zorder=3)
 
-        ax_a.barh(y, agg["needs"], height=0.62, color=colors, alpha=0.85, zorder=2)
+        ax_b.barh(y, agg["needs"], height=0.62, color=colors, alpha=0.85, zorder=2)
         for (_, row), yy in zip(agg.iterrows(), y):
-            _dots(ax_a, _cells(row, "needs_mapping"), yy, DOT_COLOR)
-        ax_a.set_xlim(0, 1.04)
-        ax_a.set_xticks(np.arange(0, 1.01, 0.2))
-        ax_a.set_xlabel("Share of cells whose answer needs\nthe curated mapping")
+            _dots(ax_b, _cells(row, "needs_mapping"), yy, DOT_COLOR)
+        ax_b.set_xlim(0, 1.04)
+        ax_b.set_xticks(np.arange(0, 1.01, 0.2))
+        ax_b.set_xlabel("Share of cells whose prediction needs\nthe curated mapping")
 
         # The datasets as dots, light without the curated mapping and dark with it, the dark ones
         # drawn second so that they cover an equal light one.
         for (_, r), yy in zip(agg.iterrows(), y):
             col = FAMILY_COLORS[r["cat"]]
-            _dots(ax_b, _cells(r, "ba_direct"), yy, DOT_COLOR_NO_MAPPING)
-            _dots(ax_b, _cells(r, "ba_mapped"), yy, DOT_COLOR)
-            ax_b.plot([r["raw"], r["mapped"]], [yy, yy], color=col, lw=1.8, alpha=0.95, zorder=2)
-            ax_b.scatter(r["raw"], yy, s=34, facecolor="white", edgecolor=col, linewidths=1.3,
+            _dots(ax_c, _cells(r, "ba_direct"), yy, DOT_COLOR_NO_MAPPING)
+            _dots(ax_c, _cells(r, "ba_mapped"), yy, DOT_COLOR)
+            ax_c.plot([r["raw"], r["mapped"]], [yy, yy], color=col, lw=1.8, alpha=0.95, zorder=2)
+            ax_c.scatter(r["raw"], yy, s=34, facecolor="white", edgecolor=col, linewidths=1.3,
                          zorder=4)
-            ax_b.scatter(r["mapped"], yy, s=46, marker=_tier_marker(r["model"])[0], color=col,
+            ax_c.scatter(r["mapped"], yy, s=46, marker=_tier_marker(r["model"])[0], color=col,
                          zorder=4)
-        ax_b.set_xlabel("Balanced accuracy (averaged over datasets)")
+        ax_c.set_xlabel("Balanced accuracy (averaged over datasets)")
         # Bounded by the per-dataset values, which reach beyond the means.
-        ax_b.set_xlim(-0.02, float(np.nanmax([d["ba_direct"].max(), d["ba_mapped"].max()]))
+        ax_c.set_xlim(-0.02, float(np.nanmax([d["ba_direct"].max(), d["ba_mapped"].max()]))
                       + 0.04)
 
-        ax_a.set_yticks(y)
-        ax_a.set_yticklabels([_display(b) for b in agg["base"]])
-        ax_a.set_ylim(agg["ypos"].max() + 1.0, 0.0)  # inverted: the first block on top
-        plt.setp(ax_b.get_yticklabels(), visible=False)
-        for ax in (ax_a, ax_b):
+        ax_b.set_yticks(y)
+        ax_b.set_yticklabels([_display(b) for b in agg["base"]])
+        ax_b.set_ylim(agg["ypos"].max() + 1.0, 0.0)  # inverted: the first block on top
+        plt.setp(ax_c.get_yticklabels(), visible=False)
+        for ax in (ax_b, ax_c):
             ax.grid(axis="x", color="0.9", lw=0.6, zorder=0)
             ax.set_axisbelow(True)
             for side in ("top", "right"):
                 ax.spines[side].set_visible(False)
+        for ax in (ax_a, ax_b, ax_c):
+            _harmonize(ax)
         # The headings of the two blocks sit in the blank rows, just right of the left spine.
-        trans = mtransforms.blended_transform_factory(ax_a.transAxes, ax_a.transData)
+        trans = mtransforms.blended_transform_factory(ax_b.transAxes, ax_b.transData)
         for title, head_y in blocks:
-            ax_a.text(0.02, head_y, title, transform=trans, ha="left", va="center",
+            ax_b.text(0.02, head_y, title, transform=trans, ha="left", va="center",
                       fontsize=FS_LEGEND, fontweight="bold", color="0.25")
-        for ax in (ax_a, ax_b):
-            _harmonize(ax, text_size=FS_POINT)
 
         dot = dict(linestyle="none", marker="o", markersize=np.sqrt(DOT_SIZE))
         _family_key(ax_key, [
@@ -344,63 +493,61 @@ def figure_harmonization(df, out_path, dpi):
                        label="with curated mapping"),
             plt.Line2D([], [], color=DOT_COLOR, label="one dataset", **dot),
             plt.Line2D([], [], color=DOT_COLOR_NO_MAPPING,
-                       label="one dataset, no curated mapping", **dot)])
+                       label="one dataset, no curated mapping", **dot)], spacing=2.0)
 
-        _panel_letters(fig, [(ax_a, "A"), (ax_b, "B")])
+        _panel_letters(fig, [(ax_a, "A"), (ax_b, "B"), (ax_c, "C")])
         return _save(fig, out_path, dpi)
 
 
-def _subcategory_rows():
-    """Rows ``(family, setting, label, subcategory)`` for every subcategory in both settings."""
-    family_name = dict(FAMILIES)
-    return [(family, mode, f"{family_name[family]}, {label}, {REGIME_SHORT[mode]}", tier)
-            for family, _ in FAMILIES
-            for tier, label, *_ in CATEGORY_TIERS[family]
-            for mode in ("unconstrained", "constrained")]
-
-
 def figure_answer_types(df, out_path, dpi):
-    """Supplementary Figure S2: where the answers sit in the Cell Ontology, per dataset (A) and
-    per subcategory (B)."""
-    per_run = _answer_shares(_benchmark_pairs(df))
+    """Supplementary Figure S2: where the predictions sit in the Cell Ontology per family and
+    setting (A) and per dataset (B), and their change from U to C per subcategory, pooled (C) and
+    per prediction category (D)."""
+    pairs = _benchmark_pairs(df)
+    per_run = _answer_shares(pairs)
+    transitions = _transitions(df)
     with plt.rc_context(RC):
-        fig = plt.figure(figsize=(12.2, 7.6))
-        # The gap holds B's subcategory names; the key sits under both panels.
-        grid = fig.add_gridspec(1, 2, left=0.11, right=0.985, wspace=0.78)
-        ax_a, ax_b = fig.add_subplot(grid[0, 0]), fig.add_subplot(grid[0, 1])
+        fig = plt.figure(figsize=(12.2, 15.8))
+        # A, its axis label, B, its axis label, C and D, their axis label, then the key.
+        outer = fig.add_gridspec(7, 1, height_ratios=[2.0, 0.95, 6.6, 1.7, 3.0, 1.05, 0.45],
+                                 hspace=0, left=0.215, right=0.99)
+        ax_a = fig.add_subplot(outer[0])
+        _lineage_panel(ax_a, pairs)
 
-        # A: the rows of MAPPING_ROWS for each dataset, the dataset's name above its block.
+        # B: the rows of MAPPING_ROWS for each dataset, the dataset's name above its block.
+        ax_b = fig.add_subplot(outer[2])
         blocks = [_group_means(per_run.xs(dataset, level="dataset"), MAPPING_ROWS)
                   for dataset in DATASET_ORDER]
         step = len(MAPPING_ROWS) + 1.4
         y = np.concatenate([-(i * step + np.arange(len(MAPPING_ROWS)))
                             for i in range(len(blocks))])
-        _stacked_shares(ax_a, pd.concat(blocks), y)
-        ax_a.set_yticks(y)
-        ax_a.set_yticklabels([row[2] for _ in blocks for row in MAPPING_ROWS])
-        heads = mtransforms.blended_transform_factory(ax_a.transAxes, ax_a.transData)
+        _stacked_shares(ax_b, pd.concat(blocks), y)
+        ax_b.set_yticks(y)
+        ax_b.set_yticklabels([row[2] for _ in blocks for row in MAPPING_ROWS])
+        heads = mtransforms.blended_transform_factory(ax_b.transAxes, ax_b.transData)
         for i, dataset in enumerate(DATASET_ORDER):
-            ax_a.text(0.0, -i * step + 0.75, dataset_label(dataset), transform=heads, ha="left",
+            ax_b.text(0.0, -i * step + 0.75, dataset_label(dataset), transform=heads, ha="left",
                       va="bottom", fontsize=FS_LEGEND, fontweight="bold")
-        ax_a.set_ylim(y.min() - 0.6, 1.4)
-        ax_a.set_xlabel("Share of cells (averaged over cell types and methods)")
-
-        # B: every subcategory, averaged over the datasets.
-        rows = _subcategory_rows()
-        shares = _group_means(per_run.groupby("model").mean(), rows)
-        y_b = np.arange(len(rows))[::-1]
-        _stacked_shares(ax_b, shares, y_b)
-        ax_b.set_yticks(y_b)
-        ax_b.set_yticklabels(shares.index)
-        ax_b.set_ylim(-0.6, len(rows) - 0.4)
-        ax_b.set_xlabel("Share of cells (averaged over cell types, methods and datasets)")
-
+        ax_b.set_ylim(y.min() - 0.6, 1.4)
+        ax_b.set_xlabel("Share of cells (averaged over cell types and methods)")
         for ax in (ax_a, ax_b):
             _harmonize(ax, text_size=FS_LEGEND)
-        fig.legend(handles=ax_b.get_legend_handles_labels()[0], loc="upper center",
-                   bbox_to_anchor=(0.55, 0.0), ncol=len(ANSWER_TYPES), frameon=False,
-                   fontsize=FS_LEGEND, handlelength=1.6, columnspacing=1.4)
-        _panel_letters(fig, [(ax_a, "A"), (ax_b, "B")])
+
+        axes = _category_changes(fig, outer[4], transitions)
+        cell = outer[4].get_position(fig)
+        fig.text((cell.x0 + cell.x1) / 2, cell.y0 - 0.026,
+                 "Change in the share of cells from U to C "
+                 "(averaged over cell types, methods and datasets)",
+                 ha="center", va="top", fontsize=FS_LABEL)
+        ax_legend = fig.add_subplot(outer[6])
+        ax_legend.axis("off")
+        pooled = mpatches.Patch(facecolor=POOLED[0][1], edgecolor="0.3", linewidth=0.4,
+                                label="exact, finer or coarser\ntype (pooled)")
+        ax_legend.legend(handles=[pooled, *_category_patches(
+            {k: label for k, (label, _color) in ANSWER_TYPE_STYLE.items()})], loc="center",
+            ncol=len(ANSWER_TYPES) + 1, frameon=False, fontsize=FS_LEGEND, handlelength=1.4,
+            columnspacing=1.3)
+        _panel_letters(fig, [(ax_a, "A"), (ax_b, "B"), (axes[0], "C"), (axes[1], "D")])
         return _save(fig, out_path, dpi)
 
 

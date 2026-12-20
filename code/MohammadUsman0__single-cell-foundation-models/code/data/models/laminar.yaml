@@ -1,0 +1,30 @@
+id: laminar
+kind: model
+name: Laminar
+title: 'Laminar: Querying Biology at Any Scale with Tissue Embedding Fields'
+year: 2026
+venue: arXiv
+category: spatial
+tags:
+- spatial
+- foundation-model
+modality: Imaging-based spatial transcriptomics
+inputs:
+- expression
+- spatial-coordinates
+outputs:
+- cell-embedding
+architecture_family: other
+key: Computes a tissue embedding field, one context vector per transcript, so any region is embedded by summing
+  its transcripts' vectors and the spatial unit is chosen at query time.
+links:
+  preprint: https://arxiv.org/abs/2612.12003
+  code: https://github.com/gerstung-lab/laminar
+  weights: https://huggingface.co/Elihei/laminar-b
+citation: 'Heidari, Elyas, Mohammad Tinati, Darui Jin, Vahid Balazadeh-Meresht, Domenico Calafato, Oliver Stegle,
+  and Moritz Gerstung. "Laminar: Querying Biology at Any Scale with Tissue Embedding Fields." arXiv (2026).'
+added: '2026-12-17'
+sources:
+- https://arxiv.org/abs/2612.12003
+review_basis: abstract
+reviewed: false

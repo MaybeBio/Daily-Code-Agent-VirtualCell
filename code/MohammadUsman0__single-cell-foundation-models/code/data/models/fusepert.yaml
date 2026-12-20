@@ -1,0 +1,40 @@
+id: fusepert
+kind: model
+name: FusePert
+title: FusePert predicts transcriptional responses by integrating gene descriptions, prior knowledge graphs
+  and expression profiles
+year: 2026
+venue: bioRxiv
+category: perturbation
+tags:
+- perturbation
+- scrna-seq
+- graph
+- text
+modality: Perturb-seq
+inputs:
+- expression
+- perturbation
+- text
+- prior-network
+outputs:
+- perturbation-response
+architecture_family: transformer-encoder
+perturbation_type:
+- genetic
+- combination
+generalization:
+- unseen-perturbation
+- unseen-cell-context
+key: Treats each gene as both perturbation target and readout, combining expression, language-model embeddings
+  of gene descriptions and several prior graphs in a multi-graph transformer.
+links:
+  preprint: https://doi.org/10.64898/2026.12.13.773655
+  code: https://github.com/RucDongLab/FusePert
+citation: Dong, Kangning and Shihua Zhang. "FusePert predicts transcriptional responses by integrating gene
+  descriptions, prior knowledge graphs and expression profiles." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.12.13.773655
+review_basis: abstract
+reviewed: false

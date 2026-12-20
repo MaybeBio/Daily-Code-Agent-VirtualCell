@@ -1,0 +1,11 @@
+# Rationale — Submission 2 (DRAFT v5, S2n_cov4)
+
+**Data use.** We pseudobulked the IBDverse terminal-ileum atlas (343 donors) by cell type × donor, scoring fibroblasts and macrophages separately: specificity against 12 healthy cell types, inflamed vs healthy, a healthy-to-inflamed trend, and a circuit over 2,508 CellPhoneDB ligand–receptor pairs. Removed: 7,248 technical genes (ribosomal, mitochondrial, haemoglobin, histone, immunoglobulin, HLA, non-coding), genes with no tractability class, essential genes with no phase ≥3 immune drug, and 18 trial co-medications with an inherited Open Targets IBD record.
+
+**Model use.** Geneformer, fine-tuned on a donor split, separates held-out donors (AUROC 0.87–0.92). In-silico knockout scores how far deleting a gene moves inflamed cells towards healthy (dissociation-stress genes like FOS excluded). Of our 100, 58 carry model signal (knockout 43, circuit 23); with both weights at 0, 7 would drop out (CCR2, VCAM1, LTBR, C3, CCL8, B3GNT2, IL1R1). Knockout cannot be validated: only 12–18 known targets are testable per cell type (AUROC 0.53–0.61, p ≥ 0.20), so it carries 0.10.
+
+**Ranking logic.** Rank-normalised channels (genetics 0.30, clinical 0.20, circuit 0.15, specificity, disease, knockout 0.10 each, trend 0.05) × drugability. Forty-five positive controls enter on prior evidence (42 phase ≥3 IBD drug targets, 3 genetic controls; Submission 1: 63); the other 55 are our nominations. Confidence-tier ordering raises average precision on 43 IBD drug-programme targets from 0.36 to 0.57.
+
+**Coverage.** RNA credit needs detection in ≥10% of a cell type's cells, so rare inflamed-fibroblast genes fall under it (FAP: 0.4% of healthy vs 4.6% of inflamed fibroblasts). Fibrosis/ECM and epithelial barrier had one gene each (MMP9, PTGER4), so four named swaps (ref/coverage_swaps.csv) bring in FAP, TGFB1, FUT2 and ERRFI1 in place of four nominations on at most one evidence list.
+
+**Example: OSMR (rank 32, fibroblasts).** Monocyte OSM acts through OSMR–IL6ST on fibroblasts, driving inflammatory stromal activation: our top circuit pair. OSMR is fibroblast-restricted (37% vs 0.5% of macrophages) and raised in inflammation (log2FC 0.95); knockout effect is weak (z = 0.87). Caveats: vixarelimab's ulcerative colitis phase 2 (NCT06137183) was terminated, and OSMRβ is shared with IL-31.

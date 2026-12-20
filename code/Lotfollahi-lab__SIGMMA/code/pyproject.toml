@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sigmma"
-version = "0.1.0"
+version = "0.1.1"
 description = "Spatial transcriptome–histology image representation learning via hierarchical graph-based multi-scale multi-modal alignment"
 dynamic = ["readme"]
 license = "CC-BY-NC-4.0"

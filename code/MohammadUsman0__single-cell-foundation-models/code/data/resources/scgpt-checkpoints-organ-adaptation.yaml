@@ -1,0 +1,27 @@
+id: scgpt-checkpoints-organ-adaptation
+kind: resource
+type: interpretability
+title: Rotation, rescaling, or replacement? Decomposing organ adaptation in single-cell transformer representations
+year: 2026
+venue: Research Square
+tags:
+- interpretability
+- foundation-model
+- scrna-seq
+key: Uses scGPT's whole-human, brain and kidney checkpoints, which share one random initialisation, to
+  separate what pretraining writes into gene embeddings from initialisation noise.
+links:
+  preprint: https://doi.org/10.21203/rs.3.rs-10595347/v1
+evaluates:
+- scgpt
+findings: About 80% of initialisation variance remains in every gene-embedding matrix, and organ adaptation
+  is not a rotation or rescaling of shared axes.
+interp_method:
+- geometry
+citation: Chen, Liu. "Rotation, rescaling, or replacement? Decomposing organ adaptation in single-cell
+  transformer representations." Research Square (2026).
+added: '2026-11-27'
+sources:
+- https://doi.org/10.21203/rs.3.rs-10595347/v1
+review_basis: abstract
+reviewed: false

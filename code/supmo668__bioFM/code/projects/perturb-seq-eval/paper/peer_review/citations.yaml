@@ -1,0 +1,59 @@
+# R8 citation log (C8). One entry per tracked paper per calendar month from 2026-12, made on or after the
+# month's last day (`scripts/peer_review/citations.py collect --month YYYY-MM`); the delivery month's entry is
+# `partial: true` (the full entry replaces it; comments inside `entries:` are not kept). Open sources only; Google Scholar comes from the author's dated profile capture (K5) or is
+# `not read`. Only the Perturb-seq paper is tracked (R6: the Caltech paper is left out, approvals row 6).
+tracked:
+  - key: perturb-seq
+    title: "Does Multi-Agent Confidence Predict Task Difficulty, or Only React to It? A Pre-registered Test on Perturb-seq"
+    dois:
+      - 10.5281/zenodo.19716140   # Zenodo concept DOI
+      - 10.5281/zenodo.19716141   # v1
+      - 10.5281/zenodo.19721470   # v2
+      - 10.5281/zenodo.19748260   # v3
+      - 10.5281/zenodo.20060974   # v4
+      - 10.5281/zenodo.20074427   # v5
+      - 10.5281/zenodo.23422745   # 0.6.0
+      - 10.5281/zenodo.24430429   # 0.6.1
+      - 10.5281/zenodo.24518637   # 0.6.2
+      - 10.5281/zenodo.24519260   # 0.6.3
+      - 10.6084/m9.figshare.32086920
+      - 10.6084/m9.figshare.32086920.v1
+      - 10.6084/m9.figshare.32086920.v2
+      - 10.6084/m9.figshare.32086920.v3
+      - 10.6084/m9.figshare.32086920.v4
+      - 10.6084/m9.figshare.32086920.v5
+      - 10.6084/m9.figshare.32086920.v6
+      - 10.6084/m9.figshare.32086920.v7
+      - 10.6084/m9.figshare.32086920.v8
+      - 10.6084/m9.figshare.32086920.v9
+entries:
+- month: 2026-12
+  paper: perturb-seq
+  made_at: '2026-12-17T03:35:31Z'
+  partial: true
+  sources:
+  - source: openalex
+    count: 0
+    verify_url: https://api.openalex.org/works/doi:10.5281/zenodo.19716140
+    dois_known: 17
+    works: 1
+  - source: datacite
+    count: 0
+    verify_url: https://api.datacite.org/dois/10.5281/zenodo.19716140
+    dois_known: 17
+    own_records_dropped: 5
+  - source: opencitations
+    count: 0
+    verify_url: https://api.opencitations.net/index/v2/citations/doi:10.5281/zenodo.19716140
+    dois_known: 17
+  - source: crossref
+    count: not read
+    verify_url: https://api.crossref.org/works/10.5281/zenodo.19716140
+    note: no tracked DOI known to the source
+  - source: semantic_scholar
+    count: not read
+    verify_url: https://api.semanticscholar.org/graph/v1/paper/DOI:10.5281/zenodo.19716140?fields=citationCount,paperId
+    note: no tracked DOI known to the source
+  - source: google_scholar
+    count: not read
+    verify_url: https://scholar.google.com/scholar?q=10.5281/zenodo.19716140

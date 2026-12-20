@@ -10,6 +10,15 @@ does -- removing all batch-predictive signal also removes real biology, and
 over-correction shows up as artificially good batch metrics alongside
 degraded biological conservation.  Both are reported side by side in the
 evaluation so the trade is visible instead of hidden.
+
+Measured behaviour (Notebooks/08): in small simulated runs this head did not
+remove batch information -- a fresh classifier fitted after training predicted
+batch MORE accurately than without it, while the head's own discriminator sat
+near chance.  The model learned to fool this discriminator, not to remove the
+signal.  Always verify removal with a classifier fitted after training, and
+prefer corrections that use a new batch's own data at the time of use (per-batch
+centering, ComBat-style adjustment, Harmony, batch-conditional models), which
+also handle batches never seen in training.
 """
 from __future__ import annotations
 
@@ -22,6 +31,7 @@ import torch.nn.functional as F
 from ...core.base import BaseHead
 from ...core.registry import register_head
 from ...core.types import CellBatch
+from ._norm import CellStandardize
 
 
 class _GradReverse(torch.autograd.Function):
@@ -47,14 +57,17 @@ class BatchAdversarialHead(BaseHead):
         lambd: float = 1.0,
         dropout: float = 0.1,
         warmup_steps: int = 0,
+        target_key: str = "batch_id",
     ):
         super().__init__(d_model, loss_weight)
         self.net = nn.Sequential(
-            nn.LayerNorm(d_model), nn.Dropout(dropout),
+            CellStandardize(d_model), nn.Dropout(dropout),
             nn.Linear(d_model, d_model), nn.GELU(), nn.Linear(d_model, n_batches),
         )
         self.lambd = float(lambd)
         self.warmup_steps = int(warmup_steps)
+        # the data module names label targets after their obs column
+        self.target_key = target_key
         self.register_buffer("_step", torch.zeros((), dtype=torch.long), persistent=False)
 
     def current_lambda(self) -> float:
@@ -72,11 +85,14 @@ class BatchAdversarialHead(BaseHead):
             self._step += 1
         logits = self.net(_GradReverse.apply(cell_embedding, lam))
         out = {"logits": logits, "lambda": torch.tensor(lam)}
-        target = batch.targets.get("batch")
+        target = batch.targets.get(self.target_key, batch.targets.get("batch"))
         if target is None:
             return None, out
-        loss = F.cross_entropy(logits, target)
+        known = target >= 0          # batches unseen in training are -100
+        if not known.any():
+            return None, out
+        loss = F.cross_entropy(logits[known], target[known])
         with torch.no_grad():
             # high accuracy => batch is still linearly decodable
-            out["batch_accuracy"] = (logits.argmax(-1) == target).float().mean()
+            out["batch_accuracy"] = (logits[known].argmax(-1) == target[known]).float().mean()
         return loss, out

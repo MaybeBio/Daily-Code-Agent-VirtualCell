@@ -1,0 +1,20 @@
+id: higpa-himap-seq-atlas
+kind: resource
+type: dataset
+title: A genome-scale siRNA perturbation atlas mapped by HiMAP-seq
+year: 2026
+venue: bioRxiv
+tags:
+- perturbation
+- gene-regulation
+key: 'HiMAP-seq Genetic Perturbation Atlas: arrayed siRNA knockdowns of 9,286 genes profiled by targeted bulk
+  transcriptomics (29,449 transcriptomes).'
+links:
+  preprint: https://doi.org/10.64898/2026.12.07.771289
+citation: Wang, Yumei, Xianwen Zhang, Yunfan Luo, Wei Shao, Yan Luo, Shengrong Li, Pan Qin et al. "A genome-scale
+  siRNA perturbation atlas mapped by HiMAP-seq." bioRxiv (2026).
+added: '2026-12-17'
+sources:
+- https://doi.org/10.64898/2026.12.07.771289
+review_basis: abstract
+reviewed: false

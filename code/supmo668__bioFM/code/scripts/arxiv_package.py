@@ -24,14 +24,18 @@ Usage:
     arxiv_package.py preflight  <paper-dir>
     arxiv_package.py metadata   <paper-dir>
     arxiv_package.py build      <paper-dir> [--out DIR]
+    arxiv_package.py overfull   <paper-dir> [--log FILE]
     arxiv_package.py self-test
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as dt
 import hashlib
+import io
+import math
 import re
 import sys
 import tarfile
@@ -186,6 +190,7 @@ def load_config(paper_dir: Path) -> dict:
         "title",
         "authors",
         "abstract",
+        "max_overfull_pt",
     }
     stray = sorted(TOP_LEVEL & set(cfg.get("categories") or {}))
     if stray:
@@ -196,6 +201,19 @@ def load_config(paper_dir: Path) -> dict:
             "header. Move them ABOVE the [categories] line, or keep [categories] last "
             "in the file."
         )
+    if "max_overfull_pt" in cfg:
+        limit = cfg["max_overfull_pt"]
+        # NaN and inf are legal TOML floats: NaN makes every comparison false and inf
+        # passes every box, so either would turn the guard off without saying so.
+        if (
+            isinstance(limit, bool)
+            or not isinstance(limit, (int, float))
+            or not math.isfinite(limit)
+            or limit < 0
+        ):
+            raise SystemExit(
+                f"{cfg_path}: `max_overfull_pt` must be a finite number >= 0, got {limit!r}"
+            )
     return cfg
 
 
@@ -619,6 +637,60 @@ def build(paper_dir: Path, cfg: dict, out_dir: Path) -> Path:
 
 
 # --------------------------------------------------------------------------- #
+# overfull: text that runs past the margin. Opt-in per paper (`max_overfull_pt` in
+# arxiv.toml) because the right threshold is a property of the paper: a TeX build can
+# carry sub-point overfull boxes no reader sees, and one paper's tolerance must not turn
+# another's green build red. A paper without the key is reported as NOT CHECKED.
+# --------------------------------------------------------------------------- #
+RE_OVERFULL = re.compile(
+    r"^Overfull \\hbox \((\d+(?:\.\d+)?)pt too wide\) (.*)$", re.MULTILINE
+)
+
+
+def overfull_boxes(log_text: str) -> list[tuple[float, str]]:
+    """Every ``Overfull \\hbox`` in a TeX log as ``(points too wide, where)``."""
+    return [
+        (float(m.group(1)), m.group(2).strip()) for m in RE_OVERFULL.finditer(log_text)
+    ]
+
+
+def overfull_over(
+    boxes: list[tuple[float, str]], limit: float
+) -> list[tuple[float, str]]:
+    """The boxes strictly wider than ``limit`` points."""
+    return [b for b in boxes if b[0] > limit]
+
+
+def check_overfull(paper_dir: Path, cfg: dict, log: Path | None = None) -> int:
+    """Exit status: 1 when the compile log holds an overfull box wider than the paper's
+    ``max_overfull_pt``, or the log is absent (fail closed); 0 otherwise or when not opted in."""
+    limit = cfg.get("max_overfull_pt")
+    if limit is None:
+        print(
+            f"overfull: {paper_dir} sets no max_overfull_pt in arxiv.toml; NOT CHECKED"
+        )
+        return 0
+    log = log or paper_dir / (Path(cfg["root_tex"]).stem + ".log")
+    if not log.is_file():
+        print(
+            f"::error::overfull: no compile log at {log}; nothing was checked, failing closed"
+        )
+        return 1
+    boxes = overfull_boxes(log.read_text(encoding="utf-8", errors="replace"))
+    over = overfull_over(boxes, float(limit))
+    widest = max((b[0] for b in boxes), default=0.0)
+    print(
+        f"overfull: {len(boxes)} overfull \\hbox(es) in {log.name}, widest {widest:.2f}pt; "
+        f"threshold {float(limit):.2f}pt"
+    )
+    for width, where in over:
+        print(
+            f"::error::Overfull \\hbox ({width}pt too wide) {where}: text runs past the margin"
+        )
+    return 1 if over else 0
+
+
+# --------------------------------------------------------------------------- #
 # self-test: plant a violation of each check and assert it fires.
 # A checker that cannot be made to fail is not evidence.
 # --------------------------------------------------------------------------- #
@@ -884,6 +956,56 @@ def self_test() -> int:
                 )
                 failures += 1
 
+    # overfull: a box over the threshold must fail, one at or under it must not, and an
+    # absent log must fail rather than read as clean.
+    log_text = (
+        "Overfull \\hbox (12.5pt too wide) in paragraph at lines 7--9\n"
+        "Overfull \\hbox (0.4pt too wide) in paragraph at lines 3--3\n"
+    )
+    for desc, body, limit, expect in (
+        ("a 12.5pt box over a 1pt threshold", log_text, 1.0, 1),
+        ("mirror: a box exactly at the threshold", log_text, 12.5, 0),
+        ("mirror: a log with no overfull box", "clean\n", 1.0, 0),
+        ("mirror: a paper not opted in", log_text, None, 0),
+        ("mirror: same log, 20pt threshold", log_text, 20.0, 0),
+        ("an absent compile log", None, 1.0, 1),
+    ):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            if body is not None:
+                (d / "paper.log").write_text(body, encoding="utf-8")
+            # Swallow the planted case's own ::error:: line: in CI it would surface as an
+            # annotation about a paper that does not exist.
+            with contextlib.redirect_stdout(io.StringIO()):
+                cfg: dict = {"root_tex": "paper.tex"}
+                if limit is not None:
+                    cfg["max_overfull_pt"] = limit
+                got = check_overfull(d, cfg)
+            hit = got == expect
+            print(f"  {'OK  ' if hit else 'DEAD'}  {'overfull':22s} planted: {desc}")
+            if not hit:
+                print(f"         expected exit {expect}, got {got}")
+                failures += 1
+
+    # max_overfull_pt: a value that would silently disable the guard must be refused.
+    for bad in ("nan", "inf", "-1", "true", '"1"'):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            (d / "arxiv.toml").write_text(
+                f'root_tex = "paper.tex"\nmax_overfull_pt = {bad}\n', encoding="utf-8"
+            )
+            try:
+                load_config(d)
+                hit = False
+            except SystemExit as exc:
+                hit = "max_overfull_pt" in str(exc)
+            print(
+                f"  {'OK  ' if hit else 'DEAD'}  {'max_overfull_pt':22s} planted: {bad}"
+            )
+            if not hit:
+                print("         expected load_config to refuse it")
+                failures += 1
+
     if failures:
         verdict = f"{failures} CHECK(S) DEAD — the checker is not evidence"
     elif skipped:
@@ -909,6 +1031,9 @@ def main() -> int:
         s.add_argument("paper_dir", type=Path)
         if name == "build":
             s.add_argument("--out", type=Path, default=Path("dist/arxiv"))
+    ov = sub.add_parser("overfull")
+    ov.add_argument("paper_dir", type=Path)
+    ov.add_argument("--log", type=Path, default=None)
     sub.add_parser("self-test")
 
     a = ap.parse_args()
@@ -916,6 +1041,8 @@ def main() -> int:
         return self_test()
 
     cfg = load_config(a.paper_dir)
+    if a.cmd == "overfull":
+        return check_overfull(a.paper_dir, cfg, a.log)
     if a.cmd == "preflight":
         r = preflight(a.paper_dir, cfg)
         render_result(r, a.paper_dir)

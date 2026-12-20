@@ -11,9 +11,11 @@ r = PdfReader(P)
 n = len(r.pages)
 print("pages:", n)
 allt = "".join((p.extract_text() or "") for p in r.pages)
-checks = ["虚拟细胞模型交叉评测", "−0.21", "+0.733", "+0.331",
-          "GBP1", "髓系清扫", "B 细胞耐受程序证伪", "IL-27", "DMF",
-          "盲测", "GSE224445", "不可临床", "TAME", "MZB1", "IDO1"]
+checks = ["六次自我修正", "组合实验轮", "平台边界", "+0.307",
+          "0.112", "1.156", "GBP1", "髓系清扫", "B 细胞耐受程序证伪",
+          "IL-27", "DMF", "盲测", "GSE224445", "不可临床", "MZB1",
+          "BANK1", "anti-interferonomic", "NMN", "IDO1",
+          "12-11→12-16"]
 missing = [c for c in checks if c not in allt]
 print("关键词缺失:", missing if missing else "无——全部在位")
 print("总字符:", len(allt))

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
+		<link rel='stylesheet' type='text/css' href='/styles/iscb.css'/>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+		<link rel='stylesheet' type='text/css' href='/styles/overrides.css'/>
+		<script src='https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js'></script>
+		<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+		<script src="/scripts/script.js"></script>
+		<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+		<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+		<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+		<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+		<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+		<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.min.js"></script>
+				<!-- This script is for getting arround firefox's limit on anchor inks within an iframe -->
+				<script>
+			document.addEventListener("DOMContentLoaded", function () {
+				console.log("Iframe loaded, setting up anchor click listener");
+				// Use event delegation with `closest("a")` to ensure it captures all clicks on anchor links
+				document.body.addEventListener("click", function (event) {
+					const anchor = event.target.closest("a"); // Ensure we capture clicks even if nested inside <span> or <div>
+					if (anchor && anchor.hash) {
+						// Bootstrap and external links ignore the hash control
+						if (anchor.hasAttribute('data-bs-toggle') || anchor.getAttribute('target') === '_blank') {
+							return;
+						}
+						event.preventDefault();
+						const targetAnchor = anchor.hash.substring(1);
+						// Special handling for #top - scroll parent window to top
+						if (targetAnchor === 'top') {
+							parent.postMessage({ type: 'iscb-wrapper-cmd', action: 'scrollParentTo' }, '*');
+							return;
+						}
+						const targetElement = document.getElementById(targetAnchor);
+						if (targetElement) {
+							// Element exists in this iframe - scroll to it directly
+							targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
+							console.log("Scrolled to:", targetAnchor);
+						} else {
+							// Element doesn't exist - send to parent
+							console.log("Sending scroll request to parent:", targetAnchor);
+							parent.postMessage({ action: "scrollTo", target: targetAnchor }, "https://test.iscb.org");
+						}
+					}
+				});
+			});
+			// Listen for messages from the parent page to perform scrolling inside iframe
+			window.addEventListener("message", function (event) {
+				if (event.origin !== "https://test.iscb.org" && event.origin !== "https://www.iscb.org") return; // Ensure security
+				console.log("Received scroll request:", event.data.target);
+				if (event.data.action === "scrollTo") {
+					const targetElement = document.getElementById(event.data.target);
+					if (targetElement) {
+						targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
+						console.log("Scrolled to:", event.data.target);
+					} else {
+						console.warn("Element not found:", event.data.target);
+					}
+				}
+			}, false);
+			// Send iframe height to parent for auto-resizing
+			function sendHeight() {
+				var height = document.documentElement.scrollHeight || document.body.scrollHeight;
+				console.log("Sending height update:", height);
+				parent.postMessage({ height: height }, "*");
+			}
+			window.onload = sendHeight;
+			window.onresize = sendHeight;
+		</script>
+		<style>
+			html, body { 
+				background: transparent !important;
+			}
+			body { 
+				margin: 0; 
+			} /* avoids white gutters around the iframe */
+		</style>
+	</head>
+	<body>
+		
+<a id="top"></a>
+<p style="text-align: center;"><em>Links within this page:
+	<a href="#steering">Steering Committee</a>	 | <a href="#proceedings">Proceedings Committee</a>			| <a href="#eccb">ECCB</a>
+			| <a href="#techtrack">Tech Track</a>
+			| <a href="#tutorials">Tutorials</a>
+	</em></p>
+<hr />
+	<h2>
+		<a id="steering"></a>Steering Committee
+	</h2>
+			<table width="100%">
+			<tbody>
+									<tr>
+																					<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.AnaVictoriaConesa.ISMB.2026.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+								<td style="width: 35%; vertical-align: top;">
+									<strong>Ana Victoria Conesa</strong><br />
+									Spanish National Research Council<br />
+Spain
+								</td>
+																												<td style="text-align: right; width: 35%; vertical-align: top;">
+									<strong>Anais Baudot</strong><br />
+									Proceedings Chair<br />
+Aix-Marseille University<br />
+France
+								</td>
+								<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.AnaisBaudot.ISMBECCB.2027.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+																								</tr>
+									<tr>
+																					<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.BelHanson.AboutISCB.2026.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+								<td style="width: 35%; vertical-align: top;">
+									<strong>Bel Hanson</strong><br />
+									ISCB Senior Director, Operations and Programs<br />
+United States
+								</td>
+																												<td style="text-align: right; width: 35%; vertical-align: top;">
+									<strong>Bonnie Berger</strong><br />
+									ISCB President<br />
+Massachusetts Institute of Technology<br />
+United States
+								</td>
+								<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.BonnieBerger.AboutISCB.2019.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+																								</tr>
+									<tr>
+																					<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.DannieDurand.GLBIO.2024.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+								<td style="width: 35%; vertical-align: top;">
+									<strong>Dannie Durand</strong><br />
+									Carnegie Mellon University<br />
+United States
+								</td>
+																												<td style="text-align: right; width: 35%; vertical-align: top;">
+									<strong>Diane Kovats</strong><br />
+									ISCB Chief Executive Officer<br />
+United States
+								</td>
+								<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.DianeKovats.ISMBECCB.2023.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+																								</tr>
+									<tr>
+																					<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.JanetKelso.ISMBECCB.2027.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+								<td style="width: 35%; vertical-align: top;">
+									<strong>Janet Kelso</strong><br />
+									ISCB Conferences Advisory Council Chair<br />
+Max Planck Institute for Evolutionary Anthropology<br />
+Germany
+								</td>
+																												<td style="text-align: right; width: 35%; vertical-align: top;">
+									<strong>Jian Ma</strong><br />
+									Proceedings Chair<br />
+Carnegie Mellon University<br />
+United States
+								</td>
+								<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.JianMa.ISMB.2026.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+																								</tr>
+									<tr>
+																					<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.LauraElo.ISMBECCB.2027.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+								<td style="width: 35%; vertical-align: top;">
+									<strong>Laura Elo</strong><br />
+									ECCB Representative<br />
+University of Turku<br />
+Finland
+								</td>
+																												<td style="text-align: right; width: 35%; vertical-align: top;">
+									<strong>Mallory Wiper</strong><br />
+									ISCB Communications Specialist<br />
+Canada
+								</td>
+								<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.MalloryWiper.AboutISCB.2024.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+																								</tr>
+									<tr>
+																					<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.MariikeKuijjer.ISMBECCB.2027.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+								<td style="width: 35%; vertical-align: top;">
+									<strong>Mariike Kuijjer</strong><br />
+									Conference Chair<br />
+University of Helsinki<br />
+Finland
+								</td>
+																												<td style="text-align: right; width: 35%; vertical-align: top;">
+									<strong>Mark Wass</strong><br />
+									University of Kent<br />
+United Kingdom
+								</td>
+								<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.MarkWass.ISMBECCB.2027.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+																								</tr>
+									<tr>
+																					<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.ShoshanaWodak.ISMBECCB.2027.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+								<td style="width: 35%; vertical-align: top;">
+									<strong>Shoshana Wodak</strong><br />
+									Honourary Conference Chair<br />
+Flemish Institute for Biotechnology<br />
+Belgium
+								</td>
+																												<td style="text-align: right; width: 35%; vertical-align: top;">
+									<strong>Søren Brunak</strong><br />
+									Honourary Conference Chair<br />
+University of Copenhagen<br />
+Denmark
+								</td>
+								<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.SorenBrunak.ISMBECCB.2027.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+																								</tr>
+									<tr>
+																					<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.TandyWarnow.ISMB.2024.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+								<td style="width: 35%; vertical-align: top;">
+									<strong>Tandy Warnow</strong><br />
+									ISCB Treasurer<br />
+University of Illinois Urbana-Champaign<br />
+United States
+								</td>
+																												<td style="text-align: right; width: 35%; vertical-align: top;">
+									<strong>Yana Bromberg</strong><br />
+									Conference Chair<br />
+Emory University<br />
+United States
+								</td>
+								<td style="width: 15%; vertical-align: top;">
+									<img style="margin: 6px;" src="https://www.iscb.org/images/profiles/profile.YanaBromberg.ISMBECCB.2027.png" width="100" onerror="this.src='https://www.iscb.org/images/profiles/profile.Placeholder.2022.png';" />
+								</td>
+																								</tr>
+							</tbody>
+		</table>
+		<p style="text-align: center;">
+		<a href="#top">- top -</a>
+	</p>
+	<hr />
+	<h2>
+		<a id="proceedings"></a>Proceedings Committee
+	</h2>
+			<h3>
+			Proceedings Chairs
+		</h3>
+		<ul style="list-style-type: disc;">
+							<li>
+						<strong>Anaïs Baudot</strong>, Aix-Marseille University, France
+				</li>
+							<li>
+						<strong>Jian Ma</strong>, Carnegie Mellon University, United States
+				</li>
+					</ul>
+				<h3>
+			Area Chairs
+		</h3>
+					<h4>
+				Bioinformatics Education and Citizen Science
+			</h4>
+			<ul style="list-style-type: disc;">
+									<li>
+							<strong>Dan DeBlasio</strong>, Carnegie Mellon University
+					</li>
+									<li>
+							<strong>Jason Williams</strong>, Cold Spring Harbor Laboratory
+					</li>
+							</ul>
+					<h4>
+				Bioinformatics of Microbes and Microbiomes
+			</h4>
+			<ul style="list-style-type: disc;">
+									<li>
+							<strong>Yanni Sun</strong>, City University of Hong Kong
+					</li>
+									<li>
+							<strong>Yuzhen Ye</strong>, Indiana University Bloomington
+					</li>
+							</ul>
+					<h4>
+				Biomedical Informatics
+			</h4>
+			<ul style="list-style-type: disc;">
+									<li>
+							<strong>Elham Azizi</strong>, Columbia University
+					</li>
+									<li>
+							<strong>Maria Brbić</strong>, EPFL
+					</li>
+									<li>
+							<strong>Sai Zhang</strong>, Yale University
+					</li>
+							</ul>
+					<h4>
+				Equity and Diversity in Computational Biology Research
+			</h4>
+			<ul style="list-style-type: disc;">
+									<li>
+							<strong>Alba Jené</strong>, Barcelona Supercomputing Center
+					</li>
+									<li>
+							<strong>Anne-Christin Hauschild</strong>, Justus Liebig University Giessen
+					</li>
+							</ul>
+					<h4>
+				Evolutionary, Comparative, and Population Genomics
+			</h4>
+			<ul style="list-style-type: disc;">
+									<li>
+							<strong>Edward Braun</strong>, University of Florida
+					</li>
+									<li>
+							<strong>Siavash Mirarab</strong>, University of California San Diego
+					</li>
+							</ul>
+					<h4>
+				General Computational Biology
+			</h4>
+			<ul style="list-style-type: disc;">
+									<li>
+							<strong>Mona Singh</strong>, Princeton University
+					</li>
+									<li>
+							<strong>Yi Xing</strong>, University of Pennsylvania and Children&#039;s Hospital of Philadelphia
+					</li>
+							</ul>
+					<h4>
+				Genome Sequence Analysis
+			</h4>
+			<ul style="list-style-type: disc;">
+									<li>
+							<strong>Bronislava Brejová</strong>, Comenius University Bratislava
+					</li>
+									<li>
+							<strong>Mingfu Shao</strong>, Pennsylvania State University
+					</li>
+									<li>
+							<strong>Tobias Marschall</strong>, Heinrich Heine University Düsseldorf
+					</li>
+							</ul>
+					<h4>
+				Macromolecular Sequence, Structure, and Function
+			</h4>
+			<ul style="list-style-type: disc;">
+									<li>
+							<strong>Amarda Shehu</strong>, George Mason University
+					</li>
+									<li>
+							<strong>Minkyung Baek</strong>, Seoul National University
+					</li>
+									<li>
+							<strong>Yunan Luo</strong>, Georgia Institute of Technology
+					</li>
+							</ul>
+					<h4>
+				Privacy and Security for Computational Biology
+			</h4>
+			<ul style="list-style-type: disc;">
+									<li>
+							<strong>Ercüment Çiçek</strong>, Bilkent University
+					</li>
+									<li>
+							<strong>Gamze Gürsoy</strong>, University of Cambridge
+					</li>
+							</ul>
+					<h4>
+				Regulatory and Functional Genomics
+			</h4>
+			<ul style="list-style-type: disc;">
+									<li>
+							<strong>Xiaowo Wang</strong>, Tsinghua University
+					</li>
+									<li>
+							<strong>Xiuwei Zhang</strong>, Georgia Institute of Technology
+					</li>
+									<li>
+							<strong>Yuri Pritykin</strong>, Princeton University
+					</li>
+							</ul>
+					<h4>
+				Systems Biology and Networks
+			</h4>
+			<ul style="list-style-type: disc;">
+									<li>
+							<strong>Jin Gu</strong>, Tsinghua University
+					</li>
+									<li>
+							<strong>Vicky Yao</strong>, Rice University
+					</li>
+							</ul>
+					<p style="text-align: center;">
+		<a href="#top">- top -</a>
+	</p>
+	<hr />
+	<h2>
+		<a id="eccb"></a>ECCB Committee
+	</h2>
+	<ul>
+					</ul>
+					<ul>
+							<li>
+						<strong>Laura Elo</strong>, University of Turku, Finland
+				</li>
+					</ul>
+		<p style="text-align: center;">
+		<a href="#top">- top -</a>
+	</p>
+	<h2>
+		<a id="techtrack"></a>Tech Track Committee
+	</h2>
+	<ul>
+							<li>
+				<strong>Co-Chair:</strong> 	<strong>Edgardo Ferran</strong>, Orikine Bio Board Director/FreeLance Consultant, France
+			</li>
+					<li>
+				<strong>Co-Chair:</strong> 	<strong>Jennifer Kelly</strong>, Cancer Research UK Manchester Institute
+			</li>
+					<li>
+				<strong>Co-Chair:</strong> 	<strong>Lars Juhl Jensen</strong>, ZS Associates, Denmark
+			</li>
+			</ul>
+		<p style="text-align: center;">
+		<a href="#top">- top -</a>
+	</p>
+	<h2>
+		<a id="tutorials"></a>Tutorials Committee
+	</h2>
+	<ul>
+							<li>
+				<strong>Co-Chair:</strong> 	<strong>Farzana Rahman</strong>, Kingston University London, United Kingdom
+			</li>
+					<li>
+				<strong>Co-Chair:</strong> 	<strong>Francis Ouellette</strong>, Retired, Canada
+			</li>
+					<li>
+				<strong>Co-Chair:</strong> 	<strong>Shoba Ranganathan</strong>, Macquarie University, Australia
+			</li>
+			</ul>
+		<p style="text-align: center;">
+		<a href="#top">- top -</a>
+	</p>
+
+
+		<script>
+			// Auto-trigger loading overlay for all form submissions
+			document.addEventListener ('submit', function (e) {
+				if (e.target.tagName === 'FORM' && !e.target.hasAttribute ('data-no-loading-overlay')) {
+					parent.postMessage ({ type: 'iscb-wrapper-cmd', action: 'loading', state: 'start', id: 'blockrandom' }, '*');
+				}
+			}, true);
+			
+			// For third party sites to maintain sessions
+			document.addEventListener ('submit', function (e) {
+				if (e.target.tagName !== 'FORM' || e.target.hasAttribute ('data-no-storage-access')) {
+					return;
+				}
+				// Browser doesn't support the API
+				if (typeof document.requestStorageAccess !== 'function') {
+					return; 
+				}
+				// Access denied or unavailable.  Form still submits, session might not persist
+				if (document.hasStorageAccess) {
+					document.hasStorageAccess ().then (hasAccess => {
+						if (!hasAccess) {
+							document.requestStorageAccess ().catch (() => {
+							});
+						}
+					});
+				}
+			}, true);
+		</script>
+	</body>
+</html>

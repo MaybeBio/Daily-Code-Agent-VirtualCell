@@ -1,9 +1,5 @@
 # -*- coding: utf-8 -*-
 
-# --- portable path configuration (2026-12-12) ---
-# Workstation absolute paths were parameterized; set these env vars
-# to re-run against local originals. Defaults are neutral placeholders.
-LOCAL_WORKPLACE = os.environ.get("VCTB_LOCAL_WORKPLACE", "./local_workplace")
 
 """虚拟细胞模型交叉评测与移植耐受筛选研究报告 v2 — 2026-12-10/11 两日全量更新。"""
 import os
@@ -23,6 +19,10 @@ from reportlab.platypus import (KeepTogether, Paragraph, SimpleDocTemplate,
 import sys
 
 # Font-fallback helper lives only in the authoring environment; skip if absent.
+# --- portable path configuration (2026-12-12) ---
+# Workstation absolute paths were parameterized; set these env vars
+# to re-run against local originals. Defaults are neutral placeholders.
+LOCAL_WORKPLACE = os.environ.get("VCTB_LOCAL_WORKPLACE", "./local_workplace")
 try:
     from pdf import install_font_fallback  # noqa: F401
     _INSTALL_FONT_FALLBACK = install_font_fallback
@@ -381,8 +381,10 @@ story += table_of(
 story.append(head("十三、局限性与完整修正史"))
 for t in [
     "1. 主力预测模型为闭源云端轻量版，权重不可审计；其训练数据是否包含本研究"
-    "真值数据集尚待作者确认——若包含，T1 计分卡性质为样本内记忆检验而非泛化"
-    "检验（问题已提出）。后端存在未公告漂移（第十一章），所有数字带版本标注。",
+    "真值数据集无法确认——2026-12-12 已询问，截至 12-16 无回应，按未决处理；"
+    "自定义基线（wire）路线经两条独立基线测试亦无法检验该问题。若包含，T1 "
+    "计分卡性质为样本内记忆检验而非泛化检验。后端存在未公告漂移（第十一"
+    "章），所有数字带版本标注；12-11→12-16 连续六天逐位零漂移。",
     "2. 耐受队列样本极小（操作耐受为罕见状态），单病人靶态含噪音；稳定用药组"
     "受免疫抑制剂混杂；不同对比的共享基因集差异大（n=332~22,189），跨对比对"
     "相关数值不可直接横比。",
@@ -402,9 +404,10 @@ story += table_of(
         ["③方向标签反号", "异质性 −0.421/−0.563", "同向 +0.421/+0.563", "GSE47755 映射验收复算"],
         ["④IL-27 时序窗", "≥120h 耐受窗", "端点伪影，撤回", "IFNγ 正对照"],
         ["⑤96% 表达占比", "GSE224445 先导分解", "排斥轴组成 49%", "干净标签队列复验"],
+        ["⑥组成位移主导说", "senolytic 真值由清除后组成位移主导", "组成位移温和且去除不救预测——胞内响应本身未被捕获", "组成感知复测（同型内 delta+veh 重加权）"],
     ],
     [0.20, 0.30, 0.26, 0.24],
-    "表 6  五次自我修正（每次均以公开数据与预注册判据触发）")
+    "表 6  六次自我修正（每次均以公开数据与预注册判据触发）")
 
 # ═══ 十四、总结论 ═══
 story.append(head("十四、总结论"))
@@ -412,18 +415,55 @@ for t in [
     "1. 建立了“真值对账→方向校验→独立盲测”三级评测管线与全套工具（真值打分、"
     "自定义基线二进制上传、轨迹驱动、臂计分、组成位移检验），可复用于任何虚拟"
     "细胞模型与任何未来队列。",
-    "2. 完成两代模型定量对决并做出换代决策；管线自证纠错价值——五次自我修正"
-    "全部由更严格的检验触发，修正后结论更接近真值。",
+    "2. 完成两代模型定量对决并做出换代决策；管线自证纠错价值——六次自我修正"
+    "全部由更严格的检验触发，修正后结论更接近真值；组合空间被证明严重非线性，"
+    "单药筛选完全测不出组合行为（第十五章）。",
     "3. 髓系清扫耐受程序获公共真值、临床文献与第二模型三方收敛，并溯源到其"
     "组成学基础（髓系 S100 占比位移）——本研究最坚实的生物学发现。",
     "4. 边界刻画完成：模型在训练分布内（PBMC 细胞因子轴）可信（+0.49~+0.76），"
     "在 OOD 原代衰老成纤维 + 药物 + 长窗口组合下失效，且失效原因被完整解释"
-    "（预测对象错位 + 补偿臂错编）；血液耐受/排斥签名近半由细胞组成决定。",
+    "（预测对象错位 + 补偿臂错编——该归因后经组成感知复测降级，见第十六章）；"
+    "血液耐受/排斥签名近半由细胞组成决定。",
     "5. 候选产出：DMF（A 级）、IL-27（B+，情境依赖，无简单时序窗）、TGFβ1/"
     "IL-10（B）；GBP1 警报轴获外部文献验证。闭源云模型后端漂移的发现与定量"
     "为同类研究提供了可复现性纪律模板。",
 ]:
     story.append(Paragraph(t, body))
+
+# ═══ 十五、组合实验轮(v3 追加) ═══
+story.append(head("十五、结果十：组合实验轮（2026-12-15/16 追加）"))
+story.append(Paragraph(
+    "单因子评测收官后，本研究将基准推进到组合空间，五项追加实验（A1/A2/B1/"
+    "B2/D72）覆盖耐受因子配对、未见因子盲区、未见药物组合与 72 小时时点。"
+    "全部数据与逐实验裁决书随仓库发布（results/ 各子目录）。", body))
+story.append(Paragraph(
+    "A1 耐受矩阵给出三向判读：①TGFB1+IL10 程序保持不稀释（全景 +0.402，"
+    "B 细胞锚 BANK1 +0.148 反而上移）；②TGFB1+IFNG 中 TGFB1 不是减震器而是"
+    "放大器（攻击轴均值 0.175→0.418，约 2.4 倍）；③IFNG+IL10 共处理由 IL10 "
+    "方胜出（全景 +0.568，干扰素轴整体转负）——与已退役本地模型的判读方向"
+    "相反。A2 将 IL37 判定为编码盲区（24h/72h 全面板≈0，两模态一致）。B2 以 "
+    "SMILES 通道测试未见药物组合 NMN+雷帕霉素：组合与任何单药都不同形"
+    "（全景 ~Rapa 仅 0.249），并涌现全研究最大位移（72h max|Δ|=1.156）的"
+    "anti-interferonomic 表型——该条仅标注为模型预测（离分布输入且无真值）。"
+    "D72 证明组合涌现表型随时间稳定放大，排除 24h 偶发。", body))
+story += callout("组合空间启示", "四个单药沉默因子（TGFB1/IL37/NMN/雷帕霉素）"
+    "在组合里可以涌现放大器或全新表型——单药筛选完全测不出组合行为；组合"
+    "评测必须作为虚拟细胞模型的独立考核维度。")
+story.append(head("十六、平台边界与第六次自我修正"))
+story.append(Paragraph(
+    "第六次自我修正：senolytic 负结果的归因被降级修正。组成感知复测（同型内 "
+    "delta + veh 比例重加权；独立管线把已发布 rho 复现到第三位小数）显示去除"
+    "组成自由度后预测纹丝不动（Δ≈−0.004）——组成混淆不是充分原因，负结果"
+    "升级为更强命题：模型未学到这类药物的细胞内转录响应本身；BCL2L1 药理锚"
+    "反转依旧成立。", body))
+story.append(Paragraph(
+    "平台边界（详见仓库 docs/PLATFORM_LIMITS.md）：①每次查询至多 2 个扰动"
+    "（三因子问题 API 直接拒绝，供应方原话存证）；②pbmc 预设响应板硬上限 "
+    "1324 基因且免疫聚焦（自噬 0/8、核糖体 0/5、NAD 0/10、浆细胞锚缺席）——"
+    "雷帕霉素药理锚判为不可测而非失败；③自定义基线（wire 全板）路线经两条"
+    "独立基线测试均未通过定量正对照（IL10 0.155；IFNG 0.12/IL10 0.168），"
+    "其输出高度基线敏感，判定为不可靠，本研究结论不使用 wire 模式结果。"
+    "正面注记：preset 模式内 2026-12-11→12-16 连续六天逐位零漂移。", body))
 
 # ═══ 附录 ═══
 story.append(head("附录：关键数据与文献"))
@@ -450,7 +490,7 @@ story += table_of(
     [0.34, 0.66],
     "表 7  关键来源（全部经 NCBI 官方接口逐条核验）")
 story.append(Paragraph(
-    "研究日期：2026 年 12 月 10–11 日 · 模型：OrbitCell 学术版（云端，"
+    "研究日期：2026 年 12 月 10–16 日（v3，含组合实验轮与平台边界）· 模型：OrbitCell 学术版（云端，"
     "backend-20261210/1211 双版本标注）与 CellGemma E4B（本地，已退役）· "
     "全部数据为公开数据集 · 纯研究用途，不可临床 · 配套文件：METHODS.md、"
     "results_master.csv、科普版（中/英）", cap))
@@ -459,7 +499,7 @@ OUT = os.path.join(LOCAL_WORKPLACE, "虚拟细胞耐受筛选研究报告_v2.pdf
 doc = SimpleDocTemplate(
     OUT, pagesize=A4, leftMargin=MARGIN, rightMargin=MARGIN,
     topMargin=2.0 * cm, bottomMargin=2.0 * cm,
-    title="虚拟细胞模型交叉评测与移植耐受筛选研究报告 v2",
+    title="虚拟细胞模型交叉评测与移植耐受筛选研究报告 v3",
     author="Z.ai", creator="Z.ai",
     subject="真值对账、盲测管线、组成vs转录、后端漂移与耐受干预筛选")
 doc.build(story)

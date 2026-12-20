@@ -79,8 +79,7 @@ def create_scanpy_csv(h5ad_path, output_csv, cluster_col='louvain',
     
     if needs_clustering:
         print(f"  Finding {n_top_genes} highly variable genes...")
-        # flavor='seurat' works on log-normalized X. 'seurat_v3' needs raw counts, which the
-        # clustering contexts do not contain.
+        # flavor='seurat' works on log-normalized X; the contexts hold no raw counts.
         sc.pp.highly_variable_genes(adata, n_top_genes=n_top_genes, flavor="seurat")
         adata = adata[:, adata.var.highly_variable].copy()
         
@@ -402,9 +401,7 @@ def main():
     output_path = os.path.abspath(args.output)
     output_dir = os.path.dirname(output_path)
     
-    # With CONTEXT_H5AD, a larger sample that contains the test cells (bin/build_context.py) is
-    # clustered and annotated, so that rare cell types can form their own cluster; only the test
-    # cells are reported. Without it, the test set itself is clustered.
+    # With CONTEXT_H5AD the context is clustered, else the test set itself.
     context_h5ad = os.environ.get("CONTEXT_H5AD", "")
     use_context = bool(context_h5ad) and os.path.exists(context_h5ad)
     cluster_input = context_h5ad if use_context else args.input
@@ -472,7 +469,6 @@ def main():
         )
 
         # Context mode: keep only the test cells, each with the label of its context cluster.
-        # The context contains every test cell (bin/build_context.py).
         if use_context:
             import anndata as _ad
             eval_obs = _ad.read_h5ad(args.input, backed="r").obs

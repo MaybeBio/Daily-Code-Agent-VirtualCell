@@ -1,16 +1,11 @@
 // Processes that run the annotation methods.
 
-include { containerFor; environmentFor; methodSpec; testSetLabel } from './functions'
+include { containerFor; environmentFor; methodSpec; shellQuoted; testSetLabel } from './functions'
 
-// A text as one single-quoted shell word.
-def shellQuoted(text) {
-    return "'" + text.toString().replace("'", "'\\''") + "'"
-}
-
-// Shell command that writes a dataset's own list of expected cell types to
-// expected_cell_types.txt, one name per line; empty without a list.
+// Shell command that writes a dataset's own candidate list to candidate_list.txt, one name per
+// line; empty without a list.
 def listedFile(listed) {
-    return listed ? "printf '%s\\n' ${listed.collect { shellQuoted(it) }.join(' ')} > expected_cell_types.txt" : ''
+    return listed ? "printf '%s\\n' ${listed.collect { shellQuoted(it) }.join(' ')} > candidate_list.txt" : ''
 }
 
 // Shell script of a method run. The store notes the settings of the data the run gets
@@ -26,7 +21,7 @@ def methodScript(method, method_dir, dataset, size, test_set, dataset_cfg, conte
         cluster_files ? "export CLUSTERS_CSV=\"\$(realpath ${dataset}_${size}.clusters.csv)\"" : '',
         cluster_files ? "export MARKERS_CSV=\"\$(realpath ${dataset}_${size}.markers.csv)\"" : '',
         listedFile(listed),
-        listed ? "export EXPECTED_TYPES_FILE=\"\$(realpath expected_cell_types.txt)\"" : '',
+        listed ? "export CANDIDATE_LIST_FILE=\"\$(realpath candidate_list.txt)\"" : '',
     ].findAll().join('\n    ')
     """
     set -euo pipefail
@@ -72,8 +67,8 @@ process prepare_method {
     """
 }
 
-// The labels that count for the expected cell types of a test set, for constrained baselines.
-// The expected cell types are those of the labels, or the dataset's own list where it applies.
+// The labels that count for the candidate cell types of a test set, for constrained baselines.
+// The candidate cell types are those of the labels, or the dataset's own list where it applies.
 process constrain_labels {
     container params.container_image
     conda "${projectDir}/envs/evaluation.yml"
@@ -94,7 +89,7 @@ process constrain_labels {
     ${listedFile(listed)}
     constrain_labels.py --input ${test_set} --config ${dataset_cfg} --cache_dir ${cache_dir} \\
         --mappings ${mappings} --out ${dataset}_sub${size}.constraint.tsv \\
-        ${listed ? '--expected expected_cell_types.txt' : ''}
+        ${listed ? '--candidate_list candidate_list.txt' : ''}
     """
 }
 

@@ -1,0 +1,31 @@
+\section{Method: no coding agent authors a biological value}
+\label{sec:method}
+
+\paragraph{Division of labour.} Coding agents write schemas, loaders and validators. They do not
+write biological values. A value enters the record only as one of three provenance classes:
+\emph{cited} (a verbatim quote from a named source with a confirmed DOI), \emph{derived} (computed
+by stated code from tracked data), or \emph{assumed} (no source; it carries a stated width and no
+quote). A validator rejects a row that declares none of them, and an agent may at most draft a
+cited value from a source it has read, for a principal to ratify. A fabricated citation passes
+every schema check, so the schema alone is never the guarantee; ratification is.
+
+\paragraph{Pre-registration.} The grouping variable, the evidence bar for a verdict and the
+stopping rules were fixed before any verdict was read. A verdict is tri-state: \emph{yes},
+\emph{no} or \emph{unknown}, where \emph{unknown} is a result reached after a search, not a blank.
+Substrate is not inferred from inhibition. When the bar was amended during adjudication, the
+amendment was recorded beside the decisions it affected, and the variable was reported as it came
+out rather than replaced by one that would populate.
+
+\paragraph{The record keeps reversals.} Decisions are kept in an append-only approval log in which a
+correction is a new row naming the row it corrects. Findings that are not yet ratified sit in
+staging ledgers whose own front matter states their status; this manuscript cites them by path
+and labels them in place.
+
+\paragraph{Derive at build time.} Every count this paper reports is a claim in a manifest built
+from tracked files by the project's own code (\texttt{python -m chipsim.paper claims}). Each claim
+is typeset through a macro that expands to the value \emph{and} the noun naming what it counts,
+so a count cannot appear without its subject; for instance the source snapshot holds
+\claimSnapshotRows{} and \claimSnapshotDistinctIdentities, two different subjects that must not be
+read as one. A check run in continuous integration refuses a hand-typed numeral in the results, a
+bibliography entry whose DOI is absent from the tracked evidence files, an identifier the project
+may not publish, an unlabelled unratified section, and any change to the hash-covered evidence.

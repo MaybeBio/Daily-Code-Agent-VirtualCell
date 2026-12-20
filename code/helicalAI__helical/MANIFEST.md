@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/helicalAI/helical
-- 快照日期: 2026-12-13
-- 快照 commit: [`921811e79dc5`](https://github.com/helicalAI/helical/commit/921811e79dc53c56e5b0c6c9f1454815928a9054)
+- 快照日期: 2026-12-20
+- 快照 commit: [`cc0fcc0fc47c`](https://github.com/helicalAI/helical/commit/cc0fcc0fc47cae379abae3165c1cf22801351b13)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (338 个文件, 4.0 MB)
@@ -12,9 +12,9 @@
 | 源码 | 239 | 3.7 MB |
 | 文档 | 60 | 166.8 KB |
 | README | 14 | 81.6 KB |
-| 构建/配置 | 25 | 39.4 KB |
+| 构建/配置 | 25 | 40.3 KB |
 
-按后缀: `.ipynb` 26 (2.5 MB)、`.py` 212 (1.3 MB)、`无后缀` 12 (133.0 KB)、`.md` 61 (115.1 KB)、`.yml` 5 (29.3 KB)、`.css` 1 (5.0 KB)、`.yaml` 15 (4.1 KB)、`pyproject.toml` 1 (3.3 KB)、`Dockerfile` 2 (1.4 KB)、`.txt` 2 (1.3 KB)、`.bib` 1 (320 B)
+按后缀: `.ipynb` 26 (2.5 MB)、`.py` 212 (1.3 MB)、`无后缀` 12 (133.0 KB)、`.md` 61 (115.1 KB)、`.yml` 5 (30.2 KB)、`.css` 1 (5.0 KB)、`.yaml` 15 (4.1 KB)、`pyproject.toml` 1 (3.3 KB)、`Dockerfile` 2 (1.4 KB)、`.txt` 2 (1.3 KB)、`.bib` 1 (320 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

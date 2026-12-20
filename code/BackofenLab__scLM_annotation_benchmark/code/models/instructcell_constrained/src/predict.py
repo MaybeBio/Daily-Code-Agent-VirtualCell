@@ -137,10 +137,10 @@ def extract_prediction(response: str) -> str:
     return pred.strip()
 
 
-def expected_types(found):
-    """The expected cell types: the names in EXPECTED_TYPES_FILE, one per line, if it is set (a
+def candidate_list(found):
+    """The candidate list: the names in CANDIDATE_LIST_FILE, one per line, if it is set (a
     dataset's own list in annotation mode), else the cell types found in the labels."""
-    path = os.environ.get("EXPECTED_TYPES_FILE")
+    path = os.environ.get("CANDIDATE_LIST_FILE")
     if not path:
         return found
     with open(path, encoding="utf-8") as fh:
@@ -149,11 +149,11 @@ def expected_types(found):
 
 def get_unique_cell_types(adata: anndata.AnnData, annotation_key: str) -> List[str]:
     """Return the sorted labels of obs[annotation_key], without missing values, or the sorted
-    names of the dataset's own list (expected_types)."""
+    names of the dataset's own list (candidate_list)."""
     if annotation_key not in adata.obs.columns:
         raise ValueError(f"Annotation key '{annotation_key}' not found in adata.obs")
     
-    unique_cell_types = sorted(expected_types(adata.obs[annotation_key].dropna().unique().tolist()))
+    unique_cell_types = sorted(candidate_list(adata.obs[annotation_key].dropna().unique().tolist()))
     logger.info(f"Found {len(unique_cell_types)} unique cell types for annotation key '{annotation_key}'")
     return unique_cell_types
 
@@ -205,7 +205,6 @@ def main():
         logger.error(f"Available keys: {list(adata.obs.columns)}")
         sys.exit(1)
     
-    # Candidates for the prompt: the dataset's own labels
     cell_type_list = get_unique_cell_types(adata, annotation_key)
     logger.info(f"Including {len(cell_type_list)} cell types in prompt")
     

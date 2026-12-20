@@ -1,0 +1,108 @@
+data:
+  tokenizer:
+    name: binned
+    n_bins: 51
+    max_genes: 128
+    nonzero_only: true
+  splitter:
+    name: donor_held_out
+    val: 0.15
+    test: 0.2
+    seed: 0
+    stratify_key: cell_type
+    min_groups: 3
+    min_labels_in_test: 2
+    allow_fabricated: false
+  source:
+    name: synthetic
+    n_cells: 1200
+    n_genes: 600
+    n_cell_types: 8
+    n_lineages: 3
+    n_batches: 4
+    n_donors: 8
+    n_studies: 2
+    n_tissues: 2
+    batch_effect: 0.6
+    donor_effect: 0.25
+    ambient_fraction: 0.08
+    doublet_rate: 0.05
+    composition_shift: 0.5
+    seed: 0
+  n_hvg: 300
+  batch_size: 32
+  num_workers: 0
+  mask_ratio: 0.15
+  min_genes_per_cell: 10
+  min_cells_per_gene: 3
+  label_columns:
+  - cell_type
+  - batch_id
+  return_counts: false
+  fail_on_leakage: true
+  seed: 0
+model:
+  d_model: 64
+  pool: mean
+  normalize_embedding: false
+  stem:
+    name: expression
+    n_genes: AUTO
+    n_value_bins: AUTO
+    dropout: 0.1
+  backbone:
+    name: set_transformer
+    n_layers: 2
+    n_heads: 4
+    mlp_ratio: 4.0
+    dropout: 0.1
+  heads:
+    masked_value:
+      name: masked_value
+      n_value_bins: AUTO
+      mode: classification
+      loss_weight: 1.0
+    cell_type:
+      enabled: false
+      name: cell_type
+      n_classes: AUTO
+      loss_weight: 1.0
+    batch_adversarial:
+      enabled: false
+      name: batch_adversarial
+      n_batches: AUTO
+      loss_weight: 0.1
+      lambd: 1.0
+      warmup_steps: 500
+execution:
+  device: cpu
+  strategy: single
+  precision: fp32
+eval:
+  split: test
+  untrained_control: true
+  baselines:
+  - name: pca
+    n_components: 50
+  - name: scaled_pca
+    n_components: 50
+  - name: hvg
+    n_genes: 50
+  - name: random_projection
+    n_components: 50
+seed: 0
+output_dir: outputs/smoke
+task: pretrain_and_evaluate
+train:
+  epochs: 2
+  lr: 0.0003
+  weight_decay: 0.01
+  betas:
+  - 0.9
+  - 0.95
+  warmup_steps: 10
+  grad_clip: 1.0
+  accumulate_grad_batches: 1
+  amp: false
+  early_stop_patience: 3
+  restore_best: true
