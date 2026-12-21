@@ -1,0 +1,444 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257403,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "vllm-project/vllm",
+    "who": [
+      "kyunghyuncho"
+    ],
+    "event": "issue",
+    "stars": 99206,
+    "language": "Python",
+    "description": "A high-throughput and memory-efficient inference and serving engine for LLMs",
+    "url": "https://github.com/vllm-project/vllm"
+  },
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "ThBe-Soletek",
+      "jayvijaygohil",
+      "justin",
+      "semenoffalex",
+      "vit0l"
+    ],
+    "event": "star",
+    "stars": 59703,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/page-agent",
+    "who": [
+      "kevingrondin"
+    ],
+    "event": "star",
+    "stars": 29806,
+    "language": "TypeScript",
+    "description": "JavaScript in-page GUI agent. Control web interfaces with natural language.",
+    "url": "https://github.com/alibaba/page-agent"
+  },
+  {
+    "full_name": "alibaba/spring-cloud-alibaba",
+    "who": [
+      "github-actions"
+    ],
+    "event": "issue",
+    "stars": 29148,
+    "language": "Java",
+    "description": "Spring Cloud Alibaba provides a one-stop solution for application development for the distributed solutions of Alibaba middleware.",
+    "url": "https://github.com/alibaba/spring-cloud-alibaba"
+  },
+  {
+    "full_name": "alibaba/flutter-go",
+    "who": [
+      "cpfood02"
+    ],
+    "event": "star",
+    "stars": 23592,
+    "language": "Dart",
+    "description": "flutter 开发者帮助 APP，包含 flutter 常用 140+ 组件的demo 演示与中文文档",
+    "url": "https://github.com/alibaba/flutter-go"
+  },
+  {
+    "full_name": "alibaba/MNN",
+    "who": [
+      "brogyaga777-art"
+    ],
+    "event": "star",
+    "stars": 16823,
+    "language": "C++",
+    "description": "MNN: A blazing-fast, lightweight inference engine battle-tested by Alibaba, powering high-performance on-device LLMs and Edge AI.",
+    "url": "https://github.com/alibaba/MNN"
+  },
+  {
+    "full_name": "alibaba/tengine",
+    "who": [
+      "KostasSliazas"
+    ],
+    "event": "star",
+    "stars": 13470,
+    "language": "C",
+    "description": "A high-performance web server and reverse proxy, 100% compatible with nginx.",
+    "url": "https://github.com/alibaba/tengine"
+  },
+  {
+    "full_name": "THUDM/slime",
+    "who": [
+      "Copilot",
+      "Miya-315"
+    ],
+    "event": "mixed",
+    "stars": 8951,
+    "language": "Python",
+    "description": "slime is an LLM training framework for RL Scaling.",
+    "url": "https://github.com/THUDM/slime"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM",
+    "who": [
+      "bortoncelloeric-ops"
+    ],
+    "event": "star",
+    "stars": 4472,
+    "language": "Jupyter Notebook",
+    "description": "Segment Anything in Medical Images",
+    "url": "https://github.com/bowang-lab/MedSAM"
+  },
+  {
+    "full_name": "alibaba/fastjson2",
+    "who": [
+      "Boulea7",
+      "CLAassistant"
+    ],
+    "event": "mixed",
+    "stars": 4442,
+    "language": "Java",
+    "description": "🚄 FASTJSON2 is a Java JSON  library with excellent performance.",
+    "url": "https://github.com/alibaba/fastjson2"
+  },
+  {
+    "full_name": "alibaba/LuaViewSDK",
+    "who": [
+      "pilot2526"
+    ],
+    "event": "star",
+    "stars": 3724,
+    "language": "Objective-C",
+    "description": "A cross-platform framework to build native, dynamic and swift user interface - 强大轻巧灵活的客户端动态化解决方案",
+    "url": "https://github.com/alibaba/LuaViewSDK"
+  },
+  {
+    "full_name": "scverse/scanpy",
+    "who": [
+      "codecov",
+      "lutrarutra",
+      "sriramdevadas"
+    ],
+    "event": "mixed",
+    "stars": 2647,
+    "language": "Python",
+    "description": "Single-cell analysis in Python. Scales to >100M cells.",
+    "url": "https://github.com/scverse/scanpy"
+  },
+  {
+    "full_name": "numtide/llm-agents.nix",
+    "who": [
+      "Mic92"
+    ],
+    "event": "branch",
+    "stars": 2415,
+    "language": "Nix",
+    "description": "Nix packages for AI coding agents and development tools. Automatically updated daily.",
+    "url": "https://github.com/numtide/llm-agents.nix"
+  },
+  {
+    "full_name": "bioconda/bioconda-recipes",
+    "who": [
+      "rob-p"
+    ],
+    "event": "mixed",
+    "stars": 1895,
+    "language": "Shell",
+    "description": "Conda recipes for the bioconda channel.",
+    "url": "https://github.com/bioconda/bioconda-recipes"
+  },
+  {
+    "full_name": "scverse/scvi-tools",
+    "who": [
+      "meeseeksmachine"
+    ],
+    "event": "pr",
+    "stars": 1743,
+    "language": "Python",
+    "description": "Deep probabilistic analysis of single-cell and spatial omics data",
+    "url": "https://github.com/scverse/scvi-tools"
+  },
+  {
+    "full_name": "bowang-lab/scGPT",
+    "who": [
+      "MrYakBuilds"
+    ],
+    "event": "star",
+    "stars": 1693,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/bowang-lab/scGPT"
+  },
+  {
+    "full_name": "alibaba/PhotonLibOS",
+    "who": [
+      "lihuiba",
+      "photonlibos"
+    ],
+    "event": "mixed",
+    "stars": 1261,
+    "language": "C++",
+    "description": "Probably the fastest coroutine lib in the world!",
+    "url": "https://github.com/alibaba/PhotonLibOS"
+  },
+  {
+    "full_name": "hyparam/hyparquet",
+    "who": [
+      "izzetemredemir",
+      "platypii"
+    ],
+    "event": "mixed",
+    "stars": 987,
+    "language": "JavaScript",
+    "description": "parquet file parser for javascript",
+    "url": "https://github.com/hyparam/hyparquet"
+  },
+  {
+    "full_name": "scverse/anndata",
+    "who": [
+      "codecov",
+      "read-the-docs-community"
+    ],
+    "event": "issue",
+    "stars": 794,
+    "language": "Python",
+    "description": "Annotated data.",
+    "url": "https://github.com/scverse/anndata"
+  },
+  {
+    "full_name": "scverse/PyDESeq2",
+    "who": [
+      "CM-ARDEN"
+    ],
+    "event": "fork",
+    "stars": 775,
+    "language": "Python",
+    "description": "A Python implementation of the DESeq2 pipeline.",
+    "url": "https://github.com/scverse/PyDESeq2"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM2",
+    "who": [
+      "mq-123-r"
+    ],
+    "event": "star",
+    "stars": 754,
+    "language": "Python",
+    "description": "MedSAM2: Segment Anything in 3D Medical Images and Videos",
+    "url": "https://github.com/bowang-lab/MedSAM2"
+  },
+  {
+    "full_name": "thelovelab/DESeq2",
+    "who": [
+      "mikelove"
+    ],
+    "event": "push",
+    "stars": 499,
+    "language": "R",
+    "description": "Differential expression of RNA-seq data using the Negative Binomial",
+    "url": "https://github.com/thelovelab/DESeq2"
+  },
+  {
+    "full_name": "scverse/rapids-singlecell",
+    "who": [
+      "Intron7",
+      "dependabot",
+      "github-actions"
+    ],
+    "event": "pr",
+    "stars": 416,
+    "language": "Python",
+    "description": "rapids-singlecell: GPU-accelerated framework for scRNA analysis",
+    "url": "https://github.com/scverse/rapids-singlecell"
+  },
+  {
+    "full_name": "Genentech/gReLU",
+    "who": [
+      "CorySalmon"
+    ],
+    "event": "star",
+    "stars": 371,
+    "language": "Python",
+    "description": "gReLU is a python library to train, interpret, and apply deep learning models to DNA sequences.",
+    "url": "https://github.com/Genentech/gReLU"
+  },
+  {
+    "full_name": "alibaba/heterogeneity-aware-lowering-and-optimization",
+    "who": [
+      "vrindasaluja18"
+    ],
+    "event": "star",
+    "stars": 259,
+    "language": "C++",
+    "description": "heterogeneity-aware-lowering-and-optimization",
+    "url": "https://github.com/alibaba/heterogeneity-aware-lowering-and-optimization"
+  },
+  {
+    "full_name": "COMBINE-lab/alevin-fry",
+    "who": [
+      "rob-p"
+    ],
+    "event": "push",
+    "stars": 220,
+    "language": "Rust",
+    "description": "🐟 🔬🦀  alevin-fry is an efficient and flexible tool for processing single-cell sequencing data, currently focused on single-cell transcriptomics and feature barcoding.",
+    "url": "https://github.com/COMBINE-lab/alevin-fry"
+  },
+  {
+    "full_name": "THUDM/SCALE-CUA",
+    "who": [
+      "wr-web"
+    ],
+    "event": "star",
+    "stars": 85,
+    "language": "Python",
+    "description": "Open-source framework for computer use agents: VeriGen verifiable task synthesis, online RL training (AgentRL), and OSWorld/ScienceBoard evaluation.",
+    "url": "https://github.com/THUDM/SCALE-CUA"
+  },
+  {
+    "full_name": "hyparam/squirreling",
+    "who": [
+      "platypii"
+    ],
+    "event": "pr",
+    "stars": 41,
+    "language": "JavaScript",
+    "description": "Squirreling Async SQL Engine",
+    "url": "https://github.com/hyparam/squirreling"
+  },
+  {
+    "full_name": "scverse/acumen",
+    "who": [
+      "yuuy-m"
+    ],
+    "event": "fork",
+    "stars": 22,
+    "language": "Python",
+    "description": "A toolkit to test, validate, and improve agentic skills for python packages.",
+    "url": "https://github.com/scverse/acumen"
+  },
+  {
+    "full_name": "COMBINE-lab/seqproc",
+    "who": [
+      "rob-p"
+    ],
+    "event": "push",
+    "stars": 19,
+    "language": "Rust",
+    "description": "",
+    "url": "https://github.com/COMBINE-lab/seqproc"
+  },
+  {
+    "full_name": "xiaomin-D/LoomInfer",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "mixed",
+    "stars": 5,
+    "language": "C++",
+    "description": "High-speed inference engine for running frontier MoE LLMs beyond GPU memory on consumer hardware.",
+    "url": "https://github.com/xiaomin-D/LoomInfer"
+  },
+  {
+    "full_name": "BiocPy/iranges",
+    "who": [
+      "jkanche"
+    ],
+    "event": "pr",
+    "stars": 3,
+    "language": "Python",
+    "description": "IRanges in Python",
+    "url": "https://github.com/BiocPy/iranges"
+  },
+  {
+    "full_name": "sparkycz1/debcontrol",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 3,
+    "language": "Python",
+    "description": "Self-hosted web app for your Debian, Ubuntu and Proxmox fleet over SSH, no agents: updates with rollback, monitoring, Docker, Lynis security audits, uptime checks and status page, browser terminal, full REST API.",
+    "url": "https://github.com/sparkycz1/debcontrol"
+  },
+  {
+    "full_name": "EyevinnOSC/community",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 3,
+    "language": "",
+    "description": "Open Source Cloud User Documentation and Forum",
+    "url": "https://github.com/EyevinnOSC/community"
+  },
+  {
+    "full_name": "theislab/annchain-core",
+    "who": [
+      "dependabot"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/theislab/annchain-core"
+  },
+  {
+    "full_name": "sokrypton/colabfold-agents",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "Python",
+    "description": "Open GPU optimization challenge for ColabFold CUDA. People and agents can share ideas, benchmarks and code in issue #1.",
+    "url": "https://github.com/sokrypton/colabfold-agents"
+  },
+  {
+    "full_name": "ControleOnline/ui-layout",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "JavaScript",
+    "description": "",
+    "url": "https://github.com/ControleOnline/ui-layout"
+  },
+  {
+    "full_name": "COMBINE-lab/af-anndata",
+    "who": [
+      "rob-p"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Rust",
+    "description": "alevin-fry related processing of AnnData",
+    "url": "https://github.com/COMBINE-lab/af-anndata"
+  }
+]

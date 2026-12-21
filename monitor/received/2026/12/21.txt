@@ -1,0 +1,91 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-21 08:01:06 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-21 08:00:23 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-21 07:59:37 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-21 07:57:31 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies' in sokrypton/colabfold-agents
+2026-12-21 07:37:06 | ⭐️ semenoffalex starred alibaba/open-code-review
+2026-12-21 07:30:24 | ⭐️ vit0l starred alibaba/open-code-review
+2026-12-21 07:18:14 | 🍴 yuuy-m forked scverse/acumen
+2026-12-21 06:59:52 | 🔹 Copilot performed PullRequestReviewEvent on THUDM/slime
+2026-12-21 06:59:43 | 🔀 Miya-315 opened PR in THUDM/slime
+2026-12-21 06:34:19 | 💬 sriramdevadas created issue 'fix: use var_names in tl.dendrogram' in scverse/scanpy
+2026-12-21 06:22:31 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-21 06:22:31 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-21 06:22:31 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-21 06:22:31 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-21 06:22:30 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-21 06:22:30 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-21 06:22:30 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-21 06:22:30 | 🔀 dependabot opened PR in scverse/rapids-singlecell
+2026-12-21 06:22:30 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-21 06:22:30 | 🔀 dependabot opened PR in scverse/rapids-singlecell
+2026-12-21 06:09:01 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-21 06:07:42 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-21 05:59:23 | 🔹 Copilot performed PullRequestReviewEvent on THUDM/slime
+2026-12-21 05:59:17 | 🔀 Miya-315 opened PR in THUDM/slime
+2026-12-21 05:58:06 | 💬 kyunghyuncho created issue '[Bugfix][Frontend] Convert Responses content parts to chat parts' in vllm-project/vllm
+2026-12-21 05:58:05 | 💬 kyunghyuncho created issue '[Bug]: Responses API rejects `input_text` content for Mistral Large 4 with --tokenizer-mode mistral' in vllm-project/vllm
+2026-12-21 05:55:04 | 🔀 platypii merged PR in hyparam/squirreling
+2026-12-21 05:37:15 | 🔀 rob-p opened PR in bioconda/bioconda-recipes
+2026-12-21 05:31:00 | 💬 codecov created issue 'fix: use var_names in tl.dendrogram' in scverse/scanpy
+2026-12-21 05:27:47 | 🔀 izzetemredemir merged PR in hyparam/hyparquet
+2026-12-21 05:27:45 | 🔹 platypii performed PullRequestReviewEvent on hyparam/hyparquet
+2026-12-21 05:27:07 | 🔀 sriramdevadas opened PR in scverse/scanpy
+2026-12-21 05:24:58 | ⭐️ pilot2526 starred alibaba/LuaViewSDK
+2026-12-21 05:21:19 | ⭐️ brogyaga777-art starred alibaba/MNN
+2026-12-21 05:14:15 | 💬 lutrarutra created issue 'sc.tl.dendrogram 'var_names' -parameter bug fix' in scverse/scanpy
+2026-12-21 05:13:27 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-12-21 05:09:05 | 💬 sriramdevadas created issue 'sc.tl.dendrogram 'var_names' -parameter bug fix' in scverse/scanpy
+2026-12-21 04:51:13 | 🔹 rob-p performed PullRequestReviewEvent on bioconda/bioconda-recipes
+2026-12-21 04:34:06 | 💬 codecov created issue 'fix: support umap-learn 0.6.1' in scverse/scanpy
+2026-12-21 04:31:12 | 🔀 sriramdevadas opened PR in scverse/scanpy
+2026-12-21 04:25:33 | 🍴 sriramdevadas forked scverse/scanpy
+2026-12-21 04:23:55 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-21 04:20:18 | 💬 CLAassistant created issue 'fix: identify invalid JSONB date strings in reader errors' in alibaba/fastjson2
+2026-12-21 04:20:13 | 🔀 Boulea7 opened PR in alibaba/fastjson2
+2026-12-21 04:18:29 | 🍴 Boulea7 forked alibaba/fastjson2
+2026-12-21 04:15:57 | ⭐️ cpfood02 starred alibaba/flutter-go
+2026-12-21 04:14:13 | ⭐️ KostasSliazas starred alibaba/tengine
+2026-12-21 04:13:07 | 🍴 CM-ARDEN forked scverse/PyDESeq2
+2026-12-21 04:11:42 | ⭐️ ThBe-Soletek starred alibaba/open-code-review
+2026-12-21 03:58:52 | 🔹 Copilot performed PullRequestReviewEvent on THUDM/slime
+2026-12-21 03:58:45 | 🔀 Miya-315 opened PR in THUDM/slime
+2026-12-21 03:40:22 | ⭐️ justin starred alibaba/open-code-review
+2026-12-21 03:34:05 | 💬 lihuiba created issue '[Backport][0.7 to 0.6] | | | fix(checksum): require PCLMULQDQ for x86 CRC32C acceleration (#1817) (#1820) (#1825) (#1839) (#1850)' in alibaba/PhotonLibOS
+2026-12-21 03:34:01 | 🔀 photonlibos merged PR in alibaba/PhotonLibOS
+2026-12-21 03:34:00 | 🔹 lihuiba performed PullRequestReviewEvent on alibaba/PhotonLibOS
+2026-12-21 03:33:57 | 💬 lihuiba created issue '[Backport][0.7 to 0.6] | | | fix(checksum): require PCLMULQDQ for x86 CRC32C acceleration (#1817) (#1820) (#1825) (#1839) (#1850)' in alibaba/PhotonLibOS
+2026-12-21 03:21:05 | ⭐️ kevingrondin starred alibaba/page-agent
+2026-12-21 03:17:14 | 🔹 claude performed GollumEvent on ControleOnline/ui-layout
+2026-12-21 03:10:13 | 🐛 sriramdevadas labeled issue in scverse/scanpy: 'tl.ingest fails with umap-learn 0.6.1: 'UMAP' object has no attribute 'graph_''
+2026-12-21 03:10:13 | 🐛 sriramdevadas opened issue in scverse/scanpy: 'tl.ingest fails with umap-learn 0.6.1: 'UMAP' object has no attribute 'graph_''
+2026-12-21 02:55:12 | 🔹 Copilot performed PullRequestReviewEvent on THUDM/slime
+2026-12-21 02:55:05 | 🔀 Miya-315 opened PR in THUDM/slime
+2026-12-21 02:52:25 | 🐛 github-actions closed issue in alibaba/spring-cloud-alibaba: '基于阿里云 ESA 边缘函数代理 GitHub Package Maven 仓库 | Proxy a GitHub Package Maven Repository Based on Alibaba Cloud ESA Edge Functions'
+2026-12-21 02:52:24 | 💬 github-actions created issue '基于阿里云 ESA 边缘函数代理 GitHub Package Maven 仓库 | Proxy a GitHub Package Maven Repository Based on Alibaba Cloud ESA Edge Functions' in alibaba/spring-cloud-alibaba
+2026-12-21 02:52:24 | 🐛 github-actions labeled issue in alibaba/spring-cloud-alibaba: '基于阿里云 ESA 边缘函数代理 GitHub Package Maven 仓库 | Proxy a GitHub Package Maven Repository Based on Alibaba Cloud ESA Edge Functions'
+2026-12-21 02:42:06 | ⭐️ wr-web starred THUDM/SCALE-CUA
+2026-12-21 02:31:47 | ⭐️ jayvijaygohil starred alibaba/open-code-review
+2026-12-21 02:23:24 | ⭐️ vrindasaluja18 starred alibaba/heterogeneity-aware-lowering-and-optimization
+2026-12-21 01:56:11 | 🔀 meeseeksmachine merged PR in scverse/scvi-tools
+2026-12-21 01:52:18 | 💬 codecov created issue 'fix: make anndata.acc accessors non-iterable' in scverse/anndata
+2026-12-21 01:51:27 | 💬 read-the-docs-community created issue 'fix: make anndata.acc accessors non-iterable' in scverse/anndata
+2026-12-21 01:49:33 | 💬 xiaomin-D created issue 'feat: add native Meta Muse Glimmer 1.5 (NVFP4 + DFlash-2) support for CUDA SM120 and Metal 4' in xiaomin-D/LoomInfer
+2026-12-20 12:52:49 | 🆕 xiaomin-D created branch 'codex/model-idle-timeout' at xiaomin-D/LoomInfer
+2026-12-20 05:26:22 | 🚀 rob-p pushed to COMBINE-lab/af-anndata
+    - [6933587] (expanded) Merge pull request #10 from COMBINE-lab/stack/0.6.0-flex-probe-gzip-mtx
+2026-12-20 03:40:38 | 🆕 Mic92 created branch 'fix-failing-updaters' at numtide/llm-agents.nix
+2026-12-20 03:31:56 | 🚀 mikelove pushed to thelovelab/DESeq2
+    - [ddc7ab0] (expanded) Cook's: trend at robust mean, fit to other samples for left-out counts
+2026-12-20 03:23:14 | 🚀 rob-p pushed to COMBINE-lab/alevin-fry
+    - [69bc981] (expanded) call-cells: add post-quant ambient-aware cell caller (Zipf + Poissonized Bhattacharyya) (#220)
+2026-12-20 03:08:47 | ⭐️ MrYakBuilds starred bowang-lab/scGPT
+2026-12-20 02:59:59 | 🚀 rob-p pushed to COMBINE-lab/alevin-fry
+    - [26aaadf] (expanded) gpl: add whitelist-free shared-(target, UMI) LBF barcode deconvolution (#219)
+2026-12-20 01:45:53 | 🚀 rob-p pushed to COMBINE-lab/seqproc
+    - [e464165] (expanded) Merge pull request #25 from COMBINE-lab/dev
+2026-12-20 01:45:49 | 🚀 xiaomin-D pushed to xiaomin-D/LoomInfer
+    - [4f14742] (expanded) fix(metal): preserve 0-ULP M=1..16 NVFP4 parity on MSL 3.1 and add Muse Glimmer 1.5 benchmarks
+2026-12-20 00:48:39 | 🚀 torvalds pushed to torvalds/linux
+    - [b8aedef] (expanded) Revert "usb: pci-quirks: always assert xHCI OS ownership"
