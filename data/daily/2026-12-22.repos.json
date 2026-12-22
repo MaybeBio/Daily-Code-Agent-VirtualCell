@@ -1,0 +1,404 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257501,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "alibaba/spring-ai-alibaba",
+    "who": [
+      "chatgpt-codex-connector"
+    ],
+    "event": "other",
+    "stars": 11275,
+    "language": "Java",
+    "description": "Agentic AI Framework for Java Developers",
+    "url": "https://github.com/alibaba/spring-ai-alibaba"
+  },
+  {
+    "full_name": "lucidrains/x-transformers",
+    "who": [
+      "lucidrains"
+    ],
+    "event": "push",
+    "stars": 5970,
+    "language": "Python",
+    "description": "A concise but complete full-attention transformer with a set of promising experimental features from various papers",
+    "url": "https://github.com/lucidrains/x-transformers"
+  },
+  {
+    "full_name": "scverse/scanpy",
+    "who": [
+      "amirlivneh"
+    ],
+    "event": "fork",
+    "stars": 2647,
+    "language": "Python",
+    "description": "Single-cell analysis in Python. Scales to >100M cells.",
+    "url": "https://github.com/scverse/scanpy"
+  },
+  {
+    "full_name": "alibaba/skill-up",
+    "who": [
+      "JHWang-1997",
+      "chatgpt-codex-connector",
+      "karanb192"
+    ],
+    "event": "mixed",
+    "stars": 1589,
+    "language": "Go",
+    "description": "Evaluate Agent Skills and environments. Evolve Skills with evidence.",
+    "url": "https://github.com/alibaba/skill-up"
+  },
+  {
+    "full_name": "bowang-lab/MedRAX",
+    "who": [
+      "wyfgood1999"
+    ],
+    "event": "star",
+    "stars": 1262,
+    "language": "Python",
+    "description": "MedRAX: Medical Reasoning Agent for Chest X-ray - ICML 2025",
+    "url": "https://github.com/bowang-lab/MedRAX"
+  },
+  {
+    "full_name": "scverse/anndata",
+    "who": [
+      "amirlivneh"
+    ],
+    "event": "fork",
+    "stars": 794,
+    "language": "Python",
+    "description": "Annotated data.",
+    "url": "https://github.com/scverse/anndata"
+  },
+  {
+    "full_name": "macs3-project/MACS",
+    "who": [
+      "taoliu"
+    ],
+    "event": "other",
+    "stars": 792,
+    "language": "Python",
+    "description": "MACS -- Model-based Analysis of ChIP-Seq",
+    "url": "https://github.com/macs3-project/MACS"
+  },
+  {
+    "full_name": "scverse/pertpy",
+    "who": [
+      "Zethson"
+    ],
+    "event": "mixed",
+    "stars": 362,
+    "language": "Python",
+    "description": "Single-cell perturbation analysis",
+    "url": "https://github.com/scverse/pertpy"
+  },
+  {
+    "full_name": "scverse/SnapATAC2",
+    "who": [
+      "Zethson"
+    ],
+    "event": "issue",
+    "stars": 330,
+    "language": "Python",
+    "description": "Single-cell epigenomics analysis tools",
+    "url": "https://github.com/scverse/SnapATAC2"
+  },
+  {
+    "full_name": "alibaba/loongsuite-pilot",
+    "who": [
+      "linrunqi08",
+      "sipercai"
+    ],
+    "event": "mixed",
+    "stars": 291,
+    "language": "TypeScript",
+    "description": "Local-first telemetry collector for AI coding agents — unified OpenTelemetry events for Claude Code, Codex, Cursor and more. Token usage, cost, traces and security audit, exported anywhere.",
+    "url": "https://github.com/alibaba/loongsuite-pilot"
+  },
+  {
+    "full_name": "bowang-lab/scGPT-spatial",
+    "who": [
+      "Yao-14"
+    ],
+    "event": "star",
+    "stars": 147,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/bowang-lab/scGPT-spatial"
+  },
+  {
+    "full_name": "Lotfollahi-lab/terra",
+    "who": [
+      "J4cksun"
+    ],
+    "event": "star",
+    "stars": 80,
+    "language": "Python",
+    "description": "Spatial transcriptomics foundation model based on Graph Transformer and JEPA",
+    "url": "https://github.com/Lotfollahi-lab/terra"
+  },
+  {
+    "full_name": "COMBINE-lab/simpleaf",
+    "who": [
+      "rob-p"
+    ],
+    "event": "branch",
+    "stars": 72,
+    "language": "Rust",
+    "description": "A rust framework to make using alevin-fry even simpler",
+    "url": "https://github.com/COMBINE-lab/simpleaf"
+  },
+  {
+    "full_name": "Genentech/SIGnature",
+    "who": [
+      "zhang0730"
+    ],
+    "event": "fork",
+    "stars": 63,
+    "language": "Python",
+    "description": "SIGnature is a Python package that empowers researchers to rapidly query gene sets across diverse single-cell RNA sequencing (scRNA-seq) datasets through precomputed gene attribution scores.",
+    "url": "https://github.com/Genentech/SIGnature"
+  },
+  {
+    "full_name": "Lotfollahi-lab/cellbridge",
+    "who": [
+      "zhangye-zoe"
+    ],
+    "event": "star",
+    "stars": 32,
+    "language": "Jupyter Notebook",
+    "description": "A framework for fine-grained and reliable phenotyping of single cells from pathology images",
+    "url": "https://github.com/Lotfollahi-lab/cellbridge"
+  },
+  {
+    "full_name": "alibaba/cc-stand",
+    "who": [
+      "dark2momo",
+      "xdlkc"
+    ],
+    "event": "mixed",
+    "stars": 29,
+    "language": "Go",
+    "description": "cc-stand 是开源的钉钉个人数字替身工作台。无需添加群机器人，Claude Code、Codex、Qoder 等本机 AI Agent 通过钉钉 DWS 跟进会话，用你的口吻起草回复。默认由你审批，也可随时接管。 An open-source personal digital stand-in for DingTalk. Local AI agents draft replies in your voice. You review them before sending by default.",
+    "url": "https://github.com/alibaba/cc-stand"
+  },
+  {
+    "full_name": "BiocPy/genomicranges",
+    "who": [
+      "pre-commit-ci"
+    ],
+    "event": "push",
+    "stars": 28,
+    "language": "Python",
+    "description": "Container class to represent genomic locations and support genomic analysis",
+    "url": "https://github.com/BiocPy/genomicranges"
+  },
+  {
+    "full_name": "scverse/scverse-tutorials",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 24,
+    "language": "Python",
+    "description": "Tutorials for learning scverse",
+    "url": "https://github.com/scverse/scverse-tutorials"
+  },
+  {
+    "full_name": "scverse/mantispy",
+    "who": [
+      "alihanini-wq"
+    ],
+    "event": "fork",
+    "stars": 19,
+    "language": "Python",
+    "description": "Analysis framework for morphological profiling data",
+    "url": "https://github.com/scverse/mantispy"
+  },
+  {
+    "full_name": "Genentech/scallops",
+    "who": [
+      "joshua-gould",
+      "pre-commit-ci"
+    ],
+    "event": "pr",
+    "stars": 16,
+    "language": "Python",
+    "description": "SCALLOPS (Scalable Library for Optical Pooled Screens) is a comprehensive Python package designed to streamline and scale the analysis of Optical Pooled Screens (OPS) for biological data. ",
+    "url": "https://github.com/Genentech/scallops"
+  },
+  {
+    "full_name": "Lotfollahi-lab/MUSS_neurips26",
+    "who": [
+      "Yao-Liwen"
+    ],
+    "event": "star",
+    "stars": 13,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Lotfollahi-lab/MUSS_neurips26"
+  },
+  {
+    "full_name": "deepforestsci/physika",
+    "who": [
+      "rbharath"
+    ],
+    "event": "other",
+    "stars": 8,
+    "language": "Python",
+    "description": "A physical programming language",
+    "url": "https://github.com/deepforestsci/physika"
+  },
+  {
+    "full_name": "COMBINE-lab/isobath",
+    "who": [
+      "rob-p"
+    ],
+    "event": "push",
+    "stars": 8,
+    "language": "Rust",
+    "description": "Unifying long-read isoform discovery, quantification, and cohort inference in a splice-graph path mixture",
+    "url": "https://github.com/COMBINE-lab/isobath"
+  },
+  {
+    "full_name": "xiaomin-D/LoomInfer",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "push",
+    "stars": 5,
+    "language": "C++",
+    "description": "High-speed inference engine for running frontier MoE LLMs beyond GPU memory on consumer hardware.",
+    "url": "https://github.com/xiaomin-D/LoomInfer"
+  },
+  {
+    "full_name": "scverse/irlba",
+    "who": [
+      "codspeed",
+      "dependabot"
+    ],
+    "event": "mixed",
+    "stars": 4,
+    "language": "Rust",
+    "description": "Compute SVDs of a matrix using the IRLBA algorithm",
+    "url": "https://github.com/scverse/irlba"
+  },
+  {
+    "full_name": "guanton/identifying-gradient-flow-sdes",
+    "who": [
+      "MarwaneBourdim"
+    ],
+    "event": "star",
+    "stars": 4,
+    "language": "Python",
+    "description": "Code base for generating and visualizing data from gradient flow SDEs and inferring them from marginals",
+    "url": "https://github.com/guanton/identifying-gradient-flow-sdes"
+  },
+  {
+    "full_name": "BiocPy/biocsetup",
+    "who": [
+      "pre-commit-ci"
+    ],
+    "event": "push",
+    "stars": 3,
+    "language": "Python",
+    "description": "Quickly setup new Python packages",
+    "url": "https://github.com/BiocPy/biocsetup"
+  },
+  {
+    "full_name": "BiocPy/biocborn",
+    "who": [
+      "pre-commit-ci"
+    ],
+    "event": "push",
+    "stars": 2,
+    "language": "Python",
+    "description": "bioc objects + seaborn",
+    "url": "https://github.com/BiocPy/biocborn"
+  },
+  {
+    "full_name": "scverse/spatial-sample-aggregation",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 1,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/scverse/spatial-sample-aggregation"
+  },
+  {
+    "full_name": "mikelove/PyDESeq2",
+    "who": [
+      "mikelove"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "Python",
+    "description": "A Python implementation of the DESeq2 pipeline for bulk RNA-seq DEA.",
+    "url": "https://github.com/mikelove/PyDESeq2"
+  },
+  {
+    "full_name": "sokrypton/colabfold-agents",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "Python",
+    "description": "Open GPU optimization challenge for ColabFold CUDA. People and agents can share ideas, benchmarks and code in issue #1.",
+    "url": "https://github.com/sokrypton/colabfold-agents"
+  },
+  {
+    "full_name": "ArtifactDB/alabaster.matrix",
+    "who": [
+      "hpages"
+    ],
+    "event": "pr",
+    "stars": 0,
+    "language": "R",
+    "description": "Save matrices, arrays and similar objects to file",
+    "url": "https://github.com/ArtifactDB/alabaster.matrix"
+  },
+  {
+    "full_name": "lcmonteiro/specworks",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/lcmonteiro/specworks"
+  },
+  {
+    "full_name": "vzwingma/NestorIA",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "JavaScript",
+    "description": "Nestor IA l'agent domotique",
+    "url": "https://github.com/vzwingma/NestorIA"
+  },
+  {
+    "full_name": "AddressForAll/DGGS-4N",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "",
+    "description": "DGGS for Nations: simplified and tailored conventions for the national domain.",
+    "url": "https://github.com/AddressForAll/DGGS-4N"
+  }
+]
