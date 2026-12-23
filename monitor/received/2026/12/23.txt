@@ -1,0 +1,213 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-23 08:53:37 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 08:48:02 | ⭐️ bngoasong starred alibaba/open-code-review
+2026-12-23 08:47:26 | ⭐️ hebaihui3-blip starred alibaba/open-code-review
+2026-12-23 08:45:54 | ⭐️ Komagon starred alibaba/open-code-review
+2026-12-23 08:45:11 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 08:44:56 | ⭐️ xiguahome starred alibaba/open-code-review
+2026-12-23 08:44:23 | ⭐️ ch6hs9v2bp-cpu starred alibaba/open-code-review
+2026-12-23 08:44:06 | ⭐️ olamidefriday694-lang starred alibaba/open-code-review
+2026-12-23 08:43:25 | ⭐️ rainandwind1 starred alibaba/open-code-review
+2026-12-23 08:42:44 | ⭐️ yubryanj starred THUDM/slime
+2026-12-23 08:41:27 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 08:39:46 | ⭐️ json0368 starred alibaba/open-code-review
+2026-12-23 08:39:35 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 08:39:17 | 🔀 HypForge merged PR in hyparam/hypaware
+2026-12-23 08:38:40 | 🍴 kuchengzi forked alibaba/open-code-review
+2026-12-23 08:34:57 | 💬 HypForge created issue 'Docs: what the export of an HTML report holds' in hyparam/hypaware
+2026-12-23 08:34:09 | 💬 acelance created issue 'MCP service registration adds customizable public configuration - MCP服务注册增加可自定义的公共配置' in alibaba/nacos
+2026-12-23 08:33:53 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 08:33:49 | ⭐️ flooowwwey starred alibaba/open-code-review
+2026-12-23 08:32:48 | ⭐️ 4ndr0666 starred alibaba/page-agent
+2026-12-23 08:31:36 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 08:30:11 | ⭐️ abc-maker12345 starred alibaba/open-code-review
+2026-12-23 08:29:26 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 08:28:21 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 08:27:45 | ⭐️ brunofrrribeiro starred alibaba/open-code-review
+2026-12-23 08:22:16 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 08:21:09 | ⭐️ radwan-atassi starred alibaba/open-code-review
+2026-12-23 08:20:17 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 08:19:32 | ⭐️ just-gotta-keep-swimmin starred alibaba/open-code-review
+2026-12-23 08:17:00 | ⭐️ elyar0617 starred alibaba/open-code-review
+2026-12-23 08:16:22 | ⭐️ Growworks-web starred alibaba/open-code-review
+2026-12-23 08:14:32 | ⭐️ traceles1981 starred alibaba/open-code-review
+2026-12-23 08:12:12 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 08:12:10 | ⭐️ KaliumJelly starred alibaba/open-code-review
+2026-12-23 08:11:18 | ⭐️ shiweiqi19930328 starred alibaba/open-code-review
+2026-12-23 08:03:07 | 💬 HypForge created issue 'Docs: what the export of an HTML report holds' in hyparam/hypaware
+2026-12-23 08:01:46 | ⭐️ AlejandroTaichu starred alibaba/open-code-review
+2026-12-23 08:01:30 | 💬 HypForge created issue 'Docs: what the export of an HTML report holds' in hyparam/hypaware
+2026-12-23 07:59:30 | 💬 HypForge created issue 'Docs: what the export of an HTML report holds' in hyparam/hypaware
+2026-12-23 07:57:53 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 07:57:19 | 💬 HypForge created issue 'Docs: what the export of an HTML report holds' in hyparam/hypaware
+2026-12-23 07:56:27 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 07:54:01 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 07:52:15 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 07:50:26 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 07:50:05 | 🔀 mweinelt merged PR in NixOS/nixpkgs
+2026-12-23 07:49:31 | 🚀 sokrypton pushed to sokrypton/colabfold-agents
+    - [13ab668] (expanded) Pin the C222 quick rebuild and document the AArch64 report
+2026-12-23 07:44:50 | 🔀 nsheff opened PR in databio/bedbase
+2026-12-23 07:42:37 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-23 07:35:43 | 🔀 nsheff merged PR in databio/bedbase-ui
+2026-12-23 07:35:22 | 🔀 nsheff merged PR in databio/bedboss
+2026-12-23 07:34:20 | 🔀 nsheff opened PR in databio/bedbase-ui
+2026-12-23 07:33:51 | 🔀 nsheff merged PR in databio/bedboss
+2026-12-23 07:33:48 | 🔀 nsheff opened PR in databio/bedboss
+2026-12-23 07:33:43 | ⭐️ alba-pintado starred macs3-project/MACS
+2026-12-23 07:28:56 | 💬 HypForge created issue 'Docs: what the export of an HTML report holds' in hyparam/hypaware
+2026-12-23 07:28:46 | 🔀 nsheff opened PR in databio/bedboss
+2026-12-23 07:27:05 | 🔀 nsheff merged PR in databio/bedboss
+2026-12-23 07:26:49 | 💬 HypForge created issue 'Docs: what the export of an HTML report holds' in hyparam/hypaware
+2026-12-23 07:25:35 | 💬 HypForge created issue 'Docs: what the export of an HTML report holds' in hyparam/hypaware
+2026-12-23 07:23:31 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [eeb6483] (expanded) OB0 R10 approx2 geomean 3.061x 8-bit, 2.202x 16-bit: C222 (dithered s8->s8 triangle contraction #727+#730 and 16-bit 4x4 bHint hoist)
+2026-12-23 07:21:38 | 🚀 nsheff pushed to databio/bedboss
+    - [33889d5] (expanded) Add nightly fill-stats scripts for Rivanna
+2026-12-23 07:20:46 | 🔀 HypForge opened PR in hyparam/hypaware
+2026-12-23 07:19:19 | 🔹 Copilot performed PullRequestReviewEvent on scverse/ecosystem-packages
+2026-12-23 07:19:18 | 🔹 Copilot performed PullRequestReviewCommentEvent on scverse/ecosystem-packages
+2026-12-23 07:19:17 | 🔹 Copilot performed PullRequestReviewCommentEvent on scverse/ecosystem-packages
+2026-12-23 07:16:39 | 🔀 nsheff opened PR in databio/bedboss
+2026-12-23 07:15:07 | 🔀 ellispatrick opened PR in scverse/ecosystem-packages
+2026-12-23 07:14:56 | 🍴 ellispatrick forked scverse/ecosystem-packages
+2026-12-23 07:14:23 | 🔀 dependabot labeled PR in scverse/gget
+2026-12-23 07:14:23 | 🔀 dependabot labeled PR in scverse/gget
+2026-12-23 07:14:22 | 🔀 dependabot labeled PR in scverse/gget
+2026-12-23 07:14:22 | 🔀 dependabot labeled PR in scverse/gget
+2026-12-23 07:14:22 | 🔀 dependabot opened PR in scverse/gget
+2026-12-23 07:14:16 | 💬 dependabot created issue 'build(deps): bump the pre-commit group with 3 updates' in scverse/gget
+2026-12-23 07:13:21 | 🔀 dependabot closed PR in scverse/gget
+2026-12-23 07:08:02 | 🔀 nsheff merged PR in databio/bbconf
+2026-12-23 07:06:55 | 🔀 HypForge merged PR in hyparam/hypaware
+2026-12-23 07:05:08 | 🔀 nsheff opened PR in databio/bbconf
+2026-12-23 07:01:42 | 💬 HypForge created issue 'Docs: name two admin alerts as the dashboard does' in hyparam/hypaware
+2026-12-23 07:00:25 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [68f915f] (expanded) A --batch whose job queue was removed before its server first opened it stops, where it waited for ever
+2026-12-23 06:51:13 | 🔀 nsheff merged PR in conda-forge/peppy-feedstock
+2026-12-23 06:38:59 | 🐛 Zethson closed issue in scverse/ecosystem-packages: 'Move in scanpy’s externals'
+2026-12-23 06:38:59 | 🐛 Zethson closed issue in scverse/ecosystem-packages: 'Move in scanpy’s externals'
+2026-12-23 06:38:47 | 🐛 Zethson closed issue in scverse/ecosystem-packages: 'Move template specific features to template repo or somewhere else?'
+2026-12-23 06:38:47 | 🐛 Zethson closed issue in scverse/ecosystem-packages: 'Move template specific features to template repo or somewhere else?'
+2026-12-23 06:37:02 | 🚀 Zethson pushed to scverse/ecosystem-packages
+    - [a349166] (expanded) Update pytximport test command for the scverse template (#494)
+2026-12-23 06:37:01 | 🔀 maltekuehl merged PR in scverse/ecosystem-packages
+2026-12-23 06:33:53 | 🆕 Mic92 created branch 'android-join' at tincr/tincr
+2026-12-23 06:26:40 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [9ae8fc0] (expanded) A fold whose input directory was removed before it was read stops, where it waited for ever
+2026-12-23 06:26:38 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [e91510a] (expanded) FASTER.md: the wait for a removed input
+2026-12-23 06:24:31 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-23 06:24:31 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-23 06:24:30 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-23 06:24:30 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-23 06:24:30 | 🔀 dependabot opened PR in scverse/integration-testing
+2026-12-23 06:24:28 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-23 06:24:28 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-23 06:24:27 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-23 06:24:27 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-23 06:24:27 | 🔀 dependabot opened PR in scverse/integration-testing
+2026-12-23 06:24:24 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-23 06:24:24 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-23 06:24:24 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-23 06:24:24 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-23 06:24:24 | 🔀 dependabot opened PR in scverse/integration-testing
+2026-12-23 06:15:06 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-23 06:11:48 | 🔹 claude performed GollumEvent on vzwingma/NestorIA
+2026-12-23 05:17:45 | ⭐️ MarwaneBourdim starred panostheo98/3MSBM
+2026-12-23 05:08:27 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-23 05:05:37 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-23 04:43:00 | 🔀 ssnn-airr merged PR in immcantation/immcantation
+2026-12-23 03:40:35 | 🚀 mjsteinbaugh pushed to acidgenomics/dotfiles
+    - [2bc23c1] (expanded) Add AI authored commit hook
+2026-12-23 03:36:47 | 🔹 claude performed GollumEvent on sparkycz1/honeypot-shelf
+2026-12-23 03:06:25 | 🔹 sokrypton performed DeleteEvent on sokrypton/colabfold-cpp
+2026-12-23 03:06:12 | 🔹 sokrypton performed DeleteEvent on sokrypton/localfold
+2026-12-23 03:06:11 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [efd72da] (expanded) FASTER.md: main merged, the removed-input fix, ESMFold2's bf16 MSA encoder
+2026-12-23 02:57:40 | 🔀 ssnn-airr opened PR in immcantation/immcantation
+2026-12-23 02:42:34 | 🆕 Mic92 created branch 'teamspeak3-hardening-test' at Mic92/nixpkgs
+2026-12-23 02:28:59 | 🚀 nsheff pushed to databio/pypiper
+    - [6edefff] (expanded) Fix NGSTk counts and plotting; set 0.16.0
+2026-12-23 02:22:20 | 🆕 nsheff created branch 'export-gaps' at databio/bedboss
+2026-12-23 01:53:10 | 🔹 claude performed GollumEvent on opendroid/the-gpl
+2026-12-23 01:50:55 | 💬 Zethson created issue 'pertpy v1.6.0' in conda-forge/pertpy-feedstock
+2026-12-23 01:45:17 | 🚀 Zethson pushed to regro-cf-autotick-bot/pertpy-feedstock
+    - [a432061] (expanded) Sync run requirements with pertpy 1.6.0
+2026-12-23 01:41:28 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-23 01:41:28 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-23 01:41:28 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-23 01:41:28 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-23 01:41:27 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-23 01:41:27 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-23 01:41:27 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-23 00:32:19 | 🔹 j-andrews7 performed PullRequestReviewCommentEvent on j-andrews7/VizModules
+2026-12-22 23:43:03 | 🔀 ssnn-airr merged PR in immcantation/immcantation
+2026-12-22 23:39:48 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA_reproducibility
+2026-12-22 23:39:48 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA_reproducibility
+2026-12-22 23:39:36 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA_reproducibility
+2026-12-22 23:39:36 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA_reproducibility
+2026-12-22 23:24:06 | 💬 xiaomin-D created issue 'feat(server): unload idle models and reload on demand' in xiaomin-D/LoomInfer
+2026-12-22 22:34:29 | ⭐️ ReasonBean starred Lotfollahi-lab/MUSS_neurips26
+2026-12-22 22:34:29 | ⭐️ ReasonBean starred Lotfollahi-lab/MUSS_neurips26
+2026-12-22 22:03:40 | 🔹 claude performed GollumEvent on opendroid/the-gpl
+2026-12-22 22:02:11 | 🔹 claude performed GollumEvent on unnobatroo/paper-trail
+2026-12-22 22:01:09 | 🆕 sokrypton created branch 'pr84-fixed' at sokrypton/colabfold-cuda
+2026-12-22 21:33:58 | 🔹 claude performed GollumEvent on Garados007/Werewolf
+2026-12-22 21:23:31 | 🔀 dnncha opened PR in macs3-project/MACS
+2026-12-22 21:22:20 | 🔀 dnncha opened PR in macs3-project/MACS
+2026-12-22 21:21:06 | 🐛 dnncha opened issue in macs3-project/MACS: 'callpeak and bdgcmp q-scores depend on block replication under the current rank and monotonicity rules'
+2026-12-22 21:16:02 | 🔀 dnncha opened PR in macs3-project/MACS
+2026-12-22 21:09:24 | 🍴 dnncha forked macs3-project/MACS
+2026-12-22 20:59:34 | 🔀 ssnn-airr opened PR in immcantation/immcantation
+2026-12-22 20:41:54 | 🚀 ssnn-airr pushed to immcantation/enchantr
+    - [99ecfc7] (expanded) fix dependabot alerts
+2026-12-22 20:38:44 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-22 20:38:44 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-22 20:38:31 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-22 20:38:31 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-22 20:34:09 | 🔹 ssnn-airr performed DeleteEvent on immcantation/dowser
+2026-12-22 20:34:03 | 🔹 ssnn-airr performed DeleteEvent on immcantation/dowser
+2026-12-22 20:32:35 | 🔀 ssnn-airr merged PR in immcantation/dowser
+2026-12-22 20:20:34 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-22 20:20:34 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-22 20:20:23 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-22 20:20:23 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-22 20:17:14 | 🚀 ssnn-airr pushed to immcantation/dowser
+    - [e1b761b] (expanded) Use cloud.r-project.org as CRAN mirror in CI setup
+2026-12-22 19:06:41 | 🚀 github-actions pushed to immcantation/shazam
+    - [bf01a24] (expanded)  Auto-render docs.
+2026-12-22 19:06:11 | 🔀 ssnn-airr opened PR in immcantation/dowser
+2026-12-22 19:01:36 | 🚀 ssnn-airr pushed to immcantation/scoper
+    - [fd9053a] (expanded) fix dependabot alerts
+2026-12-22 17:01:37 | ⭐️ DavideBrex starred davidliwei/PS
+2026-12-22 14:29:59 | ⭐️ XIXIKA-123 starred theislab/single-cell-best-practices
+2026-12-22 12:15:34 | 🚀 lucidrains pushed to lucidrains/transfusion-pytorch
+    - [0684cac] (expanded) default predict clean to logit normal timestep distr
+2026-12-22 11:50:31 | 💬 taoliu created issue 'Keep pileup running sums exact above 2^24 (#834)' in macs3-project/MACS
+2026-12-22 11:50:19 | 🐛 taoliu closed issue in macs3-project/MACS: 'Bug: callpeak -f FRAG: single-precision running sums above 2^24 can corrupt local lambda for the remainder of a chromosome'
+2026-12-22 11:50:17 | 🔀 lhhunghimself merged PR in macs3-project/MACS
+2026-12-22 11:22:01 | 🚀 nsheff pushed to databio/pypiper
+    - [c1d3666] (expanded) Write profile header with first command
+2026-12-22 09:43:36 | 🚀 torvalds pushed to torvalds/linux
+    - [c912c0c] (expanded) Merge tag 'for-linus' of git://git.kernel.org/pub/scm/linux/kernel/git/rdma/rdma
+2026-12-22 08:44:26 | ⭐️ MarwaneBourdim starred guanton/identifying-gradient-flow-sdes
+2026-12-22 08:36:33 | 🔹 taoliu performed PullRequestReviewEvent on macs3-project/MACS
+2026-12-22 07:03:12 | 🐛 Zethson closed issue in scverse/SnapATAC2: 'Integration Testing CI Install Failure on python 3.12'
+2026-12-22 07:03:09 | 🐛 Zethson closed issue in scverse/SnapATAC2: 'Integration Testing CI Test Failure on python 3.12'
+2026-12-22 06:05:07 | 🚀 pre-commit-ci pushed to CellArr/cellarr
+    - [723ac33] (expanded)  pre-commit autoupdate
+2026-12-22 05:14:17 | 🚀 torvalds pushed to torvalds/linux
+    - [f045703] (expanded) Merge tag 'wq-for-7.5' of git://git.kernel.org/pub/scm/linux/kernel/git/tj/wq
+2026-12-22 03:55:34 | 🚀 torvalds pushed to torvalds/linux
+    - [af48817] (expanded) Merge tag 'x86_sev_for_v7.5_rc1' of git://git.kernel.org/pub/scm/linux/kernel/git/tip/tip
+2026-12-22 00:57:12 | 🐛 Zethson closed issue in scverse/pertpy: 'Integration Testing CI Test Failure on python 3.13'
+2026-12-22 00:57:11 | 🐛 Zethson closed issue in scverse/pertpy: 'Integration Testing CI Test Failure on python 3.14 with prerelease dependencies'
+2026-12-22 00:57:11 | 🐛 Zethson closed issue in scverse/pertpy: 'Integration Testing CI Test Failure on python 3.14'
+2026-12-22 00:57:09 | 🔀 Zethson merged PR in scverse/pertpy
+2026-12-22 00:41:40 | 🔀 Zethson opened PR in scverse/pertpy
+2026-12-22 00:21:29 | ⭐️ Yao-Liwen starred Lotfollahi-lab/MUSS_neurips26
+2026-12-22 00:21:29 | ⭐️ Yao-Liwen starred Lotfollahi-lab/MUSS_neurips26
+2026-12-22 00:05:04 | 🔀 Zethson closed PR in scverse/pertpy
+2026-12-22 00:05:04 | 💬 Zethson created issue 'fix(metadata): support CellLineName alias and avoid mutating fetch list in CellLine.annotate' in scverse/pertpy

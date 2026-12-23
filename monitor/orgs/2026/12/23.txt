@@ -1,0 +1,62 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-23 08:54:05 | 🔀 timtreis merged PR in theislab/spatialdata-db-client
+2026-12-23 08:53:53 | 🔀 timtreis merged PR in theislab/spatialdata-db-client
+2026-12-23 08:06:18 | 💬 codecov created issue 'CI and release: canary on Python 3.12, codecov config, build checks before upload' in theislab/spatialdata-db-client
+2026-12-23 07:59:51 | 💬 codecov created issue 'Loader extra: refuse a spatialbatch that writes the old encoding; drop anndata<0.13 from viz' in theislab/spatialdata-db-client
+2026-12-23 07:57:46 | 💬 read-the-docs-community created issue 'Loader extra: refuse a spatialbatch that writes the old encoding; drop anndata<0.13 from viz' in theislab/spatialdata-db-client
+2026-12-23 07:56:36 | 🔀 timtreis opened PR in theislab/spatialdata-db-client
+2026-12-23 07:56:29 | 🔀 timtreis opened PR in theislab/spatialdata-db-client
+2026-12-23 07:53:15 | 💬 codecov created issue 'No Lamin login advice; fix gene index size, upgrade hint and validation="all"' in theislab/spatialdata-db-client
+2026-12-23 07:50:30 | 💬 read-the-docs-community created issue 'No Lamin login advice; fix gene index size, upgrade hint and validation="all"' in theislab/spatialdata-db-client
+2026-12-23 07:49:11 | 🔀 timtreis opened PR in theislab/spatialdata-db-client
+2026-12-23 07:48:43 | 💬 codecov created issue 'Catalog downloads: reject truncated files, unique temp names, retry on 429/5xx' in theislab/spatialdata-db-client
+2026-12-23 07:47:30 | 💬 codecov created issue 'Re-versioned stores load their current version on every path; pre-move manifests reuse their stores' in theislab/spatialdata-db-client
+2026-12-23 07:44:36 | 💬 read-the-docs-community created issue 'Re-versioned stores load their current version on every path; pre-move manifests reuse their stores' in theislab/spatialdata-db-client
+2026-12-23 07:43:33 | 🔀 timtreis opened PR in theislab/spatialdata-db-client
+2026-12-23 07:43:10 | 🔀 timtreis opened PR in theislab/spatialdata-db-client
+2026-12-23 07:31:04 | 💬 read-the-docs-community created issue 'Split probability paths into schedules and one path' in theislab/sckitflow
+2026-12-23 07:29:22 | 🔀 selmanozleyen opened PR in theislab/sckitflow
+2026-12-23 06:46:20 | 🔀 selmanozleyen merged PR in theislab/sckitflow
+2026-12-23 06:45:06 | 🔀 selmanozleyen opened PR in theislab/sckitflow
+2026-12-23 06:45:04 | 🆕 selmanozleyen created branch 'so/test-cleanup' at theislab/sckitflow
+2026-12-23 05:57:12 | 🔀 selmanozleyen merged PR in theislab/sckitflow
+2026-12-23 05:42:45 | ⭐️ shayaanak32 starred theislab/single-cell-tutorial
+2026-12-23 05:27:42 | 💬 read-the-docs-community created issue 'Gaussian bridge schedule' in theislab/sckitflow
+2026-12-23 05:27:25 | 💬 read-the-docs-community created issue 'Share the flow definition across training and prediction' in theislab/sckitflow
+2026-12-23 05:25:58 | 💬 selmanozleyen created issue 'Share the initial distribution across flow matching and ODE inference' in theislab/sckitflow
+2026-12-23 05:25:53 | 💬 review-notebook-app created issue 'Share the flow definition across training and prediction' in theislab/sckitflow
+2026-12-23 05:25:49 | 🔀 selmanozleyen opened PR in theislab/sckitflow
+2026-12-23 05:25:47 | 🔀 selmanozleyen opened PR in theislab/sckitflow
+2026-12-23 02:44:07 | 🔀 selmanozleyen closed PR in theislab/sckitflow
+2026-12-23 02:11:13 | ⭐️ matt-ye starred bowang-lab/MedSAM
+2026-12-23 01:41:59 | 🚀 alexw16 pushed to Genentech/PhenoCompass
+    - [097485d] (expanded) Relicense code under Genentech Non-Commercial Software License v1.0
+2026-12-23 01:12:34 | 🚀 sebastianbirk pushed to Lotfollahi-lab/terra-reproducibility
+    - [5c1a36c] (expanded) test_subsample_train_split.py: L10's recorded mismatch must name the N_parent (rv-mut-9)
+2026-12-23 01:12:21 | 🚀 maksymiuks pushed to Genentech/checked
+    - [f5c3de3] (expanded) Add logs to debug Windows
+2026-12-23 00:19:37 | 🔀 maksymiuks opened PR in Genentech/checked
+2026-12-22 23:46:14 | ⭐️ KianoKiano starred bowang-lab/EchoJEPA
+2026-12-22 23:39:49 | 🚀 DabinJeong pushed to Lotfollahi-lab/SIGMMA_reproducibility
+    - [4382a27] (expanded) Merge pull request #3 from Lotfollahi-lab/repro/2026-12-22-fig2
+2026-12-22 23:39:48 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA_reproducibility
+2026-12-22 23:39:36 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA_reproducibility
+2026-12-22 23:29:47 | 🐛 maksymiuks opened issue in Genentech/checked: 'Replace remotes with some more modern solution'
+2026-12-22 22:34:29 | ⭐️ ReasonBean starred Lotfollahi-lab/MUSS_neurips26
+2026-12-22 20:38:44 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-22 20:38:31 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-22 20:37:44 | 🆕 DabinJeong created branch 'docs/readme-hf-link' at Lotfollahi-lab/SIGMMA
+2026-12-22 20:20:37 | 🚀 DabinJeong pushed to Lotfollahi-lab/SIGMMA
+    - [9137693] (expanded) Merge pull request #78 from Lotfollahi-lab/docs/readme-citation
+2026-12-22 20:20:34 | 🔀 DabinJeong merged PR in Lotfollahi-lab/SIGMMA
+2026-12-22 20:20:23 | 🔀 DabinJeong opened PR in Lotfollahi-lab/SIGMMA
+2026-12-22 20:18:25 | 🆕 DabinJeong created branch 'docs/readme-citation' at Lotfollahi-lab/SIGMMA
+2026-12-22 19:23:49 | 🚀 selmanozleyen pushed to theislab/sckitflow
+    - [633a484] (expanded) Default Gaussian bridge terminal standard deviation to 0.01
+2026-12-22 13:37:27 | ⭐️ Zhuz0123 starred bowang-lab/MedSAM2
+2026-12-22 12:33:48 | ⭐️ matt-ye starred bowang-lab/MedSAM2
+2026-12-22 10:58:59 | 🚀 sebastianbirk pushed to Lotfollahi-lab/terra-reproducibility
+    - [5a11fa5] (expanded) cluster split: final-check follow-ups
+2026-12-22 05:19:58 | 🔹 joshua-gould performed DeleteEvent on Genentech/scallops
+2026-12-22 00:21:29 | ⭐️ Yao-Liwen starred Lotfollahi-lab/MUSS_neurips26
