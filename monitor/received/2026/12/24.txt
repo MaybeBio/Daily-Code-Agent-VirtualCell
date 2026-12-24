@@ -1,0 +1,204 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-24 09:00:11 | 🍴 marcelsochora8-hub forked alibaba/open-code-review
+2026-12-24 08:58:19 | ⭐️ zacksabdul3212-eng starred alibaba/zvec
+2026-12-24 08:57:13 | ⭐️ ywwovo starred alibaba/MNN
+2026-12-24 08:57:02 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 08:56:08 | ⭐️ dj6s69f4rf-prog starred alibaba/open-code-review
+2026-12-24 08:55:56 | 🔹 github-actions performed PullRequestReviewEvent on alibaba/open-code-review
+2026-12-24 08:55:51 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-24 08:55:51 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-24 08:55:51 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-24 08:55:51 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-24 08:54:45 | 🔹 github-actions performed PullRequestReviewEvent on alibaba/open-code-review
+2026-12-24 08:54:42 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-24 08:54:42 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-24 08:54:21 | 💬 anshpratapsinghtomar02 created issue 'fix(npm): compare SemVer prerelease identifiers in semverGt' in alibaba/open-code-review
+2026-12-24 08:53:44 | 💬 anshpratapsinghtomar02 created issue 'fix(pages): clamp search selection index when results are empty' in alibaba/open-code-review
+2026-12-24 08:52:21 | ⭐️ error523 starred alibaba/open-code-review
+2026-12-24 08:49:32 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-24 08:49:32 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-24 08:47:11 | ⭐️ shaapan starred alibaba/open-code-review
+2026-12-24 08:47:07 | 🍴 maykonlincolnusa forked alibaba/open-code-review
+2026-12-24 08:46:23 | ⭐️ wxt199101199-crypto starred alibaba/open-code-review
+2026-12-24 08:46:15 | ⭐️ maykonlincolnusa starred alibaba/open-code-review
+2026-12-24 08:44:15 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 08:43:59 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-24 08:43:59 | 🔹 claude performed GollumEvent on meryl-beep/wapa-box
+2026-12-24 08:43:34 | ⭐️ MEDBOUAYOUNE starred alibaba/open-code-review
+2026-12-24 08:43:16 | 🔹 github-actions performed PullRequestReviewEvent on alibaba/open-code-review
+2026-12-24 08:43:13 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-24 08:43:13 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-24 08:43:12 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-24 08:43:11 | 💬 github-actions created issue 'fix(pages): clamp search selection index when results are empty' in alibaba/open-code-review
+2026-12-24 08:42:12 | 💬 CLAassistant created issue 'fix(pages): clamp search selection index when results are empty' in alibaba/open-code-review
+2026-12-24 08:42:06 | 🔀 anshpratapsinghtomar02 opened PR in alibaba/open-code-review
+2026-12-24 08:40:45 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 08:40:30 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-24 08:40:13 | ⭐️ Botshel05 starred alibaba/open-code-review
+2026-12-24 08:39:52 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 08:39:38 | ⭐️ MOZGIII starred alibaba/open-code-review
+2026-12-24 08:37:31 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 08:36:02 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 08:35:56 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 08:13:26 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 08:11:58 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 08:11:30 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-24 08:11:30 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-24 08:10:35 | 💬 sokrypton created issue 'af3: fix 8-bit biasT (swapBias + off-grid), CONF_LAST_BLOCK guard, sideSum abs-max, and PV8T kLow' in sokrypton/colabfold-cuda
+2026-12-24 08:07:21 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 08:05:41 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 08:02:05 | ⭐️ lucidrains starred Roboparty/INTACT-Zero
+2026-12-24 08:00:16 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 07:58:51 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 07:54:38 | 🔀 nsheff opened PR in databio/bedboss
+2026-12-24 07:53:35 | 🔀 nsheff opened PR in databio/bedhost
+2026-12-24 07:50:51 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 2)' in sokrypton/colabfold-agents
+2026-12-24 07:45:44 | 🔹 claude performed GollumEvent on dadatuputi/bitwarden_gcloud
+2026-12-24 07:45:44 | 🔹 claude performed GollumEvent on dadatuputi/bitwarden_gcloud
+2026-12-24 07:44:47 | 🔀 riyacore404 opened PR in stjude-rust-labs/sprocket
+2026-12-24 07:44:37 | 💬 codecov created issue 'chore(deps): bump the pre-commit group with 4 updates' in scverse/anndata
+2026-12-24 07:44:29 | 💬 read-the-docs-community created issue 'chore(deps): bump the pre-commit group with 4 updates' in scverse/anndata
+2026-12-24 07:43:19 | 🔀 dependabot labeled PR in scverse/anndata
+2026-12-24 07:43:19 | 🔀 dependabot opened PR in scverse/anndata
+2026-12-24 07:15:36 | 🔀 HypForge opened PR in hyparam/hypaware
+2026-12-24 06:50:18 | 🐛 HypForge closed issue in hyparam/hypaware: 'Warn before `hyp privacy ignore` writes `~/.hypignore`'
+2026-12-24 06:50:16 | 🔀 HypForge merged PR in hyparam/hypaware
+2026-12-24 06:45:12 | 💬 HypForge created issue 'Fix #3252: ask before hyp privacy ignore writes ~/.hypignore' in hyparam/hypaware
+2026-12-24 06:25:46 | 🔀 nsheff opened PR in pepkit/peprs
+2026-12-24 06:25:40 | 🔀 nsheff opened PR in pepkit/looper
+2026-12-24 06:25:34 | 🔀 nsheff opened PR in databio/yacman
+2026-12-24 06:25:21 | 🔀 nsheff opened PR in pepkit/pepspec
+2026-12-24 06:25:10 | 🔀 nsheff opened PR in pepkit/geofetch
+2026-12-24 06:25:02 | 🔀 nsheff opened PR in databio/pypiper
+2026-12-24 06:24:58 | 🔀 nsheff opened PR in pepkit/pephub
+2026-12-24 06:01:51 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-24 06:01:51 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-24 05:59:33 | 🍴 dylanpulver forked scverse/pertpy
+2026-12-24 05:50:03 | 🔀 dependabot merged PR in scverse/scvi-tools-site
+2026-12-24 05:29:12 | 🚀 mjsteinbaugh pushed to acidgenomics/dotfiles
+    - [f715ec5] (expanded) Protect against AI authored commits
+2026-12-24 05:28:14 | 🚀 nsheff pushed to databio/bedboss
+    - [65a9081] (expanded) Derive genome names from submission and species
+2026-12-24 05:23:42 | 🔹 nsheff performed DeleteEvent on pepkit/pephub
+2026-12-24 05:21:17 | 🚀 rob-p pushed to COMBINE-lab/rshash-rs
+    - [b8623bc] (expanded) Align loops to cache lines
+2026-12-24 04:48:26 | ⭐️ ASAHanna starred Lotfollahi-lab/SIGMMA
+2026-12-24 04:48:26 | ⭐️ ASAHanna starred Lotfollahi-lab/SIGMMA
+2026-12-24 04:48:26 | ⭐️ ASAHanna starred Lotfollahi-lab/SIGMMA
+2026-12-24 04:38:11 | 🚀 torvalds pushed to torvalds/linux
+    - [86d355d] (expanded) Merge tag 'nfs-for-7.5-1' of git://git.linux-nfs.org/projects/trondmy/linux-nfs
+2026-12-24 04:24:25 | 🔹 claude performed GollumEvent on vzwingma/NestorIA
+2026-12-24 04:24:25 | 🔹 claude performed GollumEvent on vzwingma/NestorIA
+2026-12-24 04:15:40 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-24 04:15:40 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-24 04:09:56 | 🔹 claude performed GollumEvent on vzwingma/NestorIA
+2026-12-24 04:09:56 | 🔹 claude performed GollumEvent on vzwingma/NestorIA
+2026-12-24 04:06:43 | 🚀 nsheff pushed to databio/onga
+    - [36491ec] (expanded) Read curation-workbench with the GitHub App
+2026-12-24 03:37:49 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-24 03:37:49 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-24 03:37:00 | 🚀 torvalds pushed to torvalds/linux
+    - [be3ef4e] (expanded) Merge tag 'integrity-v7.5' of git://git.kernel.org/pub/scm/linux/kernel/git/zohar/linux-integrity
+2026-12-24 03:08:18 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-12-24 03:08:18 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-12-24 02:58:42 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-12-24 02:58:42 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-12-24 02:53:51 | 🍴 dylanpulver forked scverse/spatialdata
+2026-12-24 02:49:47 | ⭐️ zhdsheldon starred scverse/squidpy
+2026-12-24 02:31:05 | 🔀 dependabot labeled PR in scverse/scvi-tools-site
+2026-12-24 02:31:05 | 🔀 dependabot labeled PR in scverse/scvi-tools-site
+2026-12-24 02:31:05 | 🔀 dependabot opened PR in scverse/scvi-tools-site
+2026-12-24 02:29:21 | 🔀 dependabot merged PR in scverse/scvi-tools-site
+2026-12-24 02:04:15 | 💬 Tomatokeftes created issue 'feat: Add lazy table loading via anndata.experimental.read_lazy' in scverse/spatialdata
+2026-12-24 01:53:39 | 🍴 hpages forked scverse/anndataR
+2026-12-24 01:45:25 | 💬 dronenj01-art created issue 'sc.tl.leiden(flavor="igraph") gives different clusters on Windows and Linux for the same random_state' in scverse/scanpy
+2026-12-24 01:35:11 | 💬 read-the-docs-community created issue 'fix(tl): var_by_distance with coordinate anchors and no or both annotation keys' in scverse/squidpy
+2026-12-24 01:31:45 | 🔀 Egbertjing opened PR in scverse/squidpy
+2026-12-24 00:40:19 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2026-12-24 00:17:28 | ⭐️ MahanVeisi8 starred Lotfollahi-lab/SIGMMA
+2026-12-24 00:17:28 | ⭐️ MahanVeisi8 starred Lotfollahi-lab/SIGMMA
+2026-12-24 00:10:00 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-24 00:06:56 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-23 23:45:55 | 🔹 Mic92 performed PullRequestReviewCommentEvent on tincr/tincr
+2026-12-23 22:55:57 | ⭐️ MauriAndresMU1313 starred Lotfollahi-lab/SIGMMA
+2026-12-23 22:55:57 | ⭐️ MauriAndresMU1313 starred Lotfollahi-lab/SIGMMA
+2026-12-23 22:53:40 | 🔀 mariemoullet merged PR in ventolab/Human-Uterine-Spatial-Cell-Atlas
+2026-12-23 22:36:05 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-12-23 22:35:49 | 🔹 claude performed GollumEvent on sparkycz1/honeypot-shelf
+2026-12-23 21:54:11 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-12-23 21:24:26 | 🔹 claude performed GollumEvent on sparkycz1/honeypot-shelf
+2026-12-23 21:23:40 | 🔹 claude performed GollumEvent on vzwingma/NestorIA
+2026-12-23 21:12:52 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-12-23 19:26:30 | 🔹 claude performed GollumEvent on sparkycz1/honeypot-shelf
+2026-12-23 19:26:22 | ⭐️ yuex-ai starred Lotfollahi-lab/nichecompass
+2026-12-23 19:26:22 | ⭐️ yuex-ai starred Lotfollahi-lab/nichecompass
+2026-12-23 18:42:53 | 🔹 claude performed GollumEvent on sparkycz1/honeypot-shelf
+2026-12-23 17:01:16 | 🚀 sebastianbirk pushed to Lotfollahi-lab/terra-reproducibility
+    - [28f3db8] (expanded) analysis/checks/nccl_pair_test.py: two-host NCCL check for multi-node training on tiger
+2026-12-23 16:31:13 | 💬 EperLuo created issue '[TASK: Biology] Ovarian spatial deconvolution and joint CD4/CD8 niche mapping' in harbor-framework/terminal-bench-science
+2026-12-23 16:28:07 | 🚀 Mic92 pushed to tincr/tincr
+    - [7ddbc53] (expanded) tincd: let the first device resume an interrupted join
+2026-12-23 16:28:06 | 🚀 Mic92 pushed to tincr/tincr
+    - [81c11f6] (expanded) join: go on with an interrupted join
+2026-12-23 16:28:05 | 🚀 Mic92 pushed to tincr/tincr
+    - [fe993c1] (expanded) invite: show a phone link only if the phone can use it
+2026-12-23 16:23:55 | 🚀 Mic92 pushed to tincr/tincr
+    - [27b3eaf] (expanded) android: do not let other apps turn on the VPN
+2026-12-23 16:23:53 | 🚀 Mic92 pushed to tincr/tincr
+    - [ceeb390] (expanded) tincd: write an invited node's host file atomically
+2026-12-23 15:58:31 | ⭐️ EperLuo starred LiixTT/BeyondDRC
+2026-12-23 15:52:18 | 🔹 Zethson performed DeleteEvent on scverse/pertpy
+2026-12-23 15:51:59 | 🚀 Zethson pushed to scverse/pertpy
+    - [4e7bf15] (expanded) Bump the actions-deps group with 2 updates (#1261)
+2026-12-23 15:39:29 | 💬 EperLuo created issue '[TASK: Biology] Predict hematopoietic descendant compositions from RNA snapshots' in harbor-framework/terminal-bench-science
+2026-12-23 15:39:01 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [a874c7c] (expanded) Add public calibration and strengthen report verification
+2026-12-23 15:29:27 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [7a9d384] (expanded) --serve: a job that cannot be read, removed or logged is an error by name
+2026-12-23 14:40:33 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-23 14:04:42 | 🚀 sokrypton pushed to sokrypton/localfold
+    - [b85a234] (expanded) pin cuda d872f8d and js 9ac0823: RoseTTAFold3 units as atomworks 3.0.4, Boltz-2 template alignment as stock, BioEmu2 crop gaps
+2026-12-23 13:47:28 | 🆕 sokrypton created branch 'pin-1223' at sokrypton/colabfold-cuda
+2026-12-23 13:42:35 | 🚀 sokrypton pushed to sokrypton/colabfold-jax
+    - [1448f76] (expanded) RoseTTAFold3: keep a component's stereocentres when RDKit cannot read it (#67)
+2026-12-23 12:11:33 | 🚀 lucidrains pushed to lucidrains/SRT-H
+    - [9b912d6] (expanded) continue to have fun with Neon with the suture sim, focusing on knots. have ppo learn a single overhand throw
+2026-12-23 12:02:34 | 🔹 sokrypton performed DeleteEvent on sokrypton/colabfold-cpp
+2026-12-23 12:01:54 | 🚀 sokrypton pushed to sokrypton/colabfold-cpp
+    - [c7b26f8] (expanded) One strict parser for --seed, --seeds and --samples (run_flags.h) (#70)
+2026-12-23 11:45:15 | 🚀 nsheff pushed to databio/gtars
+    - [17c4760] (expanded) Count uniwig positions that are out of order
+2026-12-23 11:29:19 | 🚀 rob-p pushed to COMBINE-lab/isobath-paper-scripts
+    - [29499cc] (expanded) Update scripts repo for isobath v0.2.0 (suite1-5 runners, preset-aware intervals eval, README)
+2026-12-23 11:25:44 | 🚀 nsheff pushed to pepkit/pepdbagent
+    - [c2f6c1d] (expanded) Merge pull request #165 from pepkit/dev
+2026-12-23 11:23:40 | 🚀 nsheff pushed to databio/bedbase-loader
+    - [fc6dbb0] (expanded) Fix accbase queue job with peppy 0.50
+2026-12-23 11:21:38 | 🚀 nsheff pushed to pepkit/pepdbagent
+    - [50b86df] (expanded) Set 0.13.1 release date
+2026-12-23 11:15:23 | 🚀 nsheff pushed to databio/bedboss
+    - [4f35696] (expanded) Fix slow file listing in fill-stats
+2026-12-23 09:50:15 | 🔹 claude performed GollumEvent on robinbye/neuroengineering-simulations
+2026-12-23 09:46:06 | 🔹 claude performed GollumEvent on robinbye/neuroengineering-simulations
+2026-12-23 07:44:49 | 🆕 nsheff created branch 'stats-docs' at databio/bedbase
+2026-12-23 07:35:23 | 🚀 nsheff pushed to databio/bedboss
+    - [1dd0f3b] (expanded) Merge pull request #180 from databio/fill-stats-genomes
+2026-12-23 07:33:43 | ⭐️ alba-pintado starred macs3-project/MACS
+2026-12-23 07:08:03 | 🚀 nsheff pushed to databio/bbconf
+    - [c267adc] (expanded) Merge pull request #138 from databio/dev
+2026-12-23 06:38:59 | 🐛 Zethson closed issue in scverse/ecosystem-packages: 'Move in scanpy’s externals'
+2026-12-23 06:38:47 | 🐛 Zethson closed issue in scverse/ecosystem-packages: 'Move template specific features to template repo or somewhere else?'
+2026-12-23 06:37:02 | 🚀 Zethson pushed to scverse/ecosystem-packages
+    - [a349166] (expanded) Update pytximport test command for the scverse template (#494)
+2026-12-23 06:03:14 | 🚀 nsheff pushed to databio/bbconf
+    - [958c65a] (expanded) Merge pull request #137 from databio/dev
+2026-12-23 05:19:55 | 🔹 j-andrews7 performed DeleteEvent on j-andrews7/VizModules
+2026-12-23 05:17:45 | ⭐️ MarwaneBourdim starred panostheo98/3MSBM
+2026-12-23 04:51:06 | 🚀 torvalds pushed to torvalds/linux
+    - [204d9a6] (expanded) Merge tag 'liveupdate-v7.5-rc1' of git://git.kernel.org/pub/scm/linux/kernel/git/liveupdate/linux
+2026-12-23 01:50:55 | 💬 Zethson created issue 'pertpy v1.6.0' in conda-forge/pertpy-feedstock
+2026-12-23 01:45:17 | 🚀 Zethson pushed to regro-cf-autotick-bot/pertpy-feedstock
+    - [a432061] (expanded) Sync run requirements with pertpy 1.6.0
+2026-12-23 01:09:17 | 🚀 torvalds pushed to torvalds/linux
+    - [72b3a0e] (expanded) Merge tag 'v7.5-p1' of git://git.kernel.org/pub/scm/linux/kernel/git/herbert/crypto-2.6

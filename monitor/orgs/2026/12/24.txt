@@ -1,0 +1,93 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-24 06:06:41 | 🚀 inecik pushed to theislab/cellucid-r
+    - [252abb8] (expanded) R package 0.9.9: the web app's new computations, sessions and refusals with codes
+2026-12-24 04:48:26 | ⭐️ ASAHanna starred Lotfollahi-lab/SIGMMA
+2026-12-24 03:24:38 | 💬 review-notebook-app created issue 'Rebuild probability paths as affine paths' in theislab/sckitflow
+2026-12-24 01:27:00 | 🔀 M-Colley opened PR in Genentech/rdborrow
+2026-12-24 01:26:54 | 🍴 M-Colley forked Genentech/rdborrow
+2026-12-24 01:04:48 | ⭐️ LikeAPhoenix starred Genentech/SpatialAgent
+2026-12-24 00:17:28 | ⭐️ MahanVeisi8 starred Lotfollahi-lab/SIGMMA
+2026-12-23 23:57:19 | 🔀 FrancescaDr merged PR in theislab/InterScale_reproducibility
+2026-12-23 23:57:07 | 💬 review-notebook-app created issue 'Revisions: 21.12.2026' in theislab/InterScale_reproducibility
+2026-12-23 23:56:59 | 🔀 FrancescaDr opened PR in theislab/InterScale_reproducibility
+2026-12-23 23:56:50 | 🔀 timtreis merged PR in theislab/spatialdata-db-client
+2026-12-23 23:51:20 | 💬 codecov created issue 'tests: network tests read a current store on the AWS bucket' in theislab/spatialdata-db-client
+2026-12-23 23:46:02 | 🔀 timtreis opened PR in theislab/spatialdata-db-client
+2026-12-23 23:26:24 | 🔀 jameswfoote opened PR in theislab/scib
+2026-12-23 23:23:31 | 🍴 jameswfoote forked theislab/scib
+2026-12-23 23:23:25 | 🔀 pre-commit-ci merged PR in theislab/interscale
+2026-12-23 23:21:50 | 💬 FrancescaDr created issue ' pre-commit autoupdate' in theislab/interscale
+2026-12-23 23:05:13 | 💬 read-the-docs-community created issue ' pre-commit autoupdate' in theislab/interscale
+2026-12-23 22:55:57 | ⭐️ MauriAndresMU1313 starred Lotfollahi-lab/SIGMMA
+2026-12-23 22:55:07 | 🔀 FrancescaDr merged PR in theislab/interscale
+2026-12-23 22:13:58 | 💬 maksymiuks created issue 'Improve user interface for subsetting of package checks' in Genentech/checked
+2026-12-23 22:13:42 | 💬 maksymiuks created issue 'Add graph tests' in Genentech/checked
+2026-12-23 22:13:42 | 🐛 maksymiuks closed issue in Genentech/checked: 'Add graph tests'
+2026-12-23 22:13:36 | 🐛 maksymiuks closed issue in Genentech/checked: '0.5.0 support issue'
+2026-12-23 22:13:31 | 💬 maksymiuks created issue 'Filter the packages that revdep checks are performed' in Genentech/checked
+2026-12-23 22:13:31 | 🐛 maksymiuks closed issue in Genentech/checked: 'Filter the packages that revdep checks are performed'
+2026-12-23 22:13:25 | 🐛 maksymiuks closed issue in Genentech/checked: 'Improve checked performance'
+2026-12-23 22:13:22 | 💬 maksymiuks created issue 'Improve checked performance' in Genentech/checked
+2026-12-23 21:34:23 | 🔀 maksymiuks merged PR in Genentech/checked
+2026-12-23 20:58:10 | ⭐️ sputhenofficial starred bowang-lab/BioReason-Pro
+2026-12-23 19:26:22 | ⭐️ yuex-ai starred Lotfollahi-lab/nichecompass
+2026-12-23 19:04:44 | 🔀 M-Colley opened PR in Genentech/covtracer
+2026-12-23 19:04:37 | 🍴 M-Colley forked Genentech/covtracer
+2026-12-23 18:49:49 | ⭐️ zeinab-sheikhi starred Genentech/gReLU
+2026-12-23 17:29:27 | 🚀 selmanozleyen pushed to theislab/sckitflow
+    - [6a35218] (expanded) Rename schedules to interpolants
+2026-12-23 17:05:52 | ⭐️ roriloty starred bowang-lab/MedSAM
+2026-12-23 17:01:16 | 🚀 sebastianbirk pushed to Lotfollahi-lab/terra-reproducibility
+    - [28f3db8] (expanded) analysis/checks/nccl_pair_test.py: two-host NCCL check for multi-node training on tiger
+2026-12-23 14:54:51 | ⭐️ yuminsuh starred Genentech/BRAID
+2026-12-23 14:54:26 | 🆕 dependabot created branch 'dependabot/pre_commit/pre-commit-fed759e9bd' at theislab/modelbinder
+2026-12-23 14:45:26 | 🚀 sebastianbirk pushed to Lotfollahi-lab/terra-reproducibility
+    - [52fdb45] (expanded) Metatoken integration: R2 registration (status calibrated; calibration 19f59d3f, 3 seeds; both primaries not testable)
+2026-12-23 14:20:23 | 🚀 inecik pushed to theislab/cellucid-r
+    - [79b18b3] (expanded) A name as R code is written from its code points, and the MCP tests read all that an ended server wrote
+2026-12-23 12:37:46 | 🚀 inecik pushed to theislab/cellucid-datasets
+    - [6183f38] (expanded) Cellucid sample datasets: Cellucid-ready AnnData Zarr stores, the 10k PBMC counts, their catalog, session presets and build scripts
+2026-12-23 12:37:03 | 🚀 inecik pushed to theislab/cellucid-demo-custom-datasets
+    - [cebdb8c] (expanded) Worked example: publishing your own datasets on GitHub for Cellucid, with the generator that rebuilds them
+2026-12-23 11:00:55 | ⭐️ wangmingcheng starred Genentech/gmap-gsnap
+2026-12-23 09:38:39 | 🆕 timtreis created branch 'fix/drift-message' at theislab/spatialdata-db-client
+2026-12-23 08:53:55 | 🚀 timtreis pushed to theislab/spatialdata-db-client
+    - [6b4cbd5] (expanded) Merge pull request #112 from theislab/fix/audit-e
+2026-12-23 07:56:34 | 🆕 timtreis created branch 'fix/audit-e' at theislab/spatialdata-db-client
+2026-12-23 07:45:51 | 🚀 selmanozleyen pushed to theislab/sckitflow
+    - [d2b81ca] (expanded) Add Gaussian bridge schedule
+2026-12-23 07:45:49 | 🚀 selmanozleyen pushed to theislab/sckitflow
+    - [260eb4c] (expanded) Check field in methods
+2026-12-23 07:36:20 | 🚀 selmanozleyen pushed to theislab/sckitflow
+    - [75806a6] (expanded) Add Gaussian bridge schedule
+2026-12-23 07:06:58 | 🚀 selmanozleyen pushed to theislab/sckitflow
+    - [b04c74e] (expanded) Check samplers in additive paths
+2026-12-23 06:42:49 | 🚀 selmanozleyen pushed to theislab/sckitflow
+    - [16869eb] (expanded) Tighten path tests
+2026-12-23 06:33:06 | 🚀 selmanozleyen pushed to theislab/sckitflow
+    - [8adba8e] (expanded) Tighten path tests
+2026-12-23 05:57:13 | 🚀 selmanozleyen pushed to theislab/sckitflow
+    - [a0b8e29] (expanded) Count standalone draws per group (#273)
+2026-12-23 03:45:41 | 🚀 Adibvafa pushed to bowang-lab/BioReason-Pro
+    - [073d980] (expanded) Update README.md
+2026-12-23 03:42:47 | 🔹 alexw16 performed DeleteEvent on Genentech/PhenoCompass
+2026-12-23 02:59:11 | 🚀 alexw16 pushed to Genentech/PhenoCompass
+    - [cd3bfbb] (expanded) Simplify README license section to match Genentech convention
+2026-12-23 02:45:56 | 🚀 maksymiuks pushed to Genentech/checked
+    - [ce83aa6] (expanded) Fix Windows
+2026-12-23 02:18:59 | 🚀 selmanozleyen pushed to theislab/sckitflow
+    - [a0ebf89] (expanded) Apply review fixes
+2026-12-23 02:13:24 | 🚀 maksymiuks pushed to Genentech/checked
+    - [b3cd053] (expanded) Debug Windows
+2026-12-23 02:11:13 | ⭐️ matt-ye starred bowang-lab/MedSAM
+2026-12-23 01:43:53 | 🚀 maksymiuks pushed to Genentech/checked
+    - [f69f48b] (expanded) Update gitignore
+2026-12-23 01:41:59 | 🚀 alexw16 pushed to Genentech/PhenoCompass
+    - [097485d] (expanded) Relicense code under Genentech Non-Commercial Software License v1.0
+2026-12-23 01:36:59 | 🆕 alexw16 created branch 'license/genentech-noncommercial' at Genentech/PhenoCompass
+2026-12-23 01:27:57 | 🚀 maksymiuks pushed to Genentech/checked
+    - [2d658cb] (expanded) Fix libs isolation
+2026-12-23 01:12:21 | 🚀 maksymiuks pushed to Genentech/checked
+    - [f5c3de3] (expanded) Add logs to debug Windows
+2026-12-23 00:19:37 | 🔀 maksymiuks opened PR in Genentech/checked
