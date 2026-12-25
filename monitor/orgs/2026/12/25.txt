@@ -1,0 +1,29 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-25 08:16:54 | 🔀 chenyangsu merged PR in theislab/hidata
+2026-12-25 07:43:16 | 💬 VroomNASCAR created issue 'Request: Generated label_def.csv for mimic_iv_ecg_finetuned.pt inference' in bowang-lab/ecg-fm
+2026-12-25 07:43:14 | 🔀 VroomNASCAR opened PR in bowang-lab/ecg-fm
+2026-12-25 07:43:01 | 🍴 VroomNASCAR forked bowang-lab/ecg-fm
+2026-12-25 06:52:04 | ⭐️ Banana-llama8686 starred bowang-lab/BIONIC
+2026-12-25 04:35:39 | 🚀 inecik pushed to theislab/idtrack-web
+    - [3cba782] (expanded) Wrap a comment of the page's policy
+2026-12-25 04:34:26 | ⭐️ inoue0426 starred Genentech/CREST
+2026-12-25 02:18:56 | 🆕 inecik created branch 'main' at theislab/cellucid-plugin
+2026-12-25 00:22:08 | ⭐️ xiaojinlan starred bowang-lab/BLEEP
+2026-12-24 19:57:06 | ⭐️ moqixiaojun starred bowang-lab/MedSAM
+2026-12-24 18:29:17 | ⭐️ tmcb764465-ops starred bowang-lab/dsh-medomni
+2026-12-24 18:27:33 | ⭐️ xianu1hue starred bowang-lab/dsh-medomni
+2026-12-24 17:18:13 | 🚀 inecik pushed to theislab/cellucid
+    - [3100c25] (expanded) Web app 0.9.9: a whole analysis in the browser, with its history
+2026-12-24 17:16:40 | 🚀 inecik pushed to theislab/cellucid-python
+    - [d4b648c] (expanded) Python package 0.9.9: headless use, agents, and the documentation of 0.9.9
+2026-12-24 15:03:19 | 🍴 minyang-chen forked bowang-lab/MedSAM2
+2026-12-24 14:36:45 | 🔹 inecik performed DeleteEvent on theislab/idtrack-web
+2026-12-24 13:39:13 | ⭐️ ashwaqqasem starred bowang-lab/MedRAX
+2026-12-24 03:15:04 | 🆕 inecik created branch 'upload-tmp' at theislab/cellucid-datasets
+2026-12-24 01:44:57 | 🚀 inecik pushed to theislab/cellucid-datasets
+    - [6f64a15] (expanded) Cellucid sample datasets: Cellucid-ready AnnData Zarr stores, the 10k PBMC counts, their catalog, session presets and build scripts
+2026-12-24 01:24:38 | 🚀 selmanozleyen pushed to theislab/sckitflow
+    - [0b896aa] (expanded) Add Gaussian bridge path
+2026-12-24 00:54:28 | 🚀 inecik pushed to theislab/idtrack-web
+    - [d687f60] (expanded) Count refusals on a still clock and stop searches at a counted line, so no test depends on the machine's speed

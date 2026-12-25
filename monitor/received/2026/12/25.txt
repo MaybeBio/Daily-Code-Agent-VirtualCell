@@ -1,0 +1,163 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-25 08:57:47 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-25 08:57:30 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-25 08:57:30 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-25 08:57:30 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-25 08:57:30 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-25 08:57:30 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-25 08:57:30 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-25 08:57:28 | ⭐️ Li50-pixel starred alibaba/open-code-review
+2026-12-25 08:56:23 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-25 08:54:31 | 🔀 nsheff opened PR in databio/bedhost
+2026-12-25 08:54:29 | ⭐️ LouisKeima starred alibaba/open-code-review
+2026-12-25 08:54:28 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-25 08:49:14 | ⭐️ 1992599144 starred alibaba/open-code-review
+2026-12-25 08:48:01 | ⭐️ Tree005 starred alibaba/open-code-review
+2026-12-25 08:47:25 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-25 08:46:51 | 🔀 Steven-267 merged PR in alibaba/hooks
+2026-12-25 08:46:49 | 🔹 crazylxr performed PullRequestReviewEvent on alibaba/hooks
+2026-12-25 08:46:46 | ⭐️ schwerincarl-lab starred alibaba/open-code-review
+2026-12-25 08:46:38 | 💬 lucidrains created issue 'fix generated tokens around the eos token in XLAutoregressiveWrapper and FullBandwidth' in lucidrains/x-transformers
+2026-12-25 08:46:07 | ⭐️ RedPill47 starred alibaba/open-code-review
+2026-12-25 08:44:02 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-25 08:43:55 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-25 08:43:55 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-25 08:43:33 | 💬 pkg-pr-new created issue 'fix(useDrag): refresh drag previews when options change' in alibaba/hooks
+2026-12-25 08:43:03 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-25 08:42:53 | ⭐️ x403276706-eng starred alibaba/open-code-review
+2026-12-25 08:42:19 | 🐛 crazylxr closed issue in alibaba/hooks: 'useRequest: pending retry survives dynamically disabling retryCount'
+2026-12-25 08:42:17 | 🔀 Twiink merged PR in alibaba/hooks
+2026-12-25 08:42:17 | ⭐️ lafriks starred alibaba/open-code-review
+2026-12-25 08:42:15 | 🔹 crazylxr performed PullRequestReviewEvent on alibaba/hooks
+2026-12-25 08:42:11 | 🔀 Aminark merged PR in alibaba/hooks
+2026-12-25 08:42:08 | 🔹 crazylxr performed PullRequestReviewEvent on alibaba/hooks
+2026-12-25 08:42:06 | 🐛 crazylxr closed issue in alibaba/hooks: ' defaultCurrent parameter not working as expected'
+2026-12-25 08:42:04 | 🔀 Aminark merged PR in alibaba/hooks
+2026-12-25 08:42:02 | 🔹 crazylxr performed PullRequestReviewEvent on alibaba/hooks
+2026-12-25 08:40:18 | ⭐️ pargoo365-sudo starred alibaba/open-code-review
+2026-12-25 08:38:15 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-25 08:30:15 | ⭐️ vijayumathsit84-prog starred alibaba/open-code-review
+2026-12-25 08:23:02 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-25 08:18:57 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-25 08:18:37 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-25 08:18:37 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-25 08:12:48 | ⭐️ drabdol24-cyber starred alibaba/open-code-review
+2026-12-25 08:11:37 | 💬 chenruoyu0319 created issue '[ISSUE #16181] Preserve configuration clone errors in the Console' in alibaba/nacos
+2026-12-25 08:10:27 | ⭐️ Eliesmbr starred alibaba/open-code-review
+2026-12-25 08:08:40 | 🍴 dejayzero forked alibaba/open-code-review
+2026-12-25 08:07:56 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-25 08:07:27 | ⭐️ Iam-Manishkumar starred alibaba/open-code-review
+2026-12-25 08:07:11 | 🔀 chenruoyu0319 opened PR in alibaba/nacos
+2026-12-25 08:05:34 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-25 08:01:56 | ⭐️ dejayzero starred alibaba/open-code-review
+2026-12-25 08:01:21 | 🏷️  nsheff published release v0.16.0 in databio/bedboss
+2026-12-25 08:01:14 | 🔀 nsheff merged PR in databio/bedboss
+2026-12-25 07:59:38 | 🔀 nsheff opened PR in databio/bedboss
+2026-12-25 07:58:30 | ⭐️ govindshelke-u1 starred alibaba/open-code-review
+2026-12-25 07:57:44 | ⭐️ Florauvergne starred alibaba/nacos
+2026-12-25 07:55:49 | 🏷️  nsheff published release v0.20.0 in databio/bbconf
+2026-12-25 07:55:43 | 🔀 nsheff merged PR in databio/bbconf
+2026-12-25 07:55:09 | 💬 jackkamm created issue 'Incorrect import of recurrence RRULE:FREQ=MONTHLY;BYDAY=MO;BYSETPOS=3' in dengste/org-caldav
+2026-12-25 07:55:09 | 🐛 jackkamm closed issue in dengste/org-caldav: 'Incorrect import of recurrence RRULE:FREQ=MONTHLY;BYDAY=MO;BYSETPOS=3'
+2026-12-25 07:52:20 | 🔀 nsheff opened PR in databio/bbconf
+2026-12-25 07:42:33 | 💬 mikelove created issue 'Dispersion prior variance still differs from DESeq2 at 3 or fewer residual degrees of freedom (follow-up to #153)' in scverse/PyDESeq2
+2026-12-25 07:42:33 | 💬 mikelove created issue 'Dispersion prior variance still differs from DESeq2 at 3 or fewer residual degrees of freedom (follow-up to #153)' in scverse/PyDESeq2
+2026-12-25 07:06:06 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [2fd8610] (expanded) OB0 R10 approx2 geomean 3.12x 8-bit, 2.24x 16-bit: C254 (inherited C252, off-grid PR #236 R3Full W128 V256)
+2026-12-25 07:01:22 | 🔀 nsheff merged PR in pepkit/peprs
+2026-12-25 06:55:51 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [9bef2af] (expanded) af3: protenix1 (Protenix-v1) - cf-af3 --model=protenix1 (#239)
+2026-12-25 06:44:28 | 🔀 nsheff opened PR in pepkit/peprs
+2026-12-25 06:12:25 | 💬 codspeed created issue 'chore(deps): bump CodSpeedHQ/action from 5.8.1 to 5.8.2 in the actions-deps group' in scverse/fast-array-utils
+2026-12-25 06:07:02 | 🔀 xiaomin-D opened PR in xiaomin-D/LoomInfer
+2026-12-25 06:06:58 | 💬 codspeed created issue 'chore(deps): bump the pre-commit group with 3 updates' in scverse/fast-array-utils
+2026-12-25 06:05:02 | 💬 codecov created issue 'chore(deps): bump CodSpeedHQ/action from 5.8.1 to 5.8.2 in the actions-deps group' in scverse/fast-array-utils
+2026-12-25 06:03:45 | 🔀 github-actions unlabeled PR in scverse/fast-array-utils
+2026-12-25 06:03:45 | 💬 codecov created issue 'chore(deps): bump the pre-commit group with 3 updates' in scverse/fast-array-utils
+2026-12-25 05:59:15 | 💬 codecov created issue 'fix: select significant genes in marker_gene_overlap' in scverse/scanpy
+2026-12-25 05:54:40 | 🔀 Supposeduck30 opened PR in scverse/scanpy
+2026-12-25 05:53:24 | 🔀 dependabot labeled PR in scverse/fast-array-utils
+2026-12-25 05:53:24 | 🔀 dependabot opened PR in scverse/fast-array-utils
+2026-12-25 05:53:16 | 🔀 github-actions unlabeled PR in scverse/fast-array-utils
+2026-12-25 05:53:15 | 🔀 dependabot labeled PR in scverse/fast-array-utils
+2026-12-25 05:53:15 | 🔀 dependabot opened PR in scverse/fast-array-utils
+2026-12-25 05:43:32 | 🍴 Supposeduck30 forked scverse/scanpy
+2026-12-25 05:25:20 | 🐛 NEESK1S labeled issue in scverse/PyDESeq2: 'Dispersion prior variance still differs from DESeq2 at 3 or fewer residual degrees of freedom (follow-up to #153)'
+2026-12-25 05:25:20 | 🐛 NEESK1S opened issue in scverse/PyDESeq2: 'Dispersion prior variance still differs from DESeq2 at 3 or fewer residual degrees of freedom (follow-up to #153)'
+2026-12-25 05:11:33 | 💬 codecov created issue 'fix: keep element names unique after replacing images, labels, points, shapes or tables' in scverse/spatialdata
+2026-12-25 05:07:56 | 🔀 teja788 opened PR in scverse/spatialdata
+2026-12-25 05:07:45 | 🍴 teja788 forked scverse/spatialdata
+2026-12-25 04:52:25 | 🐛 nsheff closed issue in pepkit/peprs: 'When building from `SampleYAML`, the sample index column is not cast to `DataType::String`  '
+2026-12-25 04:52:24 | 🐛 nsheff closed issue in pepkit/peprs: 'peprs doesn't accept lists in imply section of config'
+2026-12-25 04:52:24 | 🐛 nsheff closed issue in pepkit/peprs: 'gaps in peprs'
+2026-12-25 04:52:22 | 🔀 nsheff merged PR in pepkit/peprs
+2026-12-25 04:20:53 | 🔹 claude performed GollumEvent on davcs86/printqueue
+2026-12-25 04:20:53 | 🔹 claude performed GollumEvent on davcs86/printqueue
+2026-12-25 04:16:47 | ⭐️ iza611 starred scverse/acumen
+2026-12-25 04:13:42 | 🔹 claude performed GollumEvent on davcs86/webhooks-mcp
+2026-12-25 04:13:42 | 🔹 claude performed GollumEvent on davcs86/webhooks-mcp
+2026-12-25 04:13:39 | 🔹 claude performed GollumEvent on davcs86/printqueue
+2026-12-25 04:13:39 | 🔹 claude performed GollumEvent on davcs86/printqueue
+2026-12-25 04:13:36 | 🔹 claude performed GollumEvent on davcs86/commsgun
+2026-12-25 04:13:36 | 🔹 claude performed GollumEvent on davcs86/commsgun
+2026-12-25 04:10:56 | 🍴 erima2020 forked scverse/acumen
+2026-12-25 04:10:40 | ⭐️ JoshZastrow starred scverse/acumen
+2026-12-25 03:59:52 | 💬 timtreis created issue 'ci: new release automation' in scverse/squidpy
+2026-12-25 03:36:36 | ⭐️ willmruzek starred scverse/acumen
+2026-12-25 03:28:33 | 🍴 Ujjawal0711 forked scverse/scvi-tools
+2026-12-25 01:50:37 | 🔹 ssnn-airr performed DeleteEvent on immcantation/immcantation
+2026-12-24 21:45:18 | ⭐️ harikarthik923 starred macs3-project/MACS
+2026-12-24 21:43:29 | ⭐️ fanfanju05-spec starred theislab/single-cell-best-practices
+2026-12-24 21:11:27 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-24 20:51:13 | 🔀 ssnn-airr merged PR in immcantation/immcantation
+2026-12-24 18:36:27 | 🏷️  mariemoullet published release v0.1.0 in Lotfollahi-lab/tripso_reproducibility
+2026-12-24 18:36:27 | 🏷️  mariemoullet published release v0.1.0 in Lotfollahi-lab/tripso_reproducibility
+2026-12-24 18:35:09 | 🐛 mariemoullet closed issue in Lotfollahi-lab/tripso_reproducibility: 'add code for revisions'
+2026-12-24 18:35:09 | 🐛 mariemoullet closed issue in Lotfollahi-lab/tripso_reproducibility: 'add code for revisions'
+2026-12-24 18:35:07 | 🔀 mariemoullet merged PR in Lotfollahi-lab/tripso_reproducibility
+2026-12-24 18:35:07 | 🔀 mariemoullet merged PR in Lotfollahi-lab/tripso_reproducibility
+2026-12-24 18:34:52 | 🔀 mariemoullet opened PR in Lotfollahi-lab/tripso_reproducibility
+2026-12-24 18:34:52 | 🔀 mariemoullet opened PR in Lotfollahi-lab/tripso_reproducibility
+2026-12-24 18:23:28 | 🔹 claude performed GollumEvent on daqifi/daqifi-nyquist-firmware
+2026-12-24 18:05:59 | 🆕 Mic92 created branch 'stats-fixes' at tincr/tincr
+2026-12-24 18:02:43 | 🔹 claude performed GollumEvent on Garados007/Werewolf
+2026-12-24 17:38:00 | 🔹 claude performed GollumEvent on Garados007/Werewolf
+2026-12-24 17:36:20 | 🏷️  mariemoullet published release v0.1.0 in Lotfollahi-lab/tripso
+2026-12-24 17:36:20 | 🏷️  mariemoullet published release v0.1.0 in Lotfollahi-lab/tripso
+2026-12-24 17:31:11 | 🔀 mariemoullet merged PR in Lotfollahi-lab/tripso
+2026-12-24 17:31:11 | 🔀 mariemoullet merged PR in Lotfollahi-lab/tripso
+2026-12-24 17:30:53 | 🔀 mariemoullet opened PR in Lotfollahi-lab/tripso
+2026-12-24 17:30:53 | 🔀 mariemoullet opened PR in Lotfollahi-lab/tripso
+2026-12-24 17:29:29 | 🔹 claude performed GollumEvent on Bolmir/unraid-nas-docs
+2026-12-24 17:27:57 | 🔹 claude performed GollumEvent on Bolmir/unraid-nas-docs
+2026-12-24 17:07:40 | 🔹 claude performed GollumEvent on Bolmir/unraid-nas-docs
+2026-12-24 15:12:58 | 🚀 Mic92 pushed to Kranzes/iets
+    - [199d962] (expanded) eval-jobs: add --format proto
+2026-12-24 15:12:56 | 🚀 Mic92 pushed to Kranzes/iets
+    - [2edb952] (expanded) eval-jobs: document --dump-drvs
+2026-12-24 15:12:10 | 🆕 Mic92 created branch 'old-libstdcxx' at Mic92/nix-tarmac
+2026-12-24 04:48:26 | ⭐️ ASAHanna starred Lotfollahi-lab/SIGMMA
+2026-12-24 04:48:26 | ⭐️ ASAHanna starred Lotfollahi-lab/SIGMMA
+2026-12-24 04:38:11 | 🚀 torvalds pushed to torvalds/linux
+    - [86d355d] (expanded) Merge tag 'nfs-for-7.5-1' of git://git.linux-nfs.org/projects/trondmy/linux-nfs
+2026-12-24 03:37:00 | 🚀 torvalds pushed to torvalds/linux
+    - [be3ef4e] (expanded) Merge tag 'integrity-v7.5' of git://git.kernel.org/pub/scm/linux/kernel/git/zohar/linux-integrity
+2026-12-24 03:23:36 | 🔹 nsheff performed DeleteEvent on refgenie/refgenie-registry
+2026-12-24 01:54:52 | 🚀 rob-p pushed to COMBINE-lab/oarfish
+    - [0223f68] (expanded) Merge pull request #108 from COMBINE-lab/chore/ignore-alt-target-dirs
+2026-12-24 01:52:01 | 🚀 Mic92 pushed to Mic92/hestia
+    - [3713ec8] (expanded) chunker: hash the NAR while chunking
+2026-12-24 01:45:49 | 🚀 Mic92 pushed to Mic92/hestia
+    - [34b816f] (expanded) upstream: recognise signatures that are not Ed25519
+2026-12-24 01:45:45 | 🚀 Mic92 pushed to Mic92/hestia
+    - [5a8f0c1] (expanded) Merge pull request #221 from Mic92/harmonia-update
+2026-12-24 01:28:30 | 🆕 nsheff created branch 'modular-backend-logic' at databio/bbconf
+2026-12-24 01:12:20 | 🔹 nsheff performed DeleteEvent on databio/bbconf
+2026-12-24 01:12:02 | 🔹 nsheff performed DeleteEvent on databio/bbconf
+2026-12-24 01:11:58 | 🔹 nsheff performed DeleteEvent on databio/bbconf
+2026-12-24 01:11:57 | 🔹 nsheff performed DeleteEvent on databio/bbconf
+2026-12-24 01:11:56 | 🔹 nsheff performed DeleteEvent on databio/bbconf
+2026-12-24 00:28:58 | 🆕 Mic92 created branch 'nixpkgs-main' at Mic92/dotfiles
+2026-12-24 00:17:28 | ⭐️ MahanVeisi8 starred Lotfollahi-lab/SIGMMA
+2026-12-24 00:17:28 | ⭐️ MahanVeisi8 starred Lotfollahi-lab/SIGMMA
