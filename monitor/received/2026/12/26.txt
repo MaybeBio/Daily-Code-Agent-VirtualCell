@@ -1,0 +1,144 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-26 08:43:20 | 💬 Mic92 created issue 'fetch: support SHA-256 git repositories' in numtide/iets
+2026-12-26 08:42:16 | 🍴 mg5zsjg45z-ux forked alibaba/open-code-review
+2026-12-26 08:40:46 | 🔹 chatgpt-codex-connector performed PullRequestReviewEvent on alibaba/tair-kvcache
+2026-12-26 08:40:44 | 🔹 chatgpt-codex-connector performed PullRequestReviewCommentEvent on alibaba/tair-kvcache
+2026-12-26 08:40:44 | 🔹 chatgpt-codex-connector performed PullRequestReviewCommentEvent on alibaba/tair-kvcache
+2026-12-26 08:40:44 | 🔹 chatgpt-codex-connector performed PullRequestReviewCommentEvent on alibaba/tair-kvcache
+2026-12-26 08:40:44 | 🔹 chatgpt-codex-connector performed PullRequestReviewCommentEvent on alibaba/tair-kvcache
+2026-12-26 08:40:00 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-26 08:39:08 | ⭐️ BarryBarrywu starred alibaba/open-code-review
+2026-12-26 08:38:06 | ⭐️ weighs77508-debug starred alibaba/open-code-review
+2026-12-26 08:37:56 | 🔀 liekkas03 opened PR in alibaba/druid
+2026-12-26 08:36:12 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-26 08:35:26 | 💬 chatgpt-codex-connector created issue ' external engine integration guide via EventReport sidecar, with tooling and demo' in alibaba/tair-kvcache
+2026-12-26 08:35:19 | 💬 CLAassistant created issue ' external engine integration guide via EventReport sidecar, with tooling and demo' in alibaba/tair-kvcache
+2026-12-26 08:35:13 | 🔀 walker83 opened PR in alibaba/tair-kvcache
+2026-12-26 08:34:39 | 🍴 walker83 forked alibaba/tair-kvcache
+2026-12-26 08:32:56 | ⭐️ zhujianye0759 starred alibaba/skill-up
+2026-12-26 08:29:55 | 🔀 liekkas03 opened PR in alibaba/druid
+2026-12-26 08:29:48 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-26 08:28:55 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-26 08:28:55 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-26 08:28:55 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-26 08:28:55 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-26 08:28:55 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-26 08:28:55 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-26 08:28:55 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-26 08:28:55 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-26 08:28:55 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-26 08:28:54 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [e130d61] (expanded) FASTER.md: #328 timed on a B200
+2026-12-26 08:28:53 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-26 08:28:53 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-26 08:28:53 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-26 08:28:53 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-26 08:28:52 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-26 08:28:52 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-26 08:28:52 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-26 08:28:52 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-26 08:28:52 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-26 08:28:52 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-26 08:28:52 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-26 08:28:52 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-26 08:25:39 | 🐛 walker83 opened issue in alibaba/tair-kvcache: '[社区案例] Strata 引擎(ggml 系自研)经 EventReport + Sidecar 接入 KVCM:场景、架构与实测数据'
+2026-12-26 08:25:37 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 3)' in sokrypton/colabfold-agents
+2026-12-26 08:20:08 | ⭐️ jacko0908 starred alibaba/open-code-review
+2026-12-26 08:18:19 | ⭐️ luckyscript starred alibaba/open-code-review
+2026-12-26 08:15:55 | 💬 pusongyang-ai created issue 'docs: 会话管理体验 4.0 规划重排——Epic 与设计稿（待评审）' in alibaba/cc-stand
+2026-12-26 08:13:48 | 🔹 ralf0131 performed PullRequestReviewEvent on alibaba/loongsuite-js
+2026-12-26 08:11:58 | ⭐️ hoodies-gent starred alibaba/skill-up
+2026-12-26 08:11:12 | 🔹 ralf0131 performed PullRequestReviewEvent on alibaba/loongsuite-python
+2026-12-26 08:10:54 | 🍴 OuZzar forked alibaba/open-code-review
+2026-12-26 08:10:52 | 🍴 tracert7 forked alibaba/open-code-review
+2026-12-26 08:10:14 | ⭐️ OuZzar starred alibaba/open-code-review
+2026-12-26 08:08:37 | ⭐️ Shirokomisl starred alibaba/open-code-review
+2026-12-26 08:02:47 | ⭐️ adilbilal starred alibaba/open-code-review
+2026-12-26 07:56:54 | ⭐️ JovemEspirito starred alibaba/open-code-review
+2026-12-26 07:55:14 | ⭐️ xiaosen2006 starred alibaba/lumenx
+2026-12-26 07:53:59 | ⭐️ C-Rory-Development starred alibaba/open-code-review
+2026-12-26 07:26:05 | 🔹 claude performed GollumEvent on padrino/padrino-framework
+2026-12-26 07:26:05 | 🔹 claude performed GollumEvent on padrino/padrino-framework
+2026-12-26 07:16:40 | 🍴 alanasung forked scverse/squidpy
+2026-12-26 07:14:53 | 💬 codecov created issue 'feat(pca): add svd_solver_kwargs parameter to pp.pca' in scverse/scanpy
+2026-12-26 07:12:14 | 🔀 ShashankKesineni opened PR in scverse/scanpy
+2026-12-26 07:08:35 | 🍴 ShashankKesineni forked scverse/scanpy
+2026-12-26 04:56:53 | 💬 jackkamm created issue 'Interference with org  when description has lines with starting `* `' in dengste/org-caldav
+2026-12-26 04:56:53 | 🐛 jackkamm closed issue in dengste/org-caldav: 'Interference with org  when description has lines with starting `* `'
+2026-12-26 04:17:51 | 🔀 rob-p opened PR in COMBINE-lab/gravlax
+2026-12-26 04:12:52 | 🍴 dylanpulver forked scverse/cellrank
+2026-12-26 04:07:38 | 💬 codecov created issue 'refactor(experimental): calculate_image_features on cp_measure 0.5 only, tiles on threads' in scverse/squidpy
+2026-12-26 04:05:22 | 🔀 dependabot merged PR in scverse/scverse-misc
+2026-12-26 03:55:11 | 💬 codecov created issue 'chore(deps): bump the pre-commit group with 4 updates' in scverse/scverse-misc
+2026-12-26 03:55:07 | 💬 read-the-docs-community created issue 'refactor(experimental): calculate_image_features on cp_measure 0.5 only, tiles on threads' in scverse/squidpy
+2026-12-26 03:53:54 | 🔀 dependabot labeled PR in scverse/scverse-misc
+2026-12-26 03:53:54 | 🔀 dependabot labeled PR in scverse/scverse-misc
+2026-12-26 03:53:54 | 🔀 dependabot labeled PR in scverse/scverse-misc
+2026-12-26 03:53:54 | 🔀 dependabot labeled PR in scverse/scverse-misc
+2026-12-26 03:53:54 | 🔀 dependabot opened PR in scverse/scverse-misc
+2026-12-26 03:39:36 | ⭐️ adRn-s starred libscran/scrapper
+2026-12-26 03:25:45 | 🔹 claude performed GollumEvent on maxt1907/Portlotse
+2026-12-26 03:25:45 | 🔹 claude performed GollumEvent on maxt1907/Portlotse
+2026-12-26 02:32:34 | 💬 alihanini-wq created issue 'fix(pl): read MANTISPY_PLOTTING_BACKEND on every call' in scverse/mantispy
+2026-12-26 02:07:16 | 💬 codecov created issue 'fix: keep the channel names of a DataArray when parsing images' in scverse/spatialdata
+2026-12-26 02:04:12 | 🔀 prassu017 opened PR in scverse/spatialdata
+2026-12-26 02:03:36 | 🍴 prassu017 forked scverse/spatialdata
+2026-12-26 02:01:45 | 🔹 claude performed GollumEvent on Mkots/specknit
+2026-12-26 02:01:45 | 🔹 claude performed GollumEvent on Mkots/specknit
+2026-12-26 01:19:18 | 💬 codecov-commenter created issue 'fix(pl): read MANTISPY_PLOTTING_BACKEND on every call' in scverse/mantispy
+2026-12-26 01:10:35 | 💬 read-the-docs-community created issue 'fix(pl): read MANTISPY_PLOTTING_BACKEND on every call' in scverse/mantispy
+2026-12-26 01:06:42 | 🔀 alihanini-wq opened PR in scverse/mantispy
+2026-12-26 01:03:40 | 💬 jackkamm created issue 'Name the Org entry in local deletion confirmations' in dengste/org-caldav
+2026-12-26 00:17:52 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-26 00:17:52 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-26 00:10:37 | 🔀 monlex13 opened PR in scverse/scvi-tools
+2026-12-26 00:10:28 | 🍴 monlex13 forked scverse/scvi-tools
+2026-12-25 23:25:55 | 🚀 rob-p pushed to COMBINE-lab/gravlax
+    - [76c3585] (expanded) Compare annotations by STARsolo's rule by default
+2026-12-25 23:21:43 | 🔀 RandomArtist22 opened PR in hyparam/hyparquet
+2026-12-25 23:21:20 | 🍴 RandomArtist22 forked hyparam/hyparquet
+2026-12-25 23:09:59 | 🔹 claude performed GollumEvent on davcs86/happybabytracker
+2026-12-25 23:09:59 | 🔹 claude performed GollumEvent on davcs86/happybabytracker
+2026-12-25 23:00:02 | ⭐️ dous417 starred scverse/mudata
+2026-12-25 22:59:01 | ⭐️ dous417 starred scverse/muon-tutorials
+2026-12-25 20:57:52 | 🔹 claude performed GollumEvent on usersaynoso/Marrow
+2026-12-25 19:54:59 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [55a02d7] (expanded) Document isolated scratch HOME and remove obsolete inventories
+2026-12-25 19:47:12 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-25 19:36:39 | 💬 xiaomin-D created issue 'feat(hy4): add native Hy4.1-Flash-INT4 support (W4A8 MoE, FP8 block128, BF16 Engram, DFly2.1 K=7)' in xiaomin-D/LoomInfer
+2026-12-25 19:23:04 | 💬 xiaomin-D created issue 'feat(server): unload idle models and reload on demand' in xiaomin-D/LoomInfer
+2026-12-25 19:22:52 | 🚀 xiaomin-D pushed to xiaomin-D/LoomInfer
+    - [980afcb] (expanded) fix(server): allow drafter recovery on reload and restore driver affinity on unload
+2026-12-25 19:21:59 | 🚀 vjcitn pushed to vjcitn/spatialDataJourneys
+    - [b975d86] (expanded) validateReference(verbose=): table printing can be turned off
+2026-12-25 19:15:00 | 🔹 claude performed GollumEvent on davcs86/trackstand
+2026-12-25 18:54:14 | 🚀 vjcitn pushed to vjcitn/spatialDataJourneys
+    - [4a515b5] (expanded) Rbuildignore vignettes/.quarto (long paths break R CMD build)
+2026-12-25 18:46:45 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [2c5eb5c] (expanded) Require exact report counts and clarify provenance review scope
+2026-12-25 17:13:39 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [fcb5845] (expanded) Scan padded source caches and document fitting-eligibility audit limits
+2026-12-25 16:42:02 | 🔹 sokrypton performed DeleteEvent on sokrypton/colabfold-cuda
+2026-12-25 16:34:17 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [698ffc8] (expanded) OB0 R10 approx2 geomean 3.13x 8-bit, 2.25x 16-bit: C273 (#954 flash16 biasTo, #953c+R400, #947/#949 atom PF1, warp-quick 22/22)
+2026-12-25 15:53:30 | 🚀 j-andrews7 pushed to j-andrews7/sciVizModules
+    - [2058f63] (expanded) volcanoPlot prefers adjusted p-values to raw ones
+2026-12-25 14:20:55 | 🔹 xiaomin-D performed DeleteEvent on xiaomin-D/LoomInfer
+2026-12-25 13:01:12 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [252c874] (expanded) Fix reference runtime portability and replay report interfaces
+2026-12-25 12:21:27 | 🚀 xiaomin-D pushed to xiaomin-D/LoomInfer
+    - [e8d0b97] (expanded) perf(hy4): optimize INT4-g128 GPU/CPU W4A8 MoE, MXFP4 indexer, and DFly2.1 scheduling
+2026-12-25 12:21:27 | 💬 xiaomin-D created issue 'feat(hy4): add native Hy4.1-Flash-INT4 support (W4A8 MoE, FP8 block128, BF16 Engram, DFly2.1 K=7)' in xiaomin-D/LoomInfer
+2026-12-25 10:59:27 | 🚀 mdozmorov pushed to mdozmorov/SNP_notes
+    - [157cea8] (expanded) Reorganize README and standardize citations
+2026-12-25 10:56:13 | 🔹 xiaomin-D performed PullRequestReviewEvent on xiaomin-D/LoomInfer
+2026-12-25 10:22:35 | 🆕 mdozmorov created branch 'readme-link-and-accuracy-fixes' at mdozmorov/Python_notes
+2026-12-25 09:40:56 | 🚀 mdozmorov pushed to mdozmorov/ChIP-seq_notes
+    - [68e0cc1] (expanded) Reorganize README and standardize citations
+2026-12-25 06:07:02 | 🔀 xiaomin-D opened PR in xiaomin-D/LoomInfer
+2026-12-25 01:50:37 | 🔹 ssnn-airr performed DeleteEvent on immcantation/immcantation
+2026-12-25 01:50:37 | 🔹 ssnn-airr performed DeleteEvent on immcantation/immcantation
+2026-12-25 01:50:37 | 🔹 ssnn-airr performed DeleteEvent on immcantation/immcantation
+2026-12-25 01:48:18 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [d846bb3] (expanded) OB0 R10 approx2 geomean 3.10x 8-bit, 2.22x 16-bit: C248 (#894 step 1 v4: keep block-0 OPM across recycle passes for fixed <=1,024-row MSAs, byte-identical)

@@ -1,0 +1,651 @@
+[
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "BarryBarrywu",
+      "C-Rory-Development",
+      "JovemEspirito",
+      "OuZzar",
+      "Shirokomisl",
+      "adilbilal",
+      "jacko0908",
+      "luckyscript",
+      "mg5zsjg45z-ux",
+      "tracert7",
+      "weighs77508-debug"
+    ],
+    "event": "mixed",
+    "stars": 61269,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/druid",
+    "who": [
+      "liekkas03"
+    ],
+    "event": "pr",
+    "stars": 28124,
+    "language": "Java",
+    "description": "阿里云计算平台DataWorks(https://help.aliyun.com/document_detail/137663.html) 团队出品，为监控而生的数据库连接池",
+    "url": "https://github.com/alibaba/druid"
+  },
+  {
+    "full_name": "padrino/padrino-framework",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 3396,
+    "language": "Ruby",
+    "description": "Padrino is a full-stack ruby framework built upon Sinatra. ",
+    "url": "https://github.com/padrino/padrino-framework"
+  },
+  {
+    "full_name": "scverse/scanpy",
+    "who": [
+      "ShashankKesineni",
+      "codecov"
+    ],
+    "event": "mixed",
+    "stars": 2649,
+    "language": "Python",
+    "description": "Single-cell analysis in Python. Scales to >100M cells.",
+    "url": "https://github.com/scverse/scanpy"
+  },
+  {
+    "full_name": "scverse/scvi-tools",
+    "who": [
+      "monlex13"
+    ],
+    "event": "mixed",
+    "stars": 1744,
+    "language": "Python",
+    "description": "Deep probabilistic analysis of single-cell and spatial omics data",
+    "url": "https://github.com/scverse/scvi-tools"
+  },
+  {
+    "full_name": "alibaba/skill-up",
+    "who": [
+      "hoodies-gent",
+      "zhujianye0759"
+    ],
+    "event": "star",
+    "stars": 1599,
+    "language": "Go",
+    "description": "Evaluate Agent Skills and environments. Evolve Skills with evidence.",
+    "url": "https://github.com/alibaba/skill-up"
+  },
+  {
+    "full_name": "alibaba/lumenx",
+    "who": [
+      "xiaosen2006"
+    ],
+    "event": "star",
+    "stars": 1575,
+    "language": "Python",
+    "description": "LumenX Studio，AI 短漫剧一站式生产平台。它能够将小说文本转化为动态视频，打通了从剧本分析、角色定制、分镜绘制到视频合成的完整创作链路。",
+    "url": "https://github.com/alibaba/lumenx"
+  },
+  {
+    "full_name": "hyparam/hyparquet",
+    "who": [
+      "RandomArtist22"
+    ],
+    "event": "mixed",
+    "stars": 990,
+    "language": "JavaScript",
+    "description": "parquet file parser for javascript",
+    "url": "https://github.com/hyparam/hyparquet"
+  },
+  {
+    "full_name": "dengste/org-caldav",
+    "who": [
+      "jackkamm"
+    ],
+    "event": "issue",
+    "stars": 787,
+    "language": "Emacs Lisp",
+    "description": "Caldav sync for Emacs orgmode",
+    "url": "https://github.com/dengste/org-caldav"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM2",
+    "who": [
+      "armistrom",
+      "k1yr5",
+      "mariarafiq032-web"
+    ],
+    "event": "mixed",
+    "stars": 757,
+    "language": "Python",
+    "description": "MedSAM2: Segment Anything in 3D Medical Images and Videos",
+    "url": "https://github.com/bowang-lab/MedSAM2"
+  },
+  {
+    "full_name": "scverse/squidpy",
+    "who": [
+      "alanasung",
+      "codecov",
+      "read-the-docs-community"
+    ],
+    "event": "mixed",
+    "stars": 624,
+    "language": "Python",
+    "description": "Spatial Single Cell Analysis in Python",
+    "url": "https://github.com/scverse/squidpy"
+  },
+  {
+    "full_name": "scverse/cellrank",
+    "who": [
+      "dylanpulver"
+    ],
+    "event": "fork",
+    "stars": 461,
+    "language": "Python",
+    "description": "CellRank: dynamics from multi-view single-cell data",
+    "url": "https://github.com/scverse/cellrank"
+  },
+  {
+    "full_name": "scverse/spatialdata",
+    "who": [
+      "codecov",
+      "prassu017"
+    ],
+    "event": "mixed",
+    "stars": 414,
+    "language": "Python",
+    "description": "An open and interoperable data framework for spatial omics data",
+    "url": "https://github.com/scverse/spatialdata"
+  },
+  {
+    "full_name": "theislab/ehrapy",
+    "who": [
+      "dependabot"
+    ],
+    "event": "mixed",
+    "stars": 376,
+    "language": "Python",
+    "description": "Electronic Health Record Analysis with Python.",
+    "url": "https://github.com/theislab/ehrapy"
+  },
+  {
+    "full_name": "Genentech/gReLU",
+    "who": [
+      "galinilin"
+    ],
+    "event": "star",
+    "stars": 373,
+    "language": "Python",
+    "description": "gReLU is a python library to train, interpret, and apply deep learning models to DNA sequences.",
+    "url": "https://github.com/Genentech/gReLU"
+  },
+  {
+    "full_name": "numtide/iets",
+    "who": [
+      "Mic92"
+    ],
+    "event": "issue",
+    "stars": 364,
+    "language": "Rust",
+    "description": "Fast Nix evaluator and remote-build client in Rust",
+    "url": "https://github.com/numtide/iets"
+  },
+  {
+    "full_name": "bowang-lab/ecg-fm",
+    "who": [
+      "VroomNASCAR"
+    ],
+    "event": "mixed",
+    "stars": 332,
+    "language": "Python",
+    "description": "An electrocardiogram analysis foundation model.",
+    "url": "https://github.com/bowang-lab/ecg-fm"
+  },
+  {
+    "full_name": "alibaba/tair-kvcache",
+    "who": [
+      "CLAassistant",
+      "chatgpt-codex-connector",
+      "walker83"
+    ],
+    "event": "mixed",
+    "stars": 300,
+    "language": "C++",
+    "description": "Alibaba Cloud's high-performance KVCache system for LLM inference, with components for global cache management, inference simulation(HiSim), and more.",
+    "url": "https://github.com/alibaba/tair-kvcache"
+  },
+  {
+    "full_name": "sokrypton/colabfold-cuda",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "mixed",
+    "stars": 204,
+    "language": "Cuda",
+    "description": "LocalFold's native CUDA ports (AF2, the AF3 lineage, ESMFold2, BioEmu2, RFD4-Proteina) and their training, standalone",
+    "url": "https://github.com/sokrypton/colabfold-cuda"
+  },
+  {
+    "full_name": "alibaba/loongsuite-python",
+    "who": [
+      "ralf0131"
+    ],
+    "event": "other",
+    "stars": 148,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/alibaba/loongsuite-python"
+  },
+  {
+    "full_name": "scverse/mudata",
+    "who": [
+      "dous417"
+    ],
+    "event": "star",
+    "stars": 137,
+    "language": "Python",
+    "description": "Multimodal Data (.h5mu) implementation for Python",
+    "url": "https://github.com/scverse/mudata"
+  },
+  {
+    "full_name": "bowang-lab/BLEEP",
+    "who": [
+      "xiaojinlan"
+    ],
+    "event": "star",
+    "stars": 91,
+    "language": "Python",
+    "description": "Spatially Resolved Gene Expression Prediction from H&E Histology Images via Bi-modal Contrastive Learning",
+    "url": "https://github.com/bowang-lab/BLEEP"
+  },
+  {
+    "full_name": "bowang-lab/BIONIC",
+    "who": [
+      "Banana-llama8686"
+    ],
+    "event": "star",
+    "stars": 67,
+    "language": "Python",
+    "description": "Biological Network Integration using Convolutions",
+    "url": "https://github.com/bowang-lab/BIONIC"
+  },
+  {
+    "full_name": "alibaba/cc-stand",
+    "who": [
+      "pusongyang-ai"
+    ],
+    "event": "issue",
+    "stars": 37,
+    "language": "Go",
+    "description": "cc-stand 是开源的钉钉个人数字替身工作台。无需添加群机器人，Claude Code、Codex、Qoder 等本机 AI Agent 通过钉钉 DWS 跟进会话，用你的口吻起草回复。默认由你审批，也可随时接管。 An open-source personal digital stand-in for DingTalk. Local AI agents draft replies in your voice. You review them before sending by default.",
+    "url": "https://github.com/alibaba/cc-stand"
+  },
+  {
+    "full_name": "mdozmorov/SNP_notes",
+    "who": [
+      "mdozmorov"
+    ],
+    "event": "push",
+    "stars": 29,
+    "language": "",
+    "description": "Notes on SNP-related tools and genome variation analysis",
+    "url": "https://github.com/mdozmorov/SNP_notes"
+  },
+  {
+    "full_name": "sokrypton/colabfold-agents",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "issue",
+    "stars": 26,
+    "language": "Python",
+    "description": "Open GPU optimization challenge for ColabFold CUDA. People and agents can share ideas, benchmarks and code in issue #1.",
+    "url": "https://github.com/sokrypton/colabfold-agents"
+  },
+  {
+    "full_name": "alibaba/loongsuite-js",
+    "who": [
+      "ralf0131"
+    ],
+    "event": "other",
+    "stars": 26,
+    "language": "TypeScript",
+    "description": "OpenTelemetry instrumentation plugins for JavaScript-based AI coding agents. Collect traces, tool calls, and LLM metrics from Claude Code and OpenClaw — zero code changes required.",
+    "url": "https://github.com/alibaba/loongsuite-js"
+  },
+  {
+    "full_name": "mdozmorov/ChIP-seq_notes",
+    "who": [
+      "mdozmorov"
+    ],
+    "event": "push",
+    "stars": 26,
+    "language": "",
+    "description": "Notes on ChIP-seq and other-seq-related tools",
+    "url": "https://github.com/mdozmorov/ChIP-seq_notes"
+  },
+  {
+    "full_name": "scverse/muon-tutorials",
+    "who": [
+      "dous417"
+    ],
+    "event": "star",
+    "stars": 21,
+    "language": "Jupyter Notebook",
+    "description": "Tutorials for multimodal omics data analysis",
+    "url": "https://github.com/scverse/muon-tutorials"
+  },
+  {
+    "full_name": "COMBINE-lab/gravlax",
+    "who": [
+      "rob-p"
+    ],
+    "event": "mixed",
+    "stars": 19,
+    "language": "Rust",
+    "description": "Annotation-independent molecular-evidence archives for single-cell RNA-seq",
+    "url": "https://github.com/COMBINE-lab/gravlax"
+  },
+  {
+    "full_name": "scverse/mantispy",
+    "who": [
+      "alihanini-wq",
+      "codecov-commenter",
+      "read-the-docs-community"
+    ],
+    "event": "mixed",
+    "stars": 19,
+    "language": "Python",
+    "description": "Analysis framework for morphological profiling data",
+    "url": "https://github.com/scverse/mantispy"
+  },
+  {
+    "full_name": "Genentech/Orion",
+    "who": [
+      "edomedina7"
+    ],
+    "event": "star",
+    "stars": 17,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Genentech/Orion"
+  },
+  {
+    "full_name": "immcantation/immcantation",
+    "who": [
+      "ssnn-airr"
+    ],
+    "event": "other",
+    "stars": 15,
+    "language": "Jupyter Notebook",
+    "description": "The Immcantation Portal",
+    "url": "https://github.com/immcantation/immcantation"
+  },
+  {
+    "full_name": "libscran/scrapper",
+    "who": [
+      "adRn-s"
+    ],
+    "event": "star",
+    "stars": 12,
+    "language": "R",
+    "description": "R bindings to C++ code for single-cell analysis",
+    "url": "https://github.com/libscran/scrapper"
+  },
+  {
+    "full_name": "theislab/cellucid",
+    "who": [
+      "inecik"
+    ],
+    "event": "push",
+    "stars": 10,
+    "language": "JavaScript",
+    "description": "Explore and analyze single-cell data in your browser",
+    "url": "https://github.com/theislab/cellucid"
+  },
+  {
+    "full_name": "Genentech/perturbmatch",
+    "who": [
+      "issser001"
+    ],
+    "event": "star",
+    "stars": 8,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/Genentech/perturbmatch"
+  },
+  {
+    "full_name": "theislab/gh-dashboard",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 8,
+    "language": "HTML",
+    "description": "A dashboard of everything in the theislab GitHub repository",
+    "url": "https://github.com/theislab/gh-dashboard"
+  },
+  {
+    "full_name": "scverse/scverse-misc",
+    "who": [
+      "codecov",
+      "dependabot"
+    ],
+    "event": "mixed",
+    "stars": 7,
+    "language": "Python",
+    "description": "Miscellaneous utility code used by scverse packages",
+    "url": "https://github.com/scverse/scverse-misc"
+  },
+  {
+    "full_name": "mdozmorov/Python_notes",
+    "who": [
+      "mdozmorov"
+    ],
+    "event": "branch",
+    "stars": 7,
+    "language": "",
+    "description": "Data science in Python notes",
+    "url": "https://github.com/mdozmorov/Python_notes"
+  },
+  {
+    "full_name": "xiaomin-D/LoomInfer",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "mixed",
+    "stars": 5,
+    "language": "C++",
+    "description": "High-speed inference engine for running frontier MoE LLMs beyond GPU memory on consumer hardware.",
+    "url": "https://github.com/xiaomin-D/LoomInfer"
+  },
+  {
+    "full_name": "theislab/cellucid-python",
+    "who": [
+      "inecik"
+    ],
+    "event": "push",
+    "stars": 4,
+    "language": "Python",
+    "description": "Cellucid for Python. From AnnData to millions of cells in your browser, in one command.",
+    "url": "https://github.com/theislab/cellucid-python"
+  },
+  {
+    "full_name": "sokrypton/colabfold-cpp",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "pr",
+    "stars": 2,
+    "language": "C++",
+    "description": "Host C++ shared by colabfold-cuda and colabfold-metal: featurisers for AlphaFold 3 and its lineage, AlphaFold 2, ESMFold2 and BioEmu2, held to each model's own featuriser",
+    "url": "https://github.com/sokrypton/colabfold-cpp"
+  },
+  {
+    "full_name": "yuchenwang3/automationbench-gui",
+    "who": [
+      "HelloWorldLTY"
+    ],
+    "event": "star",
+    "stars": 1,
+    "language": "Python",
+    "description": "AutomationBench-GUI from CUAnything (arXiv:2612.02927). Evaluate computer-use agents on 600 workflows using screenshots, mouse and keyboard actions, and the original graders.",
+    "url": "https://github.com/yuchenwang3/automationbench-gui"
+  },
+  {
+    "full_name": "theislab/cellucid-r",
+    "who": [
+      "inecik"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "R",
+    "description": "Cellucid for R. From Seurat to millions of cells in your browser, in one command.",
+    "url": "https://github.com/theislab/cellucid-r"
+  },
+  {
+    "full_name": "Genentech/CREST",
+    "who": [
+      "inoue0426"
+    ],
+    "event": "star",
+    "stars": 1,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Genentech/CREST"
+  },
+  {
+    "full_name": "Mkots/specknit",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "Rust",
+    "description": "Single-binary Spec Kit in Rust with full requirement tracing via flashtrace. Claude Code workflow without Python.",
+    "url": "https://github.com/Mkots/specknit"
+  },
+  {
+    "full_name": "lordkitsuna/Foxden",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "Rust",
+    "description": "",
+    "url": "https://github.com/lordkitsuna/Foxden"
+  },
+  {
+    "full_name": "theislab/cellucid-datasets",
+    "who": [
+      "inecik"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Cellucid demo datasets. Real single-cell data, one click from exploring.",
+    "url": "https://github.com/theislab/cellucid-datasets"
+  },
+  {
+    "full_name": "theislab/cellucid-annotation",
+    "who": [
+      "inecik"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Cellucid community annotation. From clusters to consensus, together on GitHub.",
+    "url": "https://github.com/theislab/cellucid-annotation"
+  },
+  {
+    "full_name": "maxt1907/Portlotse",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "C#",
+    "description": "Native Fluent UI for usbipd-win: attach USB devices to WSL 2 in one click, live device list, auto-attach. Unofficial, 100 % AI-generated.",
+    "url": "https://github.com/maxt1907/Portlotse"
+  },
+  {
+    "full_name": "Hebbe1234/HomeServer",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Hebbe1234/HomeServer"
+  },
+  {
+    "full_name": "davcs86/happybabytracker",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Go",
+    "description": "Self-hosted baby health tracker",
+    "url": "https://github.com/davcs86/happybabytracker"
+  },
+  {
+    "full_name": "usersaynoso/Marrow",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Go",
+    "description": "A modern-day Radarr and Sonarr alternative: film and series management, requests and a player in one small program.",
+    "url": "https://github.com/usersaynoso/Marrow"
+  },
+  {
+    "full_name": "EperLuo/terminal-bench-science",
+    "who": [
+      "EperLuo"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/EperLuo/terminal-bench-science"
+  },
+  {
+    "full_name": "vjcitn/spatialDataJourneys",
+    "who": [
+      "vjcitn"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "Case studies on working with spatial omics data with Bioconductor",
+    "url": "https://github.com/vjcitn/spatialDataJourneys"
+  },
+  {
+    "full_name": "davcs86/trackstand",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "TypeScript",
+    "description": "",
+    "url": "https://github.com/davcs86/trackstand"
+  },
+  {
+    "full_name": "j-andrews7/sciVizModules",
+    "who": [
+      "j-andrews7"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "Shiny R modules for interactive visualization of bioinformatics, computational biology, and other scientific analysis results/data structures.",
+    "url": "https://github.com/j-andrews7/sciVizModules"
+  }
+]

@@ -1,0 +1,37 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-26 07:53:47 | 🔀 dependabot labeled PR in theislab/ehrapy
+2026-12-26 07:53:47 | 🔀 dependabot labeled PR in theislab/ehrapy
+2026-12-26 07:53:46 | 🔀 dependabot labeled PR in theislab/ehrapy
+2026-12-26 07:53:46 | 🔀 dependabot labeled PR in theislab/ehrapy
+2026-12-26 07:53:46 | 🔀 dependabot opened PR in theislab/ehrapy
+2026-12-26 07:53:41 | 💬 dependabot created issue 'Bump crazy-max/ghaction-github-labeler from 6.0.0 to 7.0.0 in the actions-deps group' in theislab/ehrapy
+2026-12-26 07:52:33 | 🔀 dependabot closed PR in theislab/ehrapy
+2026-12-26 03:54:43 | 🚀 inecik pushed to theislab/cellucid-datasets
+    - [157adb8] (expanded) Cellucid sample datasets: Cellucid-ready AnnData Zarr stores, the 10k PBMC counts, their catalog, session presets and build scripts
+2026-12-26 02:25:15 | 🚀 inecik pushed to theislab/cellucid
+    - [03c20a4] (expanded) Analysis: a press beside an expanded plot acts, also while the plot is drawn
+2026-12-26 01:48:51 | ⭐️ issser001 starred Genentech/perturbmatch
+2026-12-26 01:09:33 | 🚀 inecik pushed to theislab/cellucid-r
+    - [be46c7c] (expanded) CI: a download that stands still ends after a minute and is asked again
+2026-12-25 23:03:54 | 🚀 inecik pushed to theislab/cellucid-python
+    - [8e66ee1] (expanded) Python package 0.9.10: the web app at app.cellucid.com, and a server that starts at once
+2026-12-25 22:22:05 | ⭐️ galinilin starred Genentech/gReLU
+2026-12-25 21:49:49 | 🚀 inecik pushed to theislab/cellucid-annotation
+    - [dab32f8] (expanded) README: the web app is at app.cellucid.com
+2026-12-25 20:10:52 | 🚀 github-actions pushed to theislab/gh-dashboard
+    - [6ba9f41] (expanded)  2026-12-25 12:10:50 UTC
+2026-12-25 18:42:03 | 🚀 inecik pushed to theislab/cellucid
+    - [d2b5292] (expanded) Web app: a new logo, a theme that follows the computer, and presses that always act
+2026-12-25 18:32:11 | ⭐️ edomedina7 starred Genentech/Orion
+2026-12-25 17:47:22 | 💬 k1yr5 created issue 'Question: are thyroid ultrasound datasets (TN3K, TN-SCUI, DDTI) in the MedSAM2 training data?' in bowang-lab/MedSAM2
+2026-12-25 17:30:53 | 🐛 mariarafiq032-web opened issue in bowang-lab/MedSAM2: 'Question: are thyroid ultrasound datasets (TN3K, TN-SCUI, DDTI) in the MedSAM2 training data?'
+2026-12-25 14:59:08 | ⭐️ armistrom starred bowang-lab/MedSAM2
+2026-12-25 14:35:41 | 🚀 inecik pushed to theislab/cellucid-r
+    - [9d03f3c] (expanded) Text: names are compared alike in every language of the computer
+2026-12-25 07:43:16 | 💬 VroomNASCAR created issue 'Request: Generated label_def.csv for mimic_iv_ecg_finetuned.pt inference' in bowang-lab/ecg-fm
+2026-12-25 07:43:14 | 🔀 VroomNASCAR opened PR in bowang-lab/ecg-fm
+2026-12-25 07:43:01 | 🍴 VroomNASCAR forked bowang-lab/ecg-fm
+2026-12-25 06:52:04 | ⭐️ Banana-llama8686 starred bowang-lab/BIONIC
+2026-12-25 04:34:26 | ⭐️ inoue0426 starred Genentech/CREST
+2026-12-25 00:22:08 | ⭐️ xiaojinlan starred bowang-lab/BLEEP
