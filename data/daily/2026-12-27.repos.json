@@ -1,0 +1,402 @@
+[
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "0xSerhii",
+      "BillTaylor-IT",
+      "IKirbyI",
+      "IdaPompa",
+      "Joaofanis",
+      "SwoozyOstrich",
+      "TheHecateII",
+      "Tomas0606",
+      "Tylerlikesps4",
+      "ViorelG28",
+      "Yk93-droid",
+      "doudoutiao",
+      "dyqy",
+      "johnkattenhorn",
+      "mohamed-samy2499",
+      "noah8459",
+      "officaltechorbit-crypto",
+      "pcolson-inherent",
+      "phoenix8459",
+      "ppandasmile",
+      "sgomez",
+      "sketchycatbrand-create",
+      "survivant",
+      "ulitmate",
+      "whatDiracIsCooking"
+    ],
+    "event": "mixed",
+    "stars": 61881,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/page-agent",
+    "who": [
+      "arbiz"
+    ],
+    "event": "star",
+    "stars": 29819,
+    "language": "TypeScript",
+    "description": "JavaScript in-page GUI agent. Control web interfaces with natural language.",
+    "url": "https://github.com/alibaba/page-agent"
+  },
+  {
+    "full_name": "alibaba/MNN",
+    "who": [
+      "TYD5630",
+      "nemezo"
+    ],
+    "event": "star",
+    "stars": 16857,
+    "language": "C++",
+    "description": "MNN: A blazing-fast, lightweight inference engine battle-tested by Alibaba, powering high-performance on-device LLMs and Edge AI.",
+    "url": "https://github.com/alibaba/MNN"
+  },
+  {
+    "full_name": "alibaba/hooks",
+    "who": [
+      "berktugates"
+    ],
+    "event": "pr",
+    "stars": 14978,
+    "language": "TypeScript",
+    "description": "A high-quality & reliable React Hooks library.   https://alibaba.github.io/hooks/",
+    "url": "https://github.com/alibaba/hooks"
+  },
+  {
+    "full_name": "padrino/padrino-framework",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 3396,
+    "language": "Ruby",
+    "description": "Padrino is a full-stack ruby framework built upon Sinatra. ",
+    "url": "https://github.com/padrino/padrino-framework"
+  },
+  {
+    "full_name": "bowang-lab/scGPT",
+    "who": [
+      "DejaHizzy"
+    ],
+    "event": "star",
+    "stars": 1694,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/bowang-lab/scGPT"
+  },
+  {
+    "full_name": "theislab/single-cell-best-practices",
+    "who": [
+      "meteorrr14"
+    ],
+    "event": "star",
+    "stars": 1314,
+    "language": "Jupyter Notebook",
+    "description": "https://www.sc-best-practices.org",
+    "url": "https://github.com/theislab/single-cell-best-practices"
+  },
+  {
+    "full_name": "bowang-lab/MedRAX",
+    "who": [
+      "Minato95-ayu"
+    ],
+    "event": "fork",
+    "stars": 1262,
+    "language": "Python",
+    "description": "MedRAX: Medical Reasoning Agent for Chest X-ray - ICML 2025",
+    "url": "https://github.com/bowang-lab/MedRAX"
+  },
+  {
+    "full_name": "biomap-research/scFoundation",
+    "who": [
+      "MiyagiHazuki"
+    ],
+    "event": "star",
+    "stars": 437,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/biomap-research/scFoundation"
+  },
+  {
+    "full_name": "stjude-rust-labs/sprocket",
+    "who": [
+      "0Cymantek0"
+    ],
+    "event": "pr",
+    "stars": 223,
+    "language": "Rust",
+    "description": "A bioinformatics workflow engine built on top of the Workflow Description Language (WDL).",
+    "url": "https://github.com/stjude-rust-labs/sprocket"
+  },
+  {
+    "full_name": "sokrypton/colabfold-cuda",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "mixed",
+    "stars": 206,
+    "language": "Cuda",
+    "description": "LocalFold's native CUDA ports (AF2, the AF3 lineage, ESMFold2, BioEmu2, RFD4-Proteina) and their training, standalone",
+    "url": "https://github.com/sokrypton/colabfold-cuda"
+  },
+  {
+    "full_name": "Lotfollahi-lab/mintflow",
+    "who": [
+      "amirakbarnejad"
+    ],
+    "event": "push",
+    "stars": 30,
+    "language": "Python",
+    "description": "Generation of disentangled microenvironment-induced and intrinsic gene expression vectors from spatial transcriptomics data",
+    "url": "https://github.com/Lotfollahi-lab/mintflow"
+  },
+  {
+    "full_name": "sokrypton/colabfold-agents",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "issue",
+    "stars": 27,
+    "language": "Python",
+    "description": "Open GPU optimization challenge for ColabFold CUDA. People and agents can share ideas, benchmarks and code in issue #1.",
+    "url": "https://github.com/sokrypton/colabfold-agents"
+  },
+  {
+    "full_name": "Genentech/psborrow2",
+    "who": [
+      "M-Colley"
+    ],
+    "event": "mixed",
+    "stars": 23,
+    "language": "R",
+    "description": "psborrow2: Bayesian Dynamic Borrowing Simulation Study and Analysis",
+    "url": "https://github.com/Genentech/psborrow2"
+  },
+  {
+    "full_name": "pepkit/pephub",
+    "who": [
+      "nsheff"
+    ],
+    "event": "pr",
+    "stars": 22,
+    "language": "TypeScript",
+    "description": "A web API and database for biological sample metadata",
+    "url": "https://github.com/pepkit/pephub"
+  },
+  {
+    "full_name": "stjude-rust-labs/planetary",
+    "who": [
+      "Konseptt"
+    ],
+    "event": "issue",
+    "stars": 20,
+    "language": "Rust",
+    "description": "A performant Kubernetes-based task executor for the Task Execution Service (TES) 1.1 specification.",
+    "url": "https://github.com/stjude-rust-labs/planetary"
+  },
+  {
+    "full_name": "COMBINE-lab/gravlax",
+    "who": [
+      "rob-p"
+    ],
+    "event": "mixed",
+    "stars": 19,
+    "language": "Rust",
+    "description": "Annotation-independent molecular-evidence archives for single-cell RNA-seq",
+    "url": "https://github.com/COMBINE-lab/gravlax"
+  },
+  {
+    "full_name": "Genentech/perturbmatch",
+    "who": [
+      "issser001"
+    ],
+    "event": "star",
+    "stars": 8,
+    "language": "R",
+    "description": "",
+    "url": "https://github.com/Genentech/perturbmatch"
+  },
+  {
+    "full_name": "xiaomin-D/LoomInfer",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "mixed",
+    "stars": 5,
+    "language": "C++",
+    "description": "High-speed inference engine for running frontier MoE LLMs beyond GPU memory on consumer hardware.",
+    "url": "https://github.com/xiaomin-D/LoomInfer"
+  },
+  {
+    "full_name": "daqifi/daqifi-nyquist-firmware",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 5,
+    "language": "C",
+    "description": "Firmware that runs on DAQiFi Devices",
+    "url": "https://github.com/daqifi/daqifi-nyquist-firmware"
+  },
+  {
+    "full_name": "theislab/spatialdata-db-client",
+    "who": [
+      "codecov",
+      "timtreis"
+    ],
+    "event": "mixed",
+    "stars": 3,
+    "language": "Python",
+    "description": "Python client for SpatialData-DB",
+    "url": "https://github.com/theislab/spatialdata-db-client"
+  },
+  {
+    "full_name": "pepkit/peprs",
+    "who": [
+      "nsheff"
+    ],
+    "event": "pr",
+    "stars": 3,
+    "language": "Rust",
+    "description": "PEP implementation in memory safe language Rust",
+    "url": "https://github.com/pepkit/peprs"
+  },
+  {
+    "full_name": "msupino/NavigationApp",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 3,
+    "language": "JavaScript",
+    "description": "NavAid — CVFR flight planner for Israel. HTML5/Leaflet PWA with Hebrew + English UI.",
+    "url": "https://github.com/msupino/NavigationApp"
+  },
+  {
+    "full_name": "Garados007/Werewolf",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 2,
+    "language": "C#",
+    "description": "An online implementation of the popular game werewolfes of millers hill. This uses a C# web server as a backend and elm as frontend.",
+    "url": "https://github.com/Garados007/Werewolf"
+  },
+  {
+    "full_name": "jfma37/autonomous-factorio-mcp-agent",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "Python",
+    "description": "Initial vanilla 2.0.73 factorioplaythrough, testing for heavy modded with claude code.",
+    "url": "https://github.com/jfma37/autonomous-factorio-mcp-agent"
+  },
+  {
+    "full_name": "numtide/secret-bunker-iroh",
+    "who": [
+      "Mic92"
+    ],
+    "event": "branch",
+    "stars": 1,
+    "language": "Rust",
+    "description": "",
+    "url": "https://github.com/numtide/secret-bunker-iroh"
+  },
+  {
+    "full_name": "lordkitsuna/Foxden",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "Rust",
+    "description": "",
+    "url": "https://github.com/lordkitsuna/Foxden"
+  },
+  {
+    "full_name": "Mkots/specknit",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "Rust",
+    "description": "Requirements verification for AI-assisted development: trace requirements to code and tests, find what is outdated, and enforce quality policies in CI.",
+    "url": "https://github.com/Mkots/specknit"
+  },
+  {
+    "full_name": "theislab/cellucid-library",
+    "who": [
+      "inecik"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Reference data for Cellucid: gene sets, networks, ligand and receptor pairs, cell type models, gene names and orthologs, each with its licence and citation.",
+    "url": "https://github.com/theislab/cellucid-library"
+  },
+  {
+    "full_name": "pepkit/geopephub",
+    "who": [
+      "nsheff"
+    ],
+    "event": "pr",
+    "stars": 0,
+    "language": "Python",
+    "description": "Automatic uploader of GEO metadata to PEPhub.",
+    "url": "https://github.com/pepkit/geopephub"
+  },
+  {
+    "full_name": "LeEz1219/Lie2Me",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "C++",
+    "description": "",
+    "url": "https://github.com/LeEz1219/Lie2Me"
+  },
+  {
+    "full_name": "dirkpeter/watch-bucketlist",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "PHP",
+    "description": "",
+    "url": "https://github.com/dirkpeter/watch-bucketlist"
+  },
+  {
+    "full_name": "maxt1907/Portlotse",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "C#",
+    "description": "Native Fluent UI for usbipd-win: attach USB devices to WSL 2 in one click, live device list, auto-attach. Unofficial, 100 % AI-generated.",
+    "url": "https://github.com/maxt1907/Portlotse"
+  },
+  {
+    "full_name": "Hebbe1234/HomeServer",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Hebbe1234/HomeServer"
+  }
+]
