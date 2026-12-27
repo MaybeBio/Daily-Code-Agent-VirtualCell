@@ -158,12 +158,18 @@ const ZmapPlots = (() => {
       caption.before(heading, div);
       const summary = element('p', '', 'zmap-plot-linked zmap-plot-meta');
       caption.before(summary);
-      const size2 = layout(420);
+      // The same picture as 「投影到 ZMAP UMAP」: the ZMAP reference in light grey behind, your cells on top.
+      const ref = chart.linked.background;
+      const background = ref ? {type: 'scattergl', mode: 'markers', name: t('ZMAP 参考'),
+        x: decodeArray(ref.x, Float32Array), y: decodeArray(ref.y, Float32Array),
+        marker: {color: '#d5dde0', size: 2.5}, hoverinfo: 'text', showlegend: true,
+        text: Array.from(decodeArray(ref.codes, Int16Array), code => (code >= 0 ? ref.names[code] : ''))} : null;
+      const size2 = layout(ref ? 560 : 420);
       size2.margin = {l: 10, r: 10, t: 10, b: 10};
-      size2.xaxis = {visible: false};
-      size2.yaxis = {visible: false, scaleanchor: 'x', scaleratio: 1};
+      size2.xaxis = {visible: false, scaleanchor: 'y'};
+      size2.yaxis = {visible: false};
       size2.showlegend = true;
-      size2.legend = {font: {size: 10}, itemsizing: 'constant'};
+      size2.legend = {font: {size: 11}, itemsizing: 'constant'};
       size2.dragmode = 'pan';
       let pending = null;
       linked = {
@@ -182,11 +188,16 @@ const ZmapPlots = (() => {
               byLabel.get(code).x.push(lx[i]); byLabel.get(code).y.push(ly[i]);
               kept.set(names[code], (kept.get(names[code]) || 0) + 1);
             }
-            const traces = [{type: 'scattergl', mode: 'markers', name: t('低于阈值'), x: grey.x, y: grey.y,
-                             marker: {color: '#d0d6d8', size: 4}, hoverinfo: 'skip'}];
+            // below the threshold: darker than the reference, so they stay visible on top of it
+            const traces = [...(background ? [background] : []),
+              {type: 'scattergl', mode: 'markers', name: t('低于阈值（{0}）', grey.x.length.toLocaleString()), x: grey.x, y: grey.y,
+               marker: {color: background ? '#7f9197' : '#d0d6d8', size: background ? 4 : 4}, hoverinfo: 'skip'}];
             [...byLabel.keys()].sort((a, b) => byLabel.get(b).x.length - byLabel.get(a).x.length).forEach(code => {
-              traces.push({type: 'scattergl', mode: 'markers', name: names[code], x: byLabel.get(code).x, y: byLabel.get(code).y,
-                           marker: {color: labelColour(names[code], code), size: 5}, hovertemplate: names[code] + '<extra></extra>'});
+              const n = byLabel.get(code).x.length;
+              traces.push({type: 'scattergl', mode: 'markers', name: `${names[code]} (${n.toLocaleString()})`,
+                           x: byLabel.get(code).x, y: byLabel.get(code).y,
+                           marker: {color: labelColour(names[code], code), size: 5, opacity: 0.9},
+                           hovertemplate: names[code] + '<extra></extra>'});
             });
             const top = [...kept.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5)
               .map(([name, n]) => `${name} ${n.toLocaleString()}`).join(' · ');
@@ -317,6 +328,10 @@ const ZmapPlots = (() => {
     const typeIds = decode(chart.columns.type, Uint8Array);
     const tissueIds = chart.columns.tissue ? decode(chart.columns.tissue, Uint8Array) : null;
     const levels = decode(chart.columns.color, Uint8Array);
+    // the rest of ZMAP in grey: cells outside the server's selection (a cell type or stage asked for) and, when the
+    // menus narrow the view, the cells they leave out — as on the threshold view
+    const restX = chart.background ? decode(chart.background.x, Float32Array) : null;
+    const restY = chart.background ? decode(chart.background.y, Float32Array) : null;
     const uniqueTimes = [...new Set(timeIds)].sort((a, b) => a - b);
     const uniqueTypes = [...new Set(typeIds)].sort((a, b) => a - b);
     const stage = select(t('发育时间'), [['', t('全部时间点')], ...uniqueTimes.map(i => [i, `${chart.timepoints[i]} hpf`])]);
@@ -380,7 +395,12 @@ const ZmapPlots = (() => {
       const trace = {type: useGL ? 'scattergl' : 'scatter', mode: 'markers', x: pick(x), y: pick(y),
         marker: {color: pick(levels), size: count > 150_000 ? 2 : 3, colorscale: scale,
           cmin: 0, cmax: 255, showscale: count > 0, colorbar}, hoverinfo: 'none', showlegend: false};
-      return Plotly.react(host, [trace], size, config).then(() => {
+      const grey = [];
+      const greyTrace = (gx, gy, name) => ({type: useGL ? 'scattergl' : 'scatter', mode: 'markers', x: gx, y: gy, name,
+        marker: {color: '#d5dde0', size: 2.5}, hoverinfo: 'skip', showlegend: false});
+      if (useGL && restX) grey.push(greyTrace(restX, restY, t('ZMAP 参考')));
+      if (useGL && (hour !== '' || label !== '')) grey.push(greyTrace(x, y, t('ZMAP 参考')));
+      return Plotly.react(host, [...grey, trace], size, config).then(() => {
         if (version === drawVersion) return refreshLabels();
       }, error => {
         if (!useGL) throw error;
@@ -400,6 +420,7 @@ const ZmapPlots = (() => {
       host.on('plotly_hover', event => {
         const point = event.points[0];
         if (!point) return;
+        if (point.curveNumber !== host.data.length - 1) return;      // a grey reference point
         const index = indices ? indices[point.pointNumber] : point.pointNumber;
         const grade = minimum + levels[index] / 255 * (maximum - minimum);
         const tissue = tissueIds ? t('组织 {0} · ', chart.tissues[tissueIds[index]]) : '';
@@ -447,8 +468,8 @@ const ZmapPlots = (() => {
   function volcano(Plotly, host, caption, chart) {
     const fc = decodeArray(chart.log2fc, Float32Array);
     const q = decodeArray(chart.neglog10_fdr, Float32Array);
-    const pa = decodeArray(chart.pct_a, Float32Array);
-    const pb = decodeArray(chart.pct_b, Float32Array);
+    const pa = chart.pct_a ? decodeArray(chart.pct_a, Float32Array) : null;     // pseudobulk tables have no detection rates
+    const pb = chart.pct_b ? decodeArray(chart.pct_b, Float32Array) : null;
     const cutoffY = -Math.log10(chart.fdr_cutoff);
     const yCap = Math.min(300, Math.max(cutoffY * 2, ...Array.from(q).filter(Number.isFinite)));
     const groups = {up: [], down: [], none: []};
@@ -456,10 +477,11 @@ const ZmapPlots = (() => {
       const significant = q[i] > cutoffY && Math.abs(fc[i]) >= chart.log2fc_cutoff;
       groups[significant ? (fc[i] > 0 ? 'up' : 'down') : 'none'].push(i);
     }
-    const hover = `%{text}<br>log2FC %{x:.2f}<br>-log10 FDR %{y:.1f}<br>${chart.a} %{customdata[0]:.0%} · ${chart.b} %{customdata[1]:.0%}<extra></extra>`;
+    const hover = pa ? `%{text}<br>log2FC %{x:.2f}<br>-log10 FDR %{y:.1f}<br>${chart.a} %{customdata[0]:.0%} · ${chart.b} %{customdata[1]:.0%}<extra></extra>`
+      : '%{text}<br>log2FC %{x:.2f}<br>-log10 FDR %{y:.1f}<extra></extra>';
     const trace = (indices, name, color, size) => ({type: 'scattergl', mode: 'markers', name,
       x: indices.map(i => fc[i]), y: indices.map(i => Math.min(q[i], yCap)), text: indices.map(i => chart.genes[i]),
-      customdata: indices.map(i => [pa[i], pb[i]]), hovertemplate: hover,
+      customdata: pa ? indices.map(i => [pa[i], pb[i]]) : undefined, hovertemplate: hover,
       marker: {color, size, opacity: indices.length > 5000 ? 0.55 : 0.8}});
     const label = indices => indices.sort((i, j) => q[j] - q[i]).slice(0, 8);
     const annotations = [...label([...groups.up]), ...label([...groups.down])].map(i => ({
@@ -483,6 +505,663 @@ const ZmapPlots = (() => {
       size, config);
   }
 
+  /* MA plot: mean expression against log2 fold change, significant genes coloured. */
+  function maPlot(Plotly, host, caption, chart) {
+    const x = decodeArray(chart.x, Float32Array), y = decodeArray(chart.y, Float32Array);
+    const fdr = decodeArray(chart.fdr, Float32Array);
+    const groups = {up: [], down: [], none: []};
+    for (let i = 0; i < x.length; i++) {
+      const significant = fdr[i] < chart.fdr_cutoff && Math.abs(y[i]) >= chart.log2fc_cutoff;
+      groups[significant ? (y[i] > 0 ? 'up' : 'down') : 'none'].push(i);
+    }
+    const hover = '%{text}<br>log2FC %{y:.2f}<br>%{x:.3g}<extra></extra>';
+    const trace = (indices, name, color, size) => ({type: 'scattergl', mode: 'markers', name, hovertemplate: hover,
+      x: indices.map(i => x[i]), y: indices.map(i => y[i]), text: indices.map(i => chart.genes[i]),
+      marker: {color, size, opacity: indices.length > 5000 ? 0.55 : 0.8}});
+    const label = indices => [...indices].sort((i, j) => Math.abs(y[j]) - Math.abs(y[i])).slice(0, 6);
+    const size = layout(440);
+    size.xaxis = {...size.xaxis, title: {text: chart.x_label}};
+    size.yaxis = {...size.yaxis, title: {text: t('log2 倍数变化（{0} / {1}）', chart.a, chart.b)}, zeroline: true};
+    size.legend = {orientation: 'h', y: 1.08, x: 0};
+    size.annotations = [...label(groups.up), ...label(groups.down)].map(i => ({x: x[i], y: y[i], text: chart.genes[i],
+      showarrow: true, arrowhead: 0, arrowwidth: 0.8, arrowcolor: muted, ax: 20, ay: y[i] > 0 ? -16 : 16,
+      font: {size: 11, color: ink}, bgcolor: 'rgba(255,255,255,.8)'}));
+    size.shapes = [-1, 1].map(sign => ({type: 'line', xref: 'paper', x0: 0, x1: 1, y0: sign * chart.log2fc_cutoff,
+      y1: sign * chart.log2fc_cutoff, line: {color: muted, width: 1, dash: 'dot'}}));
+    caption.textContent = t('虚线为 |log2FC| {0}；彩色点为 FDR < {1} 的基因，标出变化最大的几个。', chart.log2fc_cutoff, chart.fdr_cutoff);
+    return Plotly.react(host, [trace(groups.none, t('不显著'), '#b9c6cb', 4),
+      trace(groups.down, t('{0} 中较低（{1}）', chart.a, groups.down.length.toLocaleString()), '#2f6fb3', 6),
+      trace(groups.up, t('{0} 中较高（{1}）', chart.a, groups.up.length.toLocaleString()), '#c2410c', 6)], size, config);
+  }
+
+  /* Top genes × cells (or samples), z-scored per gene; a colour strip on top shows each column's group. */
+  function expressionHeatmap(Plotly, host, caption, chart) {
+    const z = decodeArray(chart.z, Float32Array);
+    const nGenes = chart.genes.length, nCols = chart.column_groups.length;
+    const rows = chart.genes.map((_, g) => Array.from(z.subarray(g * nCols, (g + 1) * nCols)));
+    const groupNames = [...new Set(chart.column_groups)];
+    const palette = ['#c2410c', '#2f6fb3', '#176453', '#8b5cf6', '#b45309', '#0e7490'];
+    const x = chart.columns.length ? chart.columns : chart.column_groups.map((_, i) => i);
+    const size = layout(Math.max(360, 120 + 18 * nGenes));
+    size.margin = {l: 10, r: 20, t: 30, b: chart.columns.length ? 90 : 30};
+    size.grid = {rows: 2, columns: 1, roworder: 'top to bottom'};
+    size.yaxis = {domain: [0, 0.94], autorange: 'reversed', automargin: true, tickfont: {size: 11}, dtick: 1};
+    size.yaxis2 = {domain: [0.955, 1], showticklabels: false};
+    size.xaxis = {anchor: 'y', showticklabels: chart.columns.length > 0, tickangle: -45, automargin: true};
+    size.xaxis2 = {anchor: 'y2', matches: 'x', showticklabels: false};
+    const stops = groupNames.length > 1 ? groupNames.map((_, i) => [i / (groupNames.length - 1), palette[i % palette.length]])
+      : [[0, palette[0]], [1, palette[0]]];
+    const strip = {type: 'heatmap', xaxis: 'x2', yaxis: 'y2', x, y: [''], showscale: false, hoverinfo: 'text',
+      z: [chart.column_groups.map(g => groupNames.indexOf(g))], text: [chart.column_groups], colorscale: stops,
+      zmin: 0, zmax: Math.max(groupNames.length - 1, 1)};
+    const main = {type: 'heatmap', x, y: chart.genes, z: rows, zmin: -3, zmax: 3, colorscale: 'RdBu', reversescale: true,
+      colorbar: {thickness: 10, len: 0.6, title: {text: 'z'}},
+      hovertemplate: '%{y}<br>%{x}<br>z %{z:.2f}<extra></extra>'};
+    // legend entries for the colour strip
+    const keys = groupNames.map((g, i) => ({type: 'scatter', mode: 'markers', x: [null], y: [null], name: g,
+      marker: {color: palette[i % palette.length], size: 10, symbol: 'square'}, hoverinfo: 'skip'}));
+    size.legend = {orientation: 'h', y: 1.1, x: 0};
+    caption.textContent = chart.value_label;
+    return Plotly.react(host, [main, strip, ...keys], size, config);
+  }
+
+  /* Dot plot: share of cells expressing each gene (size) and mean expression (colour), per group. */
+  function dotplot(Plotly, host, caption, chart) {
+    const traces = [];
+    const means = chart.mean.flat();
+    const top = Math.max(...means, 1e-9);
+    chart.groups.forEach((group, k) => {
+      traces.push({type: 'scatter', mode: 'markers', x: chart.genes, y: chart.genes.map(() => group), showlegend: false,
+        text: chart.genes.map((gene, i) => t('{0} · {1}<br>表达比例 {2}<br>平均 {3}', gene, group,
+          `${Math.round(chart.pct[k][i] * 100)}%`, chart.mean[k][i].toFixed(2))),
+        hovertemplate: '%{text}<extra></extra>',
+        marker: {size: chart.pct[k].map(v => 4 + 26 * v), color: chart.mean[k], cmin: 0, cmax: top,
+          colorscale: [[0, '#f1f5f6'], [0.5, '#6baed6'], [1, '#08306b']], line: {color: '#9aa9ae', width: 0.5},
+          showscale: k === 0, colorbar: {thickness: 10, len: 1, lenmode: 'fraction', title: {text: t('平均')}, tickformat: '.1f', nticks: 4}}});
+    });
+    const size = layout(Math.max(260, 110 + 60 * chart.groups.length));
+    size.xaxis = {...size.xaxis, tickangle: -45, automargin: true};
+    size.yaxis = {...size.yaxis, automargin: true, type: 'category'};
+    caption.textContent = t('点的大小是表达该基因的细胞比例，颜色是平均表达（{0}）。', chart.value_label);
+    return Plotly.react(host, traces, size, config);
+  }
+
+  /* Violins of the most significant genes, one panel per gene, the two groups side by side. */
+  function violins(Plotly, host, caption, chart) {
+    const colors = ['#c2410c', '#2f6fb3'];
+    const traces = [];
+    const n = chart.genes.length, columns = Math.min(3, n), rowsCount = Math.ceil(n / columns);
+    chart.genes.forEach((gene, j) => {
+      const axis = j === 0 ? '' : String(j + 1);
+      chart.groups.forEach((group, k) => {
+        traces.push({type: 'violin', x: Array(decodeArray(chart.values[j][k], Float32Array).length).fill(group),
+          y: Array.from(decodeArray(chart.values[j][k], Float32Array)), name: group, legendgroup: group,
+          showlegend: j === 0, line: {color: colors[k % 2], width: 1}, fillcolor: colors[k % 2], opacity: 0.55,
+          points: false, box: {visible: true, width: 0.15}, meanline: {visible: false}, spanmode: 'hard',
+          xaxis: 'x' + axis, yaxis: 'y' + axis, hoverinfo: 'y'});
+      });
+    });
+    const size = layout(Math.max(300, 230 * rowsCount));
+    size.grid = {rows: rowsCount, columns, pattern: 'independent', xgap: 0.08, ygap: 0.25};
+    size.annotations = chart.genes.map((gene, j) => ({text: `<b>${gene}</b>`, showarrow: false, font: {size: 12, color: ink},
+      xref: (j === 0 ? 'x' : 'x' + (j + 1)) + ' domain', yref: (j === 0 ? 'y' : 'y' + (j + 1)) + ' domain', x: 0.5, y: 1.12}));
+    size.legend = {orientation: 'h', y: 1.06 + 0.02 * rowsCount, x: 0};
+    caption.textContent = t('纵轴是表达值（{0}）；{1}。', chart.value_label, chart.scope);
+    return Plotly.react(host, traces, size, config);
+  }
+
+  /* Highly variable genes: mean expression against normalised dispersion (or variance), the selected genes in orange. */
+  function hvg(Plotly, host, caption, chart) {
+    const x = decodeArray(chart.x, Float32Array), y = decodeArray(chart.y, Float32Array);
+    const chosen = decodeArray(chart.hvg, Float32Array);
+    const pick = keep => Array.from(x.keys()).filter(i => (chosen[i] > 0) === keep);
+    const trace = (indices, name, color, size) => ({type: 'scattergl', mode: 'markers', name,
+      x: indices.map(i => x[i]), y: indices.map(i => y[i]), hoverinfo: 'skip',
+      marker: {color, size, opacity: indices.length > 5000 ? 0.5 : 0.75}});
+    const size = layout(440);
+    size.xaxis = {...size.xaxis, title: {text: chart.x_label}};
+    size.yaxis = {...size.yaxis, title: {text: chart.y_label}};
+    size.legend = {orientation: 'h', y: 1.08, x: 0};
+    size.annotations = (chart.labels || []).map(item => ({x: item.x, y: item.y, text: item.gene, showarrow: true,
+      arrowhead: 0, arrowwidth: 0.8, arrowcolor: muted, ax: 22, ay: -14, font: {size: 11, color: ink},
+      bgcolor: 'rgba(255,255,255,.8)'}));
+    caption.textContent = t('标出离散度最高的几个高变基因。');
+    const others = pick(false), selected = pick(true);
+    return Plotly.react(host, [trace(others, t('其他基因（{0}）', others.length.toLocaleString()), '#b9c6cb', 4),
+      trace(selected, t('高变基因（{0}）', selected.length.toLocaleString()), '#c2410c', 5)], size, config);
+  }
+
+  /* Differential abundance. bars: one bar per cell type (log2 change of its share; dark = FDR < 0.05 or credible).
+     nhoods: Milo neighbourhoods as points, one row per cell type, x = log2FC, dark = spatial FDR < 0.1. */
+  function abundance(Plotly, host, caption, chart) {
+    const rows = chart.rows.filter(row => row.log2fc !== null && row.log2fc !== undefined && Number.isFinite(row.log2fc));
+    const strong = row => (row.credible !== undefined ? row.credible
+      : row.spatial_fdr !== undefined ? row.spatial_fdr !== null && row.spatial_fdr < 0.1 : row.fdr !== null && row.fdr < 0.05);
+    const color = row => (strong(row) ? (row.log2fc > 0 ? '#c2410c' : '#2f6fb3') : '#b9c6cb');
+    const detail = row => (row.fdr !== undefined && row.fdr !== null ? `FDR ${Number(row.fdr).toPrecision(2)}`
+      : row.inclusion !== undefined && row.inclusion !== null ? t('纳入概率 {0}', Number(row.inclusion).toFixed(2))
+      : row.spatial_fdr !== undefined && row.spatial_fdr !== null ? t('空间 FDR {0}', Number(row.spatial_fdr).toPrecision(2)) : '');
+    const share = row => (row.reference !== undefined ? `<br>${chart.b} ${(row.reference * 100).toFixed(1)}% → ${chart.a} ${(row.test * 100).toFixed(1)}%` : '');
+    let size;
+    let traces;
+    if (chart.mode === 'nhoods') {
+      const types = [...new Set(rows.map(row => row.cell_type))];
+      const mean = type => {
+        const values = rows.filter(row => row.cell_type === type).map(row => row.log2fc);
+        return values.reduce((a, b) => a + b, 0) / values.length;
+      };
+      types.sort((a, b) => mean(a) - mean(b));
+      traces = [{type: 'scatter', mode: 'markers', x: rows.map(row => row.log2fc), y: rows.map(row => row.cell_type),
+        text: rows.map(row => `${row.cell_type}<br>log2FC ${row.log2fc.toFixed(2)}<br>${detail(row)}`),
+        hovertemplate: '%{text}<extra></extra>', showlegend: false,
+        marker: {color: rows.map(color), size: rows.map(row => (strong(row) ? 9 : 7)), opacity: 0.75}}];
+      size = layout(Math.max(320, 22 * types.length + 110));
+      size.yaxis = {...size.yaxis, categoryorder: 'array', categoryarray: types, automargin: true};
+      caption.textContent = t('每个点是一个邻域；深色为空间 FDR < 0.1（橙色变多，蓝色变少）。');
+    } else {
+      const sorted = [...rows].sort((a, b) => a.log2fc - b.log2fc);
+      traces = [{type: 'bar', orientation: 'h', x: sorted.map(row => row.log2fc), y: sorted.map(row => row.cell_type),
+        text: sorted.map(row => `${row.cell_type}<br>log2 ${t('倍数变化')} ${row.log2fc.toFixed(2)}${share(row)}<br>${detail(row)}`),
+        hovertemplate: '%{text}<extra></extra>', textposition: 'none', showlegend: false,
+        marker: {color: sorted.map(color)}}];
+      size = layout(Math.max(320, 22 * sorted.length + 110));
+      size.yaxis = {...size.yaxis, automargin: true};
+      caption.textContent = chart.reading || '';
+    }
+    size.xaxis = {...size.xaxis, title: {text: t('log2 倍数变化（{0} / {1}）', chart.a, chart.b)}, zeroline: true};
+    size.shapes = [{type: 'line', yref: 'paper', y0: 0, y1: 1, x0: 0, x1: 0, line: {color: muted, width: 1}}];
+    return Plotly.react(host, traces, size, config);
+  }
+
+  /* Literature next to ZMAP: per cell type, a line from 0 to the share of ZMAP cells expressing the gene (left) and
+     to the number of abstracts that say it is expressed (filled dot) or not (open dot, right); colour = the group. */
+  /* Low-quality cells and genes (scanpy filter_cells / filter_genes): four histograms on a log scale, each with a
+     draggable lower threshold; the counts of what would go, the UMAP with the removed cells in grey, and a button
+     that saves the filtered copy (zmap_qc.apply). */
+  function qcFilter(Plotly, host, controls, caption, chart, hooks) {
+    const toLog = v => Math.log10(1 + Math.max(0, v));
+    const fromLog = v => Math.max(0, Math.round(10 ** v - 1));
+    const thresholds = {};
+    const all = {};
+    const grid = element('div', '', 'zmap-qc-grid');
+    host.append(grid);
+    const total = element('p', '', 'zmap-plot-counts');
+    const save = element('button', t('按这些阈值另存为新的 h5ad（原文件不变）'));
+    save.type = 'button';
+    save.className = 'zmap-plot-action';
+    if (hooks.applyFilter) controls.append(save);
+    caption.before(total);
+    caption.textContent = '';
+    let linked = null;
+    if (chart.linked) {
+      const lx = decodeArray(chart.linked.x, Float32Array), ly = decodeArray(chart.linked.y, Float32Array);
+      const heading = element('p', chart.linked.title, 'zmap-plot-reading');
+      const div = element('div', '', 'zmap-plot-linked');
+      caption.before(heading, div);
+      const size2 = layout(460);
+      size2.margin = {l: 10, r: 10, t: 10, b: 10};
+      size2.xaxis = {visible: false, scaleanchor: 'y'};
+      size2.yaxis = {visible: false};
+      size2.legend = {font: {size: 11}, itemsizing: 'constant'};
+      size2.dragmode = 'pan';
+      let pending = null;
+      linked = {
+        update(keep) {
+          if (pending) cancelAnimationFrame(pending);
+          pending = requestAnimationFrame(() => {
+            pending = null;
+            const kept = {x: [], y: []}, gone = {x: [], y: []};
+            for (let i = 0; i < lx.length; i++) (keep[i] ? kept : gone).x.push(lx[i]), (keep[i] ? kept : gone).y.push(ly[i]);
+            Plotly.react(div, [
+              {type: 'scattergl', mode: 'markers', name: t('去掉（{0}）', gone.x.length.toLocaleString()), x: gone.x, y: gone.y,
+               marker: {color: '#c9d3d6', size: 4}, hoverinfo: 'skip'},
+              {type: 'scattergl', mode: 'markers', name: t('保留（{0}）', kept.x.length.toLocaleString()), x: kept.x, y: kept.y,
+               marker: {color: '#2f6f8f', size: 4, opacity: 0.8}, hoverinfo: 'skip'}], size2, config);
+          });
+        },
+      };
+    }
+
+    function cellsKept() {
+      const genes = all.min_genes, counts = all.min_counts;
+      const keep = new Uint8Array(chart.n_cells);
+      for (let i = 0; i < keep.length; i++) keep[i] = genes[i] >= thresholds.min_genes && counts[i] >= thresholds.min_counts ? 1 : 0;
+      return keep;
+    }
+    function summarize() {
+      const keep = cellsKept();
+      let cells = 0;
+      for (const k of keep) cells += k;
+      let genes = 0;
+      for (let i = 0; i < chart.n_genes; i++)
+        if (all.min_cells[i] >= thresholds.min_cells && all.min_gene_counts[i] >= thresholds.min_gene_counts) genes += 1;
+      total.textContent = t('保留 {0} / {1} 个细胞，约 {2} / {3} 个基因（基因按全部细胞计；保存时在保留的细胞上重新算）。',
+        cells.toLocaleString(), chart.n_cells.toLocaleString(), genes.toLocaleString(), chart.n_genes.toLocaleString());
+      save.disabled = cells === 0 || genes === 0 || (cells === chart.n_cells && genes === chart.n_genes);
+      if (linked) linked.update(keep);
+    }
+
+    const ticks = [0, 1, 3, 10, 30, 100, 300, 1000, 3000, 10000, 30000, 100000, 300000, 1000000];
+    const draws = chart.panels.map(panel => {
+      all[panel.key] = decodeArray(panel.all_values, Float32Array);
+      thresholds[panel.key] = panel.threshold;
+      let high = 0;
+      for (const v of all[panel.key]) if (v > high) high = v;
+      const top = toLog(high) * 1.04 || 1;
+      const box = element('div', '', 'zmap-qc-panel');
+      const head = element('div', '', 'zmap-qc-head');
+      const title = element('b', panel.label);
+      const field = element('label', t('下限'));
+      const input = element('input');
+      input.type = 'number'; input.min = '0'; input.step = '1'; input.value = panel.threshold;
+      field.append(input);
+      head.append(title, field);
+      const plot = element('div', '', 'zmap-qc-plot');
+      const note = element('p', '', 'zmap-qc-note');
+      box.append(head, plot, note);
+      grid.append(box);
+      const values = all[panel.key];
+      const shown = [];                                          // log ticks, thinned so the labels never crowd
+      for (const v of ticks) if (toLog(v) <= top && (!shown.length || toLog(v) - toLog(shown[shown.length - 1]) >= top / 7)) shown.push(v);
+      const size = layout(200);
+      size.margin = {l: 44, r: 10, t: 14, b: 36};
+      size.showlegend = false;
+      size.bargap = 0;
+      size.xaxis = {...size.xaxis, range: [0, top], tickvals: shown.map(toLog), ticktext: shown.map(v => v.toLocaleString()), zeroline: false};
+      size.yaxis = {...size.yaxis, title: {text: panel.axis === 'cells' ? t('细胞数') : t('基因数'), font: {size: 11}}, rangemode: 'tozero'};
+      size.dragmode = false;
+      const line = () => {
+        const x = toLog(thresholds[panel.key]);
+        return [{type: 'line', xref: 'x', yref: 'paper', x0: x, x1: x, y0: 0, y1: 1, line: {color: '#c2410c', width: 3}, editable: true},
+                {type: 'rect', xref: 'x', yref: 'paper', y0: 0, y1: 1, x0: 0, x1: x, layer: 'below', fillcolor: 'rgba(120,120,120,.13)',
+                 line: {width: 0}, editable: false}];
+      };
+      const describe = () => {
+        let gone = 0;
+        for (const v of values) if (v < thresholds[panel.key]) gone += 1;
+        note.textContent = t('低于 {0}：{1} 个{2}（{3}%），中位数 {4}', thresholds[panel.key].toLocaleString(), gone.toLocaleString(),
+          panel.axis === 'cells' ? t('细胞') : t('基因'), values.length ? (100 * gone / values.length).toFixed(1) : '0',
+          Math.round(panel.median).toLocaleString());
+        input.value = thresholds[panel.key];
+      };
+      let syncing = false;
+      const set = value => {
+        if (!Number.isFinite(value)) return;
+        thresholds[panel.key] = Math.max(0, Math.round(value));
+        describe();
+        summarize();
+        syncing = true;
+        Plotly.relayout(plot, {shapes: line()}).finally(() => { syncing = false; });
+      };
+      // a histogram of every value on the log axis (small values stay visible, unlike a violin's thin tail)
+      const bins = 60, width = top / bins;
+      const heights = new Array(bins).fill(0);
+      for (const v of values) heights[Math.min(bins - 1, Math.floor(toLog(v) / width))] += 1;
+      const centres = heights.map((_, i) => (i + 0.5) * width);
+      const unitName = panel.axis === 'cells' ? t('细胞') : t('基因');
+      const trace = {type: 'bar', x: centres, y: heights, width: width * 0.96, marker: {color: 'rgba(47,111,143,.55)'},
+        text: centres.map((c, i) => t('{0}–{1}：{2} 个{3}', fromLog(c - width / 2).toLocaleString(), fromLog(c + width / 2).toLocaleString(),
+          heights[i].toLocaleString(), unitName)), textposition: 'none', hovertemplate: '%{text}<extra></extra>', name: ''};
+      return Plotly.react(plot, [trace], {...size, shapes: line()}, {...config, edits: {shapePosition: true}}).then(() => {
+        // drawn before the grid has its final width: follow the panel's size
+        if (window.ResizeObserver) new ResizeObserver(() => Plotly.Plots.resize(plot)).observe(plot);
+        describe();
+        plot.on('plotly_relayout', event => {
+          if (syncing) return;
+          const moved = event['shapes[0].x0'] ?? event['shapes[0].x1'];
+          if (moved !== undefined) set(fromLog(Number(moved)));
+        });
+        input.addEventListener('change', () => set(Number(input.value)));
+        return {key: panel.key, set};
+      });
+    });
+    return Promise.all(draws).then(setters => {
+      summarize();
+      save.addEventListener('click', async () => {
+        save.disabled = true;
+        const original = save.textContent;
+        save.textContent = t('正在保存…');
+        try {
+          await hooks.applyFilter({kind: 'qc', upload_id: chart.upload_id, thresholds: {...thresholds}});
+        } finally {
+          save.textContent = original;
+          summarize();
+        }
+      });
+      host.zmapQC = {get: () => ({...thresholds, text: total.textContent}),
+                     set: (key, value) => setters.find(s => s.key === key)?.set(value)};
+    });
+  }
+
+  /* Literature next to ZMAP, per cell type: the share of ZMAP cells expressing the gene, as a line from all other
+     cells (grey) to this cell type (coloured), as in the markers view; the papers that name the place (that say
+     it is expressed, study it there, or say it is not); and ZFIN's source papers. Dot size on the left = mean
+     expression. Colour = the group. */
+  function literatureCompare(Plotly, host, caption, chart) {
+    const colours = {agree: '#1f7a5c', zmap_only: '#2f6fb3', papers_only: '#c2410c'};
+    const rows = [...chart.rows].reverse();                     // the first group at the top
+    const names = rows.map(row => row.cell_type);
+    const traces = [];
+    const stick = (group, axis, from, to, colour, key) => {
+      const xs = [], ys = [];
+      for (const row of group) { xs.push(from(row), to(row), null); ys.push(row.cell_type, row.cell_type, null); }
+      return {type: 'scatter', mode: 'lines', x: xs, y: ys, xaxis: axis, line: {color: colour, width: 3}, hoverinfo: 'skip',
+        showlegend: false, legendgroup: key};
+    };
+    const percent = v => `${Math.round(v * 100)}%`;
+    // dot size = mean expression, on one scale for the grey (other cells) and the coloured (this cell type) dots
+    const top = Math.max(0.1, ...rows.map(row => Math.max(row.mean || 0, row.outside_mean || 0)));
+    const dot = v => 5 + 17 * Math.max(0, v || 0) / top;
+    const others = ({type: 'scatter', mode: 'markers', name: t('其他细胞'), legendrank: 1, x: rows.map(row => (row.outside ?? 0) * 100),
+      y: names, marker: {size: rows.map(row => dot(row.outside_mean)), color: '#9aa9ae'}, hovertemplate: '%{text}<extra></extra>',
+      text: rows.map(row => t('{0} 以外的细胞：{1} 表达，平均 {2}', row.cell_type, percent(row.outside ?? 0),
+        (row.outside_mean ?? 0).toFixed(1)))});
+    for (const key of ['agree', 'zmap_only', 'papers_only']) {
+      const group = rows.filter(row => row.category === key);
+      const colour = colours[key];
+      traces.push(stick(group, 'x', row => (row.outside ?? 0) * 100, row => row.share * 100, colour, key));
+      // an empty group still gets its legend entry, so all three groups are always named
+      traces.push({type: 'scatter', mode: 'markers', name: chart.categories[key], legendgroup: key, showlegend: true,
+        x: group.length ? group.map(row => row.share * 100) : [null], y: group.length ? group.map(row => row.cell_type) : [null],
+        marker: {size: group.length ? group.map(row => dot(row.mean)) : 10, color: colour, line: {color: '#fff', width: 1}},
+        text: group.map(row => t('{0}：{1} 的细胞表达（其他细胞 {2}），平均 {3}', row.cell_type, percent(row.share),
+          percent(row.outside ?? 0), row.mean.toFixed(1)) + '<br>' + t('点击看详情')),
+        hovertemplate: '%{text}<extra></extra>'});
+      const papers = row => row.positive + (row.role || 0) + row.negative;
+      traces.push(stick(group, 'x2', () => 0, papers, colour, key));
+      const said = group.filter(row => papers(row) > 0);
+      traces.push({type: 'scatter', mode: 'markers', xaxis: 'x2', legendgroup: key, showlegend: false,
+        x: said.map(papers), y: said.map(row => row.cell_type),
+        marker: {color: colour, size: 10},
+        text: said.map(row => t('{0}：{1} 篇提到这里（{2} 篇说有表达，{3} 篇研究了它在这里的作用，{4} 篇说没有表达）',
+          row.cell_type, papers(row), row.positive, row.role || 0, row.negative) + '<br>' + t('点击看是哪几篇')),
+        hovertemplate: '%{text}<extra></extra>'});
+      if (chart.zfin) {
+        traces.push(stick(group, 'x3', () => 0, row => row.zfin || 0, colour, key));
+        traces.push({type: 'scatter', mode: 'markers', xaxis: 'x3', legendgroup: key, showlegend: false,
+          x: group.map(row => row.zfin || 0), y: group.map(row => row.cell_type), marker: {size: 10, color: colour},
+          text: group.map(row => t('{0}：ZFIN 的注释来自 {1} 篇论文', row.cell_type, row.zfin || 0) + '<br>' + t('点击看注释')),
+          hovertemplate: '%{text}<extra></extra>'});
+      }
+    }
+    traces.push(others);                                        // on top of the lines' grey ends
+    const size = layout(Math.max(300, 26 * names.length + 130));
+    const most = Math.max(1, ...rows.map(row => row.positive + (row.role || 0) + row.negative));
+    const d = chart.zfin ? [[0, 0.46], [0.54, 0.76], [0.83, 1]] : [[0, 0.6], [0.7, 1]];
+    size.xaxis = {...size.xaxis, domain: d[0], range: [0, 105], title: {text: t('ZMAP：表达的细胞比例（%）')}, zeroline: false};
+    size.xaxis2 = {domain: d[1], range: [0, most + 0.6], dtick: most > 8 ? undefined : 1, zeroline: false, anchor: 'y',
+      title: {text: t('文献')}, gridcolor: '#e4ecee'};
+    if (chart.zfin) {
+      const zfin = Math.max(1, ...rows.map(row => row.zfin || 0));
+      size.xaxis3 = {domain: d[2], range: [0, zfin + 0.6], dtick: zfin > 8 ? undefined : 1, zeroline: false, anchor: 'y',
+        title: {text: 'ZFIN'}, gridcolor: '#e4ecee'};
+    }
+    size.yaxis = {...size.yaxis, type: 'category', categoryorder: 'array', categoryarray: names, automargin: true};
+    size.legend = {orientation: 'h', x: 0, y: 1.02, yanchor: 'bottom'};
+    size.margin = {...(size.margin || {}), t: 40};
+    size.shapes = [{type: 'line', xref: 'x', yref: 'paper', x0: chart.threshold * 100, x1: chart.threshold * 100, y0: 0, y1: 1,
+      line: {color: '#7f9197', width: 1, dash: 'dash'}}];
+    caption.textContent = '';                                   // the reading is already above the chart
+    // a click on a lollipop lists what stands behind it: the papers and their sentences, the ZMAP studies, or
+    // ZFIN's annotations with their source publications
+    const detail = element('div', '', 'zmap-lit-detail');
+    detail.hidden = true;
+    caption.before(detail);
+    const link = (label, url) => {
+      const a = element('a', label);
+      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      return a;
+    };
+    const showDetail = (row, axis) => {
+      detail.replaceChildren();
+      detail.hidden = false;
+      const close = element('button', '×', 'zmap-lit-close');
+      close.type = 'button';
+      close.setAttribute('aria-label', t('关闭'));
+      close.addEventListener('click', () => { detail.hidden = true; });
+      const list = element('ul');
+      let heading;
+      if (axis === 'x2') {
+        heading = t('{0}：文献里提到这里的论文（{1} 篇说有表达，{2} 篇研究了它在这里的作用，{3} 篇说没有表达）',
+          row.cell_type, row.positive, row.role || 0, row.negative);
+        const kinds = {pos: t('有表达'), role: t('研究了作用'), neg: t('没有表达')};
+        for (const ref of row.paper_refs || []) {
+          const item = element('li');
+          const head = element('div');
+          head.append(element('b', kinds[ref.kind] || ''), ' ',
+            link(`#${ref.number} ${ref.title}${ref.year ? ' · ' + ref.year : ''} · ${ref.ref}`, ref.url));
+          item.append(head, element('q', ref.sentence), element('span', ' ' + ref.where, 'example'));
+          if (ref.figure) {                                     // the sentence is this figure's legend
+            const a = link('', ref.figure.figure_url);
+            const image = element('img', '', 'zmap-lit-thumb');
+            image.src = ref.figure.src;
+            image.alt = `${ref.figure.label} · ${ref.ref}`;
+            image.loading = 'lazy';
+            image.addEventListener('error', () => { a.remove(); });
+            a.title = t('打开原图');
+            a.append(image);
+            item.append(a, element('span', ref.figure.label, 'example'));
+          }
+          list.append(item);
+        }
+        if (!(row.paper_refs || []).length) list.append(element('li', t('这次检索的论文里没有说到这里的句子。')));
+      } else if (axis === 'x3') {
+        heading = t('{0}：ZFIN 的注释（来自 {1} 篇论文）', row.cell_type, row.zfin || 0);
+        for (const ref of row.zfin_refs || []) {
+          const item = element('li');
+          item.append(`${ref.anatomy} — ${ref.stages}, ${ref.assay}, `, link(ref.pub, ref.url));
+          list.append(item);
+        }
+        if (!(row.zfin_refs || []).length) list.append(element('li', t('ZFIN 在 ZMAP 的时间范围内没有这里的注释。')));
+      } else {
+        heading = t('{0}：ZMAP 里 {1}% 的细胞表达，平均 {2}', row.cell_type, (row.share * 100).toFixed(0), row.mean.toFixed(1));
+        list.append(element('li', t('其他所有细胞里 {0}% 表达，平均 {1}', ((row.outside ?? 0) * 100).toFixed(0),
+          (row.outside_mean ?? 0).toFixed(1))));
+        list.append(element('li', t('在 {0} / {1} 项 ZMAP 研究里被选为 marker{2}', row.studies, row.studies_total ?? '?',
+          row.study_names?.length ? '：' + row.study_names.join(', ') : '')));
+      }
+      detail.append(close, element('b', heading), list);
+      detail.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    };
+    return Plotly.react(host, traces, size, config).then(() => {
+      host.on('plotly_click', event => {
+        const point = event.points?.[0];
+        if (!point) return;
+        const row = rows.find(r => r.cell_type === point.y);
+        if (row) showDetail(row, point.data.xaxis || 'x');
+      });
+    });
+  }
+
+  /* Pathway enrichment: one row per term, the most significant at the top. GSEA: x = NES (dashed line at 0), ORA:
+     x = gene ratio; dot size = genes (leading edge / overlap), colour = −log10 FDR. A click on a term shows its
+     genes (red / blue by the DE's log2FC), GSEA's running score with the hits, and links to the database. */
+  function enrichment(Plotly, host, caption, chart) {
+    const rows = chart.rows.slice().reverse();               // Plotly draws the first category at the bottom
+    const gsea = chart.method === 'gsea';
+    const short = name => (name.length > 60 ? name.slice(0, 58) + '…' : name);
+    const names = rows.map((row, i) => `${short(row.name)}\u200b${'\u200b'.repeat(i % 3)}`);   // repeated names stay apart
+    const fdr = row => Math.max(row.fdr ?? 1, 1e-10);
+    const small = v => ((v ?? 1) < 1e-3 ? '< 0.001' : (v ?? 1).toPrecision(2));
+    const most = Math.max(1, ...rows.map(row => row.n_genes || 0));
+    const trace = {type: 'scatter', mode: 'markers', x: rows.map(row => (gsea ? row.nes : row.ratio)), y: names,
+      customdata: rows.map((_, i) => rows.length - 1 - i),
+      marker: {size: rows.map(row => 7 + 17 * Math.sqrt((row.n_genes || 0) / most)),
+        color: rows.map(row => -Math.log10(fdr(row))), colorscale: [[0, '#c9d8dc'], [0.4, '#6aa6b4'], [1, '#b2182b']],
+        cmin: 0, cmax: Math.max(2, ...rows.map(row => -Math.log10(fdr(row)))),
+        colorbar: {title: {text: '−log10 FDR', side: 'right'}, thickness: 12, len: 0.6},
+        line: {color: '#fff', width: 1}},
+      text: rows.map(row => `<b>${row.name}</b><br>${row.term}<br>`
+        + (gsea ? `NES ${(row.nes ?? 0).toFixed(2)} · ` : t('重叠 {0} · ', row.overlap || ''))
+        + `FDR ${small(row.fdr)} · ` + t('{0} 个基因', row.n_genes || 0) + '<br>' + t('点击看基因和链接')),
+      hovertemplate: '%{text}<extra></extra>'};
+    const size = layout(Math.max(320, 24 * rows.length + 110));
+    size.xaxis = {...size.xaxis, title: {text: gsea ? t('NES（正 = 在上调一侧富集）') : 'gene ratio'}, zeroline: gsea,
+      zerolinecolor: '#9aa9ae'};
+    size.yaxis = {...size.yaxis, automargin: true, tickfont: {size: 11}};
+    if (gsea) size.shapes = [{type: 'line', x0: 0, x1: 0, yref: 'paper', y0: 0, y1: 1, line: {color: '#9aa9ae', dash: 'dot'}}];
+    caption.textContent = chart.reading || '';
+    caption.parentElement?.querySelectorAll('.zmap-lit-detail').forEach(old => old.remove());   // from another option
+    const detail = element('div', '', 'zmap-lit-detail');
+    detail.hidden = true;
+    caption.after(detail);
+    const link = (text, url) => {
+      const a = element('a', text);
+      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      return a;
+    };
+    const show = index => {
+      const row = chart.rows[index];
+      if (!row) return;
+      detail.replaceChildren();
+      detail.hidden = false;
+      const close = element('button', '×', 'zmap-lit-close');
+      close.type = 'button';
+      close.setAttribute('aria-label', t('关闭'));
+      close.addEventListener('click', () => { detail.hidden = true; });
+      const head = element('div');
+      head.append(element('b', row.name), ' ', link(row.term, row.url));
+      if (row.map_url) head.append(' · ', link(t('KEGG 通路图（标出这些基因）'), row.map_url));
+      const facts = element('div', (gsea ? `NES ${(row.nes ?? 0).toFixed(2)} · ES ${(row.es ?? 0).toFixed(2)} · `
+        : t('重叠 {0} · gene ratio {1} · ', row.overlap || '', (row.ratio ?? 0).toFixed(3)))
+        + `p ${small(row.p)} · FDR ${small(row.fdr)} · ` + t('基因集 {0} 个基因', row.size ?? '?'),
+      'example');
+      const label = element('div', gsea ? t('leading edge 基因（{0} 个）：', row.n_genes) : t('重叠的基因（{0} 个）：', row.n_genes));
+      const genes = element('div', '', 'zmap-enrich-genes');
+      (row.genes || []).forEach((gene, i) => {
+        const fold = (row.log2fc || [])[i];
+        const chip = element('span', gene, 'zmap-enrich-gene' + (fold > 0 ? ' up' : fold < 0 ? ' down' : ''));
+        if (fold !== undefined && fold !== null) chip.title = `log2FC ${fold}`;
+        genes.append(chip);
+      });
+      detail.append(close, head, facts, label, genes);
+      if (row.curve) {
+        const plot = element('div', '', 'zmap-enrich-curve');
+        detail.append(plot);
+        const c = row.curve;
+        const lowest = Math.min(0, ...c.y), span = Math.max(...c.y) - lowest || 1;
+        Plotly.react(plot, [
+          {type: 'scatter', mode: 'lines', x: c.x, y: c.y, line: {color: '#1f7a5c', width: 2}, hoverinfo: 'skip', name: 'ES'},
+          {type: 'scatter', mode: 'markers', x: c.hits, y: c.hits.map(() => lowest - 0.12 * span),
+            marker: {symbol: 'line-ns-open', size: 10, color: '#33454d'}, hoverinfo: 'skip', name: t('基因集里的基因')}],
+        {...layout(220), showlegend: false, margin: {l: 50, r: 10, t: 10, b: 36},
+          xaxis: {title: {text: t('排序位置（左 = 上调）')}, range: [0, c.n], zeroline: false},
+          yaxis: {title: {text: 'running ES'}, zeroline: true, zerolinecolor: '#9aa9ae'}}, config);
+      }
+      detail.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    };
+    return Plotly.react(host, [trace], size, config).then(() => {
+      host.on('plotly_click', event => {
+        const point = event.points?.[0];
+        if (point && typeof point.customdata === 'number') show(point.customdata);
+      });
+    });
+  }
+
+  /* How the studies connect: one row per paper, placed by year; an arrow from a paper to a later one that cites it,
+     coloured by what the two say at a place they share (the same, a follow-up on its role, the opposite: dashed
+     even without a citation, or only a citation). A click on a paper shows its sentences, figures and links. */
+  function studyMap(Plotly, host, caption, chart) {
+    const colours = {same: '#1f7a5c', follows_up: '#2f6fb3', opposite: '#c2410c', cites: '#9aa9ae'};
+    const names = {same: t('相同的发现'), follows_up: t('递进：在前一篇发现表达的地方研究作用'), opposite: t('说法相反'),
+      cites: t('只是引用')};
+    const nodes = chart.nodes;
+    const row = new Map(nodes.map((node, i) => [node.number, nodes.length - 1 - i]));   // the oldest at the top
+    const year = new Map(nodes.map(node => [node.number, Number(node.year) || 0]));
+    const label = node => `#${node.number} ${node.author || ''} · ${node.year}`;
+    const kinds = {pos: t('有表达'), role: t('研究了作用'), neg: t('没有表达')};
+    const annotations = [], shapes = [], traces = [];
+    for (const key of ['same', 'follows_up', 'opposite', 'cites']) {
+      const edges = chart.edges.filter(edge => edge.relation === key);
+      const mid = edges.map(edge => [(year.get(edge.from) + year.get(edge.to)) / 2, (row.get(edge.from) + row.get(edge.to)) / 2]);
+      traces.push({type: 'scatter', mode: 'markers', name: names[key], x: edges.length ? mid.map(m => m[0]) : [null],
+        y: edges.length ? mid.map(m => m[1]) : [null], marker: {size: 9, color: colours[key], symbol: 'square'},
+        hovertemplate: '%{text}<extra></extra>', customdata: edges.map(() => 'edge'),
+        text: edges.map(edge => (edge.cites ? t('#{1} 引用了 #{0}', edge.from, edge.to) : t('#{0} 和 #{1}（没有互相引用）', edge.from, edge.to))
+          + t('：{0}', names[key]) + (edge.places.length ? ` (${edge.places.join(', ')})` : ''))});
+      for (const edge of edges) {
+        const [x0, y0, x1, y1] = [year.get(edge.from), row.get(edge.from), year.get(edge.to), row.get(edge.to)];
+        if (key === 'opposite') {
+          shapes.push({type: 'line', x0, y0, x1, y1, layer: 'below', line: {color: colours[key], width: 2, dash: 'dash'}});
+        }
+        if (edge.cites) {
+          annotations.push({x: x1, y: y1, ax: x0, ay: y0, xref: 'x', yref: 'y', axref: 'x', ayref: 'y', text: '',
+            showarrow: true, arrowhead: 3, arrowsize: 1.1, arrowwidth: key === 'cites' ? 1.2 : 2, arrowcolor: colours[key],
+            standoff: 9, startstandoff: 9, opacity: 0.9});
+        }
+      }
+    }
+    traces.push({type: 'scatter', mode: 'markers', showlegend: false, x: nodes.map(node => Number(node.year) || 0),
+      y: nodes.map(node => row.get(node.number)), customdata: nodes.map(node => node.number),
+      marker: {size: nodes.map(node => 10 + 3 * node.findings.length), color: '#2f4f5a', line: {color: '#fff', width: 1.5}},
+      text: nodes.map(node => `<b>${label(node)}</b><br>${node.title.length > 80 ? node.title.slice(0, 78) + '…' : node.title}<br>`
+        + node.findings.map(f => `${f.place}：${kinds[f.kind] || ''}`).join('<br>') + '<br>' + t('点击看原句和图')),
+      hovertemplate: '%{text}<extra></extra>'});
+    const years = nodes.map(node => Number(node.year) || 0);
+    const size = layout(Math.max(280, 34 * nodes.length + 120));
+    size.xaxis = {...size.xaxis, range: [Math.min(...years) - 1, Math.max(...years) + 1], dtick: years.length &&
+      Math.max(...years) - Math.min(...years) > 12 ? 5 : 1, title: {text: t('发表年份')}, zeroline: false};
+    size.yaxis = {...size.yaxis, tickvals: nodes.map(node => row.get(node.number)), ticktext: nodes.map(label),
+      range: [-0.7, nodes.length - 0.3], automargin: true, zeroline: false, showgrid: true, gridcolor: '#eef3f4'};
+    size.annotations = annotations;
+    size.shapes = shapes;
+    size.legend = {orientation: 'h', x: 0, y: 1.02, yanchor: 'bottom'};
+    size.margin = {...(size.margin || {}), t: 40};
+    caption.textContent = '';
+    const detail = element('div', '', 'zmap-lit-detail');
+    detail.hidden = true;
+    caption.before(detail);
+    const link = (text, url) => {
+      const a = element('a', text);
+      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      return a;
+    };
+    const show = number => {
+      const node = nodes.find(n => n.number === number);
+      if (!node) return;
+      detail.replaceChildren();
+      detail.hidden = false;
+      const close = element('button', '×', 'zmap-lit-close');
+      close.type = 'button';
+      close.setAttribute('aria-label', t('关闭'));
+      close.addEventListener('click', () => { detail.hidden = true; });
+      const head = element('div');
+      head.append(element('b', `#${node.number} ${node.title}`), ' ', link(`${node.year} · ${node.ref}`, node.url));
+      const list = element('ul');
+      for (const f of node.findings) {
+        const item = element('li');
+        item.append(element('b', `${f.place} · ${kinds[f.kind] || ''}`), ' ', element('q', f.sentence),
+          element('span', ' ' + f.where, 'example'));
+        if (f.figure) {
+          const a = link('', f.figure.figure_url);
+          const image = element('img', '', 'zmap-lit-thumb');
+          image.src = f.figure.src; image.alt = f.figure.label; image.loading = 'lazy';
+          image.addEventListener('error', () => { a.remove(); });
+          a.title = t('打开原图');
+          a.append(image);
+          item.append(a, element('span', f.figure.label, 'example'));
+        }
+        list.append(item);
+      }
+      for (const edge of chart.edges.filter(e => e.from === number || e.to === number)) {
+        const other = edge.from === number ? edge.to : edge.from;
+        const said = names[edge.relation] + (edge.places.length ? ` (${edge.places.join(', ')})` : '');
+        const text = !edge.cites ? t('和 #{0} 没有互相引用：{1}', other, said)
+          : edge.to === number ? t('引用了 #{0}：{1}', other, said) : t('被 #{0} 引用：{1}', other, said);
+        list.append(element('li', text, 'example'));
+      }
+      if (!node.cites_known) list.append(element('li', t('查不到这篇的参考文献，它引用了谁不知道。'), 'example'));
+      detail.append(close, head, list);
+      detail.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    };
+    return Plotly.react(host, traces, size, config).then(() => {
+      host.on('plotly_click', event => {
+        const point = event.points?.[0];
+        if (point && typeof point.customdata === 'number') show(point.customdata);
+      });
+    });
+  }
+
   /* ZMAP markers: share of cells expressing each gene inside the type (dot) and outside it (grey), joined by a line.
      The genes to study first are marked; the buttons below look a gene up on the ZMAP UMAP (or in the upload). */
   function markers(Plotly, host, caption, chart, hooks) {
@@ -497,7 +1176,7 @@ const ZmapPlots = (() => {
       x: order.flatMap(i => [chart.frac_out[i], chart.frac_in[i], null]), y: order.flatMap(i => [label(i), label(i), null])};
     const hover = i => t('{0}：类内 {1}，类外 {2}，{3} 项研究支持，综合排名 {4}', chart.genes[i],
       `${Math.round(chart.frac_in[i] * 100)}%`, `${Math.round(chart.frac_out[i] * 100)}%`, chart.support[i], chart.rank[i])
-      + (chart.unique[i] ? t('，只在这一类里是 marker') : '')
+      + (chart.unique[i] ? t('，unique marker：只在这一类里是 marker') : t('，common marker：在其他细胞类型里也是 marker'))
       + (chart.mean ? t('，ZMAP 平均表达 {0}', chart.mean[i].toFixed(2)) : '');
     // Dot size = the gene's mean expression in ZMAP (gene_mean of the marker table; one value per gene).
     const means = chart.mean || [];
@@ -512,8 +1191,9 @@ const ZmapPlots = (() => {
         text: picked.map(hover), hovertemplate: '%{text}<extra></extra>', customdata: picked.map(i => chart.genes[i]),
         marker: {size: picked.map(dot), color, line: {color: '#fff', width: 1}}};
     };
-    const traces = [lines, outside, inside(false, t('{0} 中表达的比例', chart.type), '#176453')];
-    if (chart.unique.some(Boolean)) traces.push(inside(true, t('{0} 中表达的比例（只在这一类里是 marker）', chart.type), '#c2410c'));
+    // green: a marker of this type that is also a marker of other types (common); red: of this type only (unique)
+    const traces = [lines, outside, inside(false, 'common marker', '#176453')];
+    if (chart.unique.some(Boolean)) traces.push(inside(true, 'unique marker', '#c2410c'));
     const size = layout(Math.max(320, 26 * n + 110));
     size.margin = {t: 40, r: 24, b: 50, l: 150};
     // Fixed axes: a scroll over the chart must not zoom it into a few stretched rows.
@@ -1027,6 +1707,16 @@ const ZmapPlots = (() => {
       else if (chart.kind === 'groups') await grouped(Plotly, host, caption, chart);
       else if (chart.kind === 'distribution') await distribution(Plotly, host, controls, caption, chart, {applyFilter});
       else if (chart.kind === 'volcano') await volcano(Plotly, host, caption, chart);
+      else if (chart.kind === 'abundance') await abundance(Plotly, host, caption, chart);
+      else if (chart.kind === 'literature_compare') await literatureCompare(Plotly, host, caption, chart);
+      else if (chart.kind === 'study_map') await studyMap(Plotly, host, caption, chart);
+      else if (chart.kind === 'enrichment') await enrichment(Plotly, host, caption, chart);
+      else if (chart.kind === 'qc_filter') await qcFilter(Plotly, host, controls, caption, chart, {applyFilter});
+      else if (chart.kind === 'hvg') await hvg(Plotly, host, caption, chart);
+      else if (chart.kind === 'ma') await maPlot(Plotly, host, caption, chart);
+      else if (chart.kind === 'expression_heatmap') await expressionHeatmap(Plotly, host, caption, chart);
+      else if (chart.kind === 'dotplot') await dotplot(Plotly, host, caption, chart);
+      else if (chart.kind === 'violins') await violins(Plotly, host, caption, chart);
       else if (chart.kind === 'comparison') await comparison(Plotly, host, caption, chart);
       else if (chart.kind === 'projection') await projection(Plotly, host, controls, caption, chart);
       else if (chart.kind === 'score_compare') await scoreCompare(Plotly, host, caption, chart);

@@ -30,8 +30,8 @@ barrier-panel layer.
 | `configs/barrier_panel.yaml` | `ratified: false` |
 
 Two quality-gate iterations are recorded in
-`workstreams/lung-on-chipsim/plan/quality-gate-reports.md` (path from the repository root;
-`../../workstreams/...` from this directory). Every test a reviewer proved
+`airdlc/context/lung-on-chipsim/plan/quality-gate-reports.md` (path from the repository root;
+`../../airdlc/context/...` from this directory). Every test a reviewer proved
 vacuous was re-run under mutation after fixing; all 7 that previously passed now fail.
 
 ---

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the anonymised manuscript for a double-blind venue (C7 of
-workstreams/perturb-seq-peer-review/AND.md, decision D4; PLAN task 4.1).
+airdlc/context/perturb-seq-peer-review/AND.md, decision D4; PLAN task 4.1).
 
     build_anon.py [--style tmlr] [--out build/anon] [--package SLUG]
 

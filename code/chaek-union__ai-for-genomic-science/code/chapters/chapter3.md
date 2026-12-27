@@ -1,819 +1,391 @@
 # Chapter 3: Neural Networks — How Machines Learn Patterns
 
-**[Interactive Lab: Chapter 3](https://chaek-union.github.io/ai-for-genomic-science/interactive/chapter3.html)** — Try the 2D classifier, activation function explorer, single neuron playground, and training visualizer!
-
-You're a second-year biology student staring at 200 DNA sequences, each 20 nucleotides long. Half of them are real splice donor sites (the GT at exon-intron boundaries where your pre-mRNA gets cut), and half are decoy sequences that look similar but aren't functional. Your professor challenges you: *"Can you figure out the rule that separates real splice sites from fake ones?"*
-
-You start by looking for the obvious pattern: **GT** at positions 3-4. Sure enough, almost every real splice site has it. But so do most of the decoys—your professor was sneaky. You look more carefully. Real ones tend to have a **G** or **A** at position 2, a run of purines before the GT, and a specific pattern at positions 5-8. You start combining rules: "If position 2 is A AND position 5 is A AND position 7 is G, then... probably real?"
-
-After an hour, you have a messy decision tree with 12 rules that correctly classifies about 75% of the sequences. Your professor smiles and says: *"Not bad. But a neural network can learn to do this at 95% accuracy in about 3 seconds—and it discovers patterns you didn't even notice."*
-
-**How?**
-
-That's what this chapter is about. In Chapter 2, you learned that deep learning is a practical approximation of Bayesian inference—finding the best explanation (MAP) by minimizing a loss function. Now we'll open the box and see the actual machinery: **artificial neurons**, **layers**, **forward propagation**, and the remarkable algorithm called **backpropagation** that allows networks to learn from mistakes.
-
-The key point: neural networks aren't magic. They're built from the simplest possible building block—a single artificial neuron that does weighted addition followed by a simple nonlinear function. Stack enough of these together, and they can learn almost any pattern.
+Imagine a second-year biology student inspecting 200 DNA sequences, each 20 nucleotides long, centered on an exon-intron boundary (exon at positions 1–10, intron at positions 11–20). Half are functional human 5′ splice donor sites where pre-mRNA cleavage occurs, and half are decoy sequences that share superficial similarities without driving splicing. Nearly every real donor contains the canonical `GT` dinucleotide at intron positions +1 and +2 (positions 11–12 of the 20-nucleotide window), yet most decoys carry `GT` there too. Closer inspection reveals the canonical human 9-mer donor consensus `MAG|GTRAGT` spanning positions −3 to +6 across the exon-intron junction: a strong `G` preference at position −1 (position 10, present in roughly 80% of human donors), `A` at −2 and `C` or `A` at −3, `A` or `G` at +3 (position 13), `A` at +4 (position 14), `G` at +5 (position 15, also near 80%), and `T` at +6 (position 16), accompanied by flanking exonic splicing enhancers—distinct from the polypyrimidine tract located upstream of the 3′ splice acceptor `AG`. Combining those nucleotide preferences into a hand-crafted 12-rule decision tree after an hour of work yields roughly 75% accuracy, whereas a compact neural network reaches roughly 95% accuracy within seconds by learning subtle multi-position dependencies directly from data. Chapter 2 linked deep learning to maximum a posteriori (MAP) estimation via loss minimization; the mechanics behind that learning rest on artificial neurons, nonlinear activation functions, layered forward propagation, and backpropagation.
 
 ---
 
-## Learning Objectives
+## Biological and Artificial Neurons
 
-By the end of this chapter, you will be able to:
+### Signal Integration in Biological Neurons
 
-- [ ] Describe the structure of an artificial neuron (perceptron) and the process of computing a weighted sum
-- [ ] Discuss the role of activation functions (ReLU, sigmoid, tanh) and why nonlinearity is necessary
-- [ ] Trace through how a neural network computes predictions via forward propagation
-- [ ] Explain the principle by which neural networks learn using loss functions and backpropagation
-- [ ] Identify the causes of overfitting and apply mitigation strategies such as regularization and dropout
+A biological neuron integrates incoming chemical signals across four core operations: dendrites receive inputs from thousands of presynaptic neurons, the cell body sums excitatory and inhibitory currents, the axon hillock triggers an action potential once net depolarization crosses a firing threshold, and the axon transmits that spike downstream (`Dendrites [inputs] → Cell body [integration + threshold] → Axon [output]`; **Figure 3-1a**). Synaptic connections carry distinct strengths that adapt with experience, strengthening through long-term potentiation and weakening through long-term depression, while the firing response itself is nonlinear.
+
+### Mathematical Structure of an Artificial Neuron
+
+An **artificial neuron** abstracts those four steps into a simple differentiable unit computing a weighted sum plus an offset followed by a nonlinear response (generalizing Rosenblatt's original step-function perceptron to smooth activations; **Figure 3-1b**):
+
+```
+Inputs:      x₁, x₂, x₃, ..., xₙ     (numerical features)
+Weights:     w₁, w₂, w₃, ..., wₙ     (learned connection strengths)
+Bias:        b                        (threshold offset)
+Summation:   z = w₁x₁ + w₂x₂ + ... + wₙxₙ + b
+Activation:  a = f(z)
+Output:      a
+```
+
+Consider a single neuron evaluating whether a coding variant is pathogenic from three normalized features between 0 and 1: evolutionary conservation (`x₁`), population allele frequency (`x₂`), and predicted structural impact (`x₃`):
+
+```
+z = (0.8 × conservation) + (−0.6 × frequency) + (0.5 × structural_impact) + (−0.1)
+```
+
+Here `w₁ = 0.8` pushes strongly conserved variants toward pathogenicity, `w₂ = −0.6` pushes common population variants toward benign, `w₃ = 0.5` rewards predicted structural disruption, and `b = −0.1` sets a slight baseline preference toward benign. Together, the **weights** (learned parameters controlling the strength and sign of each input connection) and **bias** (a learned scalar offset shifting the activation threshold) store the relationship the neuron has learned between features and outcome, mirroring simplified signaling components of a biological neuron (**Table 3-1**).
+
+**Table 3-1. Structural correspondence between biological and artificial neurons.**
+
+| Biological neuron | Artificial neuron | Role |
+|-------------------|-------------------|------|
+| Dendrites | Inputs (`x₁, x₂, ...`) | Receive incoming values |
+| Synaptic strength | Weights (`w₁, w₂, ...`) | Scale each input's influence |
+| Resting threshold | Bias (`b`) | Shift activation threshold |
+| Cell-body summation | `z = Σ wᵢxᵢ + b` | Combine weighted inputs |
+| Firing threshold | Activation function `f(z)` | Apply nonlinear response |
+| Axon spike | Output `a = f(z)` | Pass signal to the next layer |
+| Long-term potentiation | Increasing weight magnitude | Reinforce predictive features |
+| Long-term depression | Decreasing weight magnitude | Suppress uninformative features |
+
+This parallel offers conceptual intuition without attempting a biophysical simulation; real cortical neurons compute through temporal spike codes, diverse neurotransmitters, and nonlinear dendritic branches far richer than a weighted sum.
 
 ---
 
-## From Biological Neurons to Artificial Neurons
+## Activation Functions and Nonlinearity
 
-### The Real Thing: Your Brain's Neurons
+### Limits of Linear Combinations
 
-You learned about neurons in introductory biology. Let's revisit the key features:
+Without a nonlinear **activation function** (a nonlinear map applied to a neuron's weighted sum), a neuron computes only `z = w₁x₁ + w₂x₂ + b`, and stacking arbitrarily many linear layers collapses mathematically into a single linear equation capable of drawing only straight lines or flat hyperplanes. Real biological classification boundaries rarely behave linearly. In variant interpretation, a substitution with moderate conservation and moderate structural change can be pathogenic, whereas high structural change in a poorly conserved variable loop or high conservation at a synonymous codon with zero structural impact can remain benign. Separating these combinations requires nonlinear activation functions.
 
-**A biological neuron:**
-1. **Receives inputs** — dendrites collect signals from thousands of other neurons
-2. **Integrates** — the cell body sums up excitatory and inhibitory signals
-3. **Thresholds** — if the total signal exceeds a threshold, the neuron fires
-4. **Transmits** — the axon sends the signal to downstream neurons
+### Sigmoid, Tanh, and ReLU Activations
 
-```
-Dendrites (inputs) → Cell body (integration + threshold) → Axon (output)
-     ↑                         ↑                              ↑
- Signals from          Sum of signals              Signal to next
- other neurons        exceeds threshold?            neurons
-```
+The sigmoid function, `σ(z) = 1 / (1 + e⁻ᶻ)`, maps any real number smoothly into `(0, 1)`, mirroring a pharmacological dose-response curve that saturates at extreme doses. That bounded range makes sigmoid standard for binary classification output layers where predictions represent probabilities (for example, a 0.73 probability of pathogenicity). Its weakness appears inside deep hidden layers: when `|z|` grows large, the curve flattens and its slope approaches zero, stalling learning via **vanishing gradients**—the exponential decay of backpropagated error signals across saturating layers (**Figure 3-2a**).
 
-**Key properties:**
-- Each input connection has a different **strength** (synaptic weight)
-- Frequently used connections get **stronger** (long-term potentiation)
-- Rarely used connections get **weaker** (long-term depression)
-- The neuron's response is **nonlinear** — it either fires or doesn't (approximately)
+The hyperbolic tangent, `tanh(z) = (eᶻ − e⁻ᶻ) / (eᶻ + e⁻ᶻ)`, maps inputs into `(−1, 1)` much like zero-centered gene expression log fold-changes, where positive values indicate upregulation and negative values indicate downregulation. Centering outputs near zero improves weight training compared with sigmoid, yet `tanh` still saturates and shrinks gradients at large positive or negative inputs.
 
-This is exactly what artificial neurons mimic.
+The **Rectified Linear Unit (ReLU)**, `ReLU(z) = max(0, z)`, outputs zero for all negative inputs and passes positive inputs unchanged, resembling a gene that stays transcriptionally silent below an activation threshold and scales linearly once activated. Because its derivative equals 1 everywhere for `z > 0`, ReLU avoids saturation-induced vanishing gradients and produces sparse activations that compute rapidly. Its main failure mode occurs when a unit's weights push `z < 0` across every training example, yielding zero output and zero gradient permanently ("dead neurons"); variants such as Leaky ReLU assign a small positive slope (for example, `0.01`) to negative inputs so gradients can still recover. Output ranges, typical placements, and gradient trade-offs distinguish these three activations (**Table 3-2**).
 
-### The Artificial Version: A Single Neuron (Perceptron)
+**Table 3-2. Comparison of common neural network activation functions.**
 
-An artificial neuron takes the biological concept and simplifies it to pure math:
+| Activation | Output range | Primary use | Main limitation |
+|------------|--------------|-------------|-----------------|
+| Sigmoid | 0 to 1 | Binary classification output layer | Vanishing gradients in deep stacks |
+| Tanh | −1 to 1 | Legacy hidden layers and recurrent gates | Vanishing gradients at extremes |
+| ReLU | 0 to ∞ | Default hidden-layer activation | Dead neurons when `z < 0` persistently |
 
-```
-Inputs:      x₁, x₂, x₃, ... xₙ     (like signals from dendrites)
-Weights:     w₁, w₂, w₃, ... wₙ     (like synaptic strengths)
-Bias:        b                         (like the resting potential)
-Summation:   z = w₁x₁ + w₂x₂ + ... + wₙxₙ + b    (like cell body integration)
-Activation:  a = f(z)                  (like the firing threshold)
-Output:      a                         (like the axon signal)
-```
+Standard modern networks place ReLU (or smooth variants such as GELU) in hidden layers, sigmoid on binary outputs, and softmax (the multi-class generalization of sigmoid) on mutually exclusive multi-class outputs. Comparing activation outputs, analytical slopes `f′(z)`, and five-layer backpropagated gradients side by side shows how saturation controls gradient flow in deep stacks.
 
-**Genomics example: Is this variant pathogenic?**
+<iframe src="../assets/interactive/ch03-activation-explorer.html" title="Interactive activation function, derivative, and five-layer gradient explorer" loading="lazy" style="display:block;width:100%;height:584px;margin:1.5em 0 1em;border:0">
 
-Imagine a single neuron that takes three features of a genetic variant:
-- x₁ = Conservation score (0 to 1, how conserved is this position?)
-- x₂ = Population frequency (0 to 1, how common is this variant?)
-- x₃ = Predicted structural impact (0 to 1, does it change protein structure?)
+![Interactive comparison of Sigmoid, Tanh, ReLU, and Leaky ReLU outputs and five-layer gradient magnitudes](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch03-activation-explorer.png)
 
-```
-z = (0.8 × conservation) + (-0.6 × frequency) + (0.5 × structural_impact) + (-0.1)
-      ↑                        ↑                       ↑                       ↑
-  "High conservation       "Common variants        "Structural changes       Bias
-   suggests important"     are usually benign"      may be damaging"
-```
+</iframe>
 
-Notice:
-- **w₁ = 0.8** (positive, large): high conservation → more likely pathogenic
-- **w₂ = -0.6** (negative): high frequency → less likely pathogenic
-- **w₃ = 0.5** (positive, moderate): structural change → somewhat more likely pathogenic
-- **b = -0.1** (small negative): slight default toward "benign"
-
-**The weights encode what the neuron has learned about the relationship between inputs and the output.**
-
-### The Analogy Table
-
-| Biological Neuron | Artificial Neuron | What It Does |
-|-------------------|-------------------|--------------|
-| Dendrites | Inputs (x₁, x₂, ...) | Receive information |
-| Synaptic strength | Weights (w₁, w₂, ...) | How much each input matters |
-| Resting potential | Bias (b) | Default tendency |
-| Cell body summation | z = Σwᵢxᵢ + b | Combine all information |
-| Firing threshold | Activation function f(z) | Decide whether to "fire" |
-| Axon output | Output a = f(z) | Send signal forward |
-| Long-term potentiation | Increasing weight during training | Learning from experience |
-| Long-term depression | Decreasing weight during training | Unlearning wrong patterns |
-
-**Important caveat:** This analogy is useful for intuition, but artificial neurons are a dramatic simplification. Real neurons communicate through complex temporal patterns of spikes, use dozens of neurotransmitters, and have elaborate dendritic computation. The analogy helps you understand the *concept*, not the biology.
+For negative pre-activations (`z < 0`), standard ReLU enters an inactive zero-gradient regime alongside Leaky ReLU's `0.01` slope, while even at its steepest point (`z = 0`), five stacked sigmoid layers shrink the peak slope `σ′(0) = 0.25` down to `0.25⁵ = 0.00098`.
 
 ---
 
-## Activation Functions: Why Nonlinearity Matters
+## Single-Neuron Classification and Nonlinear Boundaries
 
-### The Problem with Just Adding Things Up
+### Linear Decision Boundary in Variant Space
 
-Without an activation function, our neuron just computes: z = w₁x₁ + w₂x₂ + b
+A single neuron taking evolutionary conservation and structural impact computes `z = w₁ × conservation + w₂ × structural_impact + b` followed by `output = σ(z)`. Predicting pathogenic whenever `output > 0.5` places the decision boundary at `z = 0`, which defines a straight line in two dimensions (or a flat hyperplane in higher dimensions) dividing feature space into two half-spaces.
 
-This is a **linear function**. It can only draw straight lines.
+### Nonlinear Decision Boundaries
 
-**Why is this a problem?**
+When pathogenic variants occupy an interior diagonal band flanked by benign variants on both sides, no single straight line can separate them cleanly. The same geometric constraint underlies the classic exclusive-OR (XOR) pattern—outputting `1` when exactly one of two binary inputs is active (`(0, 1)` or `(1, 0)`) and `0` when both match (`(0, 0)` or `(1, 1)`)—and nonlinear biological epistasis: a mutation in Gene A alone or Gene B alone can disrupt a protein complex while both mutations together restore binding through compensatory interaction, just as activating either Pathway X or Pathway Y alone can elicit a therapeutic response while simultaneous activation triggers toxicity. Comparing linearly separable and diagonal-band variant datasets illustrates this geometric limit directly.
 
-Think about classifying genetic variants as pathogenic vs. benign. In reality:
-- A variant with **moderate** conservation AND **moderate** structural change might be pathogenic
-- But **low** conservation with **high** structural change might be benign (it's a variable region)
-- And **high** conservation with **low** structural change might also be benign (it's a synonymous variant in a conserved gene)
+<iframe src="../assets/interactive/ch03-neuron-boundary.html" title="Interactive single-neuron linear decision boundary playground" loading="lazy" style="display:block;width:100%;height:699px;margin:1.5em 0 1em;border:0">
 
-This relationship is **nonlinear**—you can't separate pathogenic from benign with a single straight line in the conservation × structural_impact space.
+![Interactive 2D variant scatter plot showing single-neuron linear boundary struggling on a nonlinear diagonal band](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch03-neuron-boundary.png)
 
-**The activation function adds the nonlinearity we need.**
+</iframe>
 
-### The Classic Three
-
-#### 1. Sigmoid: The Smooth Switch
-
-```
-σ(z) = 1 / (1 + e^(-z))
-
-Input:  any number from -∞ to +∞
-Output: a number between 0 and 1
-```
-
-**Biology analogy:** Like the dose-response curve in pharmacology. At low drug concentrations, there's no response. At high concentrations, the response saturates. In between, there's a smooth S-shaped transition.
-
-**When it's useful:** When you want an output that represents a probability. "There's a 73% chance this variant is pathogenic."
-
-**The problem:** For very large or very small inputs, the sigmoid is nearly flat (gradient ≈ 0). This makes learning very slow — a problem called **vanishing gradients** that we'll discuss later.
-
-#### 2. Tanh: The Centered Switch
-
-```
-tanh(z) = (e^z - e^(-z)) / (e^z + e^(-z))
-
-Input:  any number from -∞ to +∞
-Output: a number between -1 and +1
-```
-
-**Biology analogy:** Like gene expression fold-change centered on zero. Positive means upregulated, negative means downregulated, zero means no change. The magnitude tells you how strong the effect is, saturating at extreme values.
-
-**Advantage over sigmoid:** Centered around zero, which helps with training. But still suffers from vanishing gradients at the extremes.
-
-#### 3. ReLU: The Simple Gate
-
-```
-ReLU(z) = max(0, z)
-
-Input:  any number
-Output: 0 if input is negative, otherwise the input itself
-```
-
-**Biology analogy:** Like a gene that's either silent (expression = 0) or active (expression proportional to signal). There's no "negative expression" — once the gene is off, it's off. But when it's on, the response is proportional to the input.
-
-**Why it's the most popular today:**
-- Extremely simple and fast to compute
-- No vanishing gradient problem (for positive inputs)
-- Sparse activation — many neurons output exactly 0, which is computationally efficient
-
-**The downside:** "Dead neurons" — if a neuron's input is always negative, it always outputs 0 and can never recover. Variants like **Leaky ReLU** (allows a small negative slope) fix this.
-
-### Which One to Use?
-
-| Activation | Output Range | Best For | Problem |
-|-----------|-------------|----------|---------|
-| Sigmoid | 0 to 1 | Output layer (binary classification) | Vanishing gradients |
-| Tanh | -1 to 1 | Hidden layers (old models) | Vanishing gradients |
-| ReLU | 0 to ∞ | Hidden layers (modern default) | Dead neurons |
-
-**Modern practice:** Use ReLU (or its variants) for hidden layers, sigmoid for binary output, softmax (generalized sigmoid) for multi-class output.
+On a linearly separable dataset, tuning `w₁`, `w₂`, and `b` aligns a single straight boundary with high accuracy, whereas on a diagonal-band or epistatic dataset, any single linear hyperplane leaves dozens of variants misclassified regardless of its slope or intercept—requiring at least one nonlinear hidden layer.
 
 ---
 
-## A Single Neuron as a Classifier
+## Layered Network Architecture
 
-### Drawing a Line in Variant Space
+### Composition of Multiple Linear Boundaries
 
-Let's see what a single neuron can actually do. With two inputs (conservation score and structural impact), the neuron computes:
+When an intermediate **hidden layer**—a layer of neurons situated between inputs and outputs that learns internal feature representations—places three neurons along distinct linear boundaries testing conservation, structural impact, and their joint sum, a downstream output neuron can combine their ReLU activations to enclose a polygonal or curved decision region.
 
-```
-z = w₁ × conservation + w₂ × structural_impact + b
-output = sigmoid(z)
-```
+<iframe src="../assets/animations/bending-boundary.html" title="A single line fails to separate the pathogenic variants; three hidden neurons bend the boundary around them" loading="lazy" style="display:block;width:100%;height:518px;margin:1.5em 0 1em;border:0">
 
-If output > 0.5, we predict "pathogenic." Otherwise, "benign."
+![A single line fails to separate the pathogenic variants; three hidden neurons bend the boundary around them](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/bending-boundary.png)
 
-**The decision boundary** is where output = 0.5, which means z = 0:
+</iframe>
 
-```
-w₁ × conservation + w₂ × structural_impact + b = 0
-```
+The animation uses the diagonal band of pathogenic variants from the previous section. The best straight line still puts 15 of 60 simulated variants on the wrong side. A small network with three hidden ReLU neurons, trained on the same variants, separates all of them. Each hidden neuron outputs 0 on one side of its line and a growing value on the other. The output neuron weights these values and adds them up, so the boundary bends where it crosses a hidden neuron's line.
 
-This is the equation of a **straight line** in 2D space (or a plane in 3D, or a hyperplane in higher dimensions).
+### Layer Structure and Parameter Counts
 
-**The single neuron divides the input space with a straight line.**
+In a 3-3-1 feedforward network mapping three variant features (`x₁` conservation, `x₂` population allele frequency, `x₃` structural impact) through three ReLU hidden neurons (`h₁, h₂, h₃`) to a single sigmoid pathogenicity output, every connection carries an adjustable weight and every hidden or output neuron carries a bias. The input-to-hidden connections contribute `3 × 3 = 9` weights plus 3 biases (12 parameters), and the hidden-to-output connections contribute `3 × 1 = 3` weights plus 1 bias (4 parameters), totaling 16 learnable parameters. Tracing variant inputs through this 3-3-1 architecture illustrates how active and zero-clipped hidden ReLU units combine into the output probability.
 
-Everything on one side is predicted pathogenic; everything on the other side is predicted benign.
+<iframe src="../assets/interactive/ch03-mlp-forward.html" title="Interactive 3-3-1 neural network forward propagation explorer" loading="lazy" style="display:block;width:100%;height:654px;margin:1.5em 0 1em;border:0">
 
-### When One Line Isn't Enough
+![Interactive 3-3-1 feedforward network tracing variant features through three ReLU hidden units to sigmoid output](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch03-mlp-forward.png)
 
-What if the real pattern looks like this?
+</iframe>
 
-```
-                    Structural Impact
-                    ↑
-                    |  B B B B P P
-                    |  B B P P P P
-                    |  B P P P P B
-                    |  P P P B B B
-                    |  P P B B B B
-                    +——————————————→ Conservation
-                    
-P = Pathogenic, B = Benign
-```
+For a rare conserved variant, pathogenicity-associated hidden units activate strongly while the common-polymorphism unit remains clipped at zero; as allele frequency increases, hidden unit `h₂` activates and suppresses the predicted pathogenicity probability. Production genomic models such as DeepVariant ([Poplin et al. 2018, Nature Biotechnology](https://doi.org/10.1038/nbt.4235)) and AlphaFold scale this exact mechanism to millions of parameters across dozens of layers.
 
-The pathogenic variants form a diagonal band — you can't separate them with a single straight line! This is an example of a **nonlinear decision boundary**.
+### Hierarchical Representations in Deep Networks
 
-**This is why we need multiple neurons organized in layers.**
+Stacking multiple sequential hidden layers produces **deep neural networks** capable of progressive abstraction across biological scales. On regulatory DNA, the earliest layer captures short base-level motifs such as TATA boxes or GC-rich stretches; the second layer pairs motifs into core promoter or CpG-island modules; the third layer captures spacing and repressor-activator logic across hundreds of base pairs; and the final layer outputs cell-type-specific enhancer or promoter activity. Because intermediate features emerge directly from training data, multi-layer networks uncover subtle *cis*-regulatory patterns that manual motif searches miss.
 
 ---
 
-## Building a Network: Layers of Neurons
+## Forward Propagation
 
-### From One Neuron to Many
+### Layer-by-Layer Prediction on Splice Sequences
 
-A single neuron draws one line. What if we combine multiple neurons?
-
-```
-Layer 1: Three neurons, each drawing a different line
-
-Neuron 1: "Is conservation > 0.7?"
-Neuron 2: "Is structural impact > 0.5?"  
-Neuron 3: "Is conservation + structural impact > 1.0?"
-
-Layer 2: One neuron that combines the answers
-
-Neuron 4: "Based on answers from neurons 1-3, is this pathogenic?"
-```
-
-**Three lines can carve out a triangular region in the input space.** More neurons = more lines = more complex boundaries.
-
-### The Architecture
+**Forward propagation** transforms an input vector sequentially from the input layer through each hidden layer to the final output prediction. Suppose a network classifies 20-nucleotide candidate splice donor windows represented by 80 binary inputs (`20 positions × 4 nucleotides`):
 
 ```
-Input Layer        Hidden Layer         Output Layer
-(features)        (learned patterns)    (prediction)
+Hidden layer 1 (10 ReLU units):
+  For j = 1..10:  zⱼ = Σᵢ₌₁..₈₀ wᵢⱼ xᵢ + bⱼ,   hⱼ = ReLU(zⱼ)
 
-  x₁ ——→  [h₁]  ——→
-       ╲  ╱   ╲       
-  x₂ ——→  [h₂]  ——→  [output]  →  "Pathogenic" or "Benign"
-       ╱  ╲   ╱
-  x₃ ——→  [h₃]  ——→
+Hidden layer 2 (5 ReLU units):
+  For k = 1..5:   zₖ = Σⱼ₌₁..₁₀ wⱼₖ hⱼ + bₖ,   hₖ = ReLU(zₖ)
+
+Output layer (1 sigmoid unit):
+  z_out = Σₖ₌₁..₅ wₖ hₖ + b_out,   ŷ = σ(z_out)
 ```
 
-**Input layer:** Raw features (conservation, frequency, structural impact)
+If `ŷ = 0.87`, the model assigns an 87% probability that the sequence is a functional splice donor. Every forward pass reduces to repeated matrix-vector multiplications followed by element-wise nonlinear activations.
 
-**Hidden layer(s):** Neurons that discover intermediate patterns. We don't tell them what to look for — they figure it out during training.
+### One-Hot Encoding of DNA Sequences
 
-**Output layer:** Final prediction.
+Because neural networks operate on numerical arrays, categorical nucleotides (`A`, `C`, `G`, `T`) are converted into orthogonal four-element binary vectors via **one-hot encoding**, shown for the 5-base prefix `ATGCA` in **Table 3-3**.
 
-**Each connection has its own weight.** In this small network:
-- Input → Hidden: 3 inputs × 3 hidden neurons = 9 weights + 3 biases = 12 parameters
-- Hidden → Output: 3 hidden × 1 output = 3 weights + 1 bias = 4 parameters
-- **Total: 16 parameters** that the network learns
+**Table 3-3. Four-channel one-hot encoding of the 5-nucleotide DNA sequence ATGCA.**
 
-Modern networks like AlphaFold have **millions** of parameters. The principle is the same — just more neurons and more layers.
+| Channel | Pos 1 (`A`) | Pos 2 (`T`) | Pos 3 (`G`) | Pos 4 (`C`) | Pos 5 (`A`) |
+|---------|-------------|-------------|-------------|-------------|-------------|
+| A | 1 | 0 | 0 | 0 | 1 |
+| C | 0 | 0 | 0 | 1 | 0 |
+| G | 0 | 0 | 1 | 0 | 0 |
+| T | 0 | 1 | 0 | 0 | 0 |
 
-### Why "Deep" Learning?
+Encoding bases as `A = 1, C = 2, G = 3, T = 4` would impose false numerical ordering (implying `T > G` or `C` lies halfway between `A` and `G`). One-hot encoding treats all four nucleotides symmetrically as orthogonal categories, transforming a 20-nucleotide splice donor window into an unambiguous `4 × 20` matrix flattened into 80 numerical inputs (**Figure 3-1c**).
 
-A network with many hidden layers is called a **deep neural network**:
+![Biological neuron, artificial perceptron, and 4 by 20 DNA one-hot encoding](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch03_fig01_neuron_onehot.png)
 
-```
-Input → Hidden 1 → Hidden 2 → Hidden 3 → ... → Output
-         ↑            ↑           ↑
-     Simple        Intermediate   Complex
-     patterns      combinations   abstractions
-```
-
-**Genomics analogy: How a deep network reads DNA**
-
-```
-Layer 1: Detects simple motifs
-         "There's a TATA at this position"
-         "There's a GC-rich region here"
-
-Layer 2: Combines motifs into modules
-         "TATA box + Inr element = core promoter signature"
-         "CpG island + GC-box = housekeeping promoter pattern"
-
-Layer 3: Recognizes regulatory logic
-         "Core promoter + enhancer motifs within 500bp = active promoter"
-         "Core promoter + repressor motifs = silenced promoter"
-
-Layer 4: Predicts function
-         "This sequence is an active enhancer in neural tissue"
-```
-
-Each layer builds on the previous one, creating increasingly abstract representations. The first layer sees individual nucleotides; the last layer understands regulatory function.
-
-**This hierarchical feature learning is what makes deep learning so effective for genomics.**
+**Figure 3-1. From biological signal integration to genomic feedforward inputs.** (a) Multipolar biological neuron showing dendrites (inputs), soma (summation), soma–axon junction, myelinated axon, and axon terminals. (b) Artificial perceptron computing weighted linear combination `z = w·x + b`, nonlinear activation `f(z)`, and scalar output `y`. (c) Exact `4 × 20` binary one-hot encoding of a 20-nt canonical 5′ splice-donor window (`CTTCGTTCAG|GTAAGTCTGA`; consensus `CAG|GTAAGT`) flattened into an 80-feature input vector feeding an `80 → 10 → 5 → 1` splice-donor classifier.
 
 ---
 
-## Forward Propagation: How Information Flows
+## Loss Functions
 
-### Step by Step
+### Binary Cross-Entropy
 
-**Forward propagation** is simply computing the output of the network given an input. Information flows forward from input to output, one layer at a time.
-
-**Example: Predicting splice site functionality**
-
-Input: A 20-nucleotide DNA sequence, one-hot encoded (each position is 4 numbers: [A, C, G, T])
-- Total input: 20 × 4 = 80 numbers
+As established in Chapter 2, minimizing a negative log-likelihood **loss function**—an objective quantifying prediction error relative to observed targets—corresponds to maximizing how well model parameters explain observed labels. For binary classification with true label `y ∈ {0, 1}` and predicted probability `ŷ ∈ (0, 1)`, **binary cross-entropy** uses the natural logarithm (`ln`):
 
 ```
-Step 1: Input → Hidden Layer 1 (10 neurons)
-  For each hidden neuron j (j = 1 to 10):
-    z_j = w₁ⱼ×x₁ + w₂ⱼ×x₂ + ... + w₈₀ⱼ×x₈₀ + bⱼ
-    h_j = ReLU(z_j)
-  
-  Result: 10 numbers representing "features" the network discovered
-
-Step 2: Hidden Layer 1 → Hidden Layer 2 (5 neurons)
-  For each neuron k (k = 1 to 5):
-    z_k = w₁ₖ×h₁ + w₂ₖ×h₂ + ... + w₁₀ₖ×h₁₀ + bₖ
-    h_k = ReLU(z_k)
-  
-  Result: 5 numbers representing higher-level patterns
-
-Step 3: Hidden Layer 2 → Output (1 neuron)
-  z_out = w₁×h₁ + w₂×h₂ + ... + w₅×h₅ + b
-  output = sigmoid(z_out)
-  
-  Result: 0.87 → "87% likely to be a functional splice site"
+Loss = −[y · ln(ŷ) + (1 − y) · ln(1 − ŷ)]
 ```
 
-**That's it.** Forward propagation is just repeated weighted sums followed by activation functions. Matrix multiplication and simple nonlinear functions — nothing more.
+Evaluating three predictions illustrates how the natural logarithm penalizes confident mistakes far more heavily than minor uncertainty:
 
-### One-Hot Encoding: How DNA Becomes Numbers
+- Accurate prediction (`y = 1`, `ŷ = 0.92`): `Loss = −ln(0.92) = 0.083`.
+- Poor prediction (`y = 1`, `ŷ = 0.15`): `Loss = −ln(0.15) = 1.897`.
+- Confidently wrong prediction (`y = 0`, `ŷ = 0.98`): `Loss = −ln(1 − 0.98) = −ln(0.02) = 3.912`.
 
-Neural networks need numerical inputs. How do we convert a DNA sequence?
+### Dataset-Level Loss and Modern Genomic Loss Functions
 
-```
-Sequence:  A  T  G  C  A  ...
-           ↓  ↓  ↓  ↓  ↓
-    A:     1  0  0  0  1  ...
-    C:     0  0  0  1  0  ...
-    G:     0  0  1  0  0  ...
-    T:     0  1  0  0  0  ...
-```
+Across a training dataset of `N` examples, total loss is the mean per-example loss `(1 / N) Σ Lossᵢ`, and training seeks parameter values minimizing that average error. While binary cross-entropy handles peak-versus-background classification, quantitative functional genomics assays demand loss functions tailored to continuous and count-based measurements (**Table 3-4**).
 
-Each nucleotide becomes a vector of length 4, with a 1 at the position corresponding to the base and 0s elsewhere. A 20-nucleotide sequence becomes 80 numbers — a format the network can process.
+**Table 3-4. Common loss functions matched to genomic data modalities.**
 
-**Why not just use A=1, C=2, G=3, T=4?** Because that would imply G is "greater than" C or that T-G = A, which makes no biological sense. One-hot encoding treats each base as an independent category.
+| Loss function | Target data type | Genomic models and purpose |
+|---------------|------------------|----------------------------|
+| Binary cross-entropy (`ln`) | Binary labels (0/1) | Variant pathogenicity, splice-site or ChIP-seq peak classification (DeepSEA) |
+| Mean squared error (MSE) | Continuous real values | Massively parallel reporter assay (MPRA) activity regression |
+| Poisson negative log-likelihood | Binned sequencing read counts | Quantitative chromatin and expression track prediction (Basenji, Enformer, Borzoi) |
+| Multinomial profile + log-count MSE | Base-resolution strand read profiles and total counts | Decoupling base-pair binding shape from total occupancy magnitude in BPNet ([Avsec et al. 2021, Nature Genetics](https://doi.org/10.1038/s41588-021-00782-6)) and enzyme-bias-factorized ChromBPNet ([Pampari et al. 2024, bioRxiv](https://doi.org/10.1101/2024.12.25.630221)) |
+
+Separating profile shape (multinomial negative log-likelihood) from total signal magnitude (MSE on log read counts) allows base-resolution regulatory models like BPNet to learn nucleotide-level transcription factor binding syntax without being overwhelmed by sequencing depth variation.
 
 ---
 
-## Loss Functions: Measuring How Wrong We Are
+## Backpropagation and Gradient Computation
 
-### Connecting to Chapter 2
+### Credit Assignment Across Layers
 
-Remember from Chapter 2:
+Once a forward pass produces a prediction and a loss value, training must determine how much each weight across every layer contributed to the error. **Backpropagation** solves this credit-assignment problem by computing exact loss sensitivity backward from the output to the earliest layer in one backward sweep, much like tracing a manufacturing defect backward from final inspection through upstream assembly stations to measure each station's exact contribution.
 
-```
-Minimizing loss = Maximizing likelihood
-Loss = -log P(data | parameters)
-```
+### Chain Rule for Weight Gradients
 
-Now let's see this in practice with neural networks.
-
-### Binary Cross-Entropy: The Standard for Classification
-
-For predicting "pathogenic or benign":
+Backpropagation applies the chain rule of calculus repeatedly from output to input. If a quantity `y` depends on `u`, and `u` depends on `x`, then `dy/dx = (dy/du) × (du/dx)`. For an early weight `w₁` inside a multi-layer network, the partial derivative of the loss with respect to `w₁` factors into local derivatives at each layer:
 
 ```
-Loss = -[y × log(ŷ) + (1-y) × log(1-ŷ)]
-
-Where:
-  y = true label (1 = pathogenic, 0 = benign)
-  ŷ = network's prediction (e.g., 0.87)
+∂Loss / ∂w₁ = (∂Loss / ∂Output) × (∂Output / ∂Hidden) × (∂Hidden / ∂w₁)
 ```
 
-**Let's compute:**
+Each local factor is cheap to compute from values cached during the forward pass, and multiplying them backward through the network yields exact **gradients**—vectors of partial derivatives pointing in the direction of steepest loss increase—for every weight in a single backward sweep.
 
-**Example 1: Good prediction**
-- True: pathogenic (y = 1)
-- Predicted: 0.92
-- Loss = -[1 × log(0.92) + 0 × log(0.08)] = -log(0.92) = 0.083
+### Iterative Training Loop
 
-**Example 2: Bad prediction**
-- True: pathogenic (y = 1) 
-- Predicted: 0.15
-- Loss = -[1 × log(0.15) + 0 × log(0.85)] = -log(0.15) = 1.897
-
-**Example 3: Confident wrong prediction**
-- True: benign (y = 0)
-- Predicted: 0.98 (confidently says pathogenic!)
-- Loss = -[0 × log(0.98) + 1 × log(0.02)] = -log(0.02) = 3.912
-
-**Key point:** The loss is small when the prediction matches the truth, and large when it doesn't. Being **confidently wrong** is penalized most severely.
-
-### For Entire Training Set
+Training repeats four operations over mini-batches of examples across many full passes (**epochs**) through the dataset:
 
 ```
-Total Loss = (1/N) × Σ Loss for each training example
-
-"Average badness across all training examples"
+For each epoch and mini-batch:
+  Forward pass:    Compute predictions layer by layer from inputs
+  Loss evaluation: Measure prediction error against true labels
+  Backward pass:   Propagate gradients ∂Loss/∂w backward via the chain rule
+  Weight update:   w_new = w_old − learning_rate × (∂Loss / ∂w)
 ```
 
-**Training goal:** Find the weights that minimize this total loss.
+<iframe src="../assets/animations/forward-backward.html" title="A variant passes forward through a 3-3-1 network, and the error passes backward to its weights" loading="lazy" style="display:block;width:100%;height:550px;margin:1.5em 0 1em;border:0">
+
+![A variant passes forward through a 3-3-1 network, and the error passes backward to its weights](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/forward-backward.png)
+
+</iframe>
+
+The animation runs this loop on the network with 16 parameters described earlier. One pathogenic variant goes forward, and the network predicts 0.29 instead of 1. The error then travels backward, and each weight receives its share, which is its gradient. The share depends on the input that the weight received, so the weights on population frequency (0.1) barely change. The middle hidden neuron outputs 0 for this variant. Its ReLU passes no gradient back, and its weights do not change at all. After nine rounds of the loop, the prediction is 0.96.
+
+The **learning rate**—a hyperparameter controlling parameter step size during gradient descent—governs convergence stability: overly large rates overshoot minima and cause loss oscillation or divergence, whereas overly small rates crawl slowly or stall on shallow plateaus. In the probabilistic view of Chapter 2, backpropagation computes the exact direction down the negative log-posterior surface so gradient descent converges toward a MAP parameter solution.
 
 ---
 
-## Backpropagation: How Networks Learn
+## Worked Genomics Example: Pathogenic Variant Classification
 
-### The Key Question
+Consider training a compact multi-layer perceptron on 10,000 ClinVar coding variants labeled pathogenic (`1`) or benign (`0`), each described by five features: evolutionary conservation, population allele frequency, predicted structural impact, distance to the protein active site, and gene constraint (pLI score). Wiring those inputs through two ReLU hidden layers of 16 and 8 neurons into a single sigmoid output (`5 → 16 → 8 → 1`) gives `(5 × 16 + 16) + (16 × 8 + 8) + (8 × 1 + 1) = 96 + 136 + 9 = 241` total learnable parameters. At Epoch 1 with random weights, average binary cross-entropy sits near `0.693 = ln(2)`, matching an uninformed 50/50 guess. By Epoch 10 (loss ~0.42), first-order gradients separate highly conserved sites from unconstrained residues. By Epoch 50 (loss ~0.18), hidden units combine rarity, conservation, and structural disruption. By Epoch 100 (loss ~0.12), the network captures nonlinear interactions—flagging rare conserved variants near active sites as pathogenic while overriding high conservation when a variant is common in healthy populations—discovered purely by adjusting 241 parameters to minimize loss.
 
-We know:
-- Forward propagation computes predictions
-- Loss function tells us how wrong we are
-- We need to adjust weights to reduce the loss
-
-**But how do we know which weights to change, and by how much?**
-
-This is where **backpropagation** comes in — arguably the most important algorithm in deep learning.
-
-### The Intuition: Blame Assignment
-
-Imagine a factory assembly line that produces defective products:
-
-```
-Raw materials → Station A → Station B → Station C → Final product (defective!)
-                   ↑            ↑            ↑
-              "Was it      "Or was it    "Or was it
-               my fault?"   my fault?"    my fault?"
-```
-
-When the final product is bad, you need to figure out which station is responsible. You trace backward from the defect:
-
-1. **Check Station C** (closest to the output): Did it contribute to the defect?
-2. **Check Station B**: Did it pass bad intermediate products to C?
-3. **Check Station A**: Did it start the chain of problems?
-
-**Backpropagation does exactly this** — it traces backward from the loss, computing how much each weight contributed to the error.
-
-### The Chain Rule: The Math Behind the Intuition
-
-Backpropagation relies on a calculus concept called the **chain rule**:
-
-```
-If y depends on u, and u depends on x, then:
-
-dy/dx = dy/du × du/dx
-
-"How y changes with x" = "How y changes with u" × "How u changes with x"
-```
-
-**Applied to our network:**
-
-```
-How Loss changes with w₁ (a weight in Layer 1):
-
-dLoss/dw₁ = dLoss/dOutput × dOutput/dHidden × dHidden/dw₁
-               ↑                ↑                ↑
-          "How much does   "How much does    "How much does
-           output affect    hidden layer      w₁ affect
-           the loss?"       affect output?"   hidden layer?"
-```
-
-Read it like a sentence: *"How much does the loss change when we nudge w₁?"* = *"How much does the output affect the loss?"* × *"How much does the hidden layer affect the output?"* × *"How much does w₁ affect the hidden layer?"* Each factor is easy to compute individually. Multiplied together, they tell us exactly how much w₁ is responsible for the error — and therefore how much to adjust it.
-
-### The Complete Training Loop
-
-```
-Repeat for many epochs:
-  
-  For each batch of training examples:
-    
-    1. FORWARD PASS
-       Input → Hidden → Output → Prediction
-    
-    2. COMPUTE LOSS
-       Compare prediction to true label
-       Loss = how wrong we are
-    
-    3. BACKWARD PASS (Backpropagation)
-       Compute gradient of loss with respect to every weight
-       "How much is each weight responsible for the error?"
-    
-    4. UPDATE WEIGHTS
-       w_new = w_old - learning_rate × gradient
-       "Adjust each weight to reduce the error"
-```
-
-**The learning rate** controls how big each adjustment step is:
-- Too large: overshoots the optimal weights, loss oscillates or diverges
-- Too small: converges very slowly, might get stuck
-- Just right: steady progress toward the minimum loss
-
-**Connecting to Chapter 2:** This is the gradient descent we discussed — climbing the posterior landscape (or equivalently, descending the loss landscape). Backpropagation is how we compute the direction to move.
+High test accuracy within a single ancestry does not guarantee clinical generalization across populations. If a variant-pathogenicity classifier trained predominantly on European cohorts achieves 94% accuracy in European-ancestry genomes yet drops to 71% in African-ancestry genomes, that gap reflects distribution-shift overfitting and population ascertainment bias. Because African-ancestry genomes carry greater genetic diversity—at the upper end of the 4.1 to 5.0 million variant sites per genome documented by the 1000 Genomes Project ([1000 Genomes Project Consortium 2015, Nature](https://doi.org/10.1038/nature15393))—many benign alleles common in African populations appear rare or absent in European reference databases and are misclassified as pathogenic ([Pathak et al. 2026, Nature Genetics](https://doi.org/10.1038/s41588-026-02873-8)). Closing that disparity requires multi-ancestry training corpora, ancestry-stratified validation benchmarks, population-matched allele-frequency features, and population-free sequence or structural predictors.
 
 ---
 
-## Putting It All Together: A Genomics Example
+## Model Attribution and Sequence Interpretability
 
-### Predicting Pathogenic Variants Step by Step
+Computing gradients backward does more than update weights during training: **gradient attribution**—differentiating a trained model's output with respect to its one-hot DNA input matrix—reveals which specific nucleotides drove a prediction. Raw input gradients on one-hot DNA suffer from off-simplex noise because arbitrary perturbations move outside the four-nucleotide simplex (in synthetic CNN benchmarks, 20% to 40% of sequence positions exhibit gradient angles exceeding 30° off the simplex); subtracting the position-wise mean gradient across the four bases projects attributions back onto the simplex and sharply clarifies motif maps ([Majdandzic et al. 2023, Genome Biology](https://doi.org/10.1186/s13059-023-02956-3)). To move from single-locus saliency tracks to global regulatory syntax, BPNet combines base-resolution DeepLIFT contribution scores with TF-MoDISco ([Shrikumar et al. 2018, arXiv](https://doi.org/10.48550/arxiv.1811.00416)), clustering recurring high-importance sequence windows ("seqlets") using actual and hypothetical importance scores into consolidated Contribution Weight Matrices (CWMs; [Avsec et al. 2021, Nature Genetics](https://doi.org/10.1038/s41588-021-00782-6)).
 
-**Task:** Train a network to predict whether coding variants are pathogenic.
-
-**Data:** 10,000 labeled variants from ClinVar
-- Features: conservation score, population frequency, predicted structural impact, distance to active site, gene constraint (pLI score)
-- Label: Pathogenic (1) or Benign (0)
-
-**Network architecture:**
-
-```
-5 inputs → [16 ReLU neurons] → [8 ReLU neurons] → [1 sigmoid neuron]
-                                                          ↓
-                                                    P(pathogenic)
-```
-
-**Total parameters:** (5×16+16) + (16×8+8) + (8×1+1) = 96 + 136 + 9 = **241 parameters**
-
-**Training process:**
-
-```
-Epoch 1:  Random weights → Loss = 0.693 (equivalent to random guessing)
-Epoch 10: Learning patterns → Loss = 0.42
-          Network discovers: "high conservation = more likely pathogenic"
-Epoch 50: Refining → Loss = 0.18
-          Network discovers: "rare + conserved + structural change = pathogenic"
-Epoch 100: Converged → Loss = 0.12
-          Network has learned complex nonlinear interactions
-          "High conservation + rare + near active site" → strong pathogenic signal
-          "High conservation + common" → probably benign (population evidence)
-```
-
-**Key observation:** We never told the network these rules. It **discovered them from data** by adjusting 241 parameters to minimize prediction errors.
+Interpretability also uncovers hidden experimental shortcuts and nonlinear *cis*-regulatory grammar. In ATAC-seq profile models trained without bias control, the top sequence motifs learned by the network often reflect Tn5 transposase insertion preferences (accounting for 38%, 10%, and 8% of top discovered profile motifs) rather than transcription factor binding; ChromBPNet eliminates this artifact by training a dedicated bias model and factoring enzyme sequence preferences out of the biological chromatin-accessibility head ([Pampari et al. 2024, bioRxiv](https://doi.org/10.1101/2024.12.25.630221)). Where raw gradient attributions fluctuate under noisy or mildly overfitted weights, local domain-specific surrogate models combining global epistasis with MAVE-NN (SQUID) reduce motif attribution variance relative to *in silico* mutagenesis, Saliency, DeepLIFT, and DeepSHAP ([Seitz et al. 2024, Nature Machine Intelligence](https://doi.org/10.1038/s42256-024-00851-5)). At larger genomic scales, systematic *in silico* perturbation suites such as CREME probe necessity, sufficiency, and context swaps directly in regulatory networks, showing for instance that swapping active enhancer contexts reduces predicted transcription start site activity by roughly 50% on average in Enformer ([Toneyan & Koo 2024, Nature Genetics](https://doi.org/10.1038/s41588-024-01923-3)).
 
 ---
 
-## Common Pitfalls and How to Avoid Them
+## Training Pitfalls and Regularization
 
-### Overfitting: Memorizing Instead of Learning
+### Overfitting
 
-**The problem:** A network with enough parameters can memorize the training data perfectly — but fail on new data.
+**Overfitting** occurs when a network with excessive capacity relative to training sample size memorizes individual training variants and label noise while degrading held-out generalization, yielding near-perfect training accuracy (for example, 99.5%) alongside weak held-out test accuracy (62.3%). An overfitted model memorizes specific locus quirks while missing generalizable biological criteria such as rarity and evolutionary constraint.
 
-**Genomics analogy:** Imagine studying for an exam by memorizing every single practice problem with its exact answer. You score 100% on the practice set. But on the real exam, the questions are slightly different, and you fail because you never understood the underlying principles.
+<iframe src="../assets/animations/overfitting-boundary.html" title="The boundary memorizes the training variants while the loss on new variants rises" loading="lazy" style="display:block;width:100%;height:567px;margin:1.5em 0 1em;border:0">
 
-```
-Training accuracy: 99.5%  ← Memorized training data
-Test accuracy:     62.3%  ← Fails on new data
+![The boundary memorizes the training variants while the loss on new variants rises](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/overfitting-boundary.png)
 
-This network learned: "Variant rs12345 is pathogenic"
-Instead of learning: "Rare, conserved variants in constrained genes tend to be pathogenic"
-```
+</iframe>
 
-**Solutions:**
+The animation shows memorization as it happens. A network with 337 parameters trains on 40 simulated variants, a few of which do not follow the general rule. On the left are the training variants, and on the right the same boundary is drawn over 40 new variants. Early in training the boundary is smooth and works for both sets. Later it wraps around the exceptions one by one. The training loss falls to almost zero, while the loss on the new variants rises. Early stopping keeps the network from the moment when the loss on unseen variants was lowest.
 
-| Technique | What It Does | Biology Analogy |
-|-----------|-------------|-----------------|
-| **More training data** | Harder to memorize when there's more to learn | Studying from 100 textbooks vs. 1 |
-| **Dropout** | Randomly disable neurons during training | Studying with a different study group each day |
-| **Regularization** | Penalize large weights (Chapter 2's "prefer simpler models") | Occam's razor |
-| **Early stopping** | Stop training before overfitting occurs | Knowing when to stop studying and sleep |
-| **Validation set** | Monitor performance on unseen data | Practice exams that aren't in your study guide |
+Varying hidden-layer width illustrates the transition from underfitting (2–4 neurons) through optimal generalization (8–16 neurons) into overfitting (32–64 neurons), alongside the stabilizing effect of L2 weight decay and **dropout** (stochastic regularization that randomly zeroes hidden activations during training).
 
-### Vanishing Gradients: When Deep Networks Can't Learn
+<iframe src="../assets/interactive/ch03-bias-variance.html" title="Interactive model capacity, overfitting, and regularization loss curve explorer" loading="lazy" style="display:block;width:100%;height:607px;margin:1.5em 0 1em;border:0">
 
-**The problem:** In deep networks with sigmoid/tanh activations, gradients become extremely small in early layers, so they learn very slowly or not at all.
+![Interactive training versus validation loss curves illustrating underfitting, early stopping, and regularization across hidden layer widths](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch03-bias-variance.png)
+
+</iframe>
+
+As hidden width increases toward 64 neurons, the optimal early-stopping point shifts earlier before validation loss rebounds, whereas adding L2 weight decay and dropout flattens that rebound. In practice, a wide gap such as a training loss of `0.08` alongside a validation loss of `0.95` diagnoses severe memorization under a wide Bayesian posterior; five complementary regularization strategies—including expanding sample size, applying L2 weight decay (`λ = 0.01`) and dropout (`p = 0.3–0.5`), reducing capacity, stopping at the validation minimum, and augmenting strand-symmetric DNA with reverse complements—constrain parameters away from fragile training-set peaks (**Table 3-5**).
+
+**Table 3-5. Core regularization strategies for preventing overfitting in genomic neural networks.**
+
+| Regularization strategy | Mechanism | Practical effect |
+|-------------------------|-----------|------------------|
+| Additional training data | Expands sample diversity relative to parameter count | Prevents memorization of rare quirks |
+| Dropout | Randomly zeroes a fraction of hidden units during each training step | Forces redundant, generalizable feature combinations |
+| Weight regularization (L1/L2) | Adds a complexity penalty (Laplace or Gaussian prior from Chapter 2) to the loss | Keeps weights compact and decision boundaries smooth |
+| Early stopping | Halts training once held-out validation loss stops improving | Preserves parameters before memorization begins |
+| Reverse-complement augmentation | Trains on both DNA strands for strand-symmetric tasks | Doubles effective sequence data and enforces double-strand symmetry |
+
+### Vanishing Gradients
+
+In deep networks built with sigmoid activations, the sigmoid derivative reaches its maximum value of `σ′(0) = 0.25` at `z = 0` and falls sharply toward zero elsewhere (**Figure 3-2a**). Multiplying derivatives across five consecutive sigmoid layers shrinks an error signal by at least `0.25⁵ = 0.00098` before it reaches Layer 1 (**Figure 3-2b**):
 
 ```
 Layer 5 gradient: 0.25
-Layer 4 gradient: 0.25 × 0.25 = 0.0625
-Layer 3 gradient: 0.0625 × 0.25 = 0.0156
-Layer 2 gradient: 0.0156 × 0.25 = 0.0039
-Layer 1 gradient: 0.0039 × 0.25 = 0.00098  ← Almost zero! Layer 1 barely learns.
+Layer 4 gradient: 0.25² = 0.0625
+Layer 3 gradient: 0.25³ = 0.0156
+Layer 2 gradient: 0.25⁴ = 0.0039
+Layer 1 gradient: 0.25⁵ = 0.00098
 ```
 
-**Solutions:**
-- **ReLU activation** — gradient is either 0 or 1 (no shrinking)
-- **Residual connections** — "skip connections" that let gradients flow directly to early layers (used in modern architectures like ResNet and Transformers)
-- **Batch normalization** — keeps intermediate values in a reasonable range
+Three architectural innovations mitigate vanishing gradients in deep genomic models: ReLU-family activations (whose slope equals 1 for positive inputs), residual skip connections that route gradients directly across blocks (as in ResNet, SpliceAI, and Transformers), and normalization layers (such as batch normalization or layer normalization) that keep intermediate activations well scaled.
 
-### Choosing Hyperparameters
+![Activation functions, analytical derivatives, and multi-layer vanishing-gradient decay](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch03_fig02_activations_gradient.png)
 
-**Hyperparameters** are choices YOU make before training (unlike weights, which the network learns).
+**Figure 3-2. Activation functions, derivative saturation regimes, and multi-layer gradient attenuation.** (a) Sigmoid, tanh, and ReLU functions (top) alongside their exact analytical derivatives (bottom); shaded zones mark saturation regions where sigmoid and tanh derivatives collapse toward zero and where standard ReLU enters the inactive `z < 0` regime (dashed amber reference shows a small leaky slope). (b) Maximum backpropagated gradient magnitude across five network layers: repeated sigmoid multiplication decays exponentially as `0.25ᵏ` (falling from `0.25` at Layer 5 to `0.00098` at Layer 1), whereas active ReLU units (`z > 0`) preserve unit slope.
 
-| Hyperparameter | What to Try | Rule of Thumb |
-|----------------|------------|---------------|
-| Learning rate | 0.001, 0.01, 0.1 | Start with 0.001 for Adam optimizer |
-| Number of layers | 1-5 for most tasks | Start simple, add layers if underfitting |
-| Neurons per layer | 16, 32, 64, 128 | Wider for more complex data |
-| Batch size | 32, 64, 128 | 32 is a good default |
-| Epochs | 10-1000 | Use early stopping |
+### Hyperparameter Selection
 
-**The golden rule: Start simple.** A small network that works is better than a large network that overfits.
+Unlike weights and biases learned via gradient descent, **hyperparameters**—architectural and optimization configurations chosen before weight fitting—govern learning dynamics and model capacity (**Table 3-6**).
+
+**Table 3-6. Core neural network hyperparameters and practical starting heuristics.**
+
+| Hyperparameter | Typical starting range | Practical heuristic |
+|----------------|------------------------|---------------------|
+| Learning rate | `0.001`, `0.01`, `0.1` | Start near `0.001` with the Adam optimizer |
+| Network depth | 1–5 layers for tabular tasks | Begin compact and add depth only if underfitting |
+| Layer width | 16, 32, 64, 128 units | Scale width with dataset size and input dimensionality |
+| Batch size | 32, 64, 128 | Start at 32 and scale up with GPU memory |
+| Epochs | 10–1,000 | Monitor held-out validation loss with early stopping |
+
+Starting with a compact baseline architecture before increasing capacity guards against silent overfitting on small biological datasets. Combining nonlinear artificial neurons on one-hot DNA or tabular annotations (**Figure 3-1**; **Tables 3-1–3-3**) with task-matched negative log-likelihood objectives (**Table 3-4**), gradient-stabilizing ReLU and residual paths overcoming sigmoid's `0.25ᵏ` decay (**Figure 3-2**), disciplined regularization (**Tables 3-5 and 3-6**), and attribution audits such as simplex-corrected gradients, TF-MoDISco, ChromBPNet, SQUID, and CREME turns multi-layer networks into reliable engines for genomic hypothesis generation.
 
 ---
 
 ## Math Box: Forward and Backward Pass
 
-> *This section contains matrix mathematics. It is completely optional — you can understand neural networks without it.*
+Writing a two-layer feedforward network in matrix notation shows why backpropagation evaluates gradients for all parameters in a single backward pass.
 
-*You can skip this section and still understand the concepts! This is for those curious about the formal mathematics.*
+### Forward Pass in Matrix Form
 
-### Forward Pass (Matrix Form)
-
-For a network with one hidden layer:
+For a two-layer network with hidden activation `f` (such as ReLU) and binary sigmoid output `σ`:
 
 ```
 Hidden layer:
-  z⁽¹⁾ = W⁽¹⁾x + b⁽¹⁾     (matrix multiplication + bias)
-  h = f(z⁽¹⁾)               (activation function, element-wise)
+  z⁽¹⁾ = W⁽¹⁾x + b⁽¹⁾
+  h    = f(z⁽¹⁾)
 
 Output layer:
   z⁽²⁾ = W⁽²⁾h + b⁽²⁾
-  ŷ = σ(z⁽²⁾)               (sigmoid for binary classification)
+  ŷ    = σ(z⁽²⁾)
 ```
 
-Where:
-- W⁽¹⁾ is the weight matrix connecting input to hidden layer
-- W⁽²⁾ is the weight matrix connecting hidden to output layer
-- f is the activation function (e.g., ReLU)
-- σ is the sigmoid function
+Here `W⁽¹⁾` maps inputs to hidden units and `W⁽²⁾` maps hidden units to the scalar output logit `z⁽²⁾`.
 
-### Backward Pass (Gradient Computation)
+### Backward Pass and Partial Derivatives
 
-Starting from the loss L = -[y log(ŷ) + (1-y) log(1-ŷ)]:
+Starting from binary cross-entropy loss `L = −[y ln(ŷ) + (1 − y) ln(1 − ŷ)]`, differentiating backward with respect to logits and weights yields:
 
 ```
-Step 1: Gradient at output
-  dL/dz⁽²⁾ = ŷ - y         (remarkably simple!)
+Output logit gradient:
+  ∂L / ∂z⁽²⁾ = ŷ − y
 
-Step 2: Gradient for output weights
-  dL/dW⁽²⁾ = (ŷ - y) × hᵀ
-  dL/db⁽²⁾ = ŷ - y
+Output weight and bias gradients:
+  ∂L / ∂W⁽²⁾ = (ŷ − y) hᵀ
+  ∂L / ∂b⁽²⁾ = ŷ − y
 
-Step 3: Gradient passed to hidden layer
-  dL/dh = W⁽²⁾ᵀ × (ŷ - y)
+Hidden activation gradient:
+  ∂L / ∂h    = W⁽²⁾ᵀ (ŷ − y)
 
-Step 4: Gradient through activation
-  dL/dz⁽¹⁾ = dL/dh ⊙ f'(z⁽¹⁾)    (⊙ = element-wise multiplication)
-  
-  For ReLU: f'(z) = 1 if z > 0, else 0
+Hidden pre-activation gradient (⊙ = element-wise product):
+  ∂L / ∂z⁽¹⁾ = (∂L / ∂h) ⊙ f′(z⁽¹⁾)
+  where ReLU′(z) = 1 if z > 0, else 0
 
-Step 5: Gradient for hidden weights
-  dL/dW⁽¹⁾ = dL/dz⁽¹⁾ × xᵀ
-  dL/db⁽¹⁾ = dL/dz⁽¹⁾
+Hidden weight and bias gradients:
+  ∂L / ∂W⁽¹⁾ = (∂L / ∂z⁽¹⁾) xᵀ
+  ∂L / ∂b⁽¹⁾ = ∂L / ∂z⁽¹⁾
 ```
 
-### Weight Update (Gradient Descent)
+### Gradient Descent Parameter Updates
+
+With learning rate `α`, each parameter tensor updates opposite its gradient:
 
 ```
-W⁽¹⁾ ← W⁽¹⁾ - α × dL/dW⁽¹⁾
-b⁽¹⁾ ← b⁽¹⁾ - α × dL/db⁽¹⁾
-W⁽²⁾ ← W⁽²⁾ - α × dL/dW⁽²⁾
-b⁽²⁾ ← b⁽²⁾ - α × dL/db⁽²⁾
-
-Where α = learning rate
+W⁽¹⁾ ← W⁽¹⁾ − α (∂L / ∂W⁽¹⁾)
+b⁽¹⁾ ← b⁽¹⁾ − α (∂L / ∂b⁽¹⁾)
+W⁽²⁾ ← W⁽²⁾ − α (∂L / ∂W⁽²⁾)
+b⁽²⁾ ← b⁽²⁾ − α (∂L / ∂b⁽²⁾)
 ```
 
-The advantage of backpropagation: no matter how deep the network, the chain rule lets us compute gradients for every weight efficiently in a single backward pass.
-
----
-
-## Summary
-
-**Main Points:**
-
-1. **Artificial neurons mimic biological neurons** — weighted inputs, summation, nonlinear activation, output. But this is a simplification, not a biological model.
-
-2. **Activation functions add nonlinearity** — without them, any network collapses to a single linear function. ReLU is the modern default for hidden layers.
-
-3. **A single neuron draws a straight line** — it can only separate data that's linearly separable. This is why we need multiple neurons and layers.
-
-4. **Layers build hierarchical features** — early layers detect simple patterns (DNA motifs), later layers combine them into complex concepts (regulatory logic).
-
-5. **Forward propagation** is repeated weighted sums + activations. Information flows from input to output.
-
-6. **Loss functions measure prediction error** — binary cross-entropy for classification, connecting to Chapter 2's negative log-likelihood.
-
-7. **Backpropagation computes gradients** using the chain rule — it assigns "blame" to each weight for the error, working backward from the output.
-
-8. **Training = forward pass + loss + backward pass + weight update**, repeated thousands of times.
-
-9. **Overfitting is the main danger** — combat it with more data, dropout, regularization, and early stopping.
-
-10. **Start simple** — a small working network is better than a complex failing one.
-
----
-
-<details>
-<summary><strong>📖 Key Terms</strong></summary>
-
-| Term | Definition |
-|------|-----------|
-| **Artificial neuron (perceptron)** | Basic unit that computes a weighted sum of inputs, adds bias, applies activation function |
-| **Weight** | Learned parameter controlling the strength of a connection between neurons |
-| **Bias** | Learned parameter allowing the neuron's activation threshold to shift |
-| **Activation function** | Nonlinear function applied after summation (ReLU, sigmoid, tanh) |
-| **ReLU (Rectified Linear Unit)** | max(0, z) — most popular modern activation |
-| **Hidden layer** | Layer of neurons between input and output that learns intermediate features |
-| **Deep neural network** | Network with multiple hidden layers |
-| **Forward propagation** | Computing output from input through the network layers |
-| **One-hot encoding** | Representing categorical data (A, C, G, T) as binary vectors |
-| **Loss function** | Measures how wrong the network's predictions are |
-| **Binary cross-entropy** | Standard loss for binary classification problems |
-| **Backpropagation** | Algorithm that computes gradients of the loss with respect to all weights using the chain rule |
-| **Gradient** | Direction and magnitude of steepest increase in a function |
-| **Learning rate** | Hyperparameter controlling the step size of weight updates |
-| **Epoch** | One complete pass through the entire training dataset |
-| **Overfitting** | Network memorizes training data instead of learning general patterns |
-| **Dropout** | Regularization technique that randomly disables neurons during training |
-| **Vanishing gradient** | Problem where gradients become too small for early layers to learn |
-| **Hyperparameter** | Settings chosen before training (learning rate, architecture, etc.) |
-
-</details>
-
----
-
-## Test Your Understanding: Can You Answer These?
-
-<details>
-<summary><strong>1. Why can't a single neuron classify XOR (exclusive or) patterns? And why does this matter for genomics?</strong></summary>
-
-**Answer:**
-
-XOR is a pattern where the output is 1 only when exactly one of two inputs is 1:
-
-```
-Input A | Input B | Output
-   0    |    0    |   0
-   0    |    1    |   1
-   1    |    0    |   1
-   1    |    1    |   0
-```
-
-A single neuron can only draw a straight line to separate classes. But XOR requires a curved or multi-part boundary — no single line can separate the 1s from the 0s.
-
-**Why this matters for genomics:** Many biological relationships are XOR-like:
-- A variant might be pathogenic when it occurs in Gene A **alone** OR Gene B **alone**, but benign when both are mutated (because the second mutation is compensatory)
-- A drug might work when Pathway X is active OR Pathway Y is active, but fail when both are active (toxic overdose)
-
-These nonlinear interactions require **at least two layers** (a hidden layer + output layer) to capture. This is one of the fundamental reasons we need deep networks for biological prediction tasks.
-
-</details>
-
-<details>
-<summary><strong>2. A researcher trains a variant pathogenicity predictor on European-ancestry data. It achieves 94% accuracy on European test data but only 71% on African-ancestry data. Explain what happened using concepts from this chapter.</strong></summary>
-
-**Answer:**
-
-This is **overfitting to the training distribution**.
-
-During training, the network adjusted its 241+ parameters to minimize loss on European-ancestry variants. The patterns it learned are:
-- Which population frequencies are "rare" (calibrated to European allele frequencies)
-- Which conservation patterns correlate with pathogenicity (in European-studied genes)
-- Which structural changes are damaging (based on European disease associations)
-
-**The problem:** African genomes have ~25% more genetic variation than European genomes. Many variants that are common in African populations are rare or absent in European databases. The network has never seen these patterns during training, so it misclassifies them — often flagging normal African variation as "pathogenic" because it looks rare from a European perspective.
-
-**This is not just overfitting — it's a dangerous form of bias.** Solutions include:
-- Training on diverse, multi-ancestry datasets
-- Using a validation set that includes underrepresented populations
-- Reporting per-ancestry performance metrics, not just overall accuracy
-- Using population-specific frequency filters
-
-**From a neural network perspective:** The network's learned weights encode European-specific patterns. The decision boundaries it drew during training don't generalize to regions of feature space occupied by African-ancestry variants.
-
-</details>
-
-<details>
-<summary><strong>3. Your network for predicting enhancer activity has training loss of 0.08 but validation loss of 0.95. What's happening, and what would you try?</strong></summary>
-
-**Answer:**
-
-**Diagnosis:** Severe overfitting. The network has memorized the training enhancers (low training loss) but cannot generalize to new enhancers (high validation loss).
-
-**The gap:**
-```
-Training loss:   0.08  (excellent on seen data)
-Validation loss: 0.95  (terrible on unseen data)
-Gap:             0.87  (huge — clear overfitting)
-```
-
-**What to try, in order:**
-
-1. **More training data** — If you have only 500 enhancer sequences, try to get 5,000. This is often the single most effective fix.
-
-2. **Regularization** — Add L2 regularization (weight decay) to penalize large weights. Start with λ = 0.01.
-
-3. **Dropout** — Add dropout (p = 0.3-0.5) after hidden layers. This forces the network to learn redundant representations.
-
-4. **Simpler architecture** — Reduce the number of layers and neurons. If you have a 5-layer network, try 2 layers. The network might be too complex for the amount of data you have.
-
-5. **Early stopping** — Monitor validation loss during training and stop when it starts increasing (even if training loss is still decreasing).
-
-6. **Data augmentation** — For DNA sequences, you could augment by reverse-complementing sequences (both strands should have similar regulatory activity).
-
-**The underlying principle from Chapter 2:** With limited data, the posterior distribution is wide (high uncertainty). A complex model with many parameters can find a sharp peak in training data that doesn't generalize. Regularization acts like an informative prior, keeping the model simpler and more generalizable.
-
-</details>
-
+Because every intermediate term reuses matrices already computed in the adjacent layer, backpropagation evaluates gradients for millions of parameters in one backward pass whose runtime stays proportional to a single forward pass.

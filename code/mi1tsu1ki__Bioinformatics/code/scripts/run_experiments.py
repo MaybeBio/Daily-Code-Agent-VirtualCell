@@ -12,19 +12,24 @@ from the last finished epoch / stage with zero lost progress.
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import time
 from pathlib import Path
 from typing import Any
 
-import anndata as ad
-import numpy as np
-import torch
-
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
+
+from scbridge_fm.paths import configure_local_caches
+
+configure_local_caches()
+
+import anndata as ad
+import numpy as np
+import torch
 
 from scbridge_fm.baselines import run_all_baselines
 from scbridge_fm.configs import MODEL_TIERS
@@ -45,7 +50,6 @@ from scbridge_fm.interpret import (
 )
 from scbridge_fm.markers import compute_marker_hit_rate
 from scbridge_fm.model import ScBridgeConfig
-from scbridge_fm.paths import configure_local_caches
 from scbridge_fm.train import (
     finetune_cross_platform,
     predict_embeddings_and_logits,
@@ -60,7 +64,7 @@ def _save_summary(path: Path, data: dict[str, Any]) -> None:
     tmp.replace(path)
 
 
-def _load_or_init_summary(path: Path, hw_dict: dict[str, Any]) -> dict[str, Any]:
+def _load_or_init_summary(path: Path, hw_dict: dict[str, Any], load_existing: bool = True) -> dict[str, Any]:
     base: dict[str, Any] = {
         "hardware": hw_dict,
         "pretraining": {},
@@ -72,7 +76,7 @@ def _load_or_init_summary(path: Path, hw_dict: dict[str, Any]) -> dict[str, Any]
         "in_silico_knockout": {},
         "open_set_discovery": {},
     }
-    if path.exists():
+    if load_existing and path.exists():
         try:
             existing = json.loads(path.read_text(encoding="utf-8"))
             for k, v in existing.items():
@@ -84,14 +88,70 @@ def _load_or_init_summary(path: Path, hw_dict: dict[str, Any]) -> dict[str, Any]
     return base
 
 
-def _export_demo_slice(h5ad_src: Path, dest: Path, max_cells: int = 750, seed: int = 42) -> None:
-    if dest.exists():
+def _export_demo_slice(
+    h5ad_src: Path,
+    dest: Path,
+    max_cells: int = 750,
+    seed: int = 42,
+    min_per_class: int = 5,
+    force: bool = False,
+) -> None:
+    if dest.exists() and not force:
         print(f"[RESUME-SKIP] Demo slice already exists: {dest.name}", flush=True)
         return
     adata = ad.read_h5ad(h5ad_src)
     rng = np.random.default_rng(seed)
     if adata.n_obs > max_cells:
-        idx = np.sort(rng.choice(adata.n_obs, size=max_cells, replace=False))
+        label_col = next(
+            (c for c in ("Celltype", "cell_type", "celltype", "str_labels", "label") if c in adata.obs.columns),
+            None,
+        )
+        if label_col is None:
+            idx = np.sort(rng.choice(adata.n_obs, size=max_cells, replace=False))
+        else:
+            labels = adata.obs[label_col].astype(str).to_numpy()
+            uniq_labels = sorted(set(labels.tolist()))
+            class_indices = {lbl: np.where(labels == lbl)[0] for lbl in uniq_labels}
+            # Guarantee representation for every class (preserving rare cell types)
+            alloc: dict[str, int] = {
+                lbl: min(len(class_indices[lbl]), min_per_class) for lbl in uniq_labels
+            }
+            base_total = sum(alloc.values())
+            if base_total > max_cells:
+                # Extreme fallback when class count * min_per_class exceeds max_cells
+                alloc = {lbl: 1 for lbl in uniq_labels}
+                base_total = sum(alloc.values())
+            remaining_budget = max_cells - base_total
+            leftovers = {lbl: len(class_indices[lbl]) - alloc[lbl] for lbl in uniq_labels}
+            total_leftover = sum(leftovers.values())
+            if remaining_budget > 0 and total_leftover > 0:
+                exact_add = {
+                    lbl: remaining_budget * (leftovers[lbl] / total_leftover) for lbl in uniq_labels
+                }
+                int_add = {lbl: min(leftovers[lbl], int(np.floor(exact_add[lbl]))) for lbl in uniq_labels}
+                rem = remaining_budget - sum(int_add.values())
+                frac_order = sorted(
+                    uniq_labels,
+                    key=lambda lbl: (exact_add[lbl] - int_add[lbl], leftovers[lbl] - int_add[lbl]),
+                    reverse=True,
+                )
+                for lbl in frac_order:
+                    if rem <= 0:
+                        break
+                    if int_add[lbl] < leftovers[lbl]:
+                        int_add[lbl] += 1
+                        rem -= 1
+                for lbl in uniq_labels:
+                    alloc[lbl] += int_add[lbl]
+            chosen = []
+            for lbl in uniq_labels:
+                pool = class_indices[lbl]
+                k = alloc[lbl]
+                if k >= len(pool):
+                    chosen.append(pool)
+                else:
+                    chosen.append(rng.choice(pool, size=k, replace=False))
+            idx = np.sort(np.concatenate(chosen))
         adata = adata[idx].copy()
     dest.parent.mkdir(parents=True, exist_ok=True)
     adata.write_h5ad(dest, compression="gzip")
@@ -117,12 +177,21 @@ def _make_cfg(tier_name: str, use_rank: bool = True, use_graph: bool = True) -> 
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="scBridge-FM Master Experiment Suite")
+    parser.add_argument(
+        "--fresh",
+        action="store_true",
+        help="Ignore pre-existing summary JSON and re-run all stages from scratch",
+    )
+    args = parser.parse_args()
+    resume_mode = not args.fresh
+
     t_global = time.time()
     paths = configure_local_caches()
     hw = detect_hardware()
     device = torch.device(hw.device)
     print(
-        f"=== scBridge-FM Master Experiment Suite (Resumable) | Device: {hw.device_name} ({hw.device}) | RAM: {hw.system_ram_gb} GB ===",
+        f"=== scBridge-FM Master Experiment Suite ({'Fresh' if args.fresh else 'Resumable'}) | Device: {hw.device_name} ({hw.device}) | RAM: {hw.system_ram_gb} GB ===",
         flush=True,
     )
 
@@ -136,14 +205,28 @@ def main() -> None:
     p_lung = raw / "lung" / "Lung.h5ad"
     p_pbmc = raw / "pbmc10k" / "PBMC_10K.h5ad"
 
+    required_raw = [p_pan_tr, p_pan_te, p_mye_tr, p_mye_te, p_ms_tr, p_ms_te, p_lung, p_pbmc]
+    missing_raw = [p.relative_to(paths.root).as_posix() for p in required_raw if not p.exists()]
+    if missing_raw:
+        print("[ERROR] 缺少以下原始单细胞图谱文件，无法启动全量训练与复现实验：", flush=True)
+        for rel in missing_raw:
+            print(f"        - {rel}", flush=True)
+        print("        请先运行: python scripts/download_datasets.py", flush=True)
+        raise SystemExit(1)
+
     summary_path = paths.outputs_summary / "experiment_summary.json"
-    summary = _load_or_init_summary(summary_path, hw.to_dict())
+    has_local_run_artifacts = resume_mode and (
+        any(paths.outputs_runs.glob("*.pt"))
+        or any(paths.outputs_runs.glob("*.done"))
+        or (paths.checkpoints / "pretrain_panorgan_base.pt").exists()
+    )
+    summary = _load_or_init_summary(summary_path, hw.to_dict(), load_existing=has_local_run_artifacts)
 
     # [0/6] Export curated compact demo slices for Web Workbench & Mac portability
     print("\n[0/6] Exporting compact real demo .h5ad slices...", flush=True)
-    _export_demo_slice(p_pan_te, paths.data_demo / "hpancreas_demo.h5ad", max_cells=750)
-    _export_demo_slice(p_mye_te, paths.data_demo / "myeloid_demo.h5ad", max_cells=700)
-    _export_demo_slice(p_ms_te, paths.data_demo / "ms_demo.h5ad", max_cells=700)
+    _export_demo_slice(p_pan_te, paths.data_demo / "hpancreas_demo.h5ad", max_cells=750, force=args.fresh)
+    _export_demo_slice(p_mye_te, paths.data_demo / "myeloid_demo.h5ad", max_cells=700, force=args.fresh)
+    _export_demo_slice(p_ms_te, paths.data_demo / "ms_demo.h5ad", max_cells=700, force=args.fresh)
 
     # [1/6] Load sparse matrices once in 32GB RAM for deterministic vocabulary selection
     print("\n[1/6] Loading multi-organ atlases into RAM & building gene vocabularies...", flush=True)
@@ -175,7 +258,7 @@ def main() -> None:
     # 2A. Pan-Organ Base (1024 genes, 6L, d=256, MGM + Contrastive)
     ckpt_pan_base = paths.checkpoints / "pretrain_panorgan_base.pt"
     ckpt_mgm_only = paths.checkpoints / "pretrain_panorgan_base_mgmonly.pt"
-    if ckpt_pan_base.exists() and ckpt_mgm_only.exists():
+    if resume_mode and ckpt_pan_base.exists() and ckpt_mgm_only.exists():
         b_meta = torch.load(ckpt_pan_base, map_location="cpu", weights_only=False)
         coexpr_1024 = b_meta["coexpr_bias"]
         summary["pretraining"]["pan_organ_base_full"] = b_meta["summary"]
@@ -186,7 +269,7 @@ def main() -> None:
         coexpr_1024 = compute_coexpression_prior(x_corp_1024, top_k_neighbors=32, max_cells=25000)
         print(f"  Pan-Organ Base corpus: {x_corp_1024.shape} across {len(vmask_1024)} organs", flush=True)
 
-        if ckpt_pan_base.exists():
+        if resume_mode and ckpt_pan_base.exists():
             b_meta = torch.load(ckpt_pan_base, map_location="cpu", weights_only=False)
             summary["pretraining"]["pan_organ_base_full"] = b_meta["summary"]
             print("  [RESUME-SKIP] Pan-Organ Base (Full) already complete.", flush=True)
@@ -205,7 +288,7 @@ def main() -> None:
                 use_contrastive=True,
                 save_path=ckpt_pan_base,
                 gene_vocab=vocab_pan_1024,
-                resume=True,
+                resume=resume_mode,
             )
             summary["pretraining"]["pan_organ_base_full"] = pre_pan_base_sum
             _save_summary(summary_path, summary)
@@ -227,7 +310,7 @@ def main() -> None:
             use_contrastive=False,
             save_path=ckpt_mgm_only,
             gene_vocab=vocab_pan_1024,
-            resume=True,
+            resume=resume_mode,
         )
         summary["pretraining"]["pan_organ_base_mgm_only"] = pre_mgm_only_sum
         del x_corp_1024, oid_1024, vmask_1024
@@ -236,7 +319,7 @@ def main() -> None:
 
     # 2C. Single-Organ Base (Pancreas only)
     ckpt_single = paths.checkpoints / "pretrain_single_base.pt"
-    if ckpt_single.exists():
+    if resume_mode and ckpt_single.exists():
         summary["pretraining"]["single_organ_base"] = torch.load(ckpt_single, map_location="cpu", weights_only=False)["summary"]
         print("  [RESUME-SKIP] Single-Organ Base pretrain checkpoint already complete.", flush=True)
     else:
@@ -257,7 +340,7 @@ def main() -> None:
             use_contrastive=True,
             save_path=ckpt_single,
             gene_vocab=vocab_pan_1024,
-            resume=True,
+            resume=resume_mode,
         )
         summary["pretraining"]["single_organ_base"] = pre_single_sum
         del x_single_1024
@@ -266,7 +349,7 @@ def main() -> None:
 
     # 2D. Pan-Organ Light (512 genes, 4L, d=128 — Scaling Law + Mac CPU/8GB tier)
     ckpt_light = paths.checkpoints / "pretrain_panorgan_light.pt"
-    if ckpt_light.exists():
+    if resume_mode and ckpt_light.exists():
         l_meta = torch.load(ckpt_light, map_location="cpu", weights_only=False)
         coexpr_512 = l_meta["coexpr_bias"]
         summary["pretraining"]["pan_organ_light"] = l_meta["summary"]
@@ -289,7 +372,7 @@ def main() -> None:
             use_contrastive=True,
             save_path=ckpt_light,
             gene_vocab=vocab_pan_512,
-            resume=True,
+            resume=resume_mode,
         )
         summary["pretraining"]["pan_organ_light"] = pre_light_sum
         del x_corp_512, oid_512, vmask_512
@@ -298,7 +381,7 @@ def main() -> None:
 
     # 2E. Pan-Organ Large (2048 genes, 8L, d=384, 20M params — RTX 4060 8GB Flagship Stress Run!)
     ckpt_large = paths.checkpoints / "pretrain_panorgan_large.pt"
-    if ckpt_large.exists():
+    if resume_mode and ckpt_large.exists():
         lg_meta = torch.load(ckpt_large, map_location="cpu", weights_only=False)
         coexpr_2048 = lg_meta["coexpr_bias"]
         summary["pretraining"]["pan_organ_large"] = lg_meta["summary"]
@@ -321,7 +404,7 @@ def main() -> None:
             use_contrastive=True,
             save_path=ckpt_large,
             gene_vocab=vocab_pan_2048,
-            resume=True,
+            resume=resume_mode,
         )
         summary["pretraining"]["pan_organ_large"] = pre_large_sum
         del x_corp_2048, oid_2048, vmask_2048
@@ -346,7 +429,8 @@ def main() -> None:
 
     mlp_ckpt = paths.checkpoints / "baseline_mlp_hpancreas.pt"
     if (
-        "hpancreas" in summary["cross_platform_benchmarks"]
+        resume_mode
+        and "hpancreas" in summary["cross_platform_benchmarks"]
         and "Deep MLP" in summary["cross_platform_benchmarks"]["hpancreas"]
         and mlp_ckpt.exists()
     ):
@@ -375,7 +459,7 @@ def main() -> None:
         batch_size=64,
         lr=5e-4,
         save_path=paths.checkpoints / "scbridge_hpancreas_scratch.pt",
-        resume=True,
+        resume=resume_mode,
     )
     model_pan_base, m_pan_base = finetune_cross_platform(
         cfg=cfg_base,
@@ -388,7 +472,7 @@ def main() -> None:
         batch_size=64,
         lr=3.5e-4,
         save_path=paths.checkpoints / "scbridge_hpancreas_base.pt",
-        resume=True,
+        resume=resume_mode,
     )
     summary["cross_platform_benchmarks"].setdefault("hpancreas", {}).update(
         {
@@ -414,7 +498,7 @@ def main() -> None:
         batch_size=64,
         lr=4.5e-4,
         save_path=paths.checkpoints / "scbridge_hpancreas_light.pt",
-        resume=True,
+        resume=resume_mode,
     )
 
     split_pan_2048 = build_benchmark_split(p_pan_tr, p_pan_te, "hpancreas", vocab_pan_2048)
@@ -431,7 +515,7 @@ def main() -> None:
         grad_accum=2,
         lr=2.5e-4,
         save_path=paths.checkpoints / "scbridge_hpancreas_large.pt",
-        resume=True,
+        resume=resume_mode,
     )
     summary["cross_platform_benchmarks"]["hpancreas"]["scBridge-FM (Pan-Organ Large)"] = m_pan_large
     summary["scaling_law_hpancreas"] = {
@@ -444,7 +528,7 @@ def main() -> None:
     # --- 3.3 Pan-Cancer Myeloid Immune (Cross-Cancer Cohort Benchmark) ---
     print("\n  [Myeloid] Pretraining & Fine-tuning on Pan-Cancer Myeloid (77->24 batches)...", flush=True)
     ckpt_pre_mye = paths.checkpoints / "pretrain_myeloid_base.pt"
-    if ckpt_pre_mye.exists():
+    if resume_mode and ckpt_pre_mye.exists():
         mye_meta = torch.load(ckpt_pre_mye, map_location="cpu", weights_only=False)
         coexpr_mye = mye_meta["coexpr_bias"]
         sd_mye_pre = mye_meta["state_dict"]
@@ -467,14 +551,14 @@ def main() -> None:
             use_contrastive=True,
             save_path=ckpt_pre_mye,
             gene_vocab=vocab_mye_1024,
-            resume=True,
+            resume=resume_mode,
         )
         sd_mye_pre = {k: v.detach().cpu() for k, v in pre_mye_model.state_dict().items()}
         del pre_mye_model, x_corp_mye
         cleanup_gpu_memory()
 
     summary["pretraining"]["pan_organ_myeloid_base"] = pre_mye_sum
-    if "myeloid" in summary["cross_platform_benchmarks"] and (paths.checkpoints / "scbridge_myeloid_base.pt").exists():
+    if resume_mode and "myeloid" in summary["cross_platform_benchmarks"] and (paths.checkpoints / "scbridge_myeloid_base.pt").exists():
         print("  [RESUME-SKIP] Myeloid benchmark already complete.", flush=True)
     else:
         split_mye = build_benchmark_split(p_mye_tr, p_mye_te, "myeloid", vocab_mye_1024)
@@ -490,7 +574,7 @@ def main() -> None:
             batch_size=64,
             lr=5e-4,
             save_path=paths.checkpoints / "scbridge_myeloid_scratch.pt",
-            resume=True,
+            resume=resume_mode,
         )
         _, m_mye_base = finetune_cross_platform(
             cfg=cfg_base,
@@ -502,7 +586,7 @@ def main() -> None:
             batch_size=64,
             lr=3.5e-4,
             save_path=paths.checkpoints / "scbridge_myeloid_base.pt",
-            resume=True,
+            resume=resume_mode,
         )
         summary["cross_platform_benchmarks"]["myeloid"] = {
             **mye_baselines,
@@ -514,7 +598,7 @@ def main() -> None:
     # --- 3.4 Multiple Sclerosis CNS (Healthy -> MS Disease Cross-Condition Benchmark) ---
     print("\n  [MS CNS] Pretraining & Fine-tuning on Healthy -> MS Brain Atlas...", flush=True)
     ckpt_pre_ms = paths.checkpoints / "pretrain_ms_base.pt"
-    if ckpt_pre_ms.exists():
+    if resume_mode and ckpt_pre_ms.exists():
         ms_meta = torch.load(ckpt_pre_ms, map_location="cpu", weights_only=False)
         coexpr_ms = ms_meta["coexpr_bias"]
         sd_ms_pre = ms_meta["state_dict"]
@@ -537,14 +621,14 @@ def main() -> None:
             use_contrastive=True,
             save_path=ckpt_pre_ms,
             gene_vocab=vocab_ms_1024,
-            resume=True,
+            resume=resume_mode,
         )
         sd_ms_pre = {k: v.detach().cpu() for k, v in pre_ms_model.state_dict().items()}
         del pre_ms_model, x_corp_ms
         cleanup_gpu_memory()
 
     summary["pretraining"]["pan_organ_ms_base"] = pre_ms_sum
-    if "ms" in summary["cross_platform_benchmarks"] and (paths.checkpoints / "scbridge_ms_base.pt").exists():
+    if resume_mode and "ms" in summary["cross_platform_benchmarks"] and (paths.checkpoints / "scbridge_ms_base.pt").exists():
         print("  [RESUME-SKIP] MS CNS benchmark already complete.", flush=True)
     else:
         split_ms = build_benchmark_split(p_ms_tr, p_ms_te, "ms", vocab_ms_1024)
@@ -560,7 +644,7 @@ def main() -> None:
             batch_size=64,
             lr=5e-4,
             save_path=paths.checkpoints / "scbridge_ms_scratch.pt",
-            resume=True,
+            resume=resume_mode,
         )
         _, m_ms_base = finetune_cross_platform(
             cfg=cfg_base,
@@ -572,7 +656,7 @@ def main() -> None:
             batch_size=64,
             lr=3.5e-4,
             save_path=paths.checkpoints / "scbridge_ms_base.pt",
-            resume=True,
+            resume=resume_mode,
         )
         summary["cross_platform_benchmarks"]["ms"] = {
             **ms_baselines,
@@ -590,14 +674,14 @@ def main() -> None:
     ab["Scratch (No Pretraining)"] = m_pan_scratch
 
     def _run_ablation(label: str, **kwargs: Any) -> None:
-        if label in ab:
+        slug = "".join(ch.lower() if ch.isalnum() else "_" for ch in label).strip("_")
+        ab_ckpt = paths.outputs_runs / f"ablation_{slug}.pt"
+        if resume_mode and label in ab and ab_ckpt.exists():
             print(f"  [RESUME-SKIP] Ablation '{label}' already recorded (F1={ab[label]['macro_f1']:.4f}).", flush=True)
             return
         print(f"  [Ablation] Running: {label} ...", flush=True)
-        slug = "".join(ch.lower() if ch.isalnum() else "_" for ch in label).strip("_")
-        ab_ckpt = paths.outputs_runs / f"ablation_{slug}.pt"
         _, res = finetune_cross_platform(
-            split=split_pan_1024, device=device, epochs=8, batch_size=64, save_path=ab_ckpt, resume=True, **kwargs
+            split=split_pan_1024, device=device, epochs=8, batch_size=64, save_path=ab_ckpt, resume=resume_mode, **kwargs
         )
         ab[label] = res
         _save_summary(summary_path, summary)
@@ -628,14 +712,16 @@ def main() -> None:
     print("  [Few-Shot] Evaluating 1% / 5% / 10% / 25% / 100% label efficiency (Scratch vs Pretrained)...", flush=True)
     for frac in (0.01, 0.05, 0.10, 0.25):
         key = f"{int(frac * 100)}pct"
-        if key in summary["few_shot_hpancreas"]:
+        fs_scr_ckpt = paths.outputs_runs / f"fewshot_{key}_scratch.pt"
+        fs_pre_ckpt = paths.outputs_runs / f"fewshot_{key}_pretrained.pt"
+        if resume_mode and key in summary["few_shot_hpancreas"] and fs_scr_ckpt.exists() and fs_pre_ckpt.exists():
             print(f"    [RESUME-SKIP] Few-shot {key} already recorded.", flush=True)
             continue
         _, m_fs_scr = finetune_cross_platform(
-            cfg=cfg_base, split=split_pan_1024, device=device, pretrained_state_dict=None, alignment_mode="coral", label_fraction=frac, epochs=12, batch_size=48, lr=5e-4, save_path=paths.outputs_runs / f"fewshot_{key}_scratch.pt", resume=True, verbose=False
+            cfg=cfg_base, split=split_pan_1024, device=device, pretrained_state_dict=None, alignment_mode="coral", label_fraction=frac, epochs=12, batch_size=48, lr=5e-4, save_path=fs_scr_ckpt, resume=resume_mode, verbose=False
         )
         _, m_fs_pre = finetune_cross_platform(
-            cfg=cfg_base, split=split_pan_1024, device=device, pretrained_state_dict=sd_pan_base, alignment_mode="coral", label_fraction=frac, epochs=12, batch_size=48, lr=3.5e-4, save_path=paths.outputs_runs / f"fewshot_{key}_pretrained.pt", resume=True, verbose=False
+            cfg=cfg_base, split=split_pan_1024, device=device, pretrained_state_dict=sd_pan_base, alignment_mode="coral", label_fraction=frac, epochs=12, batch_size=48, lr=3.5e-4, save_path=fs_pre_ckpt, resume=resume_mode, verbose=False
         )
         summary["few_shot_hpancreas"][key] = {
             "fraction": frac,
@@ -658,7 +744,8 @@ def main() -> None:
     print("\n[5/6] Running Biological Interpretability, In-Silico Knockout & Open-Set Unseen Discovery...", flush=True)
 
     # 5A. Marker Hit Rate@10 comparison (Deep MLP vs Scratch vs Full scBridge-FM)
-    if "scbridge_full" in summary["marker_attribution"]:
+    stage5a_marker = paths.outputs_runs / "stage5a_marker_attribution.done"
+    if resume_mode and "scbridge_full" in summary["marker_attribution"] and stage5a_marker.exists():
         print("  [RESUME-SKIP] Marker attribution already complete.", flush=True)
     else:
         attr_full = evaluate_marker_attribution_suite(
@@ -691,6 +778,7 @@ def main() -> None:
             "scbridge_full": attr_full,
         }
         _save_summary(summary_path, summary)
+        stage5a_marker.write_text("ok\n", encoding="utf-8")
         print(
             f"  Marker Hit Rate@10 | Deep MLP: {summary['marker_attribution']['deep_mlp']['mean_marker_hit_rate']:.4f} "
             f"| Scratch: {attr_scratch['mean_marker_hit_rate']:.4f} | scBridge-FM: {attr_full['mean_marker_hit_rate']:.4f}",
@@ -701,7 +789,8 @@ def main() -> None:
     for ct_name in ("beta", "alpha", "acinar"):
         if ct_name not in split_pan_1024.class_names:
             continue
-        if ct_name in summary["in_silico_knockout"]:
+        stage5b_marker = paths.outputs_runs / f"stage5b_ko_{ct_name}.done"
+        if resume_mode and ct_name in summary["in_silico_knockout"] and stage5b_marker.exists():
             print(f"  [RESUME-SKIP] KO screen for '{ct_name}' already complete.", flush=True)
             continue
         cid = split_pan_1024.class_names.index(ct_name)
@@ -711,6 +800,7 @@ def main() -> None:
         )
         summary["in_silico_knockout"][ct_name] = ko_res
         _save_summary(summary_path, summary)
+        stage5b_marker.write_text("ok\n", encoding="utf-8")
         print(
             f"  [KO Screen: {ct_name}] Marker shift={ko_res['mean_marker_shift']:.4f} vs Control={ko_res['mean_control_shift']:.4f} "
             f"({ko_res['fold_enrichment']}x, p={ko_res['p_value']:.2e})",
@@ -719,7 +809,8 @@ def main() -> None:
 
     # 5C. Open-Set Unseen Cell-Type Discovery (Hold out pancreatic 'delta' completely from training!)
     unseen_target = "delta"
-    if "hpancreas_holdout_delta" in summary["open_set_discovery"]:
+    openset_ckpt = paths.checkpoints / "scbridge_hpancreas_openset_delta.pt"
+    if resume_mode and "hpancreas_holdout_delta" in summary["open_set_discovery"] and openset_ckpt.exists():
         print("  [RESUME-SKIP] Open-set 'delta' discovery already complete.", flush=True)
     elif unseen_target in split_pan_1024.class_names:
         print("  [Open-Set] Holding out 'delta' cells from training to evaluate unseen subtype discovery + DEG...", flush=True)
@@ -759,9 +850,9 @@ def main() -> None:
             epochs=10,
             batch_size=64,
             lr=3.5e-4,
-            save_path=paths.checkpoints / "scbridge_hpancreas_openset_delta.pt",
+            save_path=openset_ckpt,
             verbose=False,
-            resume=True,
+            resume=resume_mode,
         )
         z_tr_o, _, _ = predict_embeddings_and_logits(open_model, open_split.x_train, device=device)
         z_q_o, _, _ = predict_embeddings_and_logits(open_model, open_split.x_test, device=device)

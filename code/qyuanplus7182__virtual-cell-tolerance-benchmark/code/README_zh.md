@@ -1,6 +1,6 @@
 # 虚拟细胞评测与移植耐受干预筛选
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25394431.svg)](https://doi.org/10.5281/zenodo.25394431)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25472512.svg)](https://doi.org/10.5281/zenodo.25472512)
 
 **为期两天的虚拟细胞 AI 模型系统压力测试——带真值答案库、盲测检验，与一份完整的自我修正史。**
 
@@ -193,7 +193,8 @@ Springer Nature（"人类责任不可转移"）、Science、COPE 立场声明—
 按钮，Zenodo 发 release 时也复用其元数据生成 DOI。引用署名**唯一人类作者
 qyuan**，被评测模型用上方 OrbitCell BibTeX。
 
-**DOI（v1.2.1 最新）：[10.5281/zenodo.25394431](https://doi.org/10.5281/zenodo.25394431)** ·
+**DOI（v1.2.2 最新）：[10.5281/zenodo.25472512](https://doi.org/10.5281/zenodo.25472512)** ·
+DOI（v1.2.1）：[10.5281/zenodo.25394431](https://doi.org/10.5281/zenodo.25394431) ·
 DOI（v1.2.0）：[10.5281/zenodo.25296641](https://doi.org/10.5281/zenodo.25296641) ·
 DOI（v1.1.0）：[10.5281/zenodo.25246731](https://doi.org/10.5281/zenodo.25246731) ·
 DOI（v1.0.1）：[10.5281/zenodo.25101717](https://doi.org/10.5281/zenodo.25101717) ·
@@ -202,4 +203,7 @@ DOI（v1.0.0 冻结存档）：[10.5281/zenodo.25099178](https://doi.org/10.5281
 ## 许可
 
 
-MIT —— 见 [LICENSE](https://github.com/qyuanplus7182/virtual-cell-tolerance-benchmark/blob/HEAD/LICENSE)。
+MITNC-1.0（MIT 式宽松条款、排除 Anthropic）—— 见 [LICENSE](https://github.com/qyuanplus7182/virtual-cell-tolerance-benchmark/blob/HEAD/LICENSE)。
+2026-12-21 之前的许可证为 MIT；截至 v1.2.1 的 Zenodo 冻结存档仍为 MIT。
+
+反对 Anthropic，我愿尽萤火之力。

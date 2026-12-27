@@ -18,7 +18,7 @@ import random
 import urllib.request
 import weakref
 from collections.abc import Collection
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -87,8 +87,16 @@ _HIT_ORDER_SEED = "annotune-v10-hits"
 
 @dataclass(frozen=True)
 class Decision:
+    """``margin`` is ``log P(retest) - log P(escalate)`` when the server gave it.
+
+    ``dropped`` is the name the model proposed before the abstain threshold
+    turned the reply into ``escalate``. Neither takes part in equality.
+    """
+
     action: str
     names: tuple[str, ...] = ()
+    margin: float | None = field(default=None, compare=False)
+    dropped: str | None = field(default=None, compare=False)
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -216,7 +224,13 @@ def wilcoxon_order(adata, cluster_key: str) -> dict[str, list[tuple[str, float]]
     labels = adata.obs[cluster_key].astype(str)
     counts = labels.value_counts()
     matrix = adata.X
-    signature = (cluster_key, tuple(labels), id(matrix), _matrix_token(matrix))
+    signature = (
+        cluster_key,
+        tuple(labels),
+        tuple(map(str, adata.var_names)),
+        id(matrix),
+        _matrix_token(matrix),
+    )
     cache_key = id(adata)
     cached = _WILCOXON.get(cache_key)
     if cached is not None and cached[0]() is adata and cached[1] == signature:
@@ -471,8 +485,8 @@ def ranked_payload(
 
     seen = {str(item["g"]) for item in top_genes}
     for hit in hits:
-        for field in ("pos_hit", "low_pos", "absent_pos", "neg_high", "neg_low"):
-            genes_list = hit[field]
+        for key in ("pos_hit", "low_pos", "absent_pos", "neg_high", "neg_low"):
+            genes_list = hit[key]
             assert isinstance(genes_list, list)
             for gene in genes_list:
                 if gene in seen or gene not in by_gene:
@@ -623,7 +637,7 @@ def post_chat(
     if with_probs:
         body["logprobs"] = True
         body["top_logprobs"] = 5
-    from .local_lora import _auth_headers
+    from .local_lora import _auth_headers, _urlopen
 
     request = urllib.request.Request(
         endpoint,
@@ -631,7 +645,7 @@ def post_chat(
         headers={"Content-Type": "application/json", **_auth_headers()},
         method="POST",
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with _urlopen(request, timeout=timeout) as response:
         data = json.loads(response.read().decode())
     try:
         choice = data["choices"][0]
@@ -709,10 +723,11 @@ def apply_abstain_threshold(
         threshold is not None
         and margin is not None
         and decision.action == "retest"
+        and decision.names
         and margin < threshold
     ):
-        return Decision("escalate")
-    return decision
+        return Decision("escalate", margin=margin, dropped=decision.names[0])
+    return decision if margin is None else replace(decision, margin=margin)
 
 
 DEFAULT_ABSTAIN_THRESHOLD = 0.5
@@ -779,8 +794,10 @@ def _negative_severe(row: dict | None) -> bool:
 def _low_positive_specific(row: dict) -> bool:
     pin = float(row["pct_in"])
     pout = float(row.get("pct_out", 0.0))
+    # With a CP10K pseudocount of 1, a gene in 8-25% of the cells rarely reaches
+    # LOW_POS_MIN_LOGFC. The detection limits already make it specific.
     return (
-        float(row["logfc"]) > LOW_POS_MIN_LOGFC
+        float(row["logfc"]) > 0
         and LOW_POS_MIN_PCT_IN <= pin < NEGATIVE_PRESENT_PCT
         and pout <= LOW_POS_MAX_PCT_OUT
         and (pin - pout) >= LOW_POS_MIN_PCT_DIFF

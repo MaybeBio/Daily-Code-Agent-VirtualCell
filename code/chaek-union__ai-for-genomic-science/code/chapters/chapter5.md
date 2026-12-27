@@ -1,794 +1,175 @@
 # Chapter 5: Genetic Variation and Genomic Technologies
 
-**[Interactive: Chapter 5](https://chaek-union.github.io/ai-for-genomic-science/interactive/chapter5.html)**
+Roughly 4.1 to 5.0 million positions in a human genome differ from the GRCh38 reference assembly, and a similar number of differences separate any two unrelated people ([1000 Genomes Project Consortium 2015, Nature](https://doi.org/10.1038/nature15393); [Byrska-Bishop et al. 2022, Cell](https://doi.org/10.1016/j.cell.2022.08.004)). Printed at fifty variants per page, those differences fill roughly 82,000 pages—a stack taller than a person. Hidden somewhere inside that stack may sit a single-nucleotide change explaining early-onset heart disease, an adverse drug reaction, or bitter-taste sensitivity. Many traits and conditions arise from combinations of variants across multiple loci. Two alleles can remain harmless alone yet disrupt a pathway together, and a common allele can produce clinical effects only under a specific environmental exposure. For most of human history, this molecular catalog remained unreadable even while pedigrees and twin studies demonstrated heritability. High-throughput sequencing opened the entire genome to direct inspection in days at steadily falling cost. That shift turned the central challenge of human genetics from reading DNA into searching and interpreting millions of candidate differences.
 
 ---
 
-**4,100,000.**
+## The Genomic Interpretation Challenge
 
-That is approximately how many positions in your DNA differ from the person sitting next to you in class right now. Not approximate — not "a lot" — a specific, enumerable number. If you printed those differences on paper, one variant per line, you would fill 82,000 pages. Stack those pages and the pile would be taller than you are.
-
-Somewhere in that stack — perhaps on page 47,231 or page 81,003 — there might be a single line that explains why your family has a history of early-onset heart disease, or why you can taste bitter compounds in broccoli that your roommate cannot, or why a drug that works for most people gives you a side effect that mystifies your physician. One line in 82,000 pages. And that is assuming the answer lies in a single variant. Many traits and diseases arise from combinations: two variants that are harmless alone but disruptive together, or a common variant that only matters in a particular environmental context.
-
-For most of human history, this stack was invisible. We knew that heredity existed, that traits ran in families, that identical twins were more similar than fraternal ones — but the molecular substrate was opaque. The sequencing revolution of the last two decades cracked it open. We can now read every letter of a person's genome in a matter of days, for a cost that continues to fall. The stack has become legible. The problem, now, is search.
-
-This chapter is about the technologies that generate the stack, the types of variants it contains, and the computational strategies that make it searchable. It is the problem that motivates everything that follows in this book — because before AI can help us interpret variation, we need to understand what variation is, how we measure it, and why the sheer scale of it demands something smarter than a manual search.
+Interpreting human genetic variation at genome scale confronts four compounding bottlenecks: variant volume, non-coding prevalence, biological context, and limited experimental throughput. High-coverage **whole-genome sequencing (WGS)**—sequencing across coding and non-coding DNA genome-wide—at 30× depth detects roughly 4.7 to 5.0 million small variants per person, combining approximately 4.2 million **single-nucleotide variants (SNVs)** and 500,000–700,000 small insertions and deletions (**indels** of 1–50 bp), alongside thousands to tens of thousands of **structural variants (SVs)** longer than 50 bp (Byrska-Bishop et al. 2022; [Gustafson et al. 2024, Genome Research](https://doi.org/10.1101/gr.279273.124)). Reviewing four million variants at one variant per minute, continuously without rest, would require more than seven years for a single patient. Clinical and biobank programs now sequence hundreds of thousands of genomes per year, making manual genome-wide review impossible. Protein-coding sequences (CDS) occupy only about 1.5% of the human genome—roughly 1.1–1.2% strict coding sequence and 2.5–3% total exons when 5′ and 3′ untranslated regions (UTRs) are included. The remaining ~98.5% consists of non-coding DNA populated by promoters, distal enhancers, silencers, insulators, and splice signals that regulate gene output across tissues. The same regulatory nucleotide can remain active in embryonic neurons while staying compacted and silent in adult liver cells, and its phenotypic effect can depend on developmental timing, physiological signals, or **epistasis**—non-additive interactions in which the phenotypic impact of one variant depends on alleles at other loci. Standard single-variant clinical filters miss epistatic pairs by design, and machine-learning models face combinatorial data sparsity when trying to detect higher-order interactions directly from patient cohorts. Gold-standard functional testing through CRISPR editing, cellular phenotyping, or animal modeling demands weeks to months and costs thousands to tens of thousands of dollars per variant, while higher-throughput multiplexed assays reduce per-variant cost only within restricted cell lines and engineered constructs. Computational prioritization therefore bridges the gap between millions of observed sequence differences and the small handful of variants a laboratory or clinic can test directly, linking physical variant classes, modern sequencing platforms and pangenome references, non-coding regulatory assays, and standardized American College of Medical Genetics and Genomics / Association for Molecular Pathology (ACMG/AMP) clinical classification.
 
 ---
 
-## The Biological Challenge: Scale, Complexity, and the Noncoding Genome
+## Classes of Human Genetic Variation
 
-Before we can apply AI to interpret genetic variants, we need to understand what we're dealing with. The human genome presents several interconnected challenges:
+### Single-Nucleotide Variants
 
-### Challenge 1: Sheer Volume
+Single-nucleotide variants replace one DNA base with another relative to a reference genome (for example, `...ATCG[A]GTCC...` → `...ATCG[G]GTCC...`, an `A>G` substitution) and make up roughly 85% of all human sequence variants, totaling approximately 3.5 to 4.3 million sites per individual genome depending on ancestry and sequencing coverage ([1000 Genomes Project Consortium 2015, Nature](https://doi.org/10.1038/nature15393); [Byrska-Bishop et al. 2022, Cell](https://doi.org/10.1016/j.cell.2022.08.004)). Most SNVs are inherited through the germline from parents, whereas a small fraction arise as *de novo* mutations in parental germ cells or early embryogenesis. Across a typical genome sequenced at 30× WGS coverage, roughly 22,700 to 25,000 variants fall inside protein-coding exons—about 10,625 missense, 11,956 synonymous, and 76 stop-gain SNVs in the expanded 1000 Genomes cohort (Byrska-Bishop et al. 2022), and roughly 13,507 synonymous, 11,289 missense, and 204 predicted loss-of-function variants per exome in gnomAD v4 ([Guez et al. 2026, medRxiv](https://doi.org/10.64898/2026.03.23.26349081)). Higher counts around 40,000–50,000 reported for whole-exome sequencing (WES) reflect total captured calls, including flanking intronic bases, UTRs, and small indels alongside coding-exon SNVs.
 
-Each human genome contains approximately **4-5 million variants** compared to the reference genome (GRCh38). These include:
-- ~3.5 million single nucleotide variants (SNVs)
-- ~500,000 small insertions and deletions (indels, 1-50 bp)
-- ~5,000-10,000 structural variants (>50 bp)
+Inside coding sequence, a **synonymous variant** alters a codon without changing the encoded amino acid because of genetic code redundancy (for example, `GAA` → `GAG` both encode glutamate), so synonymous substitutions are usually neutral unless they disrupt splicing motifs, codon usage, or mRNA stability. A **missense variant** changes one amino acid to another (such as `GAA` encoding glutamate to `AAA` encoding lysine), producing consequences that range from benign to severe depending on chemical differences, protein domain position, and evolutionary conservation. A **nonsense variant** converts an amino acid codon into a premature termination codon (such as `TGG` for tryptophan to `TGA` stop), frequently triggering nonsense-mediated mRNA decay or yielding a truncated, nonfunctional protein. Outside coding exons, SNVs can alter transcription factor binding motifs, canonical or cryptic splice junctions, RNA secondary structure, or long-range enhancer activity.
 
-If you examined one variant per minute, working 24/7, it would take over **7 years** to review a single genome. We're now sequencing hundreds of thousands of genomes per year. Manual review is impossible.
+### Small Insertions and Deletions
 
-### Challenge 2: Most of the Genome Isn't Genes
+Insertions and deletions of 1 to 50 bp—indels (for example, a 2-bp deletion `...ATCGAA[GT]CCTA...` → `...ATCGAA[--]CCTA...`)—account for roughly 12–15% of small human variants, contributing approximately 500,000 to 700,000 calls per high-coverage genome (Byrska-Bishop et al. 2022). Indels arise frequently through replication slippage inside homopolymers and short tandem repeats. High-coverage 30× WGS recovers nearly 1.5-fold more indels than earlier low-coverage sequencing (Byrska-Bishop et al. 2022). Within protein-coding regions, indel length determines reading-frame integrity. **Frameshift indels** have lengths that are not multiples of three nucleotides, shifting every downstream codon into an altered reading frame that almost always introduces a premature stop codon and induces loss of function. In-frame indels have lengths divisible by three, inserting or removing one or more amino acids without shifting downstream codons; their clinical impact varies from neutral polymorphisms to severe loss of function depending on structural context. Inside non-coding regulatory regions, small indels can create or abolish transcription factor binding motifs, change helical spacing between cooperative binding sites, or perturb local DNA shape and nucleosome positioning. Because repeat-rich loci generate sequencing and mapping ambiguities, indels historically suffered higher error rates than SNVs in short-read pipelines.
 
-Only about **1.5%** of the human genome codes for proteins (exons). Yet variants outside protein-coding regions can have large functional impacts:
-- **Promoters** control when and where genes are expressed
-- **Enhancers** can be located millions of base pairs away from their target genes
-- **Silencers** repress gene expression
-- **Splice sites** determine which parts of genes are included in final transcripts
-- **Long-range regulatory elements** coordinate expression of multiple genes
+### Structural Variants and Copy-Number Variants
 
-A variant in an enhancer 500 kilobases upstream of a critical developmental gene can be just as influential as a variant that changes an amino acid in that gene's protein. But we have far less understanding of how noncoding variants work.
+Structural variants encompass genomic alterations longer than 50 bp, extending from tens of bases to multi-megabase chromosomal rearrangements (**Figure 5-1a** and **Table 5-1**). Although SVs represent less than 1% of variant events by count, a single human genome carries roughly 18 to 20 Mb of sequence altered by SVs—four to five times more affected base pairs than all ~4.2 million SNVs combined ([Sudmant et al. 2015, Nature](https://doi.org/10.1038/nature15394); **Figure 5-1b**). Observed per-genome SV counts depend heavily on sequencing technology: low-coverage 1000 Genomes Phase 3 short-read data detected roughly 2,100–2,500 SVs per person (Sudmant et al. 2015), high-coverage 30× short-read WGS raised recovery to roughly 9,679 SVs in 1000 Genomes (Byrska-Bishop et al. 2022) and 13,102 SVs across 490,640 UK Biobank genomes ([Carss et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09272-9)), and long-read WGS resolves an average of 24,543 SVs per genome (range 20,068–28,734; Gustafson et al. 2024; **Figure 5-1c**). **Copy-number variants (CNVs)**—unbalanced deletions and duplications longer than 50 bp that alter DNA copy number and gene dosage—constitute a major subset of SVs. Deletions remove genomic segments and can eliminate entire genes or regulatory landscapes, exemplified by the recurrent 2.5–3 Mb 22q11.2 deletion (LCR22A–D) underlying DiGeorge syndrome, which spans approximately 45 protein-coding genes (and roughly 90 total genes when non-coding RNAs and pseudogenes are counted). Duplications increase gene dosage, as seen in *PMP22* duplication causing Charcot-Marie-Tooth neuropathy type 1A. The remaining non-CNV SVs comprise mobile-element and novel sequence insertions, tandem repeat expansions (which account for roughly half of long-read SV calls alongside deletions and duplications), and balanced rearrangements—inversions that flip segment orientation and translocations that exchange material between chromosomes, such as the t(9;22) *BCR-ABL* fusion in chronic myeloid leukemia. Even when balanced rearrangements leave gene copy number unchanged, breakpoints can truncate coding sequences or separate intact genes from their enhancers across topological domain boundaries (**Table 5-1**).
 
-### Challenge 3: Context Matters
+**Table 5-1. Classes of human genetic variation by length, per-genome abundance, and molecular mechanism.**
 
-The same DNA sequence can have completely different functions depending on:
-- **Cell type**: An enhancer active in neurons might be inactive in liver cells
-- **Developmental stage**: Critical during embryogenesis, irrelevant in adults
-- **Environmental conditions**: Some regulatory elements respond to hormones, nutrients, or stress
-- **Genetic background**: Variants interact with each other
+| Variant class | Typical length | Per-genome count (30× WGS) | Per-genome base-pair footprint | Primary molecular mechanisms |
+|---|---|---|---|---|
+| SNVs | 1 bp | ~3.5–4.3M (~22.7k–25k coding) | ~4 Mb | Synonymous, missense, nonsense, splice, regulatory motif changes |
+| Indels | 1–50 bp | ~500k–700k | ~1–2 Mb | Frameshift or in-frame coding changes; motif spacing disruption |
+| SVs — CNVs (deletions, duplications) | >50 bp to >10 Mb | Subset of SVs (~12k in long-read WGS) | Major share of ~18–20 Mb | Gene dosage loss or gain; whole-gene or enhancer deletion |
+| SVs — Insertions & tandem repeats | >50 bp to >100 kb | Subset of SVs (~12k in long-read WGS) | Remainder of ~18–20 Mb | Mobile-element insertion; repeat expansion (*HTT*, *FMR1*, *RFC1*) |
+| SVs — Balanced (inversions, translocations) | >50 bp to whole arms | Hundreds per genome (long-read) | Rearranged without net loss | Breakpoint gene disruption; enhancer hijacking or disconnection |
 
-A variant that's harmless in most people might have functional impact when combined with other variants. We call these **epistatic interactions**, and they're everywhere.
+![Variant size scale, event count versus base-pair footprint, and SV platform recovery across cohorts](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch05_fig01_variant_scale_footprint.png)
 
-### Challenge 4: Limited Experimental Capacity
+**Figure 5-1. Human genetic variation across genomic length scales and sequencing platforms.** (a) Log₁₀-proportional variant-size ruler spanning `1 bp` to `10 Mb`, separating small variants (`1–50 bp`: SNVs and indels; `~4.7–5.0M` per genome, `~22.7k–25k` coding in a genome that is `~98.5%` non-coding) from structural variants (`>50 bp`, with copy-number variants as an unbalanced subset alongside insertions/repeats and balanced rearrangements). (b) Per-genome event counts versus altered base-pair footprint, showing why `~24.5k` long-read SVs remodel `18–20 Mb`—exceeding `~4.2M` SNVs (`~4 Mb`) and `~0.6M` indels (`1–2 Mb`). (c) Per-genome SV discovery across cohorts, rising from `2.1–2.5k` (1KGP low-coverage short-read) and `9,679–13,102` (30× short-read) to `24,543` with 1KGP ONT long-read sequencing.
 
-How do we figure out what variants actually do? The gold standard is experimental testing:
-- Introduce the variant into cells using CRISPR
-- Measure gene expression changes
-- Assess cellular phenotypes
-- Test in animal models
+### Allele Frequency and Purifying Selection
 
-But this approach costs **$10,000-$50,000 per variant** and takes weeks to months. With 4-5 million variants per genome, experimental validation of everything is neither practical nor affordable.
+Population **allele frequency**—the proportion of chromosomes in a population carrying a specific allele—provides one of the strongest statistical indicators of functional constraint. Variants that impair survival or reproductive fitness are purged by purifying selection over generations, restricting deleterious alleles to low frequencies in the general population, whereas neutral or mildly beneficial alleles can drift to high frequencies ([Shendure & Akey 2015, Science](https://doi.org/10.1126/science.aaa9119)). Common variants (minor allele frequency >1%) appear in millions of people and are predominantly benign, though notable exceptions exist—such as the *APOE* ε4 allele (~15% global frequency, increasing late-onset Alzheimer disease risk) and the sickle cell allele (*HBB* p.Glu6Val, maintained by balancing selection against severe malaria). Low-frequency variants (0.1–1%) contain a mixture of neutral polymorphisms and modest-effect risk alleles, while rare (<0.1%) and ultra-rare (<0.01%) variants show strong enrichment for Mendelian pathogenic alleles. A *de novo* **variant**—a germline mutation present in an offspring but absent from both biological parents—arises at roughly 70 events per newborn genome (~65 SNVs and ~5 indels; [Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)) and bypasses prior generations of purifying selection, making it a prime candidate in severe early-onset developmental disorders. Frequency filtering nevertheless carries two essential caveats. First, most rare variants are still benign because recent population growth continually introduces new neutral mutations. Second, population databases must represent global genetic diversity. Sequencing 245,388 clinical-grade genomes in the *All of Us* Research Program (51.1% non-European genetic ancestry) uncovered more than 1 billion variants, including over 275 million previously unreported alleles (272.1 million non-coding and 3.9 million coding; [Bick et al. 2024, Nature](https://doi.org/10.1038/s41586-023-06957-x)). An allele that appears at 0.01% frequency in a European-skewed reference cohort can reach 2% frequency in an underrepresented ancestry group, shifting its clinical interpretation from rare pathogenic candidate to common benign polymorphism.
 
-**We need computational predictions to prioritize which variants are worth experimental follow-up.**
+The allele-frequency spectrum below illustrates how purifying selection concentrates human genetic variation into rare bins and how minor allele frequency (MAF) cutoffs behave across African, European, and East Asian diversity profiles.
+
+<iframe src="../assets/interactive/ch05-allele-frequency.html" title="Interactive population allele frequency spectrum and MAF cutoff filter explorer" loading="lazy" style="display:block;width:100%;height:618px;margin:1.5em 0 1em;border:0">
+
+![Interactive log-scale minor allele frequency spectrum across AFR, EUR, and EAS populations with adjustable MAF filter cutoff](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch05-allele-frequency.png)
+
+</iframe>
+
+As the MAF cutoff tightens from `5.0%` down to `0.01%`, common-polymorphism filtering narrows candidate lists substantially while African genomes retain deeper rare-variant diversity (~4.9 million variants per genome versus ~4.1 million in European and East Asian cohorts).
 
 ---
 
-## Learning Objectives
+## Genome Sequencing Technologies and Reference Assemblies
 
-By the end of this chapter, you will be able to:
+### Microarrays, Exomes, Whole Genomes, and Pangenome References
 
-- [ ] Distinguish between SNVs, indels, and structural variants and explain their relative frequencies
-- [ ] Describe the major genome sequencing technologies and their advantages for variant detection
-- [ ] Explain why noncoding variants are harder to interpret than coding variants
-- [ ] Identify the key functional categories of noncoding regulatory elements
-- [ ] Understand how variant allele frequency relates to functional impact
-- [ ] Explain why experimental validation cannot scale to millions of variants
-- [ ] Describe the concept of variant pathogenicity and why it's complex for noncoding variants
+Genomic assay choice balances genomic breadth, variant-class sensitivity, data volume, and cost (**Table 5-2**). DNA microarrays hybridize genomic DNA to probes targeting 500,000 to 5 million pre-selected single-nucleotide polymorphisms (SNPs) at USD 50–100 per sample, enabling rapid genome-wide association studies (GWAS) and ancestry genotyping while remaining blind to novel SNVs, rare mutations, and most indels or SVs. **Whole-exome sequencing (WES)**—targeted sequencing of the ~180,000 protein-coding exons (~1.5% of the genome) across ~20,000 genes—operates at high depth (80–100×) for roughly USD 300–500 per sample, making it a long-standing clinical diagnostic workhorse for Mendelian conditions. However, a direct head-to-head comparison of WES and WGS across 460,552 UK Biobank participants showed that WES misses approximately 5.7% of coding variants (94.28% present in WES versus 99.40% in WGS) and 61–75% of 5′ and 3′ UTR variants due to capture inefficiency and GC bias, while omitting non-coding regulatory elements and most structural breakpoints entirely (Carss et al. 2025). Whole-genome sequencing eliminates hybrid-capture bias, recovers SNVs, indels, and SVs across coding and non-coding sequence, and has fallen toward USD 200–600 per genome on modern high-throughput instruments, producing roughly 15–25 GB per sample in compressed CRAM format (or ~80–120 GB as uncompressed BAM/FASTQ). Interpreting WGS reads also depends critically on the reference genome itself, visualized across assemblies in public browsers such as the UCSC Genome Browser (**Figure 5-2a**). The widely used linear assembly GRCh38 spans ~3.09 Gb but still contains ~151 Mb of unresolved N-gaps (~4.9% of the assembly), with roughly 8% of bases lying in unresolved or potential-issue assembly regions concentrated in centromeric satellite arrays, acrocentric short arms, and segmental duplications. In 2022, combining 30× PacBio HiFi reads with 120× Oxford Nanopore ultra-long reads produced the first gapless human reference, T2T-CHM13v2.0, spanning 3.055 Gb across all 22 autosomes and chromosome X (~3.117 Gb including chromosome Y; [Nurk et al. 2022, Science](https://doi.org/10.1126/science.abj6987)). That gapless assembly added or corrected 238 Mb of sequence—182 Mb completely absent from GRCh38, containing 1,956 predicted genes including 99 protein-coding genes—and reduced potential-issue bases from 8% in GRCh38 to 0.3% (Nurk et al. 2022). Even a gapless haploid assembly remains a single linear path, introducing reference bias wherever an individual carries haplotypes absent from the reference. The Human Pangenome Reference Consortium (HPRC) addressed linear reference bias by assembling 47 phased diploid genomes (94 haplotypes) from globally diverse ancestries into a **pangenome graph**—a variation-graph reference combining multiple phased assemblies across ancestries—adding 119 Mb of polymorphic euchromatic sequence and 1,115 gene duplications ([Liao et al. 2023, Nature](https://doi.org/10.1038/s41586-023-05896-x)). Mapping short-read WGS data to the HPRC pangenome graph cuts small-variant calling errors by 34% and raises structural variant discovery per haplotype by 104%, while reducing mapping bias across DNA, RNA, and chromatin assays (Liao et al. 2023; [Taylor et al. 2024, Annual Review of Genomics and Human Genetics](https://doi.org/10.1146/annurev-genom-021623-081639); **Figure 5-2a**).
 
----
+**Table 5-2. Comparison of genomic sequencing and genotyping assay platforms.**
 
-## 5.1 Types of Genetic Variation
+| Assay platform | Target scope | Typical cost | Primary strengths | Key blind spots |
+|---|---|---|---|---|
+| DNA microarray | 0.5–5M pre-selected SNPs | USD 50–100 | Very low cost; high throughput for GWAS | Cannot discover novel or rare variants; misses SVs |
+| Whole-exome sequencing (WES) | ~20,000 genes (~1.5% CDS, 80–100×) | USD 300–500 | High coding depth; compact data size | Misses ~5.7% of coding variants, 61–75% of UTRs, all distal non-coding DNA, most SVs |
+| Short-read WGS (30×) | Accessible ~92% of GRCh38 | USD 200–600 | Uniform coverage; detects coding + non-coding SNVs, indels, ~10k–13k SVs | Struggles in tandem repeats, segmental duplications, and complex SVs |
+| Long-read WGS (HiFi / ONT) | Full gapless genome + 5mC methylation | USD 500–1,000+ | Resolves ~24.5k SVs, large repeat expansions, direct phasing, native 5mCpG | Higher per-genome reagent cost; larger compute footprint for assembly |
 
-Human genetic diversity is beautiful and complex. Let's start with the major categories of variation and what they mean biologically.
+### Short-Read and Long-Read Sequencing Platforms
 
-### 5.1.1 Single Nucleotide Variants (SNVs)
+Short-read sequencing by synthesis (dominated by Illumina, joined by platforms such as Element AVITI and Ultima) generates billions of 150–300 bp reads with >99.9% per-base accuracy at the lowest per-base cost. Its primary limitation is read length: whenever a repetitive sequence, segmental duplication, or structural insertion exceeds 300 bp, short reads fail to anchor uniquely on both flanks, impairing SV calling, repeat-expansion sizing, and variant phasing across maternal and paternal haplotypes. Long-read single-molecule platforms directly overcome that length barrier, resolving complex nested structural rearrangements missed by short-read callers ([Sedlazeck et al. 2018, Nature Methods](https://doi.org/10.1038/s41592-018-0001-7)), and have closed the historic accuracy gap since 2019. PacBio High-Fidelity (HiFi) circular consensus sequencing reads 10–25 kb DNA fragments multiple times to reach ~99.8–99.9% accuracy (mean Q27, median Q30; [Wenger et al. 2019, Nature Biotechnology](https://doi.org/10.1038/s41587-019-0217-9)), with remaining errors concentrated in homopolymers. Crucially, PacBio HiFi also detects native 5-methylcytosine (5mCpG) epigenetic modifications directly from polymerase kinetic signatures (interpulse duration and pulse width), reaching 0.97 AUROC and phased allele-specific methylation even inside repeats inaccessible to bisulfite conversion ([Ni et al. 2023, Nature Communications](https://doi.org/10.1038/s41467-023-39784-9)). Oxford Nanopore Technologies (ONT) reads native DNA molecules through protein nanopores by measuring ionic current shifts, enabling portable real-time sequencing and ultra-long reads exceeding 4 Mb (with typical N50 values of 50–100 kb). With R10.4.1 pore chemistry, ONT Simplex accuracy now exceeds 99% (>Q20), while ONT Duplex reads—reading both complementary strands of a molecule—reach median Q30 (~99.9%), matching PacBio HiFi and enabling ONT-only diploid human assemblies above Q50 (>99.999% consensus accuracy; [Koren et al. 2024, Genome Research](https://doi.org/10.1101/gr.279334.124)). Both long-read technologies directly call 5mC methylation alongside sequence, double structural variant recovery relative to short-read WGS (~24,543 SVs per genome; Gustafson et al. 2024), and enable genome-wide tandem repeat genotyping: tools such as LongTR genotype 937,122 short tandem repeats and VNTRs at 98.5% length concordance, capturing large pathogenic expansions in *HTT*, *FMR1*, *RFC1*, and *ATXN10* that short reads routinely underestimate or miss ([Ziaei Jam et al. 2024, Genome Biology](https://doi.org/10.1186/s13059-024-03319-2); Gustafson et al. 2024). Under a fixed cohort budget—such as choosing between 1,000 short-read genomes and 200 long-read genomes at 30× depth—short-read WGS maximizes statistical power for common SNVs and large CNVs across populations, whereas long-read WGS captures novel insertions, tandem repeat expansions, and balanced inversions that remain largely invisible to short-read cohorts.
 
-The most common type of genetic variation is the **single nucleotide variant (SNV)**—one DNA base differs from the reference genome.
+<iframe src="../assets/interactive/ch05-sequencing-tradeoffs.html" title="Interactive sequencing platform trade-offs explorer comparing short-read and long-read instruments" loading="lazy" style="display:block;width:100%;height:627px;margin:1.5em 0 1em;border:0">
 
-**Example:**
-```
-Reference genome:  ...ATCG[A]GTCC...
-Individual's DNA:  ...ATCG[G]GTCC...
-                         ^
-                     SNV: A→G
-```
+![Interactive read length versus per-base accuracy bubble chart across Illumina, Element, PacBio HiFi, and Oxford Nanopore platforms](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch05-sequencing-tradeoffs.png)
 
-**Key facts about SNVs:**
-- Make up ~85% of all variants
-- ~3.5 million SNVs per individual genome
-- Most are **inherited** from parents (present in germline)
-- Some are **de novo** (new mutations not in parents)
-- Distribution: ~38,000 in coding exons, most in noncoding regions
+</iframe>
 
-**Functional impact depends on location:**
+Across Illumina, Element, PacBio HiFi, and Oxford Nanopore instruments, platform choice balances read length, per-base accuracy, throughput, and per-genome cost according to study objective—large-cohort SNV discovery, ~24.5k structural variants, native 5mCpG methylation, or gapless T2T assembly (**Table 5-2**).
 
-In **protein-coding regions**, SNVs can be:
-- **Synonymous**: Change the DNA but not the amino acid (due to genetic code redundancy)
-  - Example: GAA → GAG (both code for glutamate)
-  - Usually neutral, though can affect splicing or mRNA stability
-  
-- **Missense**: Change one amino acid to another
-  - Example: GAA (glutamate) → AAA (lysine)
-  - Impact ranges from neutral to severe depending on:
-    - Chemical properties (charged → uncharged is more disruptive)
-    - Location (active site vs. surface)
-    - Conservation (changing a conserved residue is riskier)
-  
-- **Nonsense**: Create a premature stop codon
-  - Example: TGG (tryptophan) → TGA (stop)
-  - Usually severe—truncated protein often nonfunctional
-  - Can trigger nonsense-mediated decay (mRNA destroyed)
+<iframe src="../assets/animations/repeat-reads.html" title="Short reads and long reads crossing a repeat" loading="lazy" style="display:block;width:100%;height:585px;margin:1.5em 0 1em;border:0">
 
-In **noncoding regions**, SNVs can affect:
-- Transcription factor binding sites
-- Splicing signals
-- RNA secondary structure
-- Long-range regulatory interactions
+![Short reads and long reads crossing a repeat](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/repeat-reads.png)
 
-### 5.1.2 Insertions and Deletions (Indels)
+</iframe>
 
-**Indels** are small insertions or deletions, typically 1-50 base pairs.
+**Animation: Why read length governs repeat and insertion resolution.** One genome carries five copies of a 1,500 bp tandem repeat while the reference carries three; short reads originating inside the array map ambiguously to every repeat unit, whereas a long read anchors in unique flanking sequence on both sides and resolves the two extra copies directly.
 
-**Example of a 2 bp deletion:**
-```
-Reference:  ...ATCGAA[GT]CCTA...
-Individual: ...ATCGAA[--]CCTA...
-                      deletion
-```
+### Sequencing Depth and Coverage Uniformity
 
-**Key facts about indels:**
-- ~500,000 indels per genome
-- ~15% of all variants
-- Can be inherited or de novo
-- Particularly important in repetitive sequences
+Sequencing depth—the average number of independent reads covering each base—controls sensitivity to heterozygous alleles and resistance to random base-calling errors. At 10× average depth, binomial sampling frequently draws reads from only one parental chromosome at a heterozygous site, with the chance of missing the alternate allele exceeding 10% whenever local depth dips to 3–4×. Low depth also makes genuine rare alleles difficult to separate from random sequencing errors. Clinical WGS therefore targets 30–40× mean depth so that both alleles receive strong independent support while scattered base errors stay isolated. Major population biobank cohorts have adopted the same ~30× standard, superseding earlier 10–15× designs. UK Biobank sequenced 490,640 genomes at 32.5× mean coverage, identifying ~1.5 billion variants (Carss et al. 2025). *All of Us* sequenced 245,388 genomes at ≥30× (Bick et al. 2024), and the expanded 1000 Genomes cohort reached 34× (Byrska-Bishop et al. 2022). Specialized designs occupy either end of the depth spectrum: low-pass WGS for statistical genotype imputation operates at 0.5–4×, targeted clinical WES runs at 80–100× to compensate for uneven hybrid-capture efficiency, somatic cancer and mosaicism studies push to 100× or higher to detect low-allele-fraction clones, and single-cell DNA sequencing remains sparse at 0.01–1× per cell. Average depth alone never guarantees uniform sensitivity, because GC-rich first exons, low-complexity repeats, and paralogous intervals can drop to 5× even inside a 30× genome and require local coverage quality control before a variant is declared absent. For population association studies, sequencing more participants at 30× typically delivers far greater statistical power than pushing fewer genomes to 60–100×, whereas somatic oncology and mosaicism detection require ≥100× depth to resolve low-allele-fraction clones.
 
-**In protein-coding regions:**
-- **Frameshift indels**: Not a multiple of 3 bp
-  - Shift the reading frame
-  - Usually severe—completely alters downstream protein sequence
-  - Example: Deletion of 2 bp shifts all subsequent codons
-  
-- **In-frame indels**: Multiples of 3 bp
-  - Add or remove amino acids without shifting frame
-  - Impact varies (can be neutral or severe)
-  - Example: 3 bp deletion removes one amino acid
+<iframe src="../assets/animations/read-pileup.html" title="How sequencing depth reveals a heterozygous variant" loading="lazy" style="display:block;width:100%;height:591px;margin:1.5em 0 1em;border:0">
 
-**In noncoding regions:**
-- Can create or destroy regulatory motifs
-- Affect spacing between regulatory elements
-- Alter DNA shape and flexibility
+![How sequencing depth reveals a heterozygous variant](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/read-pileup.png)
 
-### 5.1.3 Structural Variants (SVs)
+</iframe>
 
-**Structural variants** are large-scale genomic changes, typically >50 bp, often much larger (kilobases to megabases).
-
-**Types of SVs:**
-
-1. **Deletions**: Large segments removed
-   - Can delete entire genes or regulatory regions
-   - Example: 22q11.2 deletion syndrome (DiGeorge syndrome)—3 megabase deletion affecting ~90 genes
-
-2. **Duplications**: Segments copied
-   - Gene dosage effects (too much of a protein)
-   - Example: PMP22 duplication causes Charcot-Marie-Tooth neuropathy
-
-3. **Inversions**: Segment flipped orientation
-   - Can disrupt genes at breakpoints
-   - Can separate genes from regulatory elements
-
-4. **Translocations**: Segments moved between chromosomes
-   - Classic example: BCR-ABL fusion in chronic myeloid leukemia
-
-5. **Copy number variants (CNVs)**: Deletions or duplications
-   - ~5,000-10,000 per genome
-   - Can affect gene dosage
-   - Some are common and benign, others cause disorders
-
-**Detection challenges:**
-- Require specialized analysis methods
-- Short-read sequencing can miss some SVs
-- Long-read sequencing (PacBio, Oxford Nanopore) improves detection
-- Often underappreciated in clinical diagnostics
-
-### 5.1.4 Variant Allele Frequency and Functional Impact
-
-Not all variants are created equal. One key predictor of functional impact is **how common a variant is in the population**.
-
-**The logic:**
-- Variants with severe functional impact reduce reproductive fitness
-- Natural selection removes them from the population over generations
-- Therefore, **common variants are usually neutral or mildly beneficial**
-- **Rare variants are enriched for those with functional impact**
-
-**Allele frequency categories:**
-
-- **Common** (>1% frequency): 
-  - Present in millions of people
-  - Generally neutral or mildly deleterious
-  - Examples: APOE ε4 allele (~15% frequency, risk factor for Alzheimer's)
-  
-- **Low frequency** (0.1-1%):
-  - Present in thousands to millions
-  - Mixed bag—some neutral, some with mild effects
-  
-- **Rare** (<0.1%):
-  - Present in dozens to thousands
-  - Enriched for functional variants
-  - Focus of clinical sequencing
-  
-- **Ultra-rare** (<0.01%):
-  - Seen in very few individuals or families
-  - Highest enrichment for disorder-causing variants
-  - But also includes recent neutral mutations
-  
-- **De novo** (not in parents):
-  - New mutation in the individual
-  - ~70 de novo variants per person
-  - Important in conditions affecting reproductive fitness
-
-**Important caveat:** This is a statistical tendency, not a rule. Some common variants do have functional impact (e.g., sickle cell allele is protective against malaria). And most rare variants are still neutral—they're just rare because they arose recently.
+**Animation: Tracking one heterozygous position as reads accumulate.** With four reads, random sampling can draw exclusively from one chromosome copy and miss the variant; by 30× depth, roughly half of reads support the alternate base while scattered sequencing errors remain isolated singletons.
 
 ---
 
-## 5.2 Genome Sequencing Technologies
+## Non-Coding Regulatory Architecture and Chromatin States
 
-Understanding genetic variation requires the ability to accurately read DNA sequences. Let's explore the major technologies and their trade-offs.
+### *Cis*-Regulatory Elements and Splicing Signals
 
-### 5.2.1 From Microarrays to Whole-Genome Sequencing
+Approximately 98.5% of the human genome lies outside protein-coding sequence, and common disease-associated variants localize overwhelmingly within non-coding regulatory DNA rather than protein-coding exons ([Maurano et al. 2012, Science](https://doi.org/10.1126/science.1222794)). Building on initial genome-wide functional maps from ENCODE ([ENCODE Project Consortium 2012, Nature](https://doi.org/10.1038/nature11247)), ENCODE Phase IV maps 2,373,014 **candidate *cis*-regulatory elements (cCREs)**—biochemically annotated non-coding elements defined by chromatin accessibility, histone marks, and CTCF binding—across 1,679 human biosamples, covering 21% of the genome, up from 926,535 cCREs across 503 cell and tissue types in ENCODE Phase III ([Abascal et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2493-4); [Moore et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09909-9)). **Promoters** sit immediately upstream of transcription start sites (typically spanning 100–1,000 bp), assemble RNA polymerase II and basal transcription factors around core motifs such as TATA boxes, initiator elements, and CpG islands, and control baseline transcriptional initiation. **Enhancers** are distal *cis*-regulatory elements spanning roughly 50–1,500 bp that harbor clustered transcription factor binding sites (TFBSs), operate in highly cell-type- and stage-specific combinations, and physically loop across tens of kilobases—sometimes more than a megabase—to boost target promoter output; genetic variants perturbing transcription factor binding affinity or cooperative motif occupancy directly reshape these regulatory outputs ([Deplancke et al. 2016, Cell](https://doi.org/10.1016/j.cell.2016.07.012)). Long-range enhancer perturbation produces striking human phenotypes without touching the coding sequence. Point variants in a conserved craniofacial enhancer roughly 1.1–1.45 Mb upstream of *SOX9* selectively disrupt mandibular *SOX9* expression and cause isolated Pierre Robin sequence (micrognathia, glossoptosis, and cleft palate; [Benko et al. 2009, Nature Genetics](https://doi.org/10.1038/ng.329)). By contrast, coding *SOX9* mutations or closer upstream translocations and deletions (~50–930 kb) cause generalized campomelic dysplasia with widespread skeletal malformation. Silencers recruit repressive complexes to suppress transcription, with 9,972 candidate silencers directly annotated in ENCODE Phase IV (Moore et al. 2025), while insulators bound by CTCF establish boundaries between regulatory domains so enhancers cannot inappropriately activate neighboring genes. Finally, canonical U2-intron **splice sites** define exon-intron boundaries via the 5′ donor dinucleotide (`GT`), the 3′ acceptor dinucleotide (`AG`), and an intronic branch-point adenosine ~20–50 bp upstream of the acceptor. Variants disturbing these motifs or nearby exonic splicing enhancers induce exon skipping, intron retention, or cryptic splice-site activation, forming a major source of pathogenic loss-of-function alleles in clinical genes such as *BRCA1*.
 
-**DNA Microarrays (SNP chips)**
-- **Principle**: Hybridization-based detection of known SNPs
-- **Coverage**: 500,000 to 5 million pre-selected SNPs
-- **Advantages**: 
-  - Cheap ($50-$100 per sample)
-  - Fast (thousands of samples in parallel)
-  - Great for population genetics and GWAS
-- **Limitations**: 
-  - Only detects pre-selected variants (can't discover new ones)
-  - Misses indels, structural variants, rare variants
-  - Not useful for clinical diagnostics
-- **Use cases**: Ancestry testing (23andMe), GWAS studies, agriculture
+### Chromatin States and Histone Modifications
 
-**Whole-Exome Sequencing (WES)**
-- **Principle**: Sequence only protein-coding exons (~1.5% of genome)
-- **Coverage**: ~20,000 genes, ~180,000 exons
-- **Advantages**:
-  - Cheaper than whole-genome ($300-$500)
-  - High depth of coverage (>100×)
-  - Enriched for functional variants in genes
-  - Standard for clinical diagnostics
-- **Limitations**:
-  - Misses noncoding variants (promoters, enhancers, etc.)
-  - Variable coverage at exon boundaries
-  - Misses ~2% of exons due to capture inefficiency
-- **Use cases**: Clinical diagnostics, studies of Mendelian disorders
+Nuclear DNA wraps around histone octamers to form nucleosomes and higher-order chromatin, so identical sequence can adopt accessible or silenced biochemical states across tissues (**Table 5-3**). Post-translational chemical tags on histone tails distinguish functional regulatory states across the genome. Tri-methylation of histone H3 lysine 4 (`H3K4me3`) forms sharp peaks at active promoters near transcription start sites. Mono-methylation at the same residue (`H3K4me1`) marks broader enhancer regions. Acetylation of histone H3 lysine 27 (`H3K27ac`) distinguishes active promoters and active enhancers from inactive or primed elements and strongly tracks local transcriptional output. Conversely, tri-methylation of lysine 27 (`H3K27me3`) marks Polycomb-repressed developmental loci, and tri-methylation of lysine 9 (`H3K9me3`) marks constitutive heterochromatin across repetitive elements and centromeres. Alongside histone marks, physical chromatin accessibility separates open, nucleosome-depleted DNA accessible to transcription factors from tightly wrapped, silent chromatin. In variant interpretation, non-coding substitutions falling inside open, H3K27ac-marked regulatory elements active in a disease-relevant cell type carry far higher prior probability of perturbing gene expression than variants buried in tissue-silent heterochromatin (**Table 5-3**).
 
-**Whole-Genome Sequencing (WGS)**
-- **Principle**: Sequence the entire genome
-- **Coverage**: All 3.2 billion base pairs
-- **Advantages**:
-  - Detects all variant types (SNVs, indels, SVs)
-  - Covers noncoding regulatory regions
-  - More uniform coverage than WES
-  - Can detect repeat expansions, some epigenetic marks
-- **Limitations**:
-  - More expensive ($600-$1,000, dropping fast)
-  - Generates huge amounts of data (~100 GB per genome)
-  - Harder to interpret (97% is noncoding)
-- **Use cases**: Research, thorough clinical diagnostics, population genomics
+**Table 5-3. Major histone modifications and chromatin accessibility states in regulatory variant interpretation.**
 
-**The trend:** WGS costs are dropping rapidly. By 2025, WGS is approaching the cost of WES, making it increasingly the preferred method.
-
-### 5.2.2 Short-Read vs. Long-Read Sequencing
-
-**Short-Read Sequencing (Illumina)**
-- **Read length**: 150-300 base pairs
-- **Advantages**:
-  - Extremely accurate (>99.9%)
-  - High throughput (billions of reads)
-  - Cost-effective
-  - Dominant platform (>80% of market)
-- **Limitations**:
-  - Struggles with repetitive regions
-  - Can't span some structural variants
-  - Difficult to phase variants (determine if on same chromosome)
-  - Hard to assemble de novo genomes
-- **How it works**: Sequencing by synthesis—fluorescently labeled nucleotides incorporated one at a time
-
-**Long-Read Sequencing**
-
-*PacBio HiFi*
-- **Read length**: 10,000-25,000 base pairs (10-25 kb)
-- **Accuracy**: ~99.9% (after circular consensus)
-- **Advantages**:
-  - Spans repetitive regions
-  - Can phase variants directly
-  - Better SV detection
-  - Reads through complex genomic regions
-- **Use cases**: De novo assembly, SVs, complex regions
-
-*Oxford Nanopore*
-- **Read length**: Up to 2 million base pairs (ultra-long reads!)
-- **Accuracy**: ~95-99% (improving rapidly)
-- **Advantages**:
-  - Longest reads available
-  - Real-time sequencing
-  - Portable (MinION device fits in your hand)
-  - Can detect base modifications (methylation) directly
-- **Unique feature**: Measures ionic current changes as DNA passes through nanopore
-- **Use cases**: Structural variants, repeat expansions, rapid diagnostics
-
-**The future:** Long-read sequencing is improving rapidly in accuracy and cost. Within 5-10 years, it may become the standard for complete genomic analysis.
-
-### 5.2.3 Sequencing Depth and Coverage
-
-**Depth** and **coverage** are key concepts for understanding sequencing quality.
-
-**Sequencing depth** (or coverage): Number of times a given base is sequenced
-- Notation: "30× coverage" means each base is sequenced ~30 times on average
-- Higher depth = more confident variant calls
-
-**Typical depths:**
-- **WES**: 80-100× in targeted regions
-- **WGS**: 30-40× for clinical, 10-15× for population studies
-- **Single-cell**: 0.01-1× (very sparse!)
-
-**Why does depth matter?**
-
-At **10× depth:**
-- Can reliably detect homozygous variants
-- Will miss some heterozygous variants (need reads from both alleles)
-- Difficult to distinguish true variants from sequencing errors
-
-At **30× depth:**
-- Reliable heterozygous variant calling
-- Standard for clinical WGS
-- Good balance of cost and accuracy
-
-At **100× depth:**
-- Very high confidence
-- Can detect low-frequency somatic variants (cancer, mosaicism)
-- Expensive (3× more data than 30×)
-
-**Coverage uniformity** also matters:
-- Some regions are hard to sequence (GC-rich, repetitive)
-- "30× average coverage" might mean some regions are only 5×
-- Exome capture creates variable coverage across exons
+| Epigenetic mark or state | Primary genomic association | Functional interpretation for variants |
+|---|---|---|
+| H3K4me3 | Active promoters (sharp peaks at TSS) | Disrupts transcription initiation or core promoter TF binding |
+| H3K4me1 | Primed and active enhancers | Marks candidate enhancer span; strongest when paired with H3K27ac |
+| H3K27ac | Active promoters and active enhancers | High prior probability of cell-type-specific regulatory effect |
+| H3K27me3 | Polycomb-repressed developmental loci | Silent in assayed tissue; may activate in another developmental stage |
+| H3K9me3 | Constitutive heterochromatin and repeats | Permanently compacted; low baseline regulatory prior |
+| Open chromatin (DNase / ATAC) | Nucleosome-depleted regulatory DNA | Accessible to TF binding; high cell-type specificity |
 
 ---
 
-## 5.3 The Noncoding Genome: Regulatory Elements
+## Functional Genomics Assays as AI Training Data
 
-The 98.5% of the genome that doesn't code for proteins is not "junk DNA." It's a vast regulatory network controlling when, where, and how much genes are expressed.
+### ChIP-seq and Chromatin Accessibility Assays
 
-### 5.3.1 Types of Regulatory Elements
+Computational models that predict variant impact from DNA sequence depend on genome-wide experimental measurements linking sequence to biochemical activity. **Chromatin immunoprecipitation sequencing (ChIP-seq)** maps where individual transcription factors or modified histones associate with DNA by crosslinking proteins to chromatin with formaldehyde, fragmenting the DNA, immunoprecipitating the target protein with a specific antibody, sequencing captured fragments, and mapping reads to call binding peaks at ~100–300 bp resolution. Large consortium catalogs built on ChIP-seq span hundreds of transcription factors and histone marks across 503 cell and tissue types in ENCODE Phase III and 1,679 biosamples across 42 human organs in ENCODE Phase IV (Abascal et al. 2020; Moore et al. 2025). Those multi-tissue binding and histone profiles supply the primary multi-task training labels for sequence-to-function deep-learning models in Part 3. Chromatin accessibility assays complement protein-specific ChIP-seq by capturing all open regulatory elements simultaneously at ~50–200 bp resolution. DNase-seq cleaves accessible DNA with DNase I endonuclease and resolves fine transcription factor footprints, though it requires larger cell numbers and more laborious library preparation. **ATAC-seq** (assay for transposase-accessible chromatin using sequencing) uses hyperactive Tn5 transposase to cut open chromatin and insert sequencing adapters in a single step, operating cleanly on 50,000 nuclei or at single-nucleus resolution. Single-nucleus ATAC-seq (snATAC-seq) and joint snRNA+snATAC multiomics now map cell-type-specific chromatin accessibility across dozens of brain and organ cell subclasses directly from heterogeneous tissue without bulk averaging ([Adameyko et al. 2024, Nature Neuroscience](https://doi.org/10.1038/s41593-024-01827-9); Han et al. 2025).
 
-**Promoters**
-- **Location**: Immediately upstream of gene start site (typically within 1 kb)
-- **Function**: Binding site for RNA polymerase and transcription factors
-- **Size**: ~100-1,000 bp
-- **Key features**:
-  - Core promoter elements (TATA box, Inr, DPE)
-  - Transcription factor binding sites
-  - Often CpG-rich (clusters of CG dinucleotides)
-- **Impact of variants**: Can dramatically alter gene expression levels
+<iframe src="../assets/animations/atac-peak.html" title="How open chromatin becomes an ATAC-seq peak" loading="lazy" style="display:block;width:100%;height:593px;margin:1.5em 0 1em;border:0">
 
-**Enhancers**
-- **Location**: Can be far from target gene (often 50-500 kb away, sometimes >1 Mb!)
-- **Function**: Boost transcription of target genes in specific cell types/conditions
-- **Size**: ~50-1,500 bp
-- **Key features**:
-  - Multiple transcription factor binding sites (TFBSs)
-  - Cell-type specific activity
-  - Can regulate multiple genes
-  - DNA loops to contact promoters
-- **Numbers**: ~400,000-1,000,000 enhancers in human genome
-- **Impact of variants**: Can cause disorders by altering gene expression in specific tissues
+![How open chromatin becomes an ATAC-seq peak](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/atac-peak.png)
 
-**Classic example:** A variant in an enhancer 1 megabase from the SOX9 gene causes campomelic dysplasia (skeletal malformation). The variant doesn't touch the gene, but disrupts its expression during bone development.
+</iframe>
 
-**Silencers**
-- **Function**: Repress gene transcription
-- **Mechanism**: Recruit repressive transcription factors
-- **Less understood**: Historically harder to identify than enhancers
-- **Impact**: Variants can cause inappropriate gene activation
+**Animation: How open chromatin produces an ATAC-seq peak.** Tn5 cuts exposed regulatory DNA in neurons so sequenced fragments accumulate into a sharp peak, whereas nucleosomes shield the identical DNA sequence in liver cells, placing the same genetic variant in accessible DNA in one lineage and compacted chromatin in another.
 
-**Insulators**
-- **Function**: Block enhancer-promoter interactions
-- **Mechanism**: Create boundaries between regulatory domains
-- **Key protein**: CTCF (binds insulator sites)
-- **Impact**: Variants can allow enhancers to act on wrong genes
+### Three-Dimensional Chromatin Conformation and Massively Parallel Reporter Assays
 
-**Splice Sites**
-- **Location**: Exon-intron boundaries
-- **Function**: Determine which exons are included in mature mRNA
-- **Critical sequences**:
-  - Donor site (GT at start of intron): `...exon|GT...intron`
-  - Acceptor site (AG at end of intron): `...intron...AG|exon...`
-  - Branch point (A typically ~20-50 bp before acceptor)
-- **Impact**: Variants can cause:
-  - Exon skipping (entire exon missing from mRNA)
-  - Intron retention (intron not removed)
-  - Cryptic splice site activation (wrong site used)
-  - These often lead to frameshift or nonsense-mediated decay
+Identifying an active enhancer leaves two critical questions: which target gene does it regulate, and does a specific nucleotide change alter transcriptional output? Chromosome conformation capture assays address target-gene linkage by crosslinking spatially adjacent DNA segments inside the nucleus, digesting and ligating nearby ends, and sequencing hybrid fragments to quantify physical 3D contact frequencies. Genome-wide **Hi-C** resolves chromatin organization from 1 kb to 1 Mb resolution, revealing active A versus inactive B compartments, self-interacting topologically associating domains (TADs) bounded by CTCF, and distal enhancer-promoter loops. Micro-C pushes contact mapping down to nucleosome (~200 bp) resolution, while Promoter-Capture Hi-C enriches sequencing depth around promoter-anchored contacts. **Massively parallel reporter assays (MPRAs)** and self-transcribing active regulatory region sequencing (STARR-seq) directly measure causal regulatory activity across thousands to hundreds of thousands of synthesized reference and alternate alleles in parallel. In an MPRA, each candidate sequence is paired with a unique DNA barcode upstream of a reporter gene, transfected or virally integrated into target cells, and scored by RNA-to-DNA barcode sequencing ratios comparing variant against reference activity. At consortium scale, ENCODE Phase IV functionally assayed 97% of all 2.37 million human cCREs across STARR-seq, MPRA, CRISPR interference, and transgenic mouse platforms (Moore et al. 2025). Episomal reporter assays nevertheless test short sequences outside native chromatin neighborhoods and miss long-range looping or developmental-stage specificity. Combining 3D contact maps such as Promoter-Capture Hi-C, tissue-matched H3K27ac and ATAC-seq tracks, evolutionary conservation, and reporter perturbations therefore produces the richest experimental filter when narrowing dozens of rare regulatory candidates down to a handful of testable alleles and supplies the supervision behind predictive sequence models (**Figure 5-2b**).
 
-**Example:** Many variants in the BRCA1 gene associated with cancer risk are actually splice site variants, not amino acid changes.
+![Reference genome evolution from GRCh38 to HPRC pangenome and aligned cis-regulatory functional genomics tracks](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch05_fig02_pangenome_regulatory.png)
 
-### 5.3.2 Chromatin States and Epigenetic Marks
-
-DNA doesn't exist naked in the cell—it's wrapped around histone proteins, forming chromatin. The state of chromatin determines which parts of the genome are accessible.
-
-**Histone modifications** are chemical tags on histone proteins that mark functional states:
-
-- **H3K4me3** (histone H3, lysine 4, tri-methylated):
-  - Mark of **active promoters**
-  - Sharp peaks at transcription start sites
-  - Used to identify active genes
-
-- **H3K4me1** (histone H3, lysine 4, mono-methylated):
-  - Mark of **enhancers**
-  - Broader regions
-  - Often co-occurs with H3K27ac at active enhancers
-
-- **H3K27ac** (histone H3, lysine 27, acetylated):
-  - Mark of **active regulatory regions**
-  - Distinguishes active from poised/inactive enhancers
-  - Strong predictor of functional impact
-
-- **H3K27me3** (histone H3, lysine 27, tri-methylated):
-  - Mark of **repressed regions**
-  - Often at developmentally silenced genes
-  - Polycomb-mediated repression
-
-- **H3K9me3** (histone H3, lysine 9, tri-methylated):
-  - Mark of **heterochromatin**
-  - Permanently silent regions
-  - Repetitive elements, centromeres
-
-**Chromatin accessibility** (open vs. closed):
-- **Open chromatin**: DNA accessible to transcription factors
-  - Measured by: DNase-seq, ATAC-seq
-  - Indicates regulatory regions
-  
-- **Closed chromatin**: DNA tightly wrapped, inaccessible
-  - Inactive regulatory regions
-  - Silent heterochromatin
-
-**Why this matters for variant interpretation:**
-- Variants in open chromatin with active histone marks are more likely to have functional impact
-- Variants in closed, repressed chromatin are less likely to matter
-- Cell-type specificity: Same variant might be in open chromatin in neurons but closed in liver cells
+**Figure 5-2. Reference genome evolution and multi-modal *cis*-regulatory assay alignment.** (a) Progression from linear GRCh38 (`~3.09 Gb`, `~151 Mb` N-gaps [`~4.9%`], `~8%` potential-issue bases) through gapless T2T-CHM13v2.0 (`3.055 Gb` autosomes + X; `~3.117 Gb` with Y; `+182 Mb` new sequence; `0.3%` issue bases) to the HPRC pangenome graph (94 phased diverse haplotypes reducing small-variant errors by 34% and increasing SV discovery by 104% per haplotype). (b) Chromatin looping between a distal enhancer (`H3K27ac`/`H3K4me1`) and promoter (`H3K4me3`/Pol II) insulated by convergent CTCF boundaries from a Polycomb-silenced (`H3K27me3`) nucleosome-packed locus, vertically aligned to ChIP-seq, ATAC-seq, Hi-C/Micro-C (`E–P` solid contact arc inside dashed CTCF TAD loop), and MPRA/STARR-seq (ENCODE4 2.37M cCREs, 97% functionally assayed).
 
 ---
 
-## 5.4 Experimental Data: The Foundation for AI Models
+## Clinical Variant Interpretation and the Role of AI
 
-To build AI models that predict variant impacts, we need training data from experiments. Let's look at the major data types.
+### Clinical Diagnostic Workflow and ACMG/AMP Classification
 
-### 5.4.1 Chromatin Immunoprecipitation Sequencing (ChIP-seq)
+Translating raw sequencing reads into a clinical report follows a multi-stage filtering and evidence-synthesis workflow (**Table 5-4**). Variant calling first maps sequencing reads to a reference assembly (GRCh38, T2T-CHM13v2.0, or a pangenome graph), identifies positions differing from reference, and removes low-quality technical artifacts. That calling stage yields roughly 4.5–5.0 million variants from WGS or ~40,000–50,000 calls from WES. Genomic annotation then assigns each variant its transcript consequence, splice proximity, or regulatory element overlap alongside population allele frequencies from reference catalogs such as gnomAD v4.1 (807,162 individuals) and prior clinical assertions from ClinVar, OMIM, and the Clinical Genome Resource (ClinGen; [Rehm et al. 2015, New England Journal of Medicine](https://doi.org/10.1056/NEJMsr1406261)). Computational prioritization filters out common polymorphisms (>1% allele frequency for rare Mendelian phenotypes), applies family inheritance filters, and ranks remaining rare variants by predicted functional disruption. Expert clinical curators next synthesize computational scores with patient phenotype fit, family segregation, gene-disease validity, and published functional studies. Laboratories classify each clinically evaluated variant into one of the five standardized ACMG/AMP categories ([Richards et al. 2015, Genetics in Medicine](https://doi.org/10.1038/gim.2015.30)): pathogenic, likely pathogenic, **variant of uncertain significance (VUS)**—a call lacking sufficient evidence to establish pathogenicity or benignity—likely benign, or benign. Because manual evidence curation demands roughly four to eight hours of specialist time per complex case, clinical interpretation cannot scale linearly with rapidly expanding patient sequencing volumes. When trio WES yields only weak or poorly conserved *de novo* missense candidates in uncharacterized genes, reanalysis with long-read WGS or non-coding regulatory annotation can uncover missed structural variants, tandem repeat expansions, or deep-intronic splice and enhancer mutations (**Table 5-4**).
 
-**What it measures:** Where specific proteins bind to DNA genome-wide
+**Table 5-4. Stages of the clinical whole-genome variant interpretation workflow.**
 
-**How it works:**
-1. Crosslink proteins to DNA (formaldehyde)
-2. Fragment DNA into small pieces
-3. Use antibodies to pull down specific protein (e.g., a transcription factor)
-4. Sequence the DNA fragments that were bound
-5. Map reads to genome to find binding sites
+| Clinical workflow stage | Core operations | Typical WGS variant volume |
+|---|---|---|
+| Variant calling and QC | Read mapping, variant calling, base/mapping quality filtering | Raw reads → ~4.5–5.0M calls |
+| Genomic and database annotation | Transcript consequence, gnomAD v4.1 AF, ClinVar/OMIM lookup | ~4.5–5.0M annotated calls |
+| Computational filtering and ranking | Rare-AF filter, inheritance filter, conservation and AI prioritization | ~50k rare → tens to hundreds |
+| Clinical evidence curation | Phenotype match, segregation, literature, functional assays | Tens → 1–5 candidates |
+| ACMG/AMP reporting | Five-tier classification (pathogenic to benign) and clinical sign-off | 1–3 reported variants |
 
-**Data output:** 
-- Peaks (regions with high read counts)
-- Indicates where protein was bound
-- Resolution: ~100-300 bp
+### Interpretation Challenges of Non-Coding Variants and Computational Objectives
 
-**Common applications:**
-- **Transcription factor ChIP-seq**: Find binding sites for specific TFs
-- **Histone modification ChIP-seq**: Map H3K4me3, H3K27ac, etc.
-- **RNA Polymerase II ChIP-seq**: Find actively transcribed regions
+Protein-coding variants obey a well-defined triplet genetic code in which premature stop codons, frameshift indels, and disruptive substitutions inside conserved catalytic cores have clear mechanistic hypotheses. Non-coding regulatory variants lack any comparable lookup table. Enhancer grammar depends on cooperative transcription factor binding affinities, motif spacing, strand orientation, local chromatin state, and tissue-specific cofactor availability. Regulatory alleles also frequently exert quantitative, partial effects—for example, reducing target gene expression by 25–30% only in developing cortical neurons or embryonic pancreatic beta cells during gestational weeks 8–12—producing variable clinical penetrance across carriers that is impossible to assay directly in accessible patient peripheral blood or skin fibroblasts and difficult to recapitulate even in stem-cell-derived organoids. Artificial intelligence models address these gaps by learning sequence-to-function relationships directly from massive functional genomics compendia (ENCODE, Roadmap Epigenomics, single-cell developmental chromatin atlases, and MPRAs). Once trained, these models integrate DNA sequence with chromatin accessibility, 3D conformation, and evolutionary constraint to score every possible single-nucleotide or structural change *in silico* within minutes.
 
-**Example dataset:** ENCODE has ChIP-seq data for:
-- ~600 transcription factors
-- Dozens of histone modifications
-- Across ~100 cell types
-- Millions of regulatory elements characterized
-
-### 5.4.2 Assays for Chromatin Accessibility
-
-**DNase-seq (DNase I hypersensitivity sequencing)**
-- **Principle**: DNase I enzyme cuts accessible DNA
-- **Measures**: Regulatory elements, TF footprints
-- **Resolution**: ~50-200 bp
-- **Advantages**: Gold standard, high resolution
-- **Limitations**: Requires many cells, technically challenging
-
-**ATAC-seq (Assay for Transposase-Accessible Chromatin)**
-- **Principle**: Tn5 transposase inserts sequencing adapters into accessible DNA
-- **Measures**: Open chromatin regions
-- **Resolution**: ~50-200 bp
-- **Advantages**: 
-  - Easy protocol
-  - Requires few cells (50,000 cells, or even single cells!)
-  - Fast
-- **Limitations**: More background noise than DNase-seq
-- **Status**: Becoming the dominant method
-
-### 5.4.3 Chromosome Conformation Capture (3C and derivatives)
-
-DNA forms 3D structures in the nucleus. Distant genomic regions physically contact each other, especially enhancer-promoter pairs.
-
-**Hi-C: Genome-wide contacts**
-- **Measures**: All pairwise interactions across the genome
-- **Resolution**: 1 kb to 1 Mb (depends on sequencing depth)
-- **Reveals**: 
-  - Topologically associating domains (TADs)
-  - A/B compartments (active vs. inactive)
-  - Specific enhancer-promoter loops
-- **Data size**: Huge (billions of read pairs per experiment)
-
-**Promoter-Capture Hi-C**
-- **Focus**: Interactions involving promoters specifically
-- **Advantages**: Enriched for functional regulatory contacts
-- **Use**: Linking enhancers to target genes
-
-**Why this matters:**
-- An enhancer variant only matters if it regulates an important gene
-- Hi-C tells us which genes an enhancer likely controls
-- Critical for interpreting noncoding variants
-
-### 5.4.4 Massively Parallel Reporter Assays (MPRAs)
-
-**The functional testing problem:** We can measure chromatin states, but do variants actually affect gene expression?
-
-**MPRA solution:** Test thousands of variants simultaneously
-
-**How it works:**
-1. Synthesize thousands of DNA sequences (with and without variants)
-2. Each sequence gets a unique DNA barcode
-3. Insert into reporter constructs (sequence → barcode → reporter gene)
-4. Transfect into cells
-5. Measure reporter gene expression by sequencing barcodes
-6. Compare expression between variant and reference sequences
-
-**Example results:**
-- "Variant A increases expression 2-fold" → likely functional
-- "Variant B has no effect" → likely neutral
-- Test 10,000+ variants in a single experiment
-
-**Limitations:**
-- Not in native genomic context
-- May miss long-range effects
-- Cell type and condition specific
-- Expensive and technically challenging
-
-**But:** Provides ground truth labels for training AI models!
-
----
-
-## 5.5 The Variant Interpretation Challenge
-
-Now we can see the full scope of the problem. Let's bring it together.
-
-### 5.5.1 The Clinical Genetics Workflow
-
-When a patient gets whole-genome or whole-exome sequencing, here's what happens:
-
-**Step 1: Variant Calling**
-- Align sequencing reads to reference genome
-- Identify positions that differ (variants)
-- Filter out low-quality calls
-- Output: 4-5 million variants (WGS) or ~50,000 (WES)
-
-**Step 2: Annotation**
-- Determine genomic context of each variant
-  - Coding vs. noncoding
-  - Gene name
-  - Consequence type (missense, synonymous, splice site, etc.)
-- Add population frequencies from databases (gnomAD)
-- Add known associations (ClinVar, OMIM)
-
-**Step 3: Filtering**
-- Remove common variants (>1% frequency) → Usually neutral
-- Focus on rare variants in genes relevant to phenotype
-- Prioritize by predicted functional impact
-- **This is where AI comes in!**
-
-**Step 4: Interpretation**
-- Review remaining candidate variants
-- Check literature on genes
-- Evaluate evidence for functional impact
-- Assess whether variant explains patient phenotype
-
-**Step 5: Reporting**
-- Classify variants:
-  - **Disorder-causing** (pathogenic)
-  - **Likely disorder-causing** (likely pathogenic)
-  - **Uncertain significance** (VUS)
-  - **Likely neutral** (likely benign)
-  - **Neutral** (benign)
-- Report clinically relevant findings to physician
-
-**The bottleneck:** Steps 3-5 require expert manual review. A clinical geneticist might spend 4-8 hours per case. We're sequencing faster than we can interpret.
-
-### 5.5.2 Why Noncoding Variants Are Harder
-
-Coding variants have clear rules:
-- Stop codons are usually bad
-- Frameshifts are usually bad
-- Changing a conserved amino acid in an active site is probably bad
-- We understand the genetic code perfectly
-
-Noncoding variants are murkier:
-- We don't know where all regulatory elements are
-- Even when we know location, we don't fully understand the code
-  - Enhancers have complex grammars of multiple TF binding sites
-  - Spacing and orientation matter
-  - Context-dependent (cell type, developmental stage)
-- Effects can be subtle (20% change in expression, not complete loss)
-- Variants can affect tissue-specific expression (hard to detect experimentally)
-
-**Example challenge:** 
-- A variant in an enhancer might reduce expression of gene X by 30% specifically in developing neurons during weeks 8-12 of embryonic development
-- No way to test this experimentally in humans
-- Even patient-derived neurons in a dish won't perfectly recapitulate developmental timing
-- We need computational predictions
-
-### 5.5.3 The Promise of AI
-
-This is where AI is most useful. AI models can:
-
-1. **Learn patterns from large-scale experimental data**
-   - ENCODE, Roadmap Epigenomics: thousands of experiments
-   - Learn what makes a functional enhancer
-   - Learn chromatin signatures of regulatory elements
-
-2. **Integrate multiple data types**
-   - Sequence + chromatin state + conservation + 3D structure
-   - Capture complex interactions humans can't easily describe
-
-3. **Make predictions for every possible variant**
-   - Once trained, predict in silico (no experiments needed)
-   - Fast: millions of variants in minutes
-   - Consistent: same variant always gets same score
-
-4. **Prioritize variants for experimental validation**
-   - Rank by predicted impact
-   - Focus experimental resources on high-priority variants
-
-**What we need from AI models:**
-- Accurate predictions of functional impact
-- Calibrated confidence scores (know when predictions are uncertain)
-- Interpretable results (why did the model make this prediction?)
-- Generalization across cell types and conditions
-
----
-
-## Summary
-
-### Main Points
-
-- Human genomes contain **4-5 million variants** compared to reference; most are neutral, but finding functional variants is critical for understanding genetic disorders
-- **Variant types** include SNVs (~85%), indels (~15%), and structural variants; each has distinct functional consequences and detection challenges
-- **Sequencing technologies** range from cheap microarrays (known variants only) to full WGS (all variant types); long-read sequencing is improving detection of complex variants
-- The **noncoding genome** (98.5%) contains vast regulatory networks including promoters, enhancers, silencers, and insulators; these control gene expression in cell-type and condition-specific ways
-- **Experimental data** (ChIP-seq, ATAC-seq, Hi-C, MPRAs) reveal regulatory element locations and functions, providing training data for AI models
-- **Chromatin states** (histone modifications, accessibility) indicate functional activity; variants in open, active chromatin are more likely to have functional impact
-- **Clinical variant interpretation** requires filtering millions of variants to identify a handful of candidates; manual review is time-consuming and doesn't scale
-- **Noncoding variants** are especially challenging due to incomplete understanding of regulatory codes, context-dependence, and difficulty of experimental validation
-- **AI's promise** is learning patterns from large-scale data to predict variant impacts accurately, consistently, and at scale
-
----
-
-<details>
-<summary><strong>📖 Key Terms</strong></summary>
-
-| Term | Definition |
-|------|-----------|
-| **Allele frequency** | Proportion of individuals in a population carrying a particular variant; rare variants are enriched for functional impacts |
-| **ATAC-seq** | Assay for Transposase-Accessible Chromatin; uses Tn5 transposase to map open chromatin regions genome-wide |
-| **ChIP-seq** | Chromatin Immunoprecipitation sequencing; identifies genome-wide binding sites of specific proteins (transcription factors, modified histones) |
-| **De novo variant** | A genetic variant present in an individual but absent from both parents; arises as a new mutation |
-| **Enhancer** | Regulatory DNA sequence that increases gene transcription; can be located far from target gene and functions in cell-type-specific manner |
-| **Epistasis** | Interaction between different genetic variants; functional impact of one variant depends on presence of others |
-| **Frameshift** | Insertion or deletion that's not a multiple of 3 base pairs; shifts reading frame and alters all downstream amino acids |
-| **Hi-C** | Chromosome conformation capture method that maps all pairwise 3D contacts across the genome; reveals enhancer-promoter interactions |
-| **Indel** | Insertion or deletion of DNA sequence, typically 1-50 base pairs in length |
-| **Missense variant** | SNV that changes one amino acid to another in a protein sequence |
-| **MPRA** | Massively Parallel Reporter Assay; tests functional impact of thousands of variants simultaneously by measuring reporter gene expression |
-| **Nonsense variant** | SNV that creates a premature stop codon, typically resulting in truncated protein |
-| **Promoter** | Regulatory region immediately upstream of gene that controls transcription initiation; binding site for RNA polymerase and transcription factors |
-| **Splice site** | Sequence at exon-intron boundary that directs splicing; variants can cause exon skipping or intron retention |
-| **Structural variant (SV)** | Large-scale genomic alteration >50 bp, including deletions, duplications, inversions, and translocations |
-| **Synonymous variant** | SNV that changes DNA sequence but not amino acid due to genetic code redundancy; usually neutral but can affect splicing |
-| **Variant of uncertain significance (VUS)** | A genetic variant whose functional impact and clinical relevance are unclear; requires additional evidence |
-| **Whole-exome sequencing (WES)** | Sequencing of protein-coding regions (~1.5% of genome); standard for clinical diagnostics |
-| **Whole-genome sequencing (WGS)** | Sequencing of entire genome including noncoding regions; provides broad variant detection |
-
-</details>
-
----
-
-## Test Your Understanding
-
-1. **Variant frequency and function**: You find a missense variant in a cancer-related gene. In one database, it's present at 0.01% frequency. In another, it's at 2% frequency. How would these different frequencies affect your interpretation of whether this variant has functional impact? What might explain the discrepancy?
-
-2. **Technology trade-offs**: A research team wants to study structural variants associated with autism spectrum disorder. They have budget for either: (a) short-read WGS of 1,000 individuals at 30× coverage, or (b) long-read WGS of 200 individuals at 30× coverage. What would you recommend and why? What types of variants might be missed or gained with each approach?
-
-3. **Noncoding complexity**: Imagine a variant in an enhancer 800 kb upstream of a neurodevelopmental gene. The variant is heterozygous (one copy affected). It reduces enhancer activity by 25% specifically in developing neurons. Why would this be difficult to detect experimentally? Why might patients with this variant show variable phenotypes?
-
-4. **Experimental validation priorities**: You've identified 50 rare variants in regulatory elements near genes associated with congenital heart defects. You can functionally test 5 variants using MPRA. What additional information would help you prioritize which 5 to test? Consider sequence features, chromatin states, conservation, and Hi-C data.
-
-5. **Epistasis**: Two variants individually have no functional impact, but when present together in the same individual, they cause a developmental disorder. Why does this make clinical interpretation challenging? How might AI models help (or struggle) with detecting such epistatic interactions?
-
-6. **De novo variants**: A patient has a severe developmental disorder, but trio sequencing reveals only 2 de novo coding variants, both missense variants in genes not previously associated with any disorder. Neither variant is in a highly conserved position. How would you approach interpreting whether one of these variants is responsible? What if the causative variant were actually in a noncoding regulatory element?
-
-7. **Cell-type specificity**: A variant falls within an enhancer that's active only in pancreatic beta cells during embryonic development (weeks 8-12). The patient has neonatal diabetes. Why is it nearly impossible to functionally validate this variant in the patient's cells? How could AI models trained on embryonic pancreas chromatin data help?
-
-8. **Coverage considerations**: When doing clinical WGS, some labs use 30× coverage while others use 60×. For a heterozygous rare variant, why might 30× coverage sometimes miss the variant? If budget is limited, what's better: sequencing more patients at lower coverage or fewer patients at higher coverage?
-
----
-
-## Further Reading
-
-### Foundational Papers
-
-- **Auton et al. (2015)** "A global reference for human genetic variation." *Nature* 526:68-74.
-  - The 1000 Genomes Project final paper; broad catalog of human variation
-
-- **Karczewski et al. (2020)** "The mutational constraint spectrum quantified from variation in 141,456 humans." *Nature* 581:434-443.
-  - The gnomAD v2 paper; essential resource for variant frequencies
-
-- **ENCODE Project Consortium (2012)** "An integrated encyclopedia of DNA elements in the human genome." *Nature* 489:57-74.
-  - The original ENCODE paper; foundation for understanding noncoding genome
-
-### Reviews for Understanding Regulatory Elements
-
-- **Deplancke et al. (2016)** "The genetics of transcription factor DNA binding variation." *Cell* 166:538-554.
-
-- **Shendure & Akey (2015)** "The origins, determinants, and consequences of human mutations." *Science* 349:1478-1483.
-
-- **Maurano et al. (2012)** "Systematic localization of common disease-associated variation in regulatory DNA." *Science* 337:1190-1195.
-
-### Sequencing Technologies
-
-- **Wenger et al. (2019)** "Accurate circular consensus long-read sequencing improves variant detection and assembly of a human genome." *Nature Biotechnology* 37:1155-1162.
-
-- **Sedlazeck et al. (2018)** "Accurate detection of complex structural variations using single-molecule sequencing." *Nature Methods* 15:461-468.
-
-### Clinical Variant Interpretation
-
-- **Richards et al. (2015)** "Standards and guidelines for the interpretation of sequence variants." *Genetics in Medicine* 17:405-424.
-  - ACMG guidelines for variant classification; clinical standard
-
-- **Rehm et al. (2015)** "ClinGen—the Clinical Genome Resource." *New England Journal of Medicine* 372:2235-2242.
-
-### Online Resources
-
-- **gnomAD Browser** (gnomad.broadinstitute.org) — Explore variant frequencies in ~140,000 individuals
-- **ENCODE Portal** (encodeproject.org) — Download ChIP-seq, ATAC-seq, and other functional genomics data
-- **UCSC Genome Browser** (genome.ucsc.edu) — Visualize genomic regions with annotations
-- **ClinVar** (ncbi.nlm.nih.gov/clinvar) — Database of clinically relevant variants with interpretations
-
----
-
-## What's Next?
-
-Now that you understand the scale and complexity of genetic variation, we're ready to explore how earlier computational tools attempted to tackle variant interpretation.
-
-**In Chapter 6**, we'll explore:
-- Why evolutionary conservation is predictive of functional impact
-- Traditional tools like SIFT and PolyPhen-2
-- Conservation scoring methods (GERP, phyloP, phastCons)
-- How these approaches prioritize variants for clinical investigation
-- The limitations that motivate machine learning approaches
-
-**Before moving on**, make sure you:
-- [ ] Understand the differences between SNVs, indels, and SVs
-- [ ] Can explain why rare variants are enriched for functional impacts
-- [ ] Know the major types of noncoding regulatory elements
-- [ ] Appreciate the scale challenge (millions of variants per genome)
-- [ ] Have explored the gnomAD or ENCODE websites
-
-Ready? Let's see how conservation analysis and traditional tools approach variant interpretation!
-
----
+Across the full span of human variation—4.1 to 5.0 million small variants plus ~9,700–13,100 short-read or ~24,500 long-read SVs remodeling ~18–20 Mb per genome (**Figure 5-1**)—modern 30× biobank cohorts (UK Biobank 490,640 genomes; *All of Us* 245,388 genomes), gapless and pangenome references (T2T-CHM13v2.0 and HPRC; **Figure 5-2a**), Q30 long-read sequencing with native 5mCpG calling, and multi-modal ENCODE Phase IV assays (**Figure 5-2b**) now provide both the molecular catalog and the experimental supervision needed for automated variant prioritization. Clinical and scientific adoption nevertheless requires more than high ranking accuracy: genomic AI systems must also deliver calibrated uncertainty estimates, mechanistic interpretability identifying which motifs or chromatin tracks drive each score, and reliable generalization across cell types and ancestries—principles that begin with the evolutionary conservation and human population constraint tools examined in Chapter 6.

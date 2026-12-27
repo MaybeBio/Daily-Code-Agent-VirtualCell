@@ -1,453 +1,235 @@
 # Chapter 1: Why AI for Genomic Science?
 
-**[Interactive: Chapter 1](https://chaek-union.github.io/ai-for-genomic-science/interactive/chapter1.html)** — Explore the variant hunting problem and see how AI narrows the search.
-
-Dr. Sarah An stares at her computer screen, frustrated. She just received whole-genome sequencing (WGS) data from a 7-year-old patient with a complex rare disorder—severe skeletal abnormalities, neurodevelopmental delays, and metabolic dysfunction. Both parents are healthy, suggesting this is a *de novo* (new) mutation.
-
-The WGS reveals **4.5 million genetic variants** compared to the reference genome. Her computational pipeline identifies approximately **70 de novo variants**—changes found in the patient but not in either parent. These are the prime suspects.
-
-She runs standard pathogenicity prediction tools—CADD scores and PolyPhen-2—to narrow down the list. After filtering, she's left with **3 coding mutations** in genes with unknown function or disease relevance, and **7 noncoding variants** in regulatory regions.
-
-Any of these 10 variants could be causative. But which one?
-
-Each functional validation experiment takes 2–3 months and costs $8,000–15,000. Testing all 10 would take **2+ years** and over **$100,000**. Even then, the noncoding variants are particularly challenging—their effects on gene regulation are subtle and context-dependent, requiring cell-type-specific assays, enhancer reporter experiments, and potentially CRISPR editing in patient-derived cells.
-
-Three days later, using an AI-based variant prioritization model trained on millions of variants and functional genomics data, Sarah narrows the list to **2 high-confidence candidates**: one coding variant in a gene involved in skeletal development, and one noncoding variant in an enhancer predicted to disrupt a transcription factor expressed in developing bone and neural tissue.
-
-Within two months, functional experiments confirm the noncoding variant as causative—it disrupts an enhancer driving expression of a gene essential for both skeletal and neural development.
-
-This is one example of how we can use AI in genomics: not replacing scientific intuition, but dramatically strengthening it to work through the vast search space of human genetic variation.
-
----
-
-## Learning Objectives
-
-By the end of this chapter, you will be able to:
-
-- [ ] Describe the data scale problem facing modern genomics and the bottleneck in hypothesis validation
-- [ ] Distinguish the conceptual hierarchy of AI, machine learning, and deep learning, and give examples of each
-- [ ] Explain the difference between correlation and causation, and discuss why AI cannot establish causation
-- [ ] Describe at least three real-world examples where AI has been successfully applied in genomic science
-- [ ] Distinguish situations where AI tools should be used appropriately from situations requiring experimental validation
+Dr. Sarah An stares at whole-genome sequencing (WGS) data from a 7-year-old patient with severe skeletal abnormalities, neurodevelopmental delays, and metabolic dysfunction. Both parents are unaffected, which points toward a *de novo* mutation that arose spontaneously in the child. Compared against the human reference genome, the patient's WGS carries 4.5 million genetic variants, and trio filtering leaves roughly 70 *de novo* candidates absent from both parents. Standard pathogenicity scores such as CADD and PolyPhen-2 narrow that set to 3 protein-coding variants in poorly characterized genes and 7 non-coding variants in putative regulatory regions. Validating a single candidate experimentally requires roughly 2 to 3 months and USD 8,000–15,000, so testing all 10 would demand more than two years and over USD 100,000, with the non-coding candidates requiring cell-type-specific enhancer assays and CRISPR editing in patient-derived cells. Three days later, Sarah ranks the 10 candidates with an AI variant-prioritization model trained on millions of variants and functional genomics profiles, focusing on 2 high-confidence leads: a protein-coding variant in a skeletal development gene and a non-coding variant in an enhancer predicted to disrupt transcription factor binding in developing bone and neural tissue. Within two months, functional experiments confirm the non-coding enhancer variant as causative, showing how computational prioritization narrows an otherwise intractable search space so laboratory experiments target the strongest mechanistic hypotheses.
 
 ---
 
 ## The Biological Challenge
 
-Modern biology faces two unprecedented explosions.
-
-**Data Explosion**: Whole genome sequencing can easily read a single human genome of approximately 3 billion nucleotides, with each person having 3-5 million variants that differ from one another. Single-cell RNA-seq experiments generate data from millions of cells, while various epigenome sequencing techniques can provide information for chromatin accessibility maps across millions of genomic regions. Proteomics experiments can generate millions of spectra and identify thousands to tens of thousands of peptides and proteins, depending on the technology and study design.
-
-**Many Hypotheses to Explore**: Large-scale genomics studies don't just generate data but they also generate thousands of testable hypotheses. GWAS studies identify hundreds of loci associated with each complex trait, but most are in noncoding regions with unknown mechanisms. Genome sequencing in rare disease cohorts reveals dozens of candidate genes per patient, each requiring functional validation. Cancer genomics finds hundreds of somatic mutations per tumor, but only a subset are "driver" mutations versus neutral "passengers." Single-cell atlases reveal thousands of cell type-specific gene expression patterns, each suggesting regulatory hypotheses. Spatial transcriptomics shows genes co-expressed in tissue neighborhoods, implicating thousands of potential cell-cell interactions.
-
-**Systems-Level Complexity**: The challenge isn't just quantity but the complexity inherent in our cells and tissues. Genes operate in networks, not isolation, and a single phenotype often involves dozens to hundreds of genes working together. Context matters a great deal: the same variant can be benign in one genetic background but pathogenic in another, and gene function depends on cell type, developmental stage, and environmental conditions. Combinatorial interactions add another layer of complexity, where two variants individually benign might be harmful together, causing the number of possible combinations to explode exponentially. Pleiotropic effects further complicate the picture: one gene affects multiple phenotypes while one phenotype is affected by multiple genes, creating a many-to-many mapping rather than a simple one-to-one relationship.
-
-The fundamental problem is that we can generate biological data and hypotheses far faster than we can experimentally test them. A single GWAS might implicate 500 genes, and testing each would take decades. AI helps us predict which experiments to prioritize and which hypotheses are most likely to be true.
+Modern genomics produces data and candidate hypotheses far faster than wet laboratories can test them. Whole-genome sequencing routinely reads a human genome of approximately 3 billion nucleotides, where each individual carries 3 to 5 million variants relative to the reference assembly ([1000 Genomes Project Consortium 2015, Nature](https://doi.org/10.1038/nature15393)). Single-cell RNA sequencing profiles millions of cells in a single study, epigenome assays map chromatin accessibility across millions of candidate *cis*-regulatory regions, and mass-spectrometry proteomics acquires millions of spectra identifying thousands to tens of thousands of peptides and proteins depending on the platform and study design. Every large-scale dataset multiplies the number of testable biological hypotheses: genome-wide association studies (GWAS) flag hundreds of loci per complex trait, most of them in non-coding regions without an obvious target gene; rare-disease cohorts yield dozens of candidate variants per patient; tumor sequencing uncovers hundreds of somatic mutations where a small subset of drivers sits among neutral passengers; and single-cell and spatial transcriptomic atlases imply thousands of cell-type-specific regulatory programs and cell-cell signaling interactions. Beyond raw volume, biological systems are deeply context-dependent and combinatorial. Genes act inside interacting networks where a variant that is benign in one genetic background, cell type, developmental stage, or environment can become pathogenic in another. Pairs of individually harmless variants can interact epistatically, causing the space of combinations to grow exponentially, while pleiotropy links single genes to multiple phenotypes and multiple genes to each trait. Because testing 500 GWAS loci one by one would take decades, computational models are needed to rank which hypotheses merit experimental validation first.
 
 ---
 
-## The Hierarchy of Artificial Intelligence (AI): From Broad to Specific
+## Hierarchy of Artificial Intelligence
 
-**Artificial Intelligence** is the broadest concept—any technique that enables computers to mimic human intelligence. This includes playing chess, recognizing faces, translating languages, predicting protein structures, and classifying cell types.
+**Artificial intelligence (AI)** covers computational techniques built to perform tasks associated with human reasoning, perception, or decision-making, ranging from rule-driven diagnostic systems to protein structure prediction and cell-type classification. Outside AI altogether sit classical bioinformatics algorithms such as BLAST, which search databases using explicit seed-and-extend scoring heuristics programmed by humans. Within AI, symbolic or rule-based systems encode domain criteria into structured decision rules, **machine learning (ML)** infers statistical patterns directly from data, and **deep learning (DL)** is a specialized branch of ML built on multi-layered neural networks that learn hierarchical feature representations (**Figure 1-1a**).
 
-### Machine Learning (ML)
+### Machine Learning
 
-**Machine Learning** is a subset of AI focused on one question:
+Machine learning infers predictive rules directly from labeled or unlabeled **training data**—biological examples used to fit the model. An experienced chef tastes thousands of dishes and recognizes an imbalance without consulting a written recipe; in the same way, a machine-learning classifier trained on thousands of known promoters and background sequences discovers informative sequence patterns automatically without requiring hand-coded thresholds such as a TATA box at position −25 and GC content above 60%. Consider a supervised classifier predicting whether a genetic variant has a functional impact from three numerical inputs: evolutionary conservation, population allele frequency, and predicted structural change. Training follows an iterative feedback cycle: the model begins with random internal **parameters** (numerical weights and biases adjusted during training to fit data patterns), compares its predictions against known labeled variants, measures prediction error with a **loss function**, nudges the parameters to reduce that error, and repeats the loop thousands of times until predictions stabilize.
 
-> *"Can computers learn patterns from data instead of having humans program every rule explicitly?"*
-
-Think of the difference between a recipe book and a chef who has tasted thousands of dishes. A recipe book follows fixed rules: "if ingredient X, then do step Y." A chef who has tasted enough dishes develops *intuition*—they can sense what's missing without consulting a recipe. Machine learning is closer to the chef: instead of programming every rule, we show the algorithm thousands of examples and let it discover the patterns.
-
-Instead of telling a computer "if the DNA sequence has a TATA box at position -25 and GC content > 60%, it's probably a promoter," we give the computer thousands of labeled examples of promoters and non-promoters, and let it figure out the patterns on its own.
-
-**How a machine learning algorithm learns — an example: predicting variant functional impact**
-
-You have:
-- **Input:** Conservation score, population frequency, predicted structural change
-- **Output:** Likely functional impact or neutral
-
-The algorithm learns by:
-
-1. **Making initial guesses** (usually random)
-2. **Comparing to known answers** (labeled training data)
-3. **Measuring how wrong it was** (the "loss")
-4. **Adjusting its internal settings** to reduce the error
-5. **Repeating thousands of times**
-
-This cycle—guess, compare, adjust, repeat—is how the algorithm "learns" from data, much like how you improve at a skill through practice and feedback.
-
-> **Want to see the math?**
-> For a simple model, the algorithm discovers the best *weights* for each input:
+> *Optional: The Math*
+>
+> For a simple linear model, training discovers numerical weights for each feature automatically from labeled examples:
+>
 > `Score = (Conservation × w₁) + (Frequency × w₂) + (StructuralChange × w₃) + bias`
-> The values w₁, w₂, w₃ (and bias) are discovered automatically from thousands of examples—we never specify them. A high w₁ would mean "conservation matters a lot for pathogenicity," while a negative w₂ would mean "common variants are probably benign."
+>
+> A positive `w₁` indicates that evolutionary conservation pushes predictions toward pathogenicity, whereas a negative `w₂` indicates that common population variants tend to be benign. None of these coefficients are hand-assigned; all are fitted from data.
 
-### Deep Learning (DL)
+### Deep Learning
 
-**Deep Learning** uses **artificial neural networks** with many layers to automatically discover patterns in data—think of it as machine learning taken to a much greater depth.
+Deep learning stacks many layers of artificial neurons so that each layer transforms the representations computed by the previous layer. On regulatory DNA, early layers learn short local sequence motifs such as TATA or CAAT boxes, middle layers assemble those motifs into multi-motif regulatory modules, deeper layers capture context-dependent grammar, and final layers predict cell-type-specific enhancer activity. Because the network learns these hierarchical representations directly from raw sequence or molecular inputs without manual feature engineering (**Figure 1-1b**), deep learning scales well to high-dimensional genomic data.
 
-Each layer builds on the previous one, like a series of filters in a microscopy pipeline. The first layer might detect simple sequence motifs such as TATA or CAAT boxes. The second layer combines those motifs to detect larger regulatory modules. The third layer identifies context-dependent regulatory logic. The fourth layer predicts cell-type-specific enhancer activity.
+### Classification of Genomic Tools
 
-No one programs these layers to look for those patterns—the network discovers them by itself after seeing enough examples. This hierarchical feature learning is what makes deep learning so effective for genomics.
+Comparing how representative genomic tools map raw biological inputs to predictions clarifies where classical algorithms, symbolic rules, tabular machine learning, and end-to-end deep learning sit in practice (**Figure 1-1**; **Table 1-1**).
 
-### The Hierarchy in Practice
+![Conceptual hierarchy and input-to-output workflows across computational paradigms in genomics](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch01_fig01_ai_hierarchy.png)
 
-![The AI Hierarchy](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/chapter1_ai_hierarchy.png)
+**Figure 1-1. Conceptual hierarchy and input-to-output abstraction across computational paradigms.** (a) Set relationships placing classical algorithms (BLAST, BWA, dynamic programming) outside artificial intelligence, separating rule-based AI (InterVar, ACMG/AMP rules) and machine learning (Random Forest, SVM, CADD) as siblings inside AI, and nesting deep learning (DeepVariant, Enformer, Borzoi, AlphaFold, Evo 2) within machine learning. (b) Parallel input-to-output workflows contrasting hand-coded rules, engineered tabular features, and direct neural representations learned from raw DNA or protein sequences.
 
-**Figure 1.1: The AI Hierarchy - From Broad to Specific.**
+**Table 1-1. Classification of representative genomic computational tools.**
 
-**Genomic Tool Examples:**
-
-| Tool | Category | Why? |
-|------|----------|------|
-| BLAST | AI (not ML) | Uses programmed rules for alignment |
-| Random Forest classifier | ML (not DL) | Learns from data, no neural networks |
-| AlphaFold | DL | Deep neural networks with many layers |
-
-
----
-
-## Correlation vs. Causation: What AI Can and Cannot Tell You
-
-### The Fundamental Limitation
-
-**AI models learn associations (correlations). They do not learn causation.**
-
-This is perhaps the most important concept for biologists to understand.
-
-### A Concrete Example: Gene Expression and Disease
-
-Suppose you have data showing:
-- Gene X expression is highly correlated with Disease Y
-- Correlation coefficient r = 0.85, p < 0.001
-
-**What can you conclude?**
-
-❌ **WRONG:** "Gene X causes Disease Y"
-
-❌ **WRONG:** "Targeting Gene X will cure Disease Y"
-
-✓ **CORRECT:** "Gene X expression and Disease Y are associated"
-
-**Why? All four scenarios below produce the *same* correlation, but require completely different interventions:**
-
-| Scenario | What's actually happening | What you should do |
-|----------|--------------------------|-------------------|
-| Gene X → Disease Y | Gene X directly causes the disease | Target Gene X therapeutically |
-| Disease Y → Gene X | The disease itself triggers Gene X expression | Treat the disease, not Gene X |
-| Inflammation → Gene X *and* Disease Y | A third factor drives both | Treat inflammation |
-| Environmental factor → Gene X *and* Disease Y | Shared cause in the environment | Change the environment |
-
-An AI model trained on correlation data cannot tell you which scenario is true. All four look identical in the data.
-
-> *"The causes of the data cannot be extracted from the data alone."* — Richard McElreath, *Statistical Rethinking*
-
-### Establishing Causation Requires Molecular Experiments
-
-Things to prove causation:
-
-1. Controlled perturbation
-   - CRISPR knockout/knockdown: Use CRISPR gene editing to delete or reduce expression of the target gene, then check if the predicted phenotype appears
-   - Drug inhibition: Apply a chemical compound that blocks the protein's function, then verify if the phenotype changes as expected
-   - Overexpression: Artificially increase the gene's expression level using expression vectors, then observe if this enhances or triggers the predicted phenotype
-
-2. Observation of effect
-   - Phenotype changes?: Measure whether the observable characteristic (cell growth, morphology, disease marker) actually changes after perturbation
-   - In predicted direction?: Confirm the change matches your hypothesis—if you predicted growth reduction, does growth actually decrease?
-   - In the right context?: Verify the effect occurs in the relevant cell type, developmental stage, or environmental condition predicted by your model
-
-3. Mechanism validation
-   - How does it work?: Use biochemical assays, imaging, or sequencing to identify the molecular steps—does the gene regulate transcription, bind specific proteins, or alter signaling pathways?
-   - Is the pathway what you expected?: Compare the observed molecular mechanism to your predicted pathway—do the right proteins interact, does the right signaling cascade activate?
-
-AI's role: Predict which of 1000 genes to perturb first
-
-Experiments' role: Establish that perturbation actually causes the effect
+| Tool | Category | Basis of classification |
+|------|----------|-------------------------|
+| BLAST | Classical algorithm (outside AI/ML) | Explicit seed-and-extend scoring heuristics programmed by humans |
+| ACMG/AMP rule interpreter (for example, InterVar) | Rule-based AI (not ML) | Structured symbolic decision rules encoding clinical guidelines |
+| Random Forest classifier | ML (not DL) | Learns decision trees from labeled training data without neural layers |
+| AlphaFold | DL | Multi-layered neural networks learning structural representations directly |
 
 ---
 
-## Drawing the Causal Story: Pathway Diagrams
+## Correlation and Causation in AI Inference
 
-You already draw causal models in biology—you just call them **pathway diagrams** or **signaling cascades**. The gene regulation pathway below is a perfect example:
+AI models learn statistical associations from observational data; separating genuine cause-and-effect from correlation—the central task of **causal inference**—requires explicit structural assumptions and experimental design. Suppose RNA sequencing reveals that Gene X expression correlates tightly with Disease Y severity (*r* = 0.85, *p* < 0.001). From observational correlation alone, the valid conclusion is that Gene X expression and Disease Y are statistically associated. Concluding that Gene X causes Disease Y or that inhibiting Gene X will cure the disease goes beyond what the data support, because four distinct causal structures—including **confounding**, in which an unmeasured upstream factor drives both predictor and outcome—generate the exact same statistical correlation while demanding completely different interventions (**Table 1-2**).
 
-```
-Transcription Factor (TF)
-           ↓
-    Enhancer Activity
-           ↓
-    Gene Expression
-           ↓
-      Protein Level
-           ↓
-        Phenotype
-```
+**Table 1-2. Four causal structures generating identical observational correlation between Gene X and Disease Y.**
 
-Each arrow means "causes." This diagram captures something important:
-- TF and Protein Level are **correlated** (when TF is active, protein levels tend to be high)
-- But TF does **not directly cause** the protein level—it acts through intermediate steps
+| Causal structure | Underlying biology | Appropriate intervention |
+|------------------|--------------------|--------------------------|
+| Gene X → Disease Y | Gene X directly drives pathology | Target Gene X therapeutically |
+| Disease Y → Gene X | Disease pathology induces Gene X expression | Treat the underlying disease mechanism |
+| Inflammation → Gene X and Disease Y | A shared upstream confounder drives both | Target inflammation |
+| Environmental exposure → Gene X and Disease Y | A shared external factor drives both | Modify the environmental exposure |
 
-This distinction matters enormously for experiments. If you want to test whether TF activity causes the phenotype, you need to perturb TF (e.g., with a dominant negative or CRISPR)—not just observe the correlation between TF and phenotype in your RNA-seq data.
+All four causal diagrams produce identical scatter plots in observational data, so no purely observational predictor can separate them. As Richard McElreath summarizes in *Statistical Rethinking*, *"The causes of the data cannot be extracted from the data alone."*
 
-Researchers in statistics and computer science call these pathway diagrams **Directed Acyclic Graphs (DAGs)**—a formal name for something biologists have always drawn intuitively.
+<iframe src="../assets/animations/same-correlation.html" title="Three causes give the same correlation, but only one responds when Gene X is knocked out" loading="lazy" style="display:block;width:100%;height:570px;margin:1.5em 0 1em;border:0">
 
-**The lesson:** Before interpreting any AI prediction, draw out the causal pathway you believe is operating. This helps you design experiments that test the mechanism, not just the correlation.
+![Three causes give the same correlation, but only one responds when Gene X is knocked out](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/same-correlation.png)
 
----
+</iframe>
 
-## Asking the Right Question: Mechanism, Not Just Significance
+The animation counts Gene X mRNA and damaged cells in tissue from 28 simulated patients. It then replays three of the scenarios in **Table 1-2**: Gene X damages the cells, damaged cells switch on Gene X, or inflammation does both. All three end in the same tissue and the same scatter plot, so the plot cannot tell them apart. They separate only when CRISPR cuts Gene X, because the damage falls only where Gene X was the cause.
 
-Most of us learned statistics with one goal: get a p-value below 0.05 and reject the null hypothesis. "Is there an effect?" If yes, move on.
+### Molecular Experiments for Establishing Causation
 
-But genomics asks a fundamentally different question: **"Which mechanism explains this phenotype?"**
-
-Consider a GWAS study that finds 200 variants associated with Type 2 diabetes. Rejecting the null hypothesis for each one is easy—we know they have effects. The hard question is: *which of these variants disrupts insulin signaling, and how?* Does it affect a transcription factor binding site? An enhancer? A splice site? These are competing **mechanistic hypotheses**, and no amount of p-value testing can distinguish between them.
-
-> **An analogy:** Imagine your car won't start. A mechanic who only asks "Is there a problem?" (null hypothesis test) isn't very helpful—obviously there's a problem. A good mechanic asks "Is it the battery, the starter motor, or the fuel pump?"—competing hypotheses about mechanism. That's what genomics needs.
-
-**What this means for how you use AI tools:**
-
-When an AI model predicts "this variant is 95% likely to be pathogenic," it's not just saying "effect exists." Based on patterns learned from millions of variants, it's implicitly pointing toward a mechanism. Your job as a scientist is to:
-
-- Ask: *What mechanism is the AI pattern suggesting?* (TF binding disruption? Splicing change? Protein destabilization?)
-- Formulate competing mechanistic hypotheses
-- Design experiments to distinguish between them
-
-**AI models are most valuable when they help you compare competing biological mechanisms, not just confirm that something is statistically significant.**
+Establishing causation requires controlled experimental perturbation paired with mechanistic verification. First, investigators intervene directly on the candidate factor—through **CRISPR knockout or knockdown** (targeted genome or transcriptional perturbation to delete or suppress gene function), small-molecule **drug inhibition** (blocking protein activity directly), or **overexpression** (elevating gene expression to test sufficiency for a phenotype)—and measure whether the phenotype shifts in the predicted direction within the relevant cell type, developmental stage, and environment. Second, biochemical assays, imaging, and sequencing confirm the molecular intermediates, testing whether the perturbed gene actually binds the predicted targets or activates the expected signaling cascade. Large-scale perturbation resources now bridge computational ranking and causal testing directly: a genome-scale CRISPRi Perturb-seq atlas in KOLF2.1J human induced pluripotent stem cells targeted 11,692 genes across more than 2.5 million filtered single cells (median >5,000 unique molecular identifiers [UMIs] per cell), pairing transcriptional remodeling with cellular fitness screens ([Nourreddine et al. 2026, Nature Biotechnology](https://doi.org/10.1038/s41587-026-03199-w)). In this division of labor, AI models prioritize which subset of 1,000 candidate genes to perturb first, while molecular perturbation establishes causal effects.
 
 ---
 
-## Success Stories: AI Transforming Genomics
+## Causal Models as Pathway Diagrams
 
-AI has already made real discoveries across genomics. Here are key examples:
+Biologists routinely build causal models under the names of pathway diagrams and signaling cascades, tracing directed molecular steps from transcription factor activity through enhancer activation, gene expression, and protein abundance to organismal phenotype. Each directed arrow encodes a causal step: transcription factor activity correlates with protein level, yet the transcription factor affects protein abundance indirectly through enhancer activation and transcription. Testing whether a node drives the downstream phenotype therefore requires perturbing that factor directly—for instance via CRISPR editing or a dominant-negative construct—since observational correlation in bulk RNA-seq cannot isolate direct effects. In statistics and computer science, pathway diagrams whose directed arrows represent causal links without feedback cycles are formalized as **directed acyclic graphs (DAGs)**. A targeted experimental perturbation (`do`-intervention) severs incoming arrows into the intervened node so effects propagate strictly downstream, distinguishing a five-stage transcription factor cascade from the confounded Gene X–Inflammation system.
 
-### Protein Structure: AlphaFold (2020-2024)
+<iframe src="../assets/interactive/ch01-causal-cascade.html" title="Interactive causal pathway cascade and confounder intervention simulator" loading="lazy" style="display:block;width:100%;height:527px;margin:1.5em 0 1em;border:0">
 
-AlphaFold 2 achieved near-experimental accuracy predicting 3D protein structures in hours instead of months ([Jumper et al 2021, Nature](https://www.nature.com/articles/s41586-021-03819-2)). AlphaFold 3 extended to protein complexes and DNA/RNA interactions ([Abramson et al 2024, Nature](https://www.nature.com/articles/s41586-024-07487-w)). Over 200 million structures are now freely available, accelerating drug discovery and disease research.
+![Interactive causal pathway cascade showing upstream stability and downstream drop after enhancer perturbation](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch01-causal-cascade.png)
 
-### Variant Calling and Interpretation (2015-present)
+</iframe>
 
-DeepVariant treats sequencing as image recognition, reducing error rates by 50% vs. traditional methods ([Poplin et al 2018, Nature Biotechnology](https://www.nature.com/articles/nbt.4235)). Now standard in clinical sequencing. Models like DeepSEA and Basenji extended this to predict regulatory variant effects ([Zhou & Troyanskaya 2015, Nature Methods](https://www.nature.com/articles/nmeth.3547); [Kelley et al 2018, Genome Research](https://genome.cshlp.org/content/28/5/739)). Transformer models predict gene expression, chromatin state, and histone modifications from DNA sequence alone ([Avsec et al 2021, Nature Methods](https://www.nature.com/articles/s41592-021-01252-x)). This enables predicting noncoding variant effects and revealing long-range regulatory interactions up to 100kb away.
+Applying a `do`-intervention at any node in the transcription factor cascade breaks the incoming regulatory edge into that node, leaving upstream regulators unchanged while downstream intermediates drop. In the confounded inflammation system, knocking out Gene X severs only the arrow from inflammation into Gene X and leaves Disease Y unchanged because upstream inflammation still drives pathology directly.
 
-### Single-Cell Analysis: Foundation Models (2022-2024)
+Sketching the hypothesized DAG before interpreting a model's output clarifies which confounding paths exist and which perturbation cleanly tests the mechanism, linking computational variant triage (**Figure 1-2a**) directly to causal validation under confounding (**Figure 1-2b**).
 
-Models like scGPT and Geneformer treat genes as words in language, learning reusable cellular representations ([Cui et al 2024, Nature Methods](https://www.nature.com/articles/s41592-024-02201-0); [Theodoris et al 2023, Nature](https://www.nature.com/articles/s41586-023-06139-9)). These models build on Human Cell Atlas-scale datasets and can reduce cell type annotation from weeks to hours.
+![Rare-disease variant triage funnel and causal intervention DAG](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch01_fig02_discovery_causal_dag.png)
 
-### Drug Discovery: Virtual Screening (2020-present)
-
-Deep learning screens 100+ million molecules virtually in days. Halicin—a novel antibiotic effective against drug-resistant bacteria—was discovered this way ([Stokes et al 2020, Cell](https://doi.org/10.1016/j.cell.2020.01.021)). Regulatory agencies are also developing frameworks for AI/ML models and other New Approach Methodologies in drug development. These tools may reduce, refine, or supplement some animal studies, but they should not be described as a blanket replacement for animal testing unless a specific FDA qualification or guidance document is cited.
-
-### Common Success Patterns
-
-These breakthroughs share key features:
-- **Massive datasets** for training
-- **Clear, measurable goals**
-- **Too expensive/slow** for full experimental testing
-- **Complex patterns** difficult to program explicitly
-- **Predictions guide** rather than replace experiments
-- **Rigorous experimental validation** of key predictions
+**Figure 1-2. Linking AI-assisted variant triage to causal validation under confounding.** (a) Five-stage rare-disease trio WGS narrowing funnel from 4.5 million genome-wide variants through ~70 *de novo* candidates and 10 filtered variants (3 protein-coding, 7 non-coding) to 2 AI-prioritized leads (1 protein-coding, 1 non-coding enhancer) and 1 CRISPR-validated causal enhancer variant. (b) Observational correlation (*r* = 0.85) cannot distinguish direct causation (Gene X to Disease Y) from a shared upstream confounder (Inflammation driving both Gene X and Disease Y); experimental CRISPR intervention, `do(Gene X)`, severs only the incoming confounding edge into Gene X while leaving the downstream causal pathway open to direct test.
 
 ---
 
-## The Major Shift: How AI Changes Biology
+## Mechanistic Hypotheses and Statistical Significance
 
-Perhaps the most important change AI brings isn't speed or scale—it's a fundamental shift in how we do science.
-
-### From Linear to Iterative Discovery
-
-**Traditional: Hypothesis-Driven Research**
-
-```
-Observe → Hypothesis → Experiment → Data → Accept/Reject → New Hypothesis
-```
-
-Limitations: One hypothesis at a time, months to years per cycle, testing only what we suspect.
-
-**New: AI-Augmented Discovery Loop**
-
-```
-Large-scale data → AI training → Thousands of predictions
-         ↑                                  ↓
-    New data ← Selective validation ← Prioritize by confidence
-```
-
-From sequential testing to parallel exploration. AI generates thousands of hypotheses simultaneously, experiments validate the most promising ones, results improve the model, and the cycle accelerates.
-
-### The Virtual Cell Vision
-
-Recent work envisions **AI Virtual Cells (AIVC)**—complete computational models simulating cellular behavior across molecular, cellular, and tissue scales ([Bunne et al 2024, Cell](https://doi.org/10.1016/j.cell.2024.11.015)).
-
-![Bunne et al. 2024, Cell - Figure 1](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/Bunne2024-Cell-Figure1.jpg)
-
-**Figure: Capabilities of the AI Virtual Cell**. *The AIVC provides universal representations (UR) of cell states that can be obtained across species and conditions from different data modalities (A). These representations enable predicting cell biology, modeling dynamics, and performing in silico experiments (B). The utility depends on interactions at individual, community, and societal levels—requiring accessibility, interpretability, evaluation frameworks, privacy protection, and collaborative development (C). Source: [Bunne et al 2024, Cell](https://doi.org/10.1016/j.cell.2024.11.015). License: CC-BY 4.0.*
-
-This enables **in silico experimentation**:
-1. Simulate experiment computationally
-2. Predict outcome with confidence intervals
-3. Only test physically the most promising/uncertain predictions
-
-**Drug screening example:**
-
-| Approach | Compounds | Cost | Time | Hits |
-|----------|-----------|------|------|------|
-| Traditional | 10,000 physical | $50M | 2 years | 5-10 |
-| AI-augmented | 100M virtual → 1,000 physical | $5M | 6 months | 20-30 |
-
-### Active Learning: Scientists in the Loop
-
-The most effective approach combines AI prediction with human expertise:
-
-```
-Scientist's Question → Virtual Cell Simulation →
-  Scientist Reviews + Domain Knowledge → 
-    Lab Experiments → Virtual Cell Learns → (Loop continues)
-```
-
-AI strengthens—doesn't replace—biological expertise. Scientists still ask questions, interpret meaning, decide what to test, and validate results. But now they can explore vastly larger hypothesis spaces.
+Introductory statistics courses often center on null-hypothesis significance testing—obtaining *p* < 0.05 to establish that an effect differs from zero. Genomic discovery usually asks a sharper question: which biological mechanism explains a phenotype? Consider a Type 2 diabetes GWAS identifying 200 associated variants. Rejecting the null hypothesis establishes statistical association at each locus, yet determining whether a specific variant disrupts a transcription factor binding site, weakens an enhancer, alters splicing, or destabilizes a coding domain requires evaluating competing mechanistic hypotheses. Just as a mechanic troubleshooting a car that refuses to start compares concrete failure hypotheses—dead battery, starter motor, or fuel pump—genomic researchers use AI predictions to formulate and rank candidate molecular mechanisms. When a sequence model assigns a 95% pathogenicity score to a variant, the informative follow-up is examining which molecular feature drove that score (such as loss of a motif, altered splice probability, or structural destabilization) and designing targeted assays that discriminate among the competing hypotheses.
 
 ---
 
-## What Biologists Need to Know About AI
+## Landmark Applications in Genomics
 
-### Practical Skill Levels
+### Protein Structure Prediction
 
-| Level | Who | What You Can Do | Time Investment |
-|-------|-----|-----------------|-----------------|
-| **Consumer** | All biologists | Use existing AI tools (AlphaFold, CADD scores)<br>Interpret predictions critically<br>Understand limitations and when to validate<br>Recognize biases | Hours (this course) |
-| **User** | Data-oriented | Run pre-trained models on your data<br>Perform data preprocessing and visualization<br>Integrate AI into analysis pipelines | Weeks of practice |
-| **Developer** | Computational biology | Fine-tune and train new models<br>Develop novel architectures<br>Collaborate as equal partner with ML researchers | Months to years |
+AlphaFold 2 reached near-experimental accuracy on 3D protein structure prediction in hours, achieving a CASP14 median backbone r.m.s.d.₉₅ of 0.96 Å compared with 2.8 Å for the next-best method ([Jumper et al. 2021, Nature](https://doi.org/10.1038/s41586-021-03819-2)). AlphaFold 3 later replaced the Evoformer and structure module with a 48-block Pairformer and an atom-level diffusion architecture that jointly models proteins, DNA, RNA, small-molecule ligands, ions, modified residues, and glycans, outperforming AutoDock Vina (*p* = 2.27 × 10⁻¹³) and RoseTTAFold All-Atom (*p* = 4.45 × 10⁻²⁵) on the 428-target PoseBusters v.1 benchmark ([Abramson et al. 2024, Nature](https://doi.org/10.1038/s41586-024-07487-w)). Through the AlphaFold Protein Structure Database, more than 214 million predicted structures are now freely accessible to researchers worldwide ([Váradi et al. 2024, Nucleic Acids Research](https://doi.org/10.1093/nar/gkad1011)).
 
-**This textbook targets Levels 1-2.**
+### Variant Calling and Interpretation
 
-### When to Use AI
+DeepVariant reformulated variant calling as image classification over sequencing read pileups and cut total per-genome calling errors by more than half on the PrecisionFDA Truth Challenge NA24385 benchmark (4,652 errors compared with 9,531 for the next-best caller; SNP F1 = 99.95%, indel F1 = 98.98%; [Poplin et al. 2018, Nature Biotechnology](https://doi.org/10.1038/nbt.4235)). For coding missense variants, AlphaMissense combined AlphaFold structural pretraining with multiple-sequence-alignment language modeling without training on ClinVar pathogenicity labels, avoiding clinical label circularity while reaching a variant-level ClinVar area under the receiver operating characteristic curve (AUROC) of 0.940 across 18,924 variants and a per-gene AUROC of 0.950 across 612 genes ([Cheng et al. 2023, Science](https://doi.org/10.1126/science.adg7492)). For non-coding DNA, convolutional models such as DeepSEA ([Zhou & Troyanskaya 2015, Nature Methods](https://doi.org/10.1038/nmeth.3547)) and Basenji ([Kelley et al. 2018, Genome Research](https://doi.org/10.1101/gr.227819.117)), followed by the Transformer-based Enformer ([Avsec et al. 2021, Nature Methods](https://doi.org/10.1038/s41592-021-01252-x)), predict chromatin accessibility, histone marks, and gene expression directly from sequence—with Enformer ingesting 196,608 bp inputs and integrating regulatory interactions up to roughly 100 kb from a transcription start site.
 
-| Use AI When: | Don't Use AI When: |
-|--------------|-------------------|
-| Large datasets (1000+ examples) | Very little data (<100 examples) |
-| Complex patterns (many variables) | Mechanism understanding is critical |
-| Expensive/slow experiments | Very high stakes without validation |
-| Need for scale (millions of predictions) | Problem is simple (basic statistics work) |
-| Similar problems solved (transfer learning) | Training data doesn't match your population |
+### Single-Cell Foundation Models
 
-**Decision Framework:**
+Single-cell **foundation models**—large neural models pretrained via self-supervision on broad biological corpora so their learned representations transfer across downstream tasks—capture cell states and gene regulatory programs across tens of millions of cells. Geneformer was pretrained on Genecorpus-30M (29.9 million single cells spanning 561 datasets) to support transfer learning in chromatin and network biology ([Theodoris et al. 2023, Nature](https://doi.org/10.1038/s41586-023-06139-9)), while scGPT was pretrained on more than 33 million human cells from CELLxGENE and fine-tuned across cell-type annotation, multi-batch integration, and genetic perturbation prediction ([Cui et al. 2024, Nature Methods](https://doi.org/10.1038/s41592-024-02201-0)).
 
-```
-Need to prioritize/predict many things?
-  NO → Traditional experiments
-  YES → Have >1000 training examples?
-    NO → Use statistics or small ML models
-    YES → Pattern too complex for simple rules?
-      NO → Try simple models first (linear, random forest)
-      YES → Consider deep learning
-           ↓
-      Always validate key predictions experimentally!
-```
+### Drug Discovery and Virtual Screening
 
-### Common AI Failures and Lessons
+Deep-learning models routinely score more than 100 million virtual compounds in days, prioritizing chemically novel candidates for bench validation; this workflow identified halicin, a structurally distinct antibiotic active against drug-resistant bacteria ([Stokes et al. 2020, Cell](https://doi.org/10.1016/j.cell.2020.01.021)), and generative AI workflows have advanced novel targets such as a TNIK inhibitor to human clinical testing within 18 months ([Wu et al. 2026, Science](https://doi.org/10.1126/science.aeb0045)). Because more than 90% of compounds that show promise in preclinical animal studies fail in human clinical trials, regulatory pathways have begun incorporating computational models and human-derived New Approach Methodologies. The FDA Modernization Act 2.0 (December 2022) and 3.0 (December 2025), together with the FDA ISTAND pilot program—which in 2024 accepted human Liver-Chip and AI-based neuroscience qualification submissions—provide formal pathways for these methods to supplement and reduce animal testing alongside traditional preclinical evaluation ([Wu et al. 2026, Science](https://doi.org/10.1126/science.aeb0045)).
 
-| Failure Type | Example | What Went Wrong | Lesson |
-|--------------|---------|-----------------|--------|
-| **Overfitting** | Sepsis prediction: 80% accuracy in training, random chance in real hospitals | Learned when nurses check vitals, not sepsis biology | Validate on truly independent data from different sources |
-| **Unnecessary Complexity** | Deep learning 85% vs. simple linear 87% accuracy | Problem was actually linear; complexity hurt performance | Start simple, only add complexity when needed |
-| **Population Bias** | 30% more variants flagged as "pathogenic" in African genomes | Training data >80% European ancestry; novelty interpreted as pathogenicity | Ensure training data represents application population |
-| **Confounding** | Gene X "causes" disease | Actually: Disease → Inflammation → Gene X | Draw causal models; design experiments to test |
+Across these domains, successful AI applications share recurring properties: massive training corpora, well-defined quantitative objectives, experimental costs high enough that exhaustive testing is impossible, complex nonlinear patterns that defy manual rules, and rigorous wet-lab validation of top predictions.
 
 ---
 
-## Summary
+## Iterative Discovery Loops and Virtual Cells
 
-**Main Points:**
+### Linear Testing and Iterative Discovery Loops
 
-1. **Biology's data explosion** outpaces experimental validation—AI helps prioritize what to test
-2. **AI ⊃ ML ⊃ DL** - Hierarchy from broad to specific, each with distinct use cases
-3. **Learning = optimization** - Algorithms discover patterns by adjusting parameters to minimize errors
-4. **Correlation ≠ Causation** - AI finds associations; experiments establish causation through controlled perturbation
-5. **Ask "which mechanism?" not "is there an effect?"** - Compare competing biological hypotheses rather than just testing "no effect"
-6. **Pathway diagrams are causal models** - The signaling cascades you already draw help distinguish direct causation from indirect correlation
-7. **Proven impact** - AlphaFold, DeepVariant, single-cell analysis, drug discovery all transform research
-8. **Major shift** - From linear hypothesis-testing to iterative AI-augmented discovery loops
-9. **Virtual cells and in silico experimentation** - AIVC enables computational simulation before physical testing
-10. **Human expertise essential** - AI strengthens biological insight rather than replacing it
-11. **Strategic application** - Use for large datasets, complex patterns, expensive experiments; avoid for small data, causal mechanisms, simple problems
-12. **Critical evaluation needed** - Beware overfitting, bias, generalization failure, reproducibility issues
+Classical hypothesis-driven biology typically follows a serial cycle—observation, single hypothesis, experiment, evaluation—that tests a small number of suspected mechanisms over months or years. In an AI-guided **active learning** loop—a closed-loop experimental strategy in which models select the most informative next wet-lab assays—a model scores thousands of hypotheses in parallel, scientists apply domain constraints to choose the highest-priority subset for perturbation, and both positive hits and negative misses return to retrain the model for the next cycle.
 
----
+<iframe src="../assets/interactive/ch01-discovery-workflow.html" title="Interactive comparison of linear testing and AI-guided active learning loops" loading="lazy" style="display:block;width:100%;height:539px;margin:1.5em 0 1em;border:0">
 
-<details>
-<summary><strong>📖 Key Terms</strong></summary>
+![Interactive comparison of traditional linear hypothesis testing versus AI-guided active learning loops across rounds](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch01-discovery-workflow.png)
 
-| Term | Definition |
-|------|-----------|
-| **Artificial Intelligence (AI)** | Field of making computers perform tasks requiring human intelligence |
-| **Machine Learning (ML)** | Algorithms that learn patterns from data without explicit programming |
-| **Deep Learning (DL)** | ML using multi-layered neural networks |
-| **Causal Inference** | Methods for establishing causation, not just correlation |
-| **DAG (Directed Acyclic Graph)** | A formal name for the pathway diagrams biologists already draw—arrows indicate cause-and-effect, and no circular loops are allowed |
-| **Parameters** | Numerical values a model learns to make predictions |
-| **Training Data** | Examples with known answers used to teach models |
-| **Optimization** | Adjusting parameters to minimize prediction errors |
-| **Overfitting** | Learning training data too well, failing on new data |
-| **Bias** | Systematic errors from unrepresentative training data |
-| **Confounding** | When a third variable creates spurious associations |
-| **Foundation Model** | Large-scale models trained on diverse data, transferable to many tasks |
-| **AI Virtual Cell (AIVC)** | Computational model simulating cellular behavior across scales |
-| **Active Learning** | Iterative process where AI identifies most informative next experiments |
-| **CRISPR knockout/knockdown** | Gene editing to delete or reduce gene expression for causal validation |
-| **Drug inhibition** | Chemical compounds blocking protein function to test causation |
-| **Overexpression** | Artificially increasing gene expression levels to observe phenotypic effects |
+</iframe>
 
-</details>
+Contrasting traditional serial testing with a scientist-in-the-loop active-learning cycle shows how closed-loop retraining accumulates predictive gain across successive perturbation batches rather than evaluating each experiment in isolation.
 
----
+<iframe src="../assets/animations/discovery-loop.html" title="A model scores 900 variants, eight are tested in cells each round, and the results retrain the model" loading="lazy" style="display:block;width:100%;height:560px;margin:1.5em 0 1em;border:0">
 
-## Test Your Understanding: Can You Answer These?
+![A model scores 900 variants, eight are tested in cells each round, and the results retrain the model](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/discovery-loop.png)
 
-<details>
-<summary><strong>1. What is the difference between AI, ML, and DL?</strong></summary>
+</iframe>
 
-**Answer:**
+The animation runs three turns of this loop on simulated data. A model scores 900 candidate variants with the weighted sum introduced in the linear scoring model above, and only the eight highest scores are tested in cells. Hits and misses both join the training data, the weights are fitted again, and all 900 scores change before the next eight are chosen. In this run, the number of variants that change the cells rises from three to six to seven of eight.
 
-- **AI (Artificial Intelligence)** is the broadest concept—any technique that enables computers to mimic human intelligence (e.g., BLAST for sequence alignment uses programmed rules)
-- **ML (Machine Learning)** is a subset of AI where algorithms learn patterns from data without explicit programming (e.g., Random Forest classifier learns to predict variant pathogenicity from training examples)
-- **DL (Deep Learning)** is a subset of ML that uses multi-layered neural networks to automatically discover hierarchical patterns (e.g., AlphaFold uses deep neural networks with many layers to predict protein structure)
+### The AI Virtual Cell Roadmap
 
-**Example:** BLAST is AI but not ML (uses rules). A Random Forest variant classifier is ML but not DL (no neural networks). AlphaFold is DL (deep neural networks).
+A recent community Perspective proposed the concept of **AI Virtual Cells (AIVCs)**: a conceptual roadmap for multi-scale computational systems simulating molecular, cellular, and tissue responses *in silico* across species and experimental modalities ([Bunne et al. 2024, Cell](https://doi.org/10.1016/j.cell.2024.11.015); **Figure 1-3**). As a community roadmap—not yet an operational universal simulator—the AIVC concept highlights both the ambition of simulating perturbations with calibrated uncertainty before selecting bench assays and major unsolved scientific gaps, especially predicting perturbation responses in unseen cell types and contexts. Large-scale perturbation datasets such as X-Atlas/Orion, which profiled roughly 8 million dual-sgRNA cells at over 16,000 median UMIs per cell across HCT116 and HEK293T lines ([Huang et al. 2025, bioRxiv](https://doi.org/10.1101/2025.06.11.659105)), are now being built to supply the training scale required for dose-dependent virtual cell models.
 
-</details>
+![Roadmap for the AI Virtual Cell integrating universal representations across modalities and species](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/Bunne2024-Cell-Figure1.jpg)
 
-<details>
-<summary><strong>2. Why can't AI alone determine if a gene causes a disease?</strong></summary>
+**Figure 1-3. Roadmap for the AI Virtual Cell (AIVC).** Universal representations (UR) integrate cell states across modalities and species (A) to support predictive modeling and *in silico* perturbation (B), contingent on open benchmarks, interpretability, privacy safeguards, and community collaboration (C). Source: Bunne, C. et al. (2024). How to build the virtual cell with artificial intelligence: Priorities and opportunities. *Cell*, 187(25):7045–7063 ([DOI](https://doi.org/10.1016/j.cell.2024.11.015)). License: CC BY 4.0.
 
-**Answer:**
+**Table 1-3** gives an order-of-magnitude scale comparison showing why early-stage virtual triage attracts investment in pharmaceutical discovery; actual costs, timelines, and hit rates vary widely by therapeutic target and assay design.
 
-AI can only find **correlations** (patterns that occur together), not **causation** (one thing directly causing another).
+**Table 1-3. Representative scale comparison between physical high-throughput screening and virtual pre-screening.**
 
-**Example:** If Gene X expression correlates with Disease Y, there are multiple possible explanations:
-- Gene X directly causes Disease Y
-- Disease Y causes Gene X expression to change
-- A third factor (e.g., inflammation) causes both Gene X expression and Disease Y
+| Approach (illustrative scale comparison) | Compounds screened | Illustrative cost | Illustrative timeline | Typical hit yield |
+|------------------------------------------|--------------------|-------------------|-----------------------|-------------------|
+| Physical high-throughput screening alone | 10,000 physical | ~USD 50 million | ~2 years | 5–10 hits |
+| Virtual pre-screening + focused bench assay | 100 million virtual → 1,000 physical | ~USD 5 million | ~6 months | 20–30 hits |
 
-AI cannot distinguish between these scenarios. Only **controlled experiments** (like CRISPR knockout, drug inhibition, or overexpression) can establish causation by directly perturbing the gene and observing if the disease phenotype changes.
+### Active Learning with Scientists in the Loop
 
-</details>
-
-<details>
-<summary><strong>3. When should you use AI versus simple experiments?</strong></summary>
-
-**Answer:**
-
-**Use AI when:**
-- You have large datasets (thousands of samples)
-- You need to prioritize among many possibilities (e.g., which of 1 million variants to study?)
-- Experiments are expensive or time-consuming
-- You're looking for complex patterns humans might miss
-
-**Use simple experiments or statistics when:**
-- You have small datasets (fewer than 100 samples)
-- You're testing a specific mechanistic hypothesis
-- The question is straightforward (e.g., comparing expression of 10 genes between two conditions)
-- You need to establish causation, not just correlation
-
-**Key principle:** AI helps you decide *what* to test experimentally, but experiments prove *why* something happens.
-
-</details>
+Recent experimental benchmarks quantify how closed-loop active learning—connecting biological question, model simulation, scientist review with domain constraints, targeted perturbation, and retraining—accelerates biological discovery when computational predictions are paired with human experimental design. In a closed-loop benchmark targeting >18,000 genes measured by CRISPRi/a flow cytometry, fine-tuning Geneformer-30M-12L on just 10 to 20 experimental perturbation examples tripled positive predictive value (from 3% to 9%) and raised AUROC from 0.63 to 0.86 ([Pershad et al. 2025, bioRxiv](https://doi.org/10.1101/2025.07.08.663754)). Similarly, Bayesian experimental design with DiscoBAX improved aggregated GeneDisco Top-K recall from 29.3% under random selection to 44.1%, reaching 58.0% on the IL-2 assay and 56.5% on IFN-γ ([Lyle et al. 2023, ICML](https://doi.org/10.48550/arxiv.2312.04064)). Combinatorial CRISPR active-learning systems such as NAIAD likewise show that iterative selection outperforms one-shot screening while illustrating an important modeling boundary: when fewer than 10% of training data (~20 observations per gene in the Norman perturbation benchmark) are available, simple linear models outperform multilayer perceptrons ([Qin et al. 2024, arXiv](https://arxiv.org/abs/2411.12010)). Across all of these loops, biological domain expertise remains indispensable for formulating questions, spotting experimental artifacts, and validating mechanisms.
 
 ---
+
+## Practical AI Literacy for Biologists
+
+### Skill Tiers for Biological Researchers
+
+Effective engagement with genomic AI spans three practical competency tiers, from critically evaluating published predictions to building new architectures (**Table 1-4**).
+
+**Table 1-4. Practical AI competency tiers for biological researchers.**
+
+| Tier | Typical audience | Core capabilities | Typical investment |
+|------|------------------|-------------------|--------------------|
+| Consumer | All biologists | Use published tools (AlphaFold, CADD, DeepVariant); evaluate predictions critically; spot dataset biases and know when to validate | Hours of focused training |
+| User | Data-oriented biologists | Run pretrained models on custom datasets; manage preprocessing, visualization, and analysis workflows | Weeks of practice |
+| Developer | Computational biologists | Fine-tune or train new models; design architectures; collaborate closely with ML researchers | Months to years |
+
+Most experimental biologists operate across the Consumer and User tiers, combining critical evaluation of model predictions with hands-on application of pretrained models to custom datasets.
+
+### Criteria for Applying AI
+
+Deciding between deep learning, compact statistical models, and direct wet-lab experiments depends on dataset size, pattern complexity, screening scale, and clinical stakes (**Table 1-5**).
+
+**Table 1-5. Decision criteria for applying AI models versus classical statistics or direct experimentation.**
+
+| Favorable conditions for AI | Conditions favoring classical statistics or direct experiments |
+|-----------------------------|---------------------------------------------------------------|
+| Large training datasets (1,000+ examples) | Very small datasets (<100 examples) |
+| High-dimensional nonlinear patterns | Direct mechanistic hypothesis testing |
+| Expensive or slow physical assays | High-stakes clinical decisions lacking independent validation |
+| Massive screening scale (millions of candidates) | Simple problems solved cleanly by standard statistical tests |
+| Related pretrained models available (transfer learning) | Target population or assay mismatched with training data |
+
+Three structural questions—candidate volume, labeled dataset scale, and pattern nonlinearity—separate genomic tasks across statistical tests, classical machine learning, deep learning, and transfer learning.
+
+<iframe src="../assets/interactive/ch01-when-to-use-ai.html" title="Interactive decision guide and quadrant map for choosing statistics, machine learning, or deep learning" loading="lazy" style="display:block;width:100%;height:503px;margin:1.5em 0 1em;border:0">
+
+![Interactive decision tree paired with dataset size versus pattern complexity quadrant map of genomic tasks](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch01-when-to-use-ai.png)
+
+</iframe>
+
+Mapping twelve representative genomic tasks by dataset size and pattern complexity places Hardy-Weinberg tests and GWAS linear models in the classical statistical regime, AlphaFold and Enformer in the large-scale deep-learning regime, and data-limited rare-disease cohorts in the regime where transfer learning or direct experimentation beats training deep models from scratch.
+
+### Common Failure Modes and Empirical Lessons
+
+Empirical breakdowns in clinical and genomic machine learning repeatedly stem from four pitfalls—most notably **overfitting** (memorizing training-set noise or workflow artifacts at the expense of accuracy on unseen cohorts), excessive model complexity in sparse regimes, **population bias** (systematic error when training databases under-represent target genetic ancestries), and observational confounding (**Table 1-6**).
+
+**Table 1-6. Recurring failure modes in genomic and clinical machine learning.**
+
+| Failure mode | Example | Root cause | Practical lesson |
+|--------------|---------|------------|------------------|
+| Overfitting and shortcut learning | Illustrative hospital EHR sepsis predictor: ~80% training accuracy collapsing near random chance at external sites | Model exploited clinical workflow artifacts (such as nurse vital-sign check timing) instead of underlying physiology | Validate on truly independent cohorts from distinct sites and instruments |
+| Unnecessary model complexity | Illustrative low-data task where linear models (~87%) beat deep networks (~85%); confirmed empirically in NAIAD (<10% of Norman perturbation data; [Qin et al. 2024, arXiv](https://arxiv.org/abs/2411.12010)) | Complex models overfit sparse regimes where signal is nearly linear | Benchmark simple baselines first and add complexity only when justified |
+| Population and ascertainment bias | Across 55 missense variant effect predictors (VEPs) and 14 ancestries, clinical-trained predictors show up to 30–34 percentage-point ancestry spreads correlating with lower ClinVar representation (*r* = −0.92 to −0.93), whereas population-free models (ESM-1b, CPT-1, GEMME) show 5.7–6.9 percentage-point spreads ([Pathak et al. 2026, Nature Genetics](https://doi.org/10.1038/s41588-026-02873-8)); in *All of Us*, known P/LP detection across 73 actionable genes is 2.13% in European vs 1.52% in African ancestry (*p* < 0.00001; [Venner et al. 2024, Communications Biology](https://doi.org/10.1038/s42003-023-05708-y)) | Historical genomic databases heavily over-represented European ancestry (~81% of GWAS Catalog in 2016; [Popejoy & Fullerton 2016, Nature](https://doi.org/10.1038/538161a)), causing clinical models to conflate ancestry-specific rarity with pathogenicity | Inspect training ancestry composition, prefer population-free or multi-ancestry models, and report stratified performance |
+| Confounding | Observational model flags Gene X as driving Disease Y | Shared upstream Inflammation drives both Gene X and Disease Y | Sketch the causal DAG and confirm candidates with controlled perturbation |
+
+Three classic diagnostic traps recur across genomic modeling: confounding in bulk RNA-seq, linkage disequilibrium around a GWAS lead SNP, and workflow or train-test split leakage in clinical predictors.
+
+<iframe src="../assets/interactive/ch01-causation-quiz.html" title="Interactive concept check on correlation, causation, GWAS LD, and data leakage" loading="lazy" style="display:block;width:100%;height:423px;margin:1.5em 0 1em;border:0">
+
+![Three-question concept check on correlation, causation, linkage disequilibrium, and validation leakage](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch01-causation-quiz.png)
+
+</iframe>
+
+Recognizing these inference traps—confounding in bulk RNA-seq, linkage disequilibrium tagging non-causal neighbors around a GWAS lead SNP, and workflow or split leakage in clinical cohorts—anchors responsible use of AI in genomics. Because modern sequencing and single-cell assays generate variants and regulatory hypotheses orders of magnitude faster than wet laboratories can validate them, computational prioritization across classical heuristics, rule-based interpreters, machine learning, and deep neural networks is indispensable for focusing experimental budgets (**Figure 1-1**; **Table 1-1**). Yet observational predictors capture statistical correlation rather than biological mechanism; establishing causation depends on explicit causal DAGs paired with controlled perturbations such as CRISPR knockout or pharmacological blockade (**Figure 1-2**; **Table 1-2**). Landmark systems spanning protein structure (AlphaFold 2 and 3), variant interpretation (DeepVariant, AlphaMissense, Enformer), single-cell foundation models (Geneformer, scGPT), and virtual screening show how iterative, scientist-guided active-learning loops accelerate discovery when researchers benchmark simple baselines first, audit for workflow shortcuts and ancestry bias across diverse populations, and confirm top computational leads experimentally (**Figure 1-3**; **Table 1-6**).

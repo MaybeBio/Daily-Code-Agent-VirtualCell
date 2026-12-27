@@ -7,6 +7,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+
+from scbridge_fm.paths import configure_local_caches
+
+configure_local_caches()
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -14,18 +22,24 @@ import numpy as np
 import torch
 from sklearn.decomposition import PCA
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(ROOT / "src"))
-
 from scbridge_fm.data import align_matrix_to_vocab, load_normalized_h5ad
 from scbridge_fm.hardware import detect_hardware
-from scbridge_fm.paths import configure_local_caches
 from scbridge_fm.pipeline import load_checkpoint
 from scbridge_fm.train import predict_embeddings_and_logits
 
-# Configure clean Chinese + academic typography
-plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "PingFang SC", "DejaVu Sans"]
+# Configure clean Chinese + academic typography (includes macOS face-0 CJK fonts)
+plt.rcParams["font.sans-serif"] = [
+    "Microsoft YaHei",
+    "SimHei",
+    "Hiragino Sans GB",
+    "PingFang HK",
+    "PingFang SC",
+    "Heiti TC",
+    "STHeiti",
+    "Songti SC",
+    "Arial Unicode MS",
+    "DejaVu Sans",
+]
 plt.rcParams["axes.unicode_minus"] = False
 plt.rcParams["figure.dpi"] = 300
 plt.rcParams["savefig.dpi"] = 300
@@ -129,12 +143,26 @@ def fig2_ablation_and_scaling(summary: dict[str, Any], out_dir: Path) -> None:
         l1 = ax2.plot(tx, tf1, marker="o", linewidth=2.3, color=TEAL, label="Macro-F1 (%)")
         l2 = ax2.plot(tx, trare, marker="s", linewidth=2.0, linestyle="--", color=VIOLET, label="稀有细胞 Recall (%)")
         for i, (f1v, rv) in enumerate(zip(tf1, trare)):
-            dy = 9 if i != 0 else 11
-            ax2.annotate(f"{f1v:.1f}%", (i, f1v), textcoords="offset points", xytext=(0, dy), ha="center", fontsize=8.5, color=TEAL, fontweight="bold")
+            if i == 1:
+                y_off, va_align = 8, "bottom"
+            else:
+                y_off, va_align = -14, "top"
+            ax2.annotate(
+                f"{f1v:.1f}%",
+                (i, f1v),
+                textcoords="offset points",
+                xytext=(0, y_off),
+                ha="center",
+                va=va_align,
+                fontsize=8.5,
+                color=TEAL,
+                fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.86),
+            )
         ax2.set_xticks(tx)
         ax2.set_xticklabels([lbl for _, lbl in valid_tiers], fontsize=9)
         ax2.set_ylabel("跨平台注释指标 (%)", fontsize=9.5)
-        ax2.set_ylim(66, 97)
+        ax2.set_ylim(66, 98.5)
         ax2.set_title("(b) 模型与基因词表规模缩放律 (RTX 4060 8GB)", fontsize=10.5, fontweight="bold")
         ax2.grid(axis="y", linestyle="--", alpha=0.35)
 
@@ -142,7 +170,7 @@ def fig2_ablation_and_scaling(summary: dict[str, Any], out_dir: Path) -> None:
         ax2r.spines["top"].set_visible(False)
         b3 = ax2r.bar(tx, tvram, width=0.32, alpha=0.22, color=AMBER, label="预训练峰值显存 (GB)")
         ax2r.set_ylabel("峰值 VRAM (GB)", fontsize=9.5, color=AMBER)
-        ax2r.set_ylim(0, 9.2)
+        ax2r.set_ylim(0, 9.0)
         ax2r.axhline(8.0, color=RED, linestyle=":", linewidth=1.1, alpha=0.75)
         ax2r.text(len(valid_tiers) - 1.05, 8.2, "RTX 4060 8GB 上限", color=RED, fontsize=7.8, ha="right")
 
@@ -187,10 +215,24 @@ def fig3_few_shot_and_pretrain_curves(summary: dict[str, Any], out_dir: Path) ->
         scr = [fs[k]["scratch"]["macro_f1"] * 100.0 for k in valid]
         ptr = [fs[k]["pretrained"]["macro_f1"] * 100.0 for k in valid]
         axes[1].plot(xs, scr, marker="s", linewidth=2.0, linestyle="--", color=SLATE, label="无预训练 (From Scratch)")
-        axes[1].plot(xs, ptr, marker="o", linewidth=2.4, color=TEAL, label="三器官自监督预训练 (scBridge-FM)")
+        axes[1].plot(xs, ptr, marker="o", linewidth=2.4, color=TEAL, label="泛器官自监督预训练 (scBridge-FM)")
         axes[1].fill_between(xs, scr, ptr, where=np.array(ptr) >= np.array(scr), color=EMERALD, alpha=0.14)
+        offsets = [(-10, 9), (-14, 8), (-6, 8), (0, 8), (0, 8)]
         for i, (sv, pv) in enumerate(zip(scr, ptr)):
-            axes[1].annotate(f"+{pv - sv:.1f}%", (i, max(sv, pv)), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=8.2, color=TEAL, fontweight="bold")
+            ox, oy = offsets[i] if i < len(offsets) else (0, 8)
+            axes[1].annotate(
+                f"+{pv - sv:.1f}%",
+                (i, max(sv, pv)),
+                textcoords="offset points",
+                xytext=(ox, oy),
+                ha="center",
+                fontsize=8.2,
+                color=TEAL,
+                fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.85),
+            )
+        axes[1].set_xlim(-0.35, len(valid) - 0.65)
+        axes[1].set_ylim(10, 99)
         axes[1].set_xticks(xs)
         axes[1].set_xticklabels([k.replace("pct", "%") for k in valid], fontsize=9.5)
         axes[1].set_xlabel("带标注训练细胞比例", fontsize=9.5)
@@ -209,6 +251,11 @@ def fig4_umap_alignment(summary: dict[str, Any], paths, out_dir: Path) -> None:
     p_tr = paths.data_raw / "hpancreas" / "demo_train.h5ad"
     p_te = paths.data_raw / "hpancreas" / "demo_test.h5ad"
     if not (ckpt.exists() and p_tr.exists() and p_te.exists()):
+        print(
+            "[INFO] Skipping fig4_umap_alignment_hpancreas.png regeneration "
+            "(requires scbridge_hpancreas_base.pt + data/raw/hpancreas/{demo_train,demo_test}.h5ad; "
+            "existing figure preserved if present)."
+        )
         return
 
     hw = detect_hardware()
@@ -289,8 +336,13 @@ def fig5_marker_attribution_and_dotplot(summary: dict[str, Any], paths, out_dir:
     axes[0].set_title("(a) 归因驱动基因对经典 Marker 命中率对比", fontsize=10.5, fontweight="bold")
     axes[0].grid(axis="y", linestyle="--", alpha=0.35)
 
-    # Right: Classic Single-Cell DotPlot on Human Pancreas test set
+    # Right: Classic Single-Cell DotPlot on Human Pancreas test set (fallback to bundled stratified demo slice)
     p_te = paths.data_raw / "hpancreas" / "demo_test.h5ad"
+    if not p_te.exists():
+        p_te = paths.data_demo / "hpancreas_demo.h5ad"
+    if not p_te.exists():
+        plt.close(fig)
+        return
     if p_te.exists():
         mat, genes, ct, _ = load_normalized_h5ad(p_te)
         g_map = {g: i for i, g in enumerate(genes)}

@@ -1,6 +1,6 @@
 """Read the staged findings ledgers without editing them (U-005, U-006).
 
-The seven ledgers under ``workstreams/lung-on-chipsim/findings-staging/`` arrive byte-identical
+The seven ledgers under ``airdlc/context/lung-on-chipsim/findings-staging/`` arrive byte-identical
 from ``origin/lung-on-chipsim-staging``. Each carries its own ratification status in its front
 matter (``status:``, ``exploratory:``). This module parses that status and, for the roster
 re-audit, the per-row evidence bar the ledger assigns; it never rewrites a ledger.
@@ -21,7 +21,7 @@ import yaml
 Ratification = Literal["ratified", "partly_ratified", "unratified"]
 
 #: Repository-relative directory of the staged ledgers.
-LEDGER_DIR = Path("workstreams/lung-on-chipsim/findings-staging")
+LEDGER_DIR = Path("airdlc/context/lung-on-chipsim/findings-staging")
 
 #: The roster re-audit ledger the evidence-bar table is read from.
 REAUDIT_LEDGER = LEDGER_DIR / "2026-11-02-roster-26-reaudit.md"

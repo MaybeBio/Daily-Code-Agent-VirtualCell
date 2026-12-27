@@ -1,0 +1,202 @@
+# Chapter 19: Single-Cell Transcriptomic Foundation Models
+
+Public single-cell repositories now span hundreds of millions of transcriptomes across organs, developmental stages, and patient cohorts, with [CZ CELLxGENE Discover](https://cellxgene.cziscience.com/) hosting 169.3 million profiles (93.6 million unique cells) and scBaseCount surpassing 502 million cells across 27 organisms ([Ma et al. 2026](https://doi.org/10.1093/bib/bbag562)). Measuring 20,000 to 30,000 genes per cell pushes aggregated atlases into trillions of sparse entries, straining the single-study clustering and batch integration pipelines of Chapter 18 across hundreds of laboratories and sequencing chemistries ([Lähnemann et al. 2020](https://doi.org/10.1186/s13059-020-1926-6)). Single-cell transcriptomic foundation models apply self-supervised pretraining on unlabeled human expression corpora to learn reusable gene and cell representations for zero-shot probing, parameter-efficient fine-tuning, and *in silico* token edits. Comparing fixed-vocabulary Performer encoders, corpus-median rank transformers, binned generative models, read-depth-conditioned asymmetric autoencoders, and linear-complexity or biological-module backbones shows how tokenization, computational complexity, corpus saturation, and measurement noise decide when pretrained representations actually surpass classical baselines.
+
+---
+
+## The Biological Challenge of Unordered Sparse Transcriptomes
+
+Even after removing ambient RNA, doublets, library-size scaling, and batch offsets across nuisance layers L0 through L4 (Chapter 18), integrating scRNA-seq corpora such as the [Human Cell Atlas](https://data.humancellatlas.org/) and CELLxGENE leaves four structural bottlenecks ([Lähnemann et al. 2020](https://doi.org/10.1186/s13059-020-1926-6)). First, cell-type nomenclature diverges across laboratories, labeling identical pancreatic beta cells variously as beta cells, islet endocrine cells, or *INS*-positive cells. Second, technical batch shifts across droplet devices, plate protocols, dissociation kinetics, and donors distort absolute unique molecular identifier (UMI) scales so cells frequently separate by sequencing chemistry ahead of lineage. Third, single-study supervised classifiers degrade on diseased biopsies, altered capture depths, or unseen cohorts. Fourth, shallow capture causes low-abundance transcription factors governing cell-fate transitions to fall frequently to zero counts through technical dropout.
+
+Unlike sentences or genomic loci that possess an intrinsic left-to-right coordinate order, a dissociated single-cell transcriptome enters as an unordered, overdispersed count vector in which 85–95% of entries equal zero and absolute magnitudes vary with library depth. Every transcriptomic foundation model therefore starts by choosing how to tokenize an unordered sparse vector into inputs that capture biological co-regulation without memorizing study depth or batch artifacts.
+
+---
+
+## Self-Supervised Pretraining and Tokenizer Design
+
+A **foundation model** is a neural architecture pretrained once on broad unlabeled data so its representations transfer across downstream tasks with limited supervision. Transcriptomes share recurring statistical structure—co-regulated modules, context-dependent markers (*CD4* in helper T cells versus myeloid macrophages), and conserved metabolic or cell-cycle programs—yet lack native sequence order, making tokenizer design decisive.
+
+### Masked Gene Prediction and Expression Grammar
+
+Most transcriptomic foundation models adapt masked language modeling into **masked gene prediction**, hiding a random subset of gene tokens (commonly 15%) inside each cell and training the encoder to reconstruct them from the remaining visible transcripts. Minimizing masked error across millions of cells encodes marker combinations, metabolic baselines, and co-regulated modules without human labels. Two masking schemes predominate. Value-masking models (scBERT, scGPT) keep gene identity visible while hiding discretized abundance, predicting expression magnitude from surrounding transcripts. Rank-masking models (Geneformer) hide which gene occupies a masked slot inside a cell's sorted expression list, predicting gene identity from relative rank context. Because both objectives evaluate observational snapshots, accurate reconstruction confirms statistical co-expression rather than causal regulatory direction, which still requires interventional assays.
+
+<iframe src="../assets/animations/masked-gene-prediction.html" title="Animation: a model guesses a hidden gene from the other genes in the same cell and gradually learns which genes are expressed together" loading="lazy" style="display:block;width:100%;height:548px;margin:1.5em 0 1em;border:0">
+
+![One cell with a hidden gene and the model's guess, next to a gene-by-gene weight matrix with three blocks: T cell, B cell and monocyte genes](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/masked-gene-prediction.png)
+
+</iframe>
+
+Masked gene prediction with nine genes. The model shown is a small linear model trained on simulated cells, not one of the published models, but the exercise is the same: hide a value, guess it from the other genes, correct the weights. The same hidden gene, *CD3D*, gets a high guess in one cell and a low guess in another because the surrounding genes differ. scBERT is trained to recover hidden expression values in this way, whereas Geneformer predicts which gene belongs at a hidden rank.
+
+### Modular Tokenizer Decomposition and scBERT
+
+Separating tokenization from backbone size and training data clarifies what drives accuracy. The **HEIMDALL tokenizer taxonomy** ([Haber et al. 2026](https://doi.org/10.1101/2025.11.09.687403), preprint) decomposes every tokenizer into gene identity (`F_G`), expression encoding (`F_E`), and cell sequence construction (`F_C`). Under one matched backbone, five published tokenizers scored MCC 0.36–0.40 on cross-tissue scTab transfer (at or below a 0.40 linear baseline, with pretraining adding ≤0.03), whereas under distribution shift on a 35-gene ovarian spatial panel scBERT-style tokenization reached MCC 0.55 versus 0.46 for UCE-style tokenization and 0.40 for linear models, and 0.39 versus 0.17 on reverse perturbation (**Figure 19-1b**).
+
+Retaining >16,000 genes without highly variable gene (HVG) filtering, **scBERT** used 6-layer, 10-head **Performer linear attention** scaling as `O(N)` (~7M parameters; [Yang et al. 2022](https://doi.org/10.1038/s42256-022-00534-z)). Each fixed gene slot sums a 200-d `gene2vec` vector (`F_G`) with a 7-bin expression embedding (`F_E`), pretrained via non-zero masked reconstruction on 1,126,580 human PanglaoDB cells (1.13M across 209 datasets, 74 tissues). On Zheng68K PBMCs, scBERT reported macro-F1 0.691, accuracy 0.759, and CD8+ F1 0.788 (*P* = 9.025 × 10⁻⁵), with 0.992 pancreas accuracy and 0.329 novel-type liver accuracy. Controlled ablations exposed clear limits of this fixed-length full-transcriptome design ([Boiarsky et al. 2023](https://doi.org/10.1101/2023.10.19.563100), preprint): L1 logistic regression reached 0.811 accuracy (F1 0.707) versus 0.766 (F1 0.675) for reproduced scBERT; skipping pretraining yielded 0.758 (*P* = 0.34), whereas removing `gene2vec` dropped accuracy to 0.701 (*P* = 3.67 × 10⁻³), and 95% of PanglaoDB values fell in `[0, 1)`, giving a majority-bin heuristic 78–84% masked accuracy.
+
+---
+
+## Corpus-Median Rank Encoding and Quantized Scaling in Geneformer
+
+Discrete value binning still leaves cells sensitive to library-size and chemistry scale shifts. Geneformer replaced binned expression magnitudes with a ranked gene list normalized against corpus-wide abundance medians, evolving from the compact v1 encoder to the scaled, quantized v2 checkpoint.
+
+### Rank-Value Encoding and Dropout Sensitivity
+
+Geneformer introduced **rank-value encoding**, dividing each detected gene's normalized count by its non-zero median across the pretraining corpus and sorting expressed genes from highest to lowest ratio ([Theodoris et al. 2023](https://doi.org/10.1038/s41586-023-06139-9)). Abundant housekeeping genes such as ribosomal subunits and *ACTB* carry large corpus medians and move down the list, whereas lineage-defining transcription factors such as *FOXP3* in regulatory T cells carry tiny corpus medians and jump near rank 1. Uniform multiplicative rescaling of sequencing depth leaves rank order invariant, dampening multiplicative batch shifts across droplet libraries. Low sequencing depth, however, is not purely monotonic: stochastic transcript dropout removes low-copy transcription factors from the detected set and shifts remaining gene ranks upward, while rank compression discards quantitative fold changes whenever two cells share identical order.
+
+<iframe src="../assets/animations/geneformer-rank-encoding.html" title="Animation: the genes of one regulatory T cell are divided by their typical level in a reference corpus, sorted again, and passed to Geneformer as a ranked list" loading="lazy" style="display:block;width:100%;height:522px;margin:1.5em 0 1em;border:0">
+
+![Eight genes of one regulatory T cell sorted by expression relative to the corpus median, with FOXP3 first, and the ranked list that enters the model](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/geneformer-rank-encoding.png)
+
+</iframe>
+
+How Geneformer turns one cell into its input. Each gene is first divided by its median level in the pretraining corpus, counting only cells where it was detected, and the genes are then ranked by the result. This is why a transcription factor such as *FOXP3* can outrank a housekeeping gene with far more RNA. The expression values are simplified example counts. This input belongs to Geneformer: scBERT does not rank genes and instead gives each gene an embedding of its binned expression value.
+
+<iframe src="../assets/interactive/ch19-rank-token-pipeline.html" title="Interactive corpus-median rank encoding and self-attention pipeline" loading="lazy" style="display:block;width:100%;height:827px;margin:1.5em 0 1em;border:0">
+
+![Interactive single-cell foundation model pipeline showing corpus-median rank normalization, ordered gene tokens, self-attention heatmap, and pooled cell embedding](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch19-rank-token-pipeline.png)
+
+</iframe>
+
+Contrasting corpus-median normalization against raw count ranking shows how abundant housekeeping transcripts (*ACTB*, *B2M*) lead raw rankings, whereas corpus-median division elevates *FOXP3* to rank 1 and reshapes both self-attention weights and the pooled cell embedding.
+
+### Geneformer v1 and *In Silico* Token Deletion
+
+**Geneformer v1** stacked 6 bidirectional layers (4 heads, 256-d, 10M parameters, 25,424-gene vocabulary, 2,048-token context) pretrained by 15% masked rank prediction on Genecorpus-30M: 29.9M raw human profiles filtered to 27.4M non-malignant, non-immortalized cells across 561 datasets ([Theodoris et al. 2023](https://doi.org/10.1038/s41586-023-06139-9)). Without a `<CLS>` token, v1 computed each **cell embedding** by mean pooling token states. Fine-tuning reached AUC 0.91 ± 0.02 for transcription-factor gene dosage sensitivity (versus 0.75 SVM and 0.41 non-pretrained), 0.93 and 0.88 on bivalent chromatin, and 0.81 ± 0.06 on *NOTCH1* centrality. Using *in silico* token deletion—dropping one gene token and measuring cosine shift toward a healthy state—Geneformer v1 nominated *PLN*, *GSN*, *GATA4*, *NKX2-5*, and *MEF2C* in dilated cardiomyopathy; CRISPR knockout improved contraction in *TTN*-mutant engineered heart tissue, and *TEAD4* knockout reduced contractile stress (*P* < 0.05). Single-cell token deletion probes correlational embedding shifts learned from observational atlases rather than unpaired population interventions (Chapter 21) or audited perturbation benchmarks (Chapter 22).
+
+<iframe src="../assets/animations/in-silico-gene-deletion.html" title="Animation: genes are deleted one at a time from the ranked list of a diseased heart muscle cell, and the shift of the cell embedding is recorded for each deletion" loading="lazy" style="display:block;width:100%;height:528px;margin:1.5em 0 1em;border:0">
+
+![The ranked genes of one cardiomyocyte from a heart with dilated cardiomyopathy and the shift of its embedding after each deletion. Deleting PLN or GSN points toward cells from non-failing hearts](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/in-silico-gene-deletion.png)
+
+</iframe>
+
+An *in silico* deletion screen on one cardiomyocyte. Removing a gene changes the ranked list, and the model places the changed cell somewhere else in embedding space. Genes whose deletion moves the cell toward non-failing hearts become candidates. Positions and shifts are simulated. *PLN* and *GSN* are two candidates predicted for dilated cardiomyopathy ([Theodoris et al. 2023](https://doi.org/10.1038/s41586-023-06139-9)). Subsequent knockout of these targets in engineered heart tissue carrying a *TTN* mutation improved contractile force.
+
+<iframe src="../assets/interactive/ch19-perturbation-explorer.html" title="Interactive in silico gene token deletion and inhibition explorer" loading="lazy" style="display:block;width:100%;height:684px;margin:1.5em 0 1em;border:0">
+
+![Interactive explorer showing Geneformer token deletion and rank demotion effects on ranked gene lists, predicted regulon shifts, and embedding vectors](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch19-perturbation-explorer.png)
+
+</iframe>
+
+Across *FOXP3*, *TP53*, *MYC*, *GATA1*, and *PAX5*, token deletion models discrete knockout whereas lower-quartile rank demotion models partial inhibition. Both edits modify one cell's ranked sequence to prioritize candidate regulon hypotheses, distinct from distributional transport models (Chapter 21) and requiring baseline audits (Chapter 22) plus laboratory confirmation.
+
+### Scaled Capacity and Low-Precision Adaptation in Geneformer v2
+
+The scaled **Geneformer v2** release expanded corpus volume, context width, pooling tokens, and memory efficiency together ([Chen et al. 2026](https://doi.org/10.1038/s43588-026-00972-4); [Zhang et al. 2026](https://doi.org/10.1038/s41596-026-01364-8)). Pretraining grew over threefold to Genecorpus-104M (103.9M human profiles across 2,903 datasets, ~150B tokens, 20,271 coding genes, adding disease cohorts), context doubled from 2,048 to 4,096 tokens (covering 93% of cells), explicit `<CLS>` and `<EOS>` tokens joined mean pooling, and capacity scaled from 38M (8 layers) to 316M parameters (GF-316M, 18 layers, 1,152-d, 18 heads), letting zero-shot GF-316M surpass fine-tuned classical baselines on gene-level tasks (*P* = 0.049).
+
+For academic GPUs, Geneformer v2 paired **4-bit QLoRA** (NF4) fine-tuning with **8-bit quantization** at inference: QLoRA matched full-precision accuracy in 15% of runtime and 34% of memory, while 8-bit inference cut memory 47% and runtime 67% at *r* > 0.99 ([Chen et al. 2026](https://doi.org/10.1038/s43588-026-00972-4)). Fine-tuning sample needs span hundreds to millions of cells ([Baek et al. 2025](https://doi.org/10.1038/s12276-025-01547-5)), and no universal default hyperparameters exist—generic Hugging Face defaults emit warnings—requiring per-task tuning (learning rates typically 10⁻⁵–10⁻⁶ versus pretraining 10⁻³–10⁻⁴) on donor-disjoint splits ([Zhang et al. 2026](https://doi.org/10.1038/s41596-026-01364-8)).
+
+---
+
+## Generative Binning and Continuous Read-Depth Conditioning
+
+Rank ordering dampens platform scale shifts at the cost of collapsing quantitative fold changes whenever order stays unchanged. Both scGPT and scFoundation retain expression magnitudes directly—through per-cell quantile binning with generative prompting in scGPT, and continuous auto-discretization with explicit read-depth tokens in scFoundation.
+
+### Equal-Mass Binning and Generative Prompting in scGPT
+
+Pretrained on 33.0M non-disease human CELLxGENE cells (51 organs, 441 studies), **scGPT** pairs a 12-layer, 512-d, 8-head transformer (~51M parameters) with **FlashAttention**, tiling exact attention in GPU SRAM without materializing `N × N` matrices ([Cui et al. 2024](https://doi.org/10.1038/s41592-024-02201-0)). Each cell samples ≤1,200 non-zero genes, maps counts into per-cell **equal-mass binning** quantiles, sums gene, bin, and condition embeddings, and prepends `<cls>`. Pretraining masks 25%, 50%, or 75% of tokens under two generative objectives: gene-prompt prediction (`GEP`) from visible genes and cell-prompt prediction (`GEPC`) from the cell embedding.
+
+Fine-tuned evaluations reported PBMC 10k integration AvgBIO 0.821, Multiple Sclerosis accuracy ~0.85, and Norman reverse perturbation 91.4% top-1 (65.7% exact top-8; [Cui et al. 2024](https://doi.org/10.1038/s41592-024-02201-0)). Elastic Cell Similarity (`ECS`) is an optional fine-tuning contrastive objective, whereas **perturb-GEP** trains with explicit Perturb-seq condition tokens—distinct from naive zeroing or Geneformer deletion. Zero-shot scGPT leaves batch effects uncorrected and degrades on rare types (<50 cells), bridging directly to Chapters 21 and 22.
+
+### Asymmetric Autoencoding and Read-Depth Awareness in scFoundation
+
+Avoiding rank truncation and binning loss, `xTrimoGene` ([Gong et al. 2023](https://doi.org/10.52202/075280-3039)) paired learnable **auto-discretization** (100 soft basis bins) with an asymmetric encoder–decoder across all 19,264 genes: full attention encodes only the ~10% unmasked non-zero genes, while a Performer decoder merges zero and masked tokens. On ~5M human GEO cells, `xTrimoGene` used 10% of vanilla transformer FLOPs, ran 3× faster than Performer, and kept masked Pearson >0.8 at 96% sparsity. Scaling to 100M parameters on >50.0M healthy, diseased, and cancer cells yielded the unimodal **scFoundation** model ([Hao et al. 2024](https://doi.org/10.1038/s41592-024-02305-7)). Its **Read-Depth-Aware (`RDA`) pretraining** appends source (`S`) and target (`T`) total-count tokens to hierarchically downsampled profiles so `T > S` at inference halves MAE/MRE on 1–20% downsampled cells, raising DeepCDR correlation from 0.07 to 0.73 (PHA-793887) and 0.49 to 0.64 (zobotentan) and SCAD AUC by >0.2, while trailing SAVER at `T = S` without batch removal.
+
+> **[Optional: The Math]**
+>
+> *Scaled dot-product self-attention over gene tokens*
+>
+> For `X` (`N × d`), learned projections `Q = X × W_Q`, `K = X × W_K`, and `V = X × W_V` yield `Attention(Q, K, V) = softmax((Q × Kᵀ) / √d_k) × V`. Gene *i* assigns weight `α_ij = exp((Q_i · K_j) / √d_k) / Σ_m exp((Q_i · K_m) / √d_k)` to gene *j*, producing `Output_i = Σ_j α_ij × V_j`, while `√d_k` prevents softmax saturation.
+>
+> *Complexity trade-offs and attention limits*
+>
+> Exact attention scales as `O(N²)`—tiled in SRAM by FlashAttention for `N = 1,200–4,096` (scGPT, Geneformer)—whereas Performer uses positive random features `φ(·)` so `(φ(Q) × (φ(K)ᵀ × V))` runs in `O(N)` over 16,000–19,264 genes (scBERT, scFoundation). High attention `α_ij` does not prove statistical co-expression beyond raw abundance or causal regulation: across 559,720 gene pairs, adding transformer attention edges to gene-level expression variance yielded `ΔAUROC = −0.0004` ([Kendiukhov 2026](https://doi.org/10.1186/s12864-026-12965-8)).
+
+---
+
+## Sub-Quadratic Backbones and Alternative Token Units
+
+As corpora exceed 100 million profiles, quadratic `O(N²)` attention caps gene context unless approximated, and treating every gene as an isolated word ignores pathway modules and tissue populations. Alternative designs either adopt linear-complexity sequence backbones or replace single-gene tokens with biological modules, whole cells, or metric-learning encoders.
+
+### Linear Retention and Full-Transcriptome Scaling in CellFM and scLong
+
+**CellFM** replaced softmax attention with 40 gated-retention ERetNet layers scaling as `O(L · d² / h)` (`d = 1,536`, 48 heads, 800M and 80M variants) on 102.3M human cells (24,079 genes, `L = 2,048`) with 20% masked MSE and `<CLS>` inner-product loss ([Zeng et al. 2025](https://doi.org/10.1038/s41467-025-59926-5)). Capacity split by regime: CellFM-80M drove zero-shot results (92.91% intra-dataset accuracy, +2.02% over scFoundation; 81.8% top-10 reverse perturbation), whereas CellFM-800M underperformed zero-shot yet beat scGPT (+12.8%) and Geneformer (+15.92%) inter-dataset after LoRA fine-tuning.
+
+Preserving low-abundance transcripts at 1B parameters, **scLong** combined a 42-layer Performer (top 4,096 genes), a 2-layer mini Performer (23,778 low-expression genes, LEGs), a 2-layer full Performer (27,874 genes), and a GO-graph GCN over `gene2vec` on 48.0M human cells ([Ding et al. 2026](https://doi.org/10.1038/s41467-026-69102-y)). It reached Norman Pearson 0.625 (one-unseen) and 0.170 MSE (two-unseen), GRN AUPR ratio 1.35 (1.11 without LEGs, 1.12 without GO), and 0.96 zero-shot pancreas batch ASW, at steep memory and latency cost.
+
+### State-Space, Module-Token, Cell-Token, and Metric-Learning Models
+
+Five designs rethink the sequence operator or token unit directly. **RegFormer** ([Hu et al. 2026](https://doi.org/10.1038/s41467-026-72198-x)) trains a ~50M Mamba selective state-space model (SSM) on 25M human cells (`L = 1,200` and `10,000`), ordering genes along a CisTarget GRN directed acyclic graph (13.4% transcription factors, 86.6% targets, >92% edges kept with feedback cycles pruned) under `MVP`, `GEPC`, and `TOPO` losses to beat random order and transformer controls on 1M blood cells. **BioMod** ([Meng et al. 2026](https://doi.org/10.64898/2026.10.12.758490), preprint) pools 12,895 genes into 660 overlapping pathway and co-expression module tokens (Hallmark, Reactome, Hotspot, hdWGCNA) inside a ~50M TSSA encoder on 73.0M scBaseCount cells, reaching 1,761 cells/s (~200× scLong) and Zheng68K accuracy 0.839 (macro-F1 0.752; module shuffling cuts mean F1 0.812 to 0.726).
+
+Inverting tokens to cells, **CellPLM** ([Wen et al. 2023](https://doi.org/10.1101/2023.10.03.560734), preprint) feeds >9M scRNA-seq and 2M CosMx spatial cells into a >80M Flowformer with 2D spatial coordinates and a Gaussian mixture prior, embedding 48,082 cells in 0.85 s (>100× faster than scGPT at 129.19 s and Geneformer at 428.24 s) with zero-shot ARI 0.867 (NMI 0.823) and MS F1 0.766, while trailing SpaGE on zero-shot spatial imputation (0.119 versus 0.227). Skipping transformers, **SCimilarity** ([Heimberg et al. 2024](https://doi.org/10.1038/s41586-024-08411-y)) trains a metric-learning MLP autoencoder (28,231 genes to a 128-d hypersphere) on 7.89M annotated human cells (23.38M cataloged) with 50M Cell Ontology triplets, reaching query `ρ = 0.77` (versus 0.59 scGPT, 0.54 scFoundation), kidney accuracy 86.5%, and flagging 43.8% of *in vitro* profiles as out-of-distribution (OOD) while excluding cancer and iPSCs. At 3B scale, **Tahoe-x1** ([Gandhi et al. 2025](https://doi.org/10.1101/2025.10.23.683759), preprint) trains fused Triton transformers (70M, 1.3B, 3B; MFU ~0.43) across 266M human profiles (67,000 Ensembl coding and non-coding genes plus a `<drug>` Morgan-fingerprint token at 3B), matching or exceeding linear baselines on DepMap essentiality while confounding 3B scale with `<drug>` and corpus additions.
+
+**Table 19-1** contrasts twelve versioned checkpoints across eleven transcriptomic foundation model families (separating Geneformer v1 and v2 explicitly as distinct versions).
+
+**Table 19-1. Tokenization designs, backbones, pretraining corpora, and empirical operating boundaries of single-cell transcriptomic foundation models.**
+
+| Model | Tokenization & Context (`F_G`, `F_E`, `F_C`) | Backbone & Parameters | Pretraining Corpus & Objective | Verified Strengths & Empirical Limits |
+|---|---|---|---|---|
+| scBERT | >16,000 fixed genes; 200-d `gene2vec` + 7 bins | 6L Performer `O(N)`; ~7M | 1.13M PanglaoDB; non-zero masked MSE | Zheng68K F1 0.691 / Acc 0.759; no-pretraining NS (*P* = 0.34); 95% in `[0, 1)` ([Yang et al. 2022](https://doi.org/10.1038/s42256-022-00534-z)) |
+| Geneformer v1 | 25,424 vocab; corpus-median rank, `L = 2,048`, mean pool | 6L BERT (256-d); 10M | 29.9M raw / 27.4M QC human; 15% masked rank | Dosage AUC 0.91 ± 0.02; DCM *PLN*/*GSN* deletion; drops counts, weak batch mixing ([Theodoris et al. 2023](https://doi.org/10.1038/s41586-023-06139-9)) |
+| Geneformer v2 | 20,271 coding; corpus-median rank, `L = 4,096`, `<CLS>`/`<EOS>` | 8L–18L; 38M–316M (4-bit QLoRA / 8-bit) | Genecorpus-104M (103.9M, ~150B tokens); masked rank | Zero-shot 316M > fine-tuned baselines (*P* = 0.049); QLoRA 15% time / 34% RAM; no defaults ([Chen et al. 2026](https://doi.org/10.1038/s43588-026-00972-4)) |
+| scGPT | ≤1,200 non-zero genes; equal-mass bins + `<cls>` | 12L FlashAttention (512-d); ~51M | 33.0M non-disease human; generative `GEP`/`GEPC` | PBMC AvgBIO 0.821; MS Acc 0.859; weak zero-shot batching and <50-cell types ([Cui et al. 2024](https://doi.org/10.1038/s41592-024-02201-0)) |
+| scFoundation (`xTrimoGene`) | 19,264 genes; auto-discretization + `S`/`T` depth tokens | Asymmetric encoder + Performer; 100M | >50.0M human; unimodal `RDA` downsampling | Halves 1–20% depth MAE/MRE; DeepCDR 0.07 → 0.73; trails SAVER at `T = S` ([Hao et al. 2024](https://doi.org/10.1038/s41592-024-02305-7)) |
+| CellFM | 24,079 genes, `L = 2,048`; continuous + `<CLS>` | 40L ERetNet; 80M / 800M | 102.3M human; 20% masked MSE + CLS | 80M zero-shot Acc 92.91%; 800M fine-tuned +12.8% vs scGPT; 800M weak zero-shot ([Zeng et al. 2025](https://doi.org/10.1038/s41467-025-59926-5)) |
+| scLong | 27,874 genes (4,096 top + 23,778 LEGs) + GO-GCN | Hierarchical Performer; 1B | 48.0M human; 15% non-zero masked MSE | Norman 0/1 *r* = 0.625, GRN AUPR ratio 1.35; heavy latency and batch-256 OOM ([Ding et al. 2026](https://doi.org/10.1038/s41467-026-69102-y)) |
+| RegFormer | CisTarget GRN DAG order; `L = 1,200` / `10,000` | Mamba selective SSM; ~50M | 25M human; `MVP`, `GEPC`, `TOPO` | Beats random order and Transformer on 1M blood cells; prunes feedback cycles ([Hu et al. 2026](https://doi.org/10.1038/s41467-026-72198-x)) |
+| BioMod (preprint) | 660 pathway and co-expression modules (12,895 genes) | Linear TSSA encoder; ~50M | 73.0M scBaseCount; masked modules | 1,761 cells/s (~200× scLong); Zheng68K Acc 0.839 / F1 0.752; shuffle drops F1 ([Meng et al. 2026](https://doi.org/10.64898/2026.10.12.758490)) |
+| CellPLM (preprint) | Cell-as-token + 2D spatial coords + GMM prior | Linear Flowformer; >80M | >9M scRNA + 2M CosMx; masked cells | 48,082 cells in 0.85 s; ARI 0.867; zero-shot spatial 0.119 < SpaGE ([Wen et al. 2023](https://doi.org/10.1101/2023.10.03.560734)) |
+| SCimilarity | 28,231 genes directly to 128-d hypersphere | Metric-learning MLP AE | 7.89M annotated (23.38M cataloged); 50M triplets | Query `ρ = 0.77` vs scGPT 0.59; flags 43.8% OOD; excludes cancer and iPSCs ([Heimberg et al. 2024](https://doi.org/10.1038/s41586-024-08411-y)) |
+| Tahoe-x1 (preprint) | 67,000 coding + non-coding; quantile bins + `<drug>` (3B) | Fused Triton Transformer; 70M / 1.3B / 3B | 266M human profiles; masked expression | Matches/beats linear on DepMap; MFU ~0.43; 3B scale confounded with `<drug>` ([Gandhi et al. 2025](https://doi.org/10.1101/2025.10.23.683759)) |
+
+**Figure 19-1** contrasts these four tokenization and backbone routes (**Figure 19-1a**) alongside paired ablations separating tokenizer design from pretraining (**Figure 19-1b**).
+
+![Four single-cell transcriptomic tokenization pipelines paired with Rank-PMI regulatory AUROC and HEIMDALL matched-backbone tokenizer ablations](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch19_fig01_scfm_tokenization_scaling.png)
+
+**Figure 19-1. Tokenization paradigms, architectural backbones, and representation trade-offs in transcriptomic foundation models.** (a) Four algorithmic pipelines transforming one sparse cell-by-gene expression vector into neural representations: fixed-vocabulary binned masking (scBERT, scGPT), corpus-median rank ordering with 4-bit QLoRA scaling (Geneformer v1 and v2), read-depth-conditioned continuous asymmetric autoencoding separating zero and nonzero genes (scFoundation / xTrimoGene), and biological-module or linear-complexity state-space backbones (BioMod, RegFormer, CellFM). (b) Paired ablations separating tokenization from pretraining: simulated gene-regulatory network and ChIP-seq AUROC (left; [Xue et al. 2026](https://doi.org/10.64898/2026.12.16.774671), preprint) pairing open range capsules for rank-only GRN references (0.51–0.54 at 10k cells; 0.51–0.55 at 100k cells) and an open circle for ChIP-seq Rank-PMI (0.59) against a filled range capsule for value-aware transformers (0.58–0.60) and filled circles for PCA (0.67), Pearson correlation (0.69), VAE (0.66 and 0.71), and ChIP-seq scGPT/Geneformer/PCA (0.60, *P* ≥ 0.49), alongside matched-backbone Matthews correlation coefficients (right; [Haber et al. 2026](https://doi.org/10.1101/2025.11.09.687403), preprint) pairing UCE-tok (open circles) against scBERT-tok (filled circles), with linear baseline ticks (0.40) on cross-tissue transfer and 35-gene spatial panel shift and omitted on reverse perturbation (0.17 versus 0.39) where no linear baseline is reported.
+
+---
+
+## Scaling Saturation, Measurement Noise, and Sequence-Metaphor Limits
+
+Natural-language models gained steady capability from scaling data and parameters, motivating single-cell pretraining beyond 100 million profiles. Controlled audits from 2024 through 2026 expose three distinct empirical limits: early corpus saturation, objective-dependent compute scaling with non-LLM hyperparameters, and a measurement-noise ceiling paired with rank-sequence boundaries.
+
+### Corpus Saturation Versus Compute Scaling Recipes
+
+Controlled scaling sweeps tested subsets from 1% (~200,000 cells, <1 GB) to 100% (22M scTab cells, ~77 GB) via random, cell-type-reweighted, and geometric-sketching downsampling across PCA, scVI, self-supervised learning, Geneformer, and SCimilarity ([DenAdel et al. 2026](https://doi.org/10.1038/s41592-026-03120-y)). Downstream classification saturated at 1%–10% across all five families (**Figure 19-2a**), zero-shot batch integration plateaued at 1%–50%, and fine-tuned perturbation saturated at 1% (where no-change beat all models except on dinaciclib). Neither diversity reweighting nor perturbation spike-ins moved the plateau.
+
+Compute sweeps across `3 × 10¹⁵`–`10¹⁸` FLOPs exposed stark objective divergence ([Borra et al. 2026](https://doi.org/10.64898/2026.08.31.747783), preprint; **Figure 19-2b**). Ranked gene-identity cross-entropy obeyed power-law scaling growing from `k = 0.022` (`L = 128`) to `0.092` (`L = 2,048`, `R² = 0.985`), whereas binned expression MSE stalled (`k = −0.007`–`0.016`, `R² = 0.876`, ~15% non-convex surfaces). Text-LLM recipes also failed: optimal learning rates decayed steeper with parameters (`|α_N| = 0.26–0.57` versus ~0.14) and rose with depth (`α_D = +0.08`–`+0.33`), opposite to text transformers.
+
+### Measurement-Noise Capacity Ceiling and Rank-PMI Audit
+
+Fitting 2,328 models across 233 noise curves spanning scRNA-seq, microscopy, and proteomics established a universal **measurement-noise scaling law** (`R² = 0.967 ± 0.004`; [Gowri et al. 2026](https://doi.org/10.1038/s42256-026-01332-7); **Figure 19-2c**). It exposes a fundamental **robustness–capacity trade-off**: Geneformer is 2.5–12.8× less noise-sensitive (`η`) than PCA and reaches within 0.5 bits of its asymptotic ceiling below 1,000 UMIs per cell, yet count-based scVI preserves +0.4–1.4 bits higher asymptotic biological information capacity, with its `UMI90` exceeding typical single-cell depths for spatial (>1,000 UMIs), protein, and clonal tasks. Transcriptomic representation learning is therefore bounded tightly by per-cell molecular sampling noise rather than cell volume alone.
+
+![Pretraining corpus versus parameter scaling, objective-dependent compute scaling exponents, and universal measurement-noise capacity ceilings](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch19_fig02_transcriptome_corpus_noise_laws.png)
+
+**Figure 19-2. Corpus scaling, objective-dependent compute laws, and measurement-noise ceilings in single-cell transcriptomics.** (a) Pretraining corpus size versus verified parameter count across transcriptomic foundation models (scBERT ~7M through CellOS 12B MoE; circle area encodes gene context breadth, whereas CellOS 12B MoE is shown as a fixed-size diamond because context width is not reported in source; arrows connect Geneformer v1 to v2 and CellFM-80M to 800M), overlaid with the 1%–10% downstream saturation zone (~0.2M–2.2M cells on the 22M-cell scTab corpus; [DenAdel et al. 2026](https://doi.org/10.1038/s41592-026-03120-y)). (b) Compute-scaling exponent k across context lengths L = 128 to 2,048 (3 × 10¹⁵ to 10¹⁸ FLOPs), contrasting clean power-law scaling for ranked gene-identity cross-entropy (k = 0.022 to 0.092, R² = 0.985) against near-flat scaling for binned expression MSE (k = −0.007 to 0.016, R² = 0.876; [Borra et al. 2026](https://doi.org/10.64898/2026.08.31.747783), preprint). (c) Verified measurement-noise scaling summaries ([Gowri et al. 2026](https://doi.org/10.1038/s42256-026-01332-7)): five reported R² scaling-law fits spanning 0.900–0.995 (resolution 0.995, Caltech101 images 0.984 ± 0.004, kidney cortex 0.979 ± 0.005, universal collapse across 2,328 models 0.967 ± 0.004, and 120 neural networks 0.900) stacked above two summary range bars quantifying the robustness–capacity trade-off—the noise-robustness ratio η(PCA)/η(Geneformer) = 2.5–12.8× (Geneformer within 0.5 bits of its asymptote below 1,000 UMIs) and the asymptotic capacity gain ΔImax (scVI − Geneformer) = +0.4–1.4 bits (spatial UMI90 > 1,000 UMIs).
+
+Testing whether cells behave like ranked sentences revealed why rank-only pretraining misses regulatory logic ([Xue et al. 2026](https://doi.org/10.64898/2026.12.16.774671), preprint; **Figure 19-1b**). Across simulated 100,000-cell GRNs, scTab, Genecorpus-30M, and 4,770 CD4+ T-cell CRISPRi screens, marginal rank co-occurrence (**Rank-PMI**) correlated weakly with regulatory co-variation (Spearman `ρ = 0.11`). Rank-only transformers tracked Rank-PMI (hidden 0.31, attention 0.53) even after permuting counts across cells (0.32 and 0.48), remained flat on simulated GRN AUROC (0.51–0.54 versus value-aware 0.58–0.60, PCA 0.67, Pearson 0.69, and VAE 0.66–0.71), and matched scTab PCA (0.60) and Rank-PMI `K = 2,048` (0.59, *P* ≥ 0.49) on ChIP-seq.
+
+<iframe src="../assets/animations/rank-pmi-vs-regulation.html" title="Animation: permuting gene counts across cells collapses regulatory correlation while leaving rank co-occurrence intact" loading="lazy" style="display:block;width:100%;height:534px;margin:1.5em 0 1em;border:0">
+
+![A twelve-cell expression matrix of T and B cells beside a TBX21-IFNG scatter plot and Rank-PMI bar showing correlation dropping from 0.91 to −0.04 after permutation while Rank-PMI stays 0.69, paired with Xue et al. 2026 AUROC comparisons](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/rank-pmi-vs-regulation.png)
+
+</iframe>
+
+Shuffling gene counts across cells within the same cell type separates marginal co-occurrence from cell-by-cell regulatory co-variation. In the simulated twelve-cell matrix, permuting *IFNG* across T cells destroys its quantitative correlation with *TBX21* (*r* = 0.91 to −0.04), whereas the continued presence of both transcripts inside T-cell rank lists leaves Rank-PMI fixed at 0.69. Across controlled benchmarks, rank-only transformers align closely with Rank-PMI both before (0.53) and after (0.48) permutation while attaining 0.51–0.54 AUROC on simulated regulatory networks compared with 0.67 for PCA and 0.71 for a variational autoencoder ([Xue et al. 2026](https://doi.org/10.64898/2026.12.16.774671), preprint).
+
+### Within-Species Linear and Tabular Baselines
+
+Across donor-disjoint human atlases, classical and tabular models remain strong baselines. On the 22.2M-cell human CELLxGENE census (5,052 donors, 56 tissues, 164 cell types), supervised **scTab** led ontology-corrected macro-F1 at 0.830 (0.8295), ahead of XGBoost (0.813), MLP (0.797), linear logistic regression (0.785), CIForm (0.766), fine-tuned scGPT (0.749), CellTypist (0.730), and zero-shot scGPT (0.730), though cross-assay transfer dropped near 0.4 ([Fischer et al. 2024](https://doi.org/10.1038/s41467-024-51059-5)). Across five human cohorts (12,000–483,000 cells), frozen Geneformer (ASW 0.38–0.52) and scGPT (median 0.53) trailed 2,000 HVGs, Harmony, and scVI (median 0.54), with Geneformer holding higher batch variance than raw counts and 33M scGPT-human trailing tissue-matched 10.3M scGPT-blood ([Kedzierska et al. 2025](https://doi.org/10.1186/s13059-025-03574-x)). On smaller cohorts, L1 logistic regression beat scBERT on Zheng68K (0.811 versus 0.766) and scGPT on Tumor Myeloid (0.683 versus 0.627); on Pancreas, accuracy favored L1 logistic regression (0.973 versus 0.965) whereas F1 favored scGPT (0.748 versus 0.718); under Multiple Sclerosis disease shift, fine-tuned scGPT led both accuracy (0.859 versus 0.812) and F1 (0.720 versus 0.642; [Boiarsky et al. 2023](https://doi.org/10.1101/2023.10.19.563100), preprint).
+
+Responsible deployment therefore starts with donor-disjoint PCA, Harmony, scVI, L1 logistic regression, XGBoost, and scTab evaluated by quantitative silhouette and batch-mixing scores rather than UMAP visuals alone. Observational masked-prediction metrics never replace interventional evidence (Chapters 21 and 22). Canonical marker checks serve as necessary screens rather than guarantees of biological validity, cross-model agreement on candidate sub-states can reflect shared batch confounding until confirmed by orthogonal assays, and European genetic ancestry skew in public corpora requires multi-ancestry external validation before clinical translation.
+
+---
+
+## Worked Tokenization Comparison and Bridge to Biological Context
+
+Consider one regulatory T cell at 10,000 total UMIs (raw UMIs equal `CP10k`) across six transcripts: *ACTB* (240 UMIs, corpus median 200.0 `CP10k`), *B2M* (162, median 180.0), *CD3D* (36, median 12.0), *IL2RA* (18, median 4.0), *STAT5B* (10, median 5.0), and *FOXP3* (3, median 0.5). Raw ranking puts housekeeping genes first: `ACTB (240) > B2M (162) > CD3D (36) > IL2RA (18) > STAT5B (10) > FOXP3 (3)`. Corpus-median rank encoding (Geneformer) divides by each median to yield `6.00` (*FOXP3*), `4.50` (*IL2RA*), `3.00` (*CD3D*), `2.00` (*STAT5B*), `1.20` (*ACTB*), and `0.90` (*B2M*), inverting order to `FOXP3 > IL2RA > CD3D > STAT5B > ACTB > B2M`. Under 7-level per-cell equal-mass binning (bin 0 for undetected plus 6 non-zero quantile bins 1–6), ascending magnitude gives `FOXP3 = 1`, `STAT5B = 2`, `IL2RA = 3`, `CD3D = 4`, `B2M = 5`, and `ACTB = 6`, relying on `F_G` identity embeddings rather than rank inversion.
+
+Downsampling 50% to 5,000 UMIs under binomial capture (`p = 0.5`) breaks strict scale invariance: *FOXP3* faces a `(0.5)³ = 0.125` (12.5%) chance of complete dropout. If *FOXP3* drops to 0 while abundant genes sample near half—*ACTB* = 118 (`236 CP10k`), *B2M* = 83 (`166`), *CD3D* = 17 (`34`), *IL2RA* = 9 (`18`), *STAT5B* = 5 (`10`)—Geneformer drops *FOXP3* and shifts every remaining token up to `IL2RA (4.50) > CD3D (2.83) > STAT5B (2.00) > ACTB (1.18) > B2M (0.92)`, equal-mass binning drops *FOXP3* to bin 0, and scFoundation's `RDA` tags `S = 5,000` with `T = 10,000` so its decoder estimates *FOXP3* from co-expressed *IL2RA*, *CD3D*, and *STAT5B* within observational noise limits.
+
+Single-species dissociated mRNA still omits homologous proteins outside human vocabularies, *cis*-regulatory DNA sequence and open chromatin, 20–60 μm physical tissue neighborhoods, and paired protein or histology measurements. Chapter 20 examines how protein-anchored cross-species embeddings, biological priors, spatial graphs, and multimodal fusion cross those boundaries and where fusion delivers genuine synergy.

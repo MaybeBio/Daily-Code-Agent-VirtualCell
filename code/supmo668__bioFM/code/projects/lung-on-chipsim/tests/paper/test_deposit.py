@@ -297,7 +297,7 @@ def test_stage_writes_every_rendered_artifact_and_their_checksums(tmp_path: Path
     for p in staged:
         if p.name != deposit.SHA256SUMS:
             assert f"  {p.name}\n" in sums
-    approvals = REPO_ROOT / "workstreams" / "lung-on-chipsim" / "approvals.md"
+    approvals = REPO_ROOT / "airdlc" / "context" / "lung-on-chipsim" / "approvals.md"
     assert (out / "approvals.md").read_bytes() == approvals.read_bytes()
 
 

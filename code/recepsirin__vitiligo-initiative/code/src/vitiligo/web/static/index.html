@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vitiligo Initiative — Evidence Engine</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <div class="brand-text">
+          <h1>Vitiligo Initiative <span class="beta-badge">Beta</span></h1>
+          <p>Evidence Engine — open, verifiable evidence for stopping spread and driving repigmentation.</p>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-tab="evidence">Trial results</button>
+        <button class="tab" data-tab="search">Search</button>
+        <button class="tab" data-tab="candidates">Candidates</button>
+        <button class="tab" data-tab="curative">Translational Synergy (GNN)</button>
+        <button class="tab" data-tab="graph">Graph</button>
+        <button class="tab" data-tab="trials">Trials</button>
+        <button class="tab" data-tab="validations">Validations &amp; Safety</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="disclaimer-banner" role="note">
+      <strong>Reference tool, not medical advice.</strong>
+      Every number here is a figure a trial posted to a public registry, reproduced with its
+      denominator and a link to its record. Nothing on this page is generated or inferred.
+      Check any figure against its registry entry before relying on it.
+      <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
+    </div>
+
+    <!-- EVIDENCE -->
+    <section class="panel" id="panel-evidence">
+      <h2>What the trials reported</h2>
+      <p class="hint">
+        Registered JAK inhibitor trials in vitiligo that have posted results, at
+        <strong>week 24</strong> — the primary endpoint of all of them, and so the only week at
+        which they can be compared. Each drug is shown beside the comparator arm of its own trial.
+      </p>
+
+      <div class="row ev-controls">
+        <label class="ev-label">Area measured
+          <select id="ev-region">
+            <option value="Face" selected>Face (F-VASI)</option>
+            <option value="Whole body">Whole body (T-VASI)</option>
+          </select>
+        </label>
+        <label class="ev-label">Improvement reached
+          <select id="ev-endpoint">
+            <option value="75" selected>75% or more</option>
+            <option value="90">90% or more</option>
+            <option value="100">100% (complete)</option>
+            <option value="50">50% or more</option>
+            <option value="25">25% or more</option>
+          </select>
+        </label>
+        <label class="ev-check">
+          <input type="checkbox" id="ev-uncontrolled" />
+          include arms with no comparator
+        </label>
+      </div>
+
+      <div id="ev-summary" class="trial-stats"></div>
+      <div id="ev-results" class="results"></div>
+
+      <details class="ev-notes">
+        <summary>How to read this, and what is left out</summary>
+        <ul>
+          <li><strong>Facial and whole-body scores are different scales.</strong> F-VASI measures
+            the face, T-VASI the whole body, and the same drug reaches a far higher figure on the
+            face. They are never comparable with each other.</li>
+          <li><strong>A rate without its comparator is not an effect.</strong> Vehicle arms in these
+            trials reached 7–32% depending on the threshold, so the column that matters is the
+            difference. Arms whose trial had no comparator are hidden by default.</li>
+          <li><strong>Patients who left the trial are counted as not responding.</strong> Figures
+            counted only among those still attending run higher and are excluded.</li>
+          <li><strong>Where a trial reported both a blinded central reading and the site's own,
+            the central one is shown.</strong> It is consistently the lower of the two.</li>
+          <li><strong>Each figure says which patients it counted, and the trials differ.</strong>
+            Most report only the patients assessed at that visit, so people who stopped coming
+            are absent from both the numerator and the denominator. Two impute a missing result
+            as a failure. TRuE-V does the first at week 52 and the second at week 24, which is
+            why its two figures are labelled differently and should not be read as one
+            trajectory. Figures measured on different populations are not interchangeable.</li>
+          <li><strong>"Also" lines are other trials of the same drug and dose.</strong> Two
+            independent trials reaching the same figure is far stronger than one reaching it.
+            The headline row is the largest arm; the others are listed beside it.</li>
+          <li><strong>The one-year column is a range, not a single figure.</strong> TRuE-V
+            reports week 52 among the patients assessed then &mdash; 177 of the 222 it had at
+            week 24 &mdash; and says nothing about the other 45. Counting them all as failures
+            gives the low end, counting them all as successes the high end, and the answer is
+            somewhere between. The published 48% sits near the top of that range because it
+            quietly leaves them out. The range assumes nothing about them, and its width is the
+            price of the missing data.</li>
+          <li><strong>The one-year column has no comparator.</strong> After week 24 these trials put
+            every patient on the drug, so it shows one group improving over time, with the number
+            still being counted. It is not a controlled result.</li>
+          <li><strong>What is missing:</strong> adverse events, which belong in the label and the
+            registry record, not a summary table; durability after stopping; and any trial that has
+            not posted results. Dose comparisons within one trial were not powered as such.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- SEARCH -->
+    <section class="panel hidden" id="panel-search">
+      <h2>Hybrid &amp; semantic search over the corpus</h2>
+      <p class="hint">Combine biomedical Okapi BM25 lexical precision (drug codes, gene symbols, NCT/GEO IDs) with BGE dense semantic embeddings via IDF-adaptive Reciprocal Rank Fusion, or query either engine alone.</p>
+      <form id="form-search" class="row">
+        <input type="text" id="search-query" placeholder="e.g. PF-06651600, NCT04052425, or JAK inhibitors in segmental vitiligo" required />
+        <select id="search-mode" aria-label="Retrieval mode">
+          <option value="hybrid" selected>Hybrid (BM25 + Semantic RRF)</option>
+          <option value="dense">Semantic (Dense BGE)</option>
+          <option value="bm25">Lexical (BM25 Exact)</option>
+        </select>
+        <select id="search-topk">
+          <option value="5">5 results</option>
+          <option value="10" selected>10 results</option>
+          <option value="20">20 results</option>
+          <option value="50">50 results</option>
+        </select>
+        <button type="submit">Search</button>
+      </form>
+      <div id="search-results" class="results"></div>
+    </section>
+
+    <!-- CANDIDATES -->
+    <section class="panel hidden" id="panel-candidates">
+      <h2>Evidence-scored candidates</h2>
+      <p class="hint">Deterministic rankings from Open Targets priors, registered trials, knowledge graph, and semantic literature — same engine as <code>vitiligo report candidates</code>. No LLM; fully reproducible from the local corpus. Not treatment recommendations.</p>
+      <div class="row">
+        <select id="candidates-topn">
+          <option value="5">Top 5</option>
+          <option value="10" selected>Top 10</option>
+          <option value="15">Top 15</option>
+        </select>
+        <button type="button" id="btn-candidates-load">Load report</button>
+      </div>
+      <div id="candidates-meta" class="trial-stats"></div>
+      <div id="candidates-results" class="results"></div>
+    </section>
+
+    <!-- CURATIVE TRIAD (GNN DISCOVERY) -->
+    <section class="panel hidden" id="panel-curative">
+      <h2>Translational Synergy: Multimodal GNN Link Prediction &amp; Cross-Encoder Reranker</h2>
+      <p class="hint">
+        Multi-relational Graph Neural Network (<code>RGAT-4H + ComplEx</code> on 95k edges) and Stage-2 Wide-and-Deep cross-encoder screening drug candidates across three orthogonal translational pathways: <strong>T_RM Immune Disarmament</strong>, <strong>Follicular McSC Mobilization</strong>, and <strong>Exploratory PDE4B Barrier Suppression</strong> (<em>in vitro</em> cAMP-melanogenesis rescue + exploratory <code>GSE256271</code> biopsy signal). All predictions are <em>in silico</em> computational hypotheses for preclinical laboratory validation.
+      </p>
+      <div id="curative-stats" class="trial-stats"></div>
+      <div class="row curative-controls">
+        <label class="ev-label">View mode
+          <select id="curative-mode">
+            <option value="candidates" selected>Stage-2 Reranked Single Agents</option>
+            <option value="combinations">Orthogonal Synergistic Combinations</option>
+          </select>
+        </label>
+        <label class="ev-label">Filter by Pillar
+          <select id="curative-pillar">
+            <option value="all" selected>All Pillars</option>
+            <option value="trm">Pillar 1: T_RM Disarmament</option>
+            <option value="stem">Pillar 2: McSC Regeneration</option>
+            <option value="barrier">Pillar 3: PDE4B Barrier Suppression</option>
+          </select>
+        </label>
+        <label class="ev-label">Limit
+          <select id="curative-limit">
+            <option value="10">Top 10</option>
+            <option value="20" selected>Top 20</option>
+            <option value="50">Top 50</option>
+          </select>
+        </label>
+        <button type="button" id="btn-curative-refresh">Refresh</button>
+      </div>
+      <div id="curative-results" class="results"></div>
+
+      <div class="disclaimer-box" style="margin-top: 24px;">
+        <h3 style="font-size: 14px; margin-top: 0; margin-bottom: 8px;">Interactive GNN Link Predictor</h3>
+        <p class="hint" style="margin-bottom: 12px;">Query forward <code>(head, relation, ?)</code>, reverse <code>(?, relation, tail)</code>, or direct triple <code>(head, relation, tail)</code> links using the trained RGAT-4H + ComplEx model.</p>
+        <form id="form-gnn-predict" class="row">
+          <input type="text" id="gnn-predict-head" placeholder="Head entity (e.g. baricitinib, optional if tail provided)" style="flex: 2;" />
+          <select id="gnn-predict-relation" style="flex: 1;">
+            <option value="TREATS" selected>TREATS</option>
+            <option value="INHIBITS">INHIBITS</option>
+            <option value="ACTIVATES">ACTIVATES</option>
+            <option value="EXPRESSED_IN">EXPRESSED_IN</option>
+            <option value="ASSOCIATED_WITH">ASSOCIATED_WITH</option>
+            <option value="CO_EXPRESSED_WITH">CO_EXPRESSED_WITH</option>
+          </select>
+          <input type="text" id="gnn-predict-tail" placeholder="Tail entity (e.g. PDE4B, MITF, Vitiligo, optional if head provided)" style="flex: 2;" />
+          <select id="gnn-predict-kind" style="flex: 1;">
+            <option value="">Any Kind</option>
+            <option value="DISEASE">DISEASE</option>
+            <option value="TARGET">TARGET</option>
+            <option value="DRUG">DRUG</option>
+            <option value="CELL_TYPE">CELL_TYPE</option>
+          </select>
+          <button type="submit">Predict Link</button>
+        </form>
+        <div id="gnn-predict-results" class="results" style="margin-top: 12px;"></div>
+      </div>
+    </section>
+
+    <!-- GRAPH -->
+    <section class="panel hidden" id="panel-graph">
+      <h2>Knowledge graph</h2>
+      <p class="hint">Browse vitiligo-connected entities and relations seeded from Open Targets priors and clinical trials. Run <code>vitiligo graph seed</code> to populate.</p>
+      <div id="graph-stats" class="trial-stats"></div>
+      <form id="form-graph" class="row">
+        <input type="text" id="graph-query" placeholder="e.g. ruxolitinib, JAK1, vitiligo" required />
+        <button type="submit">Search entities</button>
+      </form>
+      <div id="graph-results" class="results"></div>
+      <div id="graph-neighbors" class="results"></div>
+    </section>
+
+    <!-- TRIALS -->
+    <section class="panel hidden" id="panel-trials">
+      <h2>Clinical trials</h2>
+      <p class="hint">Structured search over registered vitiligo trials. Sources: ClinicalTrials.gov, EU CTR (CTIS), and WHO ICTRP (XML import).</p>
+      <div id="trials-stats" class="trial-stats"></div>
+      <form id="form-trials" class="row trials-row">
+        <input type="text" id="trials-query" placeholder="title / summary / condition / intervention (optional)" />
+        <select id="trials-source">
+          <option value="">any source</option>
+          <option value="ctgov">ClinicalTrials.gov</option>
+          <option value="euctr">EU CTR (CTIS)</option>
+          <option value="ictrp">WHO ICTRP</option>
+        </select>
+        <select id="trials-status">
+          <option value="">any status</option>
+          <optgroup label="ClinicalTrials.gov">
+            <option value="RECRUITING">Recruiting</option>
+            <option value="ACTIVE_NOT_RECRUITING">Active, not recruiting</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="NOT_YET_RECRUITING">Not yet recruiting</option>
+            <option value="TERMINATED">Terminated</option>
+            <option value="WITHDRAWN">Withdrawn</option>
+            <option value="UNKNOWN">Unknown</option>
+          </optgroup>
+          <optgroup label="EU CTR (CTIS)">
+            <option value="AUTHORISED">Authorised</option>
+            <option value="ONGOING">Ongoing</option>
+            <option value="ENDED">Ended</option>
+            <option value="UNDER_EVALUATION">Under evaluation</option>
+          </optgroup>
+        </select>
+        <select id="trials-phase">
+          <option value="">any phase</option>
+          <option value="PHASE1">Phase 1</option>
+          <option value="PHASE2">Phase 2</option>
+          <option value="PHASE3">Phase 3</option>
+          <option value="PHASE4">Phase 4</option>
+          <option value="EARLY_PHASE1">Early Phase 1</option>
+          <option value="NA">N/A</option>
+        </select>
+        <input type="text" id="trials-country" placeholder="country (optional)" />
+        <select id="trials-has-results">
+          <option value="">any results</option>
+          <option value="true">has results</option>
+          <option value="false">no results yet</option>
+        </select>
+        <select id="trials-limit">
+          <option value="10">10</option>
+          <option value="25" selected>25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+        <button type="submit">Filter</button>
+      </form>
+      <div id="trials-results" class="results"></div>
+    </section>
+
+    <!-- VALIDATIONS & SAFETY -->
+    <section class="panel hidden" id="panel-validations">
+      <h2>Pre-registered validations, mechanisms &amp; safety audit</h2>
+      <p class="hint">
+        Live SHA-256 verification of all pre-registration seals, causal-ladder mechanisms,
+        multi-modality skin/blood/perturbation validations (including negative gates),
+        Outcome 1 activity-endpoint coverage, and Outcome 4 ClinicalTrials.gov safety tables.
+      </p>
+      <div id="validations-summary" class="trial-stats"></div>
+      <div id="validations-content" class="results"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Open by default • Apache-2.0 • <a href="https://github.com/recepsirin/vitiligo-initiative" target="_blank">GitHub</a></span>
+      <span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/recepsirin/vitiligo-initiative/issues" target="_blank" rel="noopener">Contact (GitHub)</a></span>
+    </div>
+      <div class="footer-sources">
+        Data: <a href="https://clinicaltrials.gov/" target="_blank" rel="noopener">ClinicalTrials.gov</a>,
+        <a href="https://euclinicaltrials.eu" target="_blank" rel="noopener">EU CTR</a>,
+        <a href="https://www.who.int/clinical-trials-registry-platform" target="_blank" rel="noopener">WHO ICTRP</a>,
+        <a href="https://www.isrctn.com" target="_blank" rel="noopener">ISRCTN</a> ·
+        <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a>,
+        <a href="https://www.ncbi.nlm.nih.gov/pmc/" target="_blank" rel="noopener">PMC</a>,
+        <a href="https://www.ncbi.nlm.nih.gov/geo/" target="_blank" rel="noopener">GEO</a> ·
+        <a href="https://platform.opentargets.org/" target="_blank" rel="noopener">Open Targets</a> (CC0 1.0) ·
+        <a href="https://www.ebi.ac.uk/chembl/" target="_blank" rel="noopener">ChEMBL</a>
+        (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>) ·
+        <a href="https://www.ebi.ac.uk/gwas/" target="_blank" rel="noopener">GWAS Catalog</a> ·
+        <a href="https://reporter.nih.gov/" target="_blank" rel="noopener">NIH RePORTER</a>.
+        Each source keeps its own terms — see <a href="https://github.com/recepsirin/vitiligo-initiative/blob/master/NOTICE" target="_blank" rel="noopener">NOTICE</a>.
+      </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

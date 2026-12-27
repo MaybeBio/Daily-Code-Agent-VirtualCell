@@ -229,7 +229,7 @@ def test_the_declared_roots_are_relative_and_untracked_by_name():
         assert not Path(rel).is_absolute(), f"{rel} is absolute; roots are project-relative"
         assert not str(rel).startswith(".."), f"{rel} escapes the project"
         assert str(rel).split("/")[0] == "data", (
-            f"{rel} is not under data/ — configs/, docs/ and workstreams/ are TRACKED, and a "
+            f"{rel} is not under data/ — configs/, docs/ and airdlc/ are TRACKED, and a "
             "tracked declared root would make the guard accept exactly what it exists to refuse"
         )
 
@@ -270,7 +270,7 @@ def test_the_temp_grant_is_withdrawn_when_tmpdir_is_a_TRACKED_SIBLING(monkeypatc
     """The measured bypass A1 closes (approvals row 67).
 
     The overlap check used to compare against the chipsim package's parent, so a temp root at a
-    tracked SIBLING of the project — `workstreams/`, `docs/` — was neither its ancestor nor its
+    tracked SIBLING of the project — `airdlc/`, `docs/` — was neither its ancestor nor its
     descendant and the grant stood. Proven at the time: `PYTEST_CURRENT_TEST` set plus `TMPDIR`
     pointed at a tracked sibling, and the guard ACCEPTED a write there. The tracked unit is the
     WORK TREE, which is what the check now uses.
@@ -278,7 +278,7 @@ def test_the_temp_grant_is_withdrawn_when_tmpdir_is_a_TRACKED_SIBLING(monkeypatc
     monkeypatch.setenv("PYTEST_CURRENT_TEST", "registry-test")
     work_tree = _work_tree_root(PROJECT_ROOT)
     assert work_tree is not None, "no work tree — this test cannot establish its precondition"
-    sibling = work_tree / "workstreams"
+    sibling = work_tree / "airdlc"
     assert sibling.is_dir(), f"{sibling} is not a directory — probe precondition failed"
     # The hole only exists if the sibling is genuinely NOT inside the project directory, which is
     # what made it invisible to the old project-anchored check. Asserted, because if the layout

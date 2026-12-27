@@ -1,0 +1,17 @@
+name: 분석 재현 / Reproduction result
+description: 기존 분석을 다시 실행한 결과나 재사용 사례 공유 / Share a rerun, discrepancy, or reuse
+body:
+  - type: input
+    id: dataset
+    attributes:
+      label: 데이터 ID / Dataset accession
+      placeholder: GSE125449
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 실행 방법과 결과 / Method and result
+      description: '실행 명령이나 공개 결과 링크를 넣어 주세요. 가능하면 저장소 커밋과 모델 버전도 적어 주세요. / Include commands or a public results link. Add the commit and model revision if known.'
+    validations:
+      required: true

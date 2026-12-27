@@ -1,19 +1,19 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/FuhaiLiAiLab/OmniCellTOSG
-- 快照日期: 2026-12-20
-- 快照 commit: [`a7f0eb01c0a1`](https://github.com/FuhaiLiAiLab/OmniCellTOSG/commit/a7f0eb01c0a1bc6a9fcc4c05b282b81215bcd5dd)
+- 快照日期: 2026-12-27
+- 快照 commit: [`2f4950d984f1`](https://github.com/FuhaiLiAiLab/OmniCellTOSG/commit/2f4950d984f182fbf44583f1690094a618e31cd3)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (59 个文件, 618.6 KB)
+## 保留 (64 个文件, 627.9 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 51 | 599.7 KB |
-| README | 1 | 14.0 KB |
-| 构建/配置 | 7 | 4.8 KB |
+| 源码 | 52 | 607.9 KB |
+| README | 2 | 14.7 KB |
+| 构建/配置 | 10 | 5.2 KB |
 
-按后缀: `.py` 49 (588.6 KB)、`.md` 1 (14.0 KB)、`.ipynb` 2 (11.1 KB)、`.yaml` 5 (4.2 KB)、`.txt` 1 (349 B)、`setup.py` 1 (213 B)
+按后缀: `.py` 50 (596.8 KB)、`.md` 2 (14.7 KB)、`.ipynb` 2 (11.1 KB)、`.yaml` 8 (4.7 KB)、`.txt` 1 (349 B)、`setup.py` 1 (213 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
@@ -33,7 +33,7 @@
 | [`Figures/OmniCell-logo.png`](https://github.com/FuhaiLiAiLab/OmniCellTOSG/raw/HEAD/Figures/OmniCell-logo.png) | 377.8 KB |
 | [`drug_database.json`](https://github.com/FuhaiLiAiLab/OmniCellTOSG/raw/HEAD/drug_database.json) | 22.4 KB |
 | [`.gitignore`](https://github.com/FuhaiLiAiLab/OmniCellTOSG/raw/HEAD/.gitignore) | 1.2 KB |
-| [`Process/label_mapping/.gitignore`](https://github.com/FuhaiLiAiLab/OmniCellTOSG/raw/HEAD/Process/label_mapping/.gitignore) | 53 B |
+| [`scripts/build_dataset/label_mapping/.gitignore`](https://github.com/FuhaiLiAiLab/OmniCellTOSG/raw/HEAD/scripts/build_dataset/label_mapping/.gitignore) | 53 B |
 
 > 省略规则:普通源码 >2 MB、文档/构建配置 >1 MB(README 与 .ipynb 不设限),或后缀不在白名单(图片/权重/数据表/二进制/通用 .txt/.log/.csv/.json/.xml 等)、以及子模块。需要全文时按上表链接直接取回,或用 git 克隆上游仓库。
 

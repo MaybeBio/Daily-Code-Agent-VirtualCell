@@ -18,7 +18,7 @@ fitting inside `±0.10` needs `corr(ρ_native, ρ_shuf) ≳ 0.96` — while shuf
 *designed* to destroy that correlation. Those are approximations. The simulation
 here is the measured answer, and it is allowed to disagree with them.
 
-**Assumptions live in `workstreams/chipsim-lbm-audit/ASSUMPTIONS.md`** and are
+**Assumptions live in `airdlc/context/chipsim-lbm-audit/ASSUMPTIONS.md`** and are
 referenced by id (A1…) at the site that depends on each. Every one of them can
 make this simulation optimistic; none is hidden in a default.
 """

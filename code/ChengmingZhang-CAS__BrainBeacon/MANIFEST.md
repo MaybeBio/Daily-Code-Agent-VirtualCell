@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/ChengmingZhang-CAS/BrainBeacon
-- 快照日期: 2026-12-20
-- 快照 commit: [`262d1b68df09`](https://github.com/ChengmingZhang-CAS/BrainBeacon/commit/262d1b68df09f6df1e8bec5971b09da3b1fe3cd3)
+- 快照日期: 2026-12-27
+- 快照 commit: [`de82fec568c5`](https://github.com/ChengmingZhang-CAS/BrainBeacon/commit/de82fec568c50a68b040cd6cf9c4807e9a35b187)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (126 个文件, 19.1 MB)
+## 保留 (129 个文件, 19.9 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 95 | 19.0 MB |
+| 源码 | 96 | 19.8 MB |
 | 构建/配置 | 14 | 58.4 KB |
-| 文档 | 14 | 17.7 KB |
+| 文档 | 16 | 26.4 KB |
 | README | 3 | 10.2 KB |
 
-按后缀: `.ipynb` 18 (17.7 MB)、`.py` 76 (1.2 MB)、`.yaml` 10 (51.1 KB)、`.md` 14 (24.8 KB)、`pyproject.toml` 1 (3.9 KB)、`.yml` 3 (3.4 KB)、`无后缀` 1 (1.0 KB)、`.bib` 1 (1.0 KB)、`.rst` 1 (1015 B)、`.css` 1 (165 B)
+按后缀: `.ipynb` 19 (18.6 MB)、`.py` 76 (1.2 MB)、`.yaml` 10 (51.1 KB)、`.md` 15 (30.4 KB)、`.rst` 2 (4.1 KB)、`pyproject.toml` 1 (3.9 KB)、`.yml` 3 (3.4 KB)、`无后缀` 1 (1.0 KB)、`.bib` 1 (1.0 KB)、`.css` 1 (165 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

@@ -51,6 +51,7 @@ A collection of large-scale pretrained models built specifically for biological 
 - [scPRINT-2](https://github.com/cantinilab/scPRINT-2): single-cell RNA-seq foundation model pretrained on over 350 million cells from 16 species for denoising, embedding, and label prediction
 - [Stack](https://github.com/ArcInstitute/stack): single-cell foundation model enabling in-context learning over cell-by-gene matrix chunks
 - [STATE](https://github.com/ArcInstitute/state): model of cellular perturbation response
+- [SToFM](https://github.com/PharMolix/SToFM): multi-scale spatial transcriptomics foundation model pretrained on about 88 million cells from roughly 2,000 slices across six technologies
 - [Tahoe-x1](https://github.com/tahoebio/tahoe-x1): single-cell foundation model up to 3B parameters pretrained on 266 million transcriptomes for perturbation prediction and cellular representation
 - [UCE](https://github.com/snap-stanford/UCE): universal cell embeddings across species without cell-type labels
 
@@ -67,6 +68,7 @@ A collection of large-scale pretrained models built specifically for biological 
 ## RNA models
 
 - [CodonFM](https://github.com/NVIDIA-BioNeMo/CodonFM): codon-level mRNA encoder family (80M to 5B parameters) pretrained on over 130 million protein-coding sequences from over 22,000 species
+- [EVA](https://github.com/GENTEL-lab/EVA): long-context generative RNA foundation model pretrained on 114 million full-length RNA sequences for RNA design
 - [Orthrus](https://github.com/bowang-lab/Orthrus): contrastive mature RNA model for functional property prediction
 - [RhoFold](https://github.com/ml4bio/RhoFold): language-model-based RNA 3D structure prediction
 - [RIBOSPAN](https://github.com/GAIR-NLP/RIBOSPAN-FM): 1.6B-parameter long-context RNA foundation model natively pretrained on full transcripts up to 10,240 nt

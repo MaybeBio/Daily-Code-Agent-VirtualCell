@@ -117,7 +117,8 @@ def follow_up(topic, text, following=False):
     return None
 
 
-ACTION = re.compile(r"画|绘|着色|上色|表达|多少|几个|最大|最小|最高|最低|平均|中位|极值|范围|总和|"
+ACTION = re.compile(r"画|绘|着色|上色|表达|多少|几个|最大|最小|最高|最低|平均|中位|极值|范围|总和|差异丰度|"
+                    r"用\s*[\w-]+\s*(?:来|再)?(?:做|算|跑|比较|看)|(?<![a-z])run(?![a-z])|"
                     r"(?<![a-z])(?:plot|draw|show|colou?r(?:ed)?|expression|expressed|how\s+many|max(?:imum)?|min(?:imum)?|"
                     r"(?:the\s+)?mean\s+(?:of|value|expression|counts?)|the\s+mean|median|average|extreme|range|sum|count|compare)(?![a-z])",
                     re.I)
@@ -280,6 +281,8 @@ def embedding_plot(key, name, turn):
     terms = ((r"\bpc\d*\b|主成分|principal", T("主成分（PC）：表达矩阵里方差最大的方向，PC1 解释的方差最多，依次递减。坐标轴上的百分比是该 PC 解释的方差占比。")),
              (r"umap", T("UMAP：把高维的近邻关系压到二维的可视化。距离近的点在原空间里也近，但两个群之间的距离和群的大小没有定量含义。")),
              (r"harmony", T("X_pca_harmony：Harmony 去批次后的主成分。和 X_pca 比，同一细胞类型里不同批次应混得更开。")),
+             (r"scanorama", T("X_scanorama：Scanorama 去批次后的主成分。")),
+             (r"scvi", T("X_scVI：scVI 从原始计数学到的潜空间，批次的影响已去掉。")),
              (r"轴|axis|axes|坐标", T("UMAP 的坐标轴没有单位和含义，只看相对位置；PCA 的坐标轴是主成分得分。")))
     steps = [T("说「按 sample 着色」看批次是否混在一起，「按细胞类型着色」看类型是否分开。"),
              T("说「cdx4 呢」把同一张图按基因表达着色。"),
@@ -301,7 +304,8 @@ def term_names(topic):
 # the tool card each topic comes from: the model asking to run it again about its own topic means a follow-up
 TOPIC_CARD = {"batch_plan": "batch_effect", "batch_result": "batch_effect", "distribution": "distribution",
               "doublets": "doublets", "annotation": "annotate_zmap", "embedding": "plot_embedding",
-              "harmony": "batch_correction"}
+              "harmony": "batch_correction", "differential": "differential_expression",
+              "abundance": "differential_abundance", "preprocess": "preprocess"}
 
 
 def answer_about(topic, about, term="", question=""):
@@ -330,23 +334,130 @@ def answer_about(topic, about, term="", question=""):
 
 
 def harmony(run, name, keys, turn):
-    """A Harmony result: its parameters, its words, and how to check it (the scIB evaluation on the new file)."""
+    """A batch-correction result (Harmony, Scanorama or scVI): its parameters, its words, and how to check it
+    (the scIB evaluation on the new file)."""
+    from zmap_harmony import METHODS, change_text, label_of, method_of, stronger, weaker
+
     h = run.get("harmony") or {}
-    corrected = run.get("harmony_key", "X_pca_harmony")
-    before = run.get("pca_key") or "X_pca"
-    params = ((T("批次列"), f"obs.{h.get('batch_key', '?')}", ""), ("theta", f"{h.get('theta', 2):g}", T("多样性惩罚")),
-              ("lambda", f"{h.get('lambda', 1):g}", T("岭惩罚")), ("sigma", f"{h.get('sigma', 0.1):g}", T("软聚类宽度")),
-              ("max_iter", str(h.get("max_iter", 10)), ""), ("harmonypy", str(h.get("harmonypy", "?")), ""),
-              (T("新增 obsm"), ", ".join(keys), ""))
-    terms = ((r"theta|θ|多样性", T("theta（多样性惩罚）：越大，Harmony 越强制每个聚类里各批次的比例接近整体比例；太大可能把真实的类型差异也抹平。默认 2。")),
-             (r"lambda|λ|岭", T("lambda（岭惩罚）：限制每个批次的校正幅度；越小校正越强。默认 1。")),
-             (r"sigma|σ|软聚类", T("sigma：软聚类的宽度，越大每个细胞同时属于更多聚类。默认 0.1。")),
-             (r"max[_\s-]?iter|迭代|iteration", T("max_iter：Harmony 交替“软聚类 → 按批次线性校正”的轮数，收敛后会提前停止。")),
-             (r"harmony", T("Harmony：在主成分空间里，把细胞软聚类后，对每个聚类按批次做线性校正，迭代到各批次在每个聚类里混合。"
-                            "它只改主成分（{0}），不改表达矩阵；差异表达仍应在原始计数上做，并把批次当协变量。", corrected)))
+    method, label = method_of(h), label_of(h)
+    corrected = run.get("harmony_key") or METHODS[method]["key"]
+    before = run.get("pca_key") or run.get("pca_source") or "X_pca"
+    shown = lambda v: f"{v:g}" if isinstance(v, float) else str(v)
+    version = {"harmony": "harmonypy", "scanorama": "scanorama", "scvi": "scvi-tools"}[method]
+    params = ((T("方法"), label, ""), (T("批次列"), f"obs.{h.get('batch_key', '?')}", "")) + tuple(
+        (key, shown(h.get(key, spec["default"])) if (method, key) != ("scvi", "max_epochs") or h.get(key) else T("自动"), "")
+        for key, spec in METHODS[method]["params"].items()) + (
+        (version, str(h.get({"harmony": "harmonypy"}.get(method, method)) or "?"), ""), (T("新增 obsm"), ", ".join(keys), ""))
+    terms = {
+        "harmony": ((r"theta|θ|多样性", T("theta（多样性惩罚）：越大，Harmony 越强制每个聚类里各批次的比例接近整体比例；太大可能把真实的类型差异也抹平。默认 2。")),
+                    (r"lambda|λ|岭", T("lambda（岭惩罚）：限制每个批次的校正幅度；越小校正越强。默认 1。")),
+                    (r"sigma|σ|软聚类", T("sigma：软聚类的宽度，越大每个细胞同时属于更多聚类。默认 0.1。")),
+                    (r"max[_\s-]?iter|迭代|iteration", T("max_iter：Harmony 交替“软聚类 → 按批次线性校正”的轮数，收敛后会提前停止。")),
+                    (r"harmony", T("Harmony：在主成分空间里，把细胞软聚类后，对每个聚类按批次做线性校正，迭代到各批次在每个聚类里混合。"
+                                   "它只改主成分（{0}），不改表达矩阵；差异表达仍应在原始计数上做，并把批次当协变量。", corrected))),
+        "scanorama": ((r"alpha|α|阈值", T("alpha：两批之间的相似度达到这个阈值才对齐；越小越容易对齐（校正越强）。默认 0.1。")),
+                      (r"knn|近邻", T("对齐近邻数 knn：在两批之间找“互为近邻”的细胞对时看几个近邻；越大越容易找到对应细胞。默认 20。")),
+                      (r"sigma|σ|平滑", T("sigma：把细胞对的校正向量平滑到周围细胞时的高斯宽度；越大校正越平滑。默认 15。")),
+                      (r"batch[_\s-]?size", T("batch_size：每次处理的细胞数，只影响内存和速度，不影响结果。")),
+                      (r"scanorama", T("Scanorama：在主成分空间里找不同批次之间互为近邻的细胞对（类似全景拼接），沿这些细胞对把批次逐个拼接对齐。"
+                                       "它只改主成分（{0}），不改表达矩阵。", corrected))),
+        "scvi": ((r"latent|潜|隐变量", T("n_latent：潜空间维度。scVI 把每个细胞的表达压缩成这么多维，批次作为单独的输入不进入潜空间。默认 30。")),
+                 (r"layers|层数", T("n_layers：编码器和解码器的隐藏层数。默认 2。")),
+                 (r"hidden|隐藏", T("n_hidden：每个隐藏层的节点数。默认 128。")),
+                 (r"epoch|训练轮", T("max_epochs：训练轮数；不写就用 scvi-tools 的默认（最多 400，细胞越多越少），并在验证损失不再下降时早停。")),
+                 (r"scvi", T("scVI：用原始计数训练一个变分自编码器（负二项分布），把批次当作解码器的协变量，潜空间（{0}）里就去掉了批次的影响。"
+                             "它不改表达矩阵；差异表达仍在原始计数上做。", corrected))),
+    }[method]
     steps = (T("说「评估批次效应」，用 scIB 比较 {0}（校正前）和 {1}（校正后）：批次指标应变好，生物信号保留不应明显下降。", before, corrected),
              T("在 UMAP 上按批次和按细胞类型分别着色：同一类型里批次应混在一起，不同类型仍应分开。"),
-             T("如果不同类型被混到一起，把 theta 调小（比如 1）再做一次；批次仍分得开，可以把 theta 调大或 lambda 调小。"))
-    reading = (T("Harmony 只校正了主成分和由它画的 UMAP；表达矩阵没变，差异表达和 marker 仍在原始数据上算。"),)
-    return Topic("harmony", T("Harmony 去批次（{0}）", name), params, terms, reading, steps, turn)
+             T("如果不同类型被混到一起，校正弱一点再做一次（{0}）；批次仍分得开，可以校正强一点（{1}），或换一种方法比较。",
+               change_text(weaker(h)[:1]), change_text(stronger(h)[:2])))
+    reading = (T("{0} 只校正了嵌入（{1}）和由它画的 UMAP；表达矩阵没变，差异表达和 marker 仍在原始数据上算。", label, corrected),)
+    return Topic("harmony", T("{0} 去批次（{1}）", label, name), params, terms, reading, steps, turn)
 
+
+
+def differential(plan, data, name, turn):
+    """A differential expression (pseudobulk) or abundance result: settings, words, how to read it."""
+    from zmap_differential import LABELS
+
+    method = plan["method"]
+    reference, test = plan["groups"]
+    reference = reference if reference is not None else T("其余细胞")
+    params = ((T("方法"), LABELS.get(method, method), ""), (T("条件列"), f"obs.{plan['condition_key']}", ""),
+              (T("比较"), T("{0} 相对 {1}（参照）", test, reference), ""))
+    if plan.get("sample_key") and method != "wilcoxon":
+        params += ((T("样本列"), f"obs.{plan['sample_key']}", T("每个样本是一个生物学重复")),)
+    if plan.get("kind") == "de":
+        params += (("FDR", f"{plan.get('fdr', 0.05):g}", ""), ("|log2FC|", f"{plan.get('log2fc', 0.5):g}", ""))
+    if plan.get("celltype_key"):
+        params += ((T("细胞类型列"), f"obs.{plan['celltype_key']}", ""),)
+    used = {"pydeseq2": ("min_cells",), "edger": ("min_cells",), "milo": ("k", "prop"), "sccoda": ("num_samples", "fdr")}
+    if plan.get("kind") == "de":
+        used = {"pydeseq2": ("min_cells", "top_n"), "edger": ("min_cells", "top_n"), "wilcoxon": ("top_n",)}
+    params += tuple((key, f"{plan[key]:g}" if isinstance(plan[key], float) else str(plan[key]), "")
+                    for key in used.get(method, ()) if key in plan)
+    terms = (
+        (r"pseudo\s*-?bulk|伪\s*bulk|伪批量", T("pseudobulk：把同一个样本、同一种细胞类型的细胞计数加起来当作一个“样本”，再用 bulk RNA-seq 的方法比较。"
+                                             "这样重复单位是样本而不是细胞，p 值不会因为细胞多而虚低。")),
+        (r"deseq", T("DESeq2（PyDESeq2）：负二项广义线性模型，按样本估计离散度并向趋势收缩，用 Wald 检验；log2FC 是 {0} 相对 {1}。", test, reference)),
+        (r"edger|ql|quasi", T("edgeR QL：负二项模型加准似然 F 检验（glmQLFit/glmQLFTest），对样本少时的离散度估计更保守；先用 filterByExpr 去掉低表达基因。")),
+        (r"wilcoxon|秩和", T("Wilcoxon：把每个细胞当独立样本的秩和检验，适合快速找 marker；比较条件时会因为同一样本的细胞相关而让 p 值过小，有重复时应优先用 pseudobulk。")),
+        (r"propeller", T("propeller：先算每个样本里各细胞类型的比例，做反正弦平方根变换，再用 limma 的经验贝叶斯 t 检验比较两组；FDR 用 BH 校正。")),
+        (r"milo|邻域|neighbou?rhood|nhood", T("Milo：在 kNN 图上取许多有重叠的细胞邻域，统计每个邻域里各样本的细胞数，用负二项模型检验丰度变化；"
+                                               "能发现细胞类型内部的局部变化。spatial FDR 是考虑邻域重叠后的 FDR。")),
+        (r"sccoda|inclusion|包含概率|参照类型|reference", T("scCODA：贝叶斯组成模型，把各类型的细胞数一起建模（总数固定，一个变多别的看起来就变少），"
+                                                           "需要一个参照类型当作不变的基准；inclusion probability 高、效应不为 0 才算“可信变化”。")),
+        (r"fdr|padj|校正", T("FDR（BH 校正后的 p 值）：在所有被检验的基因或细胞类型里控制假阳性的比例；这里以 0.05 为界（scCODA 用它自己的 FDR 设置）。")),
+        (r"log2\s*fc|fold|倍数", T("log2FC：{0} 相对 {1} 的对数倍数变化；1 表示约 2 倍，负数表示在 {0} 中更低。", test, reference)),
+    )
+    if method in ("pydeseq2", "edger"):
+        reading = (T("每种细胞类型单独比较；样本太少或细胞太少（每样本少于 min_cells）的类型会被跳过。"),
+                   T("差异基因多的类型不一定变化最大：细胞多、样本多的类型检验力更高。"))
+        steps = (T("在火山图里切换细胞类型，看上调和下调的基因。"),
+                 T("把感兴趣的基因画到 UMAP 上，确认表达确实集中在这种类型。"),
+                 T("换另一种方法（PyDESeq2 和 edgeR）再做一次，两者都显著的基因更可靠。"))
+    elif method == "wilcoxon":
+        reading = (T("每个细胞当作一个样本：细胞多时很小的差别也会显著，看 log2FC 和表达比例比只看 FDR 更可靠。"),
+                   T("比较处理条件时，同一样本的细胞彼此相关，p 值偏小；有生物学重复时用 pseudobulk 确认。"))
+        steps = (T("在图上方切换火山图、热图和点图，看差异基因是否在大多数细胞里都变化。"),
+                 T("把感兴趣的基因画到 UMAP 上看它在哪里表达。"))
+    else:
+        reading = (T("比例变化是相对的：一种类型变多，其他类型的比例就会被动变小。"),
+                   T("样本数少时检验力有限；没有显著结果不等于没有变化。"))
+        steps = (T("用另一种丰度方法交叉验证（propeller、Milo、scCODA）。"),
+                 T("对比例变化的类型做 pseudobulk 差异表达，看它们的状态是否也变了。"))
+    return Topic("differential" if method in ("pydeseq2", "edger", "wilcoxon") else "abundance", T("{0}：{1} 相对 {2}（{3}）", LABELS.get(method, method), test, reference, name),
+                 params, terms, reading, steps, turn)
+
+
+def preprocess(plan, data, summary, name, turn):
+    """A finished preprocessing run: its settings, its words, what to do next."""
+    from zmap_preprocess import SCALED_KEY, job_spec
+
+    spec = job_spec(plan)
+    params = ((T("原始计数"), summary["counts"], ""), ("target_sum", f"{spec['target_sum']:,.0f}", ""),
+              ("log1p", T("是") if spec["log1p"] else T("否"), T("自然对数")))
+    if summary.get("n_hvg") is not None:
+        params += ((T("高变基因"), f"{summary['n_hvg']:,}",
+                    T("沿用文件里的") if spec["hvg"]["mode"] == "reuse" else f"flavor {spec['hvg']['flavor']}"),)
+    if summary.get("scaled"):
+        limit = spec["scale"]["max_value"]
+        params += (("max_value", f"{limit:g}" if limit is not None else T("不截断"), ""),
+                   ("zero_center", str(spec["scale"]["zero_center"]), ""))
+    terms = (
+        (r"target_?sum|每百万|每万|cpm|normaliz|标准化|归一化",
+         T("normalize：每个细胞的计数除以它的总计数再乘 target_sum，消除测序深度的差别。ZMAP（zmap-tools）用 1e6（类似 CPM），scanpy 教程常用 1e4；"
+           "只影响 log 之后数值的大小，对细胞之间的相对关系影响很小。")),
+        (r"log\s*1p|对数", T("log1p：log(1+x)，自然对数。让高表达基因不至于主导距离和方差，0 仍是 0。")),
+        (r"hvg|高变基因|highly\s+variable|flavor|seurat|cell_ranger|dispersion|离散",
+         T("高变基因：在细胞之间变化最大的基因（按平均表达分箱后的标准化离散度或方差排序），PCA、聚类和去批次通常只用它们。"
+           "seurat / cell_ranger 在 log 值上算，seurat_v3 在原始计数上算；按批次选可以避免只挑出批次差异的基因。")),
+        (r"scale|缩放|z-?score|max_?value|截断|zero_?center",
+         T("scale：每个基因减去均值、除以标准差，让每个基因在 PCA 里权重相同；截断在 ±max_value 防止少数极端值主导。"
+           "这里只对高变基因做，存在 obsm['{0}']，因为全部基因 scale 后是很大的稠密矩阵。", SCALED_KEY)),
+    )
+    reading = (T("X 现在是 log 后的表达值，可以直接用来画基因、找 marker；原始计数还在，pseudobulk 差异表达仍从计数开始。"),)
+    steps = (T("在新文件上「重新算 PCA 和 UMAP」，或「去除批次效应」。"),
+             T("确认没问题后说「保存」，之后的分析都可以用这份文件。"))
+    return Topic("preprocess", T("预处理（{0}）", name), params, terms, reading, steps, turn)

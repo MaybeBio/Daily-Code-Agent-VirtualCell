@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Biological Foundation Models — Researcher Index</title>
+__FAIR_HEAD__
+<style>
+__READER_STYLE__
+</style>
+<noscript><style>.interactive { display:none }</style></noscript>
+</head>
+<body>
+<a class="skip interactive" href="#q">Skip to search</a>
+<div class="wrap">
+<nav class="pathnav" aria-label="AI for Science collection">
+  <a href="https://michalie.github.io/">← AI for Science</a>
+  <a href="https://michalie.github.io/research-tool-navigator/">Tool Navigator</a>
+  <a href="https://michalie.github.io/life-science-benchmarks/">Benchmarks</a>
+  <a href="https://michalie.github.io/agent-risk-atlas/">Risk Atlas</a>
+</nav>
+<header class="top">
+  <div class="htext">
+    <div class="edition"><span id="local" hidden>Local preview</span><span>Catalogue v__VERSION__ &nbsp;·&nbsp; __TOTAL__ records</span><span>Updated __MODIFIED__</span></div>
+    <h1>Biological Foundation Models</h1>
+    <p class="subtitle">Explore <strong>__MODELS__ model entries</strong>, <strong>__PLATFORMS__ platforms</strong> and <strong>__BENCHMARKS__ benchmarks and datasets</strong>.</p>
+  </div>
+  <a class="dedi" href="https://www.elixir-czech.cz/" target="_blank" rel="noopener noreferrer">
+    <span class="elixir-logo" aria-hidden="true">__ELIXIRSVG__</span>
+    <span class="dedi-cap">Dedicated to <b>ELIXIR-CZ</b><span>Czech national node of ELIXIR</span></span>
+  </a>
+</header>
+<main>
+<noscript><p class="warning">The interactive table needs JavaScript. <a href="biological_foundation_models_wiki.md">Read the full text catalogue</a> or <a href="models_final.json">open all __TOTAL__ records in JSON</a>. <a href="UNDER_REVIEW.md">Review register</a>.</p></noscript>
+<div class="guides">
+  <details class="qc interactive">
+    <summary>Browse by task</summary>
+    <p>Choose a task to see its examples together. The catalogue keeps your search and filters. The examples illustrate the catalogue without ranking the entries.</p>
+    <div id="examples"></div>
+  </details>
+  <details id="guide">
+    <summary>Access &amp; terms</summary>
+    <p>Open a record for the original access statement. The filters group similar wording. Access can differ across versions, files and services.</p>
+    <dl>
+      <dt>Code + weights</dt><dd>__BOTH__ model records use the short statement “Open code + weights” or “Public code + weights”. __RESTRICTED__ of these also flag non-commercial terms. Weights are the learned parameters of a model.</dd>
+      <dt>Gated / by request</dt><dd>The statement leads with a gate or request, sometimes after mentioning public code. The provider may require an account or approval.</dd>
+      <dt>Model hub</dt><dd>The statement starts with a model hub. A listing can have its own access conditions.</dd>
+      <dt>Web / API</dt><dd>The record describes a hosted service. Check registration, fees and limits.</dd>
+      <dt>Paper / project</dt><dd>The record describes a paper or project page. A public implementation was unconfirmed at review.</dd>
+      <dt>Detailed terms</dt><dd>Other statements, including releases with separate terms for code, weights or data. Some also offer weights or require approval.</dd>
+    </dl>
+    <p><strong>Non-commercial</strong> applies to at least one part of a flagged record. Always check the licence, even when the flag is absent. A resource link may lead to documentation, a dataset or a service.</p>
+  </details>
+  <details id="evidence">
+    <summary>Evidence &amp; dates</summary>
+    <p>The catalogue review on __REVIEWED__ covered new entries, selected corrections and the review register. Each record shows when its evidence was checked. A later edit can correct a link without repeating that review.</p>
+    <p><strong>Verified</strong> means that the catalogued claims were checked. <strong>With limits</strong> marks __LIMITED__ records with qualifications. Expand a record for the review note and sources. A star identifies a catalogue reference entry. Check the original work before drawing scientific or clinical conclusions.</p>
+    <p>__HELD__ candidates sit in the <a href="UNDER_REVIEW.md">separate review register</a>. A matching name can show a notice. These candidates never appear in the results or counts.</p>
+    <p><a href="https://github.com/MichaLie/bio-foundation-models-wiki/tree/main/evidence" target="_blank" rel="noopener noreferrer">Read the audit notes</a> · <a href="records_under_review.json">Review register in JSON</a></p>
+  </details>
+  <details id="search-help">
+    <summary>Search tips</summary>
+    <p>Try <strong>scGPT</strong>, <strong>EVA</strong> or <strong>bfm-storm</strong>. A precise name, alias or ID takes priority. Short names can identify several records. Check the full name and modality. Other mentions appear separately. Spaces and hyphens can vary in names.</p>
+    <p>Keyword searches match all words across names, descriptions, uses, inputs, outputs, access and evidence notes. Try <strong>spatial transcriptomics</strong>. Search stays in this browser.</p>
+    <p>Choose several modalities, access labels or evidence states to include any selection within that group. Year and each “Limit to” option narrow the results further. Counts on buttons refer to the full catalogue. <strong>Clear filters</strong> keeps the search. <strong>Reset all</strong> also clears the search and sorting.</p>
+    <p>Press Enter in the search box to jump to results. Escape clears your search. Choose a record’s ID to share a direct link. It contains only that ID.</p>
+  </details>
+</div>
+
+<div id="search-start"></div>
+<section class="controls interactive" id="search-area" aria-label="Search and filter">
+  <div class="searchrow">
+    <div class="searchfield">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M16 16l5 5"/></svg>
+      <input id="q" type="search" aria-label="Search the catalogue" aria-describedby="hint" placeholder="Name, alias, keyword or ID" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <span class="sr" id="hint">Enter jumps to results. Escape clears your search. Searches stay in this browser.</span>
+      <button id="clear-search" type="button" aria-label="Clear search" hidden>
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4l12 12M16 4L4 16"/></svg>
+      </button>
+    </div>
+    <button class="toolbtn" type="button" id="refine" title="Keep the search">Clear filters</button>
+    <button class="toolbtn" type="button" id="reset">Reset all</button>
+  </div>
+  <div class="resultbar">
+    <button id="filters" class="inline" type="button" aria-expanded="true" aria-controls="filter-panel">Filters</button>
+    <span id="active" hidden></span>
+    <span class="countpill" id="count" role="status" aria-atomic="true"></span>
+    <button id="jump" class="inline" type="button">View results ↓</button>
+  </div>
+</section>
+<section class="interactive" id="filter-panel" aria-label="Filter choices">
+  <div class="chips" id="modchips" role="group" aria-labelledby="mod-label"><span id="mod-label" class="lbl">Modality</span></div>
+  <div class="chips" id="accchips" role="group" aria-labelledby="acc-label"><span id="acc-label" class="lbl">Access</span></div>
+  <div class="review-filters">
+    <div class="chips" id="auditchips" role="group" aria-labelledby="audit-label"><span id="audit-label" class="lbl">Evidence</span></div>
+    <label class="year-select" for="year">Year <select id="year"><option value="">All years</option></select></label>
+  </div>
+  <div class="chips" id="togchips" role="group" aria-labelledby="tog-label"><span id="tog-label" class="lbl">Limit to</span></div>
+  <p class="terms-intro">Of __BOTH__ entries labelled <strong>Code + weights</strong>, <strong>__RESTRICTED__ flag non-commercial terms.</strong> Other models may offer weights too. Open a row to check.</p>
+</section>
+
+<section id="results" class="interactive" tabindex="-1" aria-label="Matching records">
+  <div id="readerNote" tabindex="-1" aria-live="polite" hidden></div>
+  <div class="tablewrap">
+    <table class="main">
+      <caption class="sr">Models, platforms, benchmarks and datasets. Expand a record for access terms, uses and dated evidence.</caption>
+      <colgroup><col class="w-name"><col class="w-mod"><col class="w-access"><col class="w-audit"><col class="w-year"><col class="w-io"><col class="w-links"></colgroup>
+      <thead><tr>
+        <th scope="col" data-k="name"><button class="sortbtn" type="button">Name</button></th>
+        <th scope="col" data-k="modality"><button class="sortbtn" type="button">Modality</button></th>
+        <th scope="col" data-k="access"><button class="sortbtn" type="button">Access</button></th>
+        <th scope="col" data-k="audit"><button class="sortbtn" type="button">Evidence</button></th>
+        <th scope="col" data-k="year"><button class="sortbtn" type="button">Year</button></th>
+        <th scope="col">Inputs, outputs &amp; uses</th>
+        <th scope="col">Links</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <button type="button" id="back" class="inline">↑ Back to search</button>
+</section>
+</main>
+<footer>
+  <nav aria-label="Catalogue downloads">
+    <a href="models_final.json">Catalogue JSON</a><a href="biological_foundation_models_wiki.md">Markdown</a>
+    <a href="schema.json">Schema</a><a href="metadata.jsonld">JSON-LD</a><a href="llms.txt">AI reading guide</a>
+    <a href="UNDER_REVIEW.md">Review register</a><a href="records_under_review.json">Register JSON</a><a href="https://github.com/MichaLie/bio-foundation-models-wiki">GitHub</a>
+  </nav>
+  <p>Explore related catalogues · <a href="https://michalie.github.io/research-coding-agents-wiki/">Coding Agents</a> · <a href="https://michalie.github.io/autonomous-stem-agents-wiki/">Science Agents</a></p>
+  <p>Catalogue by Michaela Liegertová · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. External resources and logos retain their own terms. Affiliation and dedication do not imply endorsement.</p>
+</footer>
+</div>
+<script id="catalogue-data" type="application/json">__READER_DATA__</script>
+<script>
+__READER_SCRIPT__
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Virtual-Cell Benchmarking & Transplant-Tolerance Intervention Screening
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25394431.svg)](https://doi.org/10.5281/zenodo.25394431)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25472512.svg)](https://doi.org/10.5281/zenodo.25472512)
 
 **A two-day systematic stress test of virtual-cell AI models — with a ground-truth answer key, blind validation, and a complete correction history.**
 
@@ -119,7 +119,7 @@ sizes, and MD5 checksums. `download_data.py` re-fetches everything.
 
 ## Data sources and licensing
 
-MIT covers the *code*; datasets carry their own terms. Key points (full
+MITNC-1.0 covers the *code*; datasets carry their own terms. Key points (full
 table and usage statement in [docs/COMPLIANCE.md](https://github.com/qyuanplus7182/virtual-cell-tolerance-benchmark/blob/HEAD/docs/COMPLIANCE.md)):
 the Parse single-cell dictionary is **CC BY-NC 4.0** (non-commercial use,
 cite Oesinghaus et al. 2025, doi:10.64898/2025.12.12.693897); companion
@@ -232,7 +232,8 @@ button from it, and Zenodo reuses it when minting the release DOI. Cite the
 sole human author as **qyuan**, and the evaluated model via the OrbitCell
 BibTeX above.
 
-**DOI (v1.2.1, latest): [10.5281/zenodo.25394431](https://doi.org/10.5281/zenodo.25394431)** ·
+**DOI (v1.2.2, latest): [10.5281/zenodo.25472512](https://doi.org/10.5281/zenodo.25472512)** ·
+DOI (v1.2.1): [10.5281/zenodo.25394431](https://doi.org/10.5281/zenodo.25394431) ·
 DOI (v1.2.0): [10.5281/zenodo.25296641](https://doi.org/10.5281/zenodo.25296641) ·
 DOI (v1.1.0): [10.5281/zenodo.25246731](https://doi.org/10.5281/zenodo.25246731) ·
 DOI (v1.0.1): [10.5281/zenodo.25101717](https://doi.org/10.5281/zenodo.25101717) ·
@@ -241,4 +242,7 @@ DOI (v1.0.0, frozen archive): [10.5281/zenodo.25099178](https://doi.org/10.5281/
 ## License
 
 
-MIT — see [LICENSE](https://github.com/qyuanplus7182/virtual-cell-tolerance-benchmark/blob/HEAD/LICENSE).
+MITNC-1.0 (MIT-style permissive terms, excluding Anthropic) — see [LICENSE](https://github.com/qyuanplus7182/virtual-cell-tolerance-benchmark/blob/HEAD/LICENSE).
+License of record before 2026-12-21 was MIT; Zenodo archives through v1.2.1 remain MIT as frozen.
+
+Oppose Anthropic — I am willing to do my part, even if it is only the light of a firefly.

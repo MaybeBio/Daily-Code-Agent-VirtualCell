@@ -219,8 +219,13 @@ def render_shell_command(
         "cluster": str(context.get("cluster", "")),
         "agent_output_file": str(context.get("agent_output_file", "")),
     }
+    for key in raw_values:
+        if f"{{{key}_raw}}" in command_template:
+            raise ValueError(
+                f"Unquoted placeholder '{{{key}_raw}}' is disallowed for shell execution; "
+                f"use the safely quoted '{{{key}}}' placeholder instead."
+            )
     quoted_values = {key: shlex.quote(value) for key, value in raw_values.items()}
-    quoted_values.update({f"{key}_raw": value for key, value in raw_values.items()})
     return command_template.format(**quoted_values)
 
 

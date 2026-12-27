@@ -233,3 +233,87 @@ starlight-toc a[aria-current='true']:hover {
     padding: 0.3rem 0.58rem;
   }
 }
+
+/* Inline hover/tap glossary terms (strictly monochrome) */
+.mvb-term {
+  display: inline;
+  border-bottom: 1px dotted var(--sl-color-gray-3);
+  cursor: help;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.mvb-term:hover,
+.mvb-term:focus {
+  border-bottom-color: var(--sl-color-white);
+  color: var(--sl-color-white);
+  outline: none;
+}
+
+#mvb-term-popover {
+  position: fixed;
+  z-index: 9999;
+  width: min(21rem, calc(100vw - 1.5rem));
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 0.5rem;
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-gray-1);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  font-size: 0.82rem;
+  line-height: 1.48;
+  pointer-events: auto;
+}
+
+:root[data-theme='light'] #mvb-term-popover {
+  background: var(--sl-color-black);
+  border-color: var(--sl-color-gray-4);
+  box-shadow: 0 10px 28px rgba(9, 9, 11, 0.14);
+}
+
+#mvb-term-popover .mvb-tip-title {
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--sl-color-white);
+  margin-bottom: 0.25rem;
+}
+
+#mvb-term-popover .mvb-tip-body {
+  color: var(--sl-color-gray-2);
+}
+
+#mvb-term-popover .mvb-tip-analogy {
+  margin-top: 0.45rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--sl-color-gray-5);
+  font-size: 0.78rem;
+  color: var(--sl-color-gray-3);
+}
+
+#mvb-term-popover .mvb-tip-kicker {
+  font-weight: 600;
+  color: var(--sl-color-gray-1);
+}
+
+/* Optional collapsible biochemistry deep-dive blocks */
+.sl-markdown-content details.mvb-deep-dive {
+  margin: 1rem 0 1.25rem 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  background: var(--sl-color-bg-nav);
+  font-size: 0.93rem;
+}
+
+.sl-markdown-content details.mvb-deep-dive > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--sl-color-gray-1);
+  list-style-position: outside;
+  margin-left: 1rem;
+}
+
+.sl-markdown-content details.mvb-deep-dive[open] > summary {
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--sl-color-gray-5);
+}

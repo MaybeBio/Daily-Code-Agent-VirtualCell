@@ -1,0 +1,105 @@
+name: fetch-public-h5ad
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: luca_control1_20339977
+            share_id: 20339977
+            expected: 111582437
+          - key: luca_control2_7f4b7122
+            share_id: 7f4b7122
+            expected: 40222619
+          - key: luca_integrated_425abe1b
+            share_id: 425abe1b
+            expected: 367631345
+          - key: hiedra_vestibular_eb81d6ce
+            share_id: eb81d6ce
+            expected: 0
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install HDF5 validator
+        run: python -m pip install h5py requests
+      - name: Download until HDF5 structure is complete
+        env:
+          KEY: ${{ matrix.key }}
+          SHARE_ID: ${{ matrix.share_id }}
+          EXPECTED: ${{ matrix.expected }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, time
+          import h5py, requests
+          key = os.environ["KEY"]
+          share = os.environ["SHARE_ID"]
+          expected = int(os.environ["EXPECTED"])
+          out = pathlib.Path("h5ad")
+          out.mkdir(exist_ok=True)
+          target = out / f"{key}.h5ad"
+          url = "https://umgear.org/cgi/download_source_file.cgi"
+          for attempt in range(1, 41):
+              target.unlink(missing_ok=True)
+              print(f"attempt {attempt}: {key}", flush=True)
+              try:
+                  with requests.get(
+                      url,
+                      params={"type": "h5ad", "share_id": share},
+                      stream=True,
+                      timeout=(30, 600),
+                  ) as response:
+                      response.raise_for_status()
+                      with target.open("wb") as handle:
+                          for chunk in response.iter_content(4 * 1024 * 1024):
+                              if chunk:
+                                  handle.write(chunk)
+                  size = target.stat().st_size
+                  if expected and size != expected:
+                      raise RuntimeError(f"size {size} != {expected}")
+                  with h5py.File(target, "r") as h5:
+                      stored = h5.id.get_filesize()
+                      assert stored <= size, (stored, size)
+                      assert "obs" in h5 and "var" in h5 and "X" in h5
+                      x_node = h5["X"]
+                      if isinstance(x_node, h5py.Dataset):
+                          shape = [int(x) for x in x_node.shape]
+                      else:
+                          shape = [int(x) for x in x_node.attrs["shape"]]
+                  digest = hashlib.sha256()
+                  with target.open("rb") as handle:
+                      for chunk in iter(lambda: handle.read(8 * 1024 * 1024), b""):
+                          digest.update(chunk)
+                  manifest = {
+                      "key": key,
+                      "share_id": share,
+                      "expected_bytes": expected,
+                      "bytes": size,
+                      "sha256": digest.hexdigest(),
+                      "x_shape": shape,
+                      "attempts": attempt,
+                  }
+                  (out / f"{key}.json").write_text(
+                      json.dumps(manifest, indent=2), encoding="utf-8"
+                  )
+                  print(json.dumps(manifest, indent=2), flush=True)
+                  break
+              except Exception as exc:
+                  print(type(exc).__name__, str(exc), flush=True)
+                  time.sleep(10)
+          else:
+              raise RuntimeError(f"failed after retries: {key}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h5ad-${{ matrix.key }}
+          path: h5ad/*
+          retention-days: 30

@@ -1,9 +1,12 @@
 """R9 — the molab 32 GB GPU runner. The default for every leg.
 
-Credentials come from Infisical `/dev/molab` as `MOLAB_M8_URL` and
-`MOLAB_M8_TOKEN`. **No credential value is ever written to a tracked file, a log
-line, an exception message or a report.** `probe()` and `run()` quote HTTP status
-codes and the sandbox host, never the token.
+The session URL and token are **owner-supplied at runtime** as `MOLAB_M8_URL`
+and `MOLAB_M8_TOKEN` (approval row 3): a molab session is a session-like
+credential, never stored in a vault, and a stale session is **renewed by the
+owner**, not refreshed from a secrets store. **No credential value is ever
+written to a tracked file, a log line, an exception message or a report.**
+`probe()` and `run()` quote HTTP status codes and the sandbox host, never the
+token.
 
 **The probe's classification is the whole point of this module.** Measured
 2026-12-18 against the stored pair:
@@ -88,9 +91,9 @@ class MolabRunner:
             return RunnerHealth(
                 state=RunnerState.UNAUTHORISED,
                 detail=(
-                    "MOLAB_M8_URL / MOLAB_M8_TOKEN are not both set; they live in "
-                    "Infisical /dev/molab. A missing credential is not an "
-                    "availability finding"
+                    "MOLAB_M8_URL / MOLAB_M8_TOKEN are not both set; they are "
+                    "owner-supplied at runtime (a session credential, not a vault "
+                    "secret). A missing credential is not an availability finding"
                 ),
             )
 
@@ -124,10 +127,11 @@ class MolabRunner:
             return RunnerHealth(
                 state=RunnerState.TERMINATED,
                 detail=(
-                    f"HTTP 410 sandbox terminated at {self.host}. The stored molab "
-                    "pair points at a retired sandbox: a CREDENTIAL problem for the "
-                    "board to refresh in Infisical /dev/molab, not evidence that "
-                    "molab cannot carry this leg. Do not escalate on this"
+                    f"HTTP 410 sandbox terminated at {self.host}. The owner-supplied "
+                    "session points at a retired sandbox: a CREDENTIAL problem the "
+                    "owner fixes by supplying a renewed session token (approval row "
+                    "3), not evidence that molab cannot carry this leg. Do not "
+                    "escalate on this"
                 ),
             )
         if status in (401, 403):

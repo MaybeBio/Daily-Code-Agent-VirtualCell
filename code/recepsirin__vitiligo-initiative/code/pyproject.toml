@@ -1,0 +1,146 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vitiligo"
+version = "1.7.0"
+description = "Vitiligo Initiative — open, verifiable evidence for stopping vitiligo spread and driving repigmentation."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+    { name = "Vitiligo Initiative" }
+]
+keywords = ["vitiligo", "dermatology", "ai", "research", "knowledge-graph", "rag"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+
+dependencies = [
+    "httpx>=0.27",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "sqlmodel>=0.0.22",
+    "typer>=0.12",
+    "rich>=13.7",
+    "python-dotenv>=1.0",
+    "tenacity>=8.5",
+    "lxml>=5.2",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "fastembed>=0.3",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.98",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "types-lxml>=2024.4",
+    "scipy>=1.11",
+]
+model = [
+    "pymc>=5.16",
+]
+# Reading an open-access paper the publisher serves as a PDF. Optional
+# because HTML is preferred and most of the corpus never needs it.
+papers = [
+    "pypdf>=4.2",
+]
+# Testing which genes vitiligo skin expresses differently; the graph reads
+# the results without it.
+expression = [
+    "scipy>=1.11",
+]
+# Training and running the local relation extractor. Optional because only
+# the corpus build uses it; the model runs on this machine and calls no API.
+train = [
+    "torch>=2.6",
+    "transformers>=4.48",
+    "sentencepiece>=0.2",
+]
+# Graph neural networks and relational link prediction for candidate and combination discovery.
+gnn = [
+    "torch_geometric>=2.6",
+    "pykeen>=1.11",
+]
+
+[project.scripts]
+vitiligo = "vitiligo.cli:app"
+
+[project.urls]
+Homepage = "https://huggingface.co/spaces/vitiligo-initiative/vitiligo-discovery-suite"
+Repository = "https://github.com/recepsirin/vitiligo-initiative"
+Contributing = "https://github.com/recepsirin/vitiligo-initiative/blob/master/CONTRIBUTING.md"
+Funding = "https://github.com/sponsors/recepsirin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+vitiligo = ["py.typed", "web/static/*", "reports/*.json"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "N",   # pep8-naming
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific
+]
+ignore = [
+    "E501", # line length is handled by formatter
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Optional [model] extra: don't analyse these packages' sources (PyTensor uses
+# Python 3.12-only syntax, which breaks checking at python_version = 3.11).
+module = ["pymc.*", "pytensor.*", "arviz.*", "arviz_stats.*"]
+follow_imports = "skip"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: real SQLite on a seeded temp file (fast; runs in CI)",
+    "corpus: requires the full local vitiligo.db corpus",
+    "smoke: thin end-to-end checks over the full corpus (run locally)",
+    "confidence: curated retrieval/trial scenarios on the minimal regression corpus (runs in CI)",
+    "model: Bayesian scenario-model fits (needs the [model] extra; slower; skipped without PyMC)",
+]
+pythonpath = ["src", "."]
+addopts = "-ra --strict-markers"

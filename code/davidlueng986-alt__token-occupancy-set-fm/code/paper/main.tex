@@ -3,44 +3,46 @@
 
 \begin{document}
 
-\icmltitle{Beyond Rank-1 and Truncation: Short-Step Token-Occupancy De-Quantization and Cross-Domain Calibration for Autoregressive Set Foundation Models}
+\icmltitleteaser{Beyond Rank-1 and Truncation: Short-Step Token-Occupancy De-Quantization and Cross-Domain Calibration for Autoregressive Set Foundation Models}{%
+  \centering
+  \includegraphics[width=0.81\textwidth]{../figures/fig1_method_and_failure_modes.pdf}
+  \vspace{-0.4em}
+  \captionof{figure}{\textbf{The ASFM decoding bottleneck and our architecture-agnostic two-module framework.} Top: three structural failures---Step-1 Rank-Shadowing, finite-horizon truncation with wrong-sign drift (persisting under Greedy $T{=}0$ and Multi-Draw $M{=}4$), and per-assay decoder lock-in. Bottom: \textbf{Module~1} de-quantizes a frozen ASFM via exact \texttt{float32} probabilities over $m \le 32$ KV-cropped steps; \textbf{Module~2} calibrates residuals zero-shot via pre-projection \texttt{ScaleNorm} and optional unlabeled Control-Set FiLM.}
+  \label{fig:overview}
+}
 
 \begin{abstract}
-Autoregressive Set Foundation Models (ASFMs)---causal language models emitting high-cardinality sets as ordered token sequences, such as single-cell perturbation models (\textsc{CellGemma}, \textsc{C2S-Scale}) and multi-label NLP generators (\textsc{Qwen2.5})---suffer three structural inference failures: (i) \emph{Step-1 Rank-Shadowing} and sign-branch saturation; (ii) \emph{Finite-Horizon Truncation and Structural Wrong-Sign Drift}, leaving $>95\%$ of $V \approx 20{,}000$ items unvisited while emitting $27\text{--}51\%$ wrong signs even under deterministic greedy ($T{=}0$) or multi-draw ($M{=}4$) decoding; and (iii) \emph{Per-Domain Readout Lock-In} from per-assay decoder MLPs.
+Foundation models increasingly predict high-cardinality sets by serializing items into ordered token sequences---a paradigm we unify as \textbf{Autoregressive Set Foundation Models (ASFMs)}, spanning single-cell models (\textsc{CellGemma}, \textsc{C2S-Scale}) and multi-label LLMs (\textsc{Qwen2.5}).
+Yet a striking paradox persists: strong generative backbones routinely trail simple linear baselines when decoded into full-vocabulary predictions.
+We trace this gap to three structural inference pathologies: (i) \emph{Step-1 Rank-Shadowing} and sign-branch saturation; (ii) \emph{Finite-Horizon Truncation and Structural Wrong-Sign Drift}, leaving $>95\%$ of $V \approx 20{,}000$ items unvisited while emitting $27\text{--}51\%$ wrong signs even under greedy ($T{=}0$) or multi-draw ($M{=}4$) decoding; and (iii) \emph{Per-Domain Readout Lock-In}.
 We propose an architecture-agnostic two-module framework.
-\textbf{Module~1 (Short-Step Token-Occupancy De-Quantization)} integrates exact \texttt{float32} full-vocabulary conditional probabilities over a short $m \le 32$ KV-cropped rollout (dual-branch $+/-$ or unbiased importance-weighted survival occupancy), paired with $\operatorname{Beta}(\varepsilon,\varepsilon)$ shrinkage and predictable Doob-compensator rollouts ($2.22\times$ empirical variance reduction on \textsc{CellGemma-E4B}).
-\textbf{Module~2 (Universal Residual Readout)} replaces per-dataset decoders with a gene-agnostic readout using pre-projection Prior-Scale Normalization (\texttt{ScaleNorm}, strictly preserving $b_v+\hat{\Delta}_{\text{res},v}\ge 0$ even at $\Delta_{\text{prior}}\equiv 0$) and optional Control-Set FiLM from unlabeled controls.
-Across $215$ \textsc{CellGemma-E4B} conditions, Module~1 beats Step-1 on \textbf{210/215 (97.7\%)} (18/18 tests sig.) and outperforms Official $M{=}4$, Greedy ($T{=}0$), and 256-token decoding at \textbf{22.1$\times$ speedup over $M{=}4$} (two-sided $p{=}3.91\times 10^{-3}$).
-In 3-assay LOAO ($N{=}169$), Module~2 beats Prior, Control-PCA Ridge, and $m{=}1$ on 3/3 unseen cell lines ($p \le 1.28\times 10^{-17}$), with FiLM adding significant single-sample gains without PMI ($140/169$, $p{=}4.92\times 10^{-16}$).
-Module~1 transfers zero-shot to \textsc{C2S-Scale} ($N{=}100$, $100/100$ wins, $13.8\times$ faster than $M{=}4$) and \textsc{Qwen2.5-3B} XMLC ($N{=}500$), while a controlled negative result ($N{=}20$) shows both input-side TTA and output-side \textsc{Tent} fail on OOD sets.
+\textbf{Module~1 (Short-Step Token-Occupancy De-Quantization)} integrates exact \texttt{float32} full-vocabulary probabilities over $m \le 32$ KV-cropped steps---combining signed log-odds with $\operatorname{Beta}(\varepsilon,\varepsilon)$ shrinkage, predictable Doob-compensator rollouts ($2.22\times$ variance reduction on \textsc{CellGemma-E4B}), and unbiased survival occupancy.
+\textbf{Module~2 (Universal Residual Readout)} replaces per-assay decoders with a gene-agnostic readout pairing pre-projection \texttt{ScaleNorm} ($b_v+\hat{\Delta}_{\text{res},v}\ge 0$ preserved even at $\Delta_{\text{prior}}\equiv 0$) with optional unlabeled Control-Set FiLM.
+Across $215$ \textsc{CellGemma-E4B} conditions, Module~1 beats Step-1 on \textbf{210/215 (97.7\%)} (18/18 sig.) and outperforms Official $M{=}4$, greedy ($T{=}0$), and 256t at \textbf{22.1$\times$ speedup over $M{=}4$} ($p{=}3.91\times 10^{-3}$).
+In 3-assay LOAO ($N{=}169$), Module~2 beats Prior, Control-PCA Ridge, and $m{=}1$ on all 3 unseen cell lines ($p \le 1.28\times 10^{-17}$), with FiLM adding strong single-sample gains without PMI ($140/169$, $p{=}4.92\times 10^{-16}$).
+Module~1 transfers zero-shot to \textsc{C2S-Scale} ($N{=}100$, $100/100$ wins, $13.8\times$ faster than $M{=}4$) and \textsc{Qwen2.5-3B} XMLC ($N{=}500$), while a controlled study ($N{=}20$) proves why input-side TTA and output-side \textsc{Tent} fail on OOD sets.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=0.86\textwidth]{../figures/fig1_method_and_failure_modes.pdf}
-    \caption{\textbf{ASFM inference failure modes and our architecture-agnostic two-module framework.} Top: Step-1 Rank-Shadowing, finite-horizon truncation with structural wrong-sign drift (persisting under Greedy $T{=}0$ and Multi-Draw $M{=}4$), and per-assay decoder lock-in. Bottom: \textbf{Module~1} integrates exact \texttt{float32} conditional probabilities over all $V$ items along a short $m \le 32$ KV-cropped rollout. \textbf{Module~2} maps multi-scale occupancy features to dense calibrated residuals via a universal gene-agnostic readout with pre-projection \texttt{ScaleNorm} and optional Control-Set FiLM from unlabeled controls.}
-    \label{fig:overview}
-\end{figure*}
+Serializing high-cardinality sets into ordered token sequences has rapidly become a dominant recipe for generative foundation models.
+We refer to this family as \textbf{Autoregressive Set Foundation Models (ASFMs)}, spanning single-cell perturbation models such as \textsc{CellGemma} \citep{cellgemma2026} (encoding gene-expression residuals as signed rank-ordered lists \texttt{+GENE1 -GENE2 \dots} over $V \approx 20{,}000$ genes), unsigned cell-sentence models such as \textsc{C2S-Scale} \citep{rizvi2025c2s}, and instruction-tuned LLMs solving extreme multi-label text classification (XMLC) such as \textsc{Qwen2.5} \citep{qwen2025qwen25}.
+Yet recent perturbation benchmarks expose a puzzling paradox: billion-parameter generative models frequently fail to surpass simple linear baselines \citep{ahlmann2025deep}.
 
-A growing class of foundation models solves continuous and high-cardinality set prediction by serializing sets into ordered token sequences and training causal Transformers via next-token prediction.
-We call this family \textbf{Autoregressive Set Foundation Models (ASFMs)}, encompassing single-cell perturbation models such as \textsc{CellGemma} \citep{cellgemma2026} (which encodes gene-expression residuals as signed rank-ordered lists \texttt{+GENE1 -GENE2 \dots} over $V \approx 20{,}000$ gene tokens), unsigned cell-sentence models such as \textsc{C2S-Scale} \citep{rizvi2025c2s}, and instruction-tuned LLMs performing extreme multi-label text classification (XMLC) such as \textsc{Qwen2.5} \citep{qwen2025qwen25}.
-
-Despite strong generative pretraining, extracting calibrated continuous vectors or full-vocabulary rankings from an ASFM at inference remains structurally flawed (Figure~\ref{fig:overview}):
-\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=1pt]
-    \item \textbf{Single-step logit extraction ($m{=}1$)} \citep[\textsc{FIRST};][]{reddy2024first} queries only step-0 logits, suffering \emph{Rank-Shadowing} (upstream drivers suppress downstream targets until emitted) and, in signed ASFMs, step-0 sign saturation ($p_0(+ \mid x) \approx 1.00$), collapsing negative-branch mass to zero.
-    \item \textbf{Autoregressive discrete decoding ($K \ll V$ tokens)}, the default in \textsc{CellGemma} (2,048 tokens $\times M$ draws) and \textsc{C2S-Scale}, leaves $>95\%$ of $V \approx 20{,}000$ items unvisited and exhibits \emph{Structural Wrong-Sign Drift}: $26.5\%\text{--}50.9\%$ of emitted gene signs contradict true residuals---even under deterministic greedy decoding ($T{=}0$, $26.5\%\text{--}29.4\%$) and multi-draw averaging ($M{=}4$, $29.2\%$, $814.7$\,s/condition on T4).
-    \item \textbf{Per-assay readout lock-in}: fitting per-dataset \texttt{Expression\allowbreak Decoder} MLPs blocks zero-shot transfer across unseen cell lines or modalities (CRISPRi $\to$ CRISPRa).
+We show that much of this gap stems not from weak pretraining, but from \emph{lossy discrete decoding} at inference time. Extracting calibrated continuous vectors or full-vocabulary rankings from a frozen ASFM suffers three compounding pathologies (Figure~\ref{fig:overview}):
+\begin{enumerate}[leftmargin=*,itemsep=0.5pt,topsep=1pt]
+    \item \textbf{Step-1 Rank-Shadowing \& Sign Saturation ($m{=}1$):} Reading only step-0 logits \citep[\textsc{FIRST};][]{reddy2024first} collapses when upstream drivers suppress downstream targets until emitted---and in signed ASFMs, step-0 sign saturation ($p_0(+ \mid x) \approx 1.00$) drives negative-branch mass to zero.
+    \item \textbf{Finite-Horizon Truncation \& Wrong-Sign Drift:} Discrete generation ($K \ll V$ tokens, e.g., $2{,}048\text{ tokens}\times M$ draws in \textsc{CellGemma}) leaves $>95\%$ of $20{,}000$ items unvisited while emitting $26.5\%\text{--}50.9\%$ wrong signs---even under deterministic greedy ($T{=}0$, $26.5\%\text{--}29.4\%$) or multi-draw ($M{=}4$, $29.2\%$, $814.7$\,s/condition on T4) decoding.
+    \item \textbf{Per-Assay Readout Lock-In:} Dataset-specific \texttt{Expression\allowbreak Decoder} MLPs block zero-shot transfer across unseen cell lines or modalities (CRISPRi $\leftrightarrow$ CRISPRa).
 \end{enumerate}
 
 \paragraph{Contributions.}
-We propose an architecture-agnostic ASFM inference and calibration framework validated on \textsc{CellGemma-E4B}, \textsc{C2S-Scale-Gemma-2-2B}, and \textsc{Qwen2.5-3B-Instruct}:
+We resolve all three failures with an architecture-agnostic framework validated across \textsc{CellGemma-E4B}, \textsc{C2S-Scale-Gemma-2-2B}, and \textsc{Qwen2.5-3B-Instruct}:
 \begin{itemize}[leftmargin=*,itemsep=0.5pt,topsep=1pt]
-    \item \textbf{Token-Occupancy De-Quantization (Secs.~\ref{sec:theory}--\ref{sec:method_m1}):} Integrating exact \texttt{float32} conditional probabilities over $m \le 32$ KV-cropped steps, we prove Rank-Shadowing recovery, emitted-item discounting, and signed recovery (Theorem~\ref{thm:shadow}), exact Doob-compensator variance reduction (Proposition~\ref{prop:rb}; $2.22\times$ empirically), $\operatorname{Beta}(\varepsilon,\varepsilon)$ shrinkage (Remark~\ref{rem:bayes}), and unbiased survival occupancy (Proposition~\ref{prop:survival}).
-    \item \textbf{Universal Residual Readout (Sec.~\ref{sec:method_m2}):} A gene-agnostic readout with pre-projection \texttt{ScaleNorm} ($b_v+\hat{\Delta}_{\text{res},v}\ge 0$ preserved, control-std fallback at $\Delta_{\text{prior}}\equiv 0$) and optional Control-Set FiLM from unlabeled control statistics $\mathbf{c}_{\text{assay}}\in\mathbb{R}^{12}$.
-    \item \textbf{Multi-Tier Validation \& Controlled Negative Result (Sec.~\ref{sec:experiments}):} Across 215 \textsc{CellGemma} conditions, Module~1 beats Step-1 on \textbf{210/215 (97.7\%)} and outperforms Official $M{=}4$, Greedy ($T{=}0$), and 256t at \textbf{22.1$\times$ speedup over $M{=}4$}. Module~2 beats Prior, Control-PCA Ridge, and $m{=}1$ on 3/3 unseen assays ($p \le 1.28\times 10^{-17}$), transfers to \textsc{C2S-Scale} ($N{=}100$) and \textsc{Qwen2.5-3B} XMLC ($N{=}500$), and explains why input-side TTA and output-side \textsc{Tent} fail on OOD sets ($N{=}20$).
+    \item \textbf{Token-Occupancy De-Quantization (Secs.~\ref{sec:theory}--\ref{sec:method_m1}):} Integrating exact \texttt{float32} probabilities over $m \le 32$ KV-cropped steps, we prove Rank-Shadowing recovery, emitted-item discounting, and signed recovery (Theorem~\ref{thm:shadow}), exact Doob-compensator variance reduction (Proposition~\ref{prop:rb}; $2.22\times$ empirically), $\operatorname{Beta}(\varepsilon,\varepsilon)$ shrinkage (Remark~\ref{rem:bayes}), and unbiased survival occupancy (Proposition~\ref{prop:survival}).
+    \item \textbf{Universal Residual Readout (Sec.~\ref{sec:method_m2}):} A gene-agnostic readout with pre-projection \texttt{ScaleNorm} ($b_v+\hat{\Delta}_{\text{res},v}\ge 0$ preserved, control-std fallback at $\Delta_{\text{prior}}\equiv 0$) and optional unlabeled Control-Set FiLM ($\mathbf{c}_{\text{assay}}\in\mathbb{R}^{12}$).
+    \item \textbf{Five-Tier Validation \& Negative Result (Sec.~\ref{sec:experiments}):} Across 215 \textsc{CellGemma} conditions, Module~1 beats Step-1 on \textbf{210/215 (97.7\%)} and outperforms $M{=}4$, Greedy ($T{=}0$), and 256t at \textbf{22.1$\times$ speedup over $M{=}4$}. Module~2 beats Prior, Control-PCA Ridge, and $m{=}1$ on all 3 unseen assays ($p \le 1.28\times 10^{-17}$), transfers to \textsc{C2S-Scale} ($N{=}100$) and \textsc{Qwen2.5-3B} ($N{=}500$), and proves why TTA and \textsc{Tent} fail on OOD sets ($N{=}20$).
 \end{itemize}
 
 \section{Problem Formulation and Theory}
@@ -129,7 +131,7 @@ In Section~\ref{sec:exp_tier5}, we validate both exact importance-sampled trajec
 \subsection{Module 1: Short-Step Token-Occupancy De-Quantization}
 \label{sec:method_m1}
 
-Algorithm~\ref{alg:occupancy} details exact KV-cropped extraction for signed ASFMs (unsigned ASFMs omit sign branching and apply Eq.~\eqref{eq:survival}). After one chunked prefill of prompt $x$, each step $t < m$: (1) reads $p_t(+), p_t(-)$ from current logits (accounting for step-dependent whitespace-merged sign tokens, e.g., \texttt{'+'} at $t{=}0$ vs.\ \texttt{' +'} at $t{\ge}1$); (2) probes $s_t^+$, records \texttt{float32} joint probabilities $p_t(+, v)$ and logits $z_t^+(v)$, and rolls back the KV cache by one token (\texttt{CropKV(KV, -1)}); (3) probes $s_t^-$ and records $p_t(-, v), z_t^-(v)$; (4) masks already-emitted items $\mathcal{E} \subset \mathcal{V}$ and selects $(s_t^\star, v_t^\star)$ via greedy argmax ($B{=}1$) or sampling ($B{>}1$). Executing at most $4m \le 128$ single-token forward steps (independent of $V$), \texttt{float32} accumulation avoids \texttt{float16} underflow ($+0.026\text{--}0.030$ AUROC; Appendix~\ref{app:ablation}). On diverse multi-pathway cohorts ($N \ge 30$), optional Pointwise Mutual Information (PMI) centering subtracts the cohort mean $\bar{r}(v) = \frac{1}{N}\sum_{i=1}^N \hat{r}_m(v; x_i)$ to remove housekeeping-gene bias; we explicitly evaluate both cohort-PMI and strictly non-transductive single-sample (\texttt{no PMI}) modes and document small-cohort PMI failure in Section~\ref{sec:ablation}.
+Algorithm~\ref{alg:occupancy} details exact KV-cropped extraction for signed ASFMs (unsigned ASFMs omit sign branching and apply Eq.~\eqref{eq:survival}). After one chunked prefill of prompt $x$, each step $t < m$: (1) reads $p_t(+), p_t(-)$ from current logits (handling step-dependent whitespace-merged sign tokens, e.g., \texttt{'+'} at $t{=}0$ vs.\ \texttt{' +'} at $t{\ge}1$); (2) probes $s_t^+$, records \texttt{float32} joint probabilities $p_t(+, v)$ and logits $z_t^+(v)$, and rolls back the KV cache by one token (\texttt{CropKV(KV, -1)}); (3) probes $s_t^-$ and records $p_t(-, v), z_t^-(v)$; (4) masks emitted items $\mathcal{E} \subset \mathcal{V}$ and selects $(s_t^\star, v_t^\star)$ via greedy argmax ($B{=}1$) or sampling ($B{>}1$). Costing at most $4m \le 128$ single-token steps (independent of $V$), \texttt{float32} accumulation avoids \texttt{float16} underflow ($+0.026\text{--}0.030$ AUROC; Appendix~\ref{app:ablation}). On diverse screens ($N \ge 30$), optional PMI centering subtracts the cohort mean $\bar{r}(v) = \frac{1}{N}\sum_{i=1}^N \hat{r}_m(v; x_i)$ to remove housekeeping bias; we benchmark both cohort-PMI and strictly single-sample (\texttt{no PMI}) modes and document small-cohort PMI failure in Section~\ref{sec:ablation}.
 
 \begin{algorithm}[t]
 \caption{Short-Step Dual-Branch Token-Occupancy De-Quantization}
@@ -177,7 +179,7 @@ To map occupancy features to continuous calibrated residuals $\hat{\Delta}_{\tex
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.86\textwidth]{../figures/fig2_theory_and_horizon_scaling.pdf}
+    \includegraphics[width=0.84\textwidth]{../figures/fig2_theory_and_horizon_scaling.pdf}
     \caption{\textbf{Theoretical validation and unified real-world horizon scaling ($m{=}1 \to 64$).} (a) Synthetic Plackett-Luce ($V{=}20{,}000$): Step-1 collapses at low $\tau$ while Occupancy tracks Oracle. (b) Exact \texttt{float64} cascade: pure logit-space Rank-Shadowing breaks Step-1 ($0.602$) and Truncation ($0.546$), while Occupancy reaches Oracle ($0.922$). (c) Real \textsc{CellGemma-E4B} ($N{=}215$, strictly unified \emph{Total DEG AUROC}, raw uncentered \texttt{LogRatio}): monotonic gains across all 5 splits from $m{=}1\to 32$, plus online \texttt{float32} HepG2 ($N{=}20$) saturation through $m{=}64$ ($98\%$ of gain captured by $m{=}32$).}
     \label{fig:theory}
 \end{figure*}
@@ -261,7 +263,7 @@ Ours ZS Occ / \textbf{LOAO FiLM (+SN, \textit{0 Jurkat})} & \textbf{36.7} & $\ma
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.86\textwidth]{../figures/fig3_pareto_official_2048t.pdf}
+    \includegraphics[width=0.84\textwidth]{../figures/fig3_pareto_official_2048t.pdf}
     \caption{\textbf{Pareto dominance over Official Multi-Draw ($M{=}4$), Greedy ($T{=}0$), $M{=}1$, and Matched-Compute (256t).} (a) HepG2 $N{=}10$: \textbf{22.1$\times$ faster than $M{=}4$} ($36.8$\,s vs.\ $814.7$\,s) while outperforming $M{=}4$ (two-sided $p{=}3.91\times 10^{-3}$) and \texttt{M=4+SignClamp}. (b) Strictly matched HepG2 $N{=}15$ comparison across all five methods.}
     \label{fig:pareto}
 \end{figure*}
@@ -304,7 +306,7 @@ LOAO FiLM (+SN, \textit{no PMI}) & \textbf{0.5684} & 0.6723 & 0.1565 & 0.6687 & 
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.86\textwidth]{../figures/fig4_loao_3assay_and_tta_negative.pdf}
+    \includegraphics[width=0.84\textwidth]{../figures/fig4_loao_3assay_and_tta_negative.pdf}
     \caption{\textbf{Fixed-protocol 3-Assay LOAO vs.\ Valid-Anchor TTA and Output-Side \textsc{Tent} negative result.} (a) Fixed \texttt{+Pre-Projection ScaleNorm} vs.\ \texttt{Ctrl-PCA Ridge} and In-Domain CV Oracles (crimson dashed). (b) Grouped bar chart ($N{=}20$ OOD, valid anchor $\text{AUC}_{\text{res}}{=}0.921$): \texttt{Source:} TTA gives zero gain; \textsc{Tent} cuts entropy $86\text{--}97\%$ yet significantly hurts OOD accuracy ($^* p < 0.04$).}
     \label{fig:loao}
 \end{figure*}
@@ -352,7 +354,7 @@ EUR-LEX-50 & Per-Label Yes/No ($O(L)$, $N{=}50$) & 21.55 & 0.5226 & 0.1520 & 0.1
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.86\textwidth]{../figures/fig5_cross_arch_and_sensitivity.pdf}
+    \includegraphics[width=0.84\textwidth]{../figures/fig5_cross_arch_and_sensitivity.pdf}
     \caption{\textbf{Cross-architecture generalization and sensitivity.} (a) \textsc{C2S-Scale} ($N{=}100$): Occupancy beats Greedy 256t and $M{=}4$ ($13.8\times$ slower) on 100/100 cells ($p{=}3.90\times 10^{-18}$). (b) \textsc{Qwen2.5-3B} XMLC ($N{=}500$): Survival prevents GoEmotions post-EOS collapse ($+0.034$ AUPRC, $p{=}1.5\times 10^{-5}$) and IS-Surv ($B{=}4$, stars) beats $M{=}8$ (dotted). (c) Bayesian $\varepsilon$-shrinkage across all 4 splits ($N{=}179$).}
     \label{fig:tier5}
 \end{figure*}
@@ -360,43 +362,43 @@ EUR-LEX-50 & Per-Label Yes/No ($O(L)$, $N{=}50$) & 21.55 & 0.5226 & 0.1520 & 0.1
 \subsection{Tier 4 (Negative Result): Input-Side TTA and Output-Side \textsc{Tent} Both Fail}
 \label{sec:tta_neg}
 
-We tested gradient-based TTA \citep[TTT/Tent;][]{sun2020ttt,wang2021tent} across $N{=}20$ OOD conditions (\texttt{norman/\allowbreak both\_\allowbreak genes\_\allowbreak unseen} $N{=}10$, \texttt{nadig\_\allowbreak hepg2/\allowbreak unseen\_\allowbreak gene} $N{=}10$) monitored with a valid disjoint anchor (\texttt{nadig\_hepg2} idx 70: $\text{AUC}_{\text{tot}}{=}0.9341$, $\text{AUC}_{\text{res}}{=}0.9214$), comparing top-2-layer Attention updates on unlabeled \texttt{Source:} sequences (\texttt{Src-Attn-6/12}) against output-side \textbf{\textsc{Tent} entropy minimization} over the active $V$-gene distribution (\texttt{Tent-Attn-6}, \texttt{Tent-Norm-6}; Figure~\ref{fig:loao}b, Appendix~\ref{app:tta_full}).
-Input-side \texttt{Source:} TTA gives zero OOD gain ($\Delta \text{AUC}_{\text{res}} \in [-0.0009, +0.0004]$, all two-sided $p \ge 0.084$; CE $23.77$ nats confirms masked prompt loss).
-Output-side \textsc{Tent} slashes entropy by \textbf{86\%--97\%} ($4.42{\to}0.33$ on Norman; $4.39{\to}0.13$ nats on HepG2; anchor drift $\le 0.0036$), yet \textbf{significantly degrades OOD accuracy} on Norman \texttt{Tent-Norm-6} ($-0.0128$, $p{=}0.0371$) and HepG2 \texttt{Tent-Attn-6} ($-0.0119$, $p{=}0.0273$; HepG2 \texttt{Tent-Norm-6} shows a non-significant $+0.0054$ shift, $4/10$ wins, $p{=}0.846$).
-By Theorem~\ref{thm:shadow}, entropy minimization over a 20K set sharpens softmax onto top modes, \emph{re-inducing Rank-Shadowing} and erasing tail mass.
+Can test-time adaptation rescue OOD sets? Across $N{=}20$ OOD conditions (\texttt{norman/\allowbreak both\_\allowbreak genes\_\allowbreak unseen} $N{=}10$, \texttt{nadig\_\allowbreak hepg2/\allowbreak unseen\_\allowbreak gene} $N{=}10$) monitored with a valid disjoint anchor (\texttt{nadig\_hepg2} idx 70: $\text{AUC}_{\text{tot}}{=}0.9341$, $\text{AUC}_{\text{res}}{=}0.9214$), we compare top-2-layer Attention updates on unlabeled \texttt{Source:} sequences \citep[\texttt{Src-Attn-6/12};][]{sun2020ttt} against output-side \textbf{\textsc{Tent} entropy minimization} \citep[\texttt{Tent-Attn-6}, \texttt{Tent-Norm-6};][]{wang2021tent} over active $V$ genes (Figure~\ref{fig:loao}b, Appendix~\ref{app:tta_full}).
+Input-side \texttt{Source:} TTA gives zero OOD gain ($\Delta \text{AUC}_{\text{res}} \in [-0.0009, +0.0004]$, two-sided $p \ge 0.084$; CE $23.77$ nats confirms masked prompt loss).
+Output-side \textsc{Tent} slashes entropy by \textbf{86\%--97\%} ($4.42{\to}0.33$ on Norman; $4.39{\to}0.13$ nats on HepG2; anchor drift $\le 0.0036$), yet \textbf{significantly degrades OOD accuracy} on Norman \texttt{Tent-Norm-6} ($-0.0128$, $p{=}0.0371$) and HepG2 \texttt{Tent-Attn-6} ($-0.0119$, $p{=}0.0273$; HepG2 \texttt{Tent-Norm-6}: non-significant $+0.0054$, $4/10$ wins, $p{=}0.846$).
+By Theorem~\ref{thm:shadow}, entropy minimization over 20K items sharpens softmax onto top modes, \emph{re-inducing Rank-Shadowing} and erasing tail mass.
 
 \subsection{Tier 5: Full-Scale Cross-Architecture Generalization}
 \label{sec:exp_tier5}
 
-We evaluate Module~1 on two independent architectures lacking Gemma~4 PLEs and signed tokens (Table~\ref{tab:tier5}, Figure~\ref{fig:tier5}a--b; all Wilcoxon tests two-sided):
+We test Module~1 on two architectures lacking Gemma~4 PLEs and signed tokens (Table~\ref{tab:tier5}, Figure~\ref{fig:tier5}a--b; all Wilcoxon two-sided):
 \begin{itemize}[leftmargin=*,itemsep=0.5pt,topsep=1pt]
-    \item \textbf{\textsc{C2S-Scale-Gemma-2-2B} ($N{=}100$, $G{=}561$ single-token genes; \citealp{rizvi2025c2s,gemma2024gemma2}):} Occupancy ($m{=}32$, $2.71$\,s/cell) rises monotonically from Step-1 ($\text{AUC}{=}0.6553$, $\rho{=}0.2056$) to \textbf{AUROC $0.7559$, AUPRC $0.4570$, $\rho{=}0.4165$}---beating $M{=}1$ ($\rho{=}0.0619$), \textbf{Greedy 256t} ($15.53$\,s, $5.7\times$ slower, $\rho{=}0.0739$), and \textbf{Multi-Draw $M{=}4$} ($37.50$\,s, \textbf{13.8$\times$ slower}, $\rho{=}0.0794$) on \textbf{100/100 cells ($p{=}3.90\times 10^{-18}$)}. (A LOO cell-type mean reaches $\rho{=}0.9808$, as C2S tests expression-rank decoding rather than perturbation residuals.)
-    \item \textbf{BPE-Aligned \textsc{Qwen2.5-3B-Instruct} XMLC ($N{=}500$; \citealp{qwen2025qwen25}):} Using uniform 1-char space-prefixed codes (\texttt{' A'}, \dots) so every step $t \ge 0$ reads aligned tokens, we benchmark \textbf{GoEmotions} \citep[$L{=}28, N{=}300$;][]{demszky2020goemotions} and \textbf{EUR-LEX-50} \citep[$L{=}50, N{=}200$;][]{chalkidis2019large} against Step-1, $M{=}8$, $O(L)$ \texttt{Yes/No} ($N{=}50\text{--}60$), and exact Importance-Sampled Survival ($H\sim q, B{=}4$; Proposition~\ref{prop:survival}).
-    On GoEmotions (avg $2.08$ labels), raw occupancy collapses past EOS ($m{=}2{\to}8$: PR $0.2865{\to}0.2554$), whereas \textbf{Greedy Surv ($3.8\times$ faster than $M{=}8$)} prevents collapse ($0.2892$, $p{=}1.46\times 10^{-5}$) and \textbf{IS-Surv ($B{=}4$)} wins across all three metrics ($\text{AUC}{=}0.5979$, $\text{PR}{=}0.2878$, $\text{NDCG@5}{=}0.2824$), beating $M{=}8$ on every metric ($p \le 2.73\times 10^{-2}$, PR $p{=}7.71\times 10^{-15}$).
-    On EUR-LEX-50 (avg $4.63$ labels, closer to $m{=}8$), \textbf{Greedy Surv ($6.3\times$ faster)} and \textbf{IS-Surv ($B{=}4$)} match \texttt{Raw} ($p \ge 0.11$) while strongly beating Step-1 ($0.6765/0.3282/0.3162$; $+31.5\%$ NDCG@5, $p{=}1.22\times 10^{-5}$) and $M{=}8$ on AUROC/AUPRC (PR $180/200$, $p{=}8.79\times 10^{-30}$; NDCG@5 tied, $p{=}0.27$).
-    Comparing against $O(V)$ \textbf{Yes/No} exposes the $V$-scaling crossover: accurate at tiny $L{=}28$ ($3.22$\,s, $0.8339$), by $L{=}50$ Yes/No is \textbf{7.3$\times$ slower} ($21.55$\,s) and collapses ($0.5226/0.1520/0.1171$) without listwise contrast---and is intractable at $V{=}18{,}200$ genes.
+    \item \textbf{\textsc{C2S-Scale-Gemma-2-2B} ($N{=}100$, $G{=}561$ single-token genes; \citealp{rizvi2025c2s,gemma2024gemma2}):} Occupancy ($m{=}32$, $2.71$\,s/cell) rises monotonically from Step-1 ($\text{AUC}{=}0.6553$, $\rho{=}0.2056$) to \textbf{AUROC $0.7559$, AUPRC $0.4570$, $\rho{=}0.4165$}---beating $M{=}1$ ($\rho{=}0.0619$), \textbf{Greedy 256t} ($15.53$\,s, $5.7\times$ slower, $\rho{=}0.0739$), and \textbf{Multi-Draw $M{=}4$} ($37.50$\,s, \textbf{13.8$\times$ slower}, $\rho{=}0.0794$) on \textbf{100/100 cells ($p{=}3.90\times 10^{-18}$)}. (LOO cell-type mean hits $\rho{=}0.9808$, as C2S tests expression-rank decoding rather than perturbation residuals.)
+    \item \textbf{BPE-Aligned \textsc{Qwen2.5-3B-Instruct} XMLC ($N{=}500$; \citealp{qwen2025qwen25}):} Using 1-char space-prefixed codes (\texttt{' A'}, \dots) so every step $t \ge 0$ reads aligned tokens, we evaluate \textbf{GoEmotions} \citep[$L{=}28, N{=}300$;][]{demszky2020goemotions} and \textbf{EUR-LEX-50} \citep[$L{=}50, N{=}200$;][]{chalkidis2019large} against Step-1, $M{=}8$, $O(L)$ \texttt{Yes/No} ($N{=}50\text{--}60$), and exact \texttt{IS-Surv} ($H\sim q, B{=}4$; Prop.~\ref{prop:survival}).
+    On GoEmotions (avg $2.08$ labels), raw occupancy drops past EOS ($m{=}2{\to}8$: PR $0.2865{\to}0.2554$), whereas \textbf{Greedy Surv ($3.8\times$ faster than $M{=}8$)} prevents collapse ($0.2892$, $p{=}1.46\times 10^{-5}$) and \textbf{IS-Surv ($B{=}4$)} wins all three metrics ($0.5979/0.2878/0.2824$), beating $M{=}8$ on every metric ($p \le 2.73\times 10^{-2}$, PR $p{=}7.71\times 10^{-15}$).
+    On EUR-LEX-50 (avg $4.63$ labels), \textbf{Greedy Surv ($6.3\times$ faster)} and \textbf{IS-Surv ($B{=}4$)} match \texttt{Raw} ($p \ge 0.11$) while strongly beating Step-1 ($0.6765/0.3282/0.3162$; $+31.5\%$ NDCG@5, $p{=}1.22\times 10^{-5}$) and $M{=}8$ on AUROC/AUPRC (PR $180/200$, $p{=}8.79\times 10^{-30}$; NDCG@5 tied, $p{=}0.27$).
+    Against $O(V)$ \textbf{Yes/No}, the $V$-scaling crossover is stark: strong at tiny $L{=}28$ ($3.22$\,s, $0.8339$), by $L{=}50$ Yes/No is \textbf{7.3$\times$ slower} ($21.55$\,s) and collapses ($0.5226/0.1520/0.1171$)---and is intractable at $V{=}18{,}200$.
 \end{itemize}
 
 \subsection{Hyperparameter Sensitivity \& Small-Cohort PMI}
 \label{sec:ablation}
 
-Across all 4 residual \textsc{CellGemma} splits ($N{=}179$; Figure~\ref{fig:tier5}c, Appendix~\ref{app:ablation}), $\gamma{=}0.95$ attains the exact $\text{PR}_{\text{res}}$ peak on \textbf{4/4 datasets}, while $\varepsilon \in [10^{-8}, 10^{-4}]$ varies $\text{AUC}_{\text{res}}$ by $<0.002$ and lifts $\text{PR}_{\text{res}}$ over $\varepsilon{=}10^{-12}$ by $+2\%\text{--}32\%$.
-\textbf{PMI Guideline:} Cohort-PMI improves Residual DEG on diverse screens ($N{=}40$: HepG2 $0.7421{\to}0.8012$, Jurkat $0.6767{\to}0.7292$), but strips shared signal on Total DEG and \emph{fails on small cohorts} (\texttt{norman/\allowbreak both\_\allowbreak genes\_\allowbreak unseen} $N{=}10$: $\text{AUC}_{\text{res}}$ $0.6726{\to}0.5459$, $\text{AUC}_{\text{tot}}$ $0.7891{\to}0.5530$; Appendix~\ref{app:loao_full}). Use \texttt{no PMI} for small ($N{<}30$) or single-sample deployments.
+Across all 4 residual \textsc{CellGemma} splits ($N{=}179$; Figure~\ref{fig:tier5}c, Appendix~\ref{app:ablation}), $\gamma{=}0.95$ hits the exact $\text{PR}_{\text{res}}$ peak on \textbf{4/4 datasets}, while $\varepsilon \in [10^{-8}, 10^{-4}]$ varies $\text{AUC}_{\text{res}}$ by $<0.002$ and lifts $\text{PR}_{\text{res}}$ over $\varepsilon{=}10^{-12}$ by $+2\%\text{--}32\%$.
+\textbf{PMI Guideline:} Cohort-PMI lifts Residual DEG on diverse screens ($N{=}40$: HepG2 $0.7421{\to}0.8012$, Jurkat $0.6767{\to}0.7292$), but strips shared Total-DEG signal and \emph{fails on small cohorts} (\texttt{norman/\allowbreak both\_\allowbreak genes\_\allowbreak unseen} $N{=}10$: $\text{AUC}_{\text{res}}$ $0.6726{\to}0.5459$, $\text{AUC}_{\text{tot}}$ $0.7891{\to}0.5530$; Appendix~\ref{app:loao_full}). Use \texttt{no PMI} when $N{<}30$ or single-sample.
 
 \section{Related Work}
 \label{sec:related}
 
-Single-cell perturbation models span GNNs \citep[GEARS;][]{roohani2024predicting} and autoregressive models \citep[\textsc{C2S-Scale}, \textsc{CellGemma};][]{rizvi2025c2s,cellgemma2026}, alongside benchmarks where simple linear baselines compete \citep{ahlmann2025deep}; we show lossy discrete decoding explains much of that gap, while occupancy de-quantization decisively beats mean-shift and Control-PCA Ridge.
-For LLM decoding, \textsc{FIRST} \citep{reddy2024first} uses Step-1 logits ($m{=}1$); we generalize to $m{>}1$ with Rank-Shadowing bounds, Doob-compensator variance analysis, $\operatorname{Beta}(\varepsilon,\varepsilon)$ shrinkage, and unbiased survival weighting. Module~2 builds on Deep Sets \citep{zaheer2017deepsets} and FiLM \citep{perez2018film}.
+Single-cell perturbation models span GNNs \citep[GEARS;][]{roohani2024predicting} and autoregressive models \citep[\textsc{C2S-Scale}, \textsc{CellGemma};][]{rizvi2025c2s,cellgemma2026}, yet linear baselines remain competitive \citep{ahlmann2025deep}. We resolve much of this paradox: lossy discrete decoding discards rich full-vocabulary structure in frozen ASFM logits, and de-quantizing them decisively beats mean-shift and Control-PCA Ridge.
+For listwise decoding, \textsc{FIRST} \citep{reddy2024first} uses Step-1 logits ($m{=}1$); we generalize to $m{>}1$ with Rank-Shadowing bounds, Doob-compensator variance analysis, $\operatorname{Beta}(\varepsilon,\varepsilon)$ shrinkage, and unbiased survival weighting. Module~2 builds on Deep Sets \citep{zaheer2017deepsets} and FiLM \citep{perez2018film}.
 
 \section{Conclusion and Limitations}
 \label{sec:conclusion}
 
-We diagnosed three ASFM inference failures and introduced Short-Step Token-Occupancy De-Quantization plus a Universal Residual Readout with pre-projection \texttt{ScaleNorm} and Control-Set FiLM. Across synthetic theory, $215$ \textsc{CellGemma-E4B} conditions, \textsc{C2S-Scale} ($N{=}100$), and \textsc{Qwen2.5-3B} XMLC ($N{=}500$), our framework achieves consistent gains at $5.2\times\text{--}22.1\times$ speedups while explaining why input-side TTA and output-side \textsc{Tent} fail on OOD sets.
+We diagnosed three structural ASFM inference failures and introduced Short-Step Token-Occupancy De-Quantization plus a Universal Residual Readout with pre-projection \texttt{ScaleNorm} and unlabeled Control-Set FiLM. Across synthetic theory, $215$ \textsc{CellGemma-E4B} conditions, \textsc{C2S-Scale} ($N{=}100$), and \textsc{Qwen2.5-3B} ($N{=}500$), our framework achieves consistent gains at $5.2\times\text{--}22.1\times$ speedups while proving why TTA and \textsc{Tent} fail on OOD sets. Broadly, the apparent fragility of autoregressive set models is often a discrete-decoding artifact rather than weak representation---short-step probability integration unlocks full-vocabulary accuracy at a fraction of generative cost.
 
 \paragraph{Limitations.}
 (1) \emph{Single-Token Items:} Direct occupancy assumes single-token items (exact in \textsc{CellGemma} and aligned XMLC; $G{=}561$ genes in \textsc{C2S-Scale}); prefix-trie scoring is a natural extension.
-(2) \emph{Domain Count:} LOAO folds use $N_{\text{train\_domains}}{=}2$ source assays; scaling FiLM to $10+$ assays (e.g., SciPlex3) remains future work.
+(2) \emph{Domain Count:} LOAO uses $N_{\text{train\_domains}}{=}2$ source assays; scaling FiLM to $10+$ assays (e.g., SciPlex3) remains future work.
 (3) \emph{Large-$M$ Budget:} Official comparisons reach $M{=}4$ ($814.7$\,s) on HepG2 ($N{=}10$) and $N{=}20$ for $M{=}1$/256t; full-$N$ $M{=}16$ ($\sim 190$ T4 GPU-h) exceeds our budget, though $M{=}4$ already plateaus under $29.2\%$ wrong-sign drift.
 
 \clearpage

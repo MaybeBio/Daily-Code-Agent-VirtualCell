@@ -68,6 +68,8 @@ if __name__ == "__main__":
 
     parser.add_argument("--model", type=str, choices=list_models(), default="State", help="Type of model to train.")
     parser.add_argument("--batch_size", type=int, help="Batch size for training and evaluation.")
+    parser.add_argument("--val_every_steps", type=int, help="Number of steps between validation.")
+    parser.add_argument("--max_steps", type=int, help="Maximum number of training steps.")
 
     parser.add_argument("--cell_set_size", type=int, help="Cell set size for the model.")
     parser.add_argument("--use_multi_hot", action="store_true", help="Use multi-hot encoding for perturbations.")
@@ -172,9 +174,13 @@ if __name__ == "__main__":
     model_config_params = {}
     trainer_config_params = {}
     if args.cell_set_size is not None:
-        model_config_params = {"cell_set_size": args.cell_set_size}
+        model_config_params["cell_set_size"] = args.cell_set_size
     if args.batch_size is not None:
-        trainer_config_params = {"batch_size": args.batch_size}
+        trainer_config_params["batch_size"] = args.batch_size
+    if args.val_every_steps is not None:
+        trainer_config_params["val_every"] = args.val_every_steps
+    if args.max_steps is not None:
+        trainer_config_params["max_steps"] = args.max_steps
         
     trainer = AutoTrainerForPerturbationResponsePrediction.from_model(
         model_name=args.model,
@@ -202,38 +208,47 @@ if __name__ == "__main__":
         # Save the training history.
         if args.save_dir and is_main:
             with open(f"{args.save_dir}/training_history.json", "w") as f:
-                json.dump(history, f, indent=4)
+                json.dump(history, f, indent=4, default=float)
+        
+        if is_main:
+            print(f"Training completed. Best model saved to {args.save_dir}/best_model.pt")
+        else:
+            print(f"Process {rank} completed training.")
     
-    if distributed:
-        dist.barrier()
-    trainer.load_checkpoint(f"{args.save_dir}/best_model.pt")
+    elif args.mode == "test":
+        if is_main:
+            print("Running in test mode.")
+    
+        if distributed:
+            dist.barrier()
+        trainer.load_checkpoint(f"{args.save_dir}/best_model.pt")
 
-    '''
-    Evaluate the model on the test data
-    '''
-    test_loss, test_eval_results, preds, gts, perturbations, covariates = trainer.test(data=test_data, debug=args.debug)
+        '''
+        Evaluate the model on the test data
+        '''
+        test_loss, test_eval_results, preds, gts, perturbations, covariates = trainer.test(data=test_data, debug=args.debug)
 
-    # Save evaluation results.
-    if args.save_dir and is_main:
-        np.savez(f"{args.save_dir}/eval_results.npz", 
-                preds=preds, 
-                gts=gts, 
-                perturbations=perturbations, 
-                covariates=covariates, 
-                **test_eval_results)
-    
-        with open(f"{args.save_dir}/eval_metrics.json", "w") as f:
-            json.dump({
-                "eval_results": test_eval_results,
-                "num_train_perturbations": num_train_perturbations,
-                "num_val_perturbations": num_val_perturbations,
-                "num_test_perturbations": num_test_perturbations,
-                }, f, indent=4)
-    
-    if is_main:
-        print(f"Done. Saved results to {args.save_dir} .")
-    else:
-        print(f"Process {rank} done.")
+        # Save evaluation results.
+        if args.save_dir and is_main:
+            np.savez(f"{args.save_dir}/eval_results.npz", 
+                    preds=preds, 
+                    gts=gts, 
+                    perturbations=perturbations, 
+                    covariates=covariates, 
+                    **test_eval_results)
+        
+            with open(f"{args.save_dir}/eval_metrics.json", "w") as f:
+                json.dump({
+                    "eval_results": test_eval_results,
+                    "num_train_perturbations": num_train_perturbations,
+                    "num_val_perturbations": num_val_perturbations,
+                    "num_test_perturbations": num_test_perturbations,
+                    }, f, indent=4)
+        
+        if is_main:
+            print(f"Done. Saved results to {args.save_dir} .")
+        else:
+            print(f"Process {rank} done.")
     
     if distributed:
         dist.destroy_process_group()

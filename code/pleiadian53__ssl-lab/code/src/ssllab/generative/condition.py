@@ -66,7 +66,7 @@ class GeneSetEmbedding(nn.Module):
         gene_dim: int = 64,
         out_dim: int | None = None,
         compose: str = "additive",
-        hidden: int = 128,
+        hidden: int = 128,  
     ) -> None:
         super().__init__()
         if compose not in ("additive", "deepsets"):
@@ -87,12 +87,16 @@ class GeneSetEmbedding(nn.Module):
         if self.compose == "additive":
             z_p = mh @ self.gene_emb.weight               # (B, gene_dim) = sum of present genes
             # NOTE:
-            # 1. the product is exactly the sum of the rows of the targeted genes
-            # 2. control (no genes) -> zero vector, which is a nice inductive bias
+            # 1. mh is 0/1, so the product is exactly the sum of the targeted genes' rows.
+            # 2. control (no genes) gives z_p = 0: control is the identity of the sum (A + control = A),
+            #    so every perturbation is an offset from "no perturbation". This holds for z_p only:
+            #    proj (a Linear with bias when out_dim != gene_dim) maps control to its bias, and nothing
+            #    downstream forces "no genes" to mean "no change"; the flow learns that from control cells.
+            # 3. self.gene_emb.weight is learned while the conditional flow is trained
         else:
             h = self.psi(self.gene_emb.weight)            # (n_genes, gene_dim)
             z_p = self.phi(mh @ h)                        # masked sum -> per-set MLP
-        return self.proj(z_p)
+        return self.proj(z_p) # project the gene-compositional embedding to the desired output dimension
 
 
 class GeneSetConditionEncoder(nn.Module):

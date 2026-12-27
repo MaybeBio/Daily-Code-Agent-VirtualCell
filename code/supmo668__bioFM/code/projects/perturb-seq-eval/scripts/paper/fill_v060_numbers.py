@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-WORKSTREAM = PROJECT_ROOT.parents[1] / "workstreams" / "perturb-seq-eval"
+WORKSTREAM = PROJECT_ROOT.parents[1] / "airdlc" / "context" / "perturb-seq-eval"
 ROLES = ("DataCurator", "Literature", "Architect", "Trainer", "Validator")
 COMP = {"ace_norm": "Ace", "one_minus_delta_c": "Dc", "tdi_lifecycle": "Tdi"}
 DESCRIPTIVE = {"ace_norm_softmax": "AceSoftmax", "one_minus_delta_c_clipped": "DcClipped"}

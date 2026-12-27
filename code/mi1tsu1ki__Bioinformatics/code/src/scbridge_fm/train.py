@@ -47,6 +47,17 @@ def _maybe_stop_for_budget(label: str, epochs_ran: int, verbose: bool = True) ->
         raise SystemExit(75)
 
 
+def _make_grad_scaler(enabled: bool):
+    amp_mod = getattr(torch, "amp", None)
+    scaler_cls = getattr(amp_mod, "GradScaler", None) if amp_mod is not None else None
+    if scaler_cls is not None:
+        try:
+            return scaler_cls("cuda", enabled=enabled)
+        except TypeError:
+            pass
+    return torch.cuda.amp.GradScaler(enabled=enabled)
+
+
 def _sample_gene_mask(
     expr: torch.Tensor,
     mask_ratio: float = 0.25,
@@ -63,11 +74,12 @@ def _sample_gene_mask(
         mask = mask & valid_mask
     empty_rows = mask.sum(dim=1) == 0
     if empty_rows.any():
+        row_idx = torch.where(empty_rows)[0]
         if valid_mask is not None:
             first_valid = valid_mask.float().argmax(dim=1)
-            mask[empty_rows, first_valid[empty_rows]] = True
+            mask[row_idx, first_valid[row_idx]] = True
         else:
-            mask[empty_rows, 0] = True
+            mask[row_idx, 0] = True
     return mask
 
 
@@ -82,7 +94,8 @@ def evaluate_imputation(
 ) -> dict[str, float]:
     """Measure held-out masked gene expression imputation Pearson r and RMSE."""
     model.eval()
-    g = torch.Generator(device=device)
+    gen_dev = "cpu" if device.type == "mps" else device
+    g = torch.Generator(device=gen_dev)
     g.manual_seed(seed)
 
     preds_all: list[np.ndarray] = []
@@ -90,7 +103,10 @@ def evaluate_imputation(
     for s in range(0, len(x_val), batch_size):
         xb = torch.from_numpy(x_val[s : s + batch_size]).to(device)
         nz = xb > 1e-6
-        rand = torch.rand(xb.shape, generator=g, device=device)
+        if device.type == "mps":
+            rand = torch.rand(xb.shape, generator=g, device="cpu").to(device)
+        else:
+            rand = torch.rand(xb.shape, generator=g, device=device)
         mask = nz & (rand < mask_ratio)
         if mask.sum() == 0:
             continue
@@ -196,7 +212,7 @@ def pretrain_foundation_model(
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=total_steps, eta_min=lr * 0.05)
 
     use_fp16_scaler = device.type == "cuda" and not torch.cuda.is_bf16_supported()
-    scaler = torch.amp.GradScaler("cuda", enabled=use_fp16_scaler)
+    scaler = _make_grad_scaler(use_fp16_scaler)
 
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
@@ -536,7 +552,7 @@ def finetune_cross_platform(
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=total_steps, eta_min=lr_eff * 0.05)
 
     use_fp16_scaler = device.type == "cuda" and not torch.cuda.is_bf16_supported()
-    scaler = torch.amp.GradScaler("cuda", enabled=use_fp16_scaler)
+    scaler = _make_grad_scaler(use_fp16_scaler)
 
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)

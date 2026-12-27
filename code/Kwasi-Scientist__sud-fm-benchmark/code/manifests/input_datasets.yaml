@@ -1,0 +1,92 @@
+# Input Datasets Manifest — Open-Access Human Post-Mortem Brain snRNA-seq
+# Immutable raw files live outside Git under data/raw/ and are verified by SHA256 at ingest.
+manifest_version: "1.0.0"
+reference_genome:
+  build: "GRCh38"
+  annotation: "GENCODE v47"
+  sha256: "PENDING_DOWNLOAD_VERIFICATION"
+
+datasets:
+  - id: "aud_warden_dlpfc"
+    role: "primary_anchor"
+    substance: "AUD"
+    brain_region: "DLPFC"
+    repository: "GEO"
+    accession: "GSE247416"
+    publication: "Warden et al. (PMC12667600)"
+    url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE247416"
+    open_access: true
+    hiv_filter_required: false
+    expected_donors: 73
+    status: "verified_public"
+    sha256: "PENDING_DOWNLOAD_VERIFICATION"
+
+  - id: "aud_brenner_pfc"
+    role: "external_cortical_check"
+    substance: "AUD"
+    brain_region: "PFC"
+    repository: "GEO"
+    accession: "GSE141552"
+    publication: "Brenner et al. (PMC7206851)"
+    url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE141552"
+    open_access: true
+    hiv_filter_required: false
+    expected_donors: 7
+    status: "verified_public"
+    sha256: "PENDING_DOWNLOAD_VERIFICATION"
+
+  - id: "oud_scorch_rana_pfc"
+    role: "primary_oud"
+    substance: "OUD"
+    brain_region: "PFC_BA10"
+    repository: "NeMO Archive"
+    accession: "U01DA053630_rana"
+    publication: "Green, Mukamel, Gaulton, Rana et al. (PMC13001470)"
+    url: "https://data.nemoarchive.org/scorch/grant/U01DA053630_rana/Rana/multimodal/nuclei/10xMultiome_RNAseq/human/processed/counts/"
+    open_access: true
+    hiv_filter_required: true
+    expected_donors: 14
+    status: "verified_http_200"
+    sha256: "PENDING_DOWNLOAD_VERIFICATION"
+
+  - id: "cud_scorch_kellis_ba9"
+    role: "primary_cud_candidate"
+    substance: "CUD"
+    brain_region: "DLPFC"
+    repository: "NeMO Archive"
+    accession: "U01DA053631_kellis (nemo:col-d3vub1d)"
+    publication: "Kellis Lab MIT SCORCH Multiome RNA (50 BA9-FC libraries)"
+    url: "https://data.nemoarchive.org/scorch/grant/U01DA053631_kellis/Kellis/multimodal/nuclei/10xMultiome_RNAseq/human/processed/counts/"
+    open_access: true
+    hiv_filter_required: true
+    expected_donors: null
+    status: "verified_http_200_pending_donor_table"
+    sha256: "PENDING_DOWNLOAD_VERIFICATION"
+
+  - id: "ctrl_psychad_hbcc_dlpfc"
+    role: "cross_study_shift_null"
+    substance: "CTRL"
+    brain_region: "DLPFC"
+    repository: "CELLxGENE"
+    accession: "84ce6837-548d-4a1f-919f-0bc0d9a3952f"
+    publication: "PsychAD HBCC Adult DLPFC Controls (ages 18-65)"
+    url: "https://cellxgene.cziscience.com/collections/84ce6837-548d-4a1f-919f-0bc0d9a3952f"
+    open_access: true
+    hiv_filter_required: false
+    expected_donors: null
+    status: "verified_public"
+    sha256: "PENDING_DOWNLOAD_VERIFICATION"
+
+  - id: "cud_zillich_caudate_appendix"
+    role: "adr001_glial_appendix"
+    substance: "CUD"
+    brain_region: "Caudate"
+    repository: "PMC / Nature Communications"
+    accession: "PMC11982542"
+    publication: "Zillich et al., Nat Commun 2025 (6 CUD + 8 Ctrl, 30k nuclei)"
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11982542/"
+    open_access: true
+    hiv_filter_required: false
+    expected_donors: 14
+    status: "contingency_glial_only"
+    sha256: "PENDING_DOWNLOAD_VERIFICATION"

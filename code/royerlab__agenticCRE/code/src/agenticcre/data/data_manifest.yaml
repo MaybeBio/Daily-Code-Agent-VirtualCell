@@ -1,0 +1,379 @@
+# AgenticCRE external-data manifest. See docs/reference/external-data-setup.md.
+#
+# Consumed by:  agenticcre.paths.resolve()  and  `agenticcre fetch-data`.
+# Resolution precedence per artifact:  env override  >  AGENTICCRE_DATA_DIR/<dest>  >  legacy_default.
+#
+# Fields:
+#   kind           model_checkpoint | source_tree | genome_fasta | gtf | atlas | peaks | motif_db | embeddings | config
+#   tier           0 (shipped in package) | 1 (data, CPU) | 2 (model checkpoint, needs GPU at inference)
+#   source.type    hf_model | hf_dataset | url | zenodo | github_archive | census_api | in_package | external | unpublished
+#   dest           path under AGENTICCRE_DATA_DIR where fetch-data writes it
+#   env_var        primary env override honored by the owning tool (aliases listed in `env_aliases`)
+#   legacy_default optional shared fallback. Keep personal paths in local configuration.
+#   sha256/size    recorded when the exact artifact has been identified
+#   license        publisher terms for the named artifact, or an explicit unverified status
+#
+# Anything marked `managed_by: grelu` is already public on HuggingFace and is
+# downloaded on demand by the gReLU / hf_hub_download loaders — fetch-data only
+# reports it, it does not need to pre-stage it.
+
+version: 1
+
+artifacts:
+
+  # ---- Tier 2: model checkpoints ------------------------------------------
+  daniodecima_checkpoint:
+    kind: model_checkpoint
+    tier: 2
+    source:
+      type: zenodo
+      # A pinned VERSION record. Zenodo cannot replace a file in a published
+      # record, so a re-upload publishes a NEW version with a NEW record_id and
+      # this line goes stale. Two ways forward: bump record_id to the new
+      # version (reproducible, what we do), or set it to the concept record
+      # 20348535, which 302-redirects to whatever is latest (convenient, but
+      # then the file you get can change under you).
+      record_id: 23699899
+      doi: "10.5281/zenodo.23699899"
+      # Must match a file `key` in https://zenodo.org/api/records/23699899 exactly;
+      # a typo is reported with the available names listed.
+      filename: "DanioDecima-Human_Decima_rep0.ckpt"
+    # `dest` is the LOCAL name, deliberately decoupled from `source.filename`.
+    # ZebrafishDecimaTools._find_checkpoint_file() globs "**/*epoch*.ckpt" inside
+    # the checkpoint dir, so the destination basename MUST contain "epoch" and end
+    # in ".ckpt" or the run fails at model load AFTER a successful 2 GB download.
+    # Enforced by tests/unit/test_daniodecima_checkpoint_dest.py — do not "tidy" it.
+    dest: "models/daniodecima/version_0/checkpoints/epoch-daniodecima.ckpt"
+    # The DIRECTORY a consumer gets when it wants a checkpoint dir rather than a
+    # file (ZebrafishDecimaTools globs inside it). Declared, not derived from
+    # `dest`, so the layout is readable here instead of implied by a .parent call.
+    # Mirrors the HPC `version_0/` layout. Must be a prefix of `dest`.
+    dest_dir: "models/daniodecima/version_0"
+    # WHICH of the two zebrafish Decima checkpoints this record fetches, written
+    # as the head count that separates them: 304 Zebrahub, 1047 DanioCell.
+    # `sdk.prompts.detect_zebrafish_checkpoint` reads it, because fetch-data
+    # stages the .ckpt alone and the detector's hparams.yaml probe then finds
+    # nothing, which costs every stage-omitting call its default (issue #451).
+    # This is a CLAIM about the file. An hparams.yaml next to the checkpoint
+    # outranks it and the detector reports the disagreement.
+    # 304 confirmed two ways: the legacy_default directory below holds
+    # `hparams.yaml` with `n_tasks: 304` (line 4), and docs/limitations.md §10
+    # plus docs/reference/objective-harness.md record 304 task heads for this
+    # checkpoint.
+    n_tasks: 304
+    env_var: DECIMA_CHECKPOINT_DIR
+    legacy_default: "/hpc/scratch/group.data.science/REDACTED-USER/zebrahub-decima/experiments/decima_experiments_20250618_111138/pretrained_decima-human_rep0_lr3e-05_seed42/version_0"
+    # Pin the publisher MD5 for the best-validation epoch-5 checkpoint.
+    # The old version used the same filename for different bytes.
+    checksum: "md5:c15bb5c184ac8685253dde9b1fc01388"
+    size: 2062750524
+    license: "Genentech Non-Commercial Software License v1.0 (Zenodo license id: other-nc)"
+    notes: "Zenodo version 23699899 (v0.1.1-preprint) publishes 16 best-validation
+      zebrafish checkpoints: Human_Decima/Human_Borzoi/Mouse_Borzoi initialization
+      families rep0-3 and four random-init controls. This entry selects the
+      Human_Decima rep0 epoch-5 checkpoint. The preceding version 20348536 used
+      the same filename for last.ckpt; do not substitute that version."
+
+  daniodecima_source:
+    kind: source_tree
+    tier: 2
+    source:
+      type: github_archive
+      repo: "czbiohub-sf/DanioDecima"
+      commit: "4fdf4eee7a86eab14abe040b6e6263fe906af76e"
+      subdir: "daniodecima-main/src/decima"
+    dest: "src/daniodecima/decima/lightning.py"
+    dest_dir: "src/daniodecima/decima"
+    env_var: DECIMA_SRC_DIR
+    checksum: "sha256:abb791784fbfa8f4e7e7bab09596f9bc2c1a28a1472dbd4f811eebe6a41d2e98"
+    size: 18836
+    license: "Genentech Non-Commercial Software License v1.0 (upstream LICENSE.md at the pinned commit)"
+    license_url: "https://github.com/czbiohub-sf/DanioDecima/blob/4fdf4eee7a86eab14abe040b6e6263fe906af76e/LICENSE.md"
+    notes: "Stages the 14-file daniodecima-main/src/decima directory from the
+      commit-pinned GitHub tarball. `dest` names lightning.py because
+      require_daniodecima_class requires that file and `checksum` pins it.
+      The other files have no individual digests here, so their integrity
+      relies on the commit-pinned URL and TLS. AgenticCRE does not bundle
+      or relicense this source."
+
+  mammalian_decima:
+    kind: model_checkpoint
+    tier: 2
+    managed_by: grelu
+    source: {type: hf_model, repo_id: "Genentech/decima-model", filename: "rep0.ckpt"}
+    license: "MIT (publisher model card)"
+    license_url: "https://huggingface.co/Genentech/decima-model/blob/bd12cada26a69c54f223791e1072ab76a3ffe7b4/README.md"
+    notes: "Already public; loaded on demand. No pre-fetch needed."
+
+  borzoi_human:
+    kind: model_checkpoint
+    tier: 2
+    managed_by: grelu
+    source: {type: hf_model, repo_id: "Genentech/borzoi-model", filename: "human_rep0.ckpt"}
+    license: "MIT (publisher model card)"
+    license_url: "https://huggingface.co/Genentech/borzoi-model/blob/9d9e6915f21aba8bfeccca4af2c72deef291af8d/README.md"
+    notes: "Already public via gReLU."
+
+  borzoi_mouse:
+    kind: model_checkpoint
+    tier: 2
+    managed_by: grelu
+    source: {type: hf_model, repo_id: "Genentech/borzoi-model", filename: "mouse_rep0.ckpt"}
+    license: "MIT (publisher model card)"
+    license_url: "https://huggingface.co/Genentech/borzoi-model/blob/9d9e6915f21aba8bfeccca4af2c72deef291af8d/README.md"
+    notes: "Already public via gReLU."
+
+  human_atac_catlas:
+    kind: model_checkpoint
+    tier: 2
+    managed_by: grelu
+    source: {type: hf_model, repo_id: "Genentech/human-atac-catlas-model", filename: "model.ckpt"}
+    license: "MIT (publisher model card)"
+    license_url: "https://huggingface.co/Genentech/human-atac-catlas-model/blob/cef8a3014be7f8a50747db2fabd845cfaa0cb12f/README.md"
+    notes: "Already public via gReLU."
+
+  human_mpra_gosai:
+    kind: model_checkpoint
+    tier: 2
+    managed_by: grelu
+    source: {type: hf_model, repo_id: "Genentech/human-mpra-gosai-2024-model", filename: "model.ckpt"}
+    license: "MIT (publisher model card)"
+    license_url: "https://huggingface.co/Genentech/human-mpra-gosai-2024-model/blob/dfe1130643fb594c6dfcde3d54dd941965d942d5/README.md"
+    notes: "Already public via gReLU."
+
+  # ---- Quarantined: CODA / Malinois (retired from the agent path 2026-08) ---
+  # Recorded, not wired. The implementation modules were archived to
+  # _archive/coda-2026-08/ because no MCP server registered them and no role
+  # agent held them. These two paths are the ONLY record of how to run Malinois
+  # again -- both are machine-local, so without this entry the capability is
+  # unrecoverable from a fresh clone even though the weights still exist.
+  #
+  # Malinois remains the only MPRA-supervised scorer of an isolated 200 bp
+  # element with no genomic context; Decima and Borzoi score a locus, not an
+  # insert. mpra-gosai covers the same assay (same Gosai 2024 lentiMPRA, same
+  # three log2FC heads) but is a fine-tuned Enformer -- so it substitutes the
+  # capability, NOT the numbers. Malinois-derived figures cannot be regenerated
+  # from mpra-gosai and must never be silently relabelled.
+  coda_malinois_artifact:
+    kind: model_checkpoint
+    tier: 2
+    source: {type: external}
+    env_var: CODA_ARTIFACT_PATH
+    size: ~52MB
+    license: "Gosai et al. 2024 (boda2) — verify redistribution terms before publishing"
+    notes: "RETIRED from the agent path. Requires coda_boda2_repo. See _archive/coda-2026-08/README.md."
+  coda_boda2_repo:
+    kind: external
+    tier: 2
+    source: {type: external, url: "https://github.com/sjgosai/boda2"}
+    env_var: BODA_PATH
+    license: "see upstream repo"
+    notes: "RETIRED. Must be on PYTHONPATH for the Malinois artifact to load."
+
+  # ---- Tier 1: reference genomes (canonical public mirrors) ----------------
+  zebrafish_grcz11_fasta:
+    kind: genome_fasta
+    tier: 1
+    source: {type: url, url: "https://ftp.ensembl.org/pub/release-110/fasta/danio_rerio/dna/Danio_rerio.GRCz11.dna.primary_assembly.fa.gz", gunzip: true}
+    dest: "genomes/GRCz11/genome.fa"
+    env_var: AGENTICCRE_GRCZ11_FASTA
+    env_aliases: [AGENTICCRE_ZEBRAFISH_FASTA, GENOME_FASTA_PATH]
+    legacy_default: "/hpc/reference/sequencing_alignment/alignment_references/zebrafish_genome_GRCz11/fasta/genome.fa"
+    size: ~400MB
+    license: "Ensembl (open)"
+    notes: "Build .fai after download. VERIFY release matches DanioDecima training reference."
+  zebrafish_grcz11_gtf:
+    kind: gtf
+    tier: 1
+    source: {type: url, url: "https://ftp.ensembl.org/pub/release-110/gtf/danio_rerio/Danio_rerio.GRCz11.110.gtf.gz"}
+    dest: "genomes/GRCz11/genes.gtf.gz"
+    env_var: AGENTICCRE_GRCZ11_GTF
+    env_aliases: [AGENTICCRE_ZEBRAFISH_GTF, GENOME_GTF_PATH]
+    legacy_default: "/hpc/reference/sequencing_alignment/alignment_references/zebrafish_genome_GRCz11/genes/genes.gtf.gz"
+    sha256: ee2f9929eeaad75b7b4498e3deba9fabd55a2d7eacec48ee4e195fc636aa336d
+    size: 18055420
+    license: "Ensembl (open)"
+
+  human_grch38_fasta:
+    kind: genome_fasta
+    tier: 1
+    source: {type: url, url: "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/GRCh38.primary_assembly.genome.fa.gz", gunzip: true}
+    dest: "genomes/GRCh38/genome.fa"
+    env_var: AGENTICCRE_HG38_FASTA
+    env_aliases: [AGENTICCRE_HUMAN_FASTA]
+    legacy_default: "/hpc/reference/sequencing_alignment/alignment_references/GRCH38.gencode.v47.primary_assembly_Cellranger_20250321/fasta/genome.fa"
+    size: ~3GB
+    license: "GENCODE/EMBL-EBI (open)"
+    notes: "Lab uses a Cellranger-built GENCODE v47 primary assembly; confirm coords match Borzoi/Decima."
+  human_grch38_gtf:
+    kind: gtf
+    tier: 1
+    source: {type: url, url: "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/gencode.v47.primary_assembly.annotation.gtf.gz"}
+    dest: "genomes/GRCh38/genes.gtf.gz"
+    env_var: AGENTICCRE_HG38_GTF
+    env_aliases: [AGENTICCRE_HUMAN_GTF]
+    legacy_default: "/hpc/reference/sequencing_alignment/alignment_references/GRCH38.gencode.v47.primary_assembly_Cellranger_20250321/genes/genes.gtf.gz"
+    size: ~50MB
+    license: "GENCODE (open)"
+
+  mouse_grcm39_fasta:
+    kind: genome_fasta
+    tier: 1
+    source: {type: url, url: "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M31/GRCm39.primary_assembly.genome.fa.gz", gunzip: true}
+    dest: "genomes/GRCm39/genome.fa"
+    env_var: AGENTICCRE_GRCM39_FASTA
+    env_aliases: [AGENTICCRE_MOUSE_FASTA]
+    legacy_default: "/hpc/reference/sequencing_alignment/alignment_references/mouse_gencode_M31_GRCm39_cellranger/fasta/genome.fa"
+    size: ~3GB
+    license: "GENCODE (open)"
+  mouse_grcm39_gtf:
+    kind: gtf
+    tier: 1
+    source: {type: url, url: "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M31/gencode.vM31.primary_assembly.annotation.gtf.gz"}
+    dest: "genomes/GRCm39/genes.gtf.gz"
+    env_var: AGENTICCRE_GRCM39_GTF
+    env_aliases: [AGENTICCRE_MOUSE_GTF]
+    legacy_default: "/hpc/reference/sequencing_alignment/alignment_references/mouse_gencode_M31_GRCm39_cellranger/genes/genes.gtf.gz"
+    size: ~50MB
+    license: "GENCODE (open)"
+  mouse_mm10_fasta:
+    kind: genome_fasta
+    tier: 1
+    source: {type: url, url: "https://hgdownload.soe.ucsc.edu/goldenPath/mm10/bigZips/mm10.fa.gz", gunzip: true}
+    dest: "genomes/mm10/genome.fa"
+    env_var: AGENTICCRE_MM10_FASTA
+    env_aliases: [AGENTICCRE_MOUSE_FASTA]
+    legacy_default: "/hpc/reference/sequencing_alignment/alignment_references/mouse_genome_mm10/fasta/genome.fa"
+    size: ~800MB
+    license: "UCSC (open)"
+    notes: "RESOLVED 2026-08-10: Borzoi's mouse head is trained on mm10, so mm10 is the mouse
+      default (see _DEFAULT_INSERTION_SITE and test_mouse_default_site_matches_borzoi_training_assembly).
+      GRCm39 stays available for GRCm39-only hosts via an explicit insertion_site."
+  mouse_mm10_gtf:
+    kind: gtf
+    tier: 1
+    source: {type: url, url: "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M25/gencode.vM25.annotation.gtf.gz"}
+    dest: "genomes/mm10/genes.gtf.gz"
+    env_var: AGENTICCRE_MM10_GTF
+    env_aliases: [AGENTICCRE_MOUSE_GTF]
+    legacy_default: "/hpc/reference/sequencing_alignment/alignment_references/mouse_genome_mm10/genes/genes.gtf.gz"
+    size: ~28MB
+    license: "GENCODE (open)"
+    notes: "vM25 is the FINAL mm10 GENCODE release (M26+ are GRCm39 only). Pairs with
+      mouse_mm10_fasta so mouse TSS/promoter coordinates land on the same build as the
+      Borzoi flanks; without it, extract_promoters returns GRCm39 coordinates next to
+      mm10 flanks and a reader cannot tell which browser to paste them into."
+
+  # ---- Locally staged single-cell / multiome products -----------------------
+  zebrahub_rna_master:
+    kind: atlas
+    tier: 1
+    source: {type: unpublished}
+    dest: "atlas/zebrahub_master.h5ad"
+    env_var: ZEBRAHUB_ATLAS_PATH
+    env_aliases: [AGENTICCRE_ZEBRAHUB_MASTER]
+    license: "Unverified for this exact derived artifact. Obtain from the data owner."
+    notes: "Public stage and lineage RNA datasets are available through CELLxGENE Discover.
+      This entry identifies the locally assembled Zebrahub master H5AD.
+      ONE FILE, ONE SET OF NAMES. This is the same file that data/paths.py registers under
+      the key 'zebrahub_master' and that de_tools.py resolves for de_analysis /
+      list_available_celltypes, so AGENTICCRE_ZEBRAHUB_MASTER (the data/paths.py env var)
+      belongs here. ZEBRAHUB_RNA_ATLAS_PATH was removed from this record: it is the alias
+      data/paths.py maps to the key 'zebrahub_rna', which is the DIFFERENT artifact
+      zebrahub_rna_for_decima. Keep env_var + env_aliases and data/paths.py KEYS/ALIASES
+      in step, and never let one env name reach two artifacts."
+  zebrahub_rna_for_decima:
+    kind: atlas
+    tier: 1
+    source: {type: unpublished}
+    dest: "atlas/zebrahub_rna_for_decima.h5ad"
+    env_var: AGENTICCRE_ZEBRAHUB_RNA
+    license: "Unverified for this exact derived artifact. Obtain from the data owner."
+  zebrahub_multiome:
+    kind: atlas
+    tier: 1
+    source: {type: unpublished}
+    dest: "atlas/zebrahub_multiome.h5ad"
+    env_var: AGENTICCRE_ZEBRAHUB_MULTIOME
+    legacy_default: "data/atlas/zebrahub_multiome.h5ad"   # NOTE: repo-relative; was referenced via absolute /hpc path to a worktree copy
+    license: "Unverified for this exact derived artifact. Obtain from the data owner."
+  zebrahub_atac_h5ad:
+    kind: atlas
+    tier: 1
+    source: {type: unpublished}
+    dest: "atlas/zebrahub_atac.h5ad"
+    env_var: AGENTICCRE_ZEBRAHUB_ATAC
+    license: "Unverified for this exact derived artifact. Obtain from the data owner."
+  zebrahub_atac_peaks_bed:
+    kind: peaks
+    tier: 1
+    source: {type: unpublished}
+    dest: "atac/zebrahub_atac_peaks.bed"
+    env_var: AGENTICCRE_ATAC_PEAKS_BED
+    env_aliases: [AGENTICCRE_ZEBRAHUB_ATAC_PEAKS]
+    license: "Unverified for this exact derived artifact. Obtain from the data owner."
+  peak_metadata_cache_v3:
+    kind: peaks
+    tier: 1
+    source: {type: unpublished}
+    dest: "peaks/peak_metadata_cache_v3.parquet"
+    env_var: AGENTICCRE_PEAK_CACHE
+    sha256: c6f22715277b394efd531237d5d67b8d161e0afff61c0fae1c459c62283fae11
+    size: 76879539
+    license: "Unverified for this exact derived artifact. Obtain from the data owner."
+    notes: "V3 linked-peak Parquet, GRCz11. The fingerprint describes the inspected lab file:
+      640830 rows, 52 columns including 31 z_<celltype> columns. The runtime also needs marker_gene_peaks.py."
+
+  promoter_embeddings:
+    kind: embeddings
+    tier: 1
+    source: {type: unpublished}
+    dest: "embeddings/zebrafish_promoter_embeddings.pkl"
+    env_var: AGENTICCRE_PROMOTER_EMB
+    legacy_default: "data/reference/zebrafish_promoter_embeddings.pkl"
+    license: "Unverified for this exact derived artifact. Obtain from the data owner."
+    notes: "Derived; alternatively ship a regeneration script instead of hosting."
+  enhancer_embeddings:
+    kind: embeddings
+    tier: 1
+    source: {type: unpublished}
+    dest: "embeddings/zebrafish_enhancer_embeddings.pkl"
+    env_var: AGENTICCRE_ENHANCER_EMB
+    legacy_default: "data/reference/zebrafish_enhancer_embeddings.pkl"
+    license: "Unverified for this exact derived artifact. Obtain from the data owner."
+
+  # ---- Tier 1: motif databases (already public — fetch from upstream) ------
+  cisbp_pwm_celloracle:
+    kind: motif_db
+    tier: 1
+    source: {type: external, url: "https://morris-lab.github.io/CellOracle.documentation/"}
+    dest: "motifs/cisbp"
+    env_var: AGENTICCRE_CISBP_PWM_DIR
+    license: "Redistribution terms for this exact motif bundle are unverified."
+    notes: "Supply the species PFM and motif2factors table in the configured directory."
+  hocomoco_v12:
+    kind: motif_db
+    tier: 1
+    source: {type: external, url: "https://hocomoco12.autosome.org/downloads_v12"}
+    dest: "motifs/hocomoco_v12"
+    env_var: AGENTICCRE_HOCOMOCO_V12_PWM_DIR
+    license: "See the HOCOMOCO v12 publisher terms for the selected collection."
+  vierstra_v2:
+    kind: motif_db
+    tier: 1
+    source: {type: external, url: "https://resources.altius.org/~jvierstra/projects/motif-clustering-v2.0beta/"}
+    dest: "motifs/vierstra_v2"
+    env_var: AGENTICCRE_VIERSTRA_V2_PWM_DIR
+    license: "Redistribution terms for the exact local bundle are unverified; consult the source collection."
+
+  # ---- Local consensus table used by score_motif_windows ------------------
+  cisbp_danio_consensus_csv:
+    kind: config
+    tier: 1
+    source: {type: unpublished}
+    dest: "motifs/cisbp_v2_danio_consensus.csv"
+    env_var: AGENTICCRE_CISBP_DANIO_CONSENSUS
+    sha256: de6b4cc10ffceee1bdcb6f76c5582ab34c10553dbbc3658fda703f2658dd70f9
+    size: 38127
+    license: "Redistribution terms for this exact motif bundle are unverified."
+    notes: "Locally processed consensus CSV used by score_motif_windows (115 matrices). Not bundled."

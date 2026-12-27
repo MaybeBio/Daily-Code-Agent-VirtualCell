@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ssl
 import sys
 import urllib.request
 from pathlib import Path
@@ -42,6 +43,15 @@ WEIGHT_MANIFEST: dict[str, dict[str, str]] = {
 }
 
 
+def _build_ssl_context() -> ssl.SSLContext:
+    try:
+        import certifi
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
+
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -61,7 +71,21 @@ def main() -> None:
     args = parser.parse_args()
 
     paths = configure_local_caches()
-    targets = args.files or list(WEIGHT_MANIFEST.keys())
+    if args.files:
+        targets = [f if f.endswith(".pt") else f"{f}.pt" for f in args.files]
+        if args.repo == RELEASE_REPO:
+            unknown = [f for f in targets if f not in WEIGHT_MANIFEST]
+            if unknown:
+                print(
+                    f"[ERROR] Unknown checkpoint file(s): {', '.join(unknown)}. "
+                    f"Available: {', '.join(WEIGHT_MANIFEST.keys())}",
+                    file=sys.stderr,
+                )
+                raise SystemExit(1)
+    else:
+        targets = list(WEIGHT_MANIFEST.keys())
+
+    ssl_ctx = _build_ssl_context()
     for fname in targets:
         meta = WEIGHT_MANIFEST.get(fname, {"sha256": "", "desc": fname})
         dest = paths.checkpoints / fname
@@ -71,19 +95,23 @@ def main() -> None:
         url = f"https://github.com/{args.repo}/releases/download/{args.tag}/{fname}"
         print(f"[DL] {fname} ({meta['desc']}) <- {url}")
         tmp = dest.with_suffix(".pt.part")
-        req = urllib.request.Request(url, headers={"User-Agent": "scBridge-FM/0.1"})
-        with urllib.request.urlopen(req, timeout=120) as resp, tmp.open("wb") as out:
-            while True:
-                buf = resp.read(1024 * 1024)
-                if not buf:
-                    break
-                out.write(buf)
-        digest = sha256_file(tmp)
-        if meta["sha256"] and digest != meta["sha256"]:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "scBridge-FM/0.1"})
+            with urllib.request.urlopen(req, timeout=120, context=ssl_ctx) as resp, tmp.open("wb") as out:
+                while True:
+                    buf = resp.read(1024 * 1024)
+                    if not buf:
+                        break
+                    out.write(buf)
+            digest = sha256_file(tmp)
+            if meta["sha256"] and digest != meta["sha256"]:
+                raise ValueError(f"SHA256 mismatch for {fname}: expected {meta['sha256']}, got {digest}")
+            tmp.replace(dest)
+            print(f"[DONE] {fname} | sha256={digest}")
+        except Exception as exc:
             tmp.unlink(missing_ok=True)
-            raise ValueError(f"SHA256 mismatch for {fname}: expected {meta['sha256']}, got {digest}")
-        tmp.replace(dest)
-        print(f"[DONE] {fname} | sha256={digest}")
+            print(f"[ERROR] Failed to download {fname}: {exc}", file=sys.stderr)
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

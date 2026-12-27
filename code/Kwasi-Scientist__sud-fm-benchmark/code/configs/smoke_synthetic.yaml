@@ -1,0 +1,107 @@
+# Lightweight CPU smoke configuration for CI & Snakemake synthetic DAG (<60s)
+study_name: "project10_smoke_synthetic"
+schema_version: "1.0.0"
+
+seeds:
+  global: 42
+  subsample: [42]
+  cv: 42
+  scvi: 42
+  permutation: 42
+  bootstrap: 42
+
+qc:
+  min_genes: 10
+  min_genes_sensitivity: [10, 20]
+  max_genes: 500
+  min_counts: 20
+  max_pct_mt: 5.0
+  max_pct_mt_sensitivity: [5.0, 10.0]
+  per_donor_mad_audit_k: 3.0
+  min_cells_per_gene: 3
+  doublet_method: "scrublet"
+  doublet_rate_per_1k: 0.008
+  doublet_rate_bounds: [0.01, 0.12]
+  require_hiv_negative: true
+  allowed_primary_regions: ["DLPFC", "BA9", "BA46", "PFC", "PFC_BA10"]
+
+subsampling:
+  max_total_nuclei: 1200
+  min_per_donor_cell_class: 15
+  min_nuclei_for_aggregation: 10
+  min_nuclei_sensitivity: [10, 15]
+
+features_and_baselines:
+  hvg_flavor: "seurat_v3"
+  n_top_hvgs: 100
+  pca_n_comps: 10
+  scvi_n_latent: 8
+  scvi_n_latent_sensitivity: [6, 8, 10]
+  scvi_gene_likelihood: "nb"
+  scvi_batch_key: "library_id"
+  pydeseq2_design_factors: ["condition", "sex", "age_z", "pmi_z"]
+  decoupler_network: "collectri"
+  decoupler_method: "ulm"
+
+foundation_models:
+  geneformer:
+    - id: "geneformer_v1_10m"
+      repo_id: "ctheodoris/Geneformer"
+      subfolder: "Geneformer-V1-10M"
+      context_length: 2048
+      gene_id_type: "ensembl"
+      dtype: "float16"
+      t4_batch_size: 32
+    - id: "geneformer_v2_104m"
+      repo_id: "ctheodoris/Geneformer"
+      subfolder: "Geneformer-V2-104M"
+      context_length: 4096
+      gene_id_type: "ensembl"
+      dtype: "float16"
+      t4_batch_size: 16
+  scgpt:
+    - id: "scgpt_human"
+      checkpoint: "scGPT_human"
+      n_bins: 51
+      gene_id_type: "hgnc"
+      duplicate_symbol_policy: "sum_raw_counts"
+      fast_transformer: false
+      attention_backend: "pytorch_sdpa"
+      dtype: "float16"
+      t4_batch_size: 32
+    - id: "scgpt_brain"
+      checkpoint: "scGPT_brain"
+      n_bins: 51
+      gene_id_type: "hgnc"
+      duplicate_symbol_policy: "sum_raw_counts"
+      fast_transformer: false
+      attention_backend: "pytorch_sdpa"
+      dtype: "float16"
+      t4_batch_size: 32
+
+evaluation:
+  outer_cv_folds: 4
+  outer_cv_small_cohort_threshold: 15
+  outer_cv_small_cohort_folds: 4
+  inner_cv_folds: 3
+  l2_c_grid: [0.01, 0.1, 1.0, 10.0]
+  donor_pooling_primary: "l2_mean"
+  donor_pooling_sensitivity: ["l2_mean", "trimmed_mean_10pct"]
+  calibration_primary: "temperature"
+  calibration_secondary: "platt"
+  ece_n_bins: 5
+  ece_binning_strategy: "quantile"
+  primary_calibration_metrics: ["brier", "nll", "calibration_slope", "calibration_intercept", "ece_q5"]
+  permutation_p_formula: "exact_plus_one"
+  n_permutations_ci_null: 20
+  n_permutations_real_fdr: 50
+  n_bootstrap: 100
+  fdr_alpha: 0.05
+  fdr_alpha_exploratory: 0.10
+
+tolerances:
+  cpu_rtol: 1.0e-4
+  gpu_fp16_min_cosine_sim: 0.995
+  gpu_fp16_max_delta_auroc: 0.01
+  max_t4_vram_gb: 13.0
+  max_cpu_rss_gb: 8.0

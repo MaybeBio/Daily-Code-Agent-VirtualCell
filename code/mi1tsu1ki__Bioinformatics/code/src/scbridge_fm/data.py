@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -53,25 +54,82 @@ def _find_obs_col(adata: ad.AnnData, candidates: tuple[str, ...]) -> str | None:
     return None
 
 
-def _ensure_gene_symbols(adata: ad.AnnData) -> list[str]:
-    """Return uppercase unique gene symbols, preferring gene_name column if var_names are Ensembl IDs."""
+def _find_multivalue_obs_col(adata: ad.AnnData, candidates: tuple[str, ...]) -> str | None:
+    for col in candidates:
+        if col in adata.obs.columns and adata.obs[col].dropna().astype(str).nunique() > 1:
+            return col
+    lower_map = {c.lower(): c for c in adata.obs.columns}
+    for col in candidates:
+        actual = lower_map.get(col.lower())
+        if actual is not None and adata.obs[actual].dropna().astype(str).nunique() > 1:
+            return actual
+    return _find_obs_col(adata, candidates)
+
+
+def _infer_pancreas_study_batches(obs_names: Any) -> np.ndarray | None:
+    labels: list[str] = []
+    for nm in obs_names:
+        s = str(nm)
+        if s.startswith("human") and "_lib" in s:
+            labels.append("Baron (inDrop)")
+        elif re.match(r"^D\d+[-_]", s) or re.match(r"^donor", s, re.I):
+            labels.append("Muraro (CEL-Seq2)")
+        elif s.startswith("Sample_"):
+            labels.append("Xin (Fluidigm C1)")
+        elif re.match(r"^\d+(st|nd|rd|th)[-_]", s):
+            labels.append("Lawlor (Fluidigm C1)")
+        elif s.startswith(("HP1", "AZ")):
+            labels.append("Segerstolpe (Smart-seq2)")
+        else:
+            return None
+    if labels and len(set(labels)) >= 2:
+        return np.array(labels, dtype=object)
+    return None
+
+
+def _ensure_gene_symbols(adata: Any) -> list[str]:
+    """Return uppercase gene symbols, preferring symbol columns if var_names are Ensembl IDs."""
     names = [str(x) for x in adata.var_names]
-    if names and sum(1 for x in names[:50] if x.startswith("ENSG")) > 25:
-        for col in ("gene_name", "gene_names", "feature_name", "symbol", "gene_symbol"):
+    sample = names[:50]
+    if sample and sum(1 for x in sample if x.upper().startswith("ENSG")) > len(sample) * 0.5:
+        for col in ("gene_symbols", "gene_symbol", "gene_name", "gene_names", "feature_name", "symbol"):
             if col in adata.var.columns:
-                names = [str(x) for x in adata.var[col].tolist()]
+                col_vals = adata.var[col].astype(object).fillna("").astype(str).tolist()
+                names = [v if v.strip() else orig for v, orig in zip(col_vals, names)]
                 break
     return [n.strip().upper() for n in names]
 
 
+def _resolve_adata_matrix_and_source(adata: ad.AnnData) -> tuple[Any, Any]:
+    if adata.X is not None:
+        return adata.X, adata
+    if "counts" in adata.layers and adata.layers["counts"] is not None:
+        return adata.layers["counts"], adata
+    if adata.raw is not None and getattr(adata.raw, "X", None) is not None:
+        return adata.raw.X, adata.raw
+    raise ValueError("输入的 .h5ad 文件不包含表达矩阵（adata.X、layers['counts'] 与 adata.raw 均为空）。")
+
+
+def _obs_col_to_str_array(adata: ad.AnnData, col: str | None, fallback: str) -> np.ndarray:
+    if not col or col not in adata.obs.columns:
+        return np.array([fallback] * adata.n_obs, dtype=object)
+    s = adata.obs[col].astype(object).where(adata.obs[col].notna(), fallback)
+    return np.array([str(v) if str(v).strip() else fallback for v in s.tolist()], dtype=object)
+
+
 def _to_log1p_normalized(x: np.ndarray | sp.spmatrix) -> sp.csr_matrix:
     """Ensure matrix is CSR float32 and log1p-normalized without double log-transforming."""
+    if x is None:
+        raise ValueError("输入的 .h5ad 文件不包含表达矩阵（adata.X 为空）。")
     if sp.issparse(x):
         mat = x.tocsr().astype(np.float32)
+        if mat.nnz > 0:
+            np.nan_to_num(mat.data, copy=False, nan=0.0, posinf=0.0, neginf=0.0)
+            mat.eliminate_zeros()
         max_val = float(mat.data.max()) if mat.nnz > 0 else 0.0
         min_val = float(mat.data.min()) if mat.nnz > 0 else 0.0
     else:
-        arr = np.asarray(x, dtype=np.float32)
+        arr = np.nan_to_num(np.asarray(x, dtype=np.float32), nan=0.0, posinf=0.0, neginf=0.0)
         max_val = float(arr.max()) if arr.size > 0 else 0.0
         min_val = float(arr.min()) if arr.size > 0 else 0.0
         mat = sp.csr_matrix(arr)
@@ -97,11 +155,12 @@ def inspect_h5ad(path: Path) -> dict[str, Any]:
     adata = ad.read_h5ad(path)
     ct_col = _find_obs_col(adata, CELLTYPE_COL_CANDIDATES)
     batch_col = _find_obs_col(adata, BATCH_COL_CANDIDATES)
-    x = adata.X
+    x, var_holder = _resolve_adata_matrix_and_source(adata)
+    n_vars = int(len(var_holder.var_names))
     if sp.issparse(x):
         x_max = float(x.data.max()) if x.nnz > 0 else 0.0
         x_min = float(x.data.min()) if x.nnz > 0 else 0.0
-        nnz_ratio = float(x.nnz) / max(adata.n_obs * adata.n_vars, 1)
+        nnz_ratio = float(x.nnz) / max(adata.n_obs * n_vars, 1)
     else:
         arr = np.asarray(x)
         x_max = float(arr.max()) if arr.size > 0 else 0.0
@@ -111,16 +170,16 @@ def inspect_h5ad(path: Path) -> dict[str, Any]:
     return {
         "path": str(path),
         "n_obs": int(adata.n_obs),
-        "n_vars": int(adata.n_vars),
+        "n_vars": n_vars,
         "obs_columns": list(adata.obs.columns),
-        "var_columns": list(adata.var.columns),
+        "var_columns": list(var_holder.var.columns),
         "celltype_col": ct_col,
         "n_celltypes": int(adata.obs[ct_col].nunique()) if ct_col else 0,
-        "celltype_counts": adata.obs[ct_col].astype(str).value_counts().head(20).to_dict() if ct_col else {},
+        "celltype_counts": adata.obs[ct_col].dropna().astype(str).value_counts().head(20).to_dict() if ct_col else {},
         "batch_col": batch_col,
         "n_batches": int(adata.obs[batch_col].nunique()) if batch_col else 0,
-        "batch_counts": adata.obs[batch_col].astype(str).value_counts().head(15).to_dict() if batch_col else {},
-        "sample_genes": _ensure_gene_symbols(adata)[:12],
+        "batch_counts": adata.obs[batch_col].dropna().astype(str).value_counts().head(15).to_dict() if batch_col else {},
+        "sample_genes": _ensure_gene_symbols(var_holder)[:12],
         "x_min": round(x_min, 3),
         "x_max": round(x_max, 3),
         "nnz_ratio": round(nnz_ratio, 4),
@@ -145,25 +204,28 @@ def load_normalized_h5ad(
     path: Path,
     celltype_col: str | None = None,
     batch_col: str | None = None,
+    prefer_multivalue_batch: bool = False,
 ) -> tuple[sp.csr_matrix, list[str], np.ndarray, np.ndarray]:
     """Load an h5ad file and return (CSR log1p matrix, gene_symbols, celltypes, batches)."""
     adata = ad.read_h5ad(path)
-    mat = _to_log1p_normalized(adata.X)
-    genes = _ensure_gene_symbols(adata)
+    raw_x, var_holder = _resolve_adata_matrix_and_source(adata)
+    mat = _to_log1p_normalized(raw_x)
+    genes = _ensure_gene_symbols(var_holder)
     mat, genes = _deduplicate_gene_columns(mat, genes)
 
     ct_col = celltype_col or _find_obs_col(adata, CELLTYPE_COL_CANDIDATES)
-    b_col = batch_col or _find_obs_col(adata, BATCH_COL_CANDIDATES)
-    celltypes = (
-        adata.obs[ct_col].astype(str).to_numpy()
-        if ct_col and ct_col in adata.obs.columns
-        else np.array(["unknown"] * adata.n_obs, dtype=object)
-    )
-    batches = (
-        adata.obs[b_col].astype(str).to_numpy()
-        if b_col and b_col in adata.obs.columns
-        else np.array([path.stem] * adata.n_obs, dtype=object)
-    )
+    if batch_col:
+        b_col = batch_col
+    elif prefer_multivalue_batch:
+        b_col = _find_multivalue_obs_col(adata, BATCH_COL_CANDIDATES)
+    else:
+        b_col = _find_obs_col(adata, BATCH_COL_CANDIDATES)
+    celltypes = _obs_col_to_str_array(adata, ct_col, "unknown")
+    batches = _obs_col_to_str_array(adata, b_col, path.stem)
+    if prefer_multivalue_batch and batch_col is None and len(set(batches.tolist())) <= 1:
+        inferred = _infer_pancreas_study_batches(adata.obs_names)
+        if inferred is not None:
+            batches = inferred
     return mat, genes, celltypes, batches
 
 

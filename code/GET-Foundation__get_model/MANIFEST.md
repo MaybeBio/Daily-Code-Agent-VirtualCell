@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/GET-Foundation/get_model
-- 快照日期: 2026-12-20
-- 快照 commit: [`5bab950e9051`](https://github.com/GET-Foundation/get_model/commit/5bab950e905187f616ca3afb1e1d8147d305915c)
+- 快照日期: 2026-12-27
+- 快照 commit: [`6e9789dc1949`](https://github.com/GET-Foundation/get_model/commit/6e9789dc1949716b663564c628b210919f8ec074)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (68 个文件, 23.0 MB)
@@ -12,9 +12,9 @@
 | 源码 | 34 | 22.9 MB |
 | 文档 | 4 | 29.4 KB |
 | 构建/配置 | 28 | 27.8 KB |
-| README | 2 | 21.1 KB |
+| README | 2 | 21.5 KB |
 
-按后缀: `.ipynb` 8 (22.6 MB)、`.py` 26 (323.3 KB)、`.md` 6 (50.5 KB)、`.yaml` 22 (19.3 KB)、`pyproject.toml` 1 (4.6 KB)、`Dockerfile` 1 (1.5 KB)、`.toml` 1 (1.2 KB)、`.yml` 3 (1.1 KB)
+按后缀: `.ipynb` 8 (22.6 MB)、`.py` 26 (323.3 KB)、`.md` 6 (50.9 KB)、`.yaml` 22 (19.3 KB)、`pyproject.toml` 1 (4.6 KB)、`Dockerfile` 1 (1.5 KB)、`.toml` 1 (1.2 KB)、`.yml` 3 (1.1 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

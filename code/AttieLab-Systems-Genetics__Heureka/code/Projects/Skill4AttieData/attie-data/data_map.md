@@ -1,6 +1,6 @@
 # Attie Lab Data Map
 
-Compiled 2026-10-07 from `AttieLab-Systems-Genetics/AttieLabData` (main) and
+Compiled 2026-12-21 from `AttieLab-Systems-Genetics/AttieLabData` (main) and
 its linked repos. Refresh per the SKILL.md protocol if stale.
 
 ## Storage units
@@ -59,6 +59,15 @@ its linked repos. Refresh per the SKILL.md protocol if stale.
   - HF/HC and other subject splits exist only for `additive`; the interactive models are all-mice only. `scans/` holds the raw genome-wide LOD output behind these summaries.
   - `mediations/[phenotype_class]/[trait_subset_and_model]/[mediator_set]/{in,out}put/` — bmediatR per-peak results (`mediation_[trait]_[chr]_[pos].csv`), concatenated in `all_mediation_summary_files/`.
   - `files_for_cross_object/` holds the qtl2 inputs (`pheno_liver_13C_metabolites_*.csv`, `pheno_liver_2H_metabolites_*.csv`, genotypes/maps/covariates) — the raw liver-metabolite measurements before scanning.
+- `mkeller3/General/DO500` — **DO500 multi-tissue project** (~500 DO mice
+  across adipose, heart, ileum, islets, liver, plasma, skeletal muscle).
+  Documented in repo `sysgenDO500` (public repo, private RD).
+- `mkeller3/General/DO-Discovery_HEUREKA_2026-09-29` — **HeurekaDO Discovery
+  Platform** (central manifest `00_manifest/file_registry.csv`, multi-cohort
+  datasets `01_Datasets/`, genetic results `02_Genetic_results/`, reference
+  proteomics `03_Reference/`, external KBs `04_External/`, Parquet mirror
+  `99_parquet/`, and dynamic outputs `99_derived/`). Documented in repo
+  `HeurekaDO`.
 - `mkeller3/General/Projects2` — **Mark Keller R workflows** for DO mice
   (lipids, metabolites, RNA). Documented in repo `mkeller3Projects2`
   (public; its README claims private). Pipelines: batch correction/ComBat +
@@ -111,8 +120,10 @@ positions, sample design).
 
 | Repo | Documents | Branch | Access |
 |---|---|---|---|
-| `AttieLab-Systems-Genetics/AttieLabData` | This data map's source of truth (README, RD_Data.md, S3_Data.md) | main | public |
+| `AttieLab-Systems-Genetics/AttieLabData` | This data map's source of truth (`README.md`, `storage/researchdrive.md`, `storage/s3.md`, `storage/formats.md`) | main | public |
 | `AttieLab-Systems-Genetics/sysgenDO1200` | RD `mkeller3/General/main_directory` (DO1200) | main | public |
+| `AttieLab-Systems-Genetics/sysgenDO500` | RD `mkeller3/General/DO500` (DO500) | main | public |
+| `AttieLab-Systems-Genetics/HeurekaDO` | RD `mkeller3/General/DO-Discovery_HEUREKA_2026-09-29` (HeurekaDO manifest & architecture) | main | public |
 | `AttieLab-Systems-Genetics/mkeller3Projects2` | RD `mkeller3/General/Projects2` (Keller workflows; README claims private, but repo is public) | master | public |
 | `AttieLab-Systems-Genetics/sysgenAnalysis` | R analysis package (qtl/hotspot/conserve: `analyze_*.R` + `explore_*.qmd`) | main | public |
 | `AttieLab-Systems-Genetics/founder_diet_study` | Founder diet study data + Parquet migration docs | master | public |

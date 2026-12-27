@@ -622,7 +622,7 @@ theoretical one.
 pools all 9,702 control cells while the released controls look like single deep
 cells; the CRISPRa field label is undocumented and this run used the card's only
 documented label; and truncation removes an all-up tail, so `n_up`/`n_down`
-partly encode where generation stopped.
+partly encode where generation stopped. [erratum 2026-12-22: "all-up" generalized one case; pooled over the 48 capped cases the tail is 64% up, not 100%.]
 
 **Cost, corrected:** the single-case measurement of 975 s was unrepresentative.
 Over 19 fresh generations the mean is 341.7 s with a **median of 117.4 s** --
@@ -683,7 +683,7 @@ below 20 and the interval is still mildly optimistic -- that is a property of
 the dataset rather than of the draw, and it cannot be fixed by sampling. Every
 caveat in the previous entry stands unchanged: the pooled control profile, the
 undocumented CRISPRa field label, and the all-up truncation tail (5 of 20 cases
-hit the 8,192-token cap here).
+hit the 8,192-token cap here). [erratum 2026-12-22: "all-up" generalized one case; pooled over the 48 capped cases the tail is 64% up, not 100%.]
 
 **Cost:** 20 fresh generations at a mean of 324.2 s, **median 147.1 s**, 9.9
 new tokens/s, confirming the corrected projection -- a full 130-case pass is
@@ -760,7 +760,7 @@ figure would overstate the precision of every arm comparison in the project.
 list lengths 100-3,222, median 925 named; 48 of 130 ran to the 8,192-token cap.
 
 **Still open, unchanged by the larger sample:** the pooled control profile, the
-undocumented CRISPRa field label, and the all-up truncation tail. The larger
+undocumented CRISPRa field label, and the all-up truncation tail. [erratum 2026-12-22: "all-up" generalized one case; pooled over the 48 capped cases the tail is 64% up, not 100%.] The larger
 sample fixes the sampling objection and nothing else -- it is still one dataset,
 one arm and one metric definition, and the three caveats above are each capable
 of moving the baseline this result is measured against.
@@ -843,7 +843,7 @@ changes and every prompt hash with it. The rank-overlap figures say such a pass
 would differ from this one about as much as two released control cells differ
 from each other, which bounds the expected effect without measuring it. The
 undocumented CRISPRa field label and the all-up truncation tail are untouched by
-any of this.
+any of this. [erratum 2026-12-22: "all-up" generalized one case; pooled over the 48 capped cases the tail is 64% up, not 100%.]
 
 ## 2026-12-19 -- The field label is the prompt's only bit of direction, and the LM ignores it
 
@@ -903,17 +903,489 @@ biology -- for `AHR+KLF1` it emits `+KLF1` and opens its up-list with
 activation drives. Direction is read from the perturbation's identity and the
 cell context, not from the label.
 
-That is evidence the caveat is small, not proof it is absent: 15 of 103 slots
-still go down, and this probe sees one gene per perturbation rather than the
-scored vector. A paired `Gene activation:` pass over the same 130 cases is
-running to measure `D3(activation) - D3(knockdown)` directly
-(`scripts/score_label.py`); until it lands, the headline number stands under the
-documented label with this probe as its support.
+That was evidence the caveat is small, not proof it is absent: 15 of 103 slots
+still went down, and the probe sees one gene per perturbation rather than the
+scored vector. **The paired pass has now landed**, and it corrects the sentence
+above in one respect.
+
+**The measured label effect.** A second full generation pass over the same 130
+cases under `Gene activation:` (130 records, all 130 prompt hashes distinct from
+the knockdown cache, so the label did change every prompt), scored paired
+(`scripts/score_label.py`):
+
+| contrast | Pearson d | 95% CI | Holm adj. p |
+|---|---|---|---|
+| **D3(activation) - D3(knockdown)** | **+0.0285** | [+0.0031, +0.0546] | 0.0310 REJECTED |
+| D3(knockdown) - D1 | -0.0737 | [-0.1052, -0.0376] | 0.0015 REJECTED |
+| D3(activation) - D1 | **-0.0452** | [-0.0763, -0.0121] | 0.0110 REJECTED |
+
+So the label **is** load-bearing, just not through direction. The documented
+`Gene knockdown:` label was costing the reference system 0.0285 Pearson on this
+dataset, and every earlier number in this project understates it by that much.
+Where the effect comes from is visible before decoding: the activation label
+roughly halves the emitted list (median 925 -> 538 genes, 48 -> 30 cases at the
+token cap) while barely touching the up fraction (57.0% -> 56.9%) or the signs
+of genes both passes name (median agreement 0.979 on shared genes; median
+Jaccard only 0.196). It also makes the model name its own target far more often
+(103 -> 131 of 247 slots) and call it up more confidently (85% -> 95%). The
+label moves *how much and how long* the model says, and `n_up`/`n_down` carry
+that straight into the decoder -- it does not move *which way*.
+
+**Consequence for the headline: none.** Under the better label D3 is still
+significantly **below** D1, so the central finding -- that a real generated
+ranking scores worse than supplying no ranking at all -- holds under both
+readings of the card. The honest credit fraction moves from -0.553 to **-0.435**
+(`artifacts/credit_table/d3_shipped_activation130.json`); the spec figure moves
+from 0.514 to 0.590. Both stay on the same side of every threshold that
+matters. The caveat is now measured rather than bounded, and it is the
+conservative direction for the preregistered hypothesis.
+
+**A reading error this pass caused, and the fix.** The single-cache probe
+classified a >=75% up fraction as "the label does not govern direction". That
+branch was written in the knockdown frame, where up contradicts the label. Run
+on the activation cache it reported 95% up as the model *defying* `Gene
+activation:` -- when up is precisely what that label asserts. The same number
+means opposite things in the two frames. `LABEL_IMPLIES_UP` now records what
+each label claims, the probe names the frame before interpreting the number, and
+under a label that agrees with the biology it says plainly that this probe
+cannot separate label-following from biology-following and defers to the paired
+contrast. Pinned by `TestLabelImpliesUp`.
 
 A separate observation the probe turned up, not about the label: the model omits
 its own perturbed gene from the ranking in 58% of in-panel slots, and when it
 does name it the median position is 101. Whatever the decoder receives about the
 targeted gene, it is usually nothing.
+
+## 2026-12-22 -- The truncation tail runs backwards: the cap is propping the score up
+
+**Spec:** Sec. 0 rule 4 requires matching the published metric exactly, and the
+arm table treats the generated ranking as the LM's contribution. Neither
+anticipates that the ranking's usefulness would depend on where generation
+stopped.
+
+**Deviation:** the 8,192-token cap bit on 48 of 130 held-out knockdown
+generations (30 of 130 under `Gene activation:`), and `n_up`/`n_down` are
+decoder inputs, so where generation stopped is itself part of what the decoder
+is told. This was logged as a standing caveat three times without being
+measured. It is now measured, and it points the other way.
+
+**First, a correction.** The caveat was filed as "truncation removes an all-up
+tail", generalized from a single case whose last 246 positions were 100% up.
+Pooled over all 48 capped cases the up fraction drifts from 49% in the first 200
+positions to 64% in the last 200. That is a real drift and not nothing, but it
+is not an all-up tail, and the phrasing stood in the README and in four entries
+of this log. The README is corrected. The four log entries are left as written,
+because this is a dated record and rewriting past entries to match later
+findings is how a log stops being evidence; each instead carries an inline
+erratum pointing here.
+
+**The stratified split is uninformative, and had to be marked as such.** Capped
+cases give `D3 - D1 = -0.0784` against -0.0709 for the rest. Truncation is an
+outcome of generation rather than an assignment, and the two groups differ from
+the first token -- at absolute positions 200-400 the capped cases run 49% up
+against 63%, and they alternate sign more (flip rate 0.80 vs 0.63). Reading that
+table as the cap's effect confounds it with the kind of case that runs long.
+`scripts/score_truncation.py` prints it under an explicit DESCRIPTIVE ONLY
+header, and `TestScriptWiring` pins that the warning stays in the docstring.
+
+**The experiment.** Cutting a list is something that can be done to every case,
+so for each budget `k` every list longer than `k` is cut to it and the whole set
+rescored -- the counterfactual a lower cap imposes, applied within case, at no
+generation cost (`GeneRanking.truncate_at`, which returns the list unchanged
+when the cap does not bind).
+
+| cap k | D3 knockdown | D3 activation | oracle at k |
+|---|---|---|---|
+| 25 | +0.5416 | +0.5412 | +0.5362 |
+| 50 | **+0.5449** | +0.5468 | +0.5458 |
+| 100 | +0.5413 | **+0.5504** | +0.5881 |
+| 200 | +0.5008 | +0.5200 | +0.6130 |
+| 400 | +0.4672 | +0.4989 | +0.6167 |
+| full | +0.4688 | +0.4973 | +0.6756 |
+| D1 | +0.5425 | +0.5425 | -- |
+
+Cutting to 100 genes beats the uncut list by +0.0725 [+0.0400, +0.1005]
+(knockdown) and +0.0532 [+0.0264, +0.0779] (activation), Holm-corrected across
+the grid in both. The damage saturates past ~400 genes: every budget from 400 up
+is retained against the full list, so the deficit is incurred between genes 100
+and 400. The shape replicates across both labels.
+
+**The oracle rules out the obvious reading.** A long list is not merely too much
+for a 2,619-parameter decoder: given the *true* ranking the decoder improves
+monotonically with length (+0.5362 at k=25 to +0.6756 uncut). Long is good for
+truth and bad for the LM. The tail is wrong information, not excess information.
+
+**Consequence.** The cap was logged as something that might be depressing the
+measured score; it is holding it up. The reference system as shipped would score
+*lower* with a larger budget. `D3 < D1` still holds at every budget past 100
+genes and at the full list, so the central finding stands -- but its diagnosis
+changes: the deficit belongs to the tail, not to the ranking. At its best the
+ranking is worth +0.0080 [+0.0003, +0.0157] (k=100, activation) or +0.0025
+[+0.0004, +0.0045] (k=50, knockdown) over supplying nothing. Against a published
+delta of 0.21 that is under 4%, so the preregistered hypothesis holds rather
+than fails: the LM's ranking carries real signal in its first ~50-100 genes, and
+that signal is a small fraction of the gap it is credited with.
+
+**A second Holm family, and why.** The best budget is *chosen* by reading the
+sweep, so quoting its interval uncorrected reports a selection effect as a
+finding -- with nine budgets the best beats D1 by chance far more often than one
+time in twenty. The nine vs-D1 comparisons are therefore corrected as their own
+family; both optima survive (adjusted 0.0045 and 0.0370).
+
+**And a defect the sweep exposed in the spec's own metric.** The credit fraction
+is undefined near the optimum. Its denominator `oracle - D1` is +0.0034 at k=50
+-- a perfect 50-gene ranking is worth almost nothing through this decoder -- so
+the ratio reads +0.73 (knockdown) and +1.29 (activation), a credit fraction
+above 1. At k=25 the oracle falls *below* D1 (-0.0062), the denominator turns
+negative, and the ratio inverts sign while looking perfectly reasonable (+0.137).
+None of those figures mean anything. This is the same defect as the spec's
+`floor` denominator (2026-12-05) in the opposite direction: a ratio is only as
+meaningful as the range it divides by, and where the expressible range collapses
+only the absolute Pearson gain is readable. All figures above are quoted in
+Pearson for that reason.
+
+## 2026-12-22 -- The credit table at its best budget: the fraction is 0.16, not negative
+
+**Spec:** Sec. 1.1 defines the credit fraction on the system as published. Every
+figure in this project has been computed at the full generated list, which
+2026-12-22 showed is the system's *worst* budget.
+
+**Deviation:** `scripts/score_d3.py` takes a `--cap` that cuts every generated
+list before any reference arm is built, so the whole credit table can be
+recomputed at a chosen budget. The default is unchanged and is the published
+configuration; the uncapped path reproduces the headline exactly (`D3 - D1 =
+-0.0737 [-0.1052, -0.0376]`, honest -0.553, spec 0.514), which was checked
+rather than assumed after the flag was added.
+
+**Ordering matters and is pinned.** The cut is applied before the floor and the
+oracle are constructed, because both are derived from the generated list: the
+floor copies its sign balance and the oracle matches its length. Applying the
+cap afterwards would hand the oracle a longer list than D3 and silently turn the
+comparison into one between two different budgets. `TestCapFlagOnTheCreditTable`
+checks the fixed ordering and also exhibits the failure the ordering prevents.
+
+| arm | knockdown full | knockdown k=100 | activation full | activation k=100 |
+|---|---|---|---|---|
+| D1 | +0.5425 | +0.5425 | +0.5425 | +0.5425 |
+| floor | +0.2497 | +0.5233 | +0.2822 | +0.5235 |
+| D3 | +0.4688 | +0.5413 | +0.4973 | **+0.5504** |
+| oracle | +0.6756 | +0.5881 | +0.6465 | +0.5876 |
+| honest | -0.553 | -0.026 | -0.435 | **+0.176** |
+| spec | 0.514 | 0.278 | 0.590 | 0.420 |
+
+**Result.** At its best -- activation label, 100-gene cap -- the system clears D1
+by +0.0080 [+0.0003, +0.0157], surviving Holm across the four-comparison arm
+family (adjusted 0.0450). Under the documented label the same cap leaves D3
+indistinguishable from no ranking at all (-0.0012 [-0.0079, +0.0057], adjusted
+0.7286). The LM credit fraction in the best configuration is **0.176**.
+
+**The cap was chosen by reading the sweep, so it is de-biased.** Selecting the
+budget on half the cases and scoring on the other half, 200 times:
+
+| | documented | activation |
+|---|---|---|
+| in-sample best | +0.0025 | +0.0080 |
+| held out | +0.0018 [-0.0080, +0.0047] | +0.0072 [+0.0005, +0.0124] |
+| selection bias | +0.0006 | +0.0007 |
+| budget picked | 50 (184/200) | 100 (184/200) |
+
+The bias is +0.0007 and 184 of 200 training halves pick the same budget, so the
+optimum is a property of the system and not a fit to these 130 cases. The
+de-biased fraction is 0.160. Under the documented label the held-out interval
+straddles zero, which is the honest reading there. `TestSplitHalfDebiasing`
+pins that the procedure reports a positive bias on pure noise -- a de-biasing
+that returned zero there would simply endorse whatever the sweep picked.
+
+**What the cap does to the floor is itself a finding.** The floor moves from
++0.2497 to +0.5233, nearly to D1. A 925-gene random ranking wrecks the
+prediction; a 100-gene one barely dents it. That is the clearest demonstration
+so far that the spec's floor measures corruption rather than ignorance
+(2026-12-05): the spec fraction *falls* from 0.514 to 0.278 while the honest
+fraction *rises* from -0.553 to -0.026 on the same data. Two denominators moving
+in opposite directions on one dataset is what a badly chosen reference point
+looks like.
+
+**Consequence.** The headline for the system as published is unchanged, and the
+scorer prints "NOT the published configuration" on every capped run so the two
+cannot be confused. What the capped table adds is the answer to a different
+question -- how much of the gap the LM could account for with the tail removed
+-- and that answer is 0.16 of the expressible range, de-biased, against a
+published delta of 0.21. The preregistered hypothesis survives both readings.
+The gap does not track the LM credit fraction under either.
+
+## 2026-12-22 -- Per-cell `Source:`, and the part of the card's prompt the release does not pin down
+
+**Spec:** Sec. 0 rule 4 and Phase 0 require matching the published metric and
+the reference condition exactly. `artifacts/credit_table/phase0_reproduction.json`
+records `gate_passed: false`: this harness reproduces the card's Norman baseline
+column (+0.5425 against 0.53 +/- 0.05) but not its CellGemma column (+0.4688
+against 0.74 +/- 0.02). Both rows share the adapter, panel, split and metric, so
+the discrepancy is in Stage-1 generation.
+
+**Deviation being closed.** The card conditions on **one control cell**: the
+`Source:` field is that cell's detected genes ranked by expression. Every
+generation in this project used a single *pooled* control profile --
+`source_ranking` was byte-identical across all 236 perturbations, so the prompt
+carried no cell-level variation at all. This is the largest known difference
+between the two prompts and the leading suspect for the gap.
+
+**What the released sample pins down, and what it does not.** The shipped
+`controls_sample.json` carries, for 100 real K562 control cells, both the raw
+`expression` vector and the released `prompt_sentence`, so the ranking rule is
+directly checkable. Checking it gave a clean answer and a hard limit:
+
+* The rule is top-1,000 by **descending expression over detected genes**. Zero
+  genes are dropped rather than padding the list.
+* The **head reproduces exactly**: median 21 genes of exact prefix agreement
+  (range 1-53), where expression values are distinct.
+* The **tail cannot**. Pooled over 20 released cells, **942 of the 1,000
+  positions** sit in a group of genes sharing one expression value -- every
+  single-count gene maps to the same CP10K+log1p number -- and the top-1,000 cut
+  falls *inside* the largest such group (median 92 of the 1,000 positions are
+  drawn from a boundary group of ~221 panel genes). Which of those genes appear,
+  and in what order, is decided entirely by tie-breaking.
+* The release's tie order is **not a function of the released data**. It is not
+  ascending gene index, not descending, not alphabetical, and is not explained
+  by mean expression or detection rate across the sample. Two released cells
+  share only 2 of 27 and 82 of their selected tie members, so it varies per
+  cell -- consistent with inheriting the storage order of a sparse matrix row,
+  which we are not given.
+
+So no setting reproduces a released sentence byte-for-byte, and this project
+does not claim to. `cgablate.data.percell.TIE_BREAK` applies one documented,
+deterministic rule (panel order within a tie, via a stable sort) and the
+dataset's `notes` records it.
+
+**What that costs, measured rather than asserted.** Our rendering of a given
+released cell shares **0.929** of its genes with the release's rendering of that
+*same* cell (median Jaccard over the 100 cells). Two **real** released control
+cells share only **0.529** with each other. The tie-break therefore perturbs ~7%
+of a list whose membership already varies by ~47% between cells: which cell a
+case draws matters roughly seven times more than how ties inside it are broken.
+
+**The rebuild.** `scripts/build_percell_sources.py` reads the GEO release,
+selects the 9,702 negative-control cells, normalises each (CP10K + log1p, the
+adapter's own transform), restricts to the 17,169-gene panel -- all of which are
+present in the GEO matrix -- and renders one Source list per case:
+
+| | before | after |
+|---|---|---|
+| distinct Source rankings across 236 cases | **1** | **236** |
+| Jaccard between two cases' Source lists | 1.000 (identical) | 0.433 |
+| Jaccard of each new Source vs the old pooled one | -- | 0.523 |
+
+A control cell is identified by parsing the guide rather than matching the
+prefix, so `NegCtrl1_FOXA1` -- which carries a real perturbation in its other
+half -- is excluded; the prefix match that looks equivalent would have
+contaminated every Source list with perturbed cells. Cells are assigned by
+`sha256(seed|case_id)` and not by the builtin `hash()`, which is salted per
+process: a rebuild tomorrow would otherwise reassign every cell and invalidate a
+cache that cost over a day of GPU time. `TestChooseCell` spawns a fresh
+interpreter to pin that, since a single-process test cannot see it.
+
+**Status (2026-12-24).** The 130-case pass has landed, 49.2 h of generation, and
+is scored. **The Phase 0 gate stays open**: per-cell Source does not recover the
+card's figure, so every figure in `RESULTS.md` continues to describe this
+harness's reproduction rather than the published system. The deviation is closed
+in the sense that it has been *measured*, not in the sense that it was the
+cause. See the Result paragraph below, after the prediction it is scored
+against.
+
+**Prediction, recorded before the result.** The pooled profile shares 0.685 of
+its top-1,000 with a released cell, while two released cells share 0.529 with
+each other -- so the pooled profile sits *closer to a typical control cell than
+two control cells sit to each other*. If the LM were sensitive enough to the
+Source field for this to explain a 0.27 Pearson shortfall, its predictions
+would also swing wildly with the choice of control cell, and the card's
++/- 0.02 on Norman says they do not. The expectation is therefore that per-cell
+Source moves D3 by well under 0.05 and does **not** clear the gate. Recording it
+here so the result cannot be rationalised either way after the fact.
+
+**Result, scored against that prediction (2026-12-24).** The prediction held, in
+the direction of slightly worse rather than better
+(`artifacts/credit_table/source_contrast.json`, `scripts/score_source.py`):
+
+```
+D3(per-cell Source) - D3(pooled Source) = -0.0048 [-0.0254, +0.0153], p = 0.64
+D3(per-cell) = +0.4640   vs   the card's 0.74 +/- 0.02   -> shortfall 0.276
+```
+
+Predicted |move| well under 0.05; measured 0.005. At a k=100 cap, where
+case-level noise is smaller, the contrast resolves to -0.0065 [-0.0116,
+-0.0010], Holm-adjusted 0.025 -- so per-cell Source is, if anything, *mildly
+harmful*, and the pooled profile was the easier of the two inputs.
+
+**Why this is a result and not a null.** The change propagated. The two prompts
+share 0.521 of their `Source:` genes; the generations that came back share only
+**0.285** (median Jaccard); and although both passes hit the token cap on 48 of
+130 cases, they agree on *which* cases only 88 times out of 130. The LM is
+therefore demonstrably conditioning on the cell -- it rewrites most of its gene
+list when the cell changes -- and that conditioning does not reach the metric.
+Sign agreement on the genes both passes name is 0.987, so what moves is
+membership, not direction.
+
+One reading of the project's earlier numbers does not survive this pass. Under
+the pooled prompt the LM's best truncation budget beat the no-ranking baseline
+by +0.0025 (k=50, Holm-adjusted 0.037, rejected); under per-cell Source the same
+budget gives +0.0001 [-0.0014, +0.0017], adjusted 0.92, retained. The optimum's
+*location* replicates (199 of 200 split-halves pick k=50); the small benefit at
+it does not. `RESULTS.md` Sec. 3 now says so.
+
+**Consequence.** The cell-state channel is ruled out as the cause of the Phase 0
+shortfall. The remaining candidates are the `Mean Global prediction:` field
+(P1/P2), the sampling protocol, and a metric definition that differs from the
+card's in a way the reproducing baseline row would not expose. The pooled pass
+remains the reported reference condition for every other arm, since re-running
+the activation, label-contrast, truncation and D2 family on per-cell prompts
+would cost ~50 h each and the two configurations agree to within 0.005.
+
+## 2026-12-24 -- No metric definition reproduces the card's Norman pair
+
+**Spec:** Sec. 0 rule 4 ("match the published metric exactly -- same delta
+definition, same gene set, same normalization") and Sec. 13, which lists
+"metric definition mismatch with model card" as *the most dangerous silent
+failure in the project*. The Phase 0 gate is open: this harness reproduces the
+card's Norman baseline column (+0.5425 against 0.53 +/- 0.05) but not its
+CellGemma column (+0.4688 against 0.74 +/- 0.02).
+
+**What was done.** Rather than assume this project's definition is the card's,
+`scripts/audit_metric.py` applies every definition in a six-axis grid to the
+predictions already cached, and asks which -- if any -- puts the baseline inside
+0.53 +/- 0.05 *and* the system inside 0.74 +/- 0.02, the card's own error bars.
+The axes are the three the spec names (delta definition, via a `delta` /
+`expression` space; gene set, over all / non-zero-truth / top-k by true,
+predicted and union magnitude; normalisation) and three it does not but which
+papers vary silently under the one word "Pearson": the statistic (Pearson or
+Spearman), the orientation (per perturbation across genes, per gene across
+perturbations, or one pooled correlation), and the aggregation (mean or median).
+152 rows, 76 distinct once the inert normalisation axis is collapsed, 136 well
+defined.
+
+**Result: nothing reproduces the card, on any of the three generation passes.**
+
+| | knockdown | activation | per-cell Source |
+|---|---|---|---|
+| definitions reproducing both card numbers | 0 of 136 | 0 of 136 | 0 of 136 |
+| largest system-over-baseline gap available | +0.0970 | +0.1083 | +0.0489 |
+| the card's published gap | +0.21 | +0.21 | +0.21 |
+
+**Why this is decisive and not merely unsuccessful.** The card's two numbers pin
+each other, and each is individually reachable under a *different* definition:
+
+```
+delta / all genes      / per_case / mean    -> baseline +0.5425  system +0.4688
+delta / true top-100   / per_case / median  -> baseline +0.7618  system +0.7408
+```
+
+Restricting to each perturbation's own strongest DE genes does lift the system
+to the card's figure -- and lifts the mean-shift baseline to +0.7618 with it, so
+the published gap inverts. There is no definition under which one row lands and
+the other does not follow. The shortfall is therefore in Stage-1 generation, not
+in scoring.
+
+**A bug found by a self-check, and its blast radius.** The `normalization` axis
+is *provably* inert: Pearson is affine-invariant and ranks are
+monotone-invariant, so z-scoring before correlating cannot change a result. The
+script asserts this and prints the largest deviation across the axis. It first
+read 8.6e-3, which is 13 orders of magnitude too large.
+
+The cause was not the normalisation. `mean()` over a strided view is not
+bit-exact, so a row that is *genuinely constant* centres to residue of order
+1e-16 instead of exactly 0.0, and a guard that tested `denominator == 0` let
+that residue through and correlated it as though it were signal. Z-scoring
+changed which rows survived the guard, which is how the discrepancy surfaced.
+Degeneracy is now judged relative to each row's own level rather than against
+exact zero, and the deviation reads 4.4e-16.
+
+Scope of the bug, checked rather than assumed: **the project's reported numbers
+are unaffected.** It can only bite a row with no variance, and in the per-case
+orientation this project reports, all 130 rows of all four arms have
+spread/level ~ 1.0 -- the minimum over every arm is 0.94, nowhere near a
+boundary at ~3e-11. `cgablate.eval.metrics.pearson` carries the same exact-zero
+guard and is left as it is for that reason; it is noted here rather than changed
+so the next person to add an orientation knows what to watch for.
+
+What the fix *did* change is the `per_gene` cells, which now read as undefined
+instead of a spurious 0.000000 -- and that turns out to be a finding rather than
+a nuisance. D1 predicts one identical vector for every perturbation, so under a
+per-gene orientation no gene varies across perturbations and the correlation is
+undefined for all 17,169 of them. **The card's baseline column cannot be a
+per-gene correlation at all**, which eliminates that whole orientation on
+definitional rather than numerical grounds. All 16 such rows are set aside from
+the verdict and the count is printed.
+
+**Consequence.** Two of the three leading explanations for the Phase 0 shortfall
+are now spent: cell state (2026-12-22 entry, -0.005) and the metric definition
+(this entry, 0 of 136). The live candidates are the `Mean Global prediction:`
+field (P1/P2), the sampling protocol -- temperature 0.7 with one sample per
+case, where greedy decoding and best-of-n are both untested -- and a Stage-1
+difference not visible in the prompt at all. Every figure in `RESULTS.md`
+continues to describe this harness's reproduction rather than the published
+system.
+
+## 2026-12-24 -- The Mean Global field checks out; the pooled prompt carried the same list twice
+
+**Spec:** Sec. 0 rule 4 and Phase 0 require the reference condition to match the
+card's. Two of the three candidate explanations for the open Phase 0 gate were
+already spent (cell state, -0.005; metric definition, 0 of 136). The third was
+the prompt's second gene-list field, `Mean Global prediction:`, which no release
+file states verbatim.
+
+**What the release does pin.** `decoders/norman/mean_delta_global.json` ships the
+dataset-wide per-gene deltas the field is built from, so three things are
+checkable without any generation (`scripts/audit_mean_global.py`):
+
+| check | result |
+|---|---|
+| released mean shift reproduced on the panel | exact; 100% coverage of 17,169 genes, max abs difference 0.0 |
+| the prompt's mean shift vs the scored arms' | identical; max abs difference 0.0, both datasets |
+| field shape | unsigned profile list, per the card's own `build_prompt` |
+
+The second row is the one worth having and the reason the script is a gate
+rather than a note. The prompt renders the field from `case.mean_shift_lfc`;
+every scored arm calls `decoder.released_mean_shift(panel)`. Those are two code
+paths to one quantity, travelling through an npz round-trip that has silently
+dropped a field in this project before (the `notes` regression). Had they
+diverged, the model would have been told one baseline and scored against
+another, and the discrepancy would have presented as a model result. A test
+tampers with a dataset's `mean_shift_lfc` and asserts the audit exits non-zero,
+so the check cannot rot into a no-op.
+
+**What the audit found instead: a structural defect in every pooled prompt.**
+Under the card's structure `Source:` is per-cell and `Mean Global prediction:`
+is dataset-wide, so the two fields should differ by roughly the cell-to-cell
+spread -- two released control cells share 0.529 of their top-1,000.
+
+| rendering | median Jaccard, Mean Global vs Source |
+|---|---|
+| pooled (every pass before today) | **0.9175** |
+| per-cell | 0.5175 |
+
+With one pooled control profile, both fields are `top_genes` of the *same
+vector*, separated only by a mean shift whose median magnitude is 0.0018. The
+pooled prompt therefore handed the model the same list twice, in two fields the
+preamble describes as different things. This is independent of the cell-state
+question: it is a defect in the relationship between the fields, not in either
+field's contents, and neither field is individually wrong.
+
+**Consequence, and it cuts in the project's favour.** The per-cell rebuild of
+2026-12-22 fixed *two* things rather than one -- it varied the cell state and it
+restored the distinction between the two gene-list fields -- and D3 still moved
+by only -0.005 [-0.0254, +0.0153]. The earlier entry's conclusion is therefore
+stronger than it was stated to be, not weaker.
+
+It also means every headline figure in `RESULTS.md` comes from a prompt carrying
+this redundancy, which Sec. 0 now says in place rather than leaving implicit.
+The pooled numbers remain the reported ones because the per-cell pass, which is
+free of the defect, agrees with them to within 0.005 on every arm it was run
+on -- that agreement is the evidence, not an assumption that the defect was
+harmless.
+
+**Status.** Three candidate explanations spent, the cheap ones exhausted. What
+remains is the sampling protocol (temperature 0.7, one sample per case; greedy
+and best-of-n untested) and a Stage-1 difference not visible in the prompt at
+all, such as a different checkpoint or an undocumented post-processing step.
+Each costs a ~49 h generation pass. The Phase 0 gate stays open.
 
 ```
 ## YYYY-MM-DD — <one-line summary>

@@ -356,3 +356,9 @@ This repository accompanies **[Distinguishing measurement and model limitations 
   <b>Measure the distinction. Interpret the prediction.</b><br>
   <sub><a href="#top">Back to top ↑</a></sub>
 </p>
+
+---
+
+## Additional MITNC-1.0 Scope
+
+A supplemental [MITNC-1.0 grant](https://github.com/Boom5426/PertResolve/blob/HEAD/LICENSE-MITNC) applies only to original material authored and owned by Bo Li (GitHub: `Boom5426`) that is not already governed by a prior license or grant. It does not relicense upstream or third-party content, coauthor/community contributions, datasets, papers, figures, or images. Existing license files, notices, and previously granted permissions remain in effect; this notice does not revoke them.

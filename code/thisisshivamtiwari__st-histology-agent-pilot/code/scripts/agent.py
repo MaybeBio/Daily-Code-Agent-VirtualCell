@@ -1,7 +1,7 @@
 """A 3-tool agent (Claude Haiku via the Claude Code CLI, JSON tool calls) answers 20 templated questions:
 "Which cluster is richest in <cell type>?"  Two conditions: tools read MEASURED expression, or expression PREDICTED
 from histology alone. Scored against the marker-score ranking of Leiden clusters (results/agent_world.json).
-usage: agent.py measured|predicted"""
+usage: agent.py measured|predicted [run tag; writes results/v2/agent_<cond>_<tag>.json]"""
 import json, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -9,6 +9,7 @@ import numpy as np, pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 COND = sys.argv[1]
+TAG = sys.argv[2] if len(sys.argv) > 2 else ""
 W = np.load(ROOT / "cache" / "agent_world.npz", allow_pickle=True)
 WJ = json.load(open(ROOT / "results" / "agent_world.json"))
 genes = list(W["genes"]); EXPR = W["E"] if COND == "measured" else W["P"]; CL = W["clusters"]; XY = W["xy"]
@@ -94,6 +95,8 @@ if __name__ == "__main__":
         rk = WJ["gt"][r["cell_type"]]["ranking"]
         r["gt_top1"] = rk[0]; r["top1_correct"] = bool(r["answer"] and r["answer"][0] == rk[0])
         r["top1_in_gt_top2"] = bool(r["answer"] and r["answer"][0] in rk[:2])
-    json.dump(res, open(ROOT / "results" / f"agent_{COND}.json", "w"), indent=1)
+    out = ROOT / "results" / (f"v2/agent_{COND}_{TAG}.json" if TAG else f"agent_{COND}.json")
+    out.parent.mkdir(exist_ok=True)
+    json.dump(res, open(out, "w"), indent=1)
     print(COND, "top1", sum(r["top1_correct"] for r in res), "/", len(res), "| top1 in GT top2",
           sum(r["top1_in_gt_top2"] for r in res), "| calls", sum(r["calls"] for r in res), "| $", round(sum(r["cost_usd"] for r in res), 3))

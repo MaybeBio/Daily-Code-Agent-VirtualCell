@@ -79,7 +79,7 @@ is still worth doing, because the architecture pass's findings then land in a re
 current, but do not present the order as a prerequisite it is not.
 
 **On the learning pass.** This repo already runs airdlc's own instinct system under
-`.aiadlc/instincts/`, which gained two instincts and reinforced three in a single window on
+`airdlc/learning/instincts/`, which gained two instincts and reinforced three in a single window on
 2026-10-30/31. `continuous-learning-v2` is a second instinct system from a different origin. Two
 systems writing instincts into one repo is a collision to decide, not a routine to schedule. Use
 `/instinct-capture` and `/instinct-evolve` until that decision is made.

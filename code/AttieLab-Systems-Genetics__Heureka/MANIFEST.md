@@ -1,18 +1,18 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/AttieLab-Systems-Genetics/Heureka
-- 快照日期: 2026-11-19
-- 快照 commit: [`057efb5b1b49`](https://github.com/AttieLab-Systems-Genetics/Heureka/commit/057efb5b1b493b40c4d046b6cdb301ac847d9fd8)
+- 快照日期: 2026-12-27
+- 快照 commit: [`f6276210b77d`](https://github.com/AttieLab-Systems-Genetics/Heureka/commit/f6276210b77d4467da297e367d75332ee5bb1885)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (15 个文件, 50.2 KB)
+## 保留 (16 个文件, 52.9 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 文档 | 11 | 44.6 KB |
+| 文档 | 12 | 47.4 KB |
 | README | 4 | 5.6 KB |
 
-按后缀: `.md` 15 (50.2 KB)
+按后缀: `.md` 16 (52.9 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

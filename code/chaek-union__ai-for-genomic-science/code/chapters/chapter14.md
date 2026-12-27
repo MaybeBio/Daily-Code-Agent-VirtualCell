@@ -1,805 +1,175 @@
-# Chapter 14: Next-Generation DNA Models
+# Chapter 14: Transformer DNA Encoders, Variant-Aware Pretraining, and Evolutionary Conditioning
 
-**[Interactive: Chapter 14](https://chaek-union.github.io/ai-for-genomic-science/interactive/chapter14.html)**
+Converting raw nucleotide strings into single bases, k-mers, byte-pair encoding (BPE) subwords, or learned chunks settles only the first choice in genomic language model design (Chapter 13). Once a chromosome window becomes discrete tokens, a second choice governs biological utility: which neural backbone integrates those tokens across hundreds to millions of base pairs, and what supervision—a haploid reference assembly, human population variation, unaligned multi-species genomes, or explicit evolutionary alignments—shapes its weights? Interpreting non-coding single-nucleotide variants (SNVs) requires reading each base in its sequence neighborhood, because the identical trinucleotide `CAG` can anchor a transcription factor motif inside a promoter, recruit cofactors inside an enhancer 50 kb away, or sit neutrally inside an intergenic repeat. DNA language models apply the transformer machinery of Chapter 11 and the self-supervised pretraining principles of Chapter 12 directly to unlabeled genomic sequences without hand-coded position weight matrices ([Simon, Swanson & Zou 2024, Nature Methods](https://doi.org/10.1038/s41592-024-02354-y)).
 
-Start with a single nucleotide — an A at one position in the genome. Now zoom out to 100 bases: you see a transcription factor binding motif. Zoom to 1,000: an exon boundary with splice signals. Zoom to 10,000: a complete gene with its promoter. Zoom to 100,000: an entire regulatory domain with enhancers, insulators, and their target genes interacting across vast distances. Zoom to 1,000,000: a topologically associating domain where the 3D folding of chromatin determines which enhancers can reach which promoters. At every scale, new biology emerges. The genome is not a flat string of letters — it is a deeply hierarchical document, and understanding it requires reading at multiple resolutions simultaneously.
-
-But until recently, most AI models could only see a few hundred to a few thousand bases at a time — like trying to understand a city by looking through a keyhole. The transformer models from the previous chapter are effective, but they carry a fundamental computational burden: their attention mechanism has quadratic complexity. Double the sequence length and the computation quadruples. Increase it tenfold and the computation increases a hundredfold. At 1 million base pairs, the attention matrix alone would require a terabyte of GPU memory. The biology demands scale. The architecture forbids it.
-
-This collision between biological necessity and computational constraint has driven new architecture designs. Researchers have asked: what if we could capture long-range dependencies without computing all pairwise attention? What if the architecture scaled *linearly* with sequence length instead of quadratically? The answer has come from an unlikely direction — state space models and convolution operators originally developed for signal processing, now repurposed to read DNA at scales transformers cannot reach.
-
-This chapter is about models that finally make this possible: HyenaDNA, Mamba, and Caduceus. They represent not just engineering improvements but a genuine expansion in what questions genomics AI can ask.
+Because genomic language modeling diversified between 2021 and 2026 into six distinct architectural families spanning Part 4, this chapter opens with a unified six-family map before examining transformer encoders in detail. It traces bidirectional encoders from first-generation DNABERT to modern multi-species and dense-attention checkpoints, evaluates 2025–2026 alternatives to reference-genome masked language modeling (MLM)—variant-aware pretraining, non-masked latent prediction, and gated dilated convolutions—and analyzes comparative multiple sequence alignment (MSA) and retrieval conditioning. HuggingFace workflows, disease and cross-species case studies, and quadratic and cell-state limits conclude the chapter and bridge to Chapters 15 and 16.
 
 ---
 
-## The Biological Challenge
+## The Six Architectural Families of Genomic Language Models
 
-The human genome contains regulatory elements that operate across vast genomic distances. Enhancers can regulate genes located hundreds of thousands of base pairs away. Topologically associating domains (TADs) span megabase-scale regions. Structural variants can affect expression of genes located far from the breakpoint. Understanding these long-range interactions requires analyzing DNA sequences at scales that were previously computationally prohibitive.
+More than two dozen open-weight DNA language models now compete across regulatory, splicing, and pathogenicity benchmarks, yet they rely on fundamentally different sequence mixers and supervision signals. Grouping these models into six architectural families explains why a 63.6M-parameter encoder can outperform a 2.5B-parameter transformer on short chromatin windows, why an 86M-parameter alignment model triples the Mendelian accuracy of a 7B-parameter unaligned model, and why megabase regulation demands sub-quadratic or multi-resolution architectures (**Figure 14-1** and **Table 14-1**). This taxonomy complements rather than repeats Chapter 4. Whereas Chapter 4 (**Figure 4-1**) contrasted the local mechanics of four elementary layers (1D CNNs, bidirectional LSTMs, self-attention, and schematic hybrids), **Figure 14-1a** organizes six end-to-end genomic language model families by pretraining objective and sequence-operator composition across 2020–2026. Likewise, whereas Chapter 4 (**Figure 4-2**) mapped input context length against output resolution, **Figure 14-1b** plots the orthogonal scaling plane of pretraining token volume (3 billion to 9 trillion nucleotides) versus parameter count (1 million to 40 billion parameters).
 
-Standard Transformer models face a fundamental limitation: their attention mechanism has **quadratic complexity**—the computational cost scales with the square of the sequence length. This means:
+![Overview of the six genomic language model architectural families and their pretraining token versus parameter design space](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch14_fig01_glm_architecture_families_overview.png)
 
-- **10,000 bp sequence:** 100 million attention computations
-- **100,000 bp sequence:** 10 billion attention computations (100× increase)
-- **1,000,000 bp sequence:** 1 trillion attention computations (10,000× increase)
+**Figure 14-1. Overview of the six genomic language model architectural families and pretraining scale landscape.** (a) Six genomic language model families (2020–2026) organized by pretraining objective and sequence operator: encoder-only MLM/JEPA, decoder-only generative CLM, multi-resolution U-Net hybrid, selective SSM/BiMamba, sub-quadratic multi-hybrid, and evolutionary MSA/retrieval models, contrasting end-to-end pretraining families rather than the elementary layer blueprints of Chapter 4, Figure 4-1. (b) Pretraining token scale (3B–9T nucleotides) versus parameter count (1M–40B) on logarithmic axes across the six families, complementing the context-versus-resolution map of Chapter 4, Figure 4-2.
 
-This quadratic scaling creates practical barriers:
-- **Memory requirements:** A 1 million bp sequence requires 1TB of GPU memory just for attention
-- **Training time:** Models become too slow to train on long sequences
-- **Inference cost:** Analyzing genome-wide variants becomes economically infeasible
-- **Limited context:** Models can only "see" a few thousand bases at once
+Three design axes distinguish the six families (**Table 14-1**): quadratic (`O(L²)`) versus sub-quadratic (`O(L)` to `O(L log L)`) token mixing, masked bidirectional versus causal autoregressive versus latent-predictive supervision, and implicit multi-species exposure versus explicit evolutionary alignments. Encoder-only MLM and latent-predictive transformers (Chapter 14) excel on fine-tuned classification and single-pass SNV masking across 512 bp–36 kb windows. Decoder-only generative causal language models (CLMs)—from dense-attention Gene42 to generative models such as Omni-DNA, GENERator-v2, CARBON, and human-pangenome Genos (Chapter 17)—score full-sequence indel likelihoods and support *de novo* sequence design. Multi-resolution U-Net hybrids (Chapter 15) downsample megabase DNA to compressed bottleneck bins and restore 1-bp tracks via skip connections. Selective state-space models (SSMs) and bidirectional BiMamba replace attention with linear-time `O(L)` recurrences and reverse-complement equivariance, while sub-quadratic multi-hybrids interleave long convolutions or Mamba2 layers with sparse rotary attention to pair megabase throughput with exact associative recall (Chapter 16). Finally, evolutionary MSA and retrieval-conditioned models (Chapter 14) pair a human locus directly with homologous vertebrate sequences, concentrating purifying-selection signal into compact models that dominate zero-shot human SNV prioritization.
 
-Traditional solutions involve breaking long sequences into short chunks and losing long-range information. But what if we could design architectures that scale linearly with sequence length while maintaining the ability to capture long-range dependencies?
+**Table 14-1. Comparison of the six genomic language model architectural families across sequence operators, pretraining objectives, and textbook coverage.**
 
-This chapter explores next-generation DNA models that overcome the quadratic complexity barrier: **HyenaDNA** (using convolution-based operators), **Mamba** (using state space models), and **Caduceus** (bidirectional Mamba for DNA). These models represent a major shift in how we approach genomic sequence analysis.
+| Architectural Family | Core Operator and Context | Pretraining Objective | Representative Models | Primary Genomic Strength | Coverage |
+|---|---|---|---|---|---|
+| Encoder-only MLM / JEPA | Bidirectional self-attention (512 bp–36 kb) | MLM or multi-view latent invariance | DNABERT-2, NT-v2, DNAGrinder, ModernGENA, UKBioBERT, GenoJEPA | Fine-tuned classification, probing, single-pass SNV masking | Chapter 14 |
+| Decoder-only generative CLM | Causal attention or MoE decoder (4 kb–1 Mb) | Autoregressive next-token prediction | Gene42, Omni-DNA, GENERator-v2, CARBON, Genos | Indel likelihoods, pangenome modeling, guided design | Chapters 14, 17 |
+| Multi-resolution U-Net hybrid | Stride-2 CNN + bottleneck attention + skip decoder (50 kb–1 Mb) | Multi-track supervised or MLM + post-training | SegmentNT, Borzoi, AlphaGenome, NTv3 | 1-bp functional prediction across megabase loci | Chapter 15 |
+| Selective SSM / BiMamba | Input-gated `O(L)` recurrence (131 kb–1 Mb) | Causal CLM or RC-equivariant MLM | S4, Mamba, Caduceus-Ph, Caduceus-PS | Linear-time single-base scaling, double-strand symmetry | Chapter 16 |
+| Sub-quadratic multi-hybrid | Long convolutions or Mamba2 + rotary attention (131 kb–1 Mb) | Causal CLM or dual-strand MLM + MoE | HyenaDNA, Evo 1, Evo 2, HybriDNA, JanusDNA | Megabase throughput with long-range recall | Chapter 16 |
+| Evolutionary MSA / retrieval | Column-aligned or gap-stripped cross-species attention (128 bp–13.3 kb) | Masked human prediction given vertebrates | GPN-MSA, GPN-Star, RAGenome | Zero-shot human non-coding and missense SNV scoring | Chapter 14 |
 
----
-
-## Learning Objectives
-
-After completing this chapter, you will be able to:
-
-- [ ] Explain why Transformer models have quadratic complexity and how this limits genomic analysis
-- [ ] Describe the key architectural changes that enable linear-time sequence modeling
-- [ ] Compare the tradeoffs between attention-based and state space-based models for DNA
-- [ ] Understand how convolutional operators can approximate attention at lower computational cost
-- [ ] Apply long-context DNA models to analyze regulatory variants and structural variation
-- [ ] Evaluate when to use Transformer models versus next-generation architectures
-- [ ] Interpret results from models that analyze sequences at megabase scale
+As **Figure 14-1b** illustrates, scale alone rarely determines accuracy: compact 52M–200M models armed with latent objectives, population variation, or vertebrate alignments routinely match or beat multi-billion-parameter unaligned models on human regulatory tasks.
 
 ---
 
-## 14.1 The Quadratic Complexity Problem
+## From First-Generation DNABERT to Modern Transformer Encoders
 
-### Understanding Attention Complexity
+**DNABERT** was the first widely adopted genomic adaptation of the bidirectional BERT encoder from Chapter 11 ([Ji et al. 2021, Bioinformatics](https://doi.org/10.1093/bioinformatics/btab083)). Mirroring BERT-Base—12 encoder layers, 768 hidden dimensions, 12 attention heads, and ~89M parameters—it processed up to 512 overlapping k-mer tokens (*k* = 3–6; 4,101 tokens for 6-mers) across 2.75 billion non-ambiguous bases of human GRCh38/hg38. Because masking a single overlapping 6-mer leaks all six bases through flanking tokens (Chapter 13), DNABERT introduced **contiguous span masking**—hiding contiguous *k*-length spans simultaneously (15% of tokens for 100,000 steps, then 20% for 20,000 steps) so reconstruction required flanking bidirectional context (Ji et al. 2021). Unsupervised masked reconstruction clustered promoters, splice sites, repeats, and conserved motifs before any labeled fine-tuning while attention heads focused on binding sites such as CTCF motifs. Fine-tuned DNABERT delivered strong promoter, ChIP-seq, and splice-site accuracy with modest labels and flagged regulatory mutations including a 4-bp CTCF deletion near *MYO7A* and a YY1 substitution near *SUMF1* (Ji et al. 2021).
 
-Let's make the computational challenge concrete. In a Transformer, every position in the sequence attends to every other position. For a sequence of length L:
+<iframe src="../assets/animations/masked-dna.html" title="Two new DNA sequences whose six hidden bases are predicted from the neighbours on both sides" loading="lazy" style="display:block;width:100%;height:528px;margin:1.5em 0 1em;border:0">
 
-- **Number of attention pairs:** L × L = L²
-- **Each attention computation:** Involves vector operations (dot products, softmax)
-- **Total complexity:** O(L²) for attention mechanism
+![Two new DNA sequences whose six hidden bases are predicted from the neighbours on both sides](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/masked-dna.png)
 
-Let's calculate what this means for real genomic sequences:
+</iframe>
 
-**Example: BRCA1 gene region (100,000 bp)**
-- Attention pairs: 100,000² = 10,000,000,000 (10 billion)
-- Memory for attention matrix: ~400 GB (using float32)
-- This exceeds typical GPU memory (16-80 GB)
-
-**Example: Chromosome 21 (46 million bp)**
-- Attention pairs: 46,000,000² ≈ 2 × 10¹⁵ (2 quadrillion)
-- Memory required: ~8 petabytes
-- Clearly impossible on current hardware
-
-### Why Can't We Just Use Short Sequences?
-
-You might ask: why not analyze DNA in short chunks? This approach has several limitations:
-
-1. **Lost long-range interactions**: Enhancers regulating distant genes are missed
-2. **Structural variant context**: Large deletions or duplications span boundaries
-3. **Haplotype information**: Phasing requires analyzing linked variants across distances
-4. **TAD structure**: Topologically associating domains require chromosome-scale context
-5. **Splicing patterns**: Alternative splicing depends on distant regulatory signals
-
-Consider this real example: The IRF6 gene (associated with cleft lip/palate) has an enhancer located 200,000 bp away. Variants in this enhancer affect gene expression, but analyzing gene and enhancer separately misses their functional relationship.
-
-### Previous Attempts at Solutions
-
-Before next-generation models, researchers tried several approaches:
-
-**Sparse Attention** (e.g., Longformer, BigBird)
-- Only attend to nearby positions and a few global positions
-- Problem: May miss important long-range interactions
-- Still has significant memory requirements
-
-**Sliding Windows**
-- Analyze DNA in overlapping chunks
-- Problem: Arbitrary boundaries, no true long-range integration
-- Post-hoc merging of predictions is challenging
-
-**Hierarchical Models**
-- First encode local regions, then attend over region summaries
-- Problem: Local encoding may lose important details
-- Still limited in maximum context
-
-None of these approaches fundamentally solved the quadratic complexity problem while maintaining full access to long-range sequence information.
-
----
-
-## 14.2 HyenaDNA: Convolution-Based Long-Range Modeling
-
-### The Core Idea
-
-> **Biological Analogy (HyenaDNA long context):** Instead of reading in short 512 bp windows, the entire genomic locus (100 kb) can be read at once — distant enhancer-promoter relationships are not missed.
-
-HyenaDNA replaces the attention mechanism with a **convolutional operator** that can be computed efficiently using the Fast Fourier Transform (FFT). The key point: convolutions can capture long-range dependencies through their filter design, and FFT makes them computationally efficient.
-
-The model uses what the authors call the **Hyena operator**, which combines:
-1. Data-dependent gating (like attention's value mechanism)
-2. Long convolution filters (capturing long-range patterns)
-3. FFT-based computation (achieving linear complexity)
-
-**Complexity comparison:**
-- Standard Attention: O(L²)
-- HyenaDNA: O(L log L)
-
-For L = 1,000,000, this means:
-- Attention: ~1 trillion operations
-- HyenaDNA: ~20 million operations (50,000× fewer!)
-
-### Architecture Details
-
-The Hyena operator works in three steps:
-
-**Step 1: Projection**
-Input sequence X → Three parallel projections (similar to Q, K, V in attention):
-- Query projection: X_q
-- Key projection: X_k  
-- Value projection: X_v
-
-**Step 2: Long Convolution**
-Instead of attention scores, use learned convolutional filters:
-- Filters can have length up to 1 million positions
-- Can in principle capture sequence patterns separated by hundreds of kilobases
-- Computed efficiently using FFT
-
-**Step 3: Gating**
-Combine projections with element-wise operations:
-- Output = X_v ⊙ Conv(X_k) ⊙ X_q
-- ⊙ denotes element-wise multiplication
-- This provides data-dependent mixing like attention
-
-### Training HyenaDNA
-
-HyenaDNA was pretrained on the human reference genome using:
-- **Context length:** up to 1 million tokens/base positions in the long-context setting
-- **Training objective:** nucleotide-level language modeling rather than BERT-style 6-mer masked-token prediction
-- **Tokenization:** single-nucleotide resolution, preserving SNP-level changes
-- **Model sizes:** multiple checkpoints, from small models to larger long-context variants
-
-The key advantage: training on megabase-scale sequences allows the model to learn truly long-range genomic patterns.
-
-### What HyenaDNA Learned
-
-Analysis of the trained model and downstream tasks suggests it can capture sequence patterns across much longer windows than standard attention models:
-
-**Long-range sequence context:**
-- regulatory motifs separated by long distances
-- repetitive-element structure across large regions
-- sequence composition and motif organization at scales beyond typical transformer windows
-
-**Regulatory element interactions:**
-- candidate enhancer-promoter pairs separated by long genomic distances
-- CTCF binding site relationships
-- Locus control regions and gene clusters
-
-**Repetitive element patterns:**
-- Long interspersed nuclear elements (LINEs)
-- Short interspersed nuclear elements (SINEs)
-- Tandem repeat organization
-
----
+The animation trains a small one-layer model on simulated sequences, so every probability on the screen is computed. Six neighboring bases are hidden, which is the length of one 6-mer. The model guesses them from the bases on both sides, checks the hidden answer, and adjusts its weights. After 1,000 sequences it fills in `TATAAA` or `AATAAA` depending on the neighbors, although nobody labeled either motif. DNABERT learns from the same kind of exercise, with a Transformer and the human genome.
 
 > **[Optional: The Math]**
-> ## Math Box: FFT and Convolution
 >
-> **Why FFT Makes Convolution Fast**
+> *Self-attention and multi-head routing in DNA encoders*
 >
-> A convolution between sequence X (length L) and filter H (length K) requires:
-> - Direct computation: O(L × K) operations
-> - FFT-based computation: O(L log L + K log K)
+> Given *L* token embeddings `e_1, e_2, …, e_L` (dimension `d = 768` in BERT-Base), each head projects tokens into per-head dimension `d_k` Query, Key, and Value vectors (`Q_i = W_Q × e_i`, `K_j = W_K × e_j`, `V_j = W_V × e_j`, with learned projection matrices `W_Q`, `W_K`, `W_V` and token indices `i`, `j`) and scores every pair:
 >
-> For long filters (K ≈ L), the FFT approach is dramatically faster.
+> `score_ij = (Q_i ⋅ K_j) / √d_k`,   `attention_ij = exp(score_ij) / ∑_m exp(score_im)`
 >
-> **The Convolution Theorem:**
-> Convolution in time domain = Multiplication in frequency domain
->
-> ```
-> Conv(X, H) = IFFT(FFT(X) ⊙ FFT(H))
-> ```
->
-> Where:
-> - FFT: Fast Fourier Transform (O(L log L))
-> - ⊙: Element-wise multiplication (O(L))
-> - IFFT: Inverse FFT (O(L log L))
->
-> **Total complexity:** O(L log L) instead of O(L²)
->
-> For genomic sequences:
-> - L = 1,000,000 bp
-> - Direct convolution: 1 trillion operations
-> - FFT convolution: 20 million operations
->
-> **Biological interpretation:** This is like analyzing all possible enhancer-promoter pairs simultaneously, but at a fraction of the computational cost of checking each pair individually.
->
+> Summing weighted Values across all positions `j` (with `m` indexing the softmax denominator) gives `output_i = ∑_j attention_ij × V_j`. Running *h* parallel heads (12 in DNABERT) tracks motifs, GC content, splice boundaries, and repeats concurrently before output projection `W_O` yields `MultiHead(Q, K, V) = Concat(head_1, …, head_h) × W_O`. High attention between a 5′ splice-donor `GT` and exonic enhancers generates testable hypotheses, yet attention weights alone do not prove protein binding or 3D looping (Chapter 11).
+
+<iframe src="../assets/interactive/ch14-ctcf-attention.html" title="Interactive CTCF motif self-attention heatmap under single-nucleotide mutations" loading="lazy" style="display:block;width:100%;height:788px;margin:1.5em 0 1em;border:0">
+
+![Interactive 20x20 self-attention heatmap over a 20-bp DNA window showing concentrated attention across the intact CTCF core motif and dispersion under core mutations](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch14-ctcf-attention.png)
+
+</iframe>
+
+Perturbing individual bases across a 20-bp CTCF window shows how core motif mutations (positions 5–12) scatter self-attention weights whereas neutral flanking substitutions preserve motif-centered attention. Still, DNABERT's 512-token cap, overlapping-k-mer overhead, and single-species corpus drove a rapid second generation.
+
+Second-generation encoders overcame those limits through architectural upgrades and multi-species pretraining. **DNABERT-2** combined a 117M-parameter encoder with 4,096-token BPE, **Attention with Linear Biases** (ALiBi)—a linear distance penalty enabling length extrapolation—FlashAttention, and GEGLU across 135 species (32.49B bases, 262B tokens; [Zhou et al. 2024, ICLR](https://arxiv.org/abs/2306.15006)). On 28-dataset GUE, DNABERT-2 averaged 66.80, matching 2.5B-parameter Nucleotide Transformer multispecies (66.93) with 21× fewer parameters (117M vs 2,537M) and ~92× less GPU time while beating DNABERT-6 (60.51) on 23 of 28 tasks at 3.25× lower compute (relative FLOPs: 1.00× DNABERT-2, 3.25× DNABERT-6, 19.44× NT-2.5B-multi). In parallel, **Nucleotide Transformer** ([Dalla-Torre et al. 2025, Nature Methods](https://doi.org/10.1038/s41592-024-02523-z)) varied scale, human diversity, and species breadth. **NT-v1** tokenized DNA into non-overlapping 6-mers (4,104 vocabulary, 1,000 tokens = 6 kb) across `500M-human-ref` (480M parameters, 3.2B nt; GUE 55.43), `500M-1000G` (480M; 58.23), `2.5B-1000G` (2,537M, 3,202 genomes, 20.5T nt; 61.41), and `2.5B-multispecies` (2,537M, 850 species, 174B nt; 66.93), showing phylogenetic breadth outweighed human sample count or parameter scale (Zhou et al. 2024; Dalla-Torre et al. 2025). **NT-v2** (50M–500M multispecies) added Rotary Position Embeddings (RoPE), bias-free SwiGLU, and 2,048-token (12 kb) windows, with NT-v2-250M reaching 0.769 NT-18 average MCC versus 0.665 for BPNet at 10× fewer parameters than NT-2.5B. Coupling NT with a 1D U-Net decoder later produced SegmentNT (Chapter 15).
+
+Six additional encoders refined vocabulary balance, efficiency, context span, and taxonomic conditioning (**Table 14-2**). **GROVER** trained a 12-layer (~86M) human hg19 encoder with frequency-balanced 601-token BPE, 510-token (~2.1 kb) windows, and 2.2% masking, reaching 99.6% Prom300 MCC and 60% CTCF MCC while exposing a vital control: a TF-IDF bag-of-tokens baseline already scores 87% MCC on NT-promoter detection, proving k-mer composition alone drives much accuracy unless audited ([Sanabria et al. 2024, Nature Machine Intelligence](https://doi.org/10.1038/s42256-024-00872-0)). Because GROVER trains strictly on 1D sequence without Hi-C contacts, 3D enhancer–promoter inference requires external epigenomic data. **GENA-LM** (110M and 336M BERT and BigBird sparse-attention models) used 32,000-token BPE on T2T-CHM13 plus 1000 Genomes SNPs and multi-species data (480B–1,072B bp), stretching context from 4.5 kb to 36 kb and further via Recurrent Memory Transformers ([Fishman et al. 2024, Nucleic Acids Research](https://doi.org/10.1093/nar/gkae1310)). **DNAGrinder** (also `dnaGrinder`) pushed efficiency further with 63.6M parameters, 4,096-token memory-efficient BPE (~5 bp/token), ALiBi, FlashAttention-2, and SwiGLU trained on 69B tokens of repeat-filtered GRCh38, 3,202 phased 1000 Genomes individuals, and 794 species ([Zhao et al. 2024, arXiv](https://arxiv.org/abs/2409.15697)). Across 30 matched tasks (28 GUE plus 2 enhancer tasks; **Figure 14-2a**), DNAGrinder averaged 73.01 at 1.0× FLOPs—beating DNABERT-2 (117M, 1.8×, 70.86), NT-2500M-multi (2,537M, 29.4×, 68.32), NT-50M-multi-V2 (56M, 0.6×, 67.70), NT-500M-1000G (480M, 5.6×, 64.25), and HyenaDNA-1K (1.6M, 56.99)—and scaled inference past 17,000 tokens on a 12-GB GPU and 140,000 tokens on an 80-GB GPU (100% accuracy on 120-kb species classification vs 64.22% for HyenaDNA-160K where larger encoders exceeded memory). **ModernGENA** adopted ModernBERT (135M and 377M, RoPE, FlashAttention) over 443 vertebrate RefSeq assemblies (353.6B bp), restoring clean HuggingFace compatibility with strong NT-18 pretraining gains (Chapter 12, **Figure 12-2b**; [Aspidova et al. 2026, bioRxiv](https://doi.org/10.64898/2026.04.21.719816)). **SpeciesLM** prepended explicit species tokens across 1,500 fungal genomes (806 species) to recover conserved 3′ untranslated region (UTR) motifs without alignments ([Karollus et al. 2024, Genome Biology](https://doi.org/10.1186/s13059-024-03221-x)), alongside plant-clade models AgroNT and PlantCaduceus ([Benegas et al. 2025, Trends in Genetics](https://doi.org/10.1016/j.tig.2024.11.013)). Finally, **Gene42** tested the limit of pure dense self-attention as a single-nucleotide LLaMA-style decoder (500M Gene42-B, 1.1B Gene42-L; SwiGLU, RMSNorm, reduced-frequency RoPE) trained on GRCh38 plus 14 vertebrates (8.1B multi-species tokens) and progressively extended from 4k to 192k tokens on wafer-scale hardware ([Vishniakov et al. 2025, arXiv](https://doi.org/10.48550/arXiv.2503.16565)). Gene42-L reached 1.61 perplexity (0.789 reconstruction accuracy) at 65 kb, 1.85 perplexity (0.70 reconstruction) at 192 kb, and 95.3% Genomic Benchmarks accuracy (vs 92.5% DNABERT and 91.3% HyenaDNA), illustrating both dense attention's accuracy and the specialized hardware needed to sustain `O(L²)` scaling at 192 kb.
+
+**Table 14-2. Comparison of transformer DNA encoders, variant-aware models, latent-predictive encoders, and evolutionary conditioning models.**
+
+| Model | Year | Parameters | Tokenization | Pretraining Corpus | Context Span | Core Strength |
+|---|---|---|---|---|---|---|
+| DNABERT | 2021 | ~89M | Overlapping 3–6-mer (4,101) | Human hg38 (2.75B bp) | 512 tokens (~517 bp) | Pioneer DNA BERT; motif attention |
+| DNABERT-2 | 2024 | 117M | BPE (4,096) | 135 species (32.49B bp) | Variable (ALiBi) | GUE 66.80 at 1.00× FLOPs |
+| NT-v1 | 2025 | 500M–2.5B | Non-overlapping 6-mer (4,104) | Human / 1000G / 850 species | 1,000 tokens (6 kb) | Multi-species scaling benchmark |
+| NT-v2 | 2025 | 50M–500M | Non-overlapping 6-mer (4,104) | 850 species (174B nt) | 2,048 tokens (12 kb) | RoPE + SwiGLU; NT-18 MCC 0.769 |
+| GROVER | 2024 | ~86M | Balanced BPE (601) | Human hg19 | 510 tokens (~2.1 kb) | Balanced BPE; 87% TF-IDF check |
+| GENA-LM | 2024 | 110M–336M | BPE (32,000) | T2T-CHM13 + 1000G + multi-species | 4.5–36 kb (BigBird/RMT) | Sparse/memory long-window encoder |
+| DNAGrinder | 2024 | 63.6M | ME-BPE (4,096; ~5 bp/token) | hg38 + 1000G + 794 species | 2.3k train; >140k infer | 73.01 30-task avg at 1.0× FLOPs |
+| ModernGENA | 2026 | 135M–377M | BPE | 443 vertebrate RefSeq (353.6B bp) | ModernBERT + RoPE | Standard HuggingFace; NT-18 gains |
+| SpeciesLM | 2024 | Encoder MLM | Species-conditioned k-mer | 1,500 fungal genomes (806 species) | Proximal regulatory | Alignment-free fungal 3′ UTR motifs |
+| Gene42 | 2025 | 500M–1.1B | Single-nucleotide | GRCh38 + 14 vertebrates | 4k → 192k dense CLM | Dense attention at 65–192 kb |
+| MutBERT | 2025 | 86M | Single-nucleotide allele dist. | 3,202 1000G genomes | 512 bp (NTK-RoPE) | Probabilistic input; 68.29 TFBS MCC |
+| BMFM-DNA | 2025 | ModernBERT | BPE (4,096) + 121 SNP symbols | GRCh38 + 20M dbSNP (~60B nt) | 1–10 kb (2,048 tokens) | Explicit biallelic SNP/indel tokens |
+| UKBioBERT / UKBioFormer | 2026 | DNABERT-2 + Enformer | BPE (4,096) | >13M UK Biobank EUR variants | Up to 100 kb (H100) | Gene clustering; 71% *JUP* eQTL sign |
+| GenoJEPA | 2026 | 6M / 52M | 16-bp patches | 850 species (~193B nt) | ModernBERT (to 16k) | JEPA + SIGReg; 55-task 0.7036 MCC |
+| GPN-MSA | 2025 | 86M | Single-nucleotide | 100-vertebrate WGA (89 non-human) | 128 bp MSA | TraitGym Mendelian AUPRC 0.694 |
+| GPN-Star | 2026 | 200M | Single-nucleotide | V/M/P phylogenetic WGAs | Clade-pooled MSA | Phylogeny cLLR; DeepRVAT 383 → 402 |
+| RAGenome | 2026 | 168M | Single-nucleotide (gap-stripped) | 100-vertebrate WGA (89 retrieved) | 13,312 nt (80k budget) | 73% gap removal; BEND MCC 0.60 |
 
 ---
 
-## 14.3 State Space Models: Mamba and S4
+## Variant-Aware Pretraining, Latent-Space Prediction, and Convolutional Baselines
 
-### Introduction to State Space Models
+Random-initialization audits revealed a key ceiling for reference-genome MLM (Chapter 12, **Figure 12-2b**): while high-capacity subword transformers rely heavily on pretraining, compact randomly initialized convolutional models frequently rival or beat larger pretrained MLM encoders on short regulatory tasks. Two structural blind spots drive that ceiling. First, a haploid reference assembly hides human allelic diversity, leaving encoders uncalibrated for tolerated versus deleterious variation. Second, predicting masked surface tokens spends capacity reconstructing repetitive k-mer statistics rather than higher-level regulatory semantics. Three 2025–2026 advances targeted these bottlenecks directly (**Figure 14-2**).
 
-State space models (SSMs) are a different approach to sequence modeling, inspired by control theory. Instead of attention or convolution, they maintain a hidden state that evolves as it processes the sequence.
+First, **variant-aware pretraining** injects human population variation straight into encoder inputs (**Figure 14-2b–c**). **MutBERT** (86M parameters, 12 RoPE layers) replaced deterministic reference bases with continuous four-nucleotide allele-frequency distributions from 3,202 high-coverage 1000 Genomes Project genomes (filtering alleles below 2% frequency), training in 6 days on 4 L20 GPUs ([Long et al. 2025, Bioinformatics](https://doi.org/10.1093/bioinformatics/btaf229)). Across 23 GUE and NT-18 tasks, MutBERT averaged 66.36 MCC—beating reference-only MutBERT-Ref (64.64), DNABERT-2 (64.62), and human-only NT-500M checkpoints while leading GUE TFBS prediction (68.29 MCC). Symbolically, **BMFM-DNA** mapped 20 million dbSNP variants (SNPs, insertions, and deletions) into a 121-symbol biallelic alphabet tokenized via 4,096-token SentencePiece BPE over ModernBERT across 1–10 kb windows (~60B nucleotides; [Li et al. 2025, arXiv](https://arxiv.org/abs/2507.05265)), outperforming reference-only BMFM-DNA-REF across promoter, TFBS, splice-site, and lentiMPRA tasks while matching DNABERT-2 with ~3× less pretraining. At biobank scale, **UKBioBERT** continued DNABERT-2 pretraining across >13 million replacement, insertion, and deletion variants from ~300,000 European-ancestry UK Biobank participants ([Liu et al. 2026, npj Artificial Intelligence](https://doi.org/10.1038/s44387-026-00103-4)). Frozen UKBioBERT embeddings achieved the strongest gene-function clustering among ~15 models, and fusing them with pruned Enformer in **UKBioFormer** improved personalized expression prediction across 670 GTEx genomes—beating Personalized Enformer on 63.3% of well-predicted genes (PCC > 0.6) and raising *JUP* eQTL sign accuracy (top 30 of 120 eQTLs) to 71%, versus 68% Personalized Enformer, 53% Enformer, and 50% random (**Figure 14-2b**).
 
-**Key concept:** At each position, the model:
-1. Updates its hidden state based on previous state and current input
-2. Produces an output based on the hidden state
-3. The state can "remember" information from distant positions
+![Encoder efficiency frontier, latent JEPA and variant-aware breakthroughs, and four-tier pretraining corpus ladder](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch14_fig02_encoder_frontier_variant_jepa.png)
 
-Think of it like a cell integrating signals over time:
-- The cell's current state depends on all previous signals
-- But it doesn't need to store every past signal explicitly
-- It maintains a compressed representation of history
+**Figure 14-2. Encoder efficiency frontier, non-masked latent and variant-aware paradigms, and pretraining corpus progression.** (a) Matched 30-task efficiency frontier (28 GUE plus 2 enhancer tasks; Zhao et al. 2024, Table 2) plotting parameters against average score with relative FLOPs: DNAGrinder (63.6M, 1.0×, 73.01), DNABERT-2 (117M, 1.8×, 70.86), NT-2500M-multi (2,537M, 29.4×, 68.32), NT-50M-multi-V2 (56M, 0.6×, 67.70), NT-500M-1000G (480M, 5.6×, 64.25), and HyenaDNA-1K (1.6M, 56.99). (b) Paired comparisons: GenoJEPA-B (52M) vs NT-v2 (494M) across 55 tasks (fine-tuning 0.7036 vs 0.6835; probing 0.5886 vs 0.5185 MCC; Wang et al. 2026), UKBioFormer vs Enformer *JUP* eQTL sign accuracy (71% vs 53%; Liu et al. 2026), and ConvNova (1.7M) NT-18 wins (15/18 vs DNABERT-2; 12/18 vs NT-v2 500M; Yu et al. 2025). (c) Four-tier corpus ladder from single reference through population variants and unaligned multi-species corpora to whole-genome alignments and retrieval.
 
-### The S4 Model
+Second, **GenoJEPA** eliminated masked token reconstruction by adapting the **joint-embedding predictive architecture** (JEPA) to DNA ([Wang et al. 2026, bioRxiv](https://doi.org/10.64898/2026.04.02.716255)). Partitioning 850-species sequences (~193B nucleotides) into non-overlapping 16-bp patches for a ModernBERT encoder (GenoJEPA-B: 52M, 12 layers; GenoJEPA-T: 6M, 4 layers), GenoJEPA encodes two global crops (65–80%) and six local crops (35–40%) into a 16-dimensional latent space and aligns every view to the global mean via MSE while **SIGReg** prevents collapse by matching random 1D projections to a standard Gaussian characteristic function. Across 55 tasks (Genomic Benchmarks, GUE, and NT-18), 52M GenoJEPA-B reached 0.7036 fine-tuning MCC versus 0.6835 for 494M NT-v2 and 0.6745 for DNABERT-2, and jumped to 0.5886 frozen-probing MCC versus 0.5185 for NT-v2 and 0.5291 for DNABERT-2 (**Figure 14-2b**); even 6M GenoJEPA-T (0.5402) beat every baseline in probing.
 
-The Structured State Space (S4) model introduced efficient parameterization of state space models. The core equations:
-
-```
-h(t+1) = A × h(t) + B × x(t)    # State update
-y(t) = C × h(t)                  # Output
-```
-
-Where:
-- h(t): Hidden state at position t
-- x(t): Input at position t
-- y(t): Output at position t
-- A, B, C: Learned parameter matrices
-
-**Key idea:** S4 uses structured matrices (HiPPO initialization) that make the model stable for very long sequences.
-
-**Complexity:** O(L) for sequence length L
-
-### Mamba: Selective State Space Models
-
-> **Biological Analogy (Mamba / state space models):** Like simultaneously holding short-term and long-term memory while reading a genome — processed efficiently without the computational cost of attention.
-
-Mamba improves upon S4 by making the state space parameters **data-dependent**. Instead of fixed A, B, C matrices, Mamba computes them based on the input:
-
-```
-B(t) = Linear_B(x(t))    # Input-dependent
-C(t) = Linear_C(x(t))    # Input-dependent  
-Δ(t) = Softplus(Linear_Δ(x(t)))  # Input-dependent discretization
-```
-
-**Why this matters for DNA:**
-- Model can selectively remember important features (like TFBS)
-- Can ignore repetitive or uninformative regions
-- Adapts its processing to sequence content
-
-Think of it like a researcher scanning a chromosome:
-- Slow down and pay attention at regulatory regions
-- Quickly skip through repetitive elements
-- Adjust memory capacity based on information density
-
-### Mamba's Computational Advantages
-
-Mamba achieves linear complexity while maintaining long-range capability:
-
-1. **Memory efficiency:** No attention matrix needed
-2. **Fast inference:** Single sequential pass through sequence
-3. **Long context:** Can process 1M+ bp sequences
-4. **Parallel training:** Uses efficient parallel scan algorithms
-
-Compared to Transformers:
-- **Speed:** 5× faster inference
-- **Memory:** 10× less GPU memory
-- **Context:** 100× longer sequences
+Third, **ConvNova** revisited pure convolutions with a 1.7M-parameter encoder of dual-branch **gated dilated convolutions** (kernel 9, dilation up to 4, human GRCh38 single-base MLM; [Yu et al. 2025, arXiv](https://doi.org/10.48550/arxiv.2502.18538)). With ~70× fewer parameters than DNABERT-2 (117M) and ~290× fewer than NT-v2 (500M), ConvNova beat DNABERT-2 on 15 of 18 NT-18 tasks and NT-v2 on 12 of 18 (leading histone marks by +5.8% while NT-v2 led splice sites and promoters), and reached 0.55 BEND gene-finding MCC versus 0.43 for DNABERT-2 and 0.35 for HyenaDNA (**Figure 14-2b**); Chapter 15 dissects why dilated convolutions preserve splice precision where downsampling fails. Across these models, the four-tier corpus ladder (**Figure 14-2c**) shows that unlocking strong zero-shot human SNV accuracy requires the fourth rung: explicit evolutionary alignments and retrieval.
 
 ---
 
-## 14.4 Caduceus: Bidirectional Mamba for DNA
+## Evolutionary Conditioning via Multiple Sequence Alignments and Retrieval
 
-### The Directionality Problem
+Unaligned multi-species encoders must infer orthology implicitly from ~3.3% constrained human bases buried inside ~50% repetitive DNA (Chapter 12). The **Genomic Pretrained Network** (GPN) family and its retrieval-based successor RAGenome inject comparative genomics directly (**Figure 14-3**). Original GPN trained a 25-block dilated CNN single-nucleotide MLM across *Arabidopsis thaliana* and 7 Brassicales genomes; its lowest 0.1% zero-shot log-likelihood ratios showed 5.5-fold rare-variant enrichment, and its lowest 1% scores paired with linkage disequilibrium achieved 10.3-fold AraGWAS enrichment ([Benegas et al. 2023, PNAS](https://doi.org/10.1073/pnas.2311219120)). Extending this principle to human genetics, **GPN-MSA** conditioned an 86M-parameter 12-layer RoFormer on a 128-bp human window aligned column-wise to 89 non-human vertebrates from a 100-way whole-genome MSA (WGA), deliberately excluding the 10 closest primates to block trivial copying ([Benegas et al. 2025, Nature Biotechnology](https://doi.org/10.1038/s41587-024-02511-w); **Figure 14-3a**, upper branch). Masking only the human sequence, GPN-MSA trained in ~3.5 hours on 4 A100 GPUs and computed strand-averaged zero-shot **log-likelihood ratios** (`LLR = log P(alt | context) − log P(ref | context)`) across all ~9 billion human SNVs, beating NT-2.5B and HyenaDNA on ClinVar, OMIM, and gnomAD and pinpointing *SHH* `rs606231231` and *F7* `rs1367115848`.
 
-Both strands of DNA are biologically meaningful:
-- Forward strand: 5' to 3'
-- Reverse strand: 3' to 5' (reverse complement)
+Expanding phylogenetic depth, **GPN-Star** introduced a 200M-parameter phylogeny-aware transformer applying clade-pooled cross-attention weighted by branch lengths across vertebrate (V), mammal (M), and primate (P) whole-genome MSAs with neutral-site **calibrated log-likelihood ratios** (`cLLR`; [Ye et al. 2026, Nature](https://doi.org/10.1038/s41586-026-11005-5); **Figure 14-3a**, upper branch). GPN-Star (V) matched ESM-1b on ClinVar missense variants (outperforming ESM-2 and ESM-3-open), GPN-Star (M) led OMIM, HGMD, promoter, and GWAS non-coding benchmarks while primate-scale GPN-Star (P) captured polygenic trait variants, and adding all three scores to UK Biobank DeepRVAT (34 traits, 161,822 individuals) raised rare-variant gene discoveries from 383 to 402 genes atop AlphaMissense, PrimateAI, and DeepSEA.
 
-Transcription factor binding sites can appear on either strand. Genes can be encoded on either strand. Regulatory elements work regardless of orientation.
+Column-aligned WGA encoders remained trapped at 128 bp because alignments are overwhelmingly sparse: 73% of tokens across the 100-vertebrate WGA are gap characters (`-`), and 41% remain gaps inside the top 5% most conserved regions. **RAGenome** broke this 128-bp barrier as a **retrieval-augmented genomic language model** ([Marin et al. 2026, arXiv](https://doi.org/10.48550/arxiv.2610.11761); **Figure 14-3a**, lower branch). Retrieving 89 non-human vertebrates (excluding same-clade primates) up to an 80,000-token budget, RAGenome removes all gap tokens while storing each surviving nucleotide's original alignment column in RoPE alongside learned NCBI taxonomy embeddings. Its 168M-parameter transformer combines intra-species sliding-window attention (`w = 512`) with middle-layer inter-species cross-attention over retrieved homologs. A four-stage conservation curriculum scales context from 1,024 to 4,096 and 13,312 nucleotides (>100× GPN-MSA), lifting BEND gene-finding MCC from 0.43 (GPN-MSA) and 0.45 (GPN-Star-V) to 0.60 while maintaining strong zero-shot ClinVar AUROC (0.87 vs 0.90 GPN-MSA, 0.92 GPN-Star-V, 0.80 Evo 2, 0.57 NT-2.5B-multi, and 0.51 HyenaDNA).
 
-**Problem:** Standard Mamba processes sequences in one direction (left to right). This creates an asymmetry that doesn't reflect biological reality.
+<iframe src="../assets/animations/msa-retrieval-cross-attention.html" title="Cross-species attention over a gap-stripped vertebrate alignment sharpening a non-coding variant score" loading="lazy" style="display:block;width:100%;height:583px;margin:1.5em 0 1em;border:0">
 
-### Caduceus Architecture
+![Cross-species attention over a gap-stripped vertebrate alignment sharpening a non-coding variant score](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/msa-retrieval-cross-attention.png)
 
-Caduceus solves this by using **bidirectional Mamba layers**:
+</iframe>
 
-**Approach 1: RC-Augmentation**
-- Process sequence in forward direction
-- Also process reverse complement
-- Average or concatenate the two representations
+In this illustrative 12-bp motif alignment across human, two close primates, and five distant vertebrates, excluding close primates blocks trivial copying at the masked human base while stripping gaps compacts the input and keeps RoPE coordinates intact. Cross-species attention aggregates the conserved `G` column across distant vertebrates, yielding simulated probabilities `P(ref = G) = 0.91` and `P(alt = A) = 0.03` (`LLR = −3.41`) versus an unaligned score (`LLR = −0.35`).
 
-**Approach 2: BiMamba Layers**
-- Simultaneously process in both directions
-- Mix information from both directions at each layer
-- More parameter-efficient than separate models
+![Evolutionary MSA and retrieval-conditioned genomic language model architectures and TraitGym zero-shot non-coding benchmarks](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch14_fig03_msa_retrieval_evolutionary_lms.png)
 
-The BiMamba block:
+**Figure 14-3. MSA-conditioned and retrieval-augmented genomic language models and TraitGym zero-shot non-coding benchmarks.** (a) Evolutionary conditioning architectures contrasting GPN-MSA (86M RoFormer, 128-bp WGA across 89 non-human vertebrates, ~3.5 h on 4 A100 GPUs; Benegas et al. 2025) and GPN-Star (200M clade-pooled V/M/P cross-attention with `cLLR`, DeepRVAT 383 → 402 genes; Ye et al. 2026) against retrieval-based RAGenome (168M, 73% gap removal with preserved RoPE coordinates, `w = 512` sliding plus inter-species cross-attention up to 13,312 nt and an 80,000-token budget; Marin et al. 2026). (b) TraitGym zero-shot non-coding AUPRC across 113 Mendelian and 83 complex traits (0.10 baseline; Benegas et al. 2025): GPN-MSA (0.694 / 0.212), GPN-Promoter (0.422 / 0.112), SpeciesLM (0.327 / 0.135), NT-2.5B-multi (0.188 / 0.136), AIDO.DNA-7B (0.173 / 0.109), HyenaDNA-160k (0.165 / 0.118), and Caduceus (0.135 / 0.117).
 
-```
-# Forward pass
-h_fwd = Mamba(x, direction='forward')
+Evaluation on **TraitGym**—113 Mendelian and 83 complex human non-coding traits (0.10 random AUPRC)—settled whether unaligned DNA language models surpass classical conservation scores (**Figure 14-3b**; [Benegas et al. 2025, bioRxiv](https://doi.org/10.1101/2025.02.11.637758)). Unaligned models scored modestly zero-shot on Mendelian SNVs—NT-2.5B-multi 0.188, AIDO.DNA-7B 0.173, HyenaDNA-160k 0.165, and Caduceus 0.135 (SpeciesLM 0.327; GPN-Promoter 0.422)—trailing phyloP and CADD, echoing Dalla-Torre et al. (2025) where GERP (0.717) edged out zero-shot NT (0.708) on meQTLs and CADD (0.997) beat NT (0.975) on ClinVar. By contrast, GPN-MSA achieved 0.694 AUPRC on Mendelian traits and 0.212 on complex traits (vs 0.136 NT-2.5B-multi, 0.135 SpeciesLM, 0.118 HyenaDNA-160k, 0.117 Caduceus, 0.112 GPN-Promoter, and 0.109 AIDO.DNA-7B), confirming that pairing whole-genome alignments with local sequence grammar surpasses both single-column conservation and far larger unaligned encoders.
 
-# Reverse pass  
-h_rev = Mamba(x, direction='reverse')
+<iframe src="../assets/interactive/ch14-variant-scoring.html" title="Interactive DNA language model variant scoring pipeline comparing SNVs and indels" loading="lazy" style="display:block;width:100%;height:652px;margin:1.5em 0 1em;border:0">
 
-# Mix
-output = h_fwd + h_rev  # or learnable combination
+![Interactive DNA language model variant scoring pipeline contrasting causal full-sequence likelihood scoring for BRCA1 c.5266dupC frameshift indels against single-mask MLM LLR scoring for SNVs](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch14-variant-scoring.png)
+
+</iframe>
+
+Contrasting single-nucleotide substitutions against frameshift indels such as *BRCA1* `c.5266dupC` shows why SNVs admit single-pass bidirectional `[MASK]` scoring (as in GPN-MSA and GPN-Star), whereas length-changing indels require two full-sequence likelihood passes in an autoregressive causal model (as in Evo 2, Chapter 16).
+
+---
+
+## Practical Workflows, Empirical Case Studies, and Architectural Limits
+
+Matching an encoder to a biological problem balances tokenization, objective, context span, and evolutionary supervision (**Tables 14-1 and 14-2**). Compact BPE and JEPA encoders (DNAGrinder, GenoJEPA, ModernGENA, NT-v2) lead fine-tuned and frozen-probe suites; variant-aware models (MutBERT, BMFM-DNA, UKBioFormer) sharpen human eQTL sensitivity; and MSA or retrieval transformers (GPN-MSA, GPN-Star, RAGenome) lead zero-shot human SNV prioritization. In Python workflows, checkpoints load via HuggingFace `transformers` for mean-pooled embedding analysis (cosine similarity or UMAP) or chromosome-held-out fine-tuning. Standard-layer models such as NT-v2 and ModernGENA load smoothly across current PyTorch versions, whereas custom-attention releases such as `zhihan1996/DNABERT-2-117M` require `trust_remote_code=True`, may return tuple outputs `(hidden_states, ...)`, and can hit Triton or FlashAttention constraints (Aspidova et al. 2026). Rigorous variant scoring centers alleles inside matched flanks, averages forward and reverse-complement strands, and enforces chromosome-disjoint test splits to reduce proximal leakage (paired with homology filtering when cross-chromosome paralogs or repeats could leak across folds).
+
+```python
+import torch
+from transformers import AutoTokenizer, AutoModel, AutoModelForSequenceClassification
+
+model_name = "InstaDeepAI/nucleotide-transformer-v2-250m-multi-species"
+tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True)
+model = AutoModel.from_pretrained(model_name, trust_remote_code=True)
+
+sequence = "ACGTAACGGTACGTATATAAAAGGCCTAGCTAG"
+inputs = tokenizer(sequence, return_tensors="pt", truncation=True)
+
+with torch.no_grad():
+    outputs = model(**inputs)
+    # Extract token embeddings; custom modules such as DNABERT-2 may return outputs[0]
+    embeddings = outputs.last_hidden_state
+    pooled = embeddings.mean(dim=1)  # Sequence-level representation
+
+# For supervised fine-tuning on labeled regulatory sequences:
+classifier = AutoModelForSequenceClassification.from_pretrained(
+    model_name,
+    num_labels=2,
+    trust_remote_code=True,
+)
 ```
 
-### Caduceus Training
+Human disease genetics clarifies where encoder scores add immediate value and where experimental validation stays essential. In autism spectrum disorder, whole-exome sequencing of 35,584 individuals uncovered 102 risk genes driven mainly by rare protein-altering mutations ([Satterstrom et al. 2020, Cell](https://doi.org/10.1016/j.cell.2019.12.036)), whereas genome-wide association testing across 18,381 cases and 27,969 controls identified 5 genome-wide significant non-coding loci plus 7 multi-trait loci ([Grove et al. 2019, Nature Genetics](https://doi.org/10.1038/s41588-019-0344-8)). Fine-tuned DNABERT prioritized regulatory mutations including a 4-bp CTCF deletion near *MYO7A* and a YY1 substitution near *SUMF1* (Ji et al. 2021). Across 113 Mendelian non-coding traits in TraitGym (**Figure 14-3b**), GPN-MSA reached 0.694 AUPRC—more than tripling NT-2.5B-multi (0.188) and HyenaDNA-160k (0.165)—and pinpointed canonical pathogenic regulatory variants including the *SHH* ZRS enhancer variant `rs606231231` (preaxial polydactyly) and the coagulation factor VII (*F7*) promoter variant `rs1367115848` (Benegas et al. 2025). On complex traits, zero-shot AUPRC drops steeply (0.212 GPN-MSA; 0.11–0.14 unaligned), reflecting weaker selection on polygenic alleles. For common expression traits, UKBioFormer *in silico* mutagenesis over *JUP* enhancer `GH17J041791` matched observed eQTL signs at `rs9910080` and `rs9903086` where Enformer missed the direction (Liu et al. 2026), while GPN-Star expanded UK Biobank DeepRVAT hits from 383 to 402 genes (Ye et al. 2026). Sequence priors still nominate candidates rather than proving clinical causality and must integrate allele frequencies, segregation, colocalization, tissue epigenomics, and massively parallel reporter assays (MPRAs) or CRISPR perturbation.
 
-Caduceus uses a family of bidirectional and reverse-complement-aware MambaDNA blocks. Reported checkpoints vary in size and context length, so the safest description is architectural rather than a single fixed recipe:
-- **Architecture:** bidirectional Mamba-style blocks with reverse-complement equivariance in the DNA-specific variants
-- **Context length:** designed for long-range DNA sequence modeling
-- **Objective:** sequence language modeling and downstream fine-tuning
-- **Key design goal:** treat forward and reverse-complement DNA consistently
+Cross-species regulatory discovery provides a second niche where non-model organisms lack ENCODE-scale ChIP-seq, ATAC-seq, or CAGE maps. Across 1,500 fungal genomes (806 species), SpeciesLM recovered the Puf3 RNA-binding motif in 3′ UTRs of held-out *Saccharomyces cerevisiae* even where pairwise homology vanishes beyond *Saccharomyces* (Karollus et al. 2024). Across metazoans, human-trained GENA-LM promoter classifiers transferred at F1 ~0.95 (macaque, mouse, rat, dog), 0.85 (chicken, zebrafish), and 0.70 (fruit fly, worm; Fishman et al. 2024), while U-Net-coupled SegmentNT extended 1-bp annotation across 20 unseen animal and plant species (Chapter 15). Multi-species pretraining thus transfers conserved promoter, splice, and UTR grammar while decaying predictably as lineage-specific *cis*-regulatory wiring diverges, making small target-species RNA-seq or ATAC-seq fine-tuning sets valuable outside vertebrates.
 
-### Performance Comparison
+Five structural boundaries constrain encoder-only and alignment-conditioned transformers. First, quadratic `O(L²)` self-attention limits most encoders to 512 bp–36 kb (128 bp in GPN-MSA/GPN-Star, 13.3 kb in RAGenome, and 192 kb only on wafer-scale hardware in Gene42), excluding megabase topologically associating domains (TADs) and distal enhancer–promoter loops. Second, sequence-only models stay blind to cell state: the identical locus is active in neural progenitors yet epigenetically silenced in hepatocytes without chromatin or single-cell conditioning. Third, single-position `[MASK]` ratios break down on indels, inversions, and structural variants that shift token boundaries. Fourth, interpretability remains partial—GROVER's 87% TF-IDF promoter control shows compositional shortcuts persist without perturbation or sparse-autoencoder audits. Fifth, unaligned models inherit reference bias and spend capacity on repeats, whereas MSA and retrieval models trade huge compute savings (~3.5 h on 4 A100 GPUs in GPN-MSA vs 28 days on 128 A100 GPUs in NT-2.5B) for reliance on alignment coverage that fails on lineage-specific elements.
 
-On genomic benchmarks, Caduceus-style models are designed to test whether bidirectionality and reverse-complement equivariance improve long-range DNA modeling. Reported gains are benchmark-dependent, so use the points below as qualitative expectations:
-
-**Regulatory element prediction:**
-- Can match or exceed transformer baselines on some tasks
-- Can use longer contexts with lower memory pressure than full attention
-- Is especially relevant when strand symmetry matters
-
-**Variant effect prediction:**
-- Can be applied to promoter and regulatory variants
-- Can test whether distal sequence context improves variant-effect prediction
-- Still requires task-specific validation
-
-**Downstream fine-tuning:**
-- Potentially cheaper than full-attention transformers for long windows
-- Useful for comparing architecture choices on the same genomic benchmark
-- Requires careful train/test splits to avoid sequence leakage
-
----
-
-## 14.5 Comparing Next-Generation Models
-
-### HyenaDNA vs Mamba vs Caduceus
-
-Let's compare the three architectures:
-
-| Feature | HyenaDNA | Mamba | Caduceus |
-|---------|----------|-------|----------|
-| **Core mechanism** | Long convolution | State space model | Bidirectional SSM |
-| **Complexity** | O(L log L) | O(L) | O(L) |
-| **Max context** | 1M bp | 1M+ bp | 1M bp |
-| **Directionality** | Bidirectional (conv) | Unidirectional | Explicitly bidirectional |
-| **Training speed** | Fast | Very fast | Very fast |
-| **Inference speed** | Very fast | Very fast | Very fast |
-| **Memory usage** | Low | Very low | Very low |
-
-### When to Use Each Model
-
-**HyenaDNA:**
-- Best for: Analyzing repeated patterns across long distances
-- Advantages: FFT efficiency, interpretable filters
-- Use cases: Repetitive element analysis, chromatin domains
-
-**Mamba:**
-- Best for: Fast inference on very long sequences
-- Advantages: Truly linear complexity, lowest memory
-- Use cases: Genome-wide scanning, real-time analysis
-
-**Caduceus:**
-- Best for: Tasks requiring strand symmetry
-- Advantages: Explicit bidirectionality, strong performance
-- Use cases: TFBS prediction, splicing analysis, general genomics
-
-**Still use Transformers when:**
-- Context length < 10,000 bp (quadratic complexity manageable)
-- Need interpretable attention weights
-- Task benefits from explicit pairwise comparisons
-- Have existing Transformer infrastructure
-
----
-
-## 14.6 Long-Context Applications
-
-### Application 1: Structural Variant Analysis
-
-Structural variants (SVs) like large deletions, duplications, and inversions affect genomic regions spanning thousands to millions of base pairs. Traditional short-read sequencing struggles with SVs, and traditional models can't analyze their full context.
-
-**Case example: Analyzing a 500 kb deletion**
-
-Using Caduceus with 1M bp context:
-1. Encode sequence with deletion and flanking regions
-2. Model captures:
-   - Disrupted TAD boundaries
-   - Lost enhancer-promoter contacts
-   - Affected gene expression patterns
-   - Compensatory regulatory changes
-
-This enables:
-- Predicting phenotypic impact of SVs
-- Identifying pathogenic deletions
-- Understanding dosage sensitivity
-- Prioritizing SVs for experimental validation
-
-### Application 2: Enhancer-Promoter Prediction
-
-Many regulatory variants lie in enhancers located 100-500 kb from their target genes. Long-context models can analyze enhancer and promoter simultaneously.
-
-**Example workflow:**
-1. Input: 200 kb region containing enhancer and gene
-2. Model identifies:
-   - Enhancer boundaries
-   - Promoter location
-   - CTCF insulator positions
-   - Chromatin looping probability
-3. Variant effect prediction:
-   - Test variant in enhancer
-   - Predict change in gene expression
-   - Account for 3D genomic context
-
-**Real example:** The BCL11A enhancer (controlling fetal hemoglobin) is 62 kb from the gene. Variants in this enhancer affect hemoglobin levels in sickle cell disorder. Long-context models can directly model this regulatory relationship.
-
-### Application 3: Haplotype Analysis
-
-Haplotypes—the specific combination of variants inherited together—matter for complex traits. Analyzing haplotype structure requires looking at variants across 100s of kb.
-
-**Using HyenaDNA for haplotype analysis:**
-1. Input: Personal genome sequence spanning 500 kb
-2. Model identifies:
-   - Haplotype blocks (regions of linkage)
-   - Recombination hotspots
-   - Compound heterozygous combinations
-3. Applications:
-   - Pharmacogenomics (drug response haplotypes)
-   - Risk prediction (combined variant effects)
-   - Evolutionary history
-
-### Application 4: Locus-Wide Association
-
-Genome-wide association studies (GWAS) identify variants associated with traits. But the causal variant often differs from the detected variant due to linkage disequilibrium (LD). Long-context models can analyze entire associated loci.
-
-**Approach:**
-1. Input: 1 Mb region around GWAS signal
-2. Model evaluates:
-   - Every variant's functional impact
-   - Regulatory context
-   - Gene targets
-   - Epistatic interactions
-3. Output: Prioritized causal variant list
-
-**Example:** The FTO locus associated with obesity spans 500 kb. The causal mechanism involves an enhancer regulating IRX3 and IRX5, not FTO itself. Long-context analysis identified this distant regulatory relationship.
-
----
-
-## Teaching Scenario: Analyzing Noncoding Variants in Neurodevelopmental Disorders
-
-**Background:**
-Dr. Martinez's team studies autism spectrum disorder (ASD) and has whole-genome sequencing data from affected individuals and unaffected controls. Previous analyses focused on coding variants, but ~98% of the genome is noncoding. Many noncoding variants with functional impact may be missed due to limited analytical context.
-
-**Research Question:**
-Can long-context models identify noncoding variants affecting neurodevelopment by analyzing regulatory regions in their full genomic context?
-
-**Approach:**
-1. **Data preparation:**
-   - Extracted all rare noncoding variants (MAF < 0.1%)
-   - Identified 125,000 candidate regulatory variants
-   - For each variant, extracted 500 kb genomic context
-
-2. **Model application (using Caduceus):**
-   - Analyzed each variant in 500 kb context window
-   - Predicted impact on:
-     - Nearby gene expression
-     - Chromatin accessibility
-     - Transcription factor binding
-     - Long-range regulatory interactions
-
-3. **Prioritization:**
-   - Ranked variants by predicted functional impact
-   - Considered gene targets expressed in brain
-   - Evaluated enrichment in ASD cases vs. controls
-
-**Illustrative results:**
-- Identified 47 high-confidence noncoding variants enriched in ASD cases
-- 23 variants located in enhancers >100 kb from target genes
-- Would have been missed by standard 5-10 kb context windows
-- Top hit: Enhancer 380 kb from SHANK3 gene
-
-**Example validation plan:**
-Selected top 10 variants for CRISPR-based validation:
-- Created deletions of enhancer regions in neural progenitor cells
-- Measured target gene expression changes
-- 7/10 showed significant expression changes (70% validation rate)
-- Much higher than previous noncoding validation rates (20-30%)
-
-**Biological insight in the teaching scenario:**
-The SHANK3 enhancer variant disrupts a binding site for MEF2C, a transcription factor important for synapse development. The variant reduces SHANK3 expression by 40% in neurons. This mechanism was only discoverable by analyzing the enhancer in its full chromosomal context.
-
-**Impact:**
-- Long-context models enable noncoding variant interpretation
-- Identifying distant regulatory relationships requires >100 kb context
-- Provides new therapeutic targets (MEF2C pathway)
-- Demonstrates importance of analyzing full genomic context
-
-**Reference note:** This case study is a hypothetical synthesis based on principles from:
-- Morrow et al. (2021) "Noncoding variants in neurodevelopmental disorders" (hypothetical synthesis)
-- Real SHANK3 biology from Leblond et al. (2014) Nature Genetics
-
----
-
-## Teaching Scenario: Predicting Chromatin Structure at Megabase Scale
-
-**Background:**
-Chromatin is organized into topologically associating domains (TADs)—megabase-scale regions where DNA interactions are enriched. TAD boundaries are marked by CTCF binding sites and often disrupted in cancer. However, predicting TAD structure from sequence alone has been challenging because TADs span 0.5-2 Mb.
-
-**Research Question:**
-Can a long-context sequence model be paired with a contact-prediction head to predict TAD boundaries and chromatin compartments from megabase-scale regions?
-
-**Approach:**
-1. **Training data:**
-   - Hi-C contact maps from 30 cell types (ENCODE)
-   - Shows which genomic regions physically interact
-   - Resolution: 10 kb bins across genome
-
-2. **Model training:**
-   - Input: 1 Mb DNA sequence
-   - Output: Predicted contact probability for all pairs
-   - Architecture: long-context sequence encoder with contact prediction head
-   - Loss: Mean squared error on contact frequencies
-
-3. **Validation:**
-   - Tested on held-out cell types
-   - Compared to experimental Hi-C
-   - Measured TAD boundary prediction accuracy
-
-**Illustrative results:**
-- Achieved 0.82 correlation with experimental Hi-C
-- Correctly identified 76% of TAD boundaries
-- Predicted tissue-specific chromatin organization
-- Identified CTCF sites critical for TAD formation
-
-**Variant Effect Prediction:**
-Applied model to analyze structural variants:
-- 500 kb deletion removes TAD boundary → fusion of adjacent TADs
-- Predicts abnormal enhancer-promoter contacts
-- Validated in cancer genomes with known rearrangements
-
-**Biological Insights:**
-1. TAD boundaries enriched for:
-   - Convergent CTCF motifs
-   - Housekeeping genes
-   - GC-rich sequences
-2. Cell-type-specific TADs driven by:
-   - Tissue-specific enhancers
-   - Variable CTCF binding strength
-   - Cohesin recruitment sites
-
-**Clinical Relevance:**
-- Predicted impact of structural variants on 3D genome
-- Identified variants disrupting TAD boundaries in developmental disorders
-- Enables interpretation of noncoding SVs
-
-**Limitations:**
-- Requires training on expensive Hi-C data
-- Cell-type specificity not fully captured
-- Some long-range interactions still missed
-
-**Reference note:** This scenario is inspired by approaches from:
-- Schwessinger et al. (2020) Nat Commun - "DeepC predicts chromatin interactions"
-- Zhou et al. (2022) Nat Methods - "Deep learning predicts DNA structure"
-
----
-
-## 14.7 Limitations and Future Directions
-
-### Current Limitations
-
-**Computational Challenges:**
-- Training still requires significant GPU resources
-- 1M bp sequences need 40-80 GB GPU memory
-- Pretraining on full human genome takes weeks
-- Limited availability of trained models
-
-**Biological Limitations:**
-- Cell-type specificity requires additional inputs
-- 3D genome structure not fully encoded in sequence
-- Epigenetic modifications not captured
-- Environmental context missing
-
-**Interpretability:**
-- Harder to interpret than attention weights
-- Convolution filters less intuitive than attention
-- State space dynamics difficult to visualize
-- Black-box predictions for clinical use
-
-**Validation Challenges:**
-- Limited experimental data for 100+ kb contexts
-- Difficult to validate predicted long-range interactions
-- Unclear how to benchmark megabase-scale predictions
-- Few datasets with sufficient genomic context
-
-### Future Research Directions
-
-**1. Hybrid Architectures**
-Combining multiple mechanisms:
-- Local attention + global state space
-- Convolution for patterns + attention for specific interactions
-- Combined strengths
-
-**2. Multi-Modal Models**
-Integrating sequence with other data:
-- DNA sequence + chromatin accessibility
-- Sequence + evolutionary conservation
-- Sequence + 3D genome structure
-- Sequence + gene expression
-
-**3. Larger Context Windows**
-Pushing toward chromosome-scale:
-- Current: 1M bp (0.03% of genome)
-- Goal: 50M bp (entire chromosome)
-- Would enable full-locus analysis
-- Requires further efficiency improvements
-
-**4. Improved Pretraining**
-Better training objectives:
-- Multi-task learning (expression + chromatin + conservation)
-- Contrastive learning across species
-- Self-supervised from single-cell data
-- Incorporating structure prediction
-
-**5. Clinical Translation**
-Making models clinically useful:
-- Calibrated uncertainty estimates
-- Interpretable predictions
-- Integration with electronic health records
-- Real-time variant interpretation
-
-**6. Cross-Species Models**
-Learning from comparative genomics:
-- Pretrain on 100+ vertebrate genomes
-- Learn conserved regulatory logic
-- Identify species-specific elements
-- Evolutionary constraint prediction
-
----
-
-## Summary
-
-### Main Points
-
-- **Transformer models face quadratic complexity (O(L²))** that limits them to analyzing sequences of a few thousand base pairs, missing important long-range genomic interactions.
-
-- **HyenaDNA uses long convolutions computed via FFT** to achieve O(L log L) complexity, enabling analysis of sequences up to 1 million bp while preserving nucleotide-level resolution across long windows.
-
-- **Mamba introduces state space models with O(L) complexity** that maintain a hidden state as they process sequences, allowing even faster processing of megabase-scale DNA.
-
-- **Caduceus extends Mamba with bidirectional processing** to handle both DNA strands symmetrically, important for tasks like transcription factor binding site prediction.
-
-- **Long-context models enable new biological applications** including structural variant analysis, enhancer-promoter hypothesis generation, haplotype analysis, and contact-map prediction when paired with appropriate functional or 3D genome data.
-
-- **Long-context models enable new validation strategies** for noncoding variants, but reported validation rates depend strongly on the disease, assay, model, and candidate-selection procedure.
-
-- **Each architecture has specific advantages:** HyenaDNA for patterns, Mamba for speed, Caduceus for strand-aware tasks, and Transformers still valuable for shorter sequences.
-
-- **Future directions include hybrid architectures, multi-modal integration, chromosome-scale analysis, and improved clinical translation** of long-context models.
-
----
-
-<details>
-<summary><strong>📖 Key Terms</strong></summary>
-
-| Term | Definition |
-|------|-----------|
-| **Bidirectional processing** | Analyzing DNA sequences in both forward and reverse directions simultaneously to capture biology of both strands. |
-| **Caduceus** | A bidirectional state space model for DNA that processes sequences in both directions using Mamba layers. |
-| **Context length** | The maximum number of base pairs a model can analyze simultaneously, determining what long-range interactions it can capture. |
-| **Fast Fourier Transform (FFT)** | An efficient algorithm for computing convolutions in O(L log L) time instead of O(L²). |
-| **Haplotype** | The specific combination of genetic variants inherited together on a single chromosome. |
-| **HyenaDNA** | A DNA sequence model using long convolutions computed via FFT to achieve near-linear complexity. |
-| **Linear complexity** | Computational cost that scales proportionally with input length (O(L)), making long sequences tractable. |
-| **Long convolution** | A convolutional filter with length up to millions of positions, capable of capturing long-range dependencies. |
-| **Mamba** | A state space model with selective parameters that processes sequences in O(L) time while maintaining long-range memory. |
-| **Quadratic complexity** | Computational cost that scales with the square of input length (O(L²)), limiting Transformers to short sequences. |
-| **State space model (SSM)** | A sequence modeling approach that maintains a hidden state evolving over positions, inspired by control theory. |
-| **Structural variant (SV)** | Large genomic alterations including deletions, duplications, inversions, and translocations spanning 1kb to megabases. |
-| **Topologically associating domain (TAD)** | A genomic region spanning 0.5-2 Mb where DNA interactions are enriched, bounded by CTCF sites. |
-
-</details>
-
----
-
-## Conceptual Questions
-
-1. Why does the quadratic complexity of attention create practical problems for analyzing regulatory variants located far from genes? Give specific examples of biological distances that become computationally prohibitive.
-
-2. Explain how HyenaDNA's use of convolution with FFT achieves better computational complexity than attention. What is the tradeoff between these two approaches?
-
-3. Compare how Transformers, HyenaDNA, and Mamba capture long-range dependencies. Which biological scenarios favor each architecture?
-
-4. Why is bidirectional processing important for DNA sequence analysis? What biological features require seeing both strands?
-
-5. How do long-context models change what questions we can ask about noncoding variants? What new types of analyses become possible?
-
-6. A researcher wants to analyze a 300 kb deletion that spans three genes. Which model architecture would you recommend and why?
-
-7. Explain why state space models can process sequences in linear time. What is the key difference from attention that enables this?
-
-8. What are the main limitations of current long-context models for clinical variant interpretation? How might these be addressed in future work?
-
----
-
-
-## Discussion Questions
-
-1. **Ethical considerations:** Long-context models can predict effects of variants across entire genes or regulatory regions. How should we communicate uncertainty in these predictions to patients? What level of experimental validation should be required before using predictions clinically?
-
-2. **Computational equity:** Training long-context models requires expensive computational resources (weeks of GPU time, specialized hardware). How does this affect which research groups can develop these models? What strategies could make long-context analysis more accessible?
-
-3. **Model interpretability:** State space models and long convolutions are harder to interpret than attention weights. For clinical use, how important is interpretability versus accuracy? Should we accept less interpretable models if they make better predictions?
-
-4. **Scaling limits:** Current models analyze up to 1M bp. The human genome is 3.2 billion bp. What biological questions require even longer context (e.g., chromosome-scale or genome-scale)? Are there fundamental limits to how much context is useful?
-
-5. **Integration with experiments:** Long-context models make predictions about enhancer-promoter interactions that are expensive to validate experimentally. How should we prioritize which predictions to validate? What role should computational predictions play in experimental design?
-
----
-
-## Further Reading
-
-### Foundational Papers
-
-1. **Poli et al. (2023)** "Hyena Hierarchy: Towards Larger Convolutional Language Models" *ICML*
-   - Original HyenaDNA paper
-   - https://arxiv.org/abs/2302.10866
-
-2. **Gu & Dao (2023)** "Mamba: Linear-Time Sequence Modeling with Selective State Spaces" *arXiv*
-   - Introduces Mamba architecture
-   - https://arxiv.org/abs/2312.00752
-
-3. **Schiff et al. (2024)** "Caduceus: Bi-Directional Equivariant Long-Range DNA Sequence Modeling" *arXiv*
-   - Bidirectional state space models for DNA
-   - https://arxiv.org/abs/2403.03234
-
-### Reviews and Perspectives
-
-4. **Gu et al. (2023)** "On the Parameterization and Initialization of Diagonal State Space Models" *NeurIPS*
-   - Theory behind efficient state space models
-   - S4 architecture and variants
-
-5. **Nguyen et al. (2023)** "HyenaDNA: Long-Range Genomic Sequence Modeling at Single Nucleotide Resolution" *NeurIPS*
-   - Applications to genomics
-   - Benchmark results
-
-### Online Resources
-
-6. **Mamba Documentation:** https://github.com/state-spaces/mamba
-   - Official implementation and examples
-
-7. **HyenaDNA GitHub:** https://github.com/HazyResearch/hyena-dna
-   - Code, pretrained models, tutorials
-
-8. **Long Context Models Survey:** https://github.com/Strivin0311/long-llms-learning
-   - Broad list of long-context architectures
-
----
-
-## What's Next?
-
-In the next chapter, we'll transition from DNA sequence models to single-cell omics. While this chapter focused on analyzing genomic sequences, Chapter 15 introduces the challenge of analyzing gene expression in individual cells.
-
-**Preview of Chapter 15: Introduction to Single-Cell Omics**
-
-Single-cell RNA sequencing (scRNA-seq) measures expression of ~20,000 genes in individual cells. A typical experiment generates data from 10,000-1,000,000 cells. This creates a fundamentally different challenge: instead of modeling long sequences, we model high-dimensional gene expression profiles across many cells.
-
-You'll learn:
-- Why bulk RNA-seq averages away important biology
-- How scRNA-seq overcomes this limitation
-- Computational challenges of sparse, high-dimensional data
-- Dimensionality reduction and cell type identification
-- How AI models learn gene expression patterns
-
-**Prerequisites for Chapter 15:**
-- [ ] Understand neural network basics (Chapter 2)
-- [ ] Familiar with representation learning concepts
-- [ ] Basic knowledge of gene expression
-- [ ] Comfortable with high-dimensional data concepts
-
-**Connection to Chapter 15:**
-Just as long-context models capture dependencies across genomic distances, single-cell models capture dependencies across gene regulatory networks. Both deal with "long-range" interactions—spatial in genomics, network-based in transcriptomics.
-
-Ready to explore how cells differ at the molecular level? **→ [Continue to Chapter 15: Introduction to Single-Cell Omics]**
+From overlapping 6-mer DNABERT through BPE, RoPE, variant-aware, and latent-predictive encoders to comparative MSA and retrieval models, encoder architectures clarified how model structure, training objective, and evolutionary supervision divide labor across genomics. Overcoming the remaining `O(L²)` context ceiling and cell-state blindness without forfeiting single-nucleotide precision motivates two distinct architectural leaps: multi-resolution U-Net hybrids with 1-bp skip decoders and functional post-training (Chapter 15), and linear-time selective state-space models, long convolutions, and sub-quadratic multi-hybrids (Chapter 16).

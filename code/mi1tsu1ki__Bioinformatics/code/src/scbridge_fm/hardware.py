@@ -56,8 +56,12 @@ def _detect_system_ram_gb() -> float:
             ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat))
             return round(stat.ullTotalPhys / (1024**3), 1)
         if sys_name == "Darwin":
-            out = subprocess.check_output(["sysctl", "-n", "hw.memsize"], text=True).strip()
-            return round(int(out) / (1024**3), 1)
+            for sysctl_bin in ("/usr/sbin/sysctl", "sysctl"):
+                try:
+                    out = subprocess.check_output([sysctl_bin, "-n", "hw.memsize"], text=True, timeout=2).strip()
+                    return round(int(out) / (1024**3), 1)
+                except Exception:
+                    continue
         if hasattr(os, "sysconf"):
             pages = os.sysconf("SC_PHYS_PAGES")
             page_size = os.sysconf("SC_PAGE_SIZE")
@@ -67,14 +71,39 @@ def _detect_system_ram_gb() -> float:
     return 16.0
 
 
+def _detect_apple_chip_name(arch: str) -> str:
+    for sysctl_bin in ("/usr/sbin/sysctl", "sysctl"):
+        try:
+            brand = subprocess.check_output(
+                [sysctl_bin, "-n", "machdep.cpu.brand_string"], text=True, timeout=2
+            ).strip()
+            if brand:
+                return f"{brand} (MPS)"
+        except Exception:
+            continue
+    return f"Apple Silicon MPS ({arch})"
+
+
 def detect_hardware(prefer_device: str | None = None) -> HardwareProfile:
     os_name = platform.system()
     arch = platform.machine()
     cpu_count = os.cpu_count() or 4
     ram_gb = _detect_system_ram_gb()
 
-    cuda_avail = torch.cuda.is_available()
-    mps_avail = bool(getattr(torch.backends, "mps", None) and torch.backends.mps.is_available())
+    cuda_avail = False
+    if torch.cuda.is_available() and torch.cuda.device_count() > 0:
+        try:
+            _ = torch.cuda.get_device_properties(0)
+            cuda_avail = True
+        except Exception:
+            cuda_avail = False
+    mps_avail = False
+    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        try:
+            _ = torch.zeros(1, device="mps")
+            mps_avail = True
+        except Exception:
+            mps_avail = False
 
     if prefer_device in {"cuda", "mps", "cpu"}:
         device = prefer_device
@@ -107,7 +136,7 @@ def detect_hardware(prefer_device: str | None = None) -> HardwareProfile:
         ollama_rec = "qwen2.5:32b" if ram_gb >= 28 else ("qwen2.5:14b" if ram_gb >= 15 else "qwen2.5:7b")
         notes = f"CUDA GPU 加速 ({'BF16' if supports_bf16 else 'FP16'} AMP + SDPA；默认帕累托最优 Base 档位，亦支持手动切换 Large)"
     elif device == "mps":
-        device_name = f"Apple Silicon MPS ({arch})"
+        device_name = _detect_apple_chip_name(arch)
         vram_gb = ram_gb  # Unified memory
         supports_bf16 = False
         if ram_gb >= 16.0:

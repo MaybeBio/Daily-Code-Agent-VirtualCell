@@ -1,0 +1,31 @@
+#!/bin/bash
+#SBATCH --job-name=ledidi_lrnan
+#SBATCH --partition=gpu
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=16G
+#SBATCH --time=02:00:00
+#SBATCH --exclude=gpu-i-1
+#SBATCH --output=/hpc/projects/data.science/yangjoon.kim/github_repos/agenticCRE-ledidi-zero-edits/results/ledidi_fix/lrnan_%j.out
+
+set -euo pipefail
+WT=/hpc/projects/data.science/yangjoon.kim/github_repos/agenticCRE-ledidi-zero-edits
+cd "$WT"
+source ./scripts/activate_grelu.sh
+./scripts/assert_agenticcre_tree.sh
+
+export DECIMA_CHECKPOINT_DIR="${DECIMA_CHECKPOINT_DIR:?set DECIMA_CHECKPOINT_DIR}"
+export DECIMA_SRC_DIR=/hpc/projects/data.science/yangjoon.kim/github_repos/DanioDecima/daniodecima-main/src/decima
+export AGENTICCRE_EXECUTION_MODE=direct
+export PROBE_OUT="$WT/results/ledidi_fix/lrnan_${SLURM_JOB_ID}.json"
+export PROBE_ITERS=60
+
+echo "git HEAD:   $(git rev-parse HEAD)"
+git status --short -- src/ tests/
+nvidia-smi --query-gpu=name,memory.total --format=csv
+
+echo
+echo "############ 1. the l x cargo cross ############"
+python -u scripts/ledidi_fix/lr_nan_check.py
+
+echo

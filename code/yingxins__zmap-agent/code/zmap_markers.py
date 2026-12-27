@@ -86,7 +86,7 @@ ALIASES = {   # Chinese and common short names → (level, name); everything els
     "神经嵴": ("Tissue", "neural_crest"), "神经脊": ("Tissue", "neural_crest"), "脊髓": ("Tissue", "spinal_cord"),
     "后脑": ("Tissue", "hindbrain"), "前脑": ("Tissue", "forebrain"), "中脑": ("Tissue", "midbrain"),
     "心脏": ("Tissue", "heart"), "肌肉": ("Tissue", "muscle"), "表皮": ("Tissue", "epidermis"), "眼": ("Tissue", "eye"),
-    "肝脏": ("Tissue", "liver"), "胰腺": ("Tissue", "pancreas"), "肠": ("Tissue", "intestine"), "神经元": ("Tissue", "neurons"),
+    "肝脏": ("Tissue", "liver"), "胰腺": ("Tissue", "pancreas"), "肠": ("Tissue", "intestine"), "神经元": ("Tissue", "neurons"), "neuron": ("Tissue", "neurons"),
     "基板": ("Tissue", "placodes"), "侧板中胚层": ("Tissue", "lateral_plate"), "体节中胚层": ("Tissue", "somitic_meso"),
     "轴旁中胚层": ("Tissue", "somitic_meso"), "轴中胚层": ("Tissue", "axial_meso"), "中间中胚层": ("Tissue", "intermediate_meso"),
     "造血": ("Tissue", "hematopoietic"), "内皮": ("Tissue", "endothelial"), "咽": ("Tissue", "pharyngeal"), "鳍芽": ("Tissue", "fin_bud"),
@@ -272,11 +272,10 @@ def reason(level, row, name):
              T("类内 {0} 的细胞表达、类外 {1}（富集 {2:.0f} 倍）", _percent(row["frac_in_mean"]), _percent(row["frac_out_mean"]),
                row["enrich_mean"])]
     if row["unique"]:
-        parts.append(T("只在这一类里是 marker"))
+        parts.append(T("unique marker，只在这一类里是 marker"))
     else:
         others = also_marks(level, row["gene"], name)
-        if others:
-            parts.append(T("在 {0} 里也是靠前的 marker", _join(others)))
+        parts.append(T("common marker，在 {0} 里也是靠前的 marker", _join(others)) if others else T("common marker"))
     return "；".join(parts) if current() == "zh" else "; ".join(parts)
 
 

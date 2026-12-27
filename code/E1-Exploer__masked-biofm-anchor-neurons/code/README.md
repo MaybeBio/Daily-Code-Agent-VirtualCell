@@ -1,4 +1,4 @@
-# Masked Biological Foundation Models Evolve Anchor Neurons That Confound Clinical Interpretation
+# Anchor Neurons Subtract High-Frequency Backgrounds in Masked Biological Foundation Models
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CPU Verification](https://img.shields.io/badge/CPU%20Theory%20Checks-2%2C113%20%2F%202%2C113%20Passed-brightgreen)](verification/check_unified_theory_v3.py)
@@ -6,7 +6,7 @@
 
 Official code, source data, plotting scripts, and deterministic double-precision mathematical verification repository accompanying the manuscript:
 
-> **Masked biological foundation models evolve anchor neurons that confound clinical interpretation**
+> **Anchor neurons subtract high-frequency backgrounds in masked biological foundation models**
 
 ---
 

@@ -48,6 +48,7 @@ Use Discover to locate a collection and Census to query cells. Keep study access
 ## RNA analysis and quality control
 
 - [AnnData](https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/anndata/SKILL.md) (K-Dense) - Inspect the contents of an H5AD or Zarr object, including layers and observation metadata.
+- [FASTQ to counts](https://github.com/openai/plugins/blob/main/plugins/ngs-analysis/skills/ngs-scrna-seq/SKILL.md) (OpenAI) - Choose a counting workflow for single-cell or single-nucleus RNA-seq FASTQs based on assay chemistry, barcode layout and reference files.
 - [RNA quality control](https://github.com/anthropics/knowledge-work-plugins/blob/main/bio-research/skills/single-cell-rna-qc/SKILL.md) (Anthropic) - Inspect QC distributions and flag outliers using median absolute deviations in H5AD or 10x H5 data.
 - [Single-cell and single-nucleus QC](https://github.com/openai/plugins/blob/main/plugins/ngs-analysis/skills/scrna-seq-qc/SKILL.md) (OpenAI) - Plan per-capture doublet checks with scDblFinder and record why cells were filtered.
 - [Scanpy](https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/scanpy/SKILL.md) (K-Dense) - Work from a count matrix through normalization, clustering, embeddings and exploratory marker ranking in Python.
@@ -64,6 +65,7 @@ Keep candidate labels alongside their supporting and conflicting markers. [LLM a
 - [Reference mapping](https://github.com/omicverse/omicverse-skills/blob/main/src/omicverse_skills/skills/reference-label-transfer/SKILL.md) (OmicVerse) - Transfer labels from a reference AnnData object to a query dataset.
 - [CellVote](https://github.com/omicverse/omicverse-skills/blob/main/src/omicverse_skills/skills/single-cell-cellvote-consensus/SKILL.md) (OmicVerse) - Reconcile cluster labels from multiple annotators and inspect disagreements.
 - [CellMatch](https://github.com/omicverse/omicverse-skills/blob/main/src/omicverse_skills/skills/single-cell-cellmatch-ontology/SKILL.md) (OmicVerse) - Map author labels to candidate Cell Ontology terms and IDs across cohorts. Review ambiguous matches alongside the original labels.
+- [MetaTiME](https://github.com/omicverse/omicverse-skills/blob/main/src/omicverse_skills/skills/single-cell-metatime-annotation/SKILL.md) (OmicVerse) - Score pretrained gene programs in a batch-corrected human tumor AnnData object to assign broad and fine-grained cell states.
 
 ## Condition comparisons and cell states
 
@@ -71,6 +73,7 @@ Keep candidate labels alongside their supporting and conflicting markers. [LLM a
 
 - [Pseudobulk differential expression](https://github.com/BioXAGI/Biomini/blob/main/skills/pseudobulk-de/SKILL.md) (Biomini) - Aggregate counts within a cell type and compare conditions across biological replicates with PyDESeq2.
 - [Differential abundance](https://github.com/omicverse/omicverse-skills/blob/main/src/omicverse_skills/skills/single-cell-differential-abundance/SKILL.md) (OmicVerse) - Compare relative cell type frequencies with scCODA or local neighborhoods with Milo.
+- [Scissor](https://github.com/omicverse/omicverse-skills/blob/main/src/omicverse_skills/skills/scissor-cell-selection/SKILL.md) (OmicVerse) - Use scissor-py to identify single cells whose expression profiles are associated with a phenotype measured in a bulk RNA-seq cohort.
 - [Pathway enrichment](https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/pathway-enrichment/SKILL.md) (K-Dense) - Choose over-representation analysis for a selected gene set or preranked GSEA for a full ranked list. Record the gene universe and database version.
 - [Gene programs](https://github.com/omicverse/omicverse-skills/blob/main/src/omicverse_skills/skills/single-cell-cnmf-program-discovery/SKILL.md) (OmicVerse) - Use consensus NMF to separate overlapping expression programs and examine their usage across cells.
 - [SCENIC](https://github.com/omicverse/omicverse-skills/blob/main/src/omicverse_skills/skills/single-cell-scenic/SKILL.md) (OmicVerse) - Infer candidate regulons from AnnData and score their activity with AUCell. Requires compatible cisTarget resources.
@@ -102,6 +105,7 @@ Keep candidate labels alongside their supporting and conflicting markers. [LLM a
 ## Manuscripts and peer review
 
 - [Scientific writing](https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/scientific-writing/SKILL.md) (K-Dense) - Draft methods and results while tracking the evidence behind each claim.
+- [Citation audit](https://github.com/scdenney/open-science-skills/blob/main/codex/citation-check/SKILL.md) (Open Science Skills) - Compare in-text citations with the bibliography, check DOI matches and flag claims that need stronger source support.
 - [Peer review](https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/peer-review/SKILL.md) (K-Dense) - Review a draft for unsupported conclusions and missing methodological detail.
 - [Response to reviewers](https://github.com/scdenney/open-science-skills/blob/main/codex/referee-response/SKILL.md) (Open Science Skills) - Break reports into individual requests, order dependent analyses and check response coverage.
 - [Replication package](https://github.com/scdenney/open-science-skills/blob/main/codex/replication-package/SKILL.md) (Open Science Skills) - Adapt a social science checklist to connect figures and tables to scripts and data availability statements.

@@ -63,6 +63,15 @@ def save_fig(fig: plt.Figure, name: str) -> None:
 
 def make_fig1() -> None:
     """Figure 1: Conceptual Failure Regimes of ASFMs & 2-Module Architecture-Agnostic Framework."""
+    hero_src = FIG / "fig1_hero_source.png"
+    if hero_src.exists():
+        from PIL import Image
+
+        im = Image.open(hero_src).convert("RGB")
+        im.save(FIG / "fig1_method_and_failure_modes.png", dpi=(300, 300))
+        im.save(FIG / "fig1_method_and_failure_modes.pdf", "PDF", resolution=300.0)
+        print("Saved fig1_method_and_failure_modes.pdf & .png (from hero artwork)")
+        return
     fig, ax = plt.subplots(figsize=(9.6, 3.30))
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 47)

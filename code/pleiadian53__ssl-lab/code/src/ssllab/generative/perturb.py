@@ -125,7 +125,10 @@ def load_transition(path: str | Path, device: torch.device | str = "cpu", n_step
                     ablate: str | None = None) -> dict:
     """Load a round-16 transition checkpoint (``transition.pt``) into the operator bundle.
 
-    All four arms (``aff``, ``exp``, ``auto``, ``tdep``; see :mod:`ssllab.generative.transition`)
+Also loads a round-18 arm (``det``, ``blur``, ``coef``, ``mix``;
+    see :mod:`ssllab.generative.stochastic_transition`), whose names do not overlap with round 16's.
+
+    All arms
     expose ``pushforward(z_ctrl, pert_id)``, so they reuse the operator branch of
     :func:`sample_perturbed_latents` and are graded by the same harness as every Stage-B model.
     ``n_steps`` overrides the Euler step count the field arms were trained with, for the
@@ -133,13 +136,23 @@ def load_transition(path: str | Path, device: torch.device | str = "cpu", n_step
     transition by its mean shift over the control pool, :class:`~ssllab.generative.transition.MeanShiftTransition`,
     so the same readouts can price the part of the transition that reshapes the cloud.
     """
+    from ssllab.generative.stochastic_transition import STOCHASTIC_ARMS, build_stochastic_transition
     from ssllab.generative.transition import FIELD_ARMS, ablate_transition, build_transition
 
     ck = torch.load(path, map_location=device, weights_only=False)
     r = ck["recipe"]
-    model = build_transition(ck["arm"], ck["pert_gene"], ck["dim"], num_generators=r["num_generators"],
-                             gene_dim=r["gene_dim"], cond_dim=r["cond_dim"], compose=r["compose"],
-                             hidden=r["hidden"], n_layers=r["n_layers"], n_steps=r["n_steps"]).to(device)
+    if ck["arm"] in STOCHASTIC_ARMS:
+        # A round-18 arm. Its three forms of randomness live in different places, so it is rebuilt by its
+        # own builder; the names of the two rounds' arms do not overlap, which is what makes this safe.
+        # The draw stays on, because the population a stochastic arm is graded on is a sample from it.
+        model = build_stochastic_transition(ck["arm"], ck["pert_gene"], ck["dim"],
+                                            num_generators=r["num_generators"], gene_dim=r["gene_dim"],
+                                            cond_dim=r["cond_dim"], compose=r["compose"],
+                                            hidden=r["hidden"], rank=r.get("rank", 8)).to(device)
+    else:
+        model = build_transition(ck["arm"], ck["pert_gene"], ck["dim"], num_generators=r["num_generators"],
+                                 gene_dim=r["gene_dim"], cond_dim=r["cond_dim"], compose=r["compose"],
+                                 hidden=r["hidden"], n_layers=r["n_layers"], n_steps=r["n_steps"]).to(device)
     model.load_state_dict(ck["model"])
     model.eval()
     if n_steps is not None and ck["arm"] in FIELD_ARMS:

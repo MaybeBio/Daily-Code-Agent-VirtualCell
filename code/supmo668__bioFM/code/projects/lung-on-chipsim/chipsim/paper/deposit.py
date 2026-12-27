@@ -43,7 +43,7 @@ ARXIV_BUNDLE_NAME = "lung-on-chipsim-arxiv.tar.gz"
 SHA256SUMS = "SHA256SUMS"
 #: The deposit record, relative to ``publish.yml`` (written by ``submit.py``).
 STATE_FILE = "publish.state.json"
-APPROVALS = Path("workstreams/lung-on-chipsim/approvals.md")
+APPROVALS = Path("airdlc/context/lung-on-chipsim/approvals.md")
 
 #: Accessions in the documented synthetic range (``DB9nnnn``, used by test fixtures and named in
 #: the approval log) identify no real database record.
@@ -142,7 +142,7 @@ def _artifacts(project_root: Path, repo_root: Path) -> list[dict[str, str]]:
         ),
         at(
             "approvals.md",
-            "The workstream's decision record (workstreams/lung-on-chipsim/approvals.md).",
+            "The workstream's decision record (airdlc/context/lung-on-chipsim/approvals.md).",
         ),
     ]
     for ledger in cited_ledgers(Path(project_root) / "paper", repo_root):

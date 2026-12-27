@@ -1,37 +1,37 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/helicalAI/heli-plugin
-- 快照日期: 2026-12-06
-- 快照 commit: [`44a33cfeeef0`](https://github.com/helicalAI/heli-plugin/commit/44a33cfeeef0f6f679953fd0e2b300cc1e726750)
+- 快照日期: 2026-12-27
+- 快照 commit: [`6c3f40897740`](https://github.com/helicalAI/heli-plugin/commit/6c3f40897740ff4e2f4882c0c1ce50c8c2ba45dd)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (20 个文件, 129.0 KB)
+## 保留 (20 个文件, 133.0 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 文档 | 7 | 73.0 KB |
-| 源码 | 4 | 39.8 KB |
+| 文档 | 7 | 73.5 KB |
+| 源码 | 4 | 43.2 KB |
 | 构建/配置 | 8 | 11.1 KB |
-| README | 1 | 5.1 KB |
+| README | 1 | 5.2 KB |
 
-按后缀: `.md` 7 (44.4 KB)、`.py` 4 (39.8 KB)、`无后缀` 1 (33.7 KB)、`.yml` 2 (6.0 KB)、`Makefile` 1 (3.4 KB)、`.yaml` 5 (1.8 KB)
+按后缀: `.md` 7 (44.9 KB)、`.py` 4 (43.2 KB)、`无后缀` 1 (33.7 KB)、`.yml` 2 (6.0 KB)、`Makefile` 1 (3.4 KB)、`.yaml` 5 (1.8 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (7 个文件, 13.3 KB)
+## 省略 (7 个文件, 13.1 KB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 7 | 13.3 KB |
+| 后缀不在白名单 | 7 | 13.1 KB |
 
 体积最大的省略文件:
 
 | 路径 | 大小 |
 |---|---:|
-| [`plugins/helical-platform/plugin.json`](https://github.com/helicalAI/heli-plugin/raw/HEAD/plugins/helical-platform/plugin.json) | 6.9 KB |
-| [`plugins/helical-platform/assets/icon.png`](https://github.com/helicalAI/heli-plugin/raw/HEAD/plugins/helical-platform/assets/icon.png) | 4.3 KB |
-| [`plugins/helical-platform/.claude-plugin/plugin.json`](https://github.com/helicalAI/heli-plugin/raw/HEAD/plugins/helical-platform/.claude-plugin/plugin.json) | 908 B |
-| [`.claude-plugin/marketplace.json`](https://github.com/helicalAI/heli-plugin/raw/HEAD/.claude-plugin/marketplace.json) | 450 B |
+| [`plugins/helical-platform/plugin.json`](https://github.com/helicalAI/heli-plugin/raw/HEAD/plugins/helical-platform/plugin.json) | 6.7 KB |
+| [`plugins/helical-platform/.claude-plugin/icon.png`](https://github.com/helicalAI/heli-plugin/raw/HEAD/plugins/helical-platform/.claude-plugin/icon.png) | 4.3 KB |
+| [`plugins/helical-platform/.claude-plugin/plugin.json`](https://github.com/helicalAI/heli-plugin/raw/HEAD/plugins/helical-platform/.claude-plugin/plugin.json) | 860 B |
+| [`.claude-plugin/marketplace.json`](https://github.com/helicalAI/heli-plugin/raw/HEAD/.claude-plugin/marketplace.json) | 419 B |
 | [`.agents/plugins/marketplace.json`](https://github.com/helicalAI/heli-plugin/raw/HEAD/.agents/plugins/marketplace.json) | 371 B |
 | [`.gitignore`](https://github.com/helicalAI/heli-plugin/raw/HEAD/.gitignore) | 345 B |
 | [`plugins/helical-platform/mcp.json`](https://github.com/helicalAI/heli-plugin/raw/HEAD/plugins/helical-platform/mcp.json) | 125 B |

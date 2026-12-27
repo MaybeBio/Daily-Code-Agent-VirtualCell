@@ -68,7 +68,6 @@ from pathlib import Path
 import numpy as np
 import torch
 from scipy.stats import spearmanr
-from sklearn.mixture import GaussianMixture
 
 _HERE = Path(__file__).resolve().parent
 _SRC = _HERE.parents[2] / "src"
@@ -76,12 +75,16 @@ if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
 from ssllab.data.perturbseq import load_cache  # noqa: E402
+from ssllab.eval.population import population_breakdown  # noqa: E402
 from ssllab.experiment import experiment  # noqa: E402
 from ssllab.utils import get_device, set_seed  # noqa: E402
 
+# The two measures this script reports live in ``ssllab.eval.population``, with tests that pin them to the
+# numbers published for round 16. Round 5's probe is still loaded for its data plumbing: the stratum names,
+# the encoder it builds from a checkpoint, and the PCA subspace both scripts measure in.
 _spec = importlib.util.spec_from_file_location("koopman_probe", _HERE.parent / "co-adaptation/01_koopman_linearity_probe.py")
 probe = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(probe)     # round 5's probe: its subspace, Gaussian-OT map, energy and affine null
+_spec.loader.exec_module(probe)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(levelname)-7s  %(message)s", datefmt="%H:%M:%S")
 logger = logging.getLogger(__name__)
@@ -123,43 +126,14 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-@torch.no_grad()
-def affine_energy(ctrl: torch.Tensor, pert: torch.Tensor, fit_frac: float, n_eval: int, gen: torch.Generator) -> dict:
-    """Fit the Gaussian-OT affine map on a share of each cloud; score it on the rest."""
-    pc, pp = torch.randperm(len(ctrl), generator=gen), torch.randperm(len(pert), generator=gen)
-    nc, npf = max(2, int(fit_frac * len(ctrl))), max(2, int(fit_frac * len(pert)))
-    ctrl_fit, ctrl_ev = ctrl[pc[:nc]], ctrl[pc[nc:]]
-    pert_fit, pert_ev = pert[pp[:npf]], pert[pp[npf:]]
-    if len(ctrl_ev) > n_eval:
-        ctrl_ev = ctrl_ev[torch.randperm(len(ctrl_ev), generator=gen)[:n_eval]]
-    A, b = probe.bures_affine(ctrl_fit, pert_fit)
-    return {"E_affine": float(probe.energy_u(ctrl_ev @ A.T + b, pert_ev)),
-            "E_id": float(probe.energy_u(ctrl_ev, pert_ev)),
-            "E_floor": probe._floor(pert_ev, gen)}
-
-
-def bic_gain(X: np.ndarray, n_init: int, seed: int) -> float:
-    """BIC(one component) − BIC(two components), full covariance; positive favors two components."""
-    bic = [GaussianMixture(c, covariance_type="full", n_init=n_init, random_state=seed, reg_covar=1e-6).fit(X).bic(X)
-           for c in (1, 2)]
-    return float(bic[0] - bic[1])
-
-
 def breakdown(ctrl: torch.Tensor, pert: torch.Tensor, args, gen: torch.Generator, seed: int) -> dict:
-    real = affine_energy(ctrl, pert, args.fit_frac, args.n_eval, gen)
-    synthetic = probe.make_affine_null(ctrl, pert, gen)           # an exact affine image of the control cloud
-    null = affine_energy(ctrl, synthetic, args.fit_frac, args.n_eval, gen)
-    d = args.gmm_dims
-    ctrl_matched = ctrl[torch.randint(len(ctrl), (len(pert),), generator=gen)]
-    g_pert = bic_gain(pert[:, :d].double().numpy(), args.gmm_n_init, seed)
-    g_ctrl = bic_gain(ctrl_matched[:, :d].double().numpy(), args.gmm_n_init, seed)
-    effect = real["E_id"] - real["E_floor"]
-    residual = real["E_affine"] - null["E_affine"]
-    return {"affine_residual": residual, "effect_size": effect,
-            "affine_residual_frac": residual / effect if effect > 0.05 * max(abs(real["E_id"]), 1e-8) else None,
-            "added_multimodality": g_pert - g_ctrl, "added_multimodality_per_cell": (g_pert - g_ctrl) / len(pert),
-            "E_affine_real": real["E_affine"], "E_affine_null": null["E_affine"], "E_id": real["E_id"],
-            "E_floor": real["E_floor"], "bic_gain_pert": g_pert, "bic_gain_ctrl": g_ctrl}
+    """The two calibrated measures for one perturbation, from the library.
+
+    Both the affine residual and the added multimodality live in :mod:`ssllab.eval.population`, where tests
+    pin them to the numbers published for round 16. This wrapper only unpacks the command line.
+    """
+    return population_breakdown(ctrl, pert, gen, seed=seed, fit_frac=args.fit_frac, n_eval=args.n_eval,
+                                gmm_dims=args.gmm_dims, gmm_n_init=args.gmm_n_init)
 
 
 def _mean(rows: list[dict], key: str):

@@ -18,13 +18,24 @@
 * [Chapter 9: CNN-Based Regulatory Sequence Analysis](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter9.md)
 * [Chapter 10: Transformer-Based Models for Genomics](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter10.md)
 
-## Part 4: Language Models and Foundation Models
+## Part 4: Genomic Language Models and Foundation Models
 * [Chapter 11: Introduction to Language Models](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter11.md)
 * [Chapter 12: Foundation Models for Genomics](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter12.md)
-* [Chapter 13: DNA Language Models](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter13.md)
-* [Chapter 14: Next-Generation DNA Models](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter14.md)
+* [Chapter 13: DNA Tokenization: Single-Nucleotide, k-Mer, BPE, and Learnable Representations](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter13.md)
+* [Chapter 14: Transformer DNA Encoders, Variant-Aware Pretraining, and Evolutionary Conditioning](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter14.md)
+* [Chapter 15: Multi-Resolution U-Net Hybrids for Base-Pair Genomic Prediction](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter15.md)
+* [Chapter 16: State-Space Models, Long Convolutions, and Sub-Quadratic Hybrids](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter16.md)
+* [Chapter 17: Generative Genomic Models, Benchmarks, and Evaluation Reliability](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter17.md)
 
 ## Part 5: Single-Cell Genomics and Whole-Cell Modeling
-* [Chapter 15: Introduction to Single-Cell Omics](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter15.md)
-* [Chapter 16: Single-Cell Foundation Models](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter16.md)
-* [Chapter 17: Toward Whole-Cell Modeling](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter17.md)
+* [Chapter 18: Introduction to Single-Cell Omics](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter18.md)
+* [Chapter 19: Single-Cell Transcriptomic Foundation Models](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter19.md)
+* [Chapter 20: Cross-Species, Spatial, Multimodal, and Prior-Guided Single-Cell Models](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter20.md)
+* [Chapter 21: Generative Cell-State Manifolds, Cellular Dynamics, and Interventional Modeling](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter21.md)
+* [Chapter 22: Evaluating, Interpreting, and Translating Single-Cell AI Models](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter22.md)
+* [Chapter 23: Virtual Cells and Drug Embeddings](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter23.md)
+* [Chapter 24: World Models for Virtual Cells](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter24.md)
+* [Chapter 25: Toward Whole-Cell Modeling](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/chapters/chapter25.md)
+
+## Back Matter
+* [Glossary](https://github.com/chaek-union/ai-for-genomic-science/blob/HEAD/glossary.md)

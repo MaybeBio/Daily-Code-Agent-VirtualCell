@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/Lotfollahi-lab/SIGMMA
-- 快照日期: 2026-12-20
-- 快照 commit: [`b56c5a3ff93d`](https://github.com/Lotfollahi-lab/SIGMMA/commit/b56c5a3ff93dfb28619b2530f524c8ed358731fa)
+- 快照日期: 2026-12-27
+- 快照 commit: [`35eab2432bef`](https://github.com/Lotfollahi-lab/SIGMMA/commit/35eab2432bef3e0e85543414e29f21f4ba7175fe)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (328 个文件, 5.2 MB)
@@ -11,10 +11,10 @@
 |---|---:|---:|
 | 源码 | 293 | 5.1 MB |
 | 文档 | 8 | 54.8 KB |
+| README | 3 | 24.4 KB |
 | 构建/配置 | 24 | 23.4 KB |
-| README | 3 | 22.3 KB |
 
-按后缀: `.ipynb` 5 (3.1 MB)、`.py` 284 (2.1 MB)、`.md` 10 (58.0 KB)、`无后缀` 1 (19.1 KB)、`.yaml` 21 (18.7 KB)、`.sh` 4 (6.5 KB)、`pyproject.toml` 2 (4.4 KB)、`.txt` 1 (292 B)
+按后缀: `.ipynb` 5 (3.1 MB)、`.py` 284 (2.1 MB)、`.md` 10 (60.1 KB)、`无后缀` 1 (19.1 KB)、`.yaml` 21 (18.7 KB)、`.sh` 4 (6.5 KB)、`pyproject.toml` 2 (4.4 KB)、`.txt` 1 (292 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

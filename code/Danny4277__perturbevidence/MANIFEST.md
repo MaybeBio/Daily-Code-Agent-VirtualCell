@@ -1,28 +1,28 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/Danny4277/perturbevidence
-- 快照日期: 2026-12-20
-- 快照 commit: [`23f7c6dbc83a`](https://github.com/Danny4277/perturbevidence/commit/23f7c6dbc83aa781f5e72b9cdcfb53327b3260f4)
+- 快照日期: 2026-12-27
+- 快照 commit: [`f41759e1ab22`](https://github.com/Danny4277/perturbevidence/commit/f41759e1ab222c1c981e8b5ccae216e014e09a85)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (206 个文件, 2.3 MB)
+## 保留 (251 个文件, 3.1 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 115 | 1.6 MB |
-| 文档 | 71 | 686.9 KB |
-| README | 9 | 37.1 KB |
+| 源码 | 124 | 1.9 MB |
+| 文档 | 100 | 1.1 MB |
+| README | 16 | 89.8 KB |
 | 构建/配置 | 11 | 15.3 KB |
 
-按后缀: `.py` 108 (1.2 MB)、`.md` 78 (708.7 KB)、`.ipynb` 3 (339.9 KB)、`.html` 1 (26.1 KB)、`无后缀` 2 (15.3 KB)、`.css` 1 (14.1 KB)、`.yml` 6 (9.9 KB)、`.mjs` 1 (5.1 KB)、`.sh` 1 (5.0 KB)、`.txt` 3 (3.9 KB)、`pyproject.toml` 1 (890 B)、`.toml` 1 (706 B)
+按后缀: `.py` 117 (1.5 MB)、`.md` 114 (1.2 MB)、`.ipynb` 3 (339.9 KB)、`.html` 1 (26.1 KB)、`无后缀` 2 (15.3 KB)、`.css` 1 (14.1 KB)、`.yml` 6 (9.9 KB)、`.mjs` 1 (5.1 KB)、`.sh` 1 (5.0 KB)、`.txt` 3 (3.9 KB)、`pyproject.toml` 1 (890 B)、`.toml` 1 (706 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (147 个文件, 21.4 MB)
+## 省略 (191 个文件, 23.5 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 147 | 21.4 MB |
+| 后缀不在白名单 | 191 | 23.5 MB |
 
 体积最大的省略文件:
 

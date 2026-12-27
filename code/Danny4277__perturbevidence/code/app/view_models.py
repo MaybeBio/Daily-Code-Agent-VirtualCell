@@ -16,6 +16,10 @@ from src.pipelines.schemas import (
 
 POSITIVE = "Positive residual (+)"
 NEGATIVE = "Negative residual (−)"
+#: What a signed token means when nothing records a quantity for its sign to be relative to:
+#: an ordering and a split, not a direction of regulation against any baseline.
+POSITIVE_TOKEN = "Positive token (+)"
+NEGATIVE_TOKEN = "Negative token (−)"
 STAGE_LABELS = {
     "retrieving": "Searching Europe PMC and ranking papers…",
     "generating": "Waiting for Gemini (this can take several minutes)…",
@@ -54,21 +58,127 @@ LABELING_NOTE = (
 # ----------------------------------------------------------------------------- prediction
 
 
-def direction_label(gene: PredictedGene) -> str:
-    return POSITIVE if gene.direction == "up" else NEGATIVE
+def direction_labels(selection=None) -> tuple[str, str]:
+    """The (positive, negative) labels for one prediction's signed tokens.
+
+    These are the labels a chart axis, a legend, a tooltip and a table cell carry, so they
+    have to say what the sign of *this* prediction's token is relative to. The reference run
+    keeps its released wording. An imported artifact gets the quantity its own manifest
+    records; where it records none -- no decoder, or a decoded quantity whose sign a token
+    does not describe -- the labels say "token", because a sign with no stated reference
+    orders and separates the genes and claims nothing about regulation.
+    """
+    if selection is None or getattr(selection, "manifest", None) is None:
+        return POSITIVE, NEGATIVE
+    if not selection.direction_reference_known:
+        return POSITIVE_TOKEN, NEGATIVE_TOKEN
+    quantity = decoded_quantity(selection)
+    if quantity.field == "lfc":
+        return "Positive log2 fold change (+)", "Negative log2 fold change (−)"
+    if quantity.field == "residual":
+        return POSITIVE, NEGATIVE
+    return POSITIVE_TOKEN, NEGATIVE_TOKEN
 
 
-def token_rows(predictions: ModelPredictions) -> list[dict]:
-    """Ranked signed tokens: CellGemma's primary output."""
+def direction_label(gene: PredictedGene, labels: tuple[str, str] = (POSITIVE, NEGATIVE)) -> str:
+    return labels[0] if gene.direction == "up" else labels[1]
+
+
+def token_rows(
+    predictions: ModelPredictions, labels: tuple[str, str] = (POSITIVE, NEGATIVE)
+) -> list[dict]:
+    """Ranked signed tokens: the model's primary output, labelled as ``labels`` says."""
     return [
         {
             "rank": g.rank,
             "token": g.signed,
             "gene": g.symbol,
-            "direction": direction_label(g),
+            "direction": direction_label(g, labels),
         }
         for g in predictions.genes
     ]
+
+
+@dataclass(frozen=True)
+class DecodedQuantity:
+    """Which decoded number an imported artifact actually hands the application, and what to
+    call it.
+
+    The manifest's ``decoded_values_representation`` says what the artifact's file holds; it
+    is not always what reaches the prediction schema. Expression values with a baseline reach
+    it as a residual, and an absolute expression level with no baseline does not reach it at
+    all, because the schema carries a log2 fold change and a residual and nothing else. A
+    label taken from the manifest alone would therefore write "expression" over a column of
+    expression-minus-baseline residuals.
+    """
+
+    #: ``"lfc"`` or ``"residual"``: the field on a ranked gene holding the plotted number.
+    #: ``""`` when no decoded number reaches the application.
+    field: str
+    #: The column heading, chart axis title and tooltip label for that number.
+    label: str
+    #: What the number is relative to, as the artifact records it. May be empty.
+    reference: str
+    #: Why there is nothing to plot, when there is nothing. Empty otherwise.
+    unavailable: str = ""
+
+    @property
+    def available(self) -> bool:
+        return not self.unavailable
+
+
+def decoded_quantity(selection) -> DecodedQuantity:
+    """What an imported artifact's decoded numbers are, as the application receives them."""
+    manifest = selection.manifest
+    decoder = manifest.decoder if manifest is not None else None
+    reference = decoder.baseline_description if decoder is not None else ""
+    if manifest is None or not selection.decoded_values_available:
+        return DecodedQuantity(
+            field="",
+            label="",
+            reference=reference,
+            unavailable=(
+                "No decoded magnitudes are available for this artifact. It records signed "
+                "gene tokens only. No magnitude chart, table or ranking is shown, because "
+                "there is no magnitude to show — not because one failed to load."
+            ),
+        )
+    representation = manifest.decoded_values_representation
+    has_baseline = any(f.role == "baseline" for f in manifest.files)
+    if representation == "log2_fold_change":
+        return DecodedQuantity(field="lfc", label="log2 fold change", reference=reference)
+    if representation == "residual":
+        return DecodedQuantity(field="residual", label="residual", reference=reference)
+    if representation == "expression" and has_baseline:
+        # The loader subtracts the recorded baseline, so what arrives is a residual. Calling
+        # it "expression" would label a difference as a level.
+        return DecodedQuantity(
+            field="residual",
+            label="expression minus recorded baseline (residual)",
+            reference=reference,
+        )
+    if representation == "expression":
+        return DecodedQuantity(
+            field="",
+            label="absolute expression",
+            reference=reference,
+            unavailable=(
+                "This artifact records absolute expression levels and no baseline. The "
+                "prediction schema the application works with carries a log2 fold change "
+                "and a residual against a baseline, and an absolute level is neither, so "
+                "the recorded values are not represented in it and none is shown. They are "
+                "not missing from the artifact; they are not expressible here."
+            ),
+        )
+    return DecodedQuantity(
+        field="",
+        label="",
+        reference=reference,
+        unavailable=(
+            "This artifact does not state what its decoded values represent, so no "
+            "quantity can be named or plotted."
+        ),
+    )
 
 
 def _agrees(value: float | None, gene: PredictedGene) -> bool | None:
@@ -262,9 +372,18 @@ def relationship_counts(report: ResearchReport) -> dict[str, int]:
 # ----------------------------------------------------------------------------- session
 
 
-def request_key(question: str, settings: dict) -> str:
-    """Identifies a generation request, so the same request is not sent twice."""
-    payload = json.dumps({"q": " ".join(question.split()), **settings}, sort_keys=True)
+def request_key(question: str, settings: dict, prediction: str = "") -> str:
+    """Identifies a generation request, so the same request is not sent twice.
+
+    ``prediction`` is the selected prediction's ``cache_digest()``: the verified artifact
+    identity plus every other field that can change the report. Without it the same
+    question and settings would key one session slot for two different experiments, and
+    switching predictions would show the first one's report under the second one's banner.
+    An empty value is the reference prediction's key as it was before imports existed.
+    """
+    payload = json.dumps(
+        {"q": " ".join(question.split()), **settings, "prediction": prediction}, sort_keys=True
+    )
     return hashlib.sha256(payload.encode()).hexdigest()[:16]
 
 

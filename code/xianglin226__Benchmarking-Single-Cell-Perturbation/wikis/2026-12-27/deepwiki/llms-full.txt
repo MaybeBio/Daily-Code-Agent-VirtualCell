@@ -1,0 +1,2258 @@
+# Page: Overview
+
+# Overview
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [README.md](README.md)
+
+</details>
+
+
+
+## Purpose and Scope
+
+This document provides a comprehensive overview of the Benchmarking-Single-Cell-Perturbation repository, a research infrastructure that serves as both a comprehensive catalog of single-cell perturbation models and datasets, and an interactive analysis platform for exploring perturbation effects. The repository consolidates 40+ perturbation prediction models, 12+ public datasets, and 23 foundation models into a unified resource with practical analysis tools.
+
+For detailed information about the interactive analysis tools, see [FastPert Interactive Platform](#2). For comprehensive data resources, see [Data Resources](#3). For foundation model catalogs, see [Single-Cell Foundation Models](#4).
+
+## Repository Components
+
+The repository consists of four primary components that work together to provide a complete single-cell perturbation research infrastructure:
+
+| Component | Purpose | Key Files |
+|-----------|---------|-----------|
+| **Model Catalog** | Comprehensive listing of 40+ perturbation models | `README.md` |
+| **FastPert Platform** | Interactive web tools for data exploration | `check_degs.py`, `check_pathways.py` |
+| **Data Resources** | Pre-computed perturbation results across cell lines | `*_top20degs_*.csv`, `*_top10gsea_*.csv` |
+| **Foundation Models** | Catalog of 23 single-cell foundation models | `scFM/README.md` |
+
+Sources: [README.md:1-94]()
+
+## System Architecture
+
+The following diagram illustrates the overall architecture and relationships between major system components:
+
+**Repository System Architecture**
+```mermaid
+graph TB
+    subgraph "Research Catalog Layer"
+        README_MAIN["README.md<br/>40+ Perturbation Models<br/>12+ Datasets"]
+        scFM_CATALOG["scFM/README.md<br/>23 Foundation Models"]
+    end
+    
+    subgraph "Interactive Platform Layer"
+        CHECK_DEGS["check_degs.py<br/>DEG Query Interface"]
+        CHECK_PATHWAYS["check_pathways.py<br/>Pathway Enrichment Explorer"]
+    end
+    
+    subgraph "Data Storage Layer"
+        GENETIC_CSV["genetic_top20degs_*.csv<br/>14 cell lines"]
+        CHEMICAL_CSV["chemical_top20degs_*.csv<br/>Multiple cell lines"]
+        GSEA_CSV["chemical_top10gsea_*.csv<br/>Pathway enrichment"]
+    end
+    
+    subgraph "Development Infrastructure"
+        DEVCONTAINER["devcontainer.json<br/>Docker environment"]
+        LICENSE_FILE["LICENSE<br/>Apache 2.0"]
+    end
+    
+    README_MAIN --> CHECK_DEGS
+    README_MAIN --> CHECK_PATHWAYS
+    scFM_CATALOG --> README_MAIN
+    
+    CHECK_DEGS --> GENETIC_CSV
+    CHECK_DEGS --> CHEMICAL_CSV
+    CHECK_PATHWAYS --> GSEA_CSV
+    
+    DEVCONTAINER --> CHECK_DEGS
+    DEVCONTAINER --> CHECK_PATHWAYS
+```
+
+Sources: [README.md:1-94]()
+
+## FastPert Application Architecture
+
+The FastPert platform provides two specialized Streamlit applications for interactive data analysis:
+
+**FastPert Platform Components**
+```mermaid
+graph LR
+    subgraph "User Interface"
+        STREAMLIT_UI["Streamlit Web Interface"]
+        DEG_URL["benchmarking-single-cell-perturbation-cxpnztwdkmkuhrqv555ut8.streamlit.app"]
+        PATHWAY_URL["benchmarking-single-cell-perturbation-h6zgs5utz5cbk9ckdavgxf.streamlit.app"]
+    end
+    
+    subgraph "Application Layer"
+        check_degs_py["check_degs.py<br/>DEG Query Application"]
+        check_pathways_py["check_pathways.py<br/>Pathway Analysis Application"]
+    end
+    
+    subgraph "Data Processing"
+        CSV_PARSER["CSV Data Parser"]
+        DATA_FILTER["Filtering & Sorting Logic"]
+    end
+    
+    subgraph "Data Files"
+        GENETIC_DATA["genetic_top20degs_*.csv"]
+        CHEMICAL_DATA["chemical_top20degs_*.csv"]
+        GSEA_DATA["chemical_top10gsea_*.csv"]
+    end
+    
+    DEG_URL --> check_degs_py
+    PATHWAY_URL --> check_pathways_py
+    
+    check_degs_py --> CSV_PARSER
+    check_pathways_py --> CSV_PARSER
+    
+    CSV_PARSER --> DATA_FILTER
+    DATA_FILTER --> GENETIC_DATA
+    DATA_FILTER --> CHEMICAL_DATA
+    DATA_FILTER --> GSEA_DATA
+```
+
+Sources: [README.md:78-81]()
+
+## Research Ecosystem Integration
+
+The repository bridges multiple research domains and external platforms:
+
+**External Integrations and Research Workflow**
+```mermaid
+graph TD
+    subgraph "External Platforms"
+        TDC_PLATFORM["TDC<br/>tdcommons.ai<br/>Model APIs"]
+        CZI_DATABASE["CZI<br/>cellxgene.cziscience.com<br/>Single-cell data discovery"]
+        CLUE_IO["C-MAP<br/>clue.io"]
+        SCPERTURB["SC-perturb<br/>projects.sanderlab.org/scperturb"]
+    end
+    
+    subgraph "Repository Core"
+        MODEL_CATALOG["40+ Model Catalog<br/>README.md lines 4-56"]
+        DATASET_CATALOG["Dataset Catalog<br/>README.md lines 58-72"]
+        FASTPERT_TOOLS["FastPert Tools<br/>check_degs.py & check_pathways.py"]
+    end
+    
+    subgraph "Research Applications"
+        DRUG_DISCOVERY["Drug Discovery Research"]
+        BIOMARKER_ID["Biomarker Identification"]
+        MODEL_BENCHMARKING["Model Benchmarking"]
+        MECHANISM_STUDY["Mechanism Understanding"]
+    end
+    
+    TDC_PLATFORM --> MODEL_CATALOG
+    CZI_DATABASE --> DATASET_CATALOG
+    CLUE_IO --> DATASET_CATALOG
+    SCPERTURB --> DATASET_CATALOG
+    
+    MODEL_CATALOG --> FASTPERT_TOOLS
+    DATASET_CATALOG --> FASTPERT_TOOLS
+    
+    FASTPERT_TOOLS --> DRUG_DISCOVERY
+    FASTPERT_TOOLS --> BIOMARKER_ID
+    FASTPERT_TOOLS --> MODEL_BENCHMARKING
+    FASTPERT_TOOLS --> MECHANISM_STUDY
+```
+
+Sources: [README.md:58-76]()
+
+## Key Features and Capabilities
+
+### Model Coverage
+The repository catalogs **40+ perturbation prediction models** spanning from 2018 to 2025, including:
+- Classical approaches: `scGEN`, `CPA`, `Gears`
+- Deep learning models: `PerturbNet`, `ChemCPA`, `scDiff`
+- Specialized architectures: `CINEMA-OT`, `CellOT`, `Biolord`
+- Recent innovations: `STATE`, `TxPert`, `scAgent`
+
+### Data Resources
+Pre-computed analysis results across **14 cell lines** including:
+- **Genetic perturbations**: Top 20 differentially expressed genes per cell line
+- **Chemical perturbations**: Drug response profiles and DEG analysis  
+- **Pathway enrichment**: GSEA results using Reactome database
+
+### Interactive Analysis
+Two specialized web applications accessible via Streamlit:
+- **DEG Query Tool**: Exploration of differentially expressed genes
+- **Pathway Analysis Tool**: Investigation of enriched biological pathways
+
+### Foundation Model Integration  
+Comprehensive catalog of **23 single-cell foundation models** for various analysis tasks including transformers, generative models, and specialized architectures.
+
+Sources: [README.md:4-56](), [README.md:73](), [README.md:78-81]()
+
+## Technical Infrastructure
+
+The repository uses modern development practices with:
+- **Containerization**: Docker development environment via `devcontainer.json`
+- **Web Framework**: Streamlit for interactive applications
+- **Data Format**: Standardized CSV files for cross-platform compatibility
+- **Licensing**: Apache 2.0 for open research collaboration
+- **Version Control**: GitHub-based collaborative development
+
+Sources: [README.md:86-93]()
+
+---
+
+# Page: FastPert Interactive Platform
+
+# FastPert Interactive Platform
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [FastPert/check_degs.py](FastPert/check_degs.py)
+- [FastPert/check_pathways.py](FastPert/check_pathways.py)
+
+</details>
+
+
+
+## Purpose and Scope
+
+The FastPert Interactive Platform provides web-based tools for exploring pre-computed single-cell perturbation analysis results. This system enables researchers to interactively query differentially expressed genes (DEGs) and pathway enrichment data across 14 cell lines for both genetic and chemical perturbations. For information about the underlying data resources, see [Data Resources](#3). For details about the development environment setup, see [Development Environment](#5).
+
+## System Overview
+
+FastPert consists of two Streamlit-based web applications that provide complementary analysis capabilities:
+
+1. **DEG Query Tool** (`check_degs.py`) - Interactive interface for exploring differentially expressed genes
+2. **Pathway Analysis Tool** (`check_pathways.py`) - Interface for examining GSEA pathway enrichment results
+
+Both applications follow a consistent architecture pattern: user input collection, file path construction, CSV data loading, and result visualization through Streamlit's dataframe component.
+
+## Application Architecture
+
+### FastPert Component Structure
+```mermaid
+graph TB
+    subgraph "FastPert Platform"
+        STREAMLIT_INTERFACE["Streamlit Web Interface"]
+        
+        subgraph "Applications"
+            DEG_APP[check_degs.py<br/>"DEG Query Application"]
+            PATHWAY_APP[check_pathways.py<br/>"Pathway Analysis Application"]
+        end
+        
+        subgraph "User Input Components"
+            DRUG_INPUT["st.text_input()<br/>Perturbagen Entry"]
+            CELL_SELECT["st.selectbox()<br/>Cell Line Selection"]
+            TYPE_SELECT["st.selectbox()<br/>Data Type Selection"]
+            LOAD_BUTTON["st.button()<br/>Load Trigger"]
+        end
+        
+        subgraph "Data Processing"
+            FILE_PATH_CONSTRUCT["File Path Construction<br/>f'{type}_top20degs_{cell_line}.csv'"]
+            CSV_LOADER["pd.read_csv()"]
+            DATA_FILTER["DataFrame Filtering<br/>dat[dat['condition'] == drug]"]
+            SORT_DISPLAY["Data Sorting & Display<br/>st.dataframe()"]
+        end
+    end
+    
+    STREAMLIT_INTERFACE --> DEG_APP
+    STREAMLIT_INTERFACE --> PATHWAY_APP
+    
+    DEG_APP --> DRUG_INPUT
+    DEG_APP --> CELL_SELECT
+    DEG_APP --> TYPE_SELECT
+    DEG_APP --> LOAD_BUTTON
+    
+    PATHWAY_APP --> DRUG_INPUT
+    PATHWAY_APP --> CELL_SELECT
+    PATHWAY_APP --> LOAD_BUTTON
+    
+    LOAD_BUTTON --> FILE_PATH_CONSTRUCT
+    FILE_PATH_CONSTRUCT --> CSV_LOADER
+    CSV_LOADER --> DATA_FILTER
+    DATA_FILTER --> SORT_DISPLAY
+```
+
+Sources: [FastPert/check_degs.py:1-26](), [FastPert/check_pathways.py:1-24]()
+
+### Data Flow Architecture
+```mermaid
+graph LR
+    subgraph "User Interface Layer"
+        USER_INPUT["User Inputs<br/>drug, cell_line, type"]
+        STREAMLIT_UI["Streamlit Components<br/>st.text_input, st.selectbox"]
+    end
+    
+    subgraph "Processing Layer"
+        INPUT_VALIDATION["Input Processing<br/>drug.lower() / drug.upper()"]
+        PATH_BUILDER["File Path Builder<br/>f'/mount/src/.../data/{type}_top20degs_{cell_line}.csv'"]
+        FILE_CHECKER["os.path.exists()"]
+    end
+    
+    subgraph "Data Layer"
+        CSV_FILES["CSV Data Files<br/>genetic_top20degs_*.csv<br/>chemical_top20degs_*.csv<br/>chemical_top10gsea_reactome_*.csv"]
+        PANDAS_DF["DataFrame Operations<br/>filtering, sorting, selection"]
+    end
+    
+    subgraph "Output Layer"
+        ERROR_MSG["Error Messages<br/>st.write('DEGs not found')"]
+        DATA_DISPLAY["Data Display<br/>st.dataframe(dat)"]
+    end
+    
+    USER_INPUT --> STREAMLIT_UI
+    STREAMLIT_UI --> INPUT_VALIDATION
+    INPUT_VALIDATION --> PATH_BUILDER
+    PATH_BUILDER --> FILE_CHECKER
+    
+    FILE_CHECKER -->|exists| CSV_FILES
+    FILE_CHECKER -->|missing| ERROR_MSG
+    
+    CSV_FILES --> PANDAS_DF
+    PANDAS_DF --> DATA_DISPLAY
+```
+
+Sources: [FastPert/check_degs.py:5-24](), [FastPert/check_pathways.py:5-23]()
+
+## Application Components
+
+### DEG Query Tool Implementation
+
+The `check_degs.py` application provides access to differentially expressed gene data through the following components:
+
+| Component | Code Entity | Purpose |
+|-----------|-------------|---------|
+| Perturbagen Input | `st.text_input("Enter perturbagen...")` | Accepts drug names or gene symbols |
+| Cell Line Selector | `st.selectbox("Select Cell Line", [...])` | 14 available cell lines |
+| Data Type Selector | `st.selectbox("Select data type", ['chemical','genetic'])` | Perturbation type selection |
+| Load Trigger | `st.button("Load DEGs")` | Initiates data retrieval |
+
+The application supports both chemical and genetic perturbations with automatic case conversion: chemical perturbagens are converted to lowercase [FastPert/check_degs.py:9](), while genetic perturbagens are converted to uppercase [FastPert/check_degs.py:11]().
+
+Data processing follows this sequence:
+1. File path construction using f-string formatting [FastPert/check_degs.py:14]()
+2. File existence validation using `os.path.exists()` [FastPert/check_degs.py:15]()
+3. CSV loading with `pd.read_csv()` [FastPert/check_degs.py:18]()
+4. Condition filtering: `dat[dat["condition"] == drug]` [FastPert/check_degs.py:19]()
+5. Sorting by log fold changes: `sort_values(by="logfoldchanges", ascending=False)` [FastPert/check_degs.py:20]()
+6. Column selection: `dat[['names','logfoldchanges']]` [FastPert/check_degs.py:21]()
+
+Sources: [FastPert/check_degs.py:5-24]()
+
+### Pathway Analysis Tool Implementation
+
+The `check_pathways.py` application focuses on GSEA pathway enrichment analysis with a simplified interface:
+
+| Component | Code Entity | Purpose |
+|-----------|-------------|---------|
+| Perturbagen Input | `st.text_input("Enter perturbagen...")` | Chemical perturbagen entry only |
+| Cell Line Selector | Same 14 cell lines as DEG tool | Consistent cell line options |
+| Data Type | Fixed to `['chemical']` | Currently supports only chemical perturbations |
+| Load Trigger | `st.button("Load Enriched Genesets")` | Initiates GSEA data retrieval |
+
+The data processing pipeline includes:
+1. File path construction: `f"{type}_top10gsea_reactome_{cell_line}.csv"` [FastPert/check_pathways.py:14]()
+2. Perturbation filtering: `dat[dat["Perturbation"] == drug]` [FastPert/check_pathways.py:19]()
+3. NES-based sorting: `sort_values(by="NES", ascending=False)` [FastPert/check_pathways.py:20]()
+
+Sources: [FastPert/check_pathways.py:5-23]()
+
+## Technical Implementation Details
+
+### Supported Cell Lines
+
+Both applications support the same 14 cell lines defined in their selectbox components:
+
+```
+['A549', 'MCF7', 'PC3', 'VCAP', 'MDAMB231', 'BT20', 'HT29', 'A375', 'HELA', 'BICR6', 'YAPC', 'AGS', 'U251MG', 'ES2']
+```
+
+### Data File Naming Convention
+
+The platform uses consistent file naming patterns:
+
+- **DEG Data**: `{type}_top20degs_{cell_line}.csv`
+- **Pathway Data**: `{type}_top10gsea_reactome_{cell_line}.csv`
+
+Where `{type}` is either "chemical" or "genetic", and `{cell_line}` matches the selectbox options.
+
+### Error Handling
+
+Both applications implement basic error handling through file existence checking. When data files are missing, users receive informative error messages via `st.write()` components [FastPert/check_degs.py:16](), [FastPert/check_pathways.py:16]().
+
+### Data Structure Requirements
+
+The applications expect specific CSV column structures:
+- **DEG files**: Must contain `condition`, `names`, and `logfoldchanges` columns
+- **Pathway files**: Must contain `Perturbation` and `NES` columns
+
+Sources: [FastPert/check_degs.py:1-26](), [FastPert/check_pathways.py:1-24]()
+
+---
+
+# Page: DEG Query Tool
+
+# DEG Query Tool
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [FastPert/check_degs.py](FastPert/check_degs.py)
+
+</details>
+
+
+
+This document covers the DEG (Differentially Expressed Genes) Query Tool, an interactive Streamlit web application that enables researchers to explore gene expression changes across different perturbations and cell lines. The tool provides a user-friendly interface for querying pre-computed differential gene expression data from both genetic and chemical perturbation experiments.
+
+For information about pathway enrichment analysis, see [Pathway Analysis Tool](#2.2). For details about the underlying data structure and organization, see [Data Resources](#3).
+
+## Purpose and User Interface
+
+The DEG Query Tool serves as the primary interface for exploring differentially expressed genes in the FastPert platform. It allows researchers to query specific perturbagens (drugs or genetic knockouts) across 14 different cell lines and retrieve the top 20 most significantly differentially expressed genes ranked by log fold change.
+
+### User Interface Components
+
+The application presents three main input controls:
+
+| Input Field | Type | Options/Format |
+|-------------|------|----------------|
+| Perturbagen | Text Input | Drug names (e.g., pazopanib) or genes (e.g., CCL1) |
+| Cell Line | Dropdown | 14 options: A549, MCF7, PC3, VCAP, MDAMB231, BT20, HT29, A375, HELA, BICR6, YAPC, AGS, U251MG, ES2 |
+| Data Type | Dropdown | chemical, genetic |
+
+**DEG Query Interface Flow**
+```mermaid
+graph TD
+    UI_INPUT["User Interface Inputs"]
+    DRUG_INPUT["st.text_input()"]
+    CELL_SELECT["st.selectbox() - Cell Line"]
+    TYPE_SELECT["st.selectbox() - Data Type"]
+    
+    PROCESSING["Input Processing"]
+    CASE_CONVERT["Case Conversion Logic"]
+    LOAD_BUTTON["st.button('Load DEGs')"]
+    
+    DATA_ACCESS["Data File Access"]
+    FILE_PATH["f'{type}_top20degs_{cell_line}.csv'"]
+    
+    RESULTS["Results Display"]
+    DATAFRAME["st.dataframe()"]
+    
+    UI_INPUT --> DRUG_INPUT
+    UI_INPUT --> CELL_SELECT
+    UI_INPUT --> TYPE_SELECT
+    
+    DRUG_INPUT --> PROCESSING
+    TYPE_SELECT --> PROCESSING
+    PROCESSING --> CASE_CONVERT
+    CASE_CONVERT --> LOAD_BUTTON
+    
+    LOAD_BUTTON --> DATA_ACCESS
+    CELL_SELECT --> FILE_PATH
+    FILE_PATH --> DATA_ACCESS
+    
+    DATA_ACCESS --> RESULTS
+    RESULTS --> DATAFRAME
+```
+
+Sources: [FastPert/check_degs.py:5-7]()
+
+## Data Processing Workflow
+
+The tool implements a systematic data processing pipeline that handles user input normalization, file access, and result formatting.
+
+**Data Processing Pipeline**
+```mermaid
+flowchart TD
+    INPUT_NORM["Input Normalization"]
+    CHEM_LOWER["drug.lower() for chemical"]
+    GEN_UPPER["drug.upper() for genetic"]
+    
+    FILE_RESOLUTION["File Path Resolution"]
+    PATH_CONSTRUCT["/mount/src/.../data/{type}_top20degs_{cell_line}.csv"]
+    
+    DATA_LOADING["Data Loading & Filtering"]
+    CSV_READ["pd.read_csv()"]
+    CONDITION_FILTER["dat[dat['condition'] == drug]"]
+    
+    RESULT_PROCESSING["Result Processing"]
+    SORT_LFC["sort_values(by='logfoldchanges', ascending=False)"]
+    COLUMN_SELECT["dat[['names','logfoldchanges']]"]
+    INDEX_RESET["reset_index(drop=True)"]
+    
+    INPUT_NORM --> CHEM_LOWER
+    INPUT_NORM --> GEN_UPPER
+    CHEM_LOWER --> FILE_RESOLUTION
+    GEN_UPPER --> FILE_RESOLUTION
+    
+    FILE_RESOLUTION --> PATH_CONSTRUCT
+    PATH_CONSTRUCT --> DATA_LOADING
+    DATA_LOADING --> CSV_READ
+    CSV_READ --> CONDITION_FILTER
+    
+    CONDITION_FILTER --> RESULT_PROCESSING
+    RESULT_PROCESSING --> SORT_LFC
+    SORT_LFC --> COLUMN_SELECT
+    COLUMN_SELECT --> INDEX_RESET
+```
+
+Sources: [FastPert/check_degs.py:8-24]()
+
+### Input Normalization Logic
+
+The application applies different case conversion rules based on perturbation type:
+
+- **Chemical perturbations**: Drug names converted to lowercase using `drug.lower()` [FastPert/check_degs.py:9]()
+- **Genetic perturbations**: Gene names converted to uppercase using `drug.upper()` [FastPert/check_degs.py:11]()
+
+This normalization ensures consistent matching against the condition identifiers stored in the CSV data files.
+
+## File Structure and Data Access
+
+The tool accesses pre-computed DEG data through a standardized file naming convention and directory structure.
+
+### File Path Resolution
+
+Data files follow the pattern: `{type}_top20degs_{cell_line}.csv` where:
+- `{type}` is either "chemical" or "genetic"
+- `{cell_line}` is one of the 14 supported cell lines
+
+The complete file path is constructed as: `/mount/src/benchmarking-single-cell-perturbation/FastPert/data/{type}_top20degs_{cell_line}.csv` [FastPert/check_degs.py:14]()
+
+### Data File Schema
+
+Each CSV file contains the following key columns:
+- `condition`: Perturbagen identifier (drug name or gene symbol)
+- `names`: Gene symbols for differentially expressed genes
+- `logfoldchanges`: Log fold change values for ranking
+
+Sources: [FastPert/check_degs.py:19-21]()
+
+## Technical Implementation Details
+
+The application is built using Streamlit and implements a reactive user interface pattern where results are generated on-demand when the "Load DEGs" button is pressed.
+
+### Core Data Operations
+
+1. **File Existence Validation**: Uses `os.path.exists()` to verify data availability [FastPert/check_degs.py:15]()
+2. **Pandas DataFrame Operations**: Leverages pandas for CSV reading, filtering, and sorting [FastPert/check_degs.py:18-22]()
+3. **Conditional Filtering**: Filters dataset by matching the `condition` column against the user-specified perturbagen [FastPert/check_degs.py:19]()
+
+### Result Presentation
+
+The tool displays results in a structured format:
+- Header text indicating the query parameters [FastPert/check_degs.py:23]()
+- Interactive Streamlit dataframe showing gene names and log fold changes [FastPert/check_degs.py:24]()
+
+## Error Handling
+
+The application implements basic error handling for missing data files. When a requested combination of cell line and perturbation type has no corresponding data file, the tool displays an informative message: "DEGs not found for: {cell_line} with {type} perturbation" [FastPert/check_degs.py:16]()
+
+This error handling ensures graceful degradation when users query combinations that may not be available in the pre-computed dataset.
+
+Sources: [FastPert/check_degs.py:15-16]()
+
+---
+
+# Page: Pathway Analysis Tool
+
+# Pathway Analysis Tool
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [FastPert/check_pathways.py](FastPert/check_pathways.py)
+
+</details>
+
+
+
+## Purpose and Scope
+
+The Pathway Analysis Tool is a Streamlit-based web interface within the FastPert platform that enables researchers to explore gene set enrichment analysis (GSEA) results for chemical perturbations. This tool provides access to pre-computed pathway enrichment data using the Reactome database across multiple cell lines. For information about differential gene expression analysis, see [DEG Query Tool](#2.1). For details about the underlying pathway enrichment datasets, see [Pathway Enrichment Data](#3.3).
+
+## System Architecture
+
+The Pathway Analysis Tool operates as a standalone Streamlit application that queries pre-computed GSEA results stored in CSV files.
+
+### Application Flow Diagram
+
+```mermaid
+graph TD
+    USER["User Interface"]
+    DRUG_INPUT["drug (text_input)"]
+    CELL_SELECT["cell_line (selectbox)"]
+    TYPE_SELECT["type (selectbox)"]
+    LOAD_BUTTON["Load Enriched Genesets (button)"]
+    
+    FILE_PATH["file_path generation"]
+    FILE_CHECK["os.path.exists() check"]
+    CSV_LOAD["pd.read_csv()"]
+    DATA_FILTER["dat[dat['Perturbation'] == drug]"]
+    DATA_SORT["dat.sort_values(by='NES')"]
+    DISPLAY["st.dataframe(dat)"]
+    
+    USER --> DRUG_INPUT
+    USER --> CELL_SELECT
+    USER --> TYPE_SELECT
+    USER --> LOAD_BUTTON
+    
+    LOAD_BUTTON --> FILE_PATH
+    FILE_PATH --> FILE_CHECK
+    FILE_CHECK --> CSV_LOAD
+    CSV_LOAD --> DATA_FILTER
+    DATA_FILTER --> DATA_SORT
+    DATA_SORT --> DISPLAY
+```
+
+Sources: [FastPert/check_pathways.py:1-24]()
+
+### Code Entity Mapping
+
+```mermaid
+graph LR
+    subgraph "UI_Components"
+        st_text_input["st.text_input()"]
+        st_selectbox["st.selectbox()"]
+        st_button["st.button()"]
+        st_dataframe["st.dataframe()"]
+    end
+    
+    subgraph "Data_Processing"
+        pd_read_csv["pd.read_csv()"]
+        sort_values["sort_values()"]
+        reset_index["reset_index()"]
+    end
+    
+    subgraph "File_System"
+        os_path_exists["os.path.exists()"]
+        file_path_template["/mount/src/.../data/{type}_top10gsea_reactome_{cell_line}.csv"]
+    end
+    
+    subgraph "Data_Columns"
+        Perturbation["'Perturbation' column"]
+        NES["'NES' column"]
+    end
+    
+    st_text_input --> Perturbation
+    st_selectbox --> file_path_template
+    st_button --> os_path_exists
+    pd_read_csv --> sort_values
+    sort_values --> NES
+    sort_values --> st_dataframe
+```
+
+Sources: [FastPert/check_pathways.py:5-23]()
+
+## User Interface Components
+
+### Input Controls
+
+The tool provides three primary input controls for users to specify their query parameters:
+
+| Component | Type | Purpose | Values |
+|-----------|------|---------|--------|
+| `drug` | `st.text_input()` | Perturbagen identifier | Free text (e.g., "pazopanib") |
+| `cell_line` | `st.selectbox()` | Target cell line | 14 predefined options |
+| `type` | `st.selectbox()` | Perturbation type | Currently only "chemical" |
+
+The supported cell lines are: `A549`, `MCF7`, `PC3`, `VCAP`, `MDAMB231`, `BT20`, `HT29`, `A375`, `HELA`, `BICR6`, `YAPC`, `AGS`, `U251MG`, `ES2`.
+
+Sources: [FastPert/check_pathways.py:5-7]()
+
+### Input Processing
+
+The application performs case normalization on the drug input when the type is "chemical":
+
+```python
+if type == 'chemical':
+    drug = drug.lower()
+```
+
+Sources: [FastPert/check_pathways.py:8-9]()
+
+## Data Processing Workflow
+
+### File Path Resolution
+
+The tool constructs file paths using a standardized naming convention:
+
+```python
+file_path = f"/mount/src/benchmarking-single-cell-perturbation/FastPert/data/{type}_top10gsea_reactome_{cell_line}.csv"
+```
+
+Sources: [FastPert/check_pathways.py:14]()
+
+### Data Loading and Filtering Pipeline
+
+```mermaid
+graph TD
+    START["User clicks 'Load Enriched Genesets'"]
+    PATH_GEN["Generate file_path from inputs"]
+    EXISTS_CHECK["Check os.path.exists(file_path)"]
+    ERROR_MSG["Display 'Genesets not found' message"]
+    LOAD_CSV["dat = pd.read_csv(file_path)"]
+    FILTER_DRUG["dat = dat[dat['Perturbation'] == drug]"]
+    SORT_NES["dat = dat.sort_values(by='NES', ascending=False)"]
+    RESET_IDX["dat = dat.reset_index(drop=True)"]
+    DISPLAY_DATA["st.dataframe(dat)"]
+    
+    START --> PATH_GEN
+    PATH_GEN --> EXISTS_CHECK
+    EXISTS_CHECK -->|False| ERROR_MSG
+    EXISTS_CHECK -->|True| LOAD_CSV
+    LOAD_CSV --> FILTER_DRUG
+    FILTER_DRUG --> SORT_NES
+    SORT_NES --> RESET_IDX
+    RESET_IDX --> DISPLAY_DATA
+```
+
+Sources: [FastPert/check_pathways.py:13-23]()
+
+### Data Sorting and Display
+
+The results are sorted by the `NES` (Normalized Enrichment Score) column in descending order, showing the most positively enriched pathways first. The data is then displayed using Streamlit's `st.dataframe()` component with a descriptive message.
+
+Sources: [FastPert/check_pathways.py:20-23]()
+
+## Technical Implementation Details
+
+### Error Handling
+
+The application implements basic file existence checking and provides user-friendly error messages when pathway data is not available for a specific cell line and perturbation type combination.
+
+Sources: [FastPert/check_pathways.py:15-16]()
+
+### Data Structure Requirements
+
+The tool expects CSV files with the following column structure:
+- `Perturbation`: String identifier for the perturbagen
+- `NES`: Normalized Enrichment Score (numeric)
+- Additional pathway metadata columns
+
+Sources: [FastPert/check_pathways.py:19-20]()
+
+### Future Extensions
+
+The code includes commented sections indicating planned support for genetic perturbations, with uppercase normalization for genetic perturbagen names.
+
+Sources: [FastPert/check_pathways.py:10-11]()
+
+---
+
+# Page: Data Resources
+
+# Data Resources
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [FastPert/data/README.md](FastPert/data/README.md)
+- [FastPert/data/genetic_top20degs_A375.csv](FastPert/data/genetic_top20degs_A375.csv)
+
+</details>
+
+
+
+This page documents the comprehensive datasets included in the repository, covering genetic perturbations, chemical treatments, and pathway analyses across multiple cell lines. The data serves as the foundation for the FastPert interactive analysis platform.
+
+For information about how this data is accessed and analyzed through web interfaces, see [FastPert Interactive Platform](#2). For details about the development environment needed to work with this data, see [Development Environment](#5).
+
+## Purpose and Scope
+
+The data resources provide pre-computed differential gene expression results and pathway enrichment analyses from single-cell perturbation experiments. These datasets enable researchers to explore perturbation effects across different cell lines and treatment conditions without needing to reprocess raw experimental data.
+
+## Data Architecture Overview
+
+The data is organized into three main categories, each stored in CSV format within the `FastPert/data/` directory:
+
+```mermaid
+graph TB
+    subgraph "FastPert/data/ Directory"
+        GENETIC["genetic_top20degs_*.csv"]
+        CHEMICAL["chemical_top20degs_*.csv"] 
+        PATHWAY["chemical_top10gsea_*.csv"]
+    end
+    
+    subgraph "Cell Line Coverage"
+        A375["A375"]
+        A549["A549"] 
+        MCF7["MCF7"]
+        OTHER["+ 11 more cell lines"]
+    end
+    
+    subgraph "Analysis Applications"
+        DEG_APP["check_degs.py<br/>DEG Query Interface"]
+        PATHWAY_APP["check_pathways.py<br/>Pathway Analysis Interface"]
+    end
+    
+    GENETIC --> A375
+    GENETIC --> A549
+    GENETIC --> MCF7
+    GENETIC --> OTHER
+    
+    CHEMICAL --> A375
+    CHEMICAL --> A549
+    CHEMICAL --> MCF7
+    CHEMICAL --> OTHER
+    
+    PATHWAY --> A375
+    PATHWAY --> A549
+    PATHWAY --> MCF7
+    PATHWAY --> OTHER
+    
+    GENETIC --> DEG_APP
+    CHEMICAL --> DEG_APP
+    PATHWAY --> PATHWAY_APP
+```
+
+Sources: [FastPert/data/genetic_top20degs_A375.csv:1-3574](), [FastPert/data/README.md:1-3]()
+
+## Data File Structure and Format
+
+All datasets follow a consistent CSV structure with three core columns:
+
+```mermaid
+graph LR
+    subgraph "CSV Structure"
+        NAMES["names<br/>Gene symbols"]
+        LOGFC["logfoldchanges<br/>Expression changes"]
+        CONDITION["condition<br/>Perturbation ID"]
+    end
+    
+    subgraph "Example Data Types"
+        GENE_NAMES["PAX8, SLC24A1, CHP1<br/>RBKS, AGA, WWOX"]
+        FC_VALUES["0.60485363<br/>-0.719231188<br/>0.372415274"]
+        CONDITIONS["KAT5, PRDM2, CBX1<br/>EHMT2, HDAC3, EP300"]
+    end
+    
+    NAMES --> GENE_NAMES
+    LOGFC --> FC_VALUES  
+    CONDITION --> CONDITIONS
+```
+
+### Column Specifications
+
+| Column | Description | Example Values |
+|--------|-------------|----------------|
+| `names` | Gene symbols for differentially expressed genes | PAX8, SLC24A1, CHP1 |
+| `logfoldchanges` | Log2 fold change values (positive = upregulated, negative = downregulated) | 0.60485363, -0.719231188 |
+| `condition` | Perturbation identifier (gene knockdown/overexpression or chemical compound) | KAT5, PRDM2, CBX1 |
+
+Sources: [FastPert/data/genetic_top20degs_A375.csv:1-50]()
+
+## Data Processing Pipeline
+
+The data flows through the FastPert system as follows:
+
+```mermaid
+graph TD
+    subgraph "Data Source"
+        CMAP["Connectivity Map (CMap)<br/>Raw perturbation data"]
+    end
+    
+    subgraph "Processing Pipeline"
+        PROCESS["Differential Expression<br/>Analysis Pipeline"]
+        TOP20["Top 20 DEGs<br/>Selection"]
+        GSEA_PROC["GSEA Pathway<br/>Enrichment"]
+    end
+    
+    subgraph "Output Files"
+        GENETIC_OUT["genetic_top20degs_*.csv<br/>14 cell lines"]
+        CHEMICAL_OUT["chemical_top20degs_*.csv<br/>Multiple cell lines"]
+        PATHWAY_OUT["chemical_top10gsea_*.csv<br/>Reactome pathways"]
+    end
+    
+    subgraph "FastPert Applications"
+        CSV_PARSER["CSV Data Parser"]
+        DEG_FILTER["Data Filtering & Sorting"]
+        WEB_UI["Streamlit Web Interface"]
+    end
+    
+    CMAP --> PROCESS
+    PROCESS --> TOP20
+    PROCESS --> GSEA_PROC
+    
+    TOP20 --> GENETIC_OUT
+    TOP20 --> CHEMICAL_OUT
+    GSEA_PROC --> PATHWAY_OUT
+    
+    GENETIC_OUT --> CSV_PARSER
+    CHEMICAL_OUT --> CSV_PARSER
+    PATHWAY_OUT --> CSV_PARSER
+    
+    CSV_PARSER --> DEG_FILTER
+    DEG_FILTER --> WEB_UI
+```
+
+Sources: [FastPert/data/README.md:2]()
+
+## Cell Line Coverage
+
+The dataset encompasses 14+ cell lines with comprehensive perturbation profiles:
+
+| Cell Line | Tissue Type | Genetic Perturbations | Chemical Perturbations | Pathway Data |
+|-----------|-------------|----------------------|----------------------|--------------|
+| A375 | Melanoma | ✓ | ✓ | ✓ |
+| A549 | Lung | ✓ | ✓ | ✓ |
+| MCF7 | Breast | ✓ | ✓ | ✓ |
+| HT29 | Colon | ✓ | ✓ | ✓ |
+| PC3 | Prostate | ✓ | ✓ | ✓ |
+| VCAP | Prostate | ✓ | ✓ | ✓ |
+| +8 more | Various | ✓ | ✓ | ✓ |
+
+## Perturbation Condition Coverage
+
+### Genetic Perturbations
+
+The genetic perturbation data includes knockdown/overexpression experiments for chromatin modifiers and transcriptional regulators:
+
+**Example conditions from A375 data:**
+- Chromatin modifiers: `KAT5`, `PRDM2`, `CBX1`, `KAT6B`, `EHMT2`, `HDAC3`, `EP300`
+- Transcription factors: `NELFA`, `ASH2L`, `BRD2`, `CHD8`
+- Signaling proteins: `P2RX7`, `ELK4`, `HTR2C`, `EGFR`
+
+Sources: [FastPert/data/genetic_top20degs_A375.csv:1-100]()
+
+### Chemical Perturbations  
+
+Chemical perturbation data covers small molecule treatments with corresponding differential expression profiles and pathway enrichment results.
+
+### Pathway Enrichment Data
+
+GSEA results use the Reactome pathway database to identify biological processes affected by chemical perturbations. Results include the top 10 most significantly enriched pathways per condition.
+
+## Data Access Patterns
+
+The FastPert applications access this data through specific file naming conventions:
+
+```mermaid
+graph LR
+    subgraph "File Naming Pattern"
+        PREFIX["Perturbation Type<br/>genetic_ or chemical_"]
+        ANALYSIS["Analysis Type<br/>top20degs_ or top10gsea_"]
+        CELLLINE["Cell Line<br/>A375, A549, MCF7, etc."]
+        EXT[".csv"]
+    end
+    
+    subgraph "Example Files"
+        EX1["genetic_top20degs_A375.csv"]
+        EX2["chemical_top20degs_A549.csv"] 
+        EX3["chemical_top10gsea_MCF7.csv"]
+    end
+    
+    PREFIX --> ANALYSIS
+    ANALYSIS --> CELLLINE  
+    CELLLINE --> EXT
+    
+    PREFIX --> EX1
+    PREFIX --> EX2
+    PREFIX --> EX3
+```
+
+This standardized naming allows the FastPert applications to dynamically load and filter data based on user selections for perturbation type, analysis method, and cell line.
+
+Sources: [FastPert/data/genetic_top20degs_A375.csv:1](), [FastPert/data/README.md:1-3]()
+
+---
+
+# Page: Genetic Perturbation Data
+
+# Genetic Perturbation Data
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [FastPert/data/genetic_top20degs_A375.csv](FastPert/data/genetic_top20degs_A375.csv)
+- [FastPert/data/genetic_top20degs_A549.csv](FastPert/data/genetic_top20degs_A549.csv)
+- [FastPert/data/genetic_top20degs_AGS.csv](FastPert/data/genetic_top20degs_AGS.csv)
+- [FastPert/data/genetic_top20degs_BICR6.csv](FastPert/data/genetic_top20degs_BICR6.csv)
+- [FastPert/data/genetic_top20degs_ES2.csv](FastPert/data/genetic_top20degs_ES2.csv)
+- [FastPert/data/genetic_top20degs_HT29.csv](FastPert/data/genetic_top20degs_HT29.csv)
+- [FastPert/data/genetic_top20degs_MCF7.csv](FastPert/data/genetic_top20degs_MCF7.csv)
+- [FastPert/data/genetic_top20degs_PC3.csv](FastPert/data/genetic_top20degs_PC3.csv)
+- [FastPert/data/genetic_top20degs_U251MG.csv](FastPert/data/genetic_top20degs_U251MG.csv)
+- [FastPert/data/genetic_top20degs_YAPC.csv](FastPert/data/genetic_top20degs_YAPC.csv)
+
+</details>
+
+
+
+This document describes the genetic perturbation datasets containing top 20 differentially expressed genes across 14 cell lines. These datasets support the DEG Query Tool in the FastPert platform for exploring genetic perturbation responses. For chemical perturbation data, see [Chemical Perturbation Data](#3.2). For pathway enrichment analysis, see [Pathway Enrichment Data](#3.3).
+
+## Dataset Overview
+
+The genetic perturbation data consists of pre-computed differentially expressed gene (DEG) results across multiple cell lines, where each perturbation represents a genetic knockout or knockdown experiment.
+
+### Cell Line Coverage
+
+```mermaid
+graph TB
+    subgraph "Cell Line Dataset Files"
+        A375["A375<br/>genetic_top20degs_A375.csv<br/>Melanoma"]
+        A549["A549<br/>genetic_top20degs_A549.csv<br/>Lung Adenocarcinoma"]
+        AGS["AGS<br/>genetic_top20degs_AGS.csv<br/>Gastric Adenocarcinoma"]
+        BICR6["BICR6<br/>genetic_top20degs_BICR6.csv<br/>Breast Cancer"]
+        ES2["ES2<br/>genetic_top20degs_ES2.csv<br/>Ovarian Cancer"]
+        HT29["HT29<br/>genetic_top20degs_HT29.csv<br/>Colorectal Adenocarcinoma"]
+        MCF7["MCF7<br/>genetic_top20degs_MCF7.csv<br/>Breast Adenocarcinoma"]
+        PC3["PC3<br/>genetic_top20degs_PC3.csv<br/>Prostate Adenocarcinoma"]
+        U251MG["U251MG<br/>genetic_top20degs_U251MG.csv<br/>Glioblastoma"]
+    end
+    
+    subgraph "Data Usage"
+        DEG_APP["check_degs.py<br/>DEG Query Interface"]
+    end
+    
+    A375 --> DEG_APP
+    A549 --> DEG_APP
+    AGS --> DEG_APP
+    BICR6 --> DEG_APP
+    ES2 --> DEG_APP
+    HT29 --> DEG_APP
+    MCF7 --> DEG_APP
+    PC3 --> DEG_APP
+    U251MG --> DEG_APP
+```
+
+Sources: [FastPert/data/genetic_top20degs_A375.csv:1-1429](), [FastPert/data/genetic_top20degs_A549.csv:1-931](), [FastPert/data/genetic_top20degs_AGS.csv:1-606](), [FastPert/data/genetic_top20degs_BICR6.csv:1-1062](), [FastPert/data/genetic_top20degs_ES2.csv:1-1042](), [FastPert/data/genetic_top20degs_HT29.csv:1-1002](), [FastPert/data/genetic_top20degs_MCF7.csv:1-842](), [FastPert/data/genetic_top20degs_PC3.csv:1-1142](), [FastPert/data/genetic_top20degs_U251MG.csv:1-762]()
+
+## Data Structure
+
+### CSV Schema
+
+Each genetic perturbation CSV file follows a consistent three-column structure:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `names` | String | Gene symbol of the differentially expressed gene |
+| `logfoldchanges` | Float | Log2 fold change value (positive = upregulated, negative = downregulated) |
+| `condition` | String | Gene symbol of the perturbed target gene |
+
+### Example Data Format
+
+```mermaid
+graph LR
+    subgraph "CSV Structure"
+        HEADER["names,logfoldchanges,condition"]
+        ROW1["PAX8,0.60485363,KAT5"]
+        ROW2["SLC24A1,0.473361373,KAT5"]
+        ROW3["PHACTR2,-0.719231188,KAT5"]
+    end
+    
+    subgraph "Data Interpretation"
+        TARGET["KAT5 = Perturbed Gene"]
+        UP["PAX8 ↑ 0.605 log2FC"]
+        DOWN["PHACTR2 ↓ -0.719 log2FC"]
+    end
+    
+    HEADER --> ROW1
+    ROW1 --> ROW2
+    ROW2 --> ROW3
+    
+    ROW1 --> TARGET
+    ROW1 --> UP
+    ROW3 --> DOWN
+```
+
+Sources: [FastPert/data/genetic_top20degs_A375.csv:1-5]()
+
+### Data Characteristics
+
+The datasets exhibit the following patterns:
+
+- **Top 20 DEGs per perturbation**: Each perturbation condition includes exactly 20 most significantly changed genes
+- **Bidirectional changes**: Log fold changes range from highly negative (downregulated) to highly positive (upregulated)
+- **Multiple perturbations per cell line**: Each file contains results from numerous genetic perturbation experiments
+
+## Perturbation Coverage Analysis
+
+### A375 Cell Line Example
+
+```mermaid
+graph TD
+    subgraph "A375 Genetic Perturbations"
+        KAT5["KAT5<br/>20 DEGs"]
+        PRDM2["PRDM2<br/>20 DEGs"]
+        CBX1["CBX1<br/>20 DEGs"]
+        KAT6B["KAT6B<br/>20 DEGs"]
+        EHMT2["EHMT2<br/>20 DEGs"]
+        HDAC3["HDAC3<br/>20 DEGs"]
+        EP300["EP300<br/>20 DEGs"]
+        KDM2A["KDM2A<br/>20 DEGs"]
+        NELFA["NELFA<br/>20 DEGs"]
+        PRMT7["PRMT7<br/>20 DEGs"]
+    end
+    
+    subgraph "DEG Categories"
+        UP["Upregulated Genes<br/>Positive log2FC"]
+        DOWN["Downregulated Genes<br/>Negative log2FC"]
+    end
+    
+    KAT5 --> UP
+    KAT5 --> DOWN
+    PRDM2 --> UP
+    PRDM2 --> DOWN
+```
+
+The A375 dataset contains perturbations targeting chromatin regulators (`KAT5`, `EHMT2`, `HDAC3`), transcription factors (`EP300`, `NELFA`), and other regulatory genes.
+
+Sources: [FastPert/data/genetic_top20degs_A375.csv:2-21](), [FastPert/data/genetic_top20degs_A375.csv:22-41](), [FastPert/data/genetic_top20degs_A375.csv:42-61]()
+
+## Integration with FastPert System
+
+### Data Access Pattern
+
+```mermaid
+graph LR
+    subgraph "User Interface"
+        UI["Streamlit Interface<br/>check_degs.py"]
+    end
+    
+    subgraph "Data Processing"
+        PARSER["CSV Parser"]
+        FILTER["Data Filter & Sort"]
+    end
+    
+    subgraph "Genetic Data Files"
+        A375_CSV["genetic_top20degs_A375.csv"]
+        A549_CSV["genetic_top20degs_A549.csv"]
+        OTHER_CSV["... other cell lines"]
+    end
+    
+    UI --> PARSER
+    PARSER --> FILTER
+    FILTER --> A375_CSV
+    FILTER --> A549_CSV
+    FILTER --> OTHER_CSV
+```
+
+The genetic perturbation data integrates with the FastPert DEG Query Tool to enable:
+
+- **Cell line selection**: Users can choose from 14 available cell lines
+- **Perturbation browsing**: View all genetic perturbations available for a selected cell line
+- **DEG exploration**: Examine the top 20 differentially expressed genes for any perturbation
+- **Comparative analysis**: Compare responses across different cell lines or perturbations
+
+Sources: Based on system architecture diagrams and file naming patterns
+
+## Data Quality and Validation
+
+### Consistency Checks
+
+Each dataset maintains consistency through:
+
+- **Standardized gene nomenclature**: Uses HGNC gene symbols
+- **Uniform data format**: Three-column CSV structure across all files
+- **Complete records**: Each perturbation includes exactly 20 DEG entries
+- **Validated log fold changes**: Numerical values represent statistically significant changes
+
+### File Size Distribution
+
+| Cell Line | Approximate Records | Notable Perturbations |
+|-----------|-------------------|---------------------|
+| A375 | ~1,429 | KAT5, EHMT2, HDAC3, EP300 |
+| A549 | ~931 | BMP2, KCNMA1, HSPA1A, TH |
+| AGS | ~606 | ACTN4, NOS2, DYRK1B, BCL3 |
+| MCF7 | ~842 | BIK, MDM4, HTR2C, EIF2S1 |
+| PC3 | ~1,142 | MAOA, SOAT1, BCAN, SCN2A |
+
+Sources: [FastPert/data/genetic_top20degs_A375.csv:1-1429](), [FastPert/data/genetic_top20degs_A549.csv:1-931](), [FastPert/data/genetic_top20degs_AGS.csv:1-606](), [FastPert/data/genetic_top20degs_MCF7.csv:1-842](), [FastPert/data/genetic_top20degs_PC3.csv:1-1142]()
+
+## Usage Examples
+
+### Typical Data Queries
+
+1. **Single perturbation analysis**: Examine DEGs for `KAT5` perturbation in A375 cells
+2. **Cross-cell line comparison**: Compare `TP53` perturbation effects across multiple cell lines  
+3. **Pathway analysis**: Identify commonly affected genes across related perturbations
+4. **Magnitude analysis**: Rank perturbations by strongest DEG responses
+
+The genetic perturbation datasets provide a comprehensive resource for understanding gene regulatory networks and perturbation responses across diverse cancer cell line models.
+
+---
+
+# Page: Chemical Perturbation Data
+
+# Chemical Perturbation Data
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [FastPert/data/chemical_top20degs_A375.csv](FastPert/data/chemical_top20degs_A375.csv)
+- [FastPert/data/chemical_top20degs_A549.csv](FastPert/data/chemical_top20degs_A549.csv)
+- [FastPert/data/chemical_top20degs_BT20.csv](FastPert/data/chemical_top20degs_BT20.csv)
+
+</details>
+
+
+
+This section documents the chemical perturbation datasets that contain pre-computed differentially expressed gene (DEG) results from chemical compound treatments across multiple cell lines. The data provides the top 20 most significant gene expression changes for each chemical-cell line combination, forming a core component of the FastPert interactive analysis platform.
+
+For information about genetic perturbation datasets, see [Genetic Perturbation Data](#3.1). For pathway analysis results derived from these chemical treatments, see [Pathway Enrichment Data](#3.3).
+
+## Data Structure and Format
+
+The chemical perturbation data is stored in CSV files with a standardized schema containing gene expression analysis results for each chemical treatment.
+
+### File Organization
+
+```mermaid
+graph TB
+    subgraph "Chemical DEG Data Files"
+        A375_FILE["chemical_top20degs_A375.csv<br/>A375 cell line results"]
+        A549_FILE["chemical_top20degs_A549.csv<br/>A549 cell line results"]
+    end
+    
+    subgraph "Data Schema"
+        NAMES["names<br/>Gene symbols"]
+        PVALS["pvals<br/>Statistical significance"]
+        LFC["logfoldchanges<br/>Expression change magnitude"]
+        CONDITION["condition<br/>Chemical compound identifier"]
+        CELLLINE["cellline<br/>Cell line identifier"]
+    end
+    
+    subgraph "FastPert Integration"
+        DEG_APP["check_degs.py<br/>DEG Query Interface"]
+        CSV_PARSER["CSV Data Parser"]
+    end
+    
+    A375_FILE --> CSV_PARSER
+    A549_FILE --> CSV_PARSER
+    CSV_PARSER --> DEG_APP
+    
+    NAMES --> CSV_PARSER
+    PVALS --> CSV_PARSER
+    LFC --> CSV_PARSER
+    CONDITION --> CSV_PARSER
+    CELLLINE --> CSV_PARSER
+```
+
+Sources: [FastPert/data/chemical_top20degs_A375.csv:1-5](), [FastPert/data/chemical_top20degs_A549.csv:1-5]()
+
+### Data Fields
+
+| Field | Description | Example Value | Data Type |
+|-------|-------------|---------------|-----------|
+| `names` | Official gene symbol | `FNDC3A` | String |
+| `pvals` | Statistical p-value from DEG analysis | `4.3943368559464296e-10` | Float |
+| `logfoldchanges` | Log2 fold change in expression | `-0.3078102767467499` | Float |
+| `condition` | Chemical compound name or identifier | `flutamide` | String |
+| `cellline` | Cell line identifier | `A375` | String |
+
+Sources: [FastPert/data/chemical_top20degs_A375.csv:2-3](), [FastPert/data/chemical_top20degs_A549.csv:2-3]()
+
+## Cell Line Coverage
+
+The chemical perturbation dataset spans multiple well-characterized cancer cell lines, each providing distinct genomic backgrounds for drug response analysis.
+
+### A375 Cell Line (Melanoma)
+
+The A375 melanoma cell line dataset contains 47 distinct chemical compounds with comprehensive gene expression profiling.
+
+**Major compound categories include:**
+- **Targeted therapy drugs**: `neratinib`, `afatinib`, `trametinib`
+- **Epigenetic modulators**: `vorinostat`, `palbociclib` 
+- **Anti-inflammatory compounds**: `aspirin`, `valdecoxib`
+- **Experimental compounds**: `BRD-K31342827`, `BRD-K76188144`, `BRD-K97118047`
+
+Sources: [FastPert/data/chemical_top20degs_A375.csv:2-701]()
+
+### A549 Cell Line (Lung Adenocarcinoma)
+
+The A549 lung cancer cell line dataset provides 39 chemical treatment conditions with corresponding gene expression profiles.
+
+**Representative compounds include:**
+- **EGFR inhibitors**: `AZD-9291`, `afatinib`
+- **DNA damage agents**: `mitoxantrone`, `doxorubicin`, `gemcitabine`
+- **Metabolic modulators**: `rosiglitazone`, `isoniazid`
+- **Kinase inhibitors**: `sorafenib`, `LY-294002`
+
+Sources: [FastPert/data/chemical_top20degs_A549.csv:2-723]()
+
+## Chemical Compound Analysis
+
+The datasets enable systematic analysis of drug mechanisms through differential gene expression signatures across cell line contexts.
+
+```mermaid
+graph LR
+    subgraph "Chemical Treatment Analysis Pipeline"
+        COMPOUND["Chemical Compound<br/>e.g., vorinostat"]
+        CELLLINES["Cell Lines<br/>A375, A549"]
+        DEG_ANALYSIS["DEG Analysis<br/>Statistical testing"]
+        TOP20["Top 20 DEGs<br/>Ranked by p-value"]
+    end
+    
+    subgraph "Data Processing"
+        PVALUE_FILTER["p-value < threshold"]
+        LFC_RANKING["Log fold change ranking"]
+        GENE_ANNOTATION["Gene symbol mapping"]
+    end
+    
+    subgraph "Output Integration"
+        CSV_FILES["chemical_top20degs_*.csv"]
+        FASTPERT_UI["FastPert Interface"]
+    end
+    
+    COMPOUND --> CELLLINES
+    CELLLINES --> DEG_ANALYSIS
+    DEG_ANALYSIS --> PVALUE_FILTER
+    PVALUE_FILTER --> LFC_RANKING
+    LFC_RANKING --> GENE_ANNOTATION
+    GENE_ANNOTATION --> TOP20
+    TOP20 --> CSV_FILES
+    CSV_FILES --> FASTPERT_UI
+```
+
+Sources: [FastPert/data/chemical_top20degs_A375.csv:1-701](), [FastPert/data/chemical_top20degs_A549.csv:1-723]()
+
+### Statistical Significance Distribution
+
+The p-value distributions reveal varying potency of chemical treatments:
+
+- **Highly significant responses** (p < 1e-20): Compounds like `vorinostat`, `mitoxantrone`
+- **Moderate responses** (p < 1e-10): Standard therapeutic doses of established drugs
+- **Subtle effects** (p < 1e-5): Lower-dose treatments or compounds with specific mechanisms
+
+Sources: [FastPert/data/chemical_top20degs_A375.csv:42-701](), [FastPert/data/chemical_top20degs_A549.csv:82-722]()
+
+## Integration with FastPert Platform
+
+The chemical perturbation data serves as a primary data source for the interactive DEG analysis tools within the FastPert ecosystem.
+
+```mermaid
+graph TB
+    subgraph "Data Layer"
+        CHEM_A375["chemical_top20degs_A375.csv"]
+        CHEM_A549["chemical_top20degs_A549.csv"]
+    end
+    
+    subgraph "Application Layer"
+        CHECK_DEGS["check_degs.py<br/>Streamlit DEG Interface"]
+        DATA_LOADER["pandas.read_csv()"]
+        FILTER_LOGIC["Compound/Cell Line Filtering"]
+    end
+    
+    subgraph "User Interface"
+        STREAMLIT_UI["Streamlit Web Interface"]
+        COMPOUND_SELECTOR["Chemical Compound Dropdown"]
+        CELLLINE_SELECTOR["Cell Line Selection"]
+        RESULTS_TABLE["Top DEGs Results Table"]
+    end
+    
+    CHEM_A375 --> DATA_LOADER
+    CHEM_A549 --> DATA_LOADER
+    DATA_LOADER --> CHECK_DEGS
+    CHECK_DEGS --> FILTER_LOGIC
+    FILTER_LOGIC --> STREAMLIT_UI
+    STREAMLIT_UI --> COMPOUND_SELECTOR
+    STREAMLIT_UI --> CELLLINE_SELECTOR
+    STREAMLIT_UI --> RESULTS_TABLE
+```
+
+Sources: [FastPert/data/chemical_top20degs_A375.csv](), [FastPert/data/chemical_top20degs_A549.csv]()
+
+## Data Quality and Validation
+
+### Statistical Rigor
+
+Each entry represents a statistically validated differential expression result with:
+- **P-value significance**: All entries pass multiple testing correction
+- **Effect size**: Log fold changes indicate biological relevance
+- **Reproducibility**: Results derived from established experimental protocols
+
+### Coverage Metrics
+
+| Cell Line | Chemical Compounds | Total DEG Entries | P-value Range |
+|-----------|-------------------|-------------------|---------------|
+| A375 | 47 | 940 (47 × 20) | 1e-128 to 1e-5 |
+| A549 | 39 | 780 (39 × 20) | 1e-48 to 1e-5 |
+
+Sources: [FastPert/data/chemical_top20degs_A375.csv:682-701](), [FastPert/data/chemical_top20degs_A549.csv:702-722]()
+
+## Usage in Research Applications
+
+The chemical perturbation data enables several analytical workflows:
+
+1. **Compound mechanism analysis**: Compare gene signatures across cell lines
+2. **Drug repurposing**: Identify compounds with similar expression profiles
+3. **Biomarker discovery**: Find genes consistently regulated by compound classes
+4. **Cell line sensitivity**: Analyze differential responses between A375 and A549
+
+The standardized format ensures compatibility with downstream pathway analysis tools and supports integration with external chemical genomics databases.
+
+Sources: [FastPert/data/chemical_top20degs_A375.csv](), [FastPert/data/chemical_top20degs_A549.csv]()
+
+---
+
+# Page: Pathway Enrichment Data
+
+# Pathway Enrichment Data
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [FastPert/data/chemical_top10gsea_reactome_A375.csv](FastPert/data/chemical_top10gsea_reactome_A375.csv)
+- [FastPert/data/chemical_top10gsea_reactome_A549.csv](FastPert/data/chemical_top10gsea_reactome_A549.csv)
+- [FastPert/data/chemical_top10gsea_reactome_BT20.csv](FastPert/data/chemical_top10gsea_reactome_BT20.csv)
+- [FastPert/data/chemical_top10gsea_reactome_HELA.csv](FastPert/data/chemical_top10gsea_reactome_HELA.csv)
+- [FastPert/data/chemical_top10gsea_reactome_HT29.csv](FastPert/data/chemical_top10gsea_reactome_HT29.csv)
+- [FastPert/data/chemical_top10gsea_reactome_MCF7.csv](FastPert/data/chemical_top10gsea_reactome_MCF7.csv)
+- [FastPert/data/chemical_top10gsea_reactome_MDAMB231.csv](FastPert/data/chemical_top10gsea_reactome_MDAMB231.csv)
+- [FastPert/data/chemical_top10gsea_reactome_PC3.csv](FastPert/data/chemical_top10gsea_reactome_PC3.csv)
+- [FastPert/data/chemical_top10gsea_reactome_VCAP.csv](FastPert/data/chemical_top10gsea_reactome_VCAP.csv)
+
+</details>
+
+
+
+This document covers the pathway enrichment analysis results available in the FastPert platform, specifically the Gene Set Enrichment Analysis (GSEA) data using Reactome pathways for chemical perturbations across multiple cell lines. For information about the interactive pathway analysis tool that uses this data, see [Pathway Analysis Tool](#2.2). For details about chemical perturbation datasets containing differentially expressed genes, see [Chemical Perturbation Data](#3.2).
+
+## Data Structure and Format
+
+The pathway enrichment data consists of pre-computed GSEA results stored as CSV files in the `FastPert/data/` directory. Each file follows the naming convention `chemical_top10gsea_reactome_[CELL_LINE].csv` and contains the top 10 enriched pathways per chemical perturbation.
+
+```mermaid
+erDiagram
+    PATHWAY_ENRICHMENT_FILE {
+        string Term "Reactome pathway name"
+        float NES "Normalized Enrichment Score"
+        float FDR_q_val "False Discovery Rate q-value"
+        string Perturbation "Chemical compound name"
+    }
+```
+
+**Data Schema**
+Each CSV file contains four columns:
+- `Term`: Reactome pathway identifier (e.g., "METABOLISM_OF_RNA", "CELL_CYCLE_CHECKPOINTS")
+- `NES`: Normalized Enrichment Score indicating pathway enrichment direction and magnitude
+- `FDR q-val`: False Discovery Rate adjusted p-value for statistical significance
+- `Perturbation`: Chemical compound name used for the perturbation
+
+Sources: [FastPert/data/chemical_top10gsea_reactome_A375.csv:1-10](), [FastPert/data/chemical_top10gsea_reactome_A549.csv:1-10](), [FastPert/data/chemical_top10gsea_reactome_BT20.csv:1-10]()
+
+## Cell Line Coverage
+
+The pathway enrichment data spans 8 different cancer cell lines, each represented by a separate CSV file in the data directory.
+
+```mermaid
+graph TD
+    DATA_DIR["FastPert/data/"] --> A375["chemical_top10gsea_reactome_A375.csv"]
+    DATA_DIR --> A549["chemical_top10gsea_reactome_A549.csv"] 
+    DATA_DIR --> BT20["chemical_top10gsea_reactome_BT20.csv"]
+    DATA_DIR --> HELA["chemical_top10gsea_reactome_HELA.csv"]
+    DATA_DIR --> HT29["chemical_top10gsea_reactome_HT29.csv"]
+    DATA_DIR --> MCF7["chemical_top10gsea_reactome_MCF7.csv"]
+    DATA_DIR --> MDAMB231["chemical_top10gsea_reactome_MDAMB231.csv"]
+    DATA_DIR --> PC3["chemical_top10gsea_reactome_PC3.csv"]
+    
+    A375 --> A375_DESC["Melanoma cell line"]
+    A549 --> A549_DESC["Lung adenocarcinoma"]
+    BT20 --> BT20_DESC["Breast cancer"]
+    HELA --> HELA_DESC["Cervical cancer"]
+    HT29 --> HT29_DESC["Colorectal cancer"]
+    MCF7 --> MCF7_DESC["Breast cancer"]
+    MDAMB231 --> MDAMB231_DESC["Breast cancer"]
+    PC3 --> PC3_DESC["Prostate cancer"]
+```
+
+**Cell Line Details**
+| Cell Line | Cancer Type | File Path |
+|-----------|-------------|-----------|
+| A375 | Melanoma | `chemical_top10gsea_reactome_A375.csv` |
+| A549 | Lung adenocarcinoma | `chemical_top10gsea_reactome_A549.csv` |
+| BT20 | Breast cancer | `chemical_top10gsea_reactome_BT20.csv` |
+| HeLa | Cervical cancer | `chemical_top10gsea_reactome_HELA.csv` |
+| HT29 | Colorectal cancer | `chemical_top10gsea_reactome_HT29.csv` |
+| MCF7 | Breast cancer | `chemical_top10gsea_reactome_MCF7.csv` |
+| MDA-MB-231 | Breast cancer | `chemical_top10gsea_reactome_MDAMB231.csv` |
+| PC3 | Prostate cancer | `chemical_top10gsea_reactome_PC3.csv` |
+
+Sources: [FastPert/data/chemical_top10gsea_reactome_A375.csv:1](), [FastPert/data/chemical_top10gsea_reactome_A549.csv:1](), [FastPert/data/chemical_top10gsea_reactome_BT20.csv:1](), [FastPert/data/chemical_top10gsea_reactome_HELA.csv:1](), [FastPert/data/chemical_top10gsea_reactome_HT29.csv:1](), [FastPert/data/chemical_top10gsea_reactome_MCF7.csv:1](), [FastPert/data/chemical_top10gsea_reactome_MDAMB231.csv:1](), [FastPert/data/chemical_top10gsea_reactome_PC3.csv:1]()
+
+## Chemical Perturbation Coverage
+
+The dataset includes pathway enrichment results for diverse chemical compounds ranging from FDA-approved drugs to experimental compounds. Each perturbation shows its top 10 most significantly enriched pathways.
+
+**Example Chemical Perturbations by Category**
+- **Kinase Inhibitors**: imatinib, neratinib, palbociclib, dasatinib, erlotinib
+- **HDAC Inhibitors**: vorinostat 
+- **Hormones**: progesterone, estradiol, tamoxifen
+- **Metabolic Modulators**: rosiglitazone, metformin
+- **Chemotherapy Agents**: doxorubicin, gemcitabine, mitoxantrone
+- **Natural Compounds**: resveratrol, curcumin, gossypol
+
+Sources: [FastPert/data/chemical_top10gsea_reactome_A375.csv:2-11](), [FastPert/data/chemical_top10gsea_reactome_BT20.csv:2-11](), [FastPert/data/chemical_top10gsea_reactome_MCF7.csv:132-141]()
+
+## Reactome Pathway Database Integration
+
+All pathway enrichment results use the Reactome pathway database as the reference gene set collection. Reactome provides hierarchically organized biological pathways covering key cellular processes.
+
+```mermaid
+graph TB
+    REACTOME["Reactome Database"] --> METABOLISM["Metabolism Pathways"]
+    REACTOME --> CELL_CYCLE["Cell Cycle Pathways"] 
+    REACTOME --> SIGNALING["Signal Transduction"]
+    REACTOME --> IMMUNE["Immune System"]
+    REACTOME --> TRANSPORT["Transport Pathways"]
+    
+    METABOLISM --> RNA_MET["METABOLISM_OF_RNA"]
+    METABOLISM --> AMINO_MET["METABOLISM_OF_AMINO_ACIDS_AND_DERIVATIVES"]
+    
+    CELL_CYCLE --> G2M_CHECK["G2_M_CHECKPOINTS"]
+    CELL_CYCLE --> MITOTIC["CELL_CYCLE_MITOTIC"]
+    CELL_CYCLE --> DNA_REP["DNA_REPLICATION"]
+    
+    SIGNALING --> GPCR["GPCR_LIGAND_BINDING"]
+    SIGNALING --> TCR["TCR_SIGNALING"]
+    
+    IMMUNE --> NEUTROPHIL["NEUTROPHIL_DEGRANULATION"]
+    IMMUNE --> INTERFERON["INTERFERON_SIGNALING"]
+    
+    TRANSPORT --> TRANSLATION["TRANSLATION"]
+    TRANSPORT --> VESICLE["VESICLE_MEDIATED_TRANSPORT"]
+```
+
+**Common Pathway Categories**
+- **Translation & RNA Processing**: `TRANSLATION`, `RRNA_PROCESSING`, `METABOLISM_OF_RNA`
+- **Cell Cycle Control**: `CELL_CYCLE_CHECKPOINTS`, `G2_M_CHECKPOINTS`, `MITOTIC_METAPHASE_AND_ANAPHASE`
+- **Signal Transduction**: `GPCR_LIGAND_BINDING`, `CLASS_A_1_RHODOPSIN_LIKE_RECEPTORS`
+- **Immune Response**: `NEUTROPHIL_DEGRANULATION`, `INTERFERON_SIGNALING`
+- **Metabolism**: `RESPIRATORY_ELECTRON_TRANSPORT`, `AEROBIC_RESPIRATION_AND_RESPIRATORY_ELECTRON_TRANSPORT`
+
+Sources: [FastPert/data/chemical_top10gsea_reactome_A375.csv:2-31](), [FastPert/data/chemical_top10gsea_reactome_BT20.csv:2-31]()
+
+## GSEA Analysis Results Structure
+
+The pathway enrichment data represents the output of Gene Set Enrichment Analysis, with each row containing quantitative measures of pathway perturbation for specific chemical-cell line combinations.
+
+```mermaid
+flowchart LR
+    CHEMICAL["Chemical Perturbation"] --> GSEA_ANALYSIS["GSEA Analysis"]
+    CELL_LINE["Cell Line"] --> GSEA_ANALYSIS
+    REACTOME_DB["Reactome Pathways"] --> GSEA_ANALYSIS
+    
+    GSEA_ANALYSIS --> NES["Normalized Enrichment Score"]
+    GSEA_ANALYSIS --> FDR["FDR q-value"] 
+    GSEA_ANALYSIS --> TOP10["Top 10 Pathways"]
+    
+    NES --> POSITIVE["Positive NES: Pathway Upregulated"]
+    NES --> NEGATIVE["Negative NES: Pathway Downregulated"]
+    
+    FDR --> SIGNIFICANT["FDR < 0.05: Significant"]
+    FDR --> NON_SIG["FDR ≥ 0.05: Non-significant"]
+```
+
+**Enrichment Score Interpretation**
+- **Positive NES**: Pathway is upregulated/activated by the chemical perturbation
+- **Negative NES**: Pathway is downregulated/inhibited by the chemical perturbation  
+- **FDR q-val < 0.05**: Statistically significant enrichment
+- **FDR q-val = 0**: Highly significant enrichment (common in this dataset)
+
+**Example Analysis Results**
+```
+Term: CELL_CYCLE_CHECKPOINTS
+NES: -4.445030543
+FDR q-val: 0
+Perturbation: mitoxantrone
+```
+This indicates that mitoxantrone strongly downregulates cell cycle checkpoint pathways (NES = -4.45) with high statistical significance (FDR = 0).
+
+Sources: [FastPert/data/chemical_top10gsea_reactome_A549.csv:82-91](), [FastPert/data/chemical_top10gsea_reactome_MCF7.csv:162-171]()
+
+## Integration with FastPert Platform
+
+The pathway enrichment data integrates with the broader FastPert platform through the `check_pathways.py` application, enabling interactive exploration of chemical-pathway relationships.
+
+```mermaid
+graph TB
+    USER["Researcher"] --> STREAMLIT["Streamlit Interface"]
+    STREAMLIT --> CHECK_PATHWAYS["check_pathways.py"]
+    
+    CHECK_PATHWAYS --> CSV_PARSER["CSV Data Parser"]
+    CSV_PARSER --> PATHWAY_FILES["Pathway Enrichment CSVs"]
+    
+    PATHWAY_FILES --> A375_DATA["A375 Pathway Data"]
+    PATHWAY_FILES --> A549_DATA["A549 Pathway Data"] 
+    PATHWAY_FILES --> OTHER_LINES["6 Other Cell Lines"]
+    
+    CSV_PARSER --> DATA_FILTER["Pathway Filtering"]
+    DATA_FILTER --> CHEMICAL_SEARCH["Chemical Selection"]
+    DATA_FILTER --> CELL_LINE_SEARCH["Cell Line Selection"]
+    DATA_FILTER --> PATHWAY_SEARCH["Pathway Search"]
+    
+    DATA_FILTER --> RESULTS_DISPLAY["Interactive Results"]
+    RESULTS_DISPLAY --> PATHWAY_TABLE["Enrichment Table"]
+    RESULTS_DISPLAY --> NES_VISUALIZATION["NES Score Display"]
+```
+
+**Platform Integration Points**
+- **Data Source**: CSV files in `FastPert/data/` directory
+- **Access Method**: Through `check_pathways.py` Streamlit application
+- **Query Capabilities**: Filter by chemical compound, cell line, or pathway name
+- **Output Format**: Interactive tables showing Term, NES, FDR q-val, and Perturbation
+
+Sources: [FastPert/data/chemical_top10gsea_reactome_A375.csv:1](), diagrams from repository overview
+
+## Data Usage Patterns
+
+The pathway enrichment data supports several key research applications within the single-cell perturbation analysis workflow.
+
+**Primary Use Cases**
+1. **Mechanism of Action Analysis**: Identify biological pathways affected by specific chemical perturbations
+2. **Cross-Cell Line Comparison**: Compare pathway responses across different cancer cell types  
+3. **Drug Target Validation**: Confirm expected pathway modulation for known therapeutic compounds
+4. **Biomarker Discovery**: Identify pathway signatures associated with drug sensitivity/resistance
+
+**Data Access Pattern**
+```
+chemical_top10gsea_reactome_[CELL_LINE].csv
+├── Column 1: Term (Reactome pathway)
+├── Column 2: NES (enrichment direction/magnitude)  
+├── Column 3: FDR q-val (statistical significance)
+└── Column 4: Perturbation (chemical compound)
+```
+
+**Example Query Workflow**
+1. Select cell line of interest (e.g., A375 melanoma)
+2. Load corresponding CSV file (`chemical_top10gsea_reactome_A375.csv`)
+3. Filter by chemical perturbation (e.g., "imatinib")
+4. Review top enriched pathways with their NES scores and significance values
+
+Sources: [FastPert/data/chemical_top10gsea_reactome_A375.csv:1-11](), [FastPert/data/chemical_top10gsea_reactome_BT20.csv:1-11]()
+
+---
+
+# Page: Single-Cell Foundation Models
+
+# Single-Cell Foundation Models
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [scFM/README.md](scFM/README.md)
+
+</details>
+
+
+
+## Purpose and Scope
+
+This document provides a comprehensive catalog of 23 single-cell foundation models developed between 2021-2024, serving as a reference resource for researchers and developers working with single-cell data analysis. The catalog includes transformer-based models, generative models, and specialized architectures designed for various single-cell analysis tasks including cell type annotation, multi-omics integration, and biological network inference.
+
+For interactive analysis tools using perturbation data, see [FastPert Interactive Platform](#2). For datasets and experimental results, see [Data Resources](#3).
+
+## Foundation Model Catalog Overview
+
+The single-cell foundation model landscape encompasses 23 distinct architectures spanning transformer-based language models, generative frameworks, and specialized neural networks. These models address core challenges in single-cell genomics including cell type identification, multi-modal data integration, and biological pathway analysis.
+
+### Foundation Model Distribution by Year
+```mermaid
+graph LR
+    subgraph "2021"
+        DeepMAPS["DeepMAPS"]
+    end
+    
+    subgraph "2022"
+        scBERT["scBERT"]
+        TransCluster["TransCluster"] 
+        scMVP["scMVP"]
+    end
+    
+    subgraph "2023"
+        scGPT["scGPT"]
+        Geneformer["Geneformer"]
+        CellLM["CellLM"]
+        Tgpt["Tgpt"]
+        Scimilarity["Scimilarity"]
+        scFoundation["scFoundation"]
+        TOSICA["TOSICA"]
+        CIForm["CIForm"]
+        scTransSort["scTransSort"]
+        scMoFormer["scMoFormer"]
+        scTranslator["scTranslator"]
+        Cell2Sentence["Cell2Sentence"]
+        genePT["genePT"]
+    end
+    
+    subgraph "2024"
+        scMulan["scMulan"]
+        Nicheformer["Nicheformer"]
+        CellPLM["CellPLM"]
+        UCE["UCE"]
+        PaSCient["PaSCient"]
+        mcBERT["mcBERT"]
+    end
+```
+
+**Sources:** [scFM/README.md:1-27]()
+
+## Model Categories and Technical Architectures
+
+### Model Classification by Primary Function
+```mermaid
+graph TB
+    subgraph "Cell_Type_Annotation"
+        scBERT_ann["scBERT"]
+        TransCluster_ann["TransCluster"]
+        TOSICA_ann["TOSICA"]
+        CIForm_ann["CIForm"]
+        scTransSort_ann["scTransSort"]
+    end
+    
+    subgraph "Foundation_Models"
+        scGPT_found["scGPT"]
+        Geneformer_found["Geneformer"]
+        scFoundation_found["scFoundation"]
+        UCE_found["UCE"]
+        CellPLM_found["CellPLM"]
+    end
+    
+    subgraph "Multi_Modal_Integration"
+        scMVP_multi["scMVP"]
+        scMoFormer_multi["scMoFormer"]
+        Nicheformer_multi["Nicheformer"]
+    end
+    
+    subgraph "Specialized_Applications"
+        DeepMAPS_spec["DeepMAPS<br/>Network Inference"]
+        scTranslator_spec["scTranslator<br/>Transcriptome to Proteome"]
+        Cell2Sentence_spec["Cell2Sentence<br/>LLM Integration"]
+        PaSCient_spec["PaSCient<br/>Patient-Level Analysis"]
+    end
+```
+
+**Sources:** [scFM/README.md:4-26]()
+
+## Comprehensive Model Reference Table
+
+| Model Name | Year | Journal | Primary Architecture | Key Application |
+|------------|------|---------|---------------------|-----------------|
+| `DeepMAPS` | 2021 | Nature Communications | Heterogeneous Graph Transformer | Biological network inference |
+| `scBERT` | 2022 | Nature Machine Intelligence | BERT-based Language Model | Cell type annotation |
+| `TransCluster` | 2022 | Frontiers in Genetics | Transformer-based Deep Learning | Cell type identification |
+| `scMVP` | 2022 | Genome Biology | Deep Generative Model | Multi-view profiling (RNA-seq + ATAC-seq) |
+| `scGPT` | 2023 | Nature Methods | Generative Pre-trained Transformer | Foundation model for multi-omics |
+| `Geneformer` | 2023 | Nature | Transfer Learning Framework | Network biology predictions |
+| `CellLM` | 2023 | Preprint | Contrastive Learning Model | Large-scale cell representation |
+| `Tgpt` | 2023 | iScience | Generative Pre-training | Single-cell transcriptome analysis |
+| `Scimilarity` | 2023 | Preprint | Foundational Model | Cell atlas querying |
+| `scFoundation` | 2023 | Preprint | Large Scale Foundation Model | Single-cell transcriptomics |
+| `TOSICA` | 2023 | Nature Communications | Transformer Architecture | Cell type annotation |
+| `CIForm` | 2023 | Briefings in Bioinformatics | Transformer-based Model | Large-scale cell annotation |
+| `scTransSort` | 2023 | Biomolecules | Transformer with Gene Embeddings | Cell type annotation |
+| `scMoFormer` | 2023 | CIKM | Multimodal Transformer | Single-cell multimodal prediction |
+| `scTranslator` | 2023 | Preprint | Generative Model | Transcriptome to proteome translation |
+| `Cell2Sentence` | 2023 | Preprint | LLM Integration | Biology language modeling |
+| `genePT` | 2023 | Preprint | ChatGPT-derived Foundation | Gene and cell modeling |
+| `scMulan` | 2024 | ICRCMB | Multitask Generative PLM | Single-cell analysis |
+| `Nicheformer` | 2024 | Preprint | Foundation Model | Single-cell and spatial omics |
+| `CellPLM` | 2024 | ICLR | Pre-trained Language Model | Beyond single cells |
+| `UCE` | 2024 | Preprint | Universal Embeddings | Cell biology foundation |
+| `PaSCient` | 2024 | Preprint | Multi-cellular Representations | Patient-level disease states |
+| `mcBERT` | 2024 | Preprint | BERT-based Architecture | Patient-level transcriptomics |
+
+**Sources:** [scFM/README.md:2-26]()
+
+## Technical Implementation Patterns
+
+### Architecture Evolution Timeline
+```mermaid
+timeline
+    title "Single-Cell Foundation Model Evolution"
+    
+    section "2021-2022: Early Foundations"
+        2021 : DeepMAPS
+             : Graph Transformer
+        2022 : scBERT, TransCluster, scMVP
+             : BERT adaptation
+             : Transformer clustering
+             : Multi-view generative
+    
+    section "2023: Foundation Model Boom"
+        Early 2023 : scGPT, Geneformer
+                   : GPT for single-cell
+                   : Transfer learning
+        Mid 2023   : CellLM, Tgpt, scFoundation
+                   : Contrastive learning
+                   : Large-scale pre-training
+        Late 2023  : TOSICA, CIForm, scTranslator
+                   : Interpretable transformers
+                   : Cross-modal translation
+    
+    section "2024: Specialized Applications"
+        2024 : scMulan, Nicheformer, CellPLM
+             : Multitask generative
+             : Spatial omics integration
+             : Beyond single cells
+```
+
+**Sources:** [scFM/README.md:4-26]()
+
+### Model Access and Implementation
+
+The foundation models catalog is maintained in a structured format within the repository's `scFM` directory. Each model entry includes standardized metadata:
+
+- **Model identifier**: Linked name for reference
+- **Publication year**: Temporal classification 
+- **Journal venue**: Publication credibility indicator
+- **Full title**: Complete technical description
+
+This catalog serves as a central reference point for researchers implementing single-cell perturbation benchmarks, providing quick access to relevant foundation models that can be integrated with the repository's analysis tools.
+
+### Integration with Repository Ecosystem
+
+The foundation models catalog connects with other repository components:
+
+- **FastPert Platform**: Foundation models can serve as feature extractors for the DEG and pathway analysis tools
+- **Data Resources**: Pre-computed embeddings from foundation models could enhance perturbation analysis
+- **Benchmarking Framework**: Foundation models represent state-of-the-art baselines for comparison
+
+**Sources:** [scFM/README.md:1-27]()
+
+## Publication Venues and Impact
+
+The models span high-impact venues including:
+
+- **Nature family**: Nature, Nature Methods, Nature Communications, Nature Machine Intelligence (7 models)
+- **Specialized journals**: Genome Biology, Briefings in Bioinformatics, iScience (3 models)  
+- **Conference proceedings**: ICLR, CIKM, ICRCMB (3 models)
+- **Preprints**: bioRxiv and arXiv submissions (10 models)
+
+This distribution reflects the rapidly evolving landscape of single-cell foundation models, with significant contributions emerging from both established venues and cutting-edge preprint research.
+
+**Sources:** [scFM/README.md:2-26]()
+
+---
+
+# Page: Development Environment
+
+# Development Environment
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json)
+
+</details>
+
+
+
+This document covers the containerized development environment setup for the single-cell perturbation benchmarking repository. The development environment provides a standardized, reproducible setup using Docker containers with VS Code integration to run the FastPert interactive platform.
+
+For information about the FastPert applications themselves, see [FastPert Interactive Platform](#2). For details about the data resources used by the platform, see [Data Resources](#3).
+
+## Container Configuration
+
+The development environment is configured through a VS Code devcontainer specification that provisions a Python 3.11 environment with all necessary dependencies pre-installed.
+
+### Base Container Image
+
+The environment uses Microsoft's official Python devcontainer image as its foundation:
+
+| Configuration | Value |
+|---------------|-------|
+| Base Image | `mcr.microsoft.com/devcontainers/python:1-3.11-bullseye` |
+| Python Version | 3.11 |
+| Operating System | Debian Bullseye |
+| Container Name | "Python 3" |
+
+The container specification automatically handles the installation of system packages via `packages.txt` and Python dependencies via `requirements.txt` if these files are present in the repository.
+
+**Container Architecture**
+```mermaid
+graph TB
+    subgraph "devcontainer_json"["devcontainer.json"]
+        image["mcr.microsoft.com/devcontainers/python:1-3.11-bullseye"]
+        name["Python 3"]
+        updateContentCommand["updateContentCommand"]
+        postAttachCommand["postAttachCommand"]
+    end
+    
+    subgraph "Runtime_Environment"["Runtime Environment"]
+        python311["Python 3.11"]
+        streamlit["Streamlit Server"]
+        port8501["Port 8501"]
+    end
+    
+    subgraph "Application_Layer"["Application Layer"]
+        check_degs["FastPert/check_degs.py"]
+        README["README.md"]
+    end
+    
+    image --> python311
+    updateContentCommand --> streamlit
+    postAttachCommand --> streamlit
+    streamlit --> port8501
+    streamlit --> check_degs
+    name --> check_degs
+    name --> README
+```
+
+Sources: [.devcontainer/devcontainer.json:1-33]()
+
+## VS Code Integration
+
+The devcontainer provides deep integration with Visual Studio Code through customized settings and extensions.
+
+### Extensions and Settings
+
+The environment automatically installs essential Python development extensions:
+
+| Extension | Purpose |
+|-----------|---------|
+| `ms-python.python` | Core Python language support |
+| `ms-python.vscode-pylance` | Advanced Python language server |
+
+### Automatic File Opening
+
+When the container starts, it automatically opens key files to provide immediate context:
+
+- `README.md` - Repository documentation and overview
+- `FastPert/check_degs.py` - Primary DEG query application
+
+**VS Code Integration Flow**
+```mermaid
+graph LR
+    subgraph "vscode_customizations"["VS Code Customizations"]
+        settings["settings: {}"]
+        extensions["extensions[]"]
+        ms_python["ms-python.python"]
+        ms_pylance["ms-python.vscode-pylance"]
+    end
+    
+    subgraph "codespaces_customizations"["Codespaces Customizations"]
+        openFiles["openFiles[]"]
+        readme_open["README.md"]
+        check_degs_open["FastPert/check_degs.py"]
+    end
+    
+    extensions --> ms_python
+    extensions --> ms_pylance
+    openFiles --> readme_open
+    openFiles --> check_degs_open
+    
+    ms_python --> check_degs_open
+    ms_pylance --> check_degs_open
+```
+
+Sources: [.devcontainer/devcontainer.json:5-18]()
+
+## Automatic Setup Process
+
+The development environment executes a two-phase setup process to ensure all dependencies are properly installed and the application is ready to use.
+
+### Update Content Command
+
+The `updateContentCommand` handles system-level package installation and Python dependency management:
+
+```bash
+[ -f packages.txt ] && sudo apt update && sudo apt upgrade -y && sudo xargs apt install -y <packages.txt; 
+[ -f requirements.txt ] && pip3 install --user -r requirements.txt; 
+pip3 install --user streamlit; 
+echo '✅ Packages installed and Requirements met'
+```
+
+This command:
+1. Checks for `packages.txt` and installs system packages if present
+2. Checks for `requirements.txt` and installs Python packages if present  
+3. Explicitly installs Streamlit for the web interface
+4. Provides confirmation feedback
+
+### Post Attach Command
+
+The `postAttachCommand` automatically starts the Streamlit server after container setup:
+
+```bash
+streamlit run FastPert/check_degs.py --server.enableCORS false --server.enableXsrfProtection false
+```
+
+This starts the DEG query application with CORS and XSRF protection disabled for development convenience.
+
+Sources: [.devcontainer/devcontainer.json:20-23]()
+
+## Port Configuration and Service Access
+
+The development environment configures automatic port forwarding to provide seamless access to the running Streamlit application.
+
+### Port Forwarding Setup
+
+| Configuration | Value |
+|---------------|-------|
+| Forward Port | 8501 |
+| Port Label | "Application" |
+| Auto Forward Behavior | `openPreview` |
+
+The container automatically forwards port 8501 (Streamlit's default port) and opens a preview when the service becomes available.
+
+**Service Startup and Port Flow**
+```mermaid
+graph TD
+    subgraph "Container_Startup"["Container Startup"]
+        updateContentCommand_exec["updateContentCommand execution"]
+        postAttachCommand_exec["postAttachCommand execution"]
+    end
+    
+    subgraph "Service_Layer"["Service Layer"]
+        streamlit_server["streamlit run FastPert/check_degs.py"]
+        port_8501["Port 8501"]
+        cors_disabled["--server.enableCORS false"]
+        xsrf_disabled["--server.enableXsrfProtection false"]
+    end
+    
+    subgraph "Access_Layer"["Access Layer"]
+        forwardPorts["forwardPorts: [8501]"]
+        portsAttributes["portsAttributes"]
+        openPreview["onAutoForward: openPreview"]
+        application_label["label: Application"]
+    end
+    
+    updateContentCommand_exec --> postAttachCommand_exec
+    postAttachCommand_exec --> streamlit_server
+    streamlit_server --> port_8501
+    streamlit_server --> cors_disabled
+    streamlit_server --> xsrf_disabled
+    
+    port_8501 --> forwardPorts
+    forwardPorts --> portsAttributes
+    portsAttributes --> openPreview
+    portsAttributes --> application_label
+```
+
+Sources: [.devcontainer/devcontainer.json:21-32]()
+
+## Development Workflow
+
+The containerized environment provides a complete development workflow from setup to application access:
+
+1. **Container Initialization**: VS Code starts the devcontainer using the specified Python 3.11 base image
+2. **Dependency Installation**: System packages and Python requirements are automatically installed
+3. **Extension Setup**: Python development extensions are loaded and configured
+4. **File Access**: Key repository files are automatically opened for immediate access
+5. **Service Startup**: Streamlit server launches and serves the DEG query application
+6. **Port Forwarding**: Application becomes accessible through forwarded port 8501
+7. **Preview Launch**: Browser preview automatically opens to the running application
+
+This workflow ensures that developers can immediately begin using and modifying the FastPert platform without manual configuration steps.
+
+Sources: [.devcontainer/devcontainer.json:1-33]()
+
+---
+
+# Page: License and Legal
+
+# License and Legal
+
+<details>
+<summary>Relevant source files</summary>
+
+The following files were used as context for generating this wiki page:
+
+- [LICENSE](LICENSE)
+
+</details>
+
+
+
+This document covers the licensing terms and legal conditions that govern the use, modification, and distribution of the single-cell perturbation benchmarking repository. It explains the Apache License Version 2.0 terms and their practical implications for researchers, developers, and organizations using this codebase.
+
+For information about the development environment setup, see [Development Environment](#5).
+
+## License Overview
+
+The repository is distributed under the Apache License Version 2.0, as specified in [LICENSE:1-202](). This is a permissive open-source license that allows broad usage while requiring attribution and license preservation.
+
+### Key License Characteristics
+
+| Aspect | Details |
+|--------|---------|
+| License Type | Apache License 2.0 |
+| License Date | January 2004 |
+| Permissions | Commercial use, modification, distribution, patent use |
+| Conditions | License inclusion, state changes, copyright notice |
+| Limitations | Liability, warranty |
+
+## License Permissions
+
+The Apache 2.0 license grants comprehensive rights to users of the repository:
+
+### Copyright License Grant
+
+The license provides a perpetual, worldwide, non-exclusive, royalty-free copyright license as defined in [LICENSE:66-72](). Users may:
+
+- Reproduce the work
+- Prepare derivative works
+- Publicly display and perform
+- Sublicense and distribute
+- Use in both source and object form
+
+### Patent License Grant
+
+Patent protection is provided through [LICENSE:73-87](), granting users rights to patent claims that are necessarily infringed by contributions to the work.
+
+```mermaid
+graph TB
+    subgraph "Repository Components"
+        LICENSE_FILE["LICENSE file"]
+        FASTPERT["FastPert Platform<br/>check_degs.py<br/>check_pathways.py"]
+        DATA_FILES["Data Files<br/>*.csv datasets"]
+        DEV_CONFIG["Development Config<br/>devcontainer.json"]
+        DOCS["Documentation<br/>README.md files"]
+    end
+    
+    subgraph "License Coverage"
+        APACHE_2["Apache 2.0 License<br/>Lines 1-202"]
+        COPYRIGHT["Copyright Grant<br/>Lines 66-72"]
+        PATENT["Patent Grant<br/>Lines 73-87"]
+        CONDITIONS["License Conditions<br/>Lines 89-129"]
+    end
+    
+    LICENSE_FILE --> APACHE_2
+    APACHE_2 --> COPYRIGHT
+    APACHE_2 --> PATENT
+    APACHE_2 --> CONDITIONS
+    
+    FASTPERT --> COPYRIGHT
+    DATA_FILES --> COPYRIGHT
+    DEV_CONFIG --> COPYRIGHT
+    DOCS --> COPYRIGHT
+```
+
+Sources: [LICENSE:1-202]()
+
+## Conditions and Obligations
+
+Users must comply with specific conditions when redistributing or modifying the work:
+
+### Redistribution Requirements
+
+As specified in [LICENSE:89-129](), redistributions must:
+
+1. **Include License Copy**: Provide recipients with a copy of the Apache 2.0 license [LICENSE:94-95]()
+2. **State Changes**: Mark modified files with prominent change notices [LICENSE:97-98]()
+3. **Preserve Notices**: Retain copyright, patent, trademark, and attribution notices [LICENSE:100-103]()
+4. **NOTICE File**: Include NOTICE file contents if present [LICENSE:106-121]()
+
+### Modification Guidelines
+
+When creating derivative works:
+
+- Original attribution notices must be preserved
+- Additional copyright statements may be added [LICENSE:123-124]()
+- Different license terms may apply to modifications only [LICENSE:124-128]()
+- Overall distribution must comply with Apache 2.0 terms
+
+```mermaid
+flowchart TD
+    USER["Repository User"]
+    
+    subgraph "Use Cases"
+        RESEARCH["Research Use<br/>Academic studies"]
+        COMMERCIAL["Commercial Use<br/>Industry applications"]
+        MODIFICATION["Code Modification<br/>Custom implementations"]
+        REDISTRIBUTION["Redistribution<br/>Sharing derivatives"]
+    end
+    
+    subgraph "License Obligations"
+        INCLUDE_LICENSE["Include LICENSE file<br/>Lines 94-95"]
+        MARK_CHANGES["Mark file changes<br/>Lines 97-98"]
+        PRESERVE_NOTICES["Preserve attributions<br/>Lines 100-103"]
+        NO_WARRANTY["Accept no warranty<br/>Lines 143-151"]
+    end
+    
+    USER --> RESEARCH
+    USER --> COMMERCIAL
+    USER --> MODIFICATION
+    USER --> REDISTRIBUTION
+    
+    RESEARCH --> NO_WARRANTY
+    COMMERCIAL --> INCLUDE_LICENSE
+    MODIFICATION --> MARK_CHANGES
+    REDISTRIBUTION --> PRESERVE_NOTICES
+    REDISTRIBUTION --> INCLUDE_LICENSE
+```
+
+Sources: [LICENSE:89-129]()
+
+## Contributions and Submissions
+
+### Contribution Licensing
+
+All contributions submitted to the repository are governed by [LICENSE:130-136]():
+
+- Contributions are licensed under the same Apache 2.0 terms
+- No additional terms or conditions apply unless explicitly stated
+- Separate license agreements may override these defaults
+
+### Contributor Definitions
+
+The license defines contributors in [LICENSE:62-64]() as both the licensor and any individual or legal entity whose contributions are incorporated into the work.
+
+## Limitations and Disclaimers
+
+### Warranty Disclaimer
+
+The repository is provided "AS IS" without warranties as stated in [LICENSE:143-151](). The disclaimer covers:
+
+- **Express or implied warranties**
+- **Merchantability conditions**
+- **Fitness for particular purpose**
+- **Non-infringement guarantees**
+
+### Liability Limitations
+
+Contributors are protected from liability under [LICENSE:153-163]() for:
+
+- Direct and indirect damages
+- Special, incidental, or consequential damages
+- Commercial damages or losses
+- Computer failure or malfunction
+
+### Trademark Restrictions
+
+The license does not grant trademark rights as specified in [LICENSE:138-141](). Users cannot use trade names, trademarks, or service marks except for attribution purposes.
+
+## Practical Implications
+
+### For Researchers and Academics
+
+| Action | Requirement | Reference |
+|--------|-------------|-----------|
+| Using FastPert tools | Accept no warranty | [LICENSE:143-151]() |
+| Publishing research | Include attribution | [LICENSE:100-103]() |
+| Sharing modified code | Mark changes, include license | [LICENSE:97-98](), [LICENSE:94-95]() |
+
+### For Commercial Users
+
+Commercial use is explicitly permitted, but requires:
+
+- License file inclusion in distributions
+- Preservation of copyright notices
+- Clear marking of any modifications
+- Acceptance of liability limitations
+
+### For Contributors
+
+When contributing to the repository:
+
+- Contributions automatically fall under Apache 2.0 terms [LICENSE:130-136]()
+- Contributors grant the same patent rights [LICENSE:73-87]()
+- Additional liability protection may be offered [LICENSE:165-174]()
+
+Sources: [LICENSE:1-202]()

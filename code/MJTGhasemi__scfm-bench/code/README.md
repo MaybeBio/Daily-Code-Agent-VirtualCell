@@ -285,6 +285,126 @@ These choices were not pre-registered. Each is logged with its date and reason i
 - **Cost.** One timed run per model and dataset. Logistic regression's time was not
   recorded per setting.
 
+## Stage 9 (extension): is it the tissue or the kind of shift?
+
+Everything above is v1.0 and is not changed by this extension. In v1.0 each dataset had a
+different tissue and a different kind of held-out condition, so the two could not be told
+apart (first limitation above). Stage 9 separates them and adds newer foundation models
+as frozen embedders. The plan is [docs/PLAN_STAGE9.md](https://github.com/MJTGhasemi/scfm-bench/blob/HEAD/docs/PLAN_STAGE9.md).
+
+**Status: complete.** The full Stage 9 report, with every table, the method and the
+limitations, is [docs/REPORT_STAGE9.md](https://github.com/MJTGhasemi/scfm-bench/blob/HEAD/docs/REPORT_STAGE9.md). The results are at the
+end of this section, after the predictions they are judged against.
+
+Two new test designs, each scoring several test groups on one fitted model
+([docs/splits.md](https://github.com/MJTGhasemi/scfm-bench/blob/HEAD/docs/splits.md)):
+
+- **D1-donor** (pancreas): train on inDrop donors, test on a held-out inDrop donor and
+  on the other technologies, with each donor held out in turn.
+- **D4** (blood; [data card](https://github.com/MJTGhasemi/scfm-bench/blob/HEAD/docs/data_card_d4-pbmc.md)): train on one technology in one
+  sample, test on other technologies in the same sample, on the same technology in
+  another sample, and on both at once.
+
+### Predictions, fixed before any Stage 9 data or run
+
+Accepted on 2026-12-19 and committed before any Stage 9 data was downloaded. The text
+below is section 7 of the plan, word for word (a test compares the two).
+
+Each is stated so that it can fail. "Probe" means the linear-probe row of a model; the
+four probes are scGPT, Geneformer, UCE and TranscriptFormer.
+
+- **E1 (pancreas: the deficit is about technology). Primary confirmatory test.** On
+  D1-donor at full data, the shift contrast C is below zero (Holm over the four probes)
+  for at least three of the four probes, with the same sign in all four held-out donors
+  for each probe counted.
+  *If it fails:* the probes' deficit on pancreas is not specific to technology shift.
+- **E2 (blood: the same holds in another tissue). Secondary, supporting test.** On D4 at
+  full data, the shift contrast C between the `tech` and the `donor` group is below zero
+  (Holm over the four probes) for at least three of the four probes.
+  *If E1 holds and E2 fails:* the v1.0 pancreas result looks tissue- or dataset-specific.
+  *If both hold:* kind of shift is the better explanation in these two tissues.
+- **E3 (newer models repeat the v1.0 pattern). Confirmatory, on a separate question.**
+  With the Stage 7 primary rule applied to the two new probes (12 tests per test set,
+  Holm): on the two technology-shift test sets (v1.0 D1 OOD and D4 `tech`) neither new
+  probe is "FM better" than B1 at full data; on D3 both are "FM better" at full data,
+  under cell-level and donor-level intervals.
+  *If it fails on the technology side:* a newer frozen model closes the gap that scGPT
+  and Geneformer left.
+
+**Where the claim rests (decided by MJ).** Any statement in the write-up about the kind
+of shift rests on E1. E2 keeps its rule and is reported with its verdict, but only as
+support, for two reasons known before any run: D4's labels were assigned per library and
+are not harmonised across technologies, so label noise differs between its test groups;
+and its donor group is a single sample. So:
+- E1 holds, E2 holds: the claim is made for pancreas and described as supported in blood.
+- E1 holds, E2 fails or is not shown: the claim is made for pancreas only, and the report
+  says that the supporting test did not agree.
+- E1 fails: no claim about the kind of shift is made, whatever E2 shows. An E2 result on
+  its own is reported as an observation on D4, with its two limitations.
+
+If the UCE fallback (section 5b) is used, "the UCE probe" in E1 to E3 is the 4-layer
+model's probe, and every table says so.
+
+The fallback was not used: the 33-layer UCE model fitted, and every UCE row is that model.
+
+### Stage 9 results
+
+2,400 runs were scored. The verdicts follow from the rules above; no rule was
+changed after the results were seen.
+
+- **E1 holds.** Probes counted on D1-donor: 4 of 4; at least 3 were needed.
+- **E2 does not hold.** Probes counted on D4: 1 of 4.
+- **E3 does not hold.** Technology side: does not hold. D3 side: holds.
+- **What may be claimed.** E1 holds and E2 does not: the claim about the kind of shift is made for pancreas only, and the supporting test did not agree.
+
+What each outcome means was written into the plan beforehand:
+
+- E1 holds and E2 fails. The plan's reading: the v1.0 pancreas result looks tissue- or dataset-specific. Probes counted on blood: 1 of 4, against 4 of 4 on pancreas.
+- E3 fails on the technology side. The plan's reading: a newer frozen model closes the gap that scGPT and Geneformer left. "FM better" at full data: uce-probe on D4 `tech`. Not so: uce-probe on D1 OOD (v1.0 split) (B1 better); tf-probe on D1 OOD (v1.0 split) (B1 better); tf-probe on D4 `tech` (B1 better).
+- The D3 side of E3 holds: both new probes are "FM better" than B1 on D3 at full data, over cells and over donors.
+
+The shift contrast C is (probe minus logistic regression on the technology group) minus
+(the same on the donor group); below zero means technology shift costs the probe more.
+Intervals are 95%, from 10,000 bootstrap replicates.
+
+Pancreas (D1-donor), full data:
+
+| probe | probe minus B1, technology | probe minus B1, donor | contrast C [95% CI] | Holm p | CI, technologies as units | C per held-out donor (folds 1 to 4) | same sign in all four | counted |
+|---|---|---|---|---|---|---|---|---|
+| scgpt-probe | -0.245 | -0.078 | -0.167 [-0.190, -0.143] | 0.0008 | [-0.275, -0.109] | -0.161, -0.101, -0.111, -0.175 | yes | yes |
+| geneformer-probe§ | -0.323 | -0.005 | -0.318 [-0.342, -0.295] | 0.0008 | [-0.437, -0.174] | -0.279, -0.321, -0.507, -0.185 | yes | yes |
+| uce-probe | -0.216 | -0.053 | -0.162 [-0.180, -0.145] | 0.0008 | [-0.292, -0.107] | -0.212, -0.075, -0.180, -0.104 | yes | yes |
+| tf-probe† | -0.261 | -0.018 | -0.243 [-0.264, -0.224] | 0.0008 | [-0.386, -0.188] | -0.226, -0.215, -0.203, -0.218 | yes | yes |
+
+Blood (D4), full data:
+
+| probe | probe minus B1, technology | probe minus B1, donor | contrast C [95% CI] | Holm p | CI, technologies as units | counted |
+|---|---|---|---|---|---|---|
+| scgpt-probe | +0.017 | +0.020 | -0.003 [-0.028, +0.022] | 0.8137 | [-0.067, +0.068] | no |
+| geneformer-probe‖ | +0.048 | +0.016 | +0.032 [+0.011, +0.054] | 0.0076 | [-0.048, +0.088] | no |
+| uce-probe | +0.090 | +0.043 | +0.047 [+0.026, +0.069] | 0.0008 | [-0.015, +0.118] | no |
+| tf-probe | -0.026 | +0.028 | -0.053 [-0.074, -0.032] | 0.0008 | [-0.169, +0.040] | yes |
+
+The two new probes against logistic regression, full data (E3):
+
+| test set | probe | probe minus B1 [95% CI] | Holm p (12 tests) | decision over cells | CI over donors | decision over donors |
+|---|---|---|---|---|---|---|
+| D1 OOD (v1.0 split) | uce-probe | -0.172 [-0.194, -0.149] | 0.0024 | B1 better | - | - |
+| D1 OOD (v1.0 split) | tf-probe† | -0.204 [-0.229, -0.178] | 0.0024 | B1 better | - | - |
+| D2 OOD (v1.0 split) | uce-probe | +0.010 [-0.020, +0.039] | 1.0000 | no difference shown | - | - |
+| D2 OOD (v1.0 split) | tf-probe | -0.024 [-0.051, +0.003] | 0.4860 | no difference shown | - | - |
+| D3 OOD (v1.0 split) | uce-probe | +0.067 [+0.060, +0.073] | 0.0024 | FM better | [+0.053, +0.079] | FM better |
+| D3 OOD (v1.0 split) | tf-probe | +0.095 [+0.089, +0.102] | 0.0024 | FM better | [+0.066, +0.116] | FM better |
+| D4 `tech` | uce-probe | +0.090 [+0.075, +0.105] | 0.0024 | FM better | - | - |
+| D4 `tech` | tf-probe | -0.026 [-0.040, -0.011] | 0.0024 | B1 better | - | - |
+
+‡ all five seeds made identical predictions: the interval comes from resampling test cells only. § source studies present in the pretraining corpus (unlabelled). ‖ the preprint of the source study is listed in the pretraining corpus table (three rows, contents not identified). † one of the source studies (Muraro, CEL-seq2) is in the pretraining corpus (unlabelled). * semi-supervised at k < full. ▲ FM better, ▼ B1 better, no symbol: no difference shown.
+
+Limits that matter most for reading these: four pancreas donors and two blood samples;
+D4's labels were assigned per library and are not harmonised across technologies;
+pretraining overlap differs per model; frozen embeddings only, one checkpoint per model.
+The report lists the rest.
+
 ## Reproduce
 
 Requires [uv](https://docs.astral.sh/uv/) and `make`. On macOS, LightGBM needs
@@ -295,7 +415,7 @@ Requires [uv](https://docs.astral.sh/uv/) and `make`. On macOS, LightGBM needs
 ```
 make setup          # environment from uv.lock (includes scVI and PyTorch for baseline B5)
 make check          # lint, type check, tests on synthetic fixtures
-make data           # download and preprocess the three datasets, then check them
+make data           # download and preprocess the datasets, then check them
 make splits         # verify the frozen split files (fails if a build would change them)
 make baselines      # B0 to B5 over the grid; DATASET=d1-pancreas for one dataset
 make score          # score saved predictions into results/summary.parquet
@@ -303,6 +423,14 @@ make release-docs   # regenerate this README, the article and the website card
 ```
 
 This reproduces the data, the splits and every baseline row.
+
+Since Stage 9, `make data` also builds D4, and `make splits` also verifies the Stage 9
+splits. D4's source files need a signed-in download from the Broad Single Cell Portal
+and are never fetched by the build: place the files listed in
+`configs/datasets/d4_pbmc.yaml` in `data/raw/d4-pbmc/` first. Without them `make data`
+builds D1 to D3 and then stops with the list of missing files. The commands above run
+without that step at the `v1.0` tag, which is the state the fresh-clone check below
+describes.
 
 `make data` leaves the tree clean. The download and build times in `data/manifest.json`
 and the data cards are kept when the downloaded and built contents are unchanged, so

@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/Boom5426/PertResolve
-- 快照日期: 2026-12-20
-- 快照 commit: [`d9b9a5130c2f`](https://github.com/Boom5426/PertResolve/commit/d9b9a5130c2f71c7fe68500f6b42e0d0e8b69fab)
+- 快照日期: 2026-12-27
+- 快照 commit: [`240e088873c8`](https://github.com/Boom5426/PertResolve/commit/240e088873c80bc3b054b1bb6b7f18967426b1b7)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (111 个文件, 1.5 MB)
@@ -11,18 +11,18 @@
 |---|---:|---:|
 | 源码 | 90 | 1011.9 KB |
 | 构建/配置 | 6 | 374.6 KB |
-| README | 12 | 73.3 KB |
+| README | 12 | 74.2 KB |
 | 文档 | 3 | 28.7 KB |
 
-按后缀: `.py` 85 (930.2 KB)、`.lock` 1 (363.1 KB)、`.md` 14 (101.0 KB)、`.html` 1 (37.4 KB)、`.css` 3 (29.8 KB)、`.js` 1 (14.5 KB)、`.yaml` 2 (7.7 KB)、`pyproject.toml` 1 (2.7 KB)、`无后缀` 1 (1.1 KB)、`.txt` 1 (842 B)、`setup.py` 1 (334 B)
+按后缀: `.py` 85 (930.2 KB)、`.lock` 1 (363.1 KB)、`.md` 14 (101.8 KB)、`.html` 1 (37.4 KB)、`.css` 3 (29.8 KB)、`.js` 1 (14.5 KB)、`.yaml` 2 (7.7 KB)、`pyproject.toml` 1 (2.7 KB)、`无后缀` 1 (1.1 KB)、`.txt` 1 (842 B)、`setup.py` 1 (334 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (405 个文件, 35.7 MB)
+## 省略 (406 个文件, 35.7 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 405 | 35.7 MB |
+| 后缀不在白名单 | 406 | 35.7 MB |
 
 体积最大的省略文件:
 

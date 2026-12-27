@@ -124,6 +124,23 @@ class GraphBiasedSelfAttention(nn.Module):
         b, l, _ = t.shape
         return t.view(b, l, self.n_heads, self.head_dim).transpose(1, 2)
 
+    def _attend(
+        self,
+        q: torch.Tensor,
+        k: torch.Tensor,
+        v: torch.Tensor,
+        dropout_p: float,
+        force_matmul: bool = False,
+    ) -> torch.Tensor:
+        if force_matmul or q.device.type == "mps":
+            scale = 1.0 / math.sqrt(self.head_dim)
+            scores = torch.matmul(q.float(), k.float().transpose(-2, -1)) * scale
+            attn = F.softmax(scores, dim=-1)
+            if dropout_p > 0.0:
+                attn = F.dropout(attn, p=dropout_p, training=self.training)
+            return torch.matmul(attn.to(v.dtype), v)
+        return F.scaled_dot_product_attention(q, k, v, dropout_p=dropout_p, is_causal=False)
+
     def forward(
         self,
         x: torch.Tensor,
@@ -139,7 +156,7 @@ class GraphBiasedSelfAttention(nn.Module):
         kg, vg = self.kv_gene(x).chunk(2, dim=-1)
         kg, vg = self._split_heads(kg), self._split_heads(vg)
 
-        prog_ctx = F.scaled_dot_product_attention(qp, kg, vg, dropout_p=p_drop, is_causal=False)
+        prog_ctx = self._attend(qp, kg, vg, dropout_p=p_drop)
         prog_ctx = prog_ctx.transpose(1, 2).reshape(bsz, self.n_programs, dim)
         prog = prog + prog_ctx
 
@@ -148,7 +165,7 @@ class GraphBiasedSelfAttention(nn.Module):
         kp, vp = self.kv_prog(prog).chunk(2, dim=-1)
         kp, vp = self._split_heads(kp), self._split_heads(vp)
 
-        out = F.scaled_dot_product_attention(qg, kp, vp, dropout_p=p_drop, is_causal=False)
+        out = self._attend(qg, kp, vp, dropout_p=p_drop)
         out = out.transpose(1, 2).reshape(bsz, seq_len, dim)
         out = self.proj_drop(self.proj(out))
 
@@ -245,7 +262,7 @@ class DualChannelGeneEncoder(nn.Module):
         order = torch.argsort(expr, dim=-1)
         ranks = torch.empty_like(expr)
         grid = torch.linspace(0.0, 1.0, expr.shape[-1], device=expr.device, dtype=expr.dtype)
-        ranks.scatter_(-1, order, grid.unsqueeze(0).expand_as(expr))
+        ranks.scatter_(-1, order, grid.unsqueeze(0).expand_as(expr).contiguous())
         ranks = ranks * nonzero
         return torch.stack([ranks, nonzero], dim=-1)
 

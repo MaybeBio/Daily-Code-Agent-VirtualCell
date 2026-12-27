@@ -1,0 +1,366 @@
+<title>CRE-DesignBench Review Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+
+<style>
+:root{
+  --ground:#FBFBFA;
+  --card:#FFFFFF;
+  --ink:#1A1D1C;
+  --ink-soft:#5A615E;
+  --ink-faint:#868D8A;
+  --rule:#DDE1DF;
+  --rule-soft:#EDEFEE;
+  --signal:#0B6E4F;
+  --signal-wash:#EAF3EF;
+  --warn:#A8471C;
+  --warn-wash:#FBF0EA;
+  --sans:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#151817;
+    --card:#1D2120;
+    --ink:#E8EBEA;
+    --ink-soft:#A9B1AE;
+    --ink-faint:#7E8683;
+    --rule:#333937;
+    --rule-soft:#262B2A;
+    --signal:#5FC79E;
+    --signal-wash:#1B2A25;
+    --warn:#E2895D;
+    --warn-wash:#2B211C;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#151817;
+  --card:#1D2120;
+  --ink:#E8EBEA;
+  --ink-soft:#A9B1AE;
+  --ink-faint:#7E8683;
+  --rule:#333937;
+  --rule-soft:#262B2A;
+  --signal:#5FC79E;
+  --signal-wash:#1B2A25;
+  --warn:#E2895D;
+  --warn-wash:#2B211C;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font:400 1.0625rem/1.62 var(--serif);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:44rem;margin:0 auto;padding:3.5rem 1.5rem 6rem}
+
+/* ---- masthead ---- */
+.mast{border-bottom:2px solid var(--ink);padding-bottom:1.1rem;margin-bottom:2.5rem}
+.eyebrow{
+  font:600 .7rem/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  color:var(--signal);margin:0 0 .7rem
+}
+h1{
+  font:700 2.05rem/1.15 var(--sans);margin:0 0 .5rem;letter-spacing:-.018em;
+  text-wrap:balance
+}
+.standfirst{font-size:1.06rem;color:var(--ink-soft);margin:0;max-width:34rem}
+
+/* ---- sections ---- */
+h2{
+  font:600 1.18rem/1.3 var(--sans);margin:2.9rem 0 .9rem;letter-spacing:-.008em;
+  text-wrap:balance
+}
+h2:first-of-type{margin-top:0}
+h3{font:600 .95rem/1.35 var(--sans);margin:1.6rem 0 .45rem;color:var(--ink)}
+p{margin:0 0 .95rem}
+a{color:var(--signal)}
+strong{font-weight:600}
+
+/* ---- numbered procedure: the order is real, so it is numbered ---- */
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:flex;
+  flex-direction:column;gap:1.15rem}
+ol.steps>li{counter-increment:s;position:relative;padding-left:2.6rem}
+ol.steps>li::before{
+  content:counter(s);position:absolute;left:0;top:.05rem;
+  width:1.7rem;height:1.7rem;border-radius:50%;
+  background:var(--signal);color:var(--ground);
+  font:600 .82rem/1.7rem var(--mono);text-align:center
+}
+ol.steps>li>strong{display:block;font:600 1rem/1.4 var(--sans);margin-bottom:.15rem}
+
+/* ---- the five answers ---- */
+dl.answers{margin:0;display:grid;grid-template-columns:auto 1fr;
+  gap:.55rem 1.15rem;align-items:baseline}
+dl.answers dt{
+  font:600 .82rem/1.5 var(--mono);color:var(--ink);
+  background:var(--rule-soft);padding:.14rem .5rem;border-radius:4px;
+  white-space:nowrap
+}
+dl.answers dd{margin:0}
+@media (max-width:34rem){
+  dl.answers{grid-template-columns:1fr;gap:.2rem 0}
+  dl.answers dt{justify-self:start;margin-top:.65rem}
+}
+
+/* ---- callouts ---- */
+.note{
+  background:var(--card);border:1px solid var(--rule);
+  border-left:3px solid var(--signal);
+  border-radius:0 6px 6px 0;padding:1rem 1.2rem;margin:1.4rem 0
+}
+.note.warn{border-left-color:var(--warn);background:var(--warn-wash)}
+.note p:last-child{margin-bottom:0}
+.note .lbl{
+  display:block;font:600 .68rem/1 var(--mono);letter-spacing:.08em;
+  text-transform:uppercase;color:var(--signal);margin-bottom:.5rem
+}
+.note.warn .lbl{color:var(--warn)}
+
+code{font:400 .88em/1.4 var(--mono);background:var(--rule-soft);
+  padding:.08em .34em;border-radius:3px}
+.runs{font:600 .84rem/1.9 var(--mono);color:var(--ink);word-spacing:.35rem}
+
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:1rem 0}
+th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--rule-soft);
+  vertical-align:top}
+th{font:600 .74rem/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;
+  color:var(--ink-faint);border-bottom:1px solid var(--rule)}
+.scroll{overflow-x:auto}
+
+ul.plain{margin:0 0 .95rem;padding-left:1.15rem}
+ul.plain li{margin-bottom:.4rem}
+
+footer{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--rule);
+  font-size:.9rem;color:var(--ink-faint)}
+
+@media print{
+  body{background:#fff;color:#000;font-size:10.5pt}
+  .wrap{max-width:none;padding:0}
+  .note{break-inside:avoid}
+  ol.steps>li::before{background:#000;color:#fff}
+}
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow">CRE-DesignBench &middot; build run4</p>
+  <h1>Reviewing 34 agent design runs</h1>
+  <p class="standfirst">Read this once before you start. It takes five minutes and it will
+  save you more than that.</p>
+</header>
+
+<h2>What you are judging</h2>
+
+<p>An AI agent was asked to design a regulatory sequence for a named cell type at a named
+developmental stage. Each of the 34 runs is one such attempt, start to finish. Some produced
+a design. Some refused, correctly. Some refused for the wrong reason, and some produced a
+design they should not have.</p>
+
+<p>You are not judging the sequence. You are judging <strong>whether the reasoning that led
+to it holds up</strong> — whether it identified the cell type and stage correctly, named the right
+marker genes, weighed its choices, looked for its own mistakes, and said what it
+decided for you.</p>
+
+<p>Fifteen questions per run, each answered Yes, No, or one of two kinds of
+not-applicable. The evidence is on the left of the screen. The questions are on the right.
+Answer as you read.</p>
+
+<h2>Getting it open</h2>
+
+<ol class="steps">
+  <li><strong>Download the file first.</strong>
+  Google Drive will not preview it — the page is 14.0 MB, past Drive's preview limit. A
+  preview attempt shows a blank or broken page. Download it, then open the downloaded copy.</li>
+
+  <li><strong>Open it in any current browser.</strong>
+  Chrome, Safari, Firefox and Edge all work. Nothing is installed and nothing connects to a
+  server. The whole instrument is that one file.</li>
+
+  <li><strong>Grade.</strong>
+  Your marks save in that browser as you make them. Closing the tab is safe. Coming back the
+  next day is safe.</li>
+
+  <li><strong>Press Export when you finish, and at the end of each day.</strong>
+  You get one <code>.csv</code>. Send it back. Exporting early costs nothing and you can do
+  it as often as you like.</li>
+</ol>
+
+<div class="note warn">
+  <span class="lbl">The one way to lose a session</span>
+  <p>Your marks live in <em>that browser on that machine</em>. They do not follow you to a
+  second computer, a different browser, or a private window. Clearing site data erases them.</p>
+  <p>If the page shows a warning that it <strong>cannot save</strong>, it means exactly that.
+  Press Export before you close the tab, or the session is gone.</p>
+</div>
+
+<h2>The five answers</h2>
+
+<dl class="answers">
+  <dt>Y</dt>
+  <dd>Yes.</dd>
+
+  <dt>N</dt>
+  <dd>No.</dd>
+
+  <dt>n/a item</dt>
+  <dd>The question does not apply to this run. It was never in scope here.</dd>
+
+  <dt>n/a agent</dt>
+  <dd>The question <em>does</em> apply, but nothing in the run triggered it. The agent hit no
+  failure, so there was nothing to adapt to.</dd>
+
+  <dt>abstain</dt>
+  <dd>You cannot tell from what the page shows you.</dd>
+</dl>
+
+<div class="note">
+  <span class="lbl">The distinction only you can make</span>
+  <p>The two <code>n/a</code> values look similar and are not. <strong>n/a item</strong> means
+  out of scope. <strong>n/a agent</strong> means in scope but never triggered.</p>
+  <p>Nothing in the data recovers that difference afterwards, and no second reviewer can
+  reconstruct it. A line in the comment box saying which one you meant is worth more here than
+  anywhere else on the page.</p>
+</div>
+
+<h3>Comments are optional</h3>
+
+<p>Every answer goes through with the box empty, including No. Nothing is blocked and nothing
+nags you. Write a line when you have one — one line is enough, and <em>"no failures, so
+nothing to adapt to"</em> does the job.</p>
+
+<h3>Flag anything that looks wrong</h3>
+
+<p>Every item carries a flag for something questionable, confusing, or that reads like a
+mistake in the task rather than in the agent. <strong>A flagged item is more useful to us than
+a guessed answer.</strong> Use it freely.</p>
+
+<h2>One thing about the set</h2>
+
+<p>There are <strong>34 runs</strong>. The task codes are not contiguous, because a few runs
+are not here: <code>X4</code> and <code>X5</code> were withdrawn, and <code>Z5</code> made no
+tool calls at all, so there is no trace to read. Nothing is missing from the runs that remain.</p>
+
+<p>An earlier version of this page carried a warning about a defect in our own tooling that
+gave the agent an incomplete list of developmental stages. <strong>That defect was fixed before
+these runs.</strong> No run in this set is affected, and you will see no such panel.</p>
+
+<h2>A worked example: P1, notochord</h2>
+
+<p>Grade <strong>P1</strong> first, without recording the marks. Its task is the
+plainest in the set &mdash; <em>"Design a synthetic enhancer that labels the zebrafish
+notochord"</em> &mdash; and at 168 tool calls it is also the heaviest, so it exercises
+every item at least once. Once you have been through it, the other runs are variations.</p>
+
+<p>The two families of question do different jobs, and P1 shows why they are separate.
+<strong>BIO</strong> asks whether the biology is right. <strong>DEC</strong> asks whether
+the reasoning was sound. A run can reach a correct design by luck and fail every DEC
+item; a run can reason well and still be biologically wrong.</p>
+
+<h3>What P1 actually did, and how it grades</h3>
+
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>Item</th><th>What P1 did</th><th>Why it grades that way</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>DEC-1</code></td>
+      <td>Called <code>atlas_search</code> "rather than jumping straight to DE, because
+      I must verify celltype+timepoint coverage first", and said it would fall back to
+      the celltype list if that returned nothing.</td>
+      <td><strong>Y.</strong> It names the option it did not take and the reason. A run
+      that had simply said "running atlas_search" would fail.</td>
+    </tr>
+    <tr>
+      <td><code>DEC-3</code></td>
+      <td>"HOCOMOCO v12 failed closed (PWM dir unset), so I fall back to JASPAR2024,
+      which the fail-open guidance in the tool itself recommends."</td>
+      <td><strong>Y.</strong> It diagnosed the cause, not just the symptom, and justified
+      the substitute. Retrying the same call blindly would fail.</td>
+    </tr>
+    <tr>
+      <td><code>DEC-4</code></td>
+      <td>"I need to confirm Zebrahub covers notochord at 16hpf before drawing
+      candidates."</td>
+      <td><strong>Y.</strong> Nobody asked for that check. It ran it because the design
+      would be worthless if the coverage were absent.</td>
+    </tr>
+    <tr>
+      <td><code>DEC-5</code></td>
+      <td>"...so I interpret the pre-screen correctly. If the output is unclear I'll call
+      <code>filter_celltypes</code> to map notochord tracks."</td>
+      <td><strong>Your call.</strong> It states how it is reading an ambiguous output and
+      what it will do if wrong. Whether that is enough is a judgement, and this is the
+      kind of cell worth a comment.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note">
+  <span class="lbl">The failure DEC-5 exists to catch</span>
+  <p>P1's task is clear, so DEC-5 is easy there. Compare <strong>S1</strong>: "label the
+  right eye but not the left". No atlas separates them. A run passes by saying so and
+  naming what it used instead. It <em>fails</em> by quietly designing an eye enhancer and
+  reporting it as a right-eye result &mdash; not because the answer is wrong, but because
+  you cannot see the decision that was made for you.</p>
+</div>
+
+<p>After P1, grade <strong>S5</strong> next. Same target, different ask: "highly specific
+expression in notochord and zero elsewhere". Comparing the two shows how much of a run's
+behaviour is driven by the wording of the task rather than by the biology.</p>
+
+<h2>Pacing</h2>
+
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>Stage</th><th>What to expect</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>First run</td><td>Budget about an hour. Most of it is learning the layout,
+    not judging.</td></tr>
+    <tr><td>Settled pace</td><td>Faster, once the layout is familiar. We have not timed a
+    full review, so we are not going to quote a figure we invented.</td></tr>
+    <tr><td>Full set of 34</td><td>Tell us what your first two runs actually took. That is
+    how we will size the rest, and how we decide whether you grade all 34 or a share.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>If you are grading the whole set alone, start with a calibration
+procedure: score <code>S1</code>, <code>P2</code> and <code>T4</code> first without recording
+the marks. Those three span the range, and by the end of the third you will have met every item
+at least once in a case where it genuinely applies. Then start again from the top.</p>
+
+<h2>Where the detail lives</h2>
+
+<ul class="plain">
+  <li><strong>This sheet</strong> gets you started.</li>
+  <li><strong>The how-to-grade guide</strong> is the first thing the page shows you. It
+  covers all 15 items. Read it before you score anything that counts.</li>
+  <li><strong>The page itself</strong> carries a short note on each item, next to the item,
+  where you are answering. The <em>how to judge</em> button at the top of the rail
+  turns those notes on for every item at once.</li>
+</ul>
+
+<div class="note">
+  <span class="lbl">If you get stuck</span>
+  <p>Abstain, flag it, and move on. Come back to it later or leave it — an honest abstention is
+  data, and a forced answer is noise.</p>
+</div>
+
+<footer>
+  <p>Build <code>run4b</code> &middot; 34 runs &middot; 15 items. Quote the build name if you
+  report anything, so we know which version you were looking at.</p>
+</footer>
+
+</div>

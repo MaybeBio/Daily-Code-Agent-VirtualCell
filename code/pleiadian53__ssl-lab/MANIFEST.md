@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/pleiadian53/ssl-lab
-- 快照日期: 2026-12-20
-- 快照 commit: [`b048cd9af40c`](https://github.com/pleiadian53/ssl-lab/commit/b048cd9af40c004b168ee6db5188087e36971c0a)
+- 快照日期: 2026-12-27
+- 快照 commit: [`e1991bdc78b9`](https://github.com/pleiadian53/ssl-lab/commit/e1991bdc78b9f79ca1742892831625259ff8313e)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (401 个文件, 3.9 MB)
+## 保留 (410 个文件, 4.0 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 240 | 1.9 MB |
-| 文档 | 141 | 1.8 MB |
-| README | 14 | 151.8 KB |
-| 构建/配置 | 6 | 13.9 KB |
+| 源码 | 247 | 2.0 MB |
+| 文档 | 143 | 1.9 MB |
+| README | 14 | 154.0 KB |
+| 构建/配置 | 6 | 14.1 KB |
 
-按后缀: `.md` 155 (2.0 MB)、`.py` 207 (1.7 MB)、`.sh` 31 (166.7 KB)、`.yml` 3 (9.4 KB)、`.ipynb` 1 (4.6 KB)、`.yaml` 1 (2.9 KB)、`pyproject.toml` 1 (1.3 KB)、`.js` 1 (627 B)、`.txt` 1 (276 B)
+按后缀: `.md` 157 (2.0 MB)、`.py` 213 (1.8 MB)、`.sh` 32 (179.6 KB)、`.yml` 3 (9.5 KB)、`.ipynb` 1 (4.6 KB)、`.yaml` 1 (2.9 KB)、`pyproject.toml` 1 (1.4 KB)、`.js` 1 (627 B)、`.txt` 1 (276 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

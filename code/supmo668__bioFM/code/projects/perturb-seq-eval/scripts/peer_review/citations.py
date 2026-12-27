@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Citation collector (C8 of workstreams/perturb-seq-peer-review/AND.md, R8).
+"""Citation collector (C8 of airdlc/context/perturb-seq-peer-review/AND.md, R8).
 
     citations.py collect --month YYYY-MM [--file PR/citations.yaml] [--dry-run] [--partial]
                          [--sources openalex,datacite,...] [--scholar-count N --scholar-capture FILE]

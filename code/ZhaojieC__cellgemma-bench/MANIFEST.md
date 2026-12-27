@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/ZhaojieC/cellgemma-bench
-- 快照日期: 2026-12-20
-- 快照 commit: [`b3d55741d063`](https://github.com/ZhaojieC/cellgemma-bench/commit/b3d55741d063a1c6f657cf4875753fe4bc42dc09)
+- 快照日期: 2026-12-27
+- 快照 commit: [`a58bde99b56f`](https://github.com/ZhaojieC/cellgemma-bench/commit/a58bde99b56f6c686d8aca5673012f2c2294b7e7)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (19 个文件, 150.4 KB)
+## 保留 (20 个文件, 152.7 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 源码 | 15 | 116.3 KB |
-| README | 2 | 22.7 KB |
-| 文档 | 1 | 11.1 KB |
+| README | 2 | 24.6 KB |
+| 文档 | 2 | 11.5 KB |
 | 构建/配置 | 1 | 310 B |
 
-按后缀: `.py` 15 (116.3 KB)、`.md` 2 (22.7 KB)、`无后缀` 1 (11.1 KB)、`.txt` 1 (310 B)
+按后缀: `.py` 15 (116.3 KB)、`.md` 2 (24.6 KB)、`无后缀` 1 (11.1 KB)、`.bib` 1 (379 B)、`.txt` 1 (310 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

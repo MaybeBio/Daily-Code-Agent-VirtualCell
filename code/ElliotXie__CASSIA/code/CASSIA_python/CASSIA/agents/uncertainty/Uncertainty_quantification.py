@@ -753,7 +753,7 @@ Output in JSON format:
             
     # Modify system prompt for all providers to include JSON tags
     # This helps standardize the output format across all providers
-    if use_json_tags or True:  # Always use JSON tags for consistency
+    if use_json_tags:
         # Replace the JSON format instruction to include tags
         if "Output in JSON format:" in system_prompt:
             system_prompt = system_prompt.replace(
@@ -1645,8 +1645,8 @@ Output in JSON format:
         result_consensus, provider=provider
     )
 
-    # Calculate similarity score
-    parsed_results = parse_results_to_dict_single(results)
+    # Calculate similarity score on standardized results
+    parsed_results = parse_results_to_dict_single(standardized_results)
     consensus_score, consensus_1, consensus_2 = consensus_similarity_flexible_single(parsed_results,main_weight=main_weight,sub_weight=sub_weight)
 
     final_results = {

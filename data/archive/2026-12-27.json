@@ -1,0 +1,1046 @@
+[
+  {
+    "full_name": "FuhaiLiAiLab/OmniCellTOSG",
+    "score": 9,
+    "one_liner": "OmniCellTOSG 是首个面向单细胞信号图建模的文本-组学数据集与多模态图-语言基座模型，直接契合虚拟细胞与生物基座模型方向。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "ChengmingZhang-CAS/BrainBeacon",
+    "score": 9,
+    "one_liner": "BrainBeacon 是一个面向跨物种脑空间转录组的单细胞分辨率的生物基座模型，提供预训练权重、双阶段Transformer架构及虚拟扰动等下游应用，与虚拟细胞/器官建模高度契合。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "reused"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "yzhong36/spaGFM",
+    "score": 9,
+    "one_liner": "spaGFM 是一个面向空间转录组的图基座模型，通过随机游走序列化细胞邻域并预训练于4390万细胞，支持跨组织、疾病和技术的细胞与邻域表征，直接契合虚拟细胞/器官建模方向。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "ok"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "mi1tsu1ki/Bioinformatics",
+    "score": 9,
+    "one_liner": "scBridge-FM 是一个面向跨平台单细胞转录组的生物基座模型与虚拟基因扰动分析系统，实现了线性复杂度基因骨干、多器官自监督预训练、跨平台对齐、归因与虚拟敲除，并集成本地大语言模型，与虚拟细胞/器官建模方向高度匹配。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "ok"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "GET-Foundation/get_model",
+    "score": 8,
+    "one_liner": "GET 是一个基于 Transformer 的人类细胞类型转录组基础模型，提供预训练、微调和推理代码，面向细胞表征建模，与虚拟细胞方向高度相关。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "reused",
+      "codewiki": "not_indexed",
+      "zread": "reused"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "windmirrorai/nanomirrors",
+    "score": 8,
+    "one_liner": "nanomirrors 提供统一 API 的 scGPT、Geneformer、State 等细胞基座模型的 PyTorch 实现，支持细胞嵌入与扰动响应预测，直接面向单细胞基座模型训练与推理。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "reused"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "healthlabstech/opencell",
+    "score": 8,
+    "one_liner": "OpenCell 是 CellGemma 虚拟细胞模型的交互式可视化界面，支持药物/基因扰动预测结果在3D细胞上展示与解释，核心面向虚拟细胞建模，但本身不提供模型训练代码。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "reused"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "zeaoji/MyDailyArXiv",
+    "score": 8,
+    "one_liner": "该仓库是arXiv论文自动追踪列表，其中包含Cell-RSI等虚拟胚胎建模与细胞状态演化Agent论文，与课题高度相关，但本身仅为资源列表而非实现代码。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Boom5426/VCDesign",
+    "score": 8,
+    "one_liner": "VCDesign 是一个面向虚拟细胞的有限预算干预设计框架，通过历史扰动响应和基因关系图谱对未测候选干预进行效果排序，核心聚焦细胞状态转换与干预设计，但主要基于CRISPRi筛选而非单细胞/空间组学基座模型。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "ok"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "qyuanplus7182/virtual-cell-tolerance-benchmark",
+    "score": 8,
+    "one_liner": "该仓库对虚拟细胞AI模型进行系统化基准测试与盲法验证，聚焦免疫细胞对细胞因子/药物的响应预测，与虚拟细胞建模和单细胞组学高度相关，但缺少模型训练代码，偏重评估框架。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "ZhaojieC/cellgemma-bench",
+    "score": 8,
+    "one_liner": "该仓库是CellGemma细胞响应语言模型的评测基准与工具，提供扰动后基因方向预测的评估流程，与细胞大语言模型和虚拟细胞方向高度相关。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Lotfollahi-lab/tripso_reproducibility",
+    "score": 8,
+    "one_liner": "该仓库是Tripso（基于基因程序的单细胞基座模型）的复现代码，涵盖Perturb-seq、造血发育、体内外映射等，直接面向单细胞建模与虚拟细胞相关任务。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "syntechkorea/cart-vs-cellgemma",
+    "score": 8,
+    "one_liner": "基于临床CAR-T单细胞数据，利用Google CellGemma基座模型进行虚拟扰动筛选，预测基因编辑与细胞因子候选以克服T细胞耗竭，属于面向细胞状态转换的生物基座模型应用。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Kwasi-Scientist/sud-fm-benchmark",
+    "score": 8,
+    "one_liner": "该仓库系统性地基准测试单细胞基座模型（Geneformer、scGPT）在人类脑snRNA-seq上的零样本性能，核心面向单细胞基座模型评估，但缺少模型训练或Agent实现，偏基准测试框架。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "pleiadian53/ssl-lab",
+    "score": 8,
+    "one_liner": "该仓库开发基于JEPA的生成式自监督模型，核心目标是生成可信的单细胞扰动数据，属于面向单细胞组学的生成建模方法，与虚拟细胞方向高度相关。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "reused"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "davidlueng986-alt/token-occupancy-set-fm",
+    "score": 8,
+    "one_liner": "该仓库为自回归集合基座模型（如单细胞扰动模型CellGemma）提供推理优化与跨域校准框架，直接面向单细胞基座模型，但非完整训练框架。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "idata-ora/scBone",
+    "score": 8,
+    "one_liner": "scBone 是一个面向骨生物学与疾病的单细胞基座模型，结合基因先验与教师引导的细胞知识进行预训练，可提取细胞表征并用于细胞类型分类，与虚拟细胞建模方向高度相关。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "ZhuLab-Fudan/SPORE",
+    "score": 8,
+    "one_liner": "SPORE 是一个面向单细胞基座模型的后训练框架，通过语义感知目标提升细胞表征的可复用性，直接服务于虚拟细胞建模与下游任务。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "andy1245-rgb/cellsllm",
+    "score": 8,
+    "one_liner": "该仓库对Google DeepMind的CellGemma单细胞语言模型进行独立审计、评估与设计改进，核心面向单细胞基座模型，与课题高度相关。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "snap-stanford/Biomni",
+    "score": 7,
+    "one_liner": "Biomni 是一个通用生物医学 AI Agent，集成 LLM 推理与代码执行，支持 scRNA-seq 注释等任务，但非专用于单细胞基座模型或虚拟细胞建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "reused",
+      "codewiki": "reused",
+      "zread": "reused"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "xianglin226/Benchmarking-Single-Cell-Perturbation",
+    "score": 7,
+    "one_liner": "该仓库是扰动响应模型、基准和数据集的有组织指南，聚焦单细胞扰动预测，与虚拟细胞建模相关，但缺乏模型训练或Agent实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "ok",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "ElliotXie/CASSIA",
+    "score": 7,
+    "one_liner": "CASSIA 是一个基于多智能体大语言模型的单细胞注释工具，聚焦细胞类型注释而非虚拟细胞/器官基座建模，但方法上属于生物Agent方向，可迁移至细胞状态注释等任务。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "reused",
+      "codewiki": "not_indexed",
+      "zread": "reused"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "ratschlab/DeepSpotM",
+    "score": 7,
+    "one_liner": "DeepSpot-M 是一个多模态基础模型，从组织学图像预测全转录组空间基因表达，虽非直接面向单细胞/类器官，但其基因查询解码器与跨模态基础模型融合方法对虚拟细胞/器官建模有可迁移价值。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "reused",
+      "codewiki": "not_indexed",
+      "zread": "reused"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "databricks-industry-solutions/genesis-workbench",
+    "score": 7,
+    "one_liner": "Genesis Workbench 是一个 Databricks 原生的生命科学应用蓝图，封装了 scGPT、SCimilarity 等单细胞基座模型和多种生物模型，提供可视化工作流生成与 MCP Agent 支持，但核心是平台集成而非模型研发。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "QSong-github/scDrugMap",
+    "score": 7,
+    "one_liner": "scDrugMap 是一个基于单细胞基座模型和通用大语言模型预测单细胞药物响应的基准测试与训练工具包，虽聚焦药物反应而非虚拟细胞/器官建模，但深度涉及细胞基座模型微调与推理，方法可迁移。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "fym0503/SCRetrieval",
+    "score": 7,
+    "one_liner": "SCRetrieval 是一个单细胞转录组数据检索与比对的基准测试仓库，系统评估传统方法与基座模型（如Geneformer、scGPT、scFoundation等）的细胞检索性能，虽非直接构建虚拟细胞/器官模型，但为基座模型在细胞表征与跨模态检索上的能力提供了重要评测框架。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "helicalAI/heli-plugin",
+    "score": 7,
+    "one_liner": "这是一个为Claude Code/Codex提供Helical平台接口的插件，支持用基座模型计算单细胞嵌入、微调模型和虚拟扰动，属于面向单细胞基座模型的Agent工具，但本身不包含模型训练代码。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "HanJaemin-kr/c2s-biliary-bench",
+    "score": 7,
+    "one_liner": "该仓库是评估C2S-Scale细胞大语言模型在胆管癌单细胞数据上细胞类型注释准确性的公开基准，直接使用单细胞数据和细胞大模型，但聚焦于评估而非模型训练或虚拟细胞建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Celebimehmet34/BitirmeProje",
+    "score": 7,
+    "one_liner": "该仓库系统评估了scGPT、Geneformer等7个单细胞基座模型在6个人类队列上的细胞类型注释表现，并实现LoRA微调与融合策略，虽非新模型但提供了可复用的基座模型评估与微调框架。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "supmo668/bioFM",
+    "score": 7,
+    "one_liner": "这是一个生物基座模型工作区，包含单细胞/多组学基座模型综述、测试时计算扩展库和基于多智能体的扰动响应建模，与课题方向高度相关但偏重工程整合而非核心模型开发。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "PromedYang/sa-aki-cellgemma-tte",
+    "score": 7,
+    "one_liner": "该仓库利用CellGemma基座模型对单细胞数据进行虚拟扰动筛选，并结合临床队列验证，属于面向单细胞数据的生物基座模型应用，但更偏向药物筛选而非虚拟细胞/器官建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Dicoangelo/cellseam",
+    "score": 7,
+    "one_liner": "CellSeam 是一个面向虚拟细胞基座模型（Arc Stack）与表格基座模型（TabPFN）的数学化编译器，通过形式化验证修复单细胞扰动预测中的表征-上下文接缝，核心聚焦单细胞跨细胞类型迁移与 Perturb-seq 建模，但未直接实现新的基座模型或生物大语言模型/Agent。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "salmabadrr/CHORUS",
+    "score": 7,
+    "one_liner": "CHORUS 是一个基于染色质和转录组基础模型融合预测单细胞药物响应的项目，面向单细胞多组学，采用预训练模型+LoRA+融合解码器，但当前仓库仅含预处理代码，模型训练与推理尚未实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "birnayt/scfm-io-loco-benchmark",
+    "score": 7,
+    "one_liner": "该仓库对四个单细胞基座模型进行严格的跨队列LOCO基准测试，并揭示评估泄漏问题，虽非模型实现，但为细胞基座模型评估提供了关键方法和基准数据。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Danny4277/perturbevidence",
+    "score": 7,
+    "one_liner": "PerturbEvidence 是一个基于 CellGemma 单细胞扰动预测、结合检索增强生成与生物基座模型进行文献证据解读的开源工具，虽不直接构建虚拟细胞或基座模型，但围绕单细胞预测与生物大模型推理，与课题方向高度相关。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "jiuyueqingkong1999/CrystalFlow-VC",
+    "score": 7,
+    "one_liner": "该仓库是一个面向虚拟细胞扰动建模与验证的白盒框架，提供VCBench插件、基座模型后验校准及3D物理亲和门控，核心聚焦细胞系统仿真与验证，但未直接实现生物基座模型或Bio Agent。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Aaradhya-23/Geneformer-LoRA-batch-benchmark",
+    "score": 7,
+    "one_liner": "该仓库对Geneformer基座模型与scVI在单细胞多批次整合上进行基准测试，涉及细胞表征与基座模型适配，但聚焦于批次校正而非虚拟细胞/发育建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "zhangdaoyong/NullPerturbBench",
+    "score": 7,
+    "one_liner": "该仓库基于单细胞数据对Geneformer基座模型与GRN扰动方法进行零样本虚拟扰动基准测试，核心涉及细胞基座模型评估与虚拟扰动，但偏向基准测试而非新模型/Agent开发。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "ok"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "rs25-labs/icmla-2027",
+    "score": 7,
+    "one_liner": "该仓库探索用4B语言模型复现基于参考的单细胞注释流程，聚焦儿童肿瘤（神经母细胞瘤）的细胞状态注释，虽非完整基座模型，但涉及细胞表征与LLM结合，方法可迁移。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "AttieLab-Systems-Genetics/Heureka",
+    "score": 7,
+    "one_liner": "HeurekaBench 是一个面向单细胞生物学、用于评估 AI 共科学家（科学 Agent）的基准测试框架，与生物 Agent 方向相关，但本身不提供模型训练或推理实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Boom5426/Awesome-Virtual-Cell",
+    "score": 6,
+    "one_liner": "这是一个虚拟细胞研究方向的论文、数据集、基准和社区资源精选清单，与课题高度相关但仅为资源汇总，缺少模型训练或Agent实现代码。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "reused"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "ratschlab/DeepSpot",
+    "score": 6,
+    "one_liner": "DeepSpot 从 H&E 图像预测空间转录组，属于虚拟空间转录组学，但核心是图像到表达预测，而非单细胞基座模型或生物大语言模型。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "reused",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Lotfollahi-lab/SIGMMA",
+    "score": 6,
+    "one_liner": "SIGMMA 是一个空间转录组与组织学图像多模态对齐的表示学习模型，面向空间组学细胞表征，但非虚拟细胞/基座大模型方向。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "PRIMOmics/primo-eval",
+    "score": 6,
+    "one_liner": "PRIMO是一个评估组学基础模型表征的基准平台，包含单细胞RNA模态，但聚焦于药物开发任务而非虚拟细胞/器官建模，方法上不提供模型训练代码。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "ok"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "bahattinyunus/hacettepe-computational-stem-cell-biology",
+    "score": 6,
+    "one_liner": "该仓库是Hacettepe大学干细胞计算生物学平台，包含Waddington表观遗传景观、scRNA-seq轨迹推断、表观遗传时钟和数字孪生概念，但缺乏实际的生物基座模型或Bio Agent实现，偏向概念框架和教学演示。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "recepsirin/vitiligo-initiative",
+    "score": 6,
+    "one_liner": "该仓库是面向白癜风研究的证据引擎与知识图谱项目，包含对CellGemma等生物基座模型的基准测试和单细胞/空间组学分析，但核心目标是药物靶点发现而非虚拟细胞/器官建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "marakeby/scfm-benchscope",
+    "score": 6,
+    "one_liner": "这是一个单细胞基础模型评估框架，用于评测scGPT、Geneformer等模型的嵌入和下游分类性能，虽不直接构建基座模型，但为细胞表征模型提供标准化评测，与课题相关。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "ok"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Boom5426/PertResolve",
+    "score": 6,
+    "one_liner": "PertResolve 是一个面向单细胞扰动预测的诊断与评估框架，通过分裂半参考区分测量与模型限制，虽涉及虚拟细胞相关评估，但核心是诊断工具而非基座模型或Agent实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "ok"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "databio/awesome-bio-foundation-models",
+    "score": 6,
+    "one_liner": "该仓库是生物基础模型资源清单，涵盖DNA、RNA、蛋白质及单细胞转录组模型，虽包含scGPT、Geneformer等单细胞基座模型，但仅为列表汇总，缺乏实现代码，故评分为6。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "leelieber2025/AnnoTuneAgent",
+    "score": 6,
+    "one_liner": "AnnoTuneAgent 是一个基于微调大语言模型（Qwen3.5-4B）的 scRNA-seq 聚类级细胞类型注释工具，结合标记评分与规则检查，虽涉及单细胞和LLM但聚焦于注释而非基座模型或虚拟细胞建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "royerlab/agenticCRE",
+    "score": 6,
+    "one_liner": "AgenticCRE 是一个基于多智能体（Bio Agent）的顺式调控元件（增强子/启动子）设计工具，面向特定细胞类型和发育时间点，虽涉及细胞状态与发育，但核心是调控DNA设计而非单细胞/空间组学基座模型。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "chaek-union/ai-for-genomic-science",
+    "score": 6,
+    "one_liner": "这是一本面向生物学本科生的AI基因组学教科书，涵盖单细胞与虚拟细胞建模等主题，但作为教材而非可运行的模型或代码仓库，与课题方向部分相关。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "clguo/GeneFlowV2",
+    "score": 6,
+    "one_liner": "GeneFlowV2 是一个基于单细胞RNA条件生成组织学图像的流匹配框架，支持反事实编辑，虽非基座模型或Agent，但面向单细胞与空间组学，其细胞表征与生成建模思路可迁移至虚拟细胞方向。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "maiziezhoulab/interpreTFM",
+    "score": 6,
+    "one_liner": "interpreTFM 是一个用稀疏自编码器逐层评估转录组基础模型（scGPT、Geneformer、C2S-Scale）可解释性的框架，面向单细胞和空间转录组数据，但侧重于模型解释而非构建新的基座模型或Agent。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "BowenXiao1229/geneformer-oa-myeloid",
+    "score": 6,
+    "one_liner": "基于Geneformer微调的骨关节炎滑膜髓系单细胞分类器集合，面向单细胞转录组疾病与细胞状态分类，但仅提供下游分类模型，未涉及基座模型训练或Agent/虚拟细胞建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "DeshengKong/virtual-cell-series",
+    "score": 6,
+    "one_liner": "这是一个面向零基础观众的虚拟细胞教学课程仓库，用玩具细胞模型讲解虚拟细胞概念，但缺乏单细胞/空间组学数据、基座模型或Agent实现，属于教育性内容而非可直接使用的建模工具。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "kavinsharma-09/truecell",
+    "score": 6,
+    "one_liner": "TrueCell 是一个单细胞AI基础模型的独立基准测试工具，通过对比PCA基线评估scGPT和Geneformer在细胞类型注释中的表现，虽不直接构建模型，但为细胞基座模型评估提供了可迁移的基准框架。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "1atalay1/bioinformatic_proje",
+    "score": 6,
+    "one_liner": "该仓库评估scGPT和Geneformer等单细胞基座模型是否学习基因调控网络，通过注意力与扰动提取GRN，虽非直接构建虚拟细胞模型，但深入探究基座模型的可解释性与调控知识，对细胞系统建模有参考价值。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "tarasyuziv/single-cell-foundation-model-benchmark",
+    "score": 6,
+    "one_liner": "该仓库对三种单细胞基座模型（Geneformer、scGPT、scFoundation）进行零样本批次鲁棒性基准测试，虽涉及单细胞基座模型评估，但核心是批次校正而非细胞系统建模或虚拟细胞构建。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Khreat0205/awesome-single-cell-skills",
+    "score": 6,
+    "one_liner": "这是一个面向单细胞组学的Agent技能与LLM工具精选清单，涵盖数据检索、QC、注释、差异分析等，虽涉及细胞状态与轨迹，但以资源汇总为主，缺乏基座模型或虚拟细胞建模的深度实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Harry77j/Harry77j",
+    "score": 6,
+    "one_liner": "该仓库是研究者个人主页，核心项目涉及基于ORFeome扰动筛选的虚拟细胞模型基准测试与单细胞Perturb-seq分析，与课题方向部分相关但缺乏完整模型/Agent实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "1186592936/inner-ear-map-audit",
+    "score": 6,
+    "one_liner": "该仓库是内耳单细胞基座模型基准测试的报告生成器，评估映射感知的细胞表征与标签迁移，但本身不提供模型训练或Agent实现，偏向审计工具。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "qlb998123/qlb998123",
+    "score": 6,
+    "one_liner": "个人学术主页，展示单细胞多组学与基因组基座模型、多智能体GWAS解读等研究，与虚拟细胞/器官方向部分相关但非核心。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "SurajDhulipalla23/gemma_testing2",
+    "score": 6,
+    "one_liner": "该仓库是CellGemma基座模型的信用分解与复现评估工具，聚焦单细胞扰动预测的归因分析，但核心是评估框架而非模型训练或Agent实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "E1-Exploer/masked-biofm-anchor-neurons",
+    "score": 6,
+    "one_liner": "该仓库研究掩码生物基座模型中的锚点神经元与高频背景减法机制，基于HLCA等单细胞数据验证scGPT等模型，但核心是理论分析与验证，而非提供可直接使用的细胞基座模型或Agent实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "georgesung/minimum-viable-biology",
+    "score": 6,
+    "one_liner": "面向ML工程师的Bio×AI课程仓库，涵盖单细胞基座模型与Bio-Agent教学，但以教程和Colab为主，非完整模型/Agent实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "orangepyt123456/PerturbMAGE",
+    "score": 6,
+    "one_liner": "PerturbMAGE 是一个基于多通道生物先验检索的扰动响应预测框架，虽非虚拟细胞基座模型，但其 Agent 架构和单细胞数据建模思路对细胞系统仿真有参考价值。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "MJTGhasemi/scfm-bench",
+    "score": 6,
+    "one_liner": "该仓库是单细胞基座模型（scGPT、Geneformer）与简单基线在跨供体/技术/疾病场景下细胞类型标注性能的系统性基准评测，虽聚焦基座模型评估但未提供新模型或训练代码，属于高价值评测而非建模实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "ghar1821/scfm_interpretability",
+    "score": 6,
+    "one_liner": "该仓库用稀疏自编码器解释单细胞基座模型（Geneformer、scGPT、UCE）的token嵌入，虽涉及单细胞和基座模型，但核心是模型可解释性而非构建虚拟细胞或生物Agent。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "DappiliAdithyaSri/vulnerability-benchmark",
+    "score": 6,
+    "one_liner": "这是一个评估单细胞基座模型在帕金森病神经元脆弱性预测中是否优于经典统计方法的基准测试框架，核心面向单细胞数据，但当前仅实现基线方法，基座模型为待运行桩。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "meherin20/SC-GPT_MULTiOME",
+    "score": 6,
+    "one_liner": "基于scGPT基座模型在配对单细胞RNA+ATAC数据上的微调与消融实验，评估细胞嵌入质量，属于细胞基座模型应用与改进，但为课程项目且未超越经典方法。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "tri154/stflow-fork",
+    "score": 6,
+    "one_liner": "STFlow 通过流匹配从组织学图像生成空间转录组，属于空间组学生成模型，但核心是图像到表达预测而非细胞基座模型或虚拟细胞建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "unaite-bio/virtual-tissue",
+    "score": 6,
+    "one_liner": "该仓库构建了一个多模态（H&E、空间RNA、空间蛋白）组织编码器融合基准，面向肿瘤组织生物学，但未涉及单细胞/空间组学基座模型或生物大语言模型/Agent，属于可迁移的建模思路。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "reused"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "rsolerortuno/agentic-kidney-atlas",
+    "score": 6,
+    "one_liner": "该仓库是一个基于多组学证据图谱和Bio Agent的肾癌靶点排序图谱，虽涉及单细胞和空间转录组数据，但核心是靶点发现而非细胞基座模型或虚拟细胞建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "rsolerortuno/agentic-colitis-atlas",
+    "score": 6,
+    "one_liner": "该仓库构建了一个结合多组学（含单细胞和空间转录组）证据的溃疡性结肠炎药物靶点图谱，使用多Agent系统进行证据解读和验证，但核心是靶点排序而非细胞基座模型或虚拟细胞建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "QuietgraceH/scBioAgent",
+    "score": 6,
+    "one_liner": "scBioAgent 是一个基于大语言模型的单细胞RNA-seq分析科学Agent框架，通过工具调用和科学验证实现自动化分析，属于生物Agent方向，但聚焦常规分析流程而非基座模型或虚拟细胞建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "yingxins/zmap-agent",
+    "score": 6,
+    "one_liner": "该仓库是一个面向斑马鱼单细胞数据的本地双语对话Agent，支持查询、绘图和集群分析，但核心是交互式分析工具而非细胞基座模型或虚拟细胞建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "priyamthakar/cellgemma-op3-audit",
+    "score": 6,
+    "one_liner": "该仓库是对CellGemma和Tahoe-x1等虚拟细胞基座模型在PBMC数据上的独立审计与基准测试，涉及单细胞基座模型评估但本身不提供新模型或Agent实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Prgrmmrjns/paper_club",
+    "score": 6,
+    "one_liner": "这是一个面向生物医学AI的教程/代码仓库，包含CellGemma虚拟细胞模型、JEPA、AI科学家等案例的本地运行工作流，与课题方向相关但以讲解和复现为主，缺乏原创模型或Agent实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Liatir/liatir-app",
+    "score": 5,
+    "one_liner": "Liatir 是一个本地优先的生物信息学桌面环境，包含单细胞基座模型（Geneformer、scGPT）与基线方法的基准对比，但核心是通用分析平台而非模型/Agent 实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "AIDataLab/STCKLA-Textual-Knowledge-Constraints-for-Transcriptomic-Clustering-and-Cancer-Subtyping",
+    "score": 5,
+    "one_liner": "该仓库是STCKLA方法的配套数据与模型文件分发页，STCKLA利用大语言模型先验增强转录组表征学习，涉及单细胞聚类和癌症亚型，但缺少核心代码与建模细节，偏向资源仓库。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Thangameeran/Thangameeran",
+    "score": 5,
+    "one_liner": "该仓库是个人学术主页，核心项目EBV Foundation Model Atlas评估scGPT/Geneformer等单细胞基座模型在EBV相关细胞情境下的保真度，涉及单细胞基座模型评估但非模型开发或虚拟细胞建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Byeol-61/OpenClaw-Medical-Skills",
+    "score": 5,
+    "one_liner": "这是一个面向OpenClaw/NanoClaw的医疗AI技能库，包含869个技能，覆盖单细胞/空间组学、生物信息学等，但主要是技能封装而非模型训练或基座建模，与虚拟细胞/生物基座模型方向部分相关但深度不足。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "thisisshivamtiwari/st-histology-agent-pilot",
+    "score": 5,
+    "one_liner": "该仓库探索从H&E图像预测空间转录组表达并用LLM Agent回答区域问题，虽涉及空间组学和Agent，但仅用简单线性模型和现成图像特征，未构建生物基座模型或细胞大模型，且结果未复现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "daleeshen/scDrugPred_benchmark",
+    "score": 5,
+    "one_liner": "该仓库是单细胞药物响应预测模型的系统基准测试，涉及单细胞数据与基础模型评估，但核心是药物响应而非虚拟细胞/器官建模，方法上以基准测试为主，缺乏基座模型或Agent实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "UoSDDNB/.github",
+    "score": 5,
+    "one_liner": "该仓库是研究组主页，介绍单细胞转录组、疾病轨迹和扰动模型等研究方向，与课题相关但缺乏具体模型或代码实现。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "MichaLie/bio-foundation-models-wiki",
+    "score": 5,
+    "one_liner": "这是一个生物基座模型索引目录，涵盖细胞与组学模型，但仅提供资源清单，无模型训练或Agent实现代码。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  }
+]

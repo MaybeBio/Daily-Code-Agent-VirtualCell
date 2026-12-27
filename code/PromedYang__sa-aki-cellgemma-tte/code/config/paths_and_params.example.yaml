@@ -1,0 +1,29 @@
+project:
+  title: "Dual-axis single-cell virtual perturbation screening and three-continent target trial emulation prioritize levetiracetam as a candidate renoprotectant in sepsis-associated acute kidney injury"
+  root_dir: "."
+  random_seed: 20260411
+
+compute_safety:
+  duckdb_memory_limit: "4.0GB"
+  duckdb_threads: 6
+  duckdb_temp_dir: "./.cache/duckdb_tmp"
+
+clinical_databases_readonly:
+  # Controlled-access ICU databases (NOT redistributed in this repository; obtain directly from data custodians).
+  # Override via environment variables SA_AKI_EICU_DIR, SA_AKI_AMSTERDAM_DIR, SA_AKI_INSPIRE_DIR or copy to data_controlled/.
+  # Strictly NO MIMIC database is used in this study.
+  eicu_crd:
+    version: "v2.0"
+    custodian: "PhysioNet Credentialed Health Data License 1.5.0 (https://doi.org/10.13026/C2WM1R)"
+    path: "./data_controlled/eicu"
+    format: "csv.gz"
+  amsterdam_umcdb:
+    version: "v1.0.2"
+    custodian: "Amsterdam Medical Data Science (https://amsterdammedicaldatascience.nl)"
+    path: "./data_controlled/amsterdamUMCdb"
+    format: "csv"
+  inspire:
+    version: "v1.3"
+    custodian: "PhysioNet Credentialed Health Data License 1.5.0 (https://doi.org/10.13026/52km-gt65)"
+    path: "./data_controlled/inspire"
+    format: "csv.gz"

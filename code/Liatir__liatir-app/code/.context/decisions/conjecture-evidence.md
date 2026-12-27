@@ -1,0 +1,164 @@
+# Evidence for independent conjecture studies
+
+19 December 2026. Scope is the owner's research brief on the research/claude-conjectures worktree. Candidate priority, thresholds and budgets remain proposals for review.
+
+- Distinguish a prediction, a replay of published evidence, a robustness check using the same samples and a test in independent observations. Use the strongest description actually justified. A different implementation or machine can establish computational agreement only.
+- State the claim that could be contradicted before testing it. A measured sequence association does not establish a biological mechanism. Preserve contradictory, negative, inconclusive, failed and unavailable outcomes separately. Measure precision and sensitivity before interpreting absence.
+- Resolve projects, duplicate releases, sample aliases, individual organisms, stock lineages and shared evolutionary branches before splitting data. A later archive date alone is insufficient. Unknown overlap disqualifies a confirmatory claim. Freeze selection and control rules before opening new outcomes.
+- Store the review and scientific evidence in the [technical package](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/README.md) and operational state in the [roadmap](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/claude-conjectures.md). Follow the measured Showcase convention for any later public release.
+- Prefer existing Liatir capabilities. Model predictions are not independent observations. No required AI Model, core change, cloud resource or CellGemma modification follows from this planning phase.
+
+This rules out treating a reproduced chart, a model consensus, a renamed archive or an unpowered absence as validation. The rationale is that all four can agree even if the original scientific interpretation is wrong.
+
+## 19 December 2026 · competition before feasibility ranking
+
+The owner deferred #229 after a competing investigation surfaced and requested a focused review of the most relevant alternatives. Screen public projects before commissioning deeper work. Deprioritize a named investigation, active effort, statistical audit or direct replication of the same question even when it has no final biological result. A catalog mirror or general background paper alone does not count. Search for case numbers, scientific terms, species, archive records and multi-case projects. Inspect their actual scope and record negative searches, time limits and uncertainty. Recheck before committing resources. Public silence cannot rule out private competition.
+
+The [replacement review](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/report/competition-2026-12-19.md) recommends #49 for a feasibility review. This recommendation does not authorize a study. Preserve earlier rankings as historical evidence rather than silently changing scores.
+
+## 21 December 2026 · robustness on shared cases
+
+The owner clarified that the goal for 304 is to challenge the finding, including on material used by Anthropic. Keep shared and unresolved cases in explicitly labeled robustness analyses. A separate measurement of the same event can corroborate it. A copy remains one event across donors, assemblies and analyses. Claim independent generalization only for verified new units appropriate to that question. Keep the estimates separate. This refines the earlier rule about unknown exposure for confirmatory claims.
+
+The two-arm Vienna screen addressed a narrower question than the source comparison of one or both arms. Its stopping rule remains in force for the proposed independent Vienna panel. Extending it to all validation would discard useful tests of selection and alignment bias. The [methods plan](https://github.com/Liatir/liatir-app/blob/HEAD/.context/history/claude-304-2026-12-22/claude-304-methods.md) is awaiting review. No execution is authorized.
+
+## 21 December 2026 · interpreting the artificial diagnostic
+
+After the [methods review](https://github.com/Liatir/liatir-app/blob/HEAD/.context/history/claude-304-2026-12-22/claude-304-methods.md), the owner approved the first [artificial diagnostic](https://github.com/Liatir/liatir-app/blob/HEAD/.context/history/claude-304-2026-12-22/claude-304-engineering.md). A known-answer construction showed that strict junction selection can distort the measured contrast with zero scoring error among retained copies. Treat this as a reason to challenge the filter on matched events. Do not extrapolate a correction to public findings, adopt the tolerant branch on this evidence alone, or treat repeated orientations and workspace replays as independent observations. A larger test would require new controls that vary position, direction and effect separately. Stop before further execution.
+
+## 22 December 2026 · no transferable correction for 304
+
+The [development study](https://github.com/Liatir/liatir-app/blob/HEAD/.context/history/claude-304-2026-12-22/claude-304-development.md) showed that identical losses can produce different distortions even when all retained positions are counted correctly. Do not apply a scalar correction derived from the first panel. Keep copy-level and pooled site estimates separate. Reject the two existing detectors for human outcome inference until changed flanks and misleading parent assignments are addressed with independent evidence or explicit abstention. The reported within-class rates constrain a composition-only explanation. Attributing the actual discrepancy still requires matched events and eligible site counts.
+
+## 22 December 2026 · scientific value and external costs
+
+The owner clarified that scientific value and a credible publication take priority over keeping external costs at zero. Keep the specific limits of completed runs as historical facts. For future proposals, compare the evidence gained, uncertainty removed, feasibility in Liatir, cost ceiling and stopping rule. Do not discard a scientifically stronger approach solely because it requires funding. No particular purchase, rental, publication or external contact has been approved.
+
+For 304, access to verifiable event identities and independently supported origins is more likely to change the decision than additional repetitions of the same artificial cases. A different project can be preferable if those inputs remain unavailable and the alternative offers a decisive test. Continue to accept shared cases for robustness and reserve claims of generalization for separately verified origins.
+
+Maintain the [living research report](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/claude-conjectures.md) alongside each substantive change. Record what was reported, measured, inferred, contradicted or left open and which evidence changed the recommendation. Earlier stage approvals and stop decisions remain part of the dated record.
+
+## 22 December 2026 · competition and evidence of origin for 304
+
+The [new public status and control evidence](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/report/304-sources.md) reduce the case for a general replication given the owner's preference for low competition. The grant notice establishes interest. The proposed scope, any award and any active investigation remain unknown. The earlier v1 check predates v2. Preserve both records. The public audit already considered duplication, and a published study links CIC copies to duplicated regions. Flagging this family alone offers little novelty.
+
+Keep the human comparison paused. Direct attribution requires both event lists and the counted sites. Shared cases are valuable when testing changes in measurement. A separate methods paper would need evidence that grouping repeated copies by origin materially changes inference across families. That question could be studied without the source lists, but the result could not explain the original difference directly.
+
+If a narrowly scoped Liatir study is justified, first check whether both insertion boundaries agree across the SKA3 reports and whether independent evidence distinguishes an original insertion from a later block duplication. Keep unresolved histories explicit. A copy found in a father and daughter can support inheritance of that insertion without showing that a particular edit arose in RNA. Do not count carriers as separate origin events or certify performance on examples used for development. Set #304 aside if neither matched evidence nor independently established origins are attainable. No spending, external contact or new biological analysis followed this review.
+
+## 22 December 2026 · close 304 and choose a direct test of 60
+
+The owner prioritized a biological result on raw data within three weeks. Treat existing work as context for the marginal contribution. Drop an idea if the proposed analysis cannot resolve its question. The [final public search](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/validation/304-sources/README.md#closure-on-22-december) did not recover either event list for 304. Stop there. No outreach or continuing search.
+
+The [60 study](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/report/60.md) uses the chromosome 6 comparison reported by Houtain et al. to test a specific alternative to DNA excision on individual fragments sampled at two times. This reuses public data and may overlap the original analysis. The direct measurement, controls and terminal date determine whether to expand. Start the calendar at selection on 22 December 2026. Return site counts or the concrete failure by 12 January 2027. Prior authorization for 304 does not cover bulk downloads or biological execution of 60. Keep all scientific processing in Liatir.
+
+## 22 December 2026 · short status, proportional records, no outreach
+
+The owner reviewed the work to date. Four days produced about 80,000 words of records and no biological result, and the living report had become unreadable for its owner. The owner approved these rules for the rest of the initiative:
+
+- The living report opens with a short plain-language status for the owner, with every technical term explained. Closed detail moves to a dated history file. The 22 December move is the [detailed record](https://github.com/Liatir/liatir-app/blob/HEAD/.context/history/claude-conjectures-2026-12-22/README.md).
+- Verify the data and results an experiment depends on. Do not repeat checks of records whose sources have not changed.
+- The owner will not contact researchers or data holders. Prefer questions that public data alone can decide. A study that needs someone else's private list is not selected.
+- Prefer candidates where heavy analysis of raw data is the deciding step. On a public catalog Liatir cannot be first, but it can go deeper than a quick audit. Competition alone no longer disqualifies a candidate.
+
+Rejected: keeping every stage's detail in the live report, which buried the current decision, and filtering candidates on visible competition alone, which removed every candidate it touched.
+
+## 22 December 2026 · step 1 of 60 approved
+
+The owner approved step 1 of the [60 plan](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/report/60.md): download the reference and the four descendant libraries (30.93 GB of free public data) and run the chromosome 6 check in Liatir on the owner's computer. No spending. The initial clone and the long-read run (step 2, 53.7 GB) wait for a passed step 1. The thresholds of the check were fixed in the [Plugin](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/plugin/src/markers.js) before any read was mapped.
+
+## 23 December 2026 · share completed alignments and isolate the second check
+
+The owner authorized the pilot in a separate worktree. The original session had already recovered all four input pairs and completed three full Liatir alignments when this session resumed. Its fourth run began at 12:31 UTC on 23 December. Use those files read-only. Retire the partial transfer and planned 500,000-pair screen. No sampled read result enters the evidence. Keep the four-library rule in 8f71f018. The [secondary test](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/paired-check/README.md) was fixed at d163c3e8 before scoring. The first window disagrees with a simple uninterrupted loss. Do not shift the boundary or use the secondary result to waive a failure.
+
+The [figure review](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/paired-check/README.md#what-the-published-boundary-means) shows why the published approximate interval and our stricter rule could disagree. A check that stops on the first informative window cannot establish that the broader regional observation is false. Keep those conclusions separate.
+
+## 23 December 2026 · stop 60 at the first test
+
+[Primary run](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/README.md#primary-outcome) 48029b0e-de3a-4423-8290-edcf5edaddb8 completed successfully. Neither chromosome end qualified under the rule in 8f71f018. The [four-library secondary result](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/paired-check/README.md#four-library-measurement) preserves the regional pattern. Both measurements share the underlying alignments. Keep the 1–3 Mb observation exploratory. Selecting that interval after inspection would use the same evidence to choose and confirm the test. The pilot did not test segment excision. Do not start steps 2–4, transfer data, or rent compute. The timing and price comparison remains in the [research report](https://github.com/Liatir/liatir-app/blob/HEAD/.context/state/roadmap/claude-conjectures.md).
+
+## 24 December 2026 · second, exploratory test of 60 on a rented server
+
+The owner chose to continue 60 after both sessions agreed on two points. The first test failed and stays failed. The conjecture itself has not been examined. The [two-form test](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/two-forms/README.md) looks for segments in the 1–3 Mb stretch of chromosome 6. The stretch was chosen after seeing step 1, so the result is exploratory by declaration and needs independent regions and lines before any publication claim. This supersedes the stop recorded on 23 December for steps 2–4 only. It does not change that result.
+
+The owner asked for accuracy and efficiency over cost and put $50 on RunPod as the ceiling. Approved: one 32-processor, 128 GB CPU server at $1.28 an hour and one network disk, deleted at the end. Existing Pods on the account belong to other work and are not touched. One session continues the study. The parallel branch research/claude-60 was merged here.
+
+Rejected: calling the 1–3 Mb stretch a pass of step 1, and scoring short reads by alignment to a reference that contains only one of the two forms.
+
+**Outcome, 24 December.** [Positive](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/two-forms/README.md#result): 13 of 13 candidate loci and 1 of 28 controls keep both forms. No rule was changed. It is recorded as exploratory support, not confirmation. A claim for publication needs the same rules on other lines and regions, named before any segment is counted.
+
+**Other lines, 24 December.** The owner approved repeating the test on other lines. The [rules](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/other-lines/README.md) take every copy-neutral loss of at least 0.3 Mb in the published table, so no region is picked by hand. Lines, not single sites, decide. D5C3 and the stretch already examined are reported apart. Markers are now read from the long reads and found in short reads by exact words. Rejected: aligning all 19 libraries again, which would take hours longer for the same markers.
+
+**Downloads from the EBI archive.** Always check the published MD5. Its server can write an XML error message into the data when its storage drops a connection, and the file size stays right. Four of 11 files arrived that way. [repair.sh](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/two-forms/server/repair.sh) replaces those bytes and checks the MD5 again.
+
+## 25 December 2026 · the research is public on main
+
+The research branch reached the public `main` on 25 December (commit 99952379, an unfinished merge pushed from the owner's computer). The owner decided that it can stay public. The rules of the [test in other lines](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/other-lines/README.md) were therefore public before any of its data was downloaded. That merge had also taken the app back from 1.2.1 to 1.2.0. The next commit restored it.
+
+## 25 December 2026 · a stopped test and the analysis after it are reported apart
+
+The test in other lines stopped under its own rule, with two measurable lines of the four required. The owner had asked for the work to be finished without further questions. A second analysis was therefore written, changing one limit, and committed before any descendant library of those lines was searched for segments. Rejected: relaxing the first test's rule and calling its result positive, and lowering the minimum length of a lost stretch as well, which would have changed which loci count. Always report the first test as unresolved beside the second result, and call the second exploratory.
+
+## 25 December 2026 · public report, with the idea credited to others
+
+The owner approved a public report of 60 and the push of all results. It is a [Showcase page](https://github.com/Liatir/liatir-app/blob/HEAD/docs/showcases/rotifer-dna-segments.md) that opens with the word exploratory and lists the failed and the unresolved test beside the positive one. It credits the idea to Anthropic and to Houtain's 2024 thesis, and claims only the added measurement. Before any novelty claim, search theses as well as papers, and read the latest version of the conjecture page itself. Both already named the thesis and the public egg DNA that our notes had missed. Rejected: calling the result a discovery, and writing only about the positive analysis.
+
+## 25 December 2026 · depth alone decides which places count, and the next test has one copy
+
+While preparing the next test we found that the earlier Plugins counted a shallow candidate when both forms were seen and dropped it when they were not. The published 25 of 25 and 13 of 13 became 23 of 23 and 11 of 11, [corrected](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/other-lines/README.md#correction-of-the-count) on the public page with the reason. The Plugins' own records stay as they were. From now on a place counts or not before anyone looks at what it shows.
+
+The owner approved a [confirming test](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/one-copy/README.md) on every single-copy deletion of at least 0.3 Mb in the published table, for at most $5. Two forms on a single copy cannot be two inherited versions, which two identical copies could not exclude as cleanly. The samples of a line are added together, because one copy gives half the reads. Rejected: the wild populations first, which need a new method, and splitting the reads of each sample, which would leave most places too shallow.
+
+## 25 December 2026 · second analysis of the one-copy test
+
+The one-copy test stopped under its own rule, with three lines of the four required. Read depth alone showed that only two would have been deep enough, so the design had been too hopeful. The data was on the server, unopened, and within the approved $5. A second analysis was written with three limits changed: two lines, all in agreement, and six candidates. It was pushed at 16:38 UTC, before the first descendant was searched for segments. The page said in advance that there would be no third set of rules on these data. Rejected: calling its positive result the outcome of the planned test, and lowering the depth a place needs, which would have changed which places count.
+
+This is the second planned test in a row that stopped for too few places. Before a next test is fixed, estimate from public tables and depth how many places will count, and set the minimum from that estimate.
+
+## 25 December 2026 · long molecules of a single-copy line
+
+The owner approved up to $5 and supplied Houtain's thesis. The [test](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/long-molecules/README.md) took both Nanopore libraries of P500_C18_E3 and every loss the published table lists for that line. Its rules were pushed at 19:04 UTC, before the server existed. Both planned answers were positive.
+
+- **One locus the rules counted is reported as false.** The verdict of the rules stays 9 of 9, and every public text leads with 8 of 8. Rejected: dropping it silently, and reporting only the number the rules gave. In a next test, molecules with and without a segment must reach equally far on both sides of it.
+- **The shares after a single egg and the absence of the lost copy are reported as unplanned.** They are the strongest argument so far against inheritance, but they were noticed after the result. A next test that uses them must fix the rule first, on other lines.
+- **Rejected: a search for removed pieces as DNA circles.** These libraries were treated to remove short fragments, and most segments are under 700 letters. Finding none would say nothing.
+- **Selected alignments were copied home while the server ran** (1.5 GB instead of 152 GB). Later checks then needed no server. Do the same next time.
+
+## 26 December 2026 · single wild animals next, on rented servers only
+
+The owner approved a [plan for two more tests](https://github.com/Liatir/liatir-app/blob/HEAD/.context/history/claude-60-next-tests.md) and up to $40 on RunPod for both.
+
+- **Single animals first.** Every sample so far is a culture, so a difference between animals and one inside an animal look the same. The archive registers the 13 wild rotifers of PRJEB63369 as whole adults, each with its own specimen number. The test checks that a sample is one animal. This is a better reason to use them than being from another place.
+- **Find the sites in one animal and decide in others of the same species.** Without a founding clone, this keeps finding and testing apart. A mistake of copying or assembly would not repeat in another animal.
+- **Tardigrades of the same project check the laboratory method.** They are not proof that tardigrades never remove DNA.
+- **Results on these data stay off `main` until the owner has seen them.** The archive calls them a pre-publication release. The rules are still published first.
+- **All computing goes to RunPod, even small jobs.** The owner wants results as soon as possible. This replaces the earlier habit of trying things locally first.
+
+Rejected: eggs against whole animals, a search for free cut pieces, and a repeat on *Macrotrachela quadricornifera*, because Anthropic already did each of them on the same public data. Also rejected: looking for the cutting enzyme, where most of Anthropic's predictions about mechanism failed.
+
+## 26 December 2026 · the shares after single eggs, and a question announced as unresolved
+
+The [test on lines grown from single eggs](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/single-eggs/README.md) turned the two unplanned findings of the long-molecule test into a plan. Its rules were pushed at 05:09 UTC, before any line was opened for segments. One answer is positive and one is unresolved.
+
+- **Depth and markers were read before the rules were final.** They showed that 19 lines could decide the question of the shares, so its minimum was raised from 10 lines to 15. They also showed that the question of the lost copy could not be decided, and the page said so before the run. Rejected: lowering that minimum to one line, and letting the 56 places read by earlier tests decide, because their counts were already known to us.
+- **The common factor of each sample is reported, not decided.** All places of a sample move together while ordinary differences stay still. The rules had named this in advance as something to report. The comparison with ordinary differences was added after the result, and every page says so.
+- **Eggs and embryos are named as one possibility and nothing more.** The archive does not say how many each sample held. A test needs samples of the same clone with a known number of eggs, and we know of no public ones.
+- **Two tests that share a server need separate record directories.** Both have a step called `decide`, and the second was at first skipped as already done. No record was used from the wrong test.
+
+## 26 December 2026 · the single wild animals are published, without their genomes
+
+The [test on single wild animals](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/single-animals/README.md) was positive under rules pushed at 04:10 UTC, before the animals were opened. The owner saw the result first and agreed the same day to publish it.
+
+- **Only the answer to our question is public**: the counts at each place, the logs and the figure, with credit to the Wellcome Sanger Institute and the accession numbers. The archive calls the data a pre-publication release, and whoever produced them normally publishes the first broad analysis. The assembled genomes, the letters of the segments and the lists of molecules stay private, with their hashes on record. Do not commit them later without asking the owner again.
+- **A last search** on 26 December found no paper that names PRJEB63369 in Europe PMC and no assembly of the project in the archive.
+- **The trial's numbers are public too**, with the two of its conditions that were not met as first planned: 40 molecules on each copy, and no third version of a place in any animal.
+- **The claim stays at "both forms inside one animal".** An adult can carry an egg or an embryo. Rejected: writing that the difference arises in the body, or that it is shown in several species without saying that two of the three groups are *Adineta* and the third rests on one animal.
+
+## 26 December 2026 · the test on nuclei stays unresolved
+
+The [test on contacts](https://github.com/Liatir/liatir-app/blob/HEAD/showcases/claude-conjectures/pilot/60/nuclei/README.md) asked whether the same few nuclei hold all segments. Its rules were pushed at 15:36 UTC, before any segment was looked up. Two segments met 15 times against 0.7 by chance. The rules also required that one group of nuclei predict at least 10 meetings, and the library predicts 9.5.
+
+- **The verdict is unresolved, and every public text says so before it gives the count.** Rejected: lowering the limit, using the 19 meetings foreseen by the trial, and counting before second homes are taken out, where the prediction would have passed. The rules also exclude a second analysis of this library.
+- **The unexpected excess of the control is reported.** A segment and an ordinary insertion met twice as often as expected. The cause is unknown.
+- **Next time, set the minimum on the prediction made after every rule has been applied.** The trial could not see how many segments have a second home, so its estimate was twice as high as the final one.
+- **Side numbers and the figure are stages of the Plugin**, as the owner asked, and no longer loose scripts.

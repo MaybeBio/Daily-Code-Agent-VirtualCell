@@ -1,0 +1,9 @@
+random_state: 0
+hyperparameters:
+  scvi_max_epochs: 200
+  scanvi_max_epochs: 20
+  n_hidden: 128
+  n_latent: 10
+  n_layers: 1
+  batch_size: 128
+  unlabeled_category: Unknown

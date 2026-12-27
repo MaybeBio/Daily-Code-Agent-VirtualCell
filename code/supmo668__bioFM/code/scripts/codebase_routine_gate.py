@@ -80,7 +80,9 @@ SOURCE_EXT = frozenset(
 # Paths that are NOT source, however many lines they move.
 EXCLUDE_PREFIXES = (
     ".claude/",  # context artifacts, settings, agent sandboxes
-    ".aiadlc/",  # instincts and this gate's own state
+    ".aiadlc/",  # this gate's own state and the v2r register
+    "airdlc/users/",  # dispatches
+    "airdlc/learning/",  # instincts and feedback
     ".understand-anything/",  # the generated knowledge graph
     "worktrees/",  # sibling checkouts; each gates itself
     ".worktrees/",
@@ -155,8 +157,8 @@ def self_test() -> int:
     # The classifier must reject the things the measurement showed dominate the diff.
     must_reject = [
         ".understand-anything/knowledge-graph.json",
-        ".claude/usr/matthew-mo/cto/dispatches/x.md",
-        ".aiadlc/instincts/some-lesson.md",
+        "airdlc/users/matthew-mo/cto/dispatches/x.py",
+        "airdlc/learning/instincts/some-lesson.py",
         "docs/hacp/index.md",
         "uv.lock",
         "docs/hacp/notion-map.json",

@@ -88,11 +88,27 @@ class SurrogatePrediction:
 class TransportSurrogate:
     """Untrained surrogate. `fit` is the only way to get a trained one."""
 
-    def __init__(self, *, model: str = MODEL_GBT, seed: int = 0) -> None:
+    def __init__(
+        self,
+        *,
+        model: str = MODEL_GBT,
+        seed: int = 0,
+        subsample: float | None = None,
+        max_features: float | str | None = None,
+    ) -> None:
         if model not in (MODEL_GBT, MODEL_LINEAR):
             raise SurrogateError(f"unknown model {model!r}; expected {MODEL_GBT} or {MODEL_LINEAR}")
+        if subsample is not None and not 0.0 < subsample <= 1.0:
+            raise SurrogateError(f"subsample must be in (0, 1], got {subsample}")
         self.model = model
         self.seed = seed
+        # A&D D-5 exception: the GBT members of the bagged ensemble (D-2) pass
+        # `subsample`/`max_features` so `random_state` is load-bearing and U1 is
+        # a real, non-zero within-ensemble spread. Both default to None, which
+        # preserves the predecessor's deterministic single-model behaviour
+        # (sklearn's own defaults subsample=1.0, max_features=None) exactly.
+        self.subsample = subsample
+        self.max_features = max_features
 
     def fit(
         self,
@@ -134,10 +150,17 @@ class TransportSurrogate:
         from sklearn.linear_model import LogisticRegression, Ridge
 
         if self.model == MODEL_GBT:
+            # Only pass the stochastic knobs when set, so the default path
+            # constructs exactly the predecessor's deterministic estimator.
+            gbt_kwargs: dict[str, object] = {"random_state": self.seed}
+            if self.subsample is not None:
+                gbt_kwargs["subsample"] = self.subsample
+            if self.max_features is not None:
+                gbt_kwargs["max_features"] = self.max_features
             return (
-                GradientBoostingRegressor(random_state=self.seed)
+                GradientBoostingRegressor(**gbt_kwargs)
                 if head is Head.PERMEABILITY
-                else GradientBoostingClassifier(random_state=self.seed)
+                else GradientBoostingClassifier(**gbt_kwargs)
             )
         return (
             Ridge(random_state=self.seed)

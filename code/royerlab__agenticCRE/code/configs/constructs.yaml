@@ -1,0 +1,171 @@
+fluorescent_proteins:
+  fasta_file: "data/fluorescent_proteins.fa"
+  entries:
+    EBFP:
+      full_name: "Enhanced Blue Fluorescent Protein"
+      excitation_nm: 383
+      emission_nm: 448
+    GFP:
+      full_name: "Green Fluorescent Protein (wild-type)"
+      excitation_nm: 395
+      emission_nm: 509
+    eGFP:
+      full_name: "Enhanced Green Fluorescent Protein"
+      excitation_nm: 488
+      emission_nm: 507
+    sfGFP:
+      full_name: "Superfolder GFP"
+      excitation_nm: 485
+      emission_nm: 510
+    mStayGold:
+      full_name: "mStayGold Fluorescent Protein"
+      excitation_nm: 496
+      emission_nm: 519
+    mNeonGreen:
+      full_name: "mNeonGreen Fluorescent Protein"
+      excitation_nm: 506
+      emission_nm: 517
+    mCherry:
+      full_name: "mCherry Red Fluorescent Protein"
+      excitation_nm: 587
+      emission_nm: 610
+    mKate2:
+      full_name: "mKate2 Far-Red Fluorescent Protein"
+      excitation_nm: 588
+      emission_nm: 633
+    mScarlet3:
+      full_name: "mScarlet3 Red Fluorescent Protein"
+      excitation_nm: 569
+      emission_nm: 593
+    tdTomato:
+      full_name: "tdTomato (tandem dimer)"
+      excitation_nm: 554
+      emission_nm: 581
+    iRFP670:
+      full_name: "iRFP670 Near-Infrared Fluorescent Protein"
+      excitation_nm: 643
+      emission_nm: 670
+
+utr_sequences:
+  fasta_file: "data/utr_sequences.fa"
+  entries:
+    SV40_polyA:
+      full_name: "SV40 Late Polyadenylation Signal (135bp)"
+
+minimal_promoters:
+  fasta_file: "data/minimal_promoters.fa"
+  entries:
+    beta_globin_min:
+      full_name: "mouse beta-globin minimal promoter"
+      source: "Biohub V2 reporter plasmids (Tol2+attB mNeonGreen); parsed 2026-07-03"
+
+insertion_sites:
+  MHB_default:
+    chromosome: "4"
+    position: 29480218
+    species: "zebrafish"
+    assembly: "GRCz11"
+    description: "Default MHB locus used in original Decima optimization"
+  pIGLET14a:
+    chromosome: "14"
+    position: 32826253
+    species: "zebrafish"
+    assembly: "GRCz11"
+    description: "Safe harbor attP site"
+    source: "doi:10.1126/sciadv.adn6603"
+  pIGLET24b:
+    chromosome: "24"
+    position: 26386749
+    species: "zebrafish"
+    assembly: "GRCz11"
+    description: "Safe harbor attP site"
+    source: "doi:10.1126/sciadv.adn6603"
+
+  # Mammalian safe-harbor loci (added 2026-04-23 for gReLU integration).
+  # Both coordinates reference the canonical safe-harbor target site; verify
+  # against the current hg38 / mm10 assembly via genomepy before use in
+  # production designs. Used to anchor Borzoi's 524kb context window around
+  # a 200bp designed element.
+  AAVS1_human:
+    chromosome: "19"
+    position: 55115775
+    species: "human"
+    assembly: "hg38"
+    description: "AAVS1 safe harbor (PPP1R12C intron 1) — canonical human knock-in site"
+    source: >-
+      GRCh38 position for the GRCh37 point 19:55,627,143 of DeKelver et al. 2010
+      Genome Res. The paper predates GRCh38 and gives a GRCh37 coordinate, so
+      this entry converts that point instead of citing it directly.
+
+      Coordinate convention: every number below is 1-based inclusive unless the
+      text labels it 0-based.
+
+      The conversion is reported in issue #453 and is quoted from there, not
+      re-derived for this entry. Issue #453 anchored the GRCh37 point by
+      sequence, taking a 401 bp window from around it and finding that window
+      once in GRCh38 chr19, and it reports that single exact hit as starting at
+      0-based 55,115,574. That start is 1-based 55,115,575, and the centre of a
+      401 bp window lies 200 bases further on, which gives the 1-based 55,115,775
+      recorded here. Read the two numbers in one convention or this looks off by
+      one: 55,115,574 + 200 = 55,115,774 adds a 1-based offset to a 0-based
+      start. Sequence anchoring was used because an inter-build offset varies
+      along a chromosome wherever an assembly gained or lost bases. No GRCh37
+      FASTA is reachable on the lab filesystem, so that liftover step is
+      attributed rather than reproduced.
+
+      The checks below were run against GRCh38 alone, on
+      /hpc/reference/sequencing_alignment/alignment_references/GRCH38.gencode.v47.primary_assembly_Cellranger_20250321.
+      The AAVS1-T2 sgRNA protospacer GGGGCCACTAGGGACAGGAT has exactly one chr19
+      match, on the minus strand, spanning 1-based 55,115,752 to 55,115,771. Its
+      start is 23 bp from the position recorded here. GENCODE v47 MANE Select
+      ENST00000263433.8 puts PPP1R12C exon 1 at 1-based 55,117,223 to 55,117,637
+      and exon 2 at 1-based 55,112,665 to 55,112,795 on the minus strand, so
+      intron 1 spans 1-based 55,112,796 to 55,117,222 and contains this position.
+      PPP1R12C is the only gene that overlaps it.
+
+      WAS 55627143 until 2026-10. The GRCh37 value shipped under an hg38 label.
+      On GRCh38 that point sits 511,368 bp away and no GENCODE v47 gene overlaps
+      it. build_borzoi_context centred its 524 kb window there, at 1-based
+      chr19:55,364,999 to 55,889,286, which holds 45 GENCODE v47 genes, 8 of them
+      ZNFs, and no PPP1R12C. The corrected window, 1-based chr19:54,853,631 to
+      55,377,918, holds 51 genes, no ZNFs, and PPP1R12C. Every human Borzoi
+      prediction taken at the default insertion site before this fix scored that
+      zinc-finger cluster and reported it as AAVS1. The gene counts and both
+      window intervals were recomputed from the GTF named above.
+  Rosa26_mouse:
+    chromosome: "6"
+    position: 113076028
+    species: "mouse"
+    assembly: "mm10"
+    description: "Gt(ROSA)26Sor — canonical mouse safe-harbor locus"
+    source: "Zambrowicz et al. 1997 PNAS (mm10 coordinate)"
+  Rosa26_mouse_GRCm39:
+    chromosome: "6"
+    position: 113052989
+    species: "mouse"
+    assembly: "GRCm39"
+    description: "Gt(ROSA)26Sor — the SAME locus as Rosa26_mouse, expressed in GRCm39 coordinates"
+    source: >-
+      Sequence-anchored to the Zambrowicz et al. 1997 PNAS mm10 point
+      (chr6:113,076,028). Derived by locating a unique 401 bp window centred on
+      that coordinate within GRCm39 chr6 (single hit), not by assuming a constant
+      inter-build offset — offsets vary along a chromosome wherever an assembly
+      gained or lost bases. Round-trips exactly: GRCm39 113,052,989 -> mm10
+      113,076,028. Across the full 524,288 bp Borzoi context the two builds now
+      agree at 524,287 / 524,288 bases; the single mismatch is a genuine
+      assembly-level base correction (mm10 G -> GRCm39 T), not a coordinate
+      error. Identity is exact at ±100 bp and ±5 kb.
+
+      WAS 113053325 until 2026-08, a GENCODE M31 transcript-TSS proxy that sat
+      336 bp away from the canonical point. The two entries therefore described
+      slightly different places while claiming to be one locus. Harmless inside a
+      524 kb Borzoi window; NOT harmless as a cut-site handed to the bench.
+
+defaults:
+  fluorescent_protein: "mNeonGreen"
+  insertion_site: "pIGLET14a"
+  minimal_promoter: "beta_globin_min"
+  # GenScript U1351696G0 minP-bearing maps: minP-to-ATG spacer (Kozak).
+  # This is not a measured TSS-to-ATG 5-prime UTR; see docs/construct-provenance.md.
+  transcript_leader: "GCAAAC"
+  include_utr: true

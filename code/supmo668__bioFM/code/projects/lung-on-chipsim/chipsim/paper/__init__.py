@@ -1,6 +1,6 @@
 """The lung-on-chipsim pre-print: claims manifest, paper checks and generators (HACA-158/159).
 
-Design: ``workstreams/lung-on-chipsim-preprint/A-and-D.md``. This package never authors a
+Design: ``airdlc/context/lung-on-chipsim-preprint/A-and-D.md``. This package never authors a
 biological value. Every number the manuscript states is a :class:`~chipsim.paper.claims.Claim`
 derived at build time from a tracked file by the project's own derivers; every check fails
 closed and names what it found.

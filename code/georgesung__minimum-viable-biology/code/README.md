@@ -11,6 +11,10 @@ Live site: **[bioai.georgesung.com](https://bioai.georgesung.com)** · Author: *
 
 ## Curriculum & Google Colab Labs
 
+### Start Here — Orientation & Glossary
+- **Bio 101 in 5 Minutes:** Visual cast of characters (cells, DNA → RNA → protein chains, backbone vs. side chain vs. residue, enzymes, receptors, ligands, antibodies)
+- **Bio ↔ ML Glossary:** Searchable Rosetta Stone translating 100+ core biology terms into plain English and ML mental models
+
 ### Part I — Molecular & Physical Foundations
 - **Ch 0:** Numbers, Physical Scales, and the Therapeutic Modality Map
 - **Ch 1:** Molecular Physics in Water ($k_B T$, Hydrophobic Effect, $pK_a$, $\Delta G$) — [`lab01_peptide_physics.ipynb`](https://github.com/georgesung/minimum-viable-biology/blob/HEAD/notebooks/lab01_peptide_physics.ipynb)

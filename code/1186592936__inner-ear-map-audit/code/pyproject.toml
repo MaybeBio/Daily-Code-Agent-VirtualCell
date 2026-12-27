@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inner-ear-map-audit"
+version = "0.1.0"
+description = "Mapping-aware representability audit and label-transfer benchmark for inner-ear single-cell foundation models"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Inner-ear foundation-model benchmark contributors"}]
+dependencies = ["pandas>=2.0"]
+
+[project.scripts]
+inner-ear-map-audit = "inner_ear_map_audit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -116,6 +116,9 @@ from ssllab.data.perturbseq import (
 from ssllab.experiment import experiment
 from ssllab.generative.operator_perturb import energy_distance
 from ssllab.latents import encode_rows
+from ssllab.eval.population import affine_null as make_affine_null
+from ssllab.eval.population import bures_affine, energy_u
+from ssllab.eval.population import energy_floor as _floor
 from ssllab.utils import get_device, set_seed
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(levelname)-7s  %(message)s", datefmt="%H:%M:%S")
@@ -203,64 +206,6 @@ class ResidualMLP(nn.Module):
         return z + self.net(z)
 
 
-def _sym_sqrt(mat: torch.Tensor, inverse: bool, eps: float) -> torch.Tensor:
-    """Symmetric (inverse) square root of a symmetric PSD matrix via eigendecomposition."""
-    mat = 0.5 * (mat + mat.transpose(-1, -2))
-    evals, evecs = torch.linalg.eigh(mat)
-    evals = evals.clamp(min=eps)
-    scaled = evals.rsqrt() if inverse else evals.sqrt()
-    return (evecs * scaled) @ evecs.transpose(-1, -2)
-
-
-def _shrink_cov(Z: torch.Tensor, gamma: float, eps: float) -> torch.Tensor:
-    """Covariance with Ledoit-Wolf-style shrinkage toward a scaled identity (well-posed in small samples)."""
-    d = Z.shape[1]
-    S = torch.cov(Z.T)
-    target = (torch.diagonal(S).mean()) * torch.eye(d, dtype=S.dtype)
-    return (1 - gamma) * S + gamma * target + eps * torch.eye(d, dtype=S.dtype)
-
-
-def bures_affine(Zc: torch.Tensor, Zp: torch.Tensor, gamma: float = 0.1, eps: float = 1e-4) -> tuple[torch.Tensor, torch.Tensor]:
-    """The 2nd-moment-optimal affine map control→perturbed: the Monge map between the two Gaussians.
-
-    A = Σc^{-1/2} (Σc^{1/2} Σp Σc^{1/2})^{1/2} Σc^{-1/2},  b = μp − A μc, with shrunk covariances so the
-    square roots are well-conditioned from a few dozen cells. This is the affine map that optimally aligns
-    the clouds' means and covariances, so it is a linear arm that cannot be accused of underfitting; any
-    residual left after it is genuinely non-affine structure.
-    """
-    Zc, Zp = Zc.double(), Zp.double()
-    mu_c, mu_p = Zc.mean(0), Zp.mean(0)
-    Sc = _shrink_cov(Zc, gamma, eps)
-    Sp = _shrink_cov(Zp, gamma, eps)
-    Sc_half = _sym_sqrt(Sc, inverse=False, eps=eps)
-    Sc_inv_half = _sym_sqrt(Sc, inverse=True, eps=eps)
-    mid = _sym_sqrt(Sc_half @ Sp @ Sc_half, inverse=False, eps=eps)
-    A = Sc_inv_half @ mid @ Sc_inv_half
-    b = mu_p - A @ mu_c
-    return A.float(), b.float()
-
-
-# --------------------------------------------------------------------------- #
-# Energy distance (unbiased scoring estimator)
-# --------------------------------------------------------------------------- #
-def energy_u(x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
-    """Unbiased (U-statistic) energy distance — the scoring estimator.
-
-    The project's ``energy_distance`` is the V-statistic (``cdist(x,x).mean()`` averages over all n² pairs,
-    including the n zero self-pairs). That underestimates the within-cloud spread, and the underestimate
-    grows as the sample shrinks — so a floor computed on half-size clouds comes out *larger* than E_id and
-    the reduction ratios explode. Excluding the diagonal (dividing by n(n−1) instead of n²) makes the
-    estimator unbiased for the population energy distance: it has expectation 0 for two samples from the
-    same distribution at any size, so E_floor and the arms are comparable even at different cloud sizes.
-    The V-statistic stays as the *fit* loss (a consistent minibatch objective across arms); scoring uses this.
-    """
-    n, m = x.shape[0], y.shape[0]
-    d_xy = torch.cdist(x, y).mean()
-    d_xx = torch.cdist(x, x).sum() / (n * (n - 1)) if n > 1 else x.new_tensor(0.0)
-    d_yy = torch.cdist(y, y).sum() / (m * (m - 1)) if m > 1 else y.new_tensor(0.0)
-    return 2.0 * d_xy - d_xx - d_yy
-
-
 @torch.no_grad()
 def _energy(x: torch.Tensor, y: torch.Tensor) -> float:
     return float(energy_u(x, y))
@@ -301,17 +246,6 @@ def fit_map(model: nn.Module, ctrl_tr: torch.Tensor, pert_tr: torch.Tensor,
 # --------------------------------------------------------------------------- #
 # Per-perturbation scoring
 # --------------------------------------------------------------------------- #
-def _floor(pert_eval: torch.Tensor, gen: torch.Generator, reps: int = 6) -> float:
-    """Finite-sample energy-distance floor: split the perturbed eval cloud in two, averaged over reps."""
-    n = len(pert_eval)
-    vals = []
-    for _ in range(reps):
-        perm = torch.randperm(n, generator=gen)
-        h = n // 2
-        vals.append(_energy(pert_eval[perm[:h]], pert_eval[perm[h:2 * h]]))
-    return float(np.mean(vals))
-
-
 def _three_way(cloud: torch.Tensor, gen: torch.Generator) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Split a cloud into (train, val, eval): fit half = 50% (train 40% / val 10%), eval half = 50%."""
     perm = torch.randperm(len(cloud), generator=gen)
@@ -363,22 +297,6 @@ def score_perturbation(ctrl_k: torch.Tensor, pert_k: torch.Tensor, args, gen: to
         "non_koopman_gap": None if no_signal else (e_lin - e_nl) / denom,
         "no_signal": bool(no_signal),
     }
-
-
-def make_affine_null(ctrl_k: torch.Tensor, pert_k: torch.Tensor, gen: torch.Generator) -> torch.Tensor:
-    """A synthetic perturbed cloud that is a *known* affine image of the control distribution.
-
-    Fit the Bures affine control→perturbation, then apply it to a fresh independent control sample of the
-    perturbation's size. The result satisfies ``z = A z_ctrl + b`` exactly, so the true nonlinear gap is 0
-    and its mean/covariance match the real perturbation (so the reduction denominator is comparable). Any
-    gap the probe reports on this cloud is the *overfitting artifact* of fitting maps from a few hundred
-    cells in the PCA subspace — the quantity we subtract to isolate genuine non-affine structure.
-    """
-    n = len(pert_k)
-    ref = _sample(ctrl_k, min(len(ctrl_k), 4 * n), gen)          # cells used to estimate A, b
-    A, b = bures_affine(ref, pert_k)
-    src = _sample(ctrl_k, n, gen)                                # independent source cells
-    return src @ A.transpose(-1, -2) + b
 
 
 def probe_perturbation(ctrl_k: torch.Tensor, pert_k: torch.Tensor, args, gen: torch.Generator,

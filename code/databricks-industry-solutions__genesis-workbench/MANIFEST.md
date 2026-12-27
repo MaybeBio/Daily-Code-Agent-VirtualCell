@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/databricks-industry-solutions/genesis-workbench
-- 快照日期: 2026-12-13
-- 快照 commit: [`567d8a30b376`](https://github.com/databricks-industry-solutions/genesis-workbench/commit/567d8a30b376c9dd3db5b559d6792bd9f69082f7)
+- 快照日期: 2026-12-27
+- 快照 commit: [`cfd242bba736`](https://github.com/databricks-industry-solutions/genesis-workbench/commit/cfd242bba736c29afaf07c26e0333480a1326132)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (773 个文件, 6.4 MB)
+## 保留 (775 个文件, 6.5 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 483 | 5.1 MB |
-| 文档 | 69 | 623.1 KB |
-| 构建/配置 | 202 | 592.6 KB |
-| README | 19 | 114.0 KB |
+| 源码 | 484 | 5.1 MB |
+| 文档 | 69 | 632.2 KB |
+| 构建/配置 | 203 | 593.9 KB |
+| README | 19 | 116.0 KB |
 
-按后缀: `.py` 292 (3.9 MB)、`.tsx` 83 (855.3 KB)、`.md` 85 (719.5 KB)、`package-lock.json` 1 (295.3 KB)、`.yml` 186 (286.9 KB)、`.sh` 86 (112.7 KB)、`.html` 2 (98.6 KB)、`.ts` 14 (90.6 KB)、`.ipynb` 2 (85.1 KB)、`无后缀` 3 (17.7 KB)、`.txt` 9 (4.4 KB)、`pyproject.toml` 3 (3.0 KB)、`.js` 3 (2.1 KB)、`.css` 1 (1.6 KB)、`.yaml` 1 (1.5 KB)、`package.json` 1 (1.4 KB)、`tsconfig.json` 1 (119 B)
+按后缀: `.py` 293 (3.9 MB)、`.tsx` 83 (859.1 KB)、`.md` 85 (730.6 KB)、`package-lock.json` 1 (295.3 KB)、`.yml` 187 (288.2 KB)、`.sh` 86 (112.7 KB)、`.html` 2 (98.6 KB)、`.ts` 14 (91.1 KB)、`.ipynb` 2 (85.1 KB)、`无后缀` 3 (17.7 KB)、`.txt` 9 (4.4 KB)、`pyproject.toml` 3 (3.0 KB)、`.js` 3 (2.1 KB)、`.css` 1 (1.6 KB)、`.yaml` 1 (1.5 KB)、`package.json` 1 (1.4 KB)、`tsconfig.json` 1 (119 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

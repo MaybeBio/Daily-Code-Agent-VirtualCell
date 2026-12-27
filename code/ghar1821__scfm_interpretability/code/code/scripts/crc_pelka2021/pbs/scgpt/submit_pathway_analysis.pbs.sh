@@ -1,0 +1,35 @@
+#!/bin/bash
+# Submit interpret_sae/pathway_analysis.pbs.sh (ORA on every feature) once
+# per Pelka CRC scgpt run listed in LAYER_DIRS, each as its own CPU job.
+#
+# A run is skipped if it already has pathway_analysis/ora_top200/annotations.csv
+# (written last, so it means the run finished), or if build_gene_sets hasn't written its
+# feature_gene_stats.parquet yet, so it can be run again once more runs finish.
+#
+# Run: bash submit_pathway_analysis.pbs.sh
+
+set -euo pipefail
+
+MODEL=scgpt
+PBS_INTERPRET_SAE_DIR="/g/data/gz33/beyond_gene_ontology/code/scripts/crc_pelka2021/pbs/interpret_sae"
+ROOT="/scratch/gz33/gp1713/beyond_gene_ontology/crc_pelka2021/${MODEL}"
+
+LAYER_DIRS=(
+    "${ROOT}/analysis_v2/layer_4"
+    "${ROOT}/analysis_v2/layer_11"
+)
+
+for LAYER_DIR in "${LAYER_DIRS[@]}"; do
+    if [[ -e "${LAYER_DIR}/pathway_analysis/ora_top200/annotations.csv" ]]; then
+        echo "${LAYER_DIR} -> skipped, already done"
+        continue
+    fi
+    if [[ ! -e "${LAYER_DIR}/feature_gene_stats.parquet" ]]; then
+        echo "${LAYER_DIR} -> skipped, no feature_gene_stats.parquet yet"
+        continue
+    fi
+    JOB=$(qsub -v "MODEL=${MODEL},LAYER_DIR=${LAYER_DIR}" "${PBS_INTERPRET_SAE_DIR}/pathway_analysis.pbs.sh")
+    echo "${LAYER_DIR} -> ${JOB}"
+done
+
+echo "Monitor with: qstat -u \${USER}"

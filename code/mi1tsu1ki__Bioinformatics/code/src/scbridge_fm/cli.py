@@ -4,14 +4,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
-from scbridge_fm.hardware import detect_hardware
 from scbridge_fm.paths import configure_local_caches
 from scbridge_fm.pipeline import ScBridgePipeline
 
 
 def main() -> None:
+    for _stream in (sys.stdout, sys.stderr):
+        _reconf = getattr(_stream, "reconfigure", None)
+        if callable(_reconf):
+            try:
+                _reconf(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
     configure_local_caches()
     parser = argparse.ArgumentParser(
         prog="scbridge",
@@ -39,7 +46,9 @@ def main() -> None:
     p_ko.add_argument("--cell-type", required=True, help="Target cell type")
     p_ko.add_argument("--genes", nargs="+", required=True, help="Gene symbol(s) to knock out")
     p_ko.add_argument("--dataset", default="hpancreas")
+    p_ko.add_argument("--tier", default=None, help="Model tier override (light / base / large)")
     p_ko.add_argument("--use-llm", action="store_true", help="Invoke local Ollama reasoning LLM")
+    p_ko.add_argument("--model", default=None, help="Optional Ollama model name when --use-llm is set (e.g. deepseek-r1:32b)")
 
     p_name = sub.add_parser("gptcelltype", help="Zero-shot cell-type naming from a gene list")
     p_name.add_argument("--genes", nargs="+", required=True, help="Top marker/DEG gene symbols")
@@ -48,39 +57,45 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    if args.cmd in {"info", "status"}:
-        pipe = ScBridgePipeline()
-        print(json.dumps(pipe.system_status(), ensure_ascii=False, indent=2))
-    elif args.cmd == "annotate":
-        pipe = ScBridgePipeline()
-        res = pipe.annotate_h5ad(args.input, dataset=args.dataset, tier=args.tier, output_h5ad=args.output)
-        summary = {k: v for k, v in res.items() if k != "points"}
-        print(json.dumps(summary, ensure_ascii=False, indent=2))
-    elif args.cmd == "attribute":
-        pipe = ScBridgePipeline()
-        res = pipe.attribute_cell_type(
-            args.input,
-            cell_type=args.cell_type,
-            dataset=args.dataset,
-            tier=args.tier,
-            top_k=args.top_k,
-        )
-        print(json.dumps(res, ensure_ascii=False, indent=2))
-    elif args.cmd == "perturb":
-        pipe = ScBridgePipeline()
-        res = pipe.perturb_genes(
-            args.input,
-            cell_type=args.cell_type,
-            knockout_genes=args.genes,
-            dataset=args.dataset,
-            use_llm=args.use_llm,
-        )
-        res_clean = {k: v for k, v in res.items() if k != "umap_vectors"}
-        print(json.dumps(res_clean, ensure_ascii=False, indent=2))
-    elif args.cmd == "gptcelltype":
-        pipe = ScBridgePipeline()
-        res = pipe.name_genes_gptcelltype(args.genes, tissue=args.tissue, model=args.model)
-        print(json.dumps(res, ensure_ascii=False, indent=2))
+    try:
+        if args.cmd in {"info", "status"}:
+            pipe = ScBridgePipeline()
+            print(json.dumps(pipe.system_status(), ensure_ascii=False, indent=2))
+        elif args.cmd == "annotate":
+            pipe = ScBridgePipeline()
+            res = pipe.annotate_h5ad(args.input, dataset=args.dataset, tier=args.tier, output_h5ad=args.output)
+            summary = {k: v for k, v in res.items() if k != "points"}
+            print(json.dumps(summary, ensure_ascii=False, indent=2))
+        elif args.cmd == "attribute":
+            pipe = ScBridgePipeline()
+            res = pipe.attribute_cell_type(
+                args.input,
+                cell_type=args.cell_type,
+                dataset=args.dataset,
+                tier=args.tier,
+                top_k=args.top_k,
+            )
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        elif args.cmd == "perturb":
+            pipe = ScBridgePipeline()
+            res = pipe.perturb_genes(
+                args.input,
+                cell_type=args.cell_type,
+                knockout_genes=args.genes,
+                dataset=args.dataset,
+                tier=args.tier,
+                use_llm=args.use_llm,
+                ollama_model=args.model,
+            )
+            res_clean = {k: v for k, v in res.items() if k != "umap_vectors"}
+            print(json.dumps(res_clean, ensure_ascii=False, indent=2))
+        elif args.cmd == "gptcelltype":
+            pipe = ScBridgePipeline()
+            res = pipe.name_genes_gptcelltype(args.genes, tissue=args.tissue, model=args.model)
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+    except (FileNotFoundError, ValueError, OSError) as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

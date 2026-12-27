@@ -1,0 +1,58 @@
+# Standalone uv project defining the UCE (Universal Cell Embeddings) environment.
+#
+# UCE is not a pip package: its code is a git checkout (snap-stanford/UCE) that
+# envs/uce/fetch_uce.sh clones at a pinned commit and that jobs put on PYTHONPATH.
+# This env only supplies UCE's dependencies, pinned to the versions in UCE's own
+# requirements.txt so the model runs as its authors ran it, plus the zarr stack
+# the shared embeddings.zarr writer (code/token_embedding/common.py) needs.
+#
+# Build it into <repo>/.venv-uce, on Gadi (CUDA) or a Mac (CPU):
+#   bash envs/uce/setup.sh
+
+[project]
+name = "uce-embed-env"
+version = "0.0.0"
+# zarr 3.x needs >=3.11; torch 2.1.1 (UCE's pin) has no wheel for 3.12+.
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    # UCE's requirements.txt @ 9c416007be15ad6753dc84af4468c1dc10421ab9.
+    "numpy==1.26.4",
+    "scipy==1.14.1",
+    "pandas==2.2.2",
+    "tqdm==4.66.5",
+    "torch==2.1.1",
+    "scanpy==1.10.2",
+    "accelerate==0.24.0",
+    # UCE pins requests 2.25.1 / urllib3 1.26.6, but only for its figshare
+    # downloads, which fetch_uce.sh does with curl instead.
+    "requests>=2.25.1",
+    # Ours: the embeddings.zarr contract.
+    "zarr>=3.1.0",                         # v3 API; >=3.1 clears the yanked/data-corruption 3.0.0-3.0.7 window
+]
+
+[tool.uv]
+package = false                            # deps-only environment; do not build/install this project itself
+
+# CUDA wheels on Linux (Gadi). cu121 is the newest CUDA build of torch 2.1.1; the
+# wheels bundle their own runtime, so they run under the cluster's newer driver.
+# On macOS the marker doesn't match and torch comes from PyPI (CPU build).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu121", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    # Kernel and runner for the UCE notebooks (code/notebooks/uce/).
+    "ipykernel>=6.29.0",
+    "nbconvert>=7.16.0",
+    "matplotlib>=3.9.0",
+    "seaborn>=0.13.0",
+    # Leiden clustering through scanpy (sc.tl.leiden) in the UCE notebooks.
+    "leidenalg>=0.10.0",
+    "igraph>=0.11.0",
+]

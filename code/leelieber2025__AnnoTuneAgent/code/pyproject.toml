@@ -35,7 +35,7 @@ dependencies = [
     "numpy>=1.23",
     "pandas>=1.4",
     "scipy>=1.7",
-    "scanpy[leiden]>=1.10",
+    "scanpy[leiden,scrublet]>=1.10",
     "scikit-misc>=0.1.4",
     "numba>=0.57",
     "scikit-learn>=1.1",
@@ -48,7 +48,8 @@ scvi = [
     "scvi-tools>=1.1.3",
 ]
 models = [
-    "transformers",
+    # The prompt snapshot test runs on the lower bound and on the latest release.
+    "transformers>=4.45.2,<6",
     "jinja2>=3.1",
 ]
 scfair = [

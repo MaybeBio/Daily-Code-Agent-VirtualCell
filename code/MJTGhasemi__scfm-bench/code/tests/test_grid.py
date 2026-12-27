@@ -150,3 +150,93 @@ def test_grid_stops_at_the_first_failed_run(
     with pytest.raises(RuntimeError, match="failed with exit code 1; the grid stops here"):
         grid.run_grid(few_shot_first, experiment.results_dir)
     assert not experiment.results_dir.exists() or not list(experiment.results_dir.iterdir())
+
+
+def test_the_stage_9_config_plans_block_a(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(REPO_ROOT)
+    experiment = grid.load_experiment(Path("configs/experiment_stage9_baselines.yaml"))
+    runs = grid.plan_runs(experiment)
+    # 5 models x 5 splits x (full data + 5 few-shot k) x 5 seeds; B0 adds 5 for 755.
+    assert len(runs) == 750
+    assert len({runner.make_run_id(r.config, r.seed) for r in runs}) == 750
+    splits = {r.config.dataset.name for r in runs}
+    assert splits == {"d1-donor-f1", "d1-donor-f2", "d1-donor-f3", "d1-donor-f4", "d4-pbmc"}
+    assert {r.config.split for r in runs} == {"ood"}
+    assert {r.config.model.name for r in runs} == {"lr", "pca-knn", "mlp", "lightgbm", "scvi-lr"}
+    # The models are the v1.0 ones, unchanged: the same resolved model config as in v1.0.
+    v1 = grid.plan_runs(grid.load_experiment(Path("configs/experiment.yaml")))
+    assert {r.config.model.name: r.config.model for r in runs} == {
+        r.config.model.name: r.config.model for r in v1
+    }
+    majority = sorted(Path("configs/runs").glob("majority_d1-donor-f*.yaml"))
+    assert len(majority) == 4
+    assert Path("configs/runs/majority_d4-pbmc.yaml").is_file()
+    for chain in grid.chains(runs):
+        assert [r.config.k for r in chain] == [None, 5, 10, 25, 50, 100]
+
+
+def test_resuming_refuses_a_complete_run_whose_predictions_changed(
+    tmp_path: Path, frozen: tuple[RunConfig, SplitsConfig, Path]
+) -> None:
+    experiment = grid.load_experiment(_experiment(tmp_path, frozen))
+    runs = [r for r in grid.plan_runs(experiment, models=["pca-knn"]) if r.seed == 0][:2]
+    assert grid.run_grid(runs, experiment.results_dir) == (2, 0)
+    run_dir = experiment.results_dir / runner.make_run_id(runs[0].config, 0)
+    assert runner.check_resumable(run_dir)
+    assert not runner.check_resumable(experiment.results_dir / "never-made")
+
+    path = run_dir / runner.PREDICTIONS_FILE
+    path.write_bytes(path.read_bytes() + b"\0")
+
+    with pytest.raises(ValueError, match="does not match the hash"):
+        runner.check_resumable(run_dir)
+    with pytest.raises(RuntimeError, match=r"the grid stops here: .* does not match the hash"):
+        grid.run_grid(runs, experiment.results_dir)
+    with pytest.raises(ValueError, match="Nothing was deleted or rerun"):
+        runner.run(runs[0].config, 0, experiment.results_dir)
+    # Nothing was deleted, and the other run is still skipped on its own.
+    assert path.is_file()
+    assert grid.run_grid(runs[1:], experiment.results_dir) == (0, 1)
+
+
+def test_the_stage_9d_configs_plan_blocks_b_to_e(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(REPO_ROOT)
+
+    def plan(name: str) -> list[grid.PlannedRun]:
+        return grid.plan_runs(grid.load_experiment(Path(f"configs/experiment_stage9_{name}.yaml")))
+
+    new = {"d1-donor-f1", "d1-donor-f2", "d1-donor-f3", "d1-donor-f4", "d4-pbmc"}
+    blocks = {
+        "B": plan("existing_knn") + plan("existing_probe"),
+        "C": plan("newmodels_knn") + plan("newmodels_probe"),
+        "D": plan("newmodels_v1_knn") + plan("newmodels_v1_probe"),
+        "E": plan("scgpt_finetune"),
+    }
+    assert {b: len(r) for b, r in blocks.items()} == {"B": 600, "C": 600, "D": 420, "E": 25}
+    ids = [runner.make_run_id(r.config, r.seed) for runs in blocks.values() for r in runs]
+    assert len(set(ids)) == 1645
+    assert {r.config.dataset.name for r in blocks["B"]} == new
+    assert {r.config.dataset.name for r in blocks["E"]} == new
+    assert {r.config.dataset.name for r in blocks["D"]} == {"d1-pancreas", "d2-immune", "d3-ms"}
+    assert {r.config.model.name for r in blocks["B"]} == {
+        "scgpt-knn", "scgpt-probe", "geneformer-knn", "geneformer-probe"
+    }  # fmt: skip
+    # Block E: full data only, scgpt-ft as in v1.0.
+    assert {(r.config.model.name, r.config.k, r.config.split) for r in blocks["E"]} == {
+        ("scgpt-ft", None, "ood")
+    }
+    # The models of blocks B and E are the v1.0 ones, unchanged; block D's are block C's.
+    v1 = [
+        r
+        for name in ("scgpt_knn", "scgpt_probe", "geneformer_knn", "geneformer_probe")
+        for r in grid.plan_runs(grid.load_experiment(Path(f"configs/experiment_{name}.yaml")))
+    ]
+    v1 += grid.plan_runs(grid.load_experiment(Path("configs/experiment_scgpt_finetune.yaml")))
+    old = {r.config.model.name: r.config.model for r in v1}
+    for r in blocks["B"] + blocks["E"]:
+        assert r.config.model == old[r.config.model.name]
+    assert {r.config.model.name: r.config.model for r in blocks["D"]} == {
+        r.config.model.name: r.config.model for r in blocks["C"]
+    }
+    # Block D repeats the v1.0 grid shape: per model 3 datasets x (OOD, IID, 5 few-shot) x 5.
+    assert sum(r.config.split == "iid" for r in blocks["D"]) == 4 * 3 * 5

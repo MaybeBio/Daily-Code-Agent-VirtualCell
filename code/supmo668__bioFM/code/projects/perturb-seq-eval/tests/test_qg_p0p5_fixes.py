@@ -2,7 +2,7 @@
 
 One class per finding ID (C4, C5, C6, C9, C10/C18, C12, C14, C15, C16, C22,
 C23/C24, C27, OWN-1). Each was written before its fix and run RED against the
-pre-fix tree (``workstreams/perturb-seq-eval/qgr/evidence/qg-p0p5-red.txt``).
+pre-fix tree (``airdlc/context/perturb-seq-eval/qgr/evidence/qg-p0p5-red.txt``).
 None of them changes what the pre-registered experiment measures.
 """
 

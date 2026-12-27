@@ -1,4 +1,4 @@
-.PHONY: donor-sensitivity release-docs repro-check analysis followups-prepare followups-score timing-forecast timing-collect fm-default pilot pilot-tokens setup test lint format typecheck check smoke data splits splits-proposal majority baselines fm score sanity report setup-scgpt test-scgpt setup-geneformer test-geneformer fm-geneformer
+.PHONY: stage9-posthoc stage9-embedding-cost stage9-report stage9-analysis stage9-majority stage9-baselines stage9-launch stage9-timing stage9-forecast donor-sensitivity release-docs repro-check analysis followups-prepare followups-score timing-forecast timing-collect fm-default pilot pilot-tokens setup test lint format typecheck check smoke data splits splits-proposal majority baselines fm score sanity report setup-scgpt test-scgpt setup-geneformer test-geneformer fm-geneformer setup-uce setup-transcriptformer embed-inputs test-uce test-transcriptformer embed-uce embed-transcriptformer stage9-gate stage9d-launch stage9d-status
 
 # The scvi extra (scvi-tools, PyTorch) is needed by baseline B5 only. CI installs without
 # it (`make setup EXTRAS=`) and skips the B5 tests.
@@ -36,8 +36,10 @@ smoke:
 	uv run python -m scfm_bench.runner --config configs/smoke.yaml --seed 0 --results-dir results/smoke
 
 # Pipeline targets from docs/PLAN.md. The stubs fail until their stage is built.
-# Download, preprocess and check the three datasets; writes data/manifest.json and
+# Download, preprocess and check the datasets; writes data/manifest.json and
 # docs/data_card_*.md. Skips work that is already done; `make data FORCE=1` rebuilds.
+# D4 (Stage 9) is built from manually downloaded files in data/raw/d4-pbmc/ and is never
+# fetched; without them the build stops after D1 to D3 and lists what is missing.
 data:
 	uv run python -m scfm_bench.data.build --config configs/data.yaml $(if $(FORCE),--force)
 	uv run pytest -m realdata tests/test_real_data.py
@@ -45,7 +47,8 @@ data:
 # Freeze the iid, ood and few-shot split files under data/splits/ and write docs/splits.md,
 # then run the leakage checks on the frozen files. Frozen files are never overwritten: a
 # build that would change them fails. `make splits-proposal OUT=<file>` writes only the
-# report, for review before anything is frozen.
+# report, for review before anything is frozen. The Stage 9 splits (`shift_splits` in the
+# config: D1-donor folds and D4, several test groups each) are built and checked as well.
 splits:
 	uv run python -m scfm_bench.splits.build --config configs/splits.yaml --freeze
 	uv run pytest -m realdata tests/test_real_splits.py
@@ -189,3 +192,112 @@ release-docs:
 # STORED. Writes OUT (docs/repro_check.json in the working repository).
 repro-check:
 	python3 scripts/repro_check.py run --stored $(STORED) --out $(OUT)
+
+# Stage 9, block A (docs/PLAN_STAGE9.md section 6): B0 to B5 on the four D1-donor folds and
+# on D4, 755 runs, CPU. Resumable: a complete run whose saved predictions match the hash in
+# its record is skipped; one that fails that check stops the grid and nothing is deleted.
+# Needs a clean git tree. `make stage9-launch` starts `stage9-baselines` detached from the
+# terminal, under caffeinate, with its log in results/logs/ (scripts/launch_stage9_baselines.sh);
+# running it again after an interruption resumes. JOBS as for `baselines`.
+STAGE9_SPLITS = d1-donor-f1 d1-donor-f2 d1-donor-f3 d1-donor-f4 d4-pbmc
+
+stage9-majority:
+	for d in $(STAGE9_SPLITS); do \
+		uv run python -m scfm_bench.runner --config configs/runs/majority_$$d.yaml --seed 0 || exit 1; \
+	done
+
+stage9-baselines: stage9-majority
+	uv run python -m scfm_bench.grid --config configs/experiment_stage9_baselines.yaml $(if $(JOBS),--jobs $(JOBS))
+
+stage9-launch:
+	sh scripts/launch_stage9_baselines.sh $(JOBS)
+
+# Before the launch: one full-data run and one k=100 run of every baseline on one D1-donor
+# fold and on D4, alone, into results/timing_stage9/ (never results/runs/), then the
+# forecast of the 755 runs from those measured times (scripts/stage9_baseline_timing.py).
+stage9-timing:
+	uv run python scripts/stage9_baseline_timing.py run
+
+stage9-forecast:
+	uv run python scripts/stage9_baseline_timing.py forecast
+
+# Stage 9, sub-stage 9c: UCE and TranscriptFormer, each in its own environment on local disk.
+# Their pins exclude this repository's numpy and anndata, so cells reach them as label-free
+# .npz files (`embed-inputs`) and head runs read the embedding cache from the main environment.
+UCE_COMMIT = 9c416007be15ad6753dc84af4468c1dc10421ab9
+UCE_SRC = /workspace/vendor/uce-src-$(UCE_COMMIT)
+UCE_LOCAL_ENV ?= /root/venvs/uce
+TF_LOCAL_ENV ?= /root/venvs/transcriptformer
+EMBED_INPUTS ?= /root/embed_inputs
+EMBED_DATASETS = d1-pancreas d2-immune d3-ms d4-pbmc
+
+setup-uce:
+	test -d $(UCE_SRC) || (git clone https://github.com/snap-stanford/UCE $(UCE_SRC) && git -C $(UCE_SRC) checkout $(UCE_COMMIT))
+	cd envs/uce && UV_PROJECT_ENVIRONMENT=$(UCE_LOCAL_ENV) uv sync --locked
+
+setup-transcriptformer:
+	cd envs/transcriptformer && UV_PROJECT_ENVIRONMENT=$(TF_LOCAL_ENV) uv sync --locked
+
+# <dataset>.npz holds every cell; <dataset>.trainval.npz only training and validation cells
+# (of the IID split where there is one, else the OOD split), for the tests and the smoke.
+embed-inputs:
+	for d in $(EMBED_DATASETS); do \
+		uv run python -m scfm_bench.models.frozen.export --dataset configs/runs/$$d.dataset.yaml --out $(EMBED_INPUTS)/$$d.npz || exit 1; \
+		if [ $$d = d4-pbmc ]; then s=ood; else s=iid; fi; \
+		uv run python -m scfm_bench.models.frozen.export --dataset configs/runs/$$d.dataset.yaml --split $$s --sides train val --out $(EMBED_INPUTS)/$$d.trainval.npz || exit 1; \
+	done
+
+# The fidelity checks: the adapters against the authors' own code, on real cells.
+test-uce:
+	SCFM_EMBED_INPUTS=$(EMBED_INPUTS) $(UCE_LOCAL_ENV)/bin/python -m pytest -s -m uce tests/test_uce_env.py
+
+test-transcriptformer:
+	SCFM_EMBED_INPUTS=$(EMBED_INPUTS) $(TF_LOCAL_ENV)/bin/python -m pytest -s -m transcriptformer tests/test_transcriptformer_env.py
+
+# Fill the embedding cache, one dataset after another; cells already cached are skipped.
+embed-uce:
+	for d in $(EMBED_DATASETS); do $(UCE_LOCAL_ENV)/bin/python -m scfm_bench.models.uce.embed --input $(EMBED_INPUTS)/$$d.npz || exit 1; done
+
+embed-transcriptformer:
+	for d in $(EMBED_DATASETS); do $(TF_LOCAL_ENV)/bin/python -m scfm_bench.models.transcriptformer.embed --input $(EMBED_INPUTS)/$$d.npz || exit 1; done
+
+# The gate: the forecast recomputed from the smoke files (results/smoke_stage9/) and the v1.0
+# run records. Exits with status 1 if a limit of docs/PLAN_STAGE9.md section 9 is exceeded.
+stage9-gate:
+	uv run python scripts/stage9_gate_forecast.py
+
+# Sub-stage 9d: every embedding cache filled alone and sealed, then the head runs of blocks
+# B, C and D, then block E (scripts/stage9d_pipeline.sh; configs/stage9d.yaml). Detached under
+# tmux, resumable, log in results/logs/stage9d.log. `stage9d-status` is the progress check.
+stage9d-launch:
+	sh scripts/launch_stage9d.sh
+
+stage9d-status:
+	@UV_PROJECT_ENVIRONMENT=$${UV_PROJECT_ENVIRONMENT:-/root/venvs/main} UV_CACHE_DIR=$${UV_CACHE_DIR:-/root/.cache/uv} uv run --no-sync python scripts/stage9d.py status
+
+# Sub-stage 9e: the Stage 9 analysis from saved predictions (eval/stage9.py; rules in
+# docs/PLAN_STAGE9.md sections 4, 7 and 8; settings in configs/stage9_analysis.yaml). Needs
+# `make score` first (seed means are checked against results/summary.parquet) and a clean
+# git tree: it refuses to run from uncommitted code. Writes results/analysis_stage9/,
+# including the verdicts on E1 to E3 in meta.json.
+stage9-analysis:
+	uv run python -m scfm_bench.eval.stage9 --config configs/stage9_analysis.yaml --jobs $(ANALYSIS_JOBS)
+
+# docs/REPORT_STAGE9.md from results/analysis_stage9/ and the summary (report/stage9.py); it
+# runs no analysis. `make stage9-report CHECK=1` writes nothing and fails if it is out of
+# date. The README's Stage 9 section is written by `make release-docs`.
+stage9-report:
+	uv run python -m scfm_bench.report.stage9 $(if $(CHECK),--check)
+
+
+# Post-hoc exploratory additions to Stage 9 (docs/DECISIONS.md, 2026-12-22; not in the plan).
+# `stage9-posthoc`: each probe minus B1 per test technology, from the saved predictions of
+# runs already in the summary (eval/stage9_posthoc.py); needs a clean git tree.
+# `stage9-embedding-cost`: the cost table of the UCE and TranscriptFormer embeddings from
+# results/cache and results/logs/stage9d.log, which are copies of the pod's records and not
+# in git. Both write small tables into results/analysis_stage9/ for `make stage9-report`.
+stage9-posthoc:
+	uv run python -m scfm_bench.eval.stage9_posthoc --config configs/stage9_posthoc.yaml --jobs $(ANALYSIS_JOBS)
+
+stage9-embedding-cost:
+	uv run python -m scfm_bench.analysis.embedding_cost

@@ -1,0 +1,362 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#0E161D}
+  #stage{width:1920px;height:1080px;position:relative;overflow:hidden;background:#0E161D}
+  svg{position:absolute;inset:0}
+  text{font-family:"Noto Sans CJK SC","PingFang SC",sans-serif}
+  .mono{font-family:"SF Mono",Menlo,monospace}
+</style>
+<script src="data.js"></script>
+</head><body>
+<div id="stage"><svg id="svg" width="1920" height="1080" viewBox="0 0 1920 1080"></svg></div>
+<script>
+/* ---------- 全系列配色：一个颜色只有一个意思 ---------- */
+const C = {
+  bg:'#0E161D', card:'#16212a', edge:'#2c3a45',
+  steel:'#8FB3C8',          // 正常、基线、柱子
+  gold:'#F0B429',           // 临时焦点
+  push:'#4fa3ef',           // 推动（激活）
+  press:'#e4572e',          // 压住（抑制）
+  hand:'#a78bfa',           // 人为干预（扰动）
+  off:'#4a5863',            // 被关掉
+  t1:'#F2F5F7', t2:'#cfd8de', t3:'#8a96a0', eb:'#7f8b95'
+};
+let STR = {}, SUBS = [], SEC = [];   // 由 render.py 注入：文字、字幕、各节起止
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const CJK=s=>/[\u4e00-\u9fff]/.test(s);
+// 西文长句按单词折成多行（中文不走这里，保持原样）
+function wrapLatin(s,n){const L=[];let l='';for(const w of s.split(' ')){if(l&&(l+' '+w).length>n){L.push(l);l=w;}else l=l?l+' '+w:w;}if(l)L.push(l);return L;}
+const ease=x=>1-Math.pow(1-clamp(x),3);
+const io=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const ramp=(t,a,b)=>clamp((t-a)/(b-a));
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function T(x,y,s,{size=32,fill=C.t1,w=500,anchor='start',op=1,mono=false,ls=0}={}){
+  return `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="${w}" text-anchor="${anchor}" opacity="${op}" ${mono?'class="mono"':''} letter-spacing="${ls}">${esc(s)}</text>`;
+}
+function R(x,y,w,h,{fill=C.card,stroke=C.edge,sw=2,r=14,op=1,dash=''}={}){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" opacity="${op}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+}
+function sim(name,tt){const s=SIM[name];const i=clamp(tt/s.dt,0,s.x.length-1);const a=Math.floor(i),b=Math.min(a+1,s.x.length-1),f=i-a;return s.x[a].map((v,k)=>v+(s.x[b][k]-v)*f);}
+
+/* ---------- 常驻元素 ---------- */
+function chrome(t,title,titleOp=1){
+  let s=T(96,84,STR.eyebrow,{size:24,fill:C.eb,mono:true,ls:3});
+  s+=T(1824,84,STR.schematic,{size:24,fill:C.eb,anchor:'end'});
+  if(title) s+=T(96,168,title,{size:58,w:900,op:titleOp});
+  const total=SEC[SEC.length-1][1];
+  s+=`<rect x="0" y="1074" width="${1920*clamp(t/total)}" height="6" fill="${C.steel}"/>`;
+  return s;
+}
+function subtitle(t){
+  const cur=SUBS.find(x=>t>=x[0]&&t<x[1]); if(!cur) return '';
+  const txt=cur[2];
+  if(!/[\u4e00-\u9fff]/.test(txt)){ // 西文：按单词折行，每行 ≤ 64 字符；超过两行则按字数比例分页显示
+    const nL=Math.ceil(txt.length/64), lines=wrapLatin(txt,Math.min(64,Math.ceil(txt.length/nL)+6)); // 行长均衡，避免单词落单
+    const pages=[]; for(let i=0;i<lines.length;i+=2) pages.push(lines.slice(i,i+2));
+    const tot=txt.length, el=(t-cur[0])/(cur[1]-cur[0])*tot; let acc=0,pg=pages[pages.length-1];
+    for(const P of pages){acc+=P.join(' ').length+1; if(el<acc){pg=P;break;}}
+    if(pg.length===1) return T(960,1000,pg[0],{size:40,anchor:'middle'});
+    return T(960,972,pg[0],{size:40,anchor:'middle'})+T(960,1030,pg[1],{size:40,anchor:'middle'});
+  }
+  if(txt.length<=30) return T(960,1000,txt,{size:42,anchor:'middle'});
+  const mid=txt.length/2; let cut=-1,best=1e9;
+  for(let i=0;i<txt.length;i++) if('，、：；'.includes(txt[i])&&Math.abs(i-mid)<best){best=Math.abs(i-mid);cut=i+1;}
+  if(cut<0) cut=Math.ceil(mid);
+  return T(960,972,txt.slice(0,cut),{size:42,anchor:'middle'})+T(960,1030,txt.slice(cut),{size:42,anchor:'middle'});
+}
+
+/* ---------- 组件：输入—输出机器 ---------- */
+function machine(cx,cy,{p=1,rules=0,inState=null,inPert=null,out=null,labels=true}={}){
+  let s='';
+  const w=360,h=230;
+  s+=R(cx-w/2,cy-h/2,w,h,{fill:'#1b2833',stroke:C.steel,sw:3,r:22,op:ease(p)});
+  s+=T(cx,cy-h/2+52,STR.machine,{size:40,w:900,anchor:'middle',op:ease(p)});
+  if(rules>0){ // 机器内部亮出三条规则
+    const o=ease(rules), y=cy+30;
+    s+=`<g opacity="${o}">`+miniNet(cx,y,0.62)+`</g>`;
+    s+=T(cx,cy+h/2-14,STR.rules_inside,{size:24,fill:C.gold,anchor:'middle',op:o});
+  }
+  if(labels){
+    const lp=ease(p*1.4-0.2);
+    // 左侧两入口
+    s+=arrow(cx-w/2-230,cy-60,cx-w/2-10,cy-60,C.steel,lp);
+    s+=arrow(cx-w/2-230,cy+60,cx-w/2-10,cy+60,C.hand,lp);
+    s+=T(cx-w/2-240,cy-72,STR.in_state,{size:30,anchor:'end',op:lp});
+    s+=T(cx-w/2-240,cy+70,STR.in_pert,{size:30,anchor:'end',fill:C.hand,op:lp});
+    s+=arrow(cx+w/2+10,cy,cx+w/2+230,cy,C.steel,lp);
+    s+=T(cx+w/2+240,cy+10,STR.out_state,{size:30,op:lp});
+  }
+  if(inState) s+=bars3(cx-w/2-330,cy-110,inState,{scale:40,gap:44,bw:30,op:1,labels:false});
+  if(out) s+=bars3(cx+w/2+300,cy-30,out,{scale:40,gap:44,bw:30,op:1,labels:false});
+  return s;
+}
+function arrow(x1,y1,x2,y2,col,op=1,sw=4){
+  const a=Math.atan2(y2-y1,x2-x1),L=16;
+  const p1=[x2-L*Math.cos(a-0.45),y2-L*Math.sin(a-0.45)],p2=[x2-L*Math.cos(a+0.45),y2-L*Math.sin(a+0.45)];
+  return `<g opacity="${op}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/><path d="M${p1} L${x2},${y2} L${p2}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+}
+function tbar(x1,y1,x2,y2,col,op=1,sw=4){ // 丁字头 ⊣
+  const a=Math.atan2(y2-y1,x2-x1),L=16,nx=-Math.sin(a),ny=Math.cos(a);
+  return `<g opacity="${op}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/><line x1="${x2+nx*L}" y1="${y2+ny*L}" x2="${x2-nx*L}" y2="${y2-ny*L}" stroke="${col}" stroke-width="${sw+1}" stroke-linecap="round"/></g>`;
+}
+
+/* ---------- 组件：玩具细胞网络 ---------- */
+const NODE={A:[0,0],B:[1,0],C:[2,0]};
+function net(ox,oy,sp,{op=1,showA=1,showB=1,showC=1,arAB=1,arBC=1,arCA=1,off={},r=46,font=40,pressOp=1}={}){
+  let s='';
+  const P=k=>[ox+NODE[k][0]*sp,oy];
+  const [ax,ay]=P('A'),[bx,by]=P('B'),[cx,cy]=P('C');
+  if(arAB>0) s+=arrow(ax+r+8,ay,ax+(bx-ax-2*r-16)*ease(arAB)+r+8,by,C.push,op*Math.min(1,arAB*3));
+  if(arBC>0) s+=arrow(bx+r+8,by,bx+(cx-bx-2*r-16)*ease(arBC)+r+8,cy,C.push,op*Math.min(1,arBC*3));
+  if(arCA>0){ // 从 C 上方绕回 A
+    const k=ease(arCA), top=ay-150;
+    const d=`M${cx},${cy-r-8} C${cx},${top} ${ax},${top} ${ax},${ay-r-24}`;
+    s+=`<path d="${d}" fill="none" stroke="${C.press}" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-k}" opacity="${op*pressOp}"/>`;
+    if(k>0.95) s+=`<line x1="${ax-18}" y1="${ay-r-24}" x2="${ax+18}" y2="${ay-r-24}" stroke="${C.press}" stroke-width="5" stroke-linecap="round" opacity="${op*pressOp}"/>`;
+  }
+  for(const [k,sh] of [['A',showA],['B',showB],['C',showC]]){
+    if(sh<=0) continue;
+    const [x,y]=P(k), isOff=off[k]||0;
+    const col=isOff>0.5?C.off:C.t1;
+    s+=`<circle cx="${x}" cy="${y}" r="${r*ease(sh)}" fill="#1b2833" stroke="${isOff>0.5?C.off:C.steel}" stroke-width="3" opacity="${op}"/>`;
+    s+=T(x,y+font*0.36,k,{size:font,w:900,anchor:'middle',fill:col,op:op*ease(sh)});
+  }
+  return s;
+}
+function miniNet(cx,cy,sc){
+  return `<g transform="translate(${cx-120*sc*2},${cy}) scale(${sc})">`+net(0,40,240,{r:40,font:34})+`</g>`;
+}
+/* 柱子：值 → 高度；幽灵虚线 = 之前 */
+function bars3(x0,yBase,vals,{scale=120,gap=240,bw=90,op=1,ghost=null,labels=true,offK={},hl=null}={}){
+  let s='';
+  vals.forEach((v,i)=>{
+    const x=x0+i*gap-bw/2, h=Math.max(0,v)*scale, k='ABC'[i];
+    if(ghost) s+=`<rect x="${x}" y="${yBase-ghost[i]*scale}" width="${bw}" height="${ghost[i]*scale}" fill="none" stroke="${C.t3}" stroke-width="2" stroke-dasharray="8 6" opacity="${op}"/>`;
+    const col=offK[k]?C.off:(hl===k?C.gold:C.steel);
+    s+=`<rect x="${x}" y="${yBase-h}" width="${bw}" height="${h}" fill="${col}" opacity="${op}" rx="4"/>`;
+    if(labels) s+=T(x+bw/2,yBase-h-16,(v<0.05?'0':v.toFixed(1)),{size:34,anchor:'middle',fill:hl===k?C.gold:C.t2,op,mono:true});
+  });
+  s+=`<line x1="${x0-bw}" y1="${yBase}" x2="${x0+2*gap+bw}" y2="${yBase}" stroke="${C.edge}" stroke-width="3" opacity="${op}"/>`;
+  return s;
+}
+
+/* ---------- 各节 ---------- */
+function sec1(t,lt,d){ // 开场
+  const f=lt/d; let s='';
+  const showHonest=f>0.631;
+  s+=chrome(t,showHonest?STR.titles.s1b:STR.titles.s1);
+  // 细胞
+  const o=ease(ramp(lt,0,2.5)*(showHonest?1-ramp(f,0.631,0.66):1));
+  // 细胞：膜（x 720–1400, y 310–810）+ 细胞核 + 胞质里的"蛋白质读数"，所有内部元素都留在膜内
+  const CX=1060,CY=560,RX=340,RY=250;
+  s+=`<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="#14202a" stroke="${C.steel}" stroke-width="4" opacity="${o}"/>`;
+  s+=`<ellipse cx="930" cy="510" rx="120" ry="92" fill="#1b2833" stroke="${C.t3}" stroke-width="3" opacity="${o}"/>`;
+  // 核内一小段 DNA（双螺旋示意）
+  let dna='';for(let k=0;k<2;k++){let d='';for(let x=0;x<=150;x+=5){const y=Math.sin(x/16+k*Math.PI)*14;d+=(x?'L':'M')+(855+x)+','+(520+y);}dna+=`<path d="${d}" fill="none" stroke="${C.t3}" stroke-width="2.5"/>`;}
+  s+=`<g opacity="${o}">${dna}</g>`;
+  s+=T(930,470,STR.cell_nucleus,{size:24,fill:C.t2,anchor:'middle',op:o,w:700});
+  s+=T(930,572,STR.cell_dna,{size:22,fill:C.t3,anchor:'middle',op:o});
+  // 胞质里三种蛋白质的量（与后面的玩具细胞同一套画法），随药起伏
+  const wob=ramp(f,0.42,0.6);
+  const v=[1+0.5*Math.sin(lt*1.3)*wob,1-0.4*Math.sin(lt*1.1+1)*wob,1+0.3*Math.sin(lt*0.9+2)*wob];
+  s+=`<g opacity="${o}">`+bars3(1130,690,v,{scale:60,gap:62,bw:36,labels:false})+`</g>`;
+  ['A','B','C'].forEach((k,i)=>s+=T(1130+i*62,722,k,{size:22,fill:C.t3,anchor:'middle',op:o,w:700}));
+  s+=T(1192,540,STR.cell_prot,{size:24,fill:C.steel,anchor:'middle',op:o});
+  // 药瓶始终在膜外；放出药物分子（紫点）穿过膜进入胞质
+  for(let i=0;i<4;i++){
+    const bx=430, by=380+i*120;
+    const bo=o*clamp(ramp(f,0.02+i*0.025,0.08+i*0.025));
+    s+=`<g opacity="${bo}"><rect x="${bx-26}" y="${by-40}" width="52" height="80" rx="10" fill="${C.card}" stroke="${C.hand}" stroke-width="3"/><rect x="${bx-16}" y="${by-56}" width="32" height="18" rx="4" fill="${C.hand}"/></g>`;
+    for(let j=0;j<3;j++){
+      const p=ease(ramp(f,0.33+i*0.03+j*0.015,0.47+i*0.03+j*0.015)); if(p<=0) continue;
+      const tx=1090+((i*3+j)*41)%200, ty=575+((i*3+j)*13)%30;  // 终点：胞质内、读数附近
+      // 二次贝塞尔：从细胞核下方绕过，避免看起来像药物进了细胞核
+      const x0=bx+30,y0=by,qx=900,qy=780,u=1-p;
+      const x=u*u*x0+2*u*p*qx+p*p*tx, y=u*u*y0+2*u*p*qy+p*p*ty;
+      s+=`<circle cx="${x}" cy="${y}" r="7" fill="${C.hand}" opacity="${o}"/>`;
+    }
+  }
+  s+=T(430,820,STR.drug,{size:24,fill:C.hand,anchor:'middle',op:o*clamp(ramp(f,0.02,0.08))});
+  s+=T(CX,860,STR.cell_note,{size:22,fill:C.t3,anchor:'middle',op:o});
+  if(showHonest){
+    const a=ease(ramp(f,0.65,0.7)), b=ease(ramp(f,0.76,0.81)), c=ease(ramp(f,0.91,0.95));
+    s+=R(260,330,640,300,{op:a}); s+=T(300,400,STR.now_can,{size:30,fill:C.steel,w:700,op:a});
+    if(CJK(STR.now_can_txt)) s+=T(300,470,STR.now_can_txt,{size:34,op:a}); else wrapLatin(STR.now_can_txt,30).forEach((l,k)=>s+=T(300,470+k*48,l,{size:34,op:a}));
+    s+=R(1020,330,640,300,{op:b}); s+=T(1060,400,STR.now_cannot,{size:30,fill:C.press,w:700,op:b});
+    if(CJK(STR.now_cannot_txt)) s+=T(1060,470,STR.now_cannot_txt,{size:34,op:b}); else wrapLatin(STR.now_cannot_txt,30).forEach((l,k)=>s+=T(1060,470+k*48,l,{size:34,op:b}));
+    s+=T(960,740,STR.body_note,{size:32,fill:C.t3,anchor:'middle',op:c});
+  }
+  return s;
+}
+function sec2(t,lt,d){ // 机器
+  const f=lt/d; let s=chrome(t,STR.titles.s2);
+  s+=machine(960,520,{p:ramp(f,0.05,0.3)});
+  const e=ease(ramp(f,0.35,0.55));
+  STR.pert_ex.forEach((w,i)=>{const o=ease(ramp(f,0.40+i*0.1,0.46+i*0.1));
+    s+=R(250+i*230-100,700,200,64,{op:o,stroke:C.hand,r:32}); s+=T(250+i*230,742,w,{size:CJK(w)?28:24,anchor:'middle',op:o});});
+  const bo=ease(ramp(f,0.75,0.8));
+  s+=`<path d="M150,790 L150,810 L830,810 L830,790" fill="none" stroke="${C.hand}" stroke-width="3" opacity="${bo}"/>`;
+  s+=T(490,860,STR.pert_word,{size:40,w:900,fill:C.hand,anchor:'middle',op:bo});
+  return s;
+}
+function sec3(t,lt,d){ // 玩具细胞
+  const f=lt/d; let s='';
+  const NX=560,NY=380,SP=400, BX=NX, BY=820;
+  let title=STR.titles.s3a;
+  if(f>0.342) title=STR.titles.s3b; if(f>0.376) title=STR.titles.s3c; if(f>0.598) title=STR.titles.s3d;
+  if(f>0.679) title=STR.titles.s3e; if(f>0.821) title=STR.titles.s3f;
+  s+=chrome(t,title);
+  if(f<0.821){
+    const n1=ramp(f,0,0.05);
+    const off={B:f>0.39&&f<0.679?1:0};
+    s+=net(NX,NY,SP,{showA:n1,showB:ramp(f,0.02,0.07),showC:ramp(f,0.04,0.09),arAB:ramp(f,0.154,0.17),arBC:ramp(f,0.178,0.19),arCA:ramp(f,0.197,0.215),off,pressOp:f>0.55&&f<0.679?1-ramp(f,0.55,0.598)*0.8:1});
+    s+=T(96,250,STR.toy_tag,{size:26,fill:C.t3,op:ease(ramp(f,0,0.05))});
+    // 图例
+    const lg=ease(ramp(f,0.154,0.17));
+    s+=arrow(1500,250,1570,250,C.push,lg); s+=T(1590,260,STR.legend_push,{size:28,op:lg});
+    s+=tbar(1500,300,1570,300,C.press,ease(ramp(f,0.222,0.235))); s+=T(1590,310,STR.legend_press,{size:28,op:ease(ramp(f,0.222,0.235))});
+    s+=T(96,300,STR.bar_meaning,{size:26,fill:C.steel,op:ease(ramp(f,0.124,0.14))});
+    // 柱子
+    let vals=[1,1,1], ghost=null, offK={};
+    const bo=ease(ramp(f,0.124,0.14));
+    if(f<0.281) vals=[0.1,0.1,0.1];
+    else if(f<0.335) vals=sim('settle',ramp(f,0.281,0.335)*14);
+    else if(f<0.486) vals=[1,1,1];
+    else if(f<0.679) { vals=sim('koB',f<0.598?ramp(f,0.486,0.598)*1.0:1.0+ramp(f,0.598,0.645)*5)  /* 播放速度分两段：先慢放 B、C 下降，旁白讲到“压力没了”再放 A 上升；数据仍全部来自模拟 */; ghost=[1,1,1]; }
+    else vals=[1,1,1];
+    if(f>0.39&&f<0.679) offK={B:1};
+    s+=bars3(BX,BY,vals,{scale:120,gap:SP,bw:110,op:bo,ghost,offK,hl:f>0.598&&f<0.679?'A':null});
+    // 状态括号
+    if(f>0.342&&f<0.39){const o=ease(ramp(f,0.342,0.355))*(1-ramp(f,0.37,0.385));
+      s+=`<path d="M${BX-80},${BY+30} L${BX-80},${BY+50} L${BX+2*SP+80},${BY+50} L${BX+2*SP+80},${BY+30}" fill="none" stroke="${C.gold}" stroke-width="3" opacity="${o}"/>`;
+      s+=T(BX+SP,BY+100-10,STR.state,{size:36,w:900,fill:C.gold,anchor:'middle',op:o});}
+    // 扰动：关掉 B
+    if(f>0.39&&f<0.486){const o=ease(ramp(f,0.39,0.405));
+      s+=`<g opacity="${o}"><line x1="${NX+SP-40}" y1="${NY-40}" x2="${NX+SP+40}" y2="${NY+40}" stroke="${C.hand}" stroke-width="7" stroke-linecap="round"/><line x1="${NX+SP+40}" y1="${NY-40}" x2="${NX+SP-40}" y2="${NY+40}" stroke="${C.hand}" stroke-width="7" stroke-linecap="round"/></g>`;
+      s+=T(NX+SP,NY+100,STR.ko+' B',{size:30,fill:C.hand,anchor:'middle',op:o});}
+    // 猜：A 上方问号
+    if(f>0.439&&f<0.486){const o=ease(ramp(f,0.439,0.45));s+=T(NX,NY-80,'?',{size:90,w:900,fill:C.gold,anchor:'middle',op:o});}
+    if(f>0.519&&f<0.679){const o=ease(ramp(f,0.519,0.53));
+      s+=T(1500,560,STR.toy_simplify,{size:24,fill:C.t3,op:o,anchor:'middle'});}
+    if(f>0.598&&f<0.679){const o=ease(ramp(f,0.598,0.61));
+      s+=T(BX,BY+60,STR.full,{size:28,fill:C.gold,anchor:'middle',op:o});
+      s+=T(BX,BY+100,STR.half_note,{size:24,fill:C.t3,anchor:'middle',op:o});}
+    if(f>0.679){ // 只看状态猜不到
+      const o=ease(ramp(f,0.679,0.69));
+      s+=`<rect x="0" y="200" width="1920" height="440" fill="${C.bg}" opacity="${o*0.94}"/>`;
+      s+=T(960,330,STR.insight_q,{size:48,w:700,anchor:'middle',op:o});
+      s+=T(BX,BY-205,'?',{size:80,w:900,fill:C.gold,anchor:'middle',op:o});
+      s+=T(960,540,STR.insight_a,{size:44,w:900,fill:C.gold,anchor:'middle',op:ease(ramp(f,0.745,0.76))});
+    }
+  } else {
+    s+=machine(960,560,{p:1,rules:ramp(f,0.921,0.935),inState:[1,1,1],out:f>0.878?[2,0,0]:null});
+    s+=T(960,880,STR.calc_note,{size:28,fill:C.t3,anchor:'middle',op:ease(ramp(f,0.943,0.955))});
+  }
+  return s;
+}
+function sec4(t,lt,d){ // 天气 vs 细胞
+  const f=lt/d; let s='';
+  const ctrl=f>0.552&&f<0.747;
+  s+=chrome(t,ctrl?STR.titles.s4b:STR.titles.s4);
+  if(ctrl){
+    const o=ease(ramp(f,0.552,0.57));
+    for(let g=0;g<2;g++){const gx=g?1200:420;
+      for(let i=0;i<18;i++){const r=24+((i*37)%9), x=gx+((i*71)%300)-150, y=430+((i*53)%260);
+        s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#14202a" stroke="${g?C.hand:C.steel}" stroke-width="3" opacity="${o}"/>`;}
+      s+=T(gx,780,g?STR.ctrl_b:STR.ctrl_a,{size:34,anchor:'middle',fill:g?C.hand:C.steel,op:o});}
+    s+=T(810,560,'VS',{size:44,w:900,fill:C.t3,anchor:'middle',op:o});
+    s+=T(960,870,STR.ctrl_note,{size:34,fill:C.gold,anchor:'middle',op:ease(ramp(f,0.671,0.69))});
+    return s;
+  }
+  const cols=[[STR.w_head[0]+' / '+STR.w_head[1],STR.w1,0.126],[STR.w2t,STR.w2,0.25],[STR.w3t,STR.w3,0.747]];
+  // 列头：天气 vs 细胞
+  const ho=ease(ramp(f,0,0.06));
+  s+=T(560,250,STR.w_head[0],{size:30,fill:C.t3,op:ho,w:700}); s+=T(1100,250,STR.w_head[1],{size:30,fill:C.steel,op:ho,w:700});
+  cols.forEach(([head,rows,st],i)=>{
+    const o=ease(ramp(f,st,st+0.05)), y=280+i*205;
+    s+=R(96,y,1728,180,{op:o});
+    const zh=CJK(STR.w1t), fs=zh?30:26;
+    s+=T(140,y+100,['①','②','③'][i]+' '+[STR.w1t,head,head][i],{size:zh?34:30,w:900,op:o});
+    if(i==0){s+=T(560,y+100,rows[0],{size:fs,fill:C.t2,op:o});s+=T(1100,y+100,rows[1],{size:fs,fill:C.hand,op:o});}
+    else if(i==1){s+=T(560,y+75,rows[0],{size:fs,op:o});s+=T(560,y+130,rows[1],{size:fs,fill:C.t2,op:o});}
+    else {s+=T(560,y+100,rows[0],{size:fs,fill:C.t2,op:o});s+=T(1100,y+100,rows[1],{size:fs,fill:C.gold,op:o});}
+  });
+  return s;
+}
+function sec5(t,lt,d){ // 两条路
+  const f=lt/d; let s=chrome(t,STR.titles.s5);
+  const a=ease(ramp(f,0.159,0.2)), b=ease(ramp(f,0.371,0.41)), c=ease(ramp(f,0.767,0.8));
+  s+=R(140,300,760,460,{op:a,fill:'#132019'});
+  ['dA/dt = 2·1/(1+C²) − A','dB/dt = 2·A²/(1+A²) − B','dC/dt = 2·B²/(1+B²) − C'].forEach((e,i)=>s+=T(190,420+i*80,e,{size:34,mono:true,fill:C.t2,op:a}));
+  s+=T(520,820,STR.road1,{size:30,anchor:'middle',op:a});
+  for(let i=0;i<6;i++){const x=1040+((i*130+lt*60)%560), o=b*Math.sin(Math.PI*((i*130+lt*60)%560)/560);
+    s+=R(x,360+(i%3)*130,110,100,{op:o,stroke:C.steel}); s+=R(x+20,380+(i%3)*130,110,100,{op:o,stroke:C.hand});}
+  s+=T(1400,820,STR.road2,{size:30,anchor:'middle',op:b});
+  s+=T(960,880,STR.test,{size:34,w:900,fill:C.gold,anchor:'middle',op:c});
+  s+=T(960,250,STR.mixed,{size:26,fill:C.t3,anchor:'middle',op:ease(ramp(f,0.911,0.94))});
+  return s;
+}
+function sec6(t,lt,d){ // 总结
+  const f=lt/d; let s=chrome(t,STR.titles.s6);
+  if(f<0.18){
+    s+=machine(960,560,{p:1,labels:false});
+    STR.map.forEach((m,i)=>{const o=ease(ramp(f,0.01+i*0.03,0.05+i*0.03)),pos=[[560,380],[560,740],[1360,380],[1360,740]][i];
+      s+=R(pos[0]-170,pos[1]-45,340,90,{op:o,r:45}); s+=T(pos[0],pos[1]+12,m,{size:32,anchor:'middle',op:o});});
+  } else if(f<0.544){
+    const o=ease(ramp(f,0.18,0.21));
+    if(CJK(STR.takeaway)) s+=T(960,560,STR.takeaway,{size:46,w:900,anchor:'middle',op:o});
+    else wrapLatin(STR.takeaway,44).forEach((l,k,a)=>s+=T(960,560+(k-(a.length-1)/2)*66,l,{size:50,w:900,anchor:'middle',op:o}));
+  } else {
+    const o=ease(ramp(f,0.544,0.57));
+    s+=net(560,430,400,{off:{C:1},op:o});
+    s+=bars3(560,800,[1,1,1],{scale:120,gap:400,bw:110,op:o,offK:{C:1}});
+    const q=ease(ramp(f,0.62,0.65));
+    s+=T(560,590,'?',{size:80,w:900,fill:C.gold,anchor:'middle',op:q});
+    s+=T(960,590,'?',{size:80,w:900,fill:C.gold,anchor:'middle',op:q});
+  }
+  return s;
+}
+const DRAW=[sec1,sec2,sec3,sec4,sec5,sec6];
+
+function renderFrame(t){
+  let i=0; for(let k=0;k<SEC.length;k++) if(t>=SEC[k][0]) i=k;
+  const [a,b]=SEC[i];
+  let s=`<rect width="1920" height="1080" fill="${C.bg}"/>`;
+  let lt=Math.min(t-a,b-a-1e-3);
+  if(typeof WARP!=='undefined'&&WARP){ // 非中文：按逐行锚点把本语言的节内时间映射到中文节拍
+    const f=lt/(b-a), W=WARP[i]; let j=0; while(j<W.length-2&&f>W[j+1][0]) j++;
+    const [e0,z0]=W[j],[e1,z1]=W[j+1];
+    lt=(z0+(z1-z0)*clamp((f-e0)/Math.max(e1-e0,1e-6)))*(b-a);
+  }
+  s+=DRAW[i](t,lt,b-a);
+  s+=subtitle(t);
+  document.getElementById('svg').innerHTML=s;
+}
+/* ---------- 封面：缩略图尺寸下也要看得清，只放一个画面 + 两行字 ---------- */
+function renderCover(h=1080){
+  const W=1920, oy=(h-1080)/2;
+  const st=document.getElementById('stage'); st.style.height=h+'px';
+  const svg=document.getElementById('svg'); svg.setAttribute('height',h); svg.setAttribute('viewBox',`0 0 ${W} ${h}`);
+  let s=`<rect width="${W}" height="${h}" fill="${C.bg}"/><g transform="translate(0,${oy})">`;
+  // 左：文字
+  s+=T(110,170,STR.cover_tag,{size:40,fill:C.eb,mono:true,ls:4});
+  const zh=CJK(STR.cover_t1); // 西文更长：字号略小、右侧图缩小右移，中文版保持原样
+  s+=T(104,330,STR.cover_t1,{size:zh?120:92,w:900});
+  s+=T(104,490,STR.cover_t2a,{size:zh?96:80,w:900,fill:C.t2});
+  s+=T(104,620,STR.cover_t2b,{size:zh?96:80,w:900,fill:C.gold});
+  s+=T(110,760,STR.cover_sub,{size:zh?40:36,fill:C.t3});
+  // 右：关掉 B 后的玩具细胞（数值来自 toycell 敲除 B 的稳态）
+  const v=SIM.koB.x[SIM.koB.x.length-1];
+  s+=zh?`<g transform="translate(1040,170) scale(0.78)">`:`<g transform="translate(1230,250) scale(0.62)">`;
+  s+=net(120,250,380,{off:{B:1},r:58,font:52,pressOp:0.25});
+  s+=`<g><line x1="${120+380-50}" y1="200" x2="${120+380+50}" y2="300" stroke="${C.hand}" stroke-width="10" stroke-linecap="round"/><line x1="${120+380+50}" y1="200" x2="${120+380-50}" y2="300" stroke="${C.hand}" stroke-width="10" stroke-linecap="round"/></g>`;
+  s+=bars3(120,980,v,{scale:220,gap:380,bw:150,ghost:[1,1,1],offK:{B:1},hl:'A'});
+  // 在金色柱子上标出"原来 1.0"的高度，让"翻倍"一眼可见
+  s+=`<line x1="${120-75-20}" y1="${980-220}" x2="${120+75+20}" y2="${980-220}" stroke="${C.bg}" stroke-width="5" stroke-dasharray="14 10"/>`;
+  s+=T(120-75-30,980-220+14,STR.cover_before,{size:40,fill:C.t2,anchor:'end',w:700});
+  s+=`</g></g>`;
+  svg.innerHTML=s;
+}
+window.fontsReady=document.fonts.ready;
+</script></body></html>

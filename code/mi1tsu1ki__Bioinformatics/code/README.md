@@ -9,10 +9,10 @@ scBridge-FM 是一个面向《生物信息学》课程设计与开源发布的�
 
 ## 核心特性
 
-1. **BioGraph-ISAB 线性复杂度共表达基因骨干**：引入 $M=64$ 个可学习的隐式基因调控程序瓶颈（Native SDPA，$O(G \cdot M)$），并在每层残差注入对称归一化 Top-16 基因共表达图消息传递，在单卡 8 GB 显存下支撑 `Light`（512 基因 / 4L / 1.22M）、`Base`（1024 基因 / 6L / 6.83M）乃至 `Large`（2048 基因 / 8L / 20.07M）全流程训练（峰值显存仅 **1.74 GB / 2.10 GB / 3.63 GB**）。
-2. **多器官自监督预训练与跨平台域对齐**：联合掩码基因表达重建（MSE + Pearson $r$）与双视图随机 Dropout 对比学习（InfoNCE）在 5 套真实人类单细胞图谱（71,658 细胞）上完成 Stage-1 预训练；Stage-2 挂载类平衡余弦原型分类头与无监督 Deep CORAL 对齐，并完整内置 RBF-MMD、DANN、Linear Probe 与 LoRA（$r \in \{8, 16\}$）等 **14 组**严格消融对照。
-3. **公理化标志基因归因与因果虚拟敲除闭环**：基于 Integrated Gradients 定量检验经典标志基因 Top-10 命中率（达 **45.11%**，显著领先 Deep MLP 的 36.83% 与 Scratch 的 32.97%）；内置单/双基因虚拟敲除引擎，在胰岛 $\alpha$、$\beta$ 与腺泡细胞中验证了经典 Marker 敲除引发的潜空间状态漂移高达 25 个随机对照基因的 **83.43×**、**49.73×** 与 **17.64×**（$p < 3\times 10^{-3}$），并观测到 `IAPP+HADH`、`REG1A+PRSS1` 的显著超加性协同扰动效应。
-4. **开放集未见亚群发现与双模 GPTCelltype 协同**：融合余弦与马氏距离构建开放集新颖性评分并自动触发 Wilcoxon DEG 差异基因挖掘；支持按需调用本地 Ollama 32B 文本模型（`qwen2.5:32b` / `deepseek-r1:32b`，严格排除视觉模型且推理完毕自动发送 `keep_alive=0` 释放显存），离线或无大模型环境下自动优雅降级至确定性权威经典标志基因知识库。
+1. **BioGraph-ISAB 线性复杂度共表达基因骨干**：引入 $M=64$ 个可学习的隐式基因调控程序瓶颈（Native SDPA，$O(G \cdot M)$），并在每层残差注入对称 L1 行归一化稀疏基因共表达图消息传递（Base/Large 为 Top-32、Light 为 Top-24 正负共调控边，配合 `RMSNorm`、`SwiGLU` 与 `[CELL]` 全局词元），在单卡 8 GB 显存下支撑 `Light`（512 基因 / 4L / 1.22M）、`Base`（1024 基因 / 6L / 6.83M）乃至 `Large`（2048 基因 / 8L / 20.07M）全流程训练（峰值显存仅 **1.74 GB / 2.10 GB / 3.63 GB**）。
+2. **多器官自监督预训练与跨平台域对齐**：在全部 5 套真实人类单细胞图谱（71,658 细胞，50,542 参考预训练语料）上联合非零加权掩码基因表达重建（Weighted MSE + Pearson $r$）与半批次双掩码视图对比学习（InfoNCE，$\tau=0.15$）完成 Stage-1 泛器官预训练；Stage-2 挂载有效样本数（Effective-Number）类平衡余弦原型分类头与无监督直推式 Deep CORAL（均值 + 二阶协方差）对齐，并完整内置 RBF-MMD、DANN、Linear Probe 与 LoRA（$r \in \{8, 16\}$）等 **14 组**严格消融对照。
+3. **公理化标志基因归因与因果虚拟敲除闭环**：融合 `0.75 ×` 归一化 Integrated Gradients 与 `0.25 ×` `[CELL]` 程序注意力回溯（Rollout），定量检验经典标志基因 Top-10 命中率（达 **45.11%**，显著领先 Deep MLP 的 36.83% 与 Scratch 的 32.97%）；内置单/双基因虚拟敲除引擎，在胰岛 $\alpha$、$\beta$ 与腺泡细胞中验证了经典 Marker 敲除引发的潜空间状态漂移高达 25 个随机对照基因的 **83.43×**、**49.73×** 与 **17.64×**（$p < 3\times 10^{-3}$），并观测到 `IAPP+HADH`、`REG1A+PRSS1` 的显著超加性协同扰动效应。
+4. **开放集未见亚群发现与双模 GPTCelltype 协同**：离线开放集评测融合 `0.6 ×` 余弦距离与 `0.4 ×` 正则化马氏距离新颖性评分（在线单文件推理由余弦原型距离 $1 - \max\cos$ 实现）并自动触发 Wilcoxon DEG 差异基因挖掘；支持按需调用本地 Ollama 32B 文本模型（`qwen2.5:32b` / `deepseek-r1:32b`，严格排除视觉模型且推理完毕自动发送 `keep_alive=0` 释放显存），离线或无大模型环境下自动优雅降级至确定性权威经典标志基因知识库。
 5. **跨平台硬件自适应与零外部 CDN 工作台**：自动侦测本机算力（NVIDIA CUDA GPU / Apple Silicon MPS / 纯 CPU）并匹配模型规格与安全精度（8 GB Apple MPS / CPU 默认推荐 6.72 MB 轻量 `Light` 档位）；原生 HTML5 Canvas 渲染 UMAP 细胞图谱与敲除矢量场，提供 `start_web.bat`（Windows）、`start_web.sh`（macOS / Linux）、`scbridge` CLI 及 7 张 300 DPI 实验图表放大看板。
 
 ---
@@ -45,7 +45,7 @@ scbridge-fm/
 ├── scripts/
 │   ├── download_weights.py      # 从 GitHub Release (v0.1.0) 一键拉取并校验 5 份收敛权重
 │   ├── download_datasets.py     # 下载并 SHA256 校验 5 套公开人类单细胞图谱 (71,658 细胞)
-│   ├── run_experiments.py       # 一键复现预训练、三器官基准、14 组消融、缩放律与敲除实验
+│   ├── run_experiments.py       # 一键复现预训练、三大基准、14 组消融、缩放律与敲除实验
 │   ├── benchmark_gptcelltype_32b.py  # 本地 Ollama 32B 模型 vs 离线 Marker 知识库评测
 │   ├── inspect_datasets.py      # 校验 5 套原始图谱元信息并统计跨器官基因交集
 │   └── generate_figures.py      # 基于实测 JSON 自动生成全部 7 张论文高清图表
@@ -79,6 +79,8 @@ scbridge-fm/
 
 ```powershell
 # Windows (PowerShell)
+git clone https://github.com/mi1tsu1ki/Bioinformatics.git
+cd Bioinformatics
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install torch --index-url https://download.pytorch.org/whl/cu124
@@ -89,17 +91,19 @@ pip install --no-deps -e .
 
 ```bash
 # macOS (Apple Silicon M1/M2/M3/M4 原生 MPS / Intel) 或纯 CPU 环境
+git clone https://github.com/mi1tsu1ki/Bioinformatics.git
+cd Bioinformatics
 python3 -m venv .venv
 source .venv/bin/activate
 pip install torch
 pip install -r requirements.txt
-# 若本机为 Python 3.12+，也可改用精确锁定清单（需先安装上方 PyTorch）：pip install -r requirements-lock.txt
+# 若本机为 Apple Silicon (arm64) + Python 3.12，也可改用精确锁定清单（需先安装上方 PyTorch）：pip install -r requirements-lock.txt
 pip install --no-deps -e .
 ```
 
 ### 2. 获取模型权重（二选一：免重训直接下载 或 本地训练）
 
-**方式 A（推荐）：从 GitHub Release (`v0.1.0`) 一键拉取 5 份实测收敛权重**（含 6.72 MB 轻量 `Light`、34 MB `Base` 三器官主力权重及 108.85 MB `Large` 权重，自动校验 SHA256；实验看板同时完整加载 `outputs/summary/` 全部实测 JSON 与 7 张 300 DPI 图表）：
+**方式 A（推荐）：从 GitHub Release (`v0.1.0`) 一键拉取 5 份实测收敛权重**（含 6.72 MB 轻量 `Light`、34 MB `Base` 三大基准主力权重及 108.85 MB `Large` 权重，自动校验 SHA256；实验看板同时完整加载 `outputs/summary/` 全部实测 JSON 与 7 张 300 DPI 图表）：
 
 ```bash
 python scripts/download_weights.py --repo mi1tsu1ki/Bioinformatics --tag v0.1.0
@@ -120,7 +124,7 @@ python scripts/download_weights.py --repo mi1tsu1ki/Bioinformatics --tag v0.1.0
 python scripts/download_datasets.py
 python scripts/inspect_datasets.py
 
-# 2. 一键复现 Stage-1 预训练、三器官基准、14 组消融、缩放律、少样本、归因、虚拟敲除与开放集实验（支持断点续跑）
+# 2. 一键复现 Stage-1 预训练、三大基准、14 组消融、缩放律、少样本、归因、虚拟敲除与开放集实验（支持断点续跑）
 python scripts/run_experiments.py
 
 # 3. 生成全部 7 张 300 DPI 实验图表（3 套轻量演示切片已随仓库内置于 data/demo/）
@@ -139,7 +143,7 @@ python scripts/benchmark_gptcelltype_32b.py
 
 ```bash
 # 启动 Web 工作台（默认 http://127.0.0.1:8000，就绪后自动打开浏览器）
-# Windows 可双击 start_web.bat；macOS / Linux 可运行 bash start_web.sh
+# Windows 可双击 start_web.bat；macOS / Linux 可运行 bash start_web.sh（亦兼容 zsh start_web.sh；若 8000 端口被占用自动切换空闲端口）
 scbridge status
 scbridge annotate --input data/demo/hpancreas_demo.h5ad --dataset hpancreas
 scbridge attribute --input data/demo/hpancreas_demo.h5ad --cell-type beta --top-k 15
@@ -176,6 +180,7 @@ pytest -v
 | Pan-Cancer Myeloid | Logistic Regression | 61.28% | 64.57% | 87.95% | -- | -- |
 | Pan-Cancer Myeloid | scBridge-FM (Scratch) | 61.78% | 58.87% | 70.52% | 0.5468 | 0.5257 |
 | **Pan-Cancer Myeloid** | **scBridge-FM (Pan-Organ Base)** | 58.72% | 59.84% | **84.65%** | **0.5859** | **0.6454** |
+| Multiple Sclerosis | Logistic Regression | 76.27% | 65.12% | 54.74% | -- | -- |
 | Multiple Sclerosis | Deep MLP | 76.94% | 65.07% | 56.81% | -- | -- |
 | Multiple Sclerosis | scBridge-FM (Scratch) | 60.65% | 48.43% | 35.46% | 0.7059 | 0.9449 |
 | **Multiple Sclerosis** | **scBridge-FM (Pan-Organ Base)** | 57.57% | 48.41% | **43.74%** | **0.7142** | **0.9917** |

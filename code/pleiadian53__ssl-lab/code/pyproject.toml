@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ssllab"
 version = "0.1.0"
-description = "Self-supervised learning lab: JEPA representation learning extended into a sampleable generative model."
+description = "Self-supervised learning lab: action operators and generative JEPA for scientific data, with an evaluation harness for grading predicted changes, generated populations and the verdicts drawn from them."
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
 dependencies = [

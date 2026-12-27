@@ -826,15 +826,91 @@ def test_the_loader_takes_no_context_argument():
 
 
 def test_every_valid_fixture_is_marked_synthetic(tmp_path):
-    for name in fx.VALID:
+    for name in fx.VALID_FIXTURES:
         manifest = read_manifest(fx.BUILDERS[name](tmp_path / name))
         assert manifest.synthetic is True
         assert manifest.synthetic_note.strip()
         assert any("ynthetic" in line for line in manifest.scientific_limitations)
 
 
-def test_the_application_cannot_reach_an_artifact():
-    """The app loads one committed run; it must not have grown an artifact path in 6A."""
-    app = (Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py").read_text("utf-8")
-    assert "prediction_artifacts" not in app
-    assert "PredictionRegistry" not in app
+def test_the_generator_cli_marks_every_artifact_it_writes_synthetic(tmp_path):
+    """The real command, run as a person would run it, not the builders called directly.
+
+    Every manifest the default invocation writes -- the invalid fixtures included, since a
+    malformed artifact is still a fixture -- must carry the flag and a note saying so.
+    """
+    import subprocess
+
+    root = Path(__file__).resolve().parents[1]
+    out = tmp_path / "written"
+    result = subprocess.run(
+        [sys.executable, str(root / "scripts" / "phase6a_fixtures.py"), str(out)],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=root,
+    )
+    manifests = sorted(out.glob("**/manifest.json"))
+    assert len(manifests) == len(fx.BUILDERS), result.stdout
+    for path in manifests:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        assert data["synthetic"] is True, path
+        assert data["synthetic_note"].strip(), path
+
+
+def test_the_generator_cli_cannot_be_asked_for_a_test_double(tmp_path):
+    """The stand-ins for a genuinely imported artifact are test infrastructure. The ordinary
+    fixture command must not offer them, by name or in its default output."""
+    import subprocess
+
+    root = Path(__file__).resolve().parents[1]
+    assert "import_double_a" not in fx.BUILDERS
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts" / "phase6a_fixtures.py"),
+            str(tmp_path / "written"),
+            "--name",
+            "import_double_a",
+        ],
+        capture_output=True,
+        text=True,
+        cwd=root,
+    )
+    assert result.returncode != 0
+    assert "invalid choice" in result.stderr
+
+
+def test_the_generator_cli_refuses_an_artifact_that_is_not_marked_synthetic(tmp_path, monkeypatch):
+    """The check is on the written manifest, so a builder that forgot the flag is caught."""
+
+    def unmarked(root: Path) -> Path:
+        folder = fx.genetic_perturbation(root)
+        path = folder / "manifest.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["synthetic"] = False
+        data["synthetic_note"] = ""
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return folder
+
+    monkeypatch.setitem(fx.BUILDERS, "unmarked", unmarked)
+    monkeypatch.setattr(sys, "argv", ["phase6a_fixtures.py", str(tmp_path), "--name", "unmarked"])
+    with pytest.raises(SystemExit) as caught:
+        fx.main()
+    assert "synthetic" in str(caught.value)
+
+
+def test_the_import_doubles_are_not_marked_synthetic_and_say_what_they_are(tmp_path):
+    """They exist to exercise the imported-real-artifact path, so they cannot carry the
+    synthetic flag that path refuses. Their limitations must still say the numbers are
+    invented, they must live outside the fixture generator, and nothing may ship one."""
+    from tests import imported_doubles
+
+    for name in imported_doubles.DOUBLES:
+        assert name not in fx.BUILDERS
+        manifest = read_manifest(imported_doubles.BUILDERS[name](tmp_path / name))
+        assert manifest.synthetic is False
+        assert any("invented" in line for line in manifest.scientific_limitations)
+        assert "test double" in " ".join(manifest.scientific_limitations).lower()
+    root = Path(__file__).resolve().parents[1]
+    assert not list(root.glob("data/**/manifest.json"))

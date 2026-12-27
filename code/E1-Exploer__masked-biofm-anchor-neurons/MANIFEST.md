@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/E1-Exploer/masked-biofm-anchor-neurons
-- 快照日期: 2026-12-13
-- 快照 commit: [`c64db3d8fb8a`](https://github.com/E1-Exploer/masked-biofm-anchor-neurons/commit/c64db3d8fb8ad638ce4fe87dcd1b90baa9ff149c)
+- 快照日期: 2026-12-27
+- 快照 commit: [`5bfcff84afcb`](https://github.com/E1-Exploer/masked-biofm-anchor-neurons/commit/5bfcff84afcb47fdc4a3d38f3c51637e4a35f35d)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (55 个文件, 1.3 MB)

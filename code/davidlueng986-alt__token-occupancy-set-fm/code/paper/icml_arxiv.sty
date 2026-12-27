@@ -55,6 +55,7 @@
 \titlespacing*{\subsection}{0pt}{7pt plus 1pt minus 1pt}{3pt plus 1pt minus 1pt}
 \titlespacing*{\paragraph}{0pt}{4pt plus 1pt minus 1pt}{6pt}
 
+\RequirePackage[font=small]{caption}
 \renewcommand{\arraystretch}{0.95}
 \newcommand{\icmltitle}[1]{%
   \twocolumn[{%
@@ -66,5 +67,19 @@
       {\normalsize\bfseries Anonymous Authors}\\[0.15em]
       {\small Anonymous Institution \quad\textbar\quad \texttt{anonymous@example.com}}\\[0.45em]
     \end{center}
+  }]%
+}
+\newcommand{\icmltitleteaser}[2]{%
+  \twocolumn[{%
+    \begin{center}
+      \rule{\textwidth}{1.5pt}\\[0.32em]
+      {\Large\bfseries #1\par}
+      \vspace{0.32em}
+      \rule{\textwidth}{0.75pt}\\[0.42em]
+      {\normalsize\bfseries Anonymous Authors}\\[0.12em]
+      {\small Anonymous Institution \quad\textbar\quad \texttt{anonymous@example.com}}\\[0.55em]
+    \end{center}
+    #2
+    \vspace{0.75em}
   }]%
 }

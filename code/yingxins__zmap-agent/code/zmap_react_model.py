@@ -19,7 +19,9 @@ from zmap_i18n import T
 RUNTIME = Path(__file__).resolve().parent / ".react_runtime"
 MODEL = RUNTIME / "Qwen3-4B-Q4_K_M.gguf"
 EXECUTABLE = RUNTIME / "bin" / "llama-server"
-CHAT_OPTIONS = ("--ctx-size", "8192")
+# Two slots of 5120 tokens: the dispatcher's prompt (zmap_prompt) and the question reader's (zmap_parser) each keep
+# their computed beginning instead of pushing each other out of a single slot.
+CHAT_OPTIONS = ("--ctx-size", "10240", "--parallel", "2")
 
 
 class LocalModelError(Exception):
@@ -32,7 +34,7 @@ def request_json(port, key, route, timeout, payload=None):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
         connection.request("POST" if body else "GET", route, body=body, headers=headers)
         response = connection.getresponse()
-        content = response.read(131_072)
+        content = response.read()            # embeddings of a batch of card texts are larger than 128 KB
         if response.status != 200:
             raise LocalModelError(T("本机模型接口返回 HTTP {0}。", response.status))
         return json.loads(content)
@@ -102,7 +104,7 @@ def _start_server(model_path, label, options, *, warmup=False, ready_seconds=REA
         key_file.write_text(key + "\n", encoding="ascii")
         command = [str(EXECUTABLE), "--model", str(model_path), "--alias", alias,
                    "--host", "127.0.0.1", "--port", str(port), "--api-key-file", str(key_file),
-                   "--parallel", "1", "--no-webui", "--no-agent", "--log-disable",
+                   *(() if "--parallel" in options else ("--parallel", "1")), "--no-webui", "--no-agent", "--log-disable",
                    *(() if warmup else ("--no-warmup",)), *options]
         env = {name: value for name, value in os.environ.items()
                if not name.startswith(("LLAMA_ARG_", "LLAMA_API_KEY"))}
@@ -227,15 +229,18 @@ def local_model():
     with shared_server(MODEL, label="Plan B ", options=CHAT_OPTIONS) as (port, key, alias):
         deadline = time.monotonic() + 45
 
-        def decide(messages, schema):
+        def decide(messages, schema, max_tokens=280):
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise LocalModelError(T("Plan B 已达到本次查询的时间上限。"))
-            payload = {"model": alias, "messages": messages, "temperature": 0,
-                       "max_tokens": 280, "chat_template_kwargs": {"enable_thinking": False},
+            # cache_prompt: reuse the computed beginning shared with the previous request (zmap_prompt's layout)
+            payload = {"model": alias, "messages": messages, "temperature": 0, "cache_prompt": True,
+                       "max_tokens": max_tokens, "chat_template_kwargs": {"enable_thinking": False},
                        "response_format": {"type": "json_schema", "schema": schema}}
             try:
-                reply = request_json(port, key, "/v1/chat/completions", min(18, remaining), payload)
+                # a free answer (zmap_agent) is longer than an action: more time for it
+                reply = request_json(port, key, "/v1/chat/completions", min(18 if max_tokens <= 300 else 40, remaining),
+                                     payload)
                 return json.loads(reply["choices"][0]["message"]["content"])
             except (OSError, HTTPException, ValueError, IndexError, KeyError, TypeError) as exc:
                 raise LocalModelError(T("Plan B 的本机模型没有返回可用的动作。")) from exc
@@ -245,4 +250,16 @@ def local_model():
 
 def warm_chat():
     with shared_server(MODEL, label="Plan B ", options=CHAT_OPTIONS):
+        pass
+    # Compute the shared beginning of the dispatcher's prompts once (zmap_prompt: identity, tools, task rules), so
+    # the first question only pays for its own part.
+    try:
+        from zmap_agent import ROUTE_SCHEMA
+        from zmap_prompt import system
+
+        with local_model() as decide:
+            decide([{"role": "system", "content": system()},
+                    {"role": "user", "content": "Selected file: none.\n\nTask: ROUTE\n\nMessage: hello"}],
+                   ROUTE_SCHEMA, max_tokens=8)
+    except Exception:  # noqa: BLE001 — only a head start; the first question computes it otherwise
         pass

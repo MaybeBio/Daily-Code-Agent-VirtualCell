@@ -79,6 +79,18 @@ export default defineConfig({
       customCss: ['katex/dist/katex.min.css', './src/styles/custom.css'],
       head: [
         {
+          tag: 'script',
+          attrs: {
+            async: true,
+            src: 'https://www.googletagmanager.com/gtag/js?id=G-JBMPXGG0W6',
+          },
+        },
+        {
+          tag: 'script',
+          content:
+            "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-JBMPXGG0W6');",
+        },
+        {
           tag: 'meta',
           attrs: {
             property: 'og:site_name',
@@ -106,7 +118,14 @@ export default defineConfig({
         },
       ],
       sidebar: [
-        { label: 'Overview', slug: 'index' },
+        {
+          label: 'Start Here',
+          items: [
+            { label: 'Overview & Roadmap', slug: 'index' },
+            { label: 'Bio 101 in 5 Minutes', slug: 'bio-101' },
+            { label: 'Bio ↔ ML Glossary', slug: 'glossary' },
+          ],
+        },
         {
           label: 'Part I — Molecular Foundations',
           items: [

@@ -1,0 +1,29 @@
+# Core local CPU analytical & visualization environment (Python >= 3.11; tested on Python 3.12)
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+polars==2.2.0
+pyarrow==26.0.1
+duckdb==2.0.1
+statsmodels==0.15.0
+scikit-learn==1.10.0
+lifelines==0.30.0
+anndata==0.13.5
+h5py==3.16.0
+rdkit==2026.9.3
+requests==2.34.2
+PyYAML==6.0.5
+matplotlib==3.11.2
+seaborn==0.13.2
+pillow==13.0.0
+pymupdf==2.2
+tqdm==4.70.2
+
+# Note for Stage 03 GPU inference (`03_cellgemma_screen/Colab_Kaggle_CellGemma_Screen.ipynb`):
+# Run on Google Colab / Kaggle CUDA GPU (T4 16GB or Ampere+ bfloat16) with:
+#   torch>=2.4.0
+#   transformers>=5.20.0
+#   accelerate>=1.0.0
+#   safetensors>=0.4.5
+#   bitsandbytes>=0.44.0
+#   huggingface_hub>=2.8.0

@@ -1,0 +1,41 @@
+name: CellSeam CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install lightweight verification dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy scikit-learn "pandas<3" anndata POT catboost z3-solver sympy matplotlib pyyaml pytest ruff
+          pip install --no-deps -e .
+
+      - name: Lint (ruff)
+        run: ruff check cellseam/ tests/ paper/
+
+      - name: Verify all 8 Ed25519 + RFC 6962 Merkle sealed receipts
+        run: cellseam verify-receipts results/*_sealed.json
+
+      - name: Run Z3 QF_NRA formal suite (12/12 SAT -> UNSAT)
+        run: python -c "import json; from cellseam.formal_z3 import run_z3_formal_suite; r = run_z3_formal_suite(); print(json.dumps(r, indent=2)); assert r['all_verified'] and r['passed_checks'] == 12"
+
+      - name: Run unit & adversarial zero-leakage test suite
+        run: pytest -v tests/
+
+      - name: Regenerate publication figures from sealed receipts
+        run: python paper/generate_figures.py

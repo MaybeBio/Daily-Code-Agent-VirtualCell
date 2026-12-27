@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 from contextlib import closing
+import copy
 import csv
 from dataclasses import dataclass
 import errno
@@ -271,6 +272,12 @@ class Dialog:
         self.pending_params = None       # (upload, plan) waiting for 「确认参数」 before computing PCA/UMAP
         self.pending_harmony = None      # (upload, plan) waiting for 「确认」 before Harmony (zmap_harmony)
         self.pending_save = None         # {upload_id, name, original}: a computed file waiting for 「保存/不保存」
+        self.pending_differential = None  # (context, plan) waiting for 「确认」 before DE / DA (zmap_differential)
+        self.pending_preprocess = None   # (context, plan) waiting for 「确认」 before preprocessing (zmap_preprocess)
+        self.pending_enrichment = None   # an enrichment plan waiting for 「确认」 (zmap_enrich)
+        self.last_de = None              # the last DE table: {csv, label, method, file}, the input of 「做 KEGG 富集」
+        self.pending_literature = None   # a literature request waiting for 「确认」 before it is sent (zmap_literature)
+        self.literature_last = None      # the last literature search: {request, found}, for 「第 3 篇讲了什么」
         self.plot_preference = {}        # upload id → "existing" once the user chose to plot what the file has
         self.recent_plot_choice = None   # the 「画现有的」 choice just made, so a following 「2」 can switch to recomputing
         self.pending_intent = None       # (card keys, question) waiting for 「你是想……吗」
@@ -379,7 +386,10 @@ class Dialog:
             gene = known_hint
         if workflow != previous and workflow in {"atlas", "portal", "expression", "promoter"}:
             draft.pop("cell_type", None)
-        if gene and draft.get("gene") and gene != draft["gene"]:
+        bare_gene = gene and len(re.sub(re.escape(gene), "", lower, flags=re.I).strip(" ，,。.?？呢吧")) <= 2
+        if gene and gene != draft.get("gene") and not cell_type and (draft.get("gene") or not bare_gene):
+            # 「cdx4 在 ZMAP 上的表达」 after a question about another gene, or about none: that question's cell type
+            # is not this one's. A bare 「cdx4」 answering 「查哪个基因」 keeps it.
             draft.pop("stages", None)
             draft.pop("cell_type", None)
         if all_stages:
@@ -493,7 +503,7 @@ class Dialog:
         self.plan = None
         self.run_id = run_id
         try:
-            if run_id.startswith(("annot-", "dbl-", "emb-", "bat-")):
+            if run_id.startswith(("annot-", "dbl-", "emb-", "bat-", "dif-", "pre-")):
                 return self.annotation_submit(run_id, args)
             if run_id.startswith("atlas-"):
                 return self.atlas_reply(call_atlas(args[:2] + ["--submit"]))
@@ -506,7 +516,7 @@ class Dialog:
     def lookup(self, kind, view=None):
         if not self.run_id:
             raise InputNeeded(T("请先输入任务编号。"))
-        if self.run_id.startswith(("annot-", "dbl-", "emb-", "bat-")):
+        if self.run_id.startswith(("annot-", "dbl-", "emb-", "bat-", "dif-", "pre-")):
             if self.plan and self.plan[2] == self.run_id:
                 return {"message": T("点击「运行此计划」后才会把文件传到 C4 并提交作业。"),
                         "run_id": self.run_id, "submit_token": self.plan[0]}
@@ -605,8 +615,11 @@ class Dialog:
         names = T(" 和 ").join({"scrublet": "Scrublet", "scdblfinder": "scDblFinder"}[m] for m in methods)
         step = T("先把文件（{0:,.1f} MB）传到 C4，再", path.stat().st_size / 1024 ** 2) if not info["uploaded"] else ""
         by = T("按 obs.{0} 分样本计算", sample_key) if sample_key else T("文件里没有样本列，整份数据一起计算")
+        from zmap_pitfalls import block, doublets as doublet_pitfalls
+
+        warnings = block(doublet_pitfalls(sample_key))
         return {"message": T("已准备好用 {0} 计算 {1} 的双细胞分数（{2:,} 个细胞，计数来自 {3}，{4}）。点击「运行此计划」后会{5}在 C4 上提交作业。之后点「取结果」，分数会写进一份新的 h5ad，原文件不变。",
-                              names, file["name"], n_cells, info["layer"], by, step),
+                              names, file["name"], n_cells, info["layer"], by, step) + ("\n" + warnings if warnings else ""),
                 "data": data, "run_id": self.run_id, "submit_token": token}
 
     def batch_job(self, context, text, groups=None, overrides=None):
@@ -671,6 +684,159 @@ class Dialog:
                 "message": plan_text(spec, file["name"], info["uploaded"], path.stat().st_size / 1024 ** 2, groups),
                 "data": data, "run_id": self.run_id, "submit_token": token}
 
+    def preprocess_job(self, context, plan):
+        """Normalize / log1p / HVG / scale statistics on C4 (scanpy, ZMAP-cpu); the new file is written here."""
+        from zmap_annotate import plan_arguments
+        from zmap_preprocess import NotPreprocess, count_layer_argument, job_spec
+
+        try:
+            path, file = current_upload(UPLOADS, "", context if isinstance(context, dict) else {})
+            layer = count_layer_argument(plan)
+        except (MetadataInput, NotPreprocess) as exc:
+            raise InputNeeded(str(exc)) from exc
+        base = plan_arguments(path, file, layer, CONFIG["zmap_tools_python"], CONFIG.get("annotate_partition") or "")
+        args = base + ["--analysis", "preprocess", "--preprocess", json.dumps(job_spec(plan), sort_keys=True)]
+        data = call_annotate(["--plan"] + args, timeout=200)
+        self.plan, self.plots, self.atlas_request = None, {}, None
+        self.run_id = data.get("run_id")
+        if data.get("state") == "blocked" or not self.run_id or not re.fullmatch(r"pre-[0-9a-f]{24}", self.run_id):
+            return {"message": data.get("message") or T("C4 没有返回可提交的计划。"), "data": data, "run_id": self.run_id}
+        info = self.annotations.setdefault(self.run_id, {"path": path, "file": file, "args": args,
+                                                         "n_cells": plan["state"]["n_cells"],
+                                                         "uploaded": bool(data.get("uploaded")),
+                                                         "layer": plan["counts_source"], "preprocess": plan})
+        if data.get("state") != "planned":
+            return self.annotation_reply(data)
+        token = secrets.token_urlsafe(18)
+        self.plan = (token, info, self.run_id)
+        step = T("先把文件（{0:,.1f} MB）传到 C4，再", path.stat().st_size / 1024 ** 2) if not info["uploaded"] else ""
+        return {"message": T("已准备好预处理 {0}（{1:,} 个细胞，原始计数 {2}）。点击「运行此计划」后会{3}在 C4 上提交作业，之后点「取结果」。",
+                              file["name"], plan["state"]["n_cells"], plan["counts_source"], step),
+                "data": data, "run_id": self.run_id, "submit_token": token}
+
+    def preprocess_reply(self, data, run_id):
+        """A finished preprocessing job: the new file (waiting for 「保存」), what is in it, the HVG plot."""
+        import base64
+        import io as _io
+
+        import numpy as np
+        from zmap_preprocess import NotPreprocess, hvg_chart, reply_lines, write_preprocessed
+
+        info = self.annotations.get(run_id) or {}
+        plan = info.get("preprocess")
+        if not plan or not info.get("path"):
+            raise InputNeeded(T("本机找不到这次预处理对应的上传文件或计划，请重新发起。"))
+        done = info.get("result")
+        if done is None:
+            try:
+                with np.load(_io.BytesIO(base64.b64decode(data["preprocess_npz_b64"])), allow_pickle=False) as npz:
+                    arrays = {key: npz[key] for key in npz.files}
+                upload_id, name, summary = write_preprocessed(UPLOADS, info["path"], arrays, data, plan, pending=True)
+            except (NotPreprocess, OSError, ValueError, KeyError) as exc:
+                raise InputNeeded(T("保存预处理结果失败：{0}。原文件没有改动。", exc)) from exc
+            done = info["result"] = {"upload_id": upload_id, "name": name, "summary": summary,
+                                     "chart": hvg_chart(name, arrays, [str(g) for g in arrays["gene_ids"]])
+                                     if "hvg__means" in arrays else None}
+        lines = reply_lines(done["name"], plan, data, done["summary"])
+        from zmap_topics import preprocess as preprocess_topic, summary_block
+
+        topic = preprocess_topic(plan, data, done["summary"], done["name"], self.turn_no)
+        lines += summary_block(topic, readings=1, steps=2)
+        from zmap_uploads import is_pending
+
+        if is_pending(UPLOADS, done["upload_id"]):
+            self.pending_save = {"upload_id": done["upload_id"], "name": done["name"],
+                                 "original": {"upload_id": info["path"].parent.name, "name": info["path"].name}}
+            lines += [T("要保存这个结果吗？"), T("· 保存：存为 {0}，之后在「已上传的数据」里能找到", done["name"]),
+                      T("· 保存到原文件：直接写进 {0}，不另建新文件", info["path"].name),
+                      T("· 不保存：丢掉，回到原来的 {0}", info["path"].name)]
+        lines.append(T("来源 C4 · scanpy {0} · 作业 {1}", data.get("scanpy", "?"), run_id))
+        reply = {"message": "\n".join(lines), "run_id": run_id, "routing": {"method": "c4", "workflow": "preprocess"},
+                 "dataset_context": {"upload_id": done["upload_id"], "name": done["name"], "table": "var"},
+                 "_topic": topic}
+        if done.get("chart"):
+            reply["chart"] = done["chart"]
+        return reply
+
+    def differential_job(self, context, plan):
+        """Pseudobulk DE (PyDESeq2, edgeR) or DA (Milo, scCODA) on C4 for the selected upload."""
+        from zmap_annotate import plan_arguments
+        from zmap_differential import LABELS, job_spec
+
+        try:
+            path, file = current_upload(UPLOADS, "", context if isinstance(context, dict) else {})
+        except MetadataInput as exc:
+            raise InputNeeded(str(exc)) from exc
+        if plan.get("kind") == "de":
+            from zmap_de import job_spec as de_job_spec
+
+            spec = de_job_spec(plan)
+        else:
+            spec = job_spec(plan)
+        python = CONFIG.get("diff_python") or CONFIG["integrate_python"]
+        base = plan_arguments(path, file, plan.get("count_layer") or "", python, CONFIG.get("annotate_partition") or "")
+        args = base + ["--analysis", "differential", "--differential", json.dumps(spec, sort_keys=True)]
+        if plan["method"] == "edger":
+            args += ["--rscript", CONFIG.get("edger_rscript") or CONFIG["doublet_rscript"]]
+        data = call_annotate(["--plan"] + args, timeout=200)
+        self.plan, self.plots, self.atlas_request = None, {}, None
+        self.run_id = data.get("run_id")
+        if data.get("state") == "blocked" or not self.run_id or not re.fullmatch(r"dif-[0-9a-f]{24}", self.run_id):
+            return {"message": data.get("message") or T("C4 没有返回可提交的计划。"), "data": data, "run_id": self.run_id}
+        info = self.annotations.setdefault(self.run_id, {"path": path, "file": file, "args": args, "n_cells": plan["n_cells"],
+                                                         "uploaded": bool(data.get("uploaded")),
+                                                         "layer": plan.get("matrix") or "X", "differential": plan})
+        if data.get("state") != "planned":
+            return self.annotation_reply(data)
+        token = secrets.token_urlsafe(18)
+        self.plan = (token, info, self.run_id)
+        step = T("先把文件（{0:,.1f} MB）传到 C4，再", path.stat().st_size / 1024 ** 2) if not info["uploaded"] else ""
+        reference, test = plan["groups"]
+        return {"message": T("已准备好用 {0} 比较 {1} 中 {2} 相对 {3}（{4:,} 个细胞）。点击「运行此计划」后会{5}在 C4 上提交作业，之后点「取结果」。",
+                              LABELS[plan["method"]], file["name"], test, reference, plan["n_cells"], step),
+                "data": data, "run_id": self.run_id, "submit_token": token}
+
+    def differential_reply(self, data, run_id):
+        """A finished C4 differential job: summary, chart, full table saved under exports/."""
+        from zmap_differential import c4_reply, de_volcano, read_table
+
+        info = self.annotations.get(run_id) or {}
+        plan = info.get("differential")
+        file = info.get("file") or {"name": data.get("name", "")}
+        if not plan:
+            return {"message": T("找不到这次差异分析的计划，请重新发起。"), "data": data, "run_id": run_id}
+        message, chart = c4_reply(file["name"], plan, data)
+        reply = {"message": message, "run_id": run_id, "routing": {"method": "c4", "workflow": "differential"}}
+        if data.get("differential_csv_gzip_b64"):
+            rows, text = read_table(data["differential_csv_gzip_b64"])
+            exports = HERE / "exports"
+            exports.mkdir(exist_ok=True)
+            target = exports / f"{run_id}_{plan['method']}_{plan['groups'][1]}_vs_{plan['groups'][0]}.csv"
+            target = target.with_name(re.sub(r"[^\w.\-]+", "_", target.name))
+            target.write_text(text, encoding="utf-8")
+            reply["message"] += "\n" + T("完整结果表：{0}", target.relative_to(HERE))
+            if plan.get("kind") == "de":
+                self.last_de = {"csv": str(target), "label": T("{0} 相对 {1}", plan["groups"][1], plan["groups"][0]),
+                                "method": plan["method"], "file": file["name"]}
+            if plan.get("kind") == "de":
+                from zmap_de import pseudobulk_charts
+
+                options = pseudobulk_charts(file["name"], plan, rows, data.get("summaries") or [])
+            else:
+                summaries = sorted(data.get("summaries") or [], key=lambda s: -(s["up"] + s["down"]))
+                options = [{"label": s["cell_type"], "chart": de_volcano(file["name"], plan, rows, s["cell_type"])}
+                           for s in summaries[:8]]
+            if len(options) == 1:
+                reply["chart"] = options[0]["chart"]
+            elif options:
+                reply["plot_options"], reply["plot_start"] = options, 0
+        elif chart:
+            reply["chart"] = chart
+        from zmap_topics import differential as differential_topic
+
+        reply["_topic"] = differential_topic(plan, data, file["name"], self.turn_no)
+        return reply
+
     def embedding_job(self, context, spec):
         """PCA / UMAP with scanpy on C4 (ZMAP-cpu); the coordinates go into a new upload."""
         import h5py
@@ -696,7 +862,12 @@ class Dialog:
         job = {"grid": grid, "pca_source": spec["pca_source"], "matrix_kind": kind}
         if spec.get("harmony"):
             job["harmony"] = {k: v for k, v in spec["harmony"].items() if k != "batches"}
-        base = plan_arguments(path, file, layer, CONFIG["zmap_tools_python"], CONFIG.get("annotate_partition") or "")
+        python = CONFIG["zmap_tools_python"]
+        if spec.get("harmony"):
+            from zmap_harmony import METHODS, method_of
+
+            python = CONFIG[METHODS[method_of(spec["harmony"])]["python"]]   # Scanorama / scVI: their own environment
+        base = plan_arguments(path, file, layer, python, CONFIG.get("annotate_partition") or "")
         args = base + ["--analysis", "embedding", "--embedding", json.dumps(job, sort_keys=True)]
         data = call_annotate(["--plan"] + args, timeout=200)
         self.plan, self.plots, self.atlas_request = None, {}, None
@@ -705,6 +876,8 @@ class Dialog:
             return {"message": data.get("message") or T("C4 没有返回可提交的计划。"), "data": data, "run_id": self.run_id}
         info = self.annotations.setdefault(self.run_id, {"path": path, "file": file, "args": args, "n_cells": n_cells,
                                                          "uploaded": bool(data.get("uploaded")), "layer": matrix})
+        if spec.get("chain"):
+            info["chain"] = list(spec["chain"])         # 「三种都试」: the methods to offer after this one
         if data.get("state") != "planned":
             return self.annotation_reply(data)
         token = secrets.token_urlsafe(18)
@@ -712,14 +885,18 @@ class Dialog:
         steps = {"counts": T("每万计数归一化 + log1p"), "tpm": T("log1p(TPM/100)"), "log": T("直接用文件里的对数值")}[kind]
         keys = "、".join(dict.fromkeys(k for e in grid for k in (e.get("pca_key"), e.get("harmony_key"), e.get("umap_key")) if k))
         if spec.get("harmony"):
-            how = T("Harmony 从现有的 {0} 出发", spec["pca_source"]) if spec["pca_source"] else T("{0}，{1}", matrix, steps)
+            from zmap_harmony import describe, label_of, method_of
+
+            if method_of(spec["harmony"]) == "scvi":
+                how = T("scVI 用 {0} 的原始计数", matrix)
+            else:
+                how = T("{0} 从现有的 {1} 出发", label_of(spec["harmony"]), spec["pca_source"]) if spec["pca_source"] \
+                    else T("{0}，{1}", matrix, steps)
         else:
             how = T("UMAP 用现有的 {0}", spec["pca_source"]) if spec["pca_source"] else T("{0}，{1}", matrix, steps)
         how += T("；{0} 组参数", len(grid)) if len(grid) > 1 else ""
         if spec.get("harmony"):
-            h = spec["harmony"]
-            how += T("；Harmony：批次列 obs.{0}，theta {1:g}、lambda {2:g}、sigma {3:g}、max_iter {4}",
-                     h["batch_key"], h["theta"], h["lambda"], h["sigma"], h["max_iter"])
+            how += "；" + describe(spec["harmony"], versions=False)
         step = T("先把文件（{0:,.1f} MB）传到 C4，再", path.stat().st_size / 1024 ** 2) if not info["uploaded"] else ""
         return {"message": T("已准备好为 {0} 计算 {1}（{2:,} 个细胞；{3}）。点击「运行此计划」后会{4}在 C4 上用 scanpy 计算，结果另存为新文件，原文件不变。",
                               file["name"], keys, n_cells, how, step),
@@ -758,6 +935,8 @@ class Dialog:
             rank = {key: i for i, key in enumerate(dict.fromkeys(k for k in planned if k))}
             ordered = sorted(done["keys"], key=lambda k: ("pca" in k.casefold(), rank.get(k, len(rank)), k))   # UMAPs first, in grid order
             charts, before = [], None
+            from zmap_harmony import describe, label_of
+
             harmony_run = next((e for e in params.get("grid", []) if e.get("harmony")), None)
             batch_key = (harmony_run or {}).get("harmony", {}).get("batch_key")
             if harmony_run and harmony_run.get("umap_key") in done["keys"]:
@@ -768,7 +947,8 @@ class Dialog:
                 if before:
                     plot = embedding_plot(dataset, file, lexicon, f"画 {before.casefold()} 按 {batch_key} 着色")
                     labels[before] = {"title": T("校正前 {0}", before)}
-                    labels[harmony_run["umap_key"]] = {"title": T("Harmony 校正后 {0}", harmony_run["umap_key"])}
+                    labels[harmony_run["umap_key"]] = {"title": T("{0} 校正后 {1}", label_of(harmony_run["harmony"]),
+                                                                  harmony_run["umap_key"])}
             for key in ordered:
                 # Harmony's UMAP first coloured by the batch it corrected, the thing to look at
                 colour = f" 按 {batch_key} 着色" if batch_key and key == (harmony_run or {}).get("umap_key") else ""
@@ -780,7 +960,8 @@ class Dialog:
                 options.append({"label": T("校正前 {0}", before), "chart": plot["chart"]})
                 umaps = [(before, plot["chart"])] + umaps
                 options.insert(0, {"label": T("校正前后对比"), "chart": embedding_grid(
-                    umaps, labels, file["name"], T("{0}：Harmony 校正前后的 UMAP（按 {1} 着色）", file["name"], batch_key))})
+                    umaps, labels, file["name"], T("{0}：{1} 校正前后的 UMAP（按 {2} 着色）", file["name"],
+                                                   label_of(harmony_run["harmony"]), batch_key))})
             elif len(umaps) > 1:
                 options.insert(0, {"label": T("并排对比"), "chart": embedding_grid(umaps, labels, file["name"])})
         with h5py.File(info["path"], "r") as original:
@@ -796,9 +977,7 @@ class Dialog:
             from zmap_topics import harmony as harmony_topic, summary_block
 
             h = harmony_run["harmony"]
-            message += "\n" + T("Harmony：批次列 obs.{0}，theta {1:g}、lambda {2:g}、sigma {3:g}、max_iter {4}（harmonypy {5}）。",
-                                 h.get("batch_key"), h.get("theta", 2), h.get("lambda", 1), h.get("sigma", 0.1),
-                                 h.get("max_iter", 10), h.get("harmonypy", "?"))
+            message += "\n" + describe(h) + T("。")
             topic = harmony_topic(harmony_run, done["name"], done["keys"], self.turn_no)
             try:                                 # how well the batches mix now, and whether the types stay apart
                 from zmap_harmony import assessment
@@ -820,8 +999,24 @@ class Dialog:
                                  "original": {"upload_id": info["path"].parent.name, "name": info["path"].name}}
             message += "\n" + T("要保存这个结果吗？") + "\n" + "\n".join([
                 T("· 保存：存为 {0}，之后在「已上传的数据」里能找到", done["name"]),
+                T("· 保存到原文件：直接写进 {0}，不另建新文件", info["path"].name),
                 T("· 不保存：丢掉，回到原来的 {0}", info["path"].name)]) + "\n" + \
                 T("不回答也可以先接着问（比如「效果好吗」「评估批次效应」）；没保存的结果一天后会自动删除。")
+        chain = info.get("chain") or []
+        if chain and harmony_run:
+            # 「三种都试」: the next method on this result file, so every result ends up in one file
+            from zmap_harmony import METHODS, NotHarmony, harmony_plan, notes as harmony_notes, question as harmony_question
+
+            try:
+                with h5py.File(path, "r") as dataset:
+                    following = harmony_plan(path, dataset, f"用 {METHODS[chain[0]]['label']} 批次用 {batch_key}")
+                following["chain"] = chain[1:]
+                following["notes"] = harmony_notes(path, following)
+                self.pending_harmony = ({**file, "table": "obs"}, following)
+                message += "\n\n" + T("接着用 {0}，在这个结果文件上算（几种结果会在同一个文件里）：", METHODS[chain[0]]["label"]) + \
+                    "\n" + harmony_question(following)
+            except (NotHarmony, OSError, KeyError) as exc:
+                message += "\n" + T("没能接着准备 {0}：{1}", METHODS[chain[0]]["label"], exc)
         message += "\n" + T("来源 C4 · scanpy · 作业 {0}", run_id)
         reply = {"message": message, "run_id": run_id, "routing": {"method": "c4", "workflow": "embedding"},
                  "dataset_context": {**file, "table": "obs"}}
@@ -897,12 +1092,40 @@ class Dialog:
             return {**reply, "_topic": topic}
         if run_id.startswith("bat-") and state == "blocked":
             return {"message": T("批次效应评估没有完成：{0}", data.get("message", "")), "data": data, "run_id": run_id}
+        if run_id.startswith("pre-") and state == "completed":
+            if "preprocess_npz_b64" not in data:
+                data = call_annotate(["--fetch", run_id], timeout=600)
+            return self.preprocess_reply(data, run_id)
+        if run_id.startswith("pre-") and state == "blocked":
+            text = T("预处理没有完成：{0}", data.get("message", ""))
+            if data.get("where"):
+                text += "\n" + T("出错位置：{0}", data["where"])
+            return {"message": text, "data": data, "run_id": run_id}
+        if run_id.startswith("dif-") and state == "completed":
+            method = ((self.annotations.get(run_id) or {}).get("differential") or {}).get("method")
+            if method in ("pydeseq2", "edger") and "differential_csv_gzip_b64" not in data:
+                data = call_annotate(["--fetch", run_id], timeout=300)
+            return self.differential_reply(data, run_id)
+        if run_id.startswith("dif-") and state == "blocked":
+            text = T("差异分析没有完成：{0}", data.get("message", ""))
+            if data.get("where"):
+                text += "\n" + T("出错位置：{0}", data["where"])
+            return {"message": text, "data": data, "run_id": run_id}
         if run_id.startswith("emb-") and state == "completed":
             if "embedding_npz_b64" not in data:
                 data = call_annotate(["--fetch", run_id], timeout=300)
             return self.embedding_reply(data, run_id)
         if run_id.startswith("emb-") and state == "blocked":
-            return {"message": T("PCA/UMAP 计算没有完成：{0}", data.get("message", "")), "data": data, "run_id": run_id}
+            correction = (data.get("embedding") or {}).get("harmony")
+            if correction:
+                from zmap_harmony import label_of
+
+                text = T("去批次（{0}）没有完成：{1}", label_of(correction), data.get("message", ""))
+            else:
+                text = T("PCA/UMAP 计算没有完成：{0}", data.get("message", ""))
+            if data.get("where"):
+                text += "\n" + T("出错位置：{0}", data["where"])
+            return {"message": text, "data": data, "run_id": run_id}
         if run_id.startswith("dbl-") and state == "completed":
             if "predictions_gzip_b64" not in data:
                 data = call_annotate(["--fetch", run_id], timeout=300)
@@ -916,6 +1139,8 @@ class Dialog:
             text = T("批次效应评估{0}（{1}）。过几分钟点「取结果」查看。", label, run_id) if run_id.startswith("bat-") else \
                 T("双细胞计算{0}（{1}）。过几分钟点「取结果」查看。", label, run_id) if run_id.startswith("dbl-") else \
                 T("PCA/UMAP 计算{0}（{1}）。过几分钟点「取结果」查看。", label, run_id) if run_id.startswith("emb-") else \
+                T("差异分析{0}（{1}）。过几分钟点「取结果」查看。", label, run_id) if run_id.startswith("dif-") else \
+                T("预处理{0}（{1}）。过几分钟点「取结果」查看。", label, run_id) if run_id.startswith("pre-") else \
                 T("ZMAP 注释作业{0}（{1}）。过几分钟点「取结果」查看。", label, run_id)
             return {"message": text,
                     "data": {k: v for k, v in data.items() if k != "predictions_gzip_b64"}, "run_id": run_id}
@@ -942,6 +1167,14 @@ class Dialog:
             source_labels, source_column = annotation_reference_labels(info["path"])
             lines, table = summarise(rows, source_labels, source_column)
             chart = projection_chart(rows, data, name)
+            if data.get("background_npz_b64"):        # kept with the file: the threshold view draws it too
+                from zmap_threshold import store_background
+
+                try:
+                    store_background(saved_dataset(UPLOADS, upload_id), __import__("base64").b64decode(
+                        data["background_npz_b64"]), run_id)
+                except (OSError, ValueError, KeyError, UploadError):
+                    pass
             types = Counter(row.get("celltype_thr") for row in rows)
             done = info["result"] = {"upload_id": upload_id, "name": name, "lines": lines, "table": table, "columns": columns,
                                      "chart": chart, "unassigned": (types.get("unassigned", 0) + types.get("", 0)) / max(len(rows), 1),
@@ -963,6 +1196,12 @@ class Dialog:
         topic = annotation_topic(done.get("unassigned", 0.0), threshold, done.get("top") or [], done["name"], self.turn_no,
                                  done.get("own"))
         message += "\n" + "\n".join(summary_block(topic, readings=2, steps=3))
+        if info.get("path") and info["path"].parent.name != done["upload_id"]:
+            # already saved as a new upload; 「保存到原文件」 puts it in the original's place instead
+            self.pending_save = {"upload_id": done["upload_id"], "name": done["name"], "saved": True,
+                                 "original": {"upload_id": info["path"].parent.name, "name": info["path"].name}}
+            message += "\n" + T("结果已另存为 {0}。想直接写进原来的 {1}、不另建新文件，可以说「保存到原文件」。",
+                                 done["name"], info["path"].name)
         message += "\n" + T("来源 C4 · zmap-tools baseline2 / baseline_tissue · 作业 {0}", run_id)
         table = {**done["table"], "kind": "metadata_summary", "upload_id": done["upload_id"], "name": done["name"]}
         options = [{"label": T("投影到 ZMAP UMAP"), "chart": done["chart"]}] if done.get("chart") else []
@@ -1101,6 +1340,84 @@ def c4_json(argv, input_bytes=None):
     return c4_json_result(ssh_capture(argv, input_bytes))
 
 
+LABEL_FOLLOWUP = (re.compile(r"\s*(?:那|那么|那在|那么在|在)?\s*(.+?)\s*(?:里|组|组里|中)?\s*(?:的)?呢\s*[?？]?\s*"),
+                  re.compile(r"\s*(?:and\s+)?(?:how|what)\s+about\s+(?:the\s+|in\s+(?:the\s+)?)?(.+?)"
+                             r"(?:\s+(?:group|cells|ones|condition|samples?))?\s*[?？.!]*\s*", re.I))
+
+
+def label_followup(dialog, text, context):
+    """「how about the WT?」「那 WT 呢」 right after a data question that named another label of the same obs
+    column (「asip1 in the RA group」): the same question for the new label. None otherwise."""
+    if not (isinstance(context, dict) and context.get("upload_id")) or not dialog.recent:
+        return None
+    match = next((m for m in (pattern.fullmatch(text) for pattern in LABEL_FOLLOWUP) if m), None)
+    if match is None or len(match.group(1)) > 40:
+        return None
+    label = match.group(1).strip().strip("「」\"'")
+    previous = dialog.recent[-1].get("question") or ""
+    if not previous or normalized(label) in normalized(previous):
+        return None
+    import h5py
+
+    from zmap_differential import obs_columns
+
+    try:
+        path = current_upload(UPLOADS, "", context)[0]
+        with h5py.File(path, "r") as dataset:
+            columns, _ = obs_columns(dataset)
+    except (MetadataInput, OSError, KeyError):
+        return None
+    for values in columns.values():
+        labels = {str(v) for v in values if v is not None}
+        new = next((v for v in labels if normalized(v) == normalized(label)), None)
+        if new is None:
+            continue
+        for old in sorted(labels - {new}, key=len, reverse=True):
+            pattern = re.compile(r"(?<![\w])" + re.escape(old) + r"(?![\w])", re.I)
+            if pattern.search(previous):
+                return pattern.sub(new, previous, count=1)
+    return None
+
+
+def json_safe(value):
+    """NaN and infinity become null: the browser's JSON parser rejects them, and the page then says the
+    service is not responding."""
+    import math
+
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        return {k: json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(v) for v in value]
+    try:
+        import numpy as np
+
+        if isinstance(value, np.generic):
+            return json_safe(value.item())
+    except ImportError:
+        pass
+    return value
+
+
+def c4_message(text):
+    """C4 speaks Chinese; the messages the user acts on are rewritten here in the reply language."""
+    mark = "[[integrate-env]]"
+    if text.startswith(mark):
+        try:
+            need = json.loads(text[len(mark):])
+        except json.JSONDecodeError:
+            return text
+        if need.get("kind") in ("edger", "differential"):
+            lead = (T("C4 的 R 环境（{0}）里还没有 edgeR。", need["program"]) if need["kind"] == "edger" else
+                    T("C4 的环境（{0}）里缺少差异分析的包（PyDESeq2 / pertpy）。", need["program"]))
+            return lead + T("在终端运行下面这条命令（只需一次），装好后再说一次要做的差异分析：") + "\n" + need["command"]
+        lead = (T("C4 上还没有 Scanorama / scVI 的环境（{0}）。", need["program"]) if need.get("missing") else
+                T("{0} 里的包不全或版本太旧（scVI 需要 scvi-tools 1.2 以上），最省事的是删掉重建。", need["program"]))
+        return lead + T("在终端运行下面这条命令（只需一次，约十分钟，不影响其他环境），装好后再说一次「去除批次效应」：") + "\n" + need["command"]
+    return text
+
+
 def c4_json_result(result):
     stdout = result.stdout.decode("utf-8", errors="replace")
     stderr = result.stderr.decode("utf-8", errors="replace")
@@ -1111,6 +1428,8 @@ def c4_json_result(result):
         raise C4Error(message[-1200:] or T("C4 返回的内容没有解析为运行记录。")) from exc
     if not isinstance(data, dict):
         raise C4Error(T("C4 返回的运行记录格式不符合预期。"))
+    if isinstance(data.get("message"), str):
+        data["message"] = c4_message(data["message"])
     if result.returncode and data.get("state") != "blocked":
         raise C4Error(str(data.get("message") or stderr.strip() or T("C4 命令失败。"))[-1200:])
     return data
@@ -1130,6 +1449,18 @@ def annotation_threshold_chart(upload_id, name):
         return chart
     except (UploadError, OSError, ValueError, KeyError):
         return None
+
+
+def fetch_reference_background(run_id):
+    """The ZMAP reference sample of an earlier projection, from its C4 run (for files projected before the
+    sample was kept with the file)."""
+    import base64
+
+    if not re.fullmatch(r"annot-[0-9a-f]{24}", run_id or ""):
+        return None
+    data = call_annotate(["--fetch", run_id], timeout=120)
+    encoded = data.get("background_npz_b64")
+    return base64.b64decode(encoded) if encoded else None
 
 
 def projection_chart(rows, data, name):
@@ -1313,6 +1644,34 @@ def format_timepoints(hours):
     return T("{0:g}–{1:g} hpf（{2} 个时间点）", hours[0], hours[-1], len(hours))
 
 
+def dotplot_summary(distribution, limit=8):
+    """Where the gene is expressed, read like the dot plot: by the share of cells expressing (dot size), then by the
+    mean (colour) — so a cell type with many expressing cells is named even if a few others have a higher mean."""
+    from zmap_portal import dotplot_groups
+
+    if len(distribution) == 1:
+        row = distribution[0]
+        return [T("· {0}：平均表达显示值约 {1:.1f}，{2:.0%} 的细胞有表达。", row["cell_type"], row["mean_display_log_tpm"],
+                  row.get("fraction_expressing", 0))]
+    groups = dotplot_groups(distribution)
+
+    def names(rows):
+        shown = "、".join(T("{0}（{1:.0%}，{2:.1f}）", r["cell_type"], r.get("fraction_expressing", 0), r["mean_display_log_tpm"])
+                         for r in rows[:limit])
+        return shown + (T(" 等 {0} 个", len(rows)) if len(rows) > limit else "")
+    lines = []
+    if groups["strong"]:
+        lines.append(T("· 大多数细胞表达（≥60%）：{0}", names(groups["strong"])))
+    if groups["moderate"]:
+        lines.append(T("· 部分细胞表达（30–60%）：{0}", names(groups["moderate"])))
+    if groups["weak"]:
+        lines.append(T("· 少数细胞表达（10–30%）：{0}", names(groups["weak"])))
+    if not lines:
+        lines.append(T("· 没有哪种细胞类型里超过 10% 的细胞有表达。"))
+    lines.append(T("（括号里是表达细胞比例和平均表达显示值。）"))
+    return lines
+
+
 def summarize_assay(data):
     gene = data["gene"]["gene_symbol"]
     if data["analysis"] == "portal_expression":
@@ -1323,16 +1682,12 @@ def summarize_assay(data):
         distribution = data.get("expression_by_cell_type", [])
         reply = {"message": message}
         if distribution:
-            first, *remaining = distribution
-            if remaining and round(first["mean_display_log_tpm"], 1) != round(remaining[-1]["mean_display_log_tpm"], 1):
-                leaders = "、".join(T("{0}（约 {1:.1f}）", row['cell_type'], row['mean_display_log_tpm']) for row in distribution[:3])
-                reply["message"] += T("\n平均表达显示值较高的细胞类型包括 {0}。", leaders)
-            elif not remaining:
-                reply["message"] += T("\n{0} 的平均表达显示值约为 {1:.1f}。", first['cell_type'], first['mean_display_log_tpm'])
-            reply["message"] += T("\n表达量为从官网着色估算的 log(TPM) 显示值。")
+            reply["message"] += "\n" + "\n".join(dotplot_summary(distribution))
+            reply["message"] += T("\n表达量为从官网着色估算的 log(TPM) 显示值；表达细胞比例是显示值大于 0 的细胞占比，相当于气泡图里点的大小。")
             reply["table"] = {"kind": "metadata_summary",
-                              "headings": [T("细胞类型"), T("平均表达显示值（约 log(TPM)）"), T("参考细胞数")],
-                              "rows": [[row["cell_type"], f"{row['mean_display_log_tpm']:.1f}", f"{row['n_cells']:,}"]
+                              "headings": [T("细胞类型"), T("平均表达显示值（约 log(TPM)）"), T("表达细胞比例"), T("参考细胞数")],
+                              "rows": [[row["cell_type"], f"{row['mean_display_log_tpm']:.1f}",
+                                        f"{row.get('fraction_expressing', 0):.0%}", f"{row['n_cells']:,}"]
                                        for row in distribution]}
         return reply, portal_plots(data)
     groups = data["groups"]
@@ -1529,6 +1884,14 @@ class Handler(BaseHTTPRequestHandler):
             ongoing = following(self.server.dialog_for(asked["_tab"]))
             if ongoing is not None:      # 「接着：…」 on the page, with 「这是新问题」 to ask again as new
                 data = {**data, "following": ongoing.name}
+        routing_now = (data.get("routing") or {}) if isinstance(data, dict) else {}
+        if routing_now.get("op") == "differential_expression" and data.get("export"):
+            tab = (asked or {}).get("_tab") if asked is not None else getattr(self, "current_tab", None)
+            if tab is not None:                  # the input of 「做 KEGG 富集」 (zmap_enrich)
+                query = routing_now.get("query") or {}
+                self.server.dialog_for(tab).last_de = {
+                    "csv": str(data["export"]), "label": T("{0} 相对 {1}", query.get("a", "?"), query.get("b", "?")),
+                    "method": "wilcoxon", "file": (data.get("dataset_context") or {}).get("name", "")}
         topic = data.pop("_topic", None) if isinstance(data, dict) else None
         if topic is not None:
             tab = (asked or {}).get("_tab") if asked is not None else getattr(self, "current_tab", None)
@@ -1536,6 +1899,9 @@ class Handler(BaseHTTPRequestHandler):
             if holder is not None:
                 topic.turn = holder.turn_no
                 holder.topic = topic
+                from zmap_ledger import note_topic
+
+                note_topic(holder, topic)            # kept beyond the last turns (zmap_ledger)
         if current() == "en":
             data = english_text(data)
         if asked is not None and asked.get("_tab") is not None and isinstance(data, dict):
@@ -1546,11 +1912,17 @@ class Handler(BaseHTTPRequestHandler):
             tab = asked["_tab"]
             end(self.server.dialog_for(tab), asked.get("_effective", asked.get("_question")), data.get("message", ""))
             if route_hint(data) != "scope" and status == 200:
-                recent = self.server.dialog_for(tab).recent
+                from zmap_ledger import note_dropped, note_file
+
+                holder = self.server.dialog_for(tab)
+                recent = holder.recent
                 recent.append({"question": asked.get("_question"), "route": route_hint(data),
                                "reply": str(data.get("message", ""))[:400]})
+                note_file(holder, asked.get("file"))
+                note_dropped(holder, recent[:-6])        # leaving the recent turns: the question stays in the ledger
                 del recent[:-6]
-        content = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        content = json.dumps(json_safe(data), ensure_ascii=False, allow_nan=False).encode("utf-8")
+        self._replied = True
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(content)))
@@ -1603,6 +1975,24 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/session":
             self.send_json(200, {"session_key": self.server.session_key})
             return
+        if self.path.startswith("/literature/figure?"):   # a paper's figure, fetched and cached by this computer
+            import zmap_literature as lit
+            from urllib.parse import parse_qs, urlsplit
+
+            query = parse_qs(urlsplit(self.path).query)
+            try:
+                data, kind = lit.figure_image((query.get("pmcid") or [""])[0], (query.get("href") or [""])[0])
+            except lit.LiteratureError:
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "private, max-age=86400")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if self.path == "/":
             content = self.server.page
             content_type = "text/html; charset=utf-8"
@@ -1628,6 +2018,30 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(content)
 
     def do_POST(self):
+        """Every request gets a JSON answer: an error inside a step is logged (logs/errors.log) and reported,
+        instead of a dropped connection the page can only call 「本机服务没有响应」."""
+        self._replied = False
+        try:
+            self.handle_post()
+        except Exception as exc:  # noqa: BLE001
+            import traceback
+
+            try:
+                LOG_PATH.parent.mkdir(exist_ok=True)
+                with (LOG_PATH.parent / "errors.log").open("a", encoding="utf-8") as stream:
+                    stream.write(time.strftime("%Y-%m-%dT%H:%M:%S ") + self.path + "\n" + traceback.format_exc() + "\n")
+            except OSError:
+                pass
+            if getattr(self, "_replied", False):
+                return
+            self.ask_record = None
+            try:
+                self.send_json(500, {"message": T("这一步出错了（{0}：{1}），详细信息记在 logs/errors.log。原文件没有改动。",
+                                                  type(exc).__name__, str(exc)[:200])})
+            except Exception:  # noqa: BLE001
+                pass
+
+    def handle_post(self):
         key = self.headers.get("X-ZMAP-Session", "")
         origin = self.headers.get("Origin")
         if not self.is_local():
@@ -1716,6 +2130,12 @@ class Handler(BaseHTTPRequestHandler):
                     return
             self.ask_record["_effective"] = payload["text"]
         if self.path == "/ask" and isinstance(payload.get("text"), str):
+            swapped = label_followup(self.server.dialog_for(tab_id), payload["text"], payload.get("dataset_context"))
+            if swapped is not None:              # 「how about the WT?」 after a question about RA: that question for WT
+                if getattr(self, "ask_record", None) is not None:
+                    self.ask_record["_effective"] = swapped
+                    self.ask_record["label_followup"] = swapped
+                payload["text"] = swapped
             # The rule-based steps, in priority order (ASK_STEPS). The first one that answers ends the request;
             # what none of them takes goes on to the ZMAP / C4 router below.
             ask = Ask(tab_id, payload["text"], payload.get("dataset_context"), payload.get("gene_context"),
@@ -1905,7 +2325,22 @@ class Handler(BaseHTTPRequestHandler):
                                  "routing": {"method": "harmony_question"}})
             return True
 
+        from zmap_harmony import explains_methods, label_of, methods_comparison
+
+        if explains_methods(text):                  # 「三种方法有什么区别」 is a question, not a run
+            message = methods_comparison()
+            if dialog.pending_harmony is not None:
+                message += "\n" + T("刚才 {0} 的参数确认还在：回复「确认」开始，或说「用 scVI」「用 Scanorama」换方法。",
+                                     label_of(dialog.pending_harmony[1]["harmony"]))
+            self.send_json(200, {"message": message, "local_metadata": True, "routing": {"method": "harmony_explain"}})
+            return True
+        from zmap_harmony import chain_after, wants_all_methods
+
         asking, dialog.pending_harmony = dialog.pending_harmony, None
+        if asking is not None and wants_all_methods(text):        # 「三种都试」 while confirming one of them
+            context_then, plan = asking
+            plan["chain"] = chain_after(plan)
+            return ask(context_then, plan)
         if asking is not None:                      # 「计算前请确认参数」
             context_then, plan = asking
             try:
@@ -1924,10 +2359,12 @@ class Handler(BaseHTTPRequestHandler):
                     pass
                 return ask(context_then, plan)
             if reply == "cancel":
-                self.send_json(200, {"message": T("好的，没有做 Harmony。"), "local_metadata": True,
+                self.send_json(200, {"message": T("好的，没有去批次。"), "local_metadata": True,
                                      "routing": {"method": "harmony_question"}})
                 return True
-        if not wants_harmony(text):
+        everything = wants_all_methods(text) and bool(re.search(
+            r"批次|方法|harmony|scanorama|scvi|(?<![a-z])(?:batch|method|methods|integrat\w*)(?![a-z])", normalized(text)))
+        if not (wants_harmony(text) or everything):
             return False
         if not (isinstance(context, dict) and context.get("upload_id")):
             self.send_json(200, {"message": T("请先在「已上传的数据」里选中一份 h5ad 文件，再说「去除批次效应」。"),
@@ -1937,12 +2374,508 @@ class Handler(BaseHTTPRequestHandler):
             path, file = current_upload(UPLOADS, "", context)
             with h5py.File(path, "r") as dataset:
                 plan = harmony_plan(path, dataset, text)
+            if everything:
+                plan["chain"] = chain_after(plan)
             plan["notes"] = harmony_notes(path, plan)
             question(plan)
         except (MetadataInput, NotHarmony, OSError) as exc:
             self.send_json(200, {"message": str(exc), "local_metadata": True, "routing": {"method": "harmony_question"}})
             return True
         return ask(context, plan)
+
+    def try_enrichment(self, tab_id, text, context):
+        """「做 KEGG / GO / Reactome 富集」「GSEA」: on the last DE table, a pasted gene list or a ZMAP cell type's
+        markers; the plan is confirmed first, then it runs here (zmap_enrich)."""
+        import zmap_enrich as en
+
+        dialog = self.server.dialog_for(tab_id)
+        routing = {"method": "enrichment"}
+
+        def ask(plan, lead=""):
+            dialog.pending_enrichment = plan
+            problem = en.check(plan)
+            message = "\n".join(x for x in (lead, en.question(plan), problem and T("注意：{0}", problem)) if x)
+            self.send_json(200, {"message": message, "local_metadata": True, "routing": {**routing, "op": "question"}})
+            return True
+
+        plan = dialog.pending_enrichment
+        if plan is not None:
+            if en.CANCEL.match(text):
+                dialog.pending_enrichment = None
+                self.send_json(200, {"message": T("已取消通路富集。"), "local_metadata": True,
+                                     "routing": {**routing, "op": "cancel"}})
+                return True
+            if en.CONFIRM.match(text):
+                problem = en.check(plan)
+                if problem:
+                    return ask(plan, T("还不能开始：{0}", problem))
+                dialog.pending_enrichment = None
+                try:
+                    data, summary = en.run(plan)
+                except en.EnrichmentError as exc:
+                    self.send_json(200, {"message": T("通路富集没有完成：{0}", exc), "local_metadata": True,
+                                         "routing": {**routing, "op": "failed"}})
+                    return True
+                except (OSError, ValueError, KeyError, MemoryError) as exc:
+                    self.send_json(200, {"message": T("通路富集没有完成（{0}：{1}）。", type(exc).__name__, exc),
+                                         "local_metadata": True, "routing": {**routing, "op": "failed"}})
+                    return True
+                stamp = time.strftime("%Y%m%d-%H%M%S")
+                message, table, options, _ = en.reply(plan, data, stamp, summary)
+                dialog.last_enrichment = {"plan": plan, "data": data}
+                reply = {"message": message, "local_metadata": True, "routing": {**routing, "op": "result"}}
+                if table:
+                    reply["table"] = table
+                if len(options) == 1:
+                    reply["chart"] = options[0]["chart"]
+                elif options:
+                    reply["plot_options"], reply["plot_start"] = options, 0
+                self.send_json(200, reply)
+                return True
+            if en.update(plan, text):
+                return ask(plan, T("已修改："))
+            if not en.wants_enrichment(text):
+                return False                   # another question: the plan stays open
+        if not en.wants_enrichment(text):
+            return False
+        from zmap_markers import MarkersUnavailable, find_types, table as marker_table
+
+        genes = en.genes_in(text, dialog.genes)
+        types = find_types(text)
+        try:
+            if len(genes) >= en.MIN_GENES:
+                plan = en.plan_from_genes(genes)
+            elif types and (re.search(r"marker|标记|zmap|参考", text, re.I) or dialog.last_de is None):
+                level, name = types[0]
+                rows = marker_table(level)[name]
+                plan = en.plan_from_markers(level, name, [r["gene"] for r in rows])
+            elif dialog.last_de and Path(dialog.last_de["csv"]).is_file():
+                plan = en.plan_from_de(dialog.last_de)
+            else:
+                self.send_json(200, {"message": en.need_input(), "local_metadata": True,
+                                     "routing": {**routing, "op": "need_input"}})
+                return True
+        except (en.EnrichmentError, MarkersUnavailable, KeyError, OSError) as exc:
+            self.send_json(200, {"message": str(exc) or T("没有找到可以做富集的基因。"), "local_metadata": True,
+                                 "routing": {**routing, "op": "need_input"}})
+            return True
+        en.update(plan, text, first=True)      # 「做 GO 富集」「只用 KEGG」: the first message can already set the plan
+        return ask(plan)
+
+    def try_qc(self, tab_id, text, context):
+        """「去掉低质量的细胞和基因」: the four scanpy QC metrics as violins with draggable thresholds; saving
+        writes a filtered copy (zmap_qc)."""
+        import h5py
+        import zmap_qc
+
+        if not zmap_qc.wants_qc(text):
+            return False
+        if not (isinstance(context, dict) and context.get("upload_id")):
+            self.send_json(200, {"message": T("请先在「已上传的数据」里选中一份 h5ad 文件，再说「去掉低质量的细胞和基因」。"),
+                                 "local_metadata": True, "routing": {"method": "qc", "op": "need_file"}})
+            return True
+        try:
+            path, file = current_upload(UPLOADS, "", context)
+            name = file.get("name") if isinstance(file, dict) else str(file)
+            with h5py.File(path, "r") as dataset:
+                chart, summary = zmap_qc.chart(dataset, context["upload_id"], name, text)
+                try:                               # zmap_pitfalls: one fixed threshold over several samples
+                    from zmap_differential import obs_columns
+                    from zmap_pitfalls import qc_view
+
+                    qc_warnings = qc_view(obs_columns(dataset)[0])
+                except Exception:  # noqa: BLE001
+                    qc_warnings = []
+        except zmap_qc.QCError as exc:
+            self.send_json(200, {"message": str(exc), "local_metadata": True, "routing": {"method": "qc", "op": "error"}})
+            return True
+        except (UploadError, OSError, KeyError, ValueError, TypeError) as exc:
+            self.send_json(200, {"message": T("没能读取这份文件的计数矩阵（{0}）。", type(exc).__name__), "local_metadata": True,
+                                 "routing": {"method": "qc", "op": "error"}})
+            return True
+        start = {panel["key"]: panel["threshold"] for panel in chart["panels"]}
+        from zmap_pitfalls import block
+
+        message = zmap_qc.message(name, summary, start) + ("\n" + block(qc_warnings) if qc_warnings else "")
+        self.send_json(200, {"message": message, "chart": chart, "local_metadata": True,
+                             "routing": {"method": "qc", "op": "view"}})
+        return True
+
+    def try_preprocess(self, tab_id, text, context):
+        """「预处理」「normalize 一下」: confirm the raw counts and the normalize / log1p / HVG / scale settings first."""
+        import h5py
+        from zmap_harmony import CANCEL, CONFIRM
+        from zmap_preprocess import NotPreprocess, asks_state, plan_for, question, state_answer, update, wants_preprocess
+
+        dialog = self.server.dialog_for(tab_id)
+
+        def ask(context_now, plan, message=None):
+            dialog.pending_preprocess = (context_now, plan)
+            self.send_json(200, {"message": message or question(plan), "local_metadata": True,
+                                 "routing": {"method": "preprocess_question"}})
+            return True
+
+        asking, dialog.pending_preprocess = getattr(dialog, "pending_preprocess", None), None
+        if asking is not None:
+            context_then, plan = asking
+            lower = normalized(text)
+            try:                                    # 「no scaling」 is a change, not a 「no」
+                if update(plan, text):
+                    return ask(context_then, plan)
+            except NotPreprocess as exc:
+                return ask(context_then, plan, str(exc) + "\n\n" + question(plan))
+            if CANCEL.search(lower):
+                self.send_json(200, {"message": T("好的，没有预处理。"), "local_metadata": True,
+                                     "routing": {"method": "preprocess_question"}})
+                return True
+            if CONFIRM.search(lower):
+                self.handle_annotate(tab_id, context_then, preprocess_plan=plan)
+                return True
+        if not (wants_preprocess(text) or asks_state(text)):
+            return False
+        if not (isinstance(context, dict) and context.get("upload_id")):
+            self.send_json(200, {"message": T("请先在「已上传的数据」里选中一份 h5ad 文件，再说「预处理」。"),
+                                 "local_metadata": True, "routing": {"method": "preprocess_question"}})
+            return True
+        try:
+            path, file = current_upload(UPLOADS, "", context)
+            with h5py.File(path, "r") as dataset:
+                if asks_state(text):
+                    from zmap_preprocess import inspect
+
+                    self.send_json(200, {"message": state_answer(file["name"], inspect(dataset)), "local_metadata": True,
+                                         "routing": {"method": "preprocess_state"}})
+                    return True
+                plan = plan_for(dataset, text)
+        except (MetadataInput, NotPreprocess, OSError) as exc:
+            self.send_json(200, {"message": str(exc), "local_metadata": True, "routing": {"method": "preprocess_question"}})
+            return True
+        return ask(context, plan)
+
+    def try_literature(self, tab_id, text, context, gene_context=None):
+        """「cdx4 在尾芽的表达，文献怎么说」: the query is shown and confirmed, then Europe PMC (else PubMed) is searched;
+        the abstracts' own sentences, a summary the local model writes from them only, and ZMAP next to them."""
+        import zmap_literature as lit
+        from zmap_harmony import CANCEL, CONFIRM
+        from zmap_topics import current as current_topic
+
+        dialog = self.server.dialog_for(tab_id)
+        routing = {"method": "literature"}
+        last = getattr(dialog, "literature_last", None)
+        topic = current_topic(dialog)
+        on_literature = last is not None and topic is not None and topic.kind == "literature"
+
+        def ask(request, message=None):
+            dialog.pending_literature = request
+            body = lit.describe(request)
+            self.send_json(200, {"message": (message + "\n\n" + body) if message else body, "local_metadata": True,
+                                 "routing": {**routing, "op": "question"}})
+            return True
+
+        def among():
+            message, hits = lit.among(last["found"], last["request"], text, dialog.genes, last.get("texts"), last.get("zfin"))
+            last["among"] = hits                     # 「Do they support each other?」 is then about these
+            self.send_json(200, {"message": message, "local_metadata": True, "routing": {**routing, "op": "among"}})
+            return True
+
+        waiting, dialog.pending_literature = getattr(dialog, "pending_literature", None), None
+        if waiting is not None:
+            lower = normalized(text)
+            if last is not None and lit.asks_among(text):
+                dialog.pending_literature = waiting      # 「哪两篇显示…」 asks about the last results; the draft stays
+                return among()
+            if lit.update(waiting, text, dialog.genes):
+                return ask(waiting)
+            if CANCEL.search(lower):
+                self.send_json(200, {"message": T("好的，没有搜索文献。"), "local_metadata": True, "routing": {**routing, "op": "cancel"}})
+                return True
+            if CONFIRM.search(lower) or re.fullmatch(r"\s*(?:搜吧|搜|搜索|开始搜|search|go ahead)\s*[。.!！]?\s*", text, re.I):
+                return self.run_literature(dialog, text, waiting)
+            if not lit.wants_literature(text):
+                dialog.pending_literature = waiting      # something else in between: the draft waits
+                return False
+        import zmap_zfin
+
+        if zmap_zfin.wants_zfin(text):                  # 「ZFIN 里 cdx4 在哪里表达」: the curated annotations, local
+            genes = lit._genes(text, dialog.genes)
+            if not genes and isinstance(gene_context, dict) and gene_context.get("gene"):
+                genes = [dialog.genes.get(str(gene_context["gene"]).casefold(), gene_context["gene"])]
+            if not genes and last is not None and last["request"]["genes"]:
+                genes = last["request"]["genes"][:1]
+            if not genes:
+                self.send_json(200, {"message": T("请说要查的基因，例如「ZFIN 里 cdx4 在哪里表达」。"), "local_metadata": True,
+                                     "routing": {**routing, "op": "zfin_need_gene"}})
+                return True
+            try:
+                answer = zmap_zfin.answer(genes[0])
+            except zmap_zfin.ZfinError as exc:
+                answer = {"message": str(exc)}
+            self.send_json(200, {**answer, "local_metadata": True, "routing": {**routing, "op": "zfin", "gene": genes[0]}})
+            return True
+        pronoun = re.search(r"这些|它们|这几篇|这两篇|(?<![a-z])(?:they|them|these|those|this\s+papers|each\s+other)(?![a-z])", text, re.I)
+        if last is not None and lit.wants_study_map(text) and (on_literature or lit.wants_literature(text) or pronoun
+                                                               or lit.asks_among(text) or re.search(r"研究|论文|文献|studies|papers", text, re.I)):
+            # 「画一下这些研究的逻辑图」: who cites whom, and what they say at the same place; 「Do they support each
+            # other?」 right after a list: those papers
+            only = last.get("among") if pronoun and len(last.get("among") or ()) >= 2 else None
+            message, chart = lit.study_map(last["found"], last["request"], text, dialog.genes, last.get("texts"), only=only)
+            reply = {"message": message, "local_metadata": True, "routing": {**routing, "op": "map"}}
+            if chart:
+                reply["chart"] = chart
+            self.send_json(200, reply)
+            return True
+        number = lit.paper_ref(text, last["found"]) if last is not None else None
+        if number is None and last is not None and last.get("focus") and (lit.THIS_PAPER.search(text) or
+                                                                          (lit.figure_number(text) and on_literature)):
+            number = last["focus"]                    # 「这篇的图 1」「what does figure 1 show」 after a paper
+        if number is not None and last is not None:
+            last["focus"] = number
+        figure_no = lit.figure_number(text) if last is not None else None
+        if number is not None and figure_no is not None:
+            texts = last.setdefault("texts", {})          # 「PMID … 的 figure 1 讲了什么」: the figure and the sentences citing it
+            shown, intro = lit.figure_story(last["found"], texts, number, figure_no)
+            reply = {"message": intro, "local_metadata": True, "routing": {**routing, "op": "figure", "figures": len(shown)}}
+            if shown:
+                reply["figures"] = lit.figure_cards(last["found"], texts, shown)
+            self.send_json(200, reply)
+            return True
+        if last is not None and lit.wants_figures(text) and (on_literature or number is not None or lit.wants_literature(text)
+                                                             or (re.search(r"(?<![a-z])figures?(?![a-z])|插图|原图", text, re.I)
+                                                                 and not re.search(r"zmap|umap|参考图谱|my\s+data|我的数据", text, re.I))):
+            texts = last.setdefault("texts", {})          # 「第 3 篇的图」「cdx4 在尾芽的图」「看图」
+            shown, intro = lit.figures_for(last["found"], texts, last["request"], text, dialog.genes, number)
+            reply = {"message": intro, "local_metadata": True, "routing": {**routing, "op": "figures", "figures": len(shown)}}
+            if shown:
+                reply["figures"] = lit.figure_cards(last["found"], texts, shown)
+            self.send_json(200, reply)
+            return True
+        if number is not None and (on_literature or lit.wants_literature(text)):
+            self.send_json(200, {"message": lit.paper_detail(last["found"], number), "local_metadata": True,
+                                 "routing": {**routing, "op": "paper"}})
+            return True
+        if last is not None and lit.asks_among(text) and (on_literature or lit.wants_literature(text)):
+            return among()
+        if on_literature and not lit.wants_literature(text):
+            request = copy.deepcopy(last["request"])     # 「只看 2015 年以后」「加上 RA」 right after a search
+            if re.search(r"只看|只要|只搜|加上|加入|去掉|不要|预印本|\d{4}\s*年|最近|篇|(?<![a-z])(?:only|since|after|before|add|remove|"
+                         r"without|preprints?|papers)(?![a-z])", text, re.I) and lit.update(request, text, dialog.genes):
+                return ask(request, T("在上一次检索的基础上改："))
+        map_first = last is None and lit.wants_study_map(text)   # 「画 cdx4 研究的逻辑图」 before any search: search first
+        if not (lit.wants_literature(text) or map_first):
+            return False
+        if CONFIG.get("literature", "on") == "off":
+            self.send_json(200, {"message": T("文献检索已在 config.json 里关闭（literature: off）。"), "local_metadata": True,
+                                 "routing": {**routing, "op": "off"}})
+            return True
+        fallback = None
+        if isinstance(gene_context, dict) and gene_context.get("gene"):
+            fallback = dialog.genes.get(str(gene_context["gene"]).casefold(), gene_context["gene"])
+        elif topic is not None and topic.kind == "literature" and last is not None and last["request"]["genes"]:
+            fallback = last["request"]["genes"][0]
+        request = lit.parse(text, dialog.genes, fallback)
+        if lit.empty(request):
+            genes, types, mode = lit.from_recent(dialog.recent, dialog.genes)   # 「文献怎么说」 about the last answer
+            if genes or types:
+                request.update(genes=genes, types=types, gene_mode=mode, words=[], zebrafish=True)
+                return ask(request, T("按上一个问题来搜："))
+            self.send_json(200, {"message": lit.need_terms(), "local_metadata": True, "routing": {**routing, "op": "need_terms"}})
+            return True
+        if map_first:
+            return ask(request, T("研究关系图要先有一次文献检索；搜完后说「画研究关系图」。"))
+        return ask(request)
+
+    def run_literature(self, dialog, text, request):
+        import zmap_literature as lit
+        import zmap_parser
+
+        try:
+            found = lit.search(request)
+        except lit.LiteratureError as exc:
+            dialog.pending_literature = request          # 「确认」 again once the network is back
+            self.send_json(200, {"message": T("没能搜索文献：{0}\n联网后回复「确认」可以再试。", exc), "local_metadata": True,
+                                 "routing": {"method": "literature", "op": "error"}})
+            return True
+        found = lit.verify_methods(found, request)  # 「用 single cell 的」: each paper checked for using it
+        try:                                        # open-access full texts: Results and figure legends, and figures
+            limit = int(CONFIG.get("literature_fulltext", lit.FULLTEXT_PAPERS))
+        except (TypeError, ValueError):
+            limit = lit.FULLTEXT_PAPERS
+        texts = lit.read_fulltexts(found["papers"], limit, clear="checked" not in found) if limit > 0 else {}
+        items = lit.evidence(found["papers"], request, texts)
+        lines = []
+        if items:
+            try:
+                with zmap_parser.local_decide() as decide:
+                    lines = lit.summarize(text, request, found["papers"], items, decide, dialog.genes)
+            except Exception:  # noqa: BLE001 — the model is optional: the sentences are shown anyway
+                lines = []
+        comparison, facts, zfin_rows, zfin_line = [], {}, None, ""
+        if len(request["genes"]) == 1:                # ZFIN's curated annotations (downloaded once, then local)
+            import zmap_zfin
+
+            try:
+                zfin_rows = zmap_zfin.annotations(request["genes"][0])
+                zfin_line = zmap_zfin.summary_line(request["genes"][0], zfin_rows)
+            except zmap_zfin.ZfinError as exc:
+                zfin_line = T("· ZFIN：{0}", exc)
+        if len(request["genes"]) == 1 and found["papers"]:
+            try:
+                zmap = query_portal({"gene": request["genes"][0], "stages": [], "cell_type": None}, include_distribution=True)
+                comparison, facts = lit.compare(request["genes"][0], found["papers"], request,
+                                                zmap.get("expression_by_cell_type") or [], texts,
+                                                [r for r in zfin_rows or [] if zmap_zfin.in_zmap_time(r)])
+            except Exception:  # noqa: BLE001 — no ZMAP portal (offline): the papers alone
+                comparison, facts = [], {}
+        chart = facts.pop("chart", None) if isinstance(facts, dict) else None
+        if chart and chart["rows"]:
+            comparison = [T("## 和 ZMAP 对照：")]      # the chart shows the three groups; the lists stay for follow-ups
+        dialog.literature_last = {"request": copy.deepcopy(request), "found": found, "texts": texts,
+                                  "zfin": [r for r in zfin_rows or [] if zmap_zfin.in_zmap_time(r)] if zfin_rows else []}
+        reply = {"message": lit.report(text, request, found, items, lines, comparison, texts, zfin_line), "local_metadata": True,
+                 "routing": {"method": "literature", "op": "result", "source": found["source"], "papers": len(found["papers"]),
+                             "evidence": len(items), "summary_lines": len(lines), "fulltexts": len(texts)},
+                 "_topic": lit.topic(request, found, facts)}
+        if found["papers"]:
+            reply["table"] = lit.table(found)
+        if chart and chart["rows"]:
+            reply["chart"] = chart
+        self.send_json(200, reply)
+        return True
+
+    def try_differential(self, tab_id, text, context):
+        """Differential expression (「RA 和 WT 的差异表达」) and abundance (「细胞比例有没有变化」): the comparison, the
+        method, its parameters and (for expression) the plots are confirmed first; then Wilcoxon or propeller here,
+        pseudobulk / Milo / scCODA on C4."""
+        import h5py
+        import zmap_de
+        import zmap_differential as zda
+        from zmap_differential import NotDifferential
+        from zmap_harmony import CANCEL, CONFIRM
+
+        dialog = self.server.dialog_for(tab_id)
+
+        def ask(context_now, plan, message=None):
+            dialog.pending_differential = (context_now, plan)
+            module = zmap_de if plan["kind"] == "de" else zda
+            text_now = module.question(plan) if message is None else message + "\n\n" + module.question(plan)
+            self.send_json(200, {"message": text_now, "local_metadata": True, "routing": {"method": "differential_question"}})
+            return True
+
+        asking, dialog.pending_differential = getattr(dialog, "pending_differential", None), None
+        if asking is not None:
+            context_then, plan = asking
+            module = zmap_de if plan["kind"] == "de" else zda
+            lower = normalized(text)
+            try:                                    # 「不要热图」「no MA plot」 are changes, not a 「no」
+                if module.update(plan, text):
+                    path = current_upload(UPLOADS, "", context_then)[0]
+                    with h5py.File(path, "r") as dataset:
+                        module.recount(plan, dataset)
+                    return ask(context_then, plan)
+            except NotDifferential as exc:
+                return ask(context_then, plan, str(exc))
+            except (MetadataInput, OSError) as exc:
+                return ask(context_then, plan, str(exc))
+            if CANCEL.search(lower):
+                self.send_json(200, {"message": T("好的，没有做差异分析。"), "local_metadata": True,
+                                     "routing": {"method": "differential_question"}})
+                return True
+            if CONFIRM.search(lower):
+                return self.run_differential(tab_id, context_then, plan)
+        from zmap_differential import explains, methods_comparison
+
+        if zmap_de.asks_layer(text) and isinstance(context, dict) and context.get("upload_id"):
+            try:                                  # 「差异表达用的是哪个 layer」: from the file, not a guess
+                path, file = current_upload(UPLOADS, "", context)
+                with h5py.File(path, "r") as dataset:
+                    message = zmap_de.layer_answer(dataset, file["name"])
+            except (MetadataInput, OSError) as exc:
+                message = str(exc)
+            self.send_json(200, {"message": message, "local_metadata": True, "routing": {"method": "differential_layers"}})
+            return True
+        if explains(text):                          # 「Milo 和 scCODA 有什么区别」 is a question, not a run
+            self.send_json(200, {"message": methods_comparison(text), "local_metadata": True,
+                                 "routing": {"method": "differential_explain"}})
+            return True
+        from zmap_analysis import DE_CUE
+
+        lower = normalized(text)
+        earlier, dialog.pending_de_request = getattr(dialog, "pending_de_request", None), None
+        if earlier and not (zda.wants_de(text) or zda.wants_da(text) or DE_CUE.search(lower)):
+            text = f"{earlier} {text}"           # 「做差异表达」 → which groups? → 「WT 和 RA」
+            lower = normalized(text)
+        if not (zda.wants_de(text) or zda.wants_da(text) or DE_CUE.search(lower)):
+            return False
+        if not (isinstance(context, dict) and context.get("upload_id")):
+            if not (zda.wants_de(text) or zda.wants_da(text)):
+                return False
+            self.send_json(200, {"message": T("请先在「已上传的数据」里选中一份 h5ad 文件，再说要比较哪两组。"),
+                                 "local_metadata": True, "routing": {"method": "differential_question"}})
+            return True
+        try:
+            path, file = current_upload(UPLOADS, "", context)
+            with h5py.File(path, "r") as dataset:
+                plan = None
+                if not zda.wants_da(text) or zda.wants_de(text):
+                    try:
+                        plan = zmap_de.plan_de(path, dataset, text)
+                    except NotDifferential:
+                        dialog.pending_de_request = text   # the next message may name the groups
+                        raise
+                if plan is None and zda.wants_da(text):
+                    plan = zda.plan_for(path, dataset, text, "da")
+        except (MetadataInput, NotDifferential, OSError) as exc:
+            self.send_json(200, {"message": str(exc), "local_metadata": True, "routing": {"method": "differential_question"}})
+            return True
+        if plan is None:
+            return False                             # marker genes per group, or a DE question the rules decline
+        return ask(context, plan)
+
+    def run_differential(self, tab_id, context, plan):
+        """After 「确认」: Wilcoxon and propeller here, the others as a C4 plan."""
+        import h5py
+        import zmap_de
+        import zmap_differential as zda
+
+        dialog = self.server.dialog_for(tab_id)
+        from zmap_topics import differential as differential_topic
+
+        if plan["method"] == "propeller":
+            try:
+                path, file = current_upload(UPLOADS, "", context)
+                with h5py.File(path, "r") as dataset:
+                    rows, info = zda.run_propeller(dataset, plan)
+            except (MetadataInput, OSError, KeyError, ValueError) as exc:
+                dialog.pending_differential = (context, plan)
+                self.send_json(200, {"message": str(exc) + "\n\n" + zda.question(plan), "local_metadata": True,
+                                     "routing": {"method": "differential_question"}})
+                return True
+            message, chart = zda.propeller_reply(file["name"], plan, rows, info)
+            topic = differential_topic(plan, {"method": "propeller", "rows": rows, "info": info}, file["name"], dialog.turn_no)
+            self.send_json(200, {"message": message, "chart": chart, "local_metadata": True, "_topic": topic,
+                                 "routing": {"method": "differential", "op": "propeller"}})
+            return True
+        if plan["method"] == "wilcoxon":
+            from zmap_analysis import NotAnalysis, differential_expression
+            from zmap_lexicon import lexicon_for
+            from zmap_provenance import mark_from_routing
+
+            try:
+                path, file = current_upload(UPLOADS, "", context)
+                with h5py.File(path, "r") as dataset:
+                    reply = mark_from_routing(differential_expression(dataset, file, lexicon_for(path, dataset),
+                                                                      zmap_de.analysis_plan(plan)), dataset)
+            except NotAnalysis as exc:
+                reply = {"message": str(exc), "routing": {"method": "query", "op": "analysis_declined"}}
+            except (MetadataInput, OSError, KeyError, ValueError, TypeError, IndexError, MemoryError) as exc:
+                reply = {"message": T("本机分析没有完成（{0}）。原文件没有改动。", type(exc).__name__),
+                         "routing": {"method": "query", "op": "analysis_failed"}}
+            else:
+                reply["_topic"] = differential_topic(plan, {"method": "wilcoxon"}, file["name"], dialog.turn_no)
+            self.send_json(200, reply)
+            return True
+        self.handle_annotate(tab_id, context, differential_plan=plan)
+        return True
 
     def try_compute_embedding(self, tab_id, text, context):
         """「重新算 PCA/UMAP」: ask before adding X_pca_new / X_umap_new next to existing ones. True when handled."""
@@ -2189,14 +3122,18 @@ class Handler(BaseHTTPRequestHandler):
         return True
 
     def handle_annotate(self, tab_id, context, mapping_text=None, doublet_methods=None, embedding_plan=None, batch_text=None,
-                        batch_groups=None, batch_overrides=None):
+                        batch_groups=None, batch_overrides=None, differential_plan=None, preprocess_plan=None):
         dialog = self.server.dialog_for(tab_id)
         if not dialog.lock.acquire(timeout=LOCK_WAIT):
             self.send_json(200, {"message": T("这个对话里上一步还在等 C4 返回（通常几秒到一两分钟）。不用 C4 的问题可以照常问；这一条请稍后再发一次。")})
             return
         status = 200
         try:
-            if batch_text is not None:
+            if preprocess_plan is not None:
+                answer = dialog.preprocess_job(context, preprocess_plan)
+            elif differential_plan is not None:
+                answer = dialog.differential_job(context, differential_plan)
+            elif batch_text is not None:
                 answer = dialog.batch_job(context, batch_text, batch_groups, batch_overrides)
             elif embedding_plan:
                 answer = dialog.embedding_job(context, embedding_plan)
@@ -2211,7 +3148,9 @@ class Handler(BaseHTTPRequestHandler):
             answer = {"message": str(exc), "run_id": dialog.run_id}
         finally:
             dialog.lock.release()
-        workflow = "batch" if batch_text is not None else "embedding" if embedding_plan else \
+        workflow = "preprocess" if preprocess_plan is not None else \
+            "differential" if differential_plan is not None else "batch" if batch_text is not None else \
+            "embedding" if embedding_plan else \
             ("doublets" if doublet_methods else ("project" if mapping_text else "annotate"))
         routing = answer.get("routing") if (answer.get("routing") or {}).get("method") == "batch_label" else None
         self.send_json(status, {**answer, "routing": routing or {"method": "c4", "workflow": workflow}})
@@ -2244,10 +3183,21 @@ class Handler(BaseHTTPRequestHandler):
         if intent.decision == "none":
             return False
         options = intent.alternatives or [intent.card]
+        from zmap_differential import wants_da, wants_de
+        from zmap_preprocess import asks_state, wants_preprocess
+
+        # Their own steps already took every message that names them: a lookalike here is something else
+        # ("how many cells detect more than 3000 genes" is a count, not HVG selection).
+        if not (wants_de(text) or wants_da(text)):
+            options = [card for card in options if card.action != "differential"]
+        if not (wants_preprocess(text) or asks_state(text)):
+            options = [card for card in options if card.action != "preprocess"]
+        if not options:
+            return False
         from zmap_query import COUNT
 
         lookup = COUNT.search(normalized(text)) or re.search(r"是什么|是多少|(?<![a-z])(?:what|which)\s+(?:is|are)(?![a-z])", normalized(text))
-        if intent.decision == "act" and len(options) == 1 and not (lookup and intent.card.c4):
+        if intent.decision == "act" and len(options) == 1 and options[0] is intent.card and not (lookup and intent.card.c4):
             return self.run_card(tab_id, intent.card, text, context, record)
         dialog = self.server.dialog_for(tab_id)
         dialog.pending_intent = ([card.key for card in options], text)
@@ -2327,6 +3277,21 @@ class Handler(BaseHTTPRequestHandler):
         if card.action == "batch_effect":
             if self.try_batch(tab_id, f"{text} 批次效应", context):
                 return True
+        if card.action == "qc":
+            if self.try_qc(tab_id, f"{text} {card_cue(card)}", context):
+                return True
+        if card.action == "literature":
+            if self.try_literature(tab_id, f"{text} {card_cue(card)}", context):
+                return True
+        if card.action == "enrichment":
+            if self.try_enrichment(tab_id, f"{text} {card_cue(card)}", context):
+                return True
+        if card.action == "preprocess":
+            if self.try_preprocess(tab_id, combined, context):
+                return True
+        if card.action == "differential":
+            if self.try_differential(tab_id, combined, context):
+                return True
         if card.action == "doublets":
             if self.try_doublets(tab_id, text, context) or self.try_doublets(tab_id, say, context):
                 return True
@@ -2337,6 +3302,8 @@ class Handler(BaseHTTPRequestHandler):
             if reply is not None:
                 self.send_json(200, reply)
                 return True
+        elif card.action == "differential_expression" and self.try_differential(tab_id, combined, context):
+            return True                          # two groups: the plan to confirm, as for a direct request
         elif card.action in ("differential_expression", "compare_reference", "pca_permutation", "annotation_threshold",
                              "gene_panels", "celltype_crosstab"):
             reply = self.try_upload_analysis(combined, context, None)
@@ -2428,6 +3395,24 @@ class Handler(BaseHTTPRequestHandler):
         """Save a thresholded copy of an upload as a new upload; the original file is never changed."""
         from zmap_filter import FilterError, apply_threshold, describe_result
 
+        if payload.get("kind") == "qc":                 # the QC view: all four scanpy thresholds at once
+            import zmap_qc
+
+            upload_id = payload.get("upload_id")
+            try:
+                if not isinstance(upload_id, str) or not re.fullmatch(r"[0-9a-f]{32}", upload_id):
+                    raise zmap_qc.QCError(T("过滤请求不完整。"))
+                result = zmap_qc.apply(UPLOADS, upload_id, payload.get("thresholds") or {})
+            except (zmap_qc.QCError, UploadError) as exc:
+                self.send_json(400, {"message": str(exc), "local_metadata": True})
+                return
+            except (OSError, KeyError, TypeError, ValueError, RuntimeError) as exc:
+                self.send_json(500, {"message": T("保存过滤后的文件失败（{0}）。原文件没有改动。", type(exc).__name__),
+                                     "local_metadata": True})
+                return
+            self.send_json(200, {"message": zmap_qc.describe(result), "local_metadata": True,
+                                 "dataset_context": {"upload_id": result["upload_id"], "name": result["name"]}})
+            return
         fields = [payload.get(key) for key in ("upload_id", "table", "column", "op")]
         threshold = payload.get("threshold")
         try:
@@ -2675,6 +3660,66 @@ def step_segment(handler, ask):
     return False
 
 
+def step_agent(handler, ask, late=False):
+    """The local model as dispatcher (zmap_agent): a question that is not an answer to an open question, not a
+    command and not a data query goes to the model, which hands it to the rules (a tool) or answers it.
+
+    A follow-up on the last result is first answered from that result (step_follow_up, grounded); only what it
+    leaves comes back here (``late``)."""
+    from zmap_agent import asks_for_data, dispatch, enabled, is_question, reply, wants_advice
+    from zmap_topics import current as current_topic
+
+    if not enabled(CONFIG) or not is_question(ask.text) or ask.dialog.segment[0] == "answer":
+        return False
+    topic = current_topic(ask.dialog)
+    following = topic is not None and ask.dialog.segment[0] == "follow"
+    if following != late:
+        return False
+    from zmap_differential import explains, wants_da, wants_de
+
+    from zmap_preprocess import asks_state, wants_preprocess
+
+    from zmap_de import asks_layer
+
+    from zmap_harmony import wants_all_methods
+
+    from zmap_qc import wants_qc
+
+    if ask.upload and (wants_de(ask.text) or wants_da(ask.text) or wants_preprocess(ask.text) or asks_state(ask.text)
+                       or wants_qc(ask.text)
+                       or asks_layer(ask.text) or (wants_all_methods(ask.text) and (
+                           getattr(ask.dialog, "pending_harmony", None) or re.search(r"批次|方法|batch|method", ask.text, re.I)))):
+        return False                      # 「哪些细胞类型变多了」 → a plan confirmed before it runs; 「Milo 和 scCODA 有什么区别」 → notes
+    if ask.upload and not wants_advice(ask.text):
+        layer = handler.try_query_layer(ask.text, ask.context)       # exact data questions: computed, no model
+        if layer is not None:
+            handler.send_json(200, layer)
+            return True
+    if ask.upload and asks_for_data(ask.text):
+        return False                      # a quantity: the rules and the model's query reading compute it
+    path = None
+    if ask.upload:
+        try:
+            path = current_upload(UPLOADS, "", ask.context)[0]
+        except (MetadataInput, OSError):
+            path = None
+    import zmap_parser
+
+    try:
+        with zmap_parser.local_decide() as decide:
+            from zmap_ledger import block as ledger_block
+
+            route, value = dispatch(ask.text, path, topic, ask.dialog.recent, decide, memory=ledger_block(ask.dialog))
+    except Exception:  # noqa: BLE001 — the model is optional: the rules answer as before
+        return False
+    if getattr(handler, "ask_record", None) is not None:
+        handler.ask_record["agent"] = route or "nothing usable"
+    if route == "answer":
+        handler.send_json(200, reply(value))
+        return True
+    return False                          # a tool (or nothing usable): the rules take the message as it is
+
+
 def step_pending_intent(handler, ask):
     """The answer to 「你是想……吗？」 from vector matching."""
     return handler.answer_pending_intent(ask.tab_id, ask.raw, ask.context)
@@ -2760,9 +3805,15 @@ def step_follow_up(handler, ask):
         import zmap_parser
 
         evidence = list(topic.extra.get("evidence") or topic.reading)
+        path = None
+        if ask.upload:
+            try:
+                path = current_upload(UPLOADS, "", ask.context)[0]
+            except (MetadataInput, OSError):
+                path = None
         try:
             with zmap_parser.local_decide() as decide:
-                reply = judge(ask.text, topic, evidence, decide)
+                reply = judge(ask.text, topic, evidence, decide, path, ask.dialog.recent)
         except Exception:  # noqa: BLE001 — the model is optional: the rules' reading of the same evidence
             reply = judge(ask.text, topic, evidence, None)
         handler.send_json(200, reply)
@@ -2814,7 +3865,16 @@ SAVE_YES = re.compile(r"\s*(?:好的?[，,]?\s*)?(?:保存|存下来|存一下|�
 SAVE_NO = re.compile(r"\s*(?:不保存|不用保存|不要保存|别保存|不存|丢掉|不要了|don'?t\s+save(?:\s+it)?|do\s+not\s+save|discard(?:\s+it)?|no,?\s+(?:don'?t\s+)?(?:save|keep)(?:\s+it)?)\s*[。.!！]?\s*", re.I)
 
 
+SAVE_INTO = re.compile(
+    r"(?:保存|存|写)\s*(?:到|进|在)\s*(?:原(?:来的)?|当前|现在的?|这个)\s*(?:文件|数据|数据集|h5ad)|覆盖原文件|不要?(?:新建|另存|生成新)|"
+    r"(?<![a-z])(?:save|store|write|keep)\s+(?:it\s+|the\s+results?\s+)?(?:in|into|to)\s+(?:the\s+)?"
+    r"(?:current|original|same|existing|this)(?:\s+(?:dataset|file|h5ad|data))?(?![a-z])|instead\s+of\s+(?:creating|making|saving)\s+a\s+new|"
+    r"overwrite\s+(?:the\s+)?(?:original|current|file|dataset)", re.I)
+
+
 def save_answer(text):
+    if SAVE_INTO.search(text):
+        return "into"
     if SAVE_NO.fullmatch(text):
         return "no"
     if SAVE_YES.fullmatch(text):
@@ -2831,16 +3891,57 @@ def scib_install_command():
             f"&& {env / 'bin' / 'pip'} install scib-metrics scanpy \"umap-learn<0.6\"'")
 
 
+def step_ledger(handler, ask):
+    """「你记得什么」 shows the conversation's long-term memory (zmap_ledger); 「忘掉之前的」 clears it."""
+    from zmap_ledger import CLEAR, SHOW, clear, shown
+
+    if SHOW.search(ask.raw):
+        handler.send_json(200, {"message": shown(ask.dialog), "local_metadata": True, "routing": {"method": "ledger"}})
+        return True
+    if CLEAR.search(ask.raw):
+        clear(ask.dialog)
+        ask.dialog.recent.clear()
+        handler.send_json(200, {"message": T("好的，已经忘掉这次对话之前的内容，接下来从头记。"), "local_metadata": True,
+                                "routing": {"method": "ledger"}})
+        return True
+    return False
+
+
 def step_save(handler, ask):
     """「保存 / 不保存」 for a computed file (embedding_reply): only now does it join the list of uploads."""
     from zmap_uploads import UploadError, drop_pending, keep_pending
 
     dialog = handler.server.dialog_for(ask.tab_id)
     waiting = dialog.pending_save
+    if not waiting and save_answer(ask.raw) == "into":   # asked before any result: how it works
+        handler.send_json(200, {"message": T("可以。每次算完（PCA/UMAP、去批次、预处理、ZMAP 注释等）我会问怎么保存，回复「保存到原文件」"
+                                             "就把结果直接写进当前的文件，不另建新文件；原来的版本会在 uploads/.replaced/ 里留一周，"
+                                             "以防需要找回。回复「保存」则另存为新文件。"),
+                                "local_metadata": True, "routing": {"method": "save_result"}})
+        return True
     answer = save_answer(ask.raw) if waiting else None
     if answer is None:
         return False
     dialog.pending_save = None
+    original = waiting.get("original") or {}
+    if answer == "into":
+        from zmap_uploads import replace_original
+
+        try:
+            path, kept = replace_original(UPLOADS, waiting["upload_id"], original["upload_id"])
+        except (UploadError, OSError, KeyError, StopIteration) as exc:
+            handler.send_json(200, {"message": T("没能写进原文件：{0}", exc), "local_metadata": True,
+                                    "routing": {"method": "save_result"}})
+            return True
+        handler.send_json(200, {"message": T("已把结果写进原文件 {0}，没有另建新文件。原来的版本备份在 uploads/.replaced/{1}/，一周后自动删除。",
+                                             path.name, original["upload_id"]),
+                                "local_metadata": True, "routing": {"method": "save_result"}, "saved_files_changed": True,
+                                "dataset_context": {"upload_id": original["upload_id"], "name": path.name, "table": "obs"}})
+        return True
+    if waiting.get("saved"):                  # already in the list (annotation): only 「保存到原文件」 changes anything
+        handler.send_json(200, {"message": T("{0} 已经保存在「已上传的数据」里了。", waiting["name"]), "local_metadata": True,
+                                "routing": {"method": "save_result"}})
+        return True
     if answer == "yes":
         try:
             path = keep_pending(UPLOADS, waiting["upload_id"])
@@ -2855,13 +3956,37 @@ def step_save(handler, ask):
         drop_pending(UPLOADS, waiting["upload_id"])
     except OSError:
         pass
-    original = waiting.get("original") or {}
     reply = {"message": T("好的，没有保存，结果已丢掉。接下来的问题回到 {0}。", original.get("name", "")), "local_metadata": True,
              "routing": {"method": "save_result"}}
     if original.get("upload_id"):
         reply["dataset_context"] = {**original, "table": "obs"}
     handler.send_json(200, reply)
     return True
+
+
+def step_literature(handler, ask):
+    """「文献里怎么说」「之前的 paper 报道过吗」: what published abstracts say, next to ZMAP (zmap_literature)."""
+    return handler.try_literature(ask.tab_id, ask.raw, ask.context, ask.gene_context)
+
+
+def step_enrichment(handler, ask):
+    """「做 KEGG 富集」「GSEA」「这些基因富集在哪些通路」: pathway enrichment, confirmed first (zmap_enrich)."""
+    return handler.try_enrichment(ask.tab_id, ask.raw, ask.context)
+
+
+def step_qc(handler, ask):
+    """「去掉低质量的细胞和基因」「min_genes 200」: QC distributions and thresholds (zmap_qc)."""
+    return handler.try_qc(ask.tab_id, ask.raw, ask.context)
+
+
+def step_preprocess(handler, ask):
+    return bool(ask.upload or getattr(ask.dialog, "pending_preprocess", None)) and \
+        handler.try_preprocess(ask.tab_id, ask.raw, ask.context)
+
+
+def step_differential(handler, ask):
+    return bool(ask.upload or getattr(ask.dialog, "pending_differential", None)) and \
+        handler.try_differential(ask.tab_id, ask.raw, ask.context)
 
 
 def step_harmony(handler, ask):
@@ -2924,14 +4049,22 @@ def step_upload_analysis(handler, ask):
 ASK_STEPS = (
     ("segment", step_segment),
     ("save", step_save),
+    ("ledger", step_ledger),
     ("pending_intent", step_pending_intent),
     ("label_column", step_label_column),
+    ("literature", step_literature),
+    ("enrichment", step_enrichment),
+    ("agent", step_agent),
     ("scope", step_scope),
     ("help", step_help),
     ("batch_talk", step_batch_talk),
     ("follow_up", step_follow_up),
+    ("agent_follow_up", lambda handler, ask: step_agent(handler, ask, late=True)),
     ("thanks", step_thanks),
     ("file_lookup", step_file_lookup),
+    ("qc", step_qc),
+    ("preprocess", step_preprocess),
+    ("differential", step_differential),
     ("harmony", step_harmony),
     ("embedding", step_embedding),
     ("doublets", step_doublets),
@@ -3000,6 +4133,9 @@ def background_reply(dialog, run_id=None):
 class DialogServer(ThreadingHTTPServer):
     def __init__(self, port):
         self.session_key = secrets.token_urlsafe(30)
+        import zmap_threshold
+
+        zmap_threshold.FETCH = fetch_reference_background      # the ZMAP reference behind the threshold UMAP
         self.dialog = Dialog()
         self.dialogs = {}
         content = (HERE / "index.html").read_text(encoding="utf-8")

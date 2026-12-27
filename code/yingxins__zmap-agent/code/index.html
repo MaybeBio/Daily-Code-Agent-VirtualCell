@@ -28,6 +28,10 @@ section,form { border:1px solid var(--line); border-radius:16px; background:whit
 .formatted .lead { font-weight:600; }
 .formatted h4 { margin:12px 0 4px; font-size:14px; font-weight:700; color:var(--ink); }
 .formatted h4:first-child { margin-top:0; }
+.formatted .example { color:#7f9197; font-size:12.5px; margin-left:6px; white-space:nowrap; }
+.formatted h4.paper { margin:14px 0 2px; font-size:14px; line-height:1.4; }
+.formatted h4.paper + p { margin:0 0 4px; color:#536c78; font-size:13px; }
+.formatted h4.section { margin:14px 0 6px; padding:3px 8px; border-left:3px solid var(--accent); background:#e6f2ef; border-radius:2px; }
 .formatted ul,.formatted ol { margin:0 0 6px; padding-left:1.3em; }
 .formatted li { margin:3px 0; }
 .formatted li ol { margin:4px 0 2px; }
@@ -40,6 +44,19 @@ th:first-child,td:first-child { text-align:left; }
 th { color:var(--quiet); font-weight:650; }
 .dataset-summary th:last-child,.dataset-summary td:last-child { text-align:left; white-space:normal; }
 .metadata-summary th:last-child,.metadata-summary td:last-child { text-align:left; white-space:normal; }
+.literature-table th,.literature-table td { text-align:left; white-space:normal; }
+.formatted a { color:var(--accent); text-underline-offset:.18em; }
+.figure-gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px; margin-top:10px; }
+.paper-figure { margin:0; border:1px solid #dce6e8; border-radius:8px; background:#fff; overflow:hidden; display:flex; flex-direction:column; }
+.paper-figure img { display:block; width:100%; max-height:360px; object-fit:contain; background:#f6f8f8; cursor:zoom-in; }
+.paper-figure figcaption { padding:8px 10px 10px; font-size:13px; line-height:1.45; }
+.paper-figure figcaption p { margin:4px 0 0; }
+.figure-head a { color:var(--accent); }
+.figure-license { color:#7f9197; font-size:12px; }
+.figure-more { margin-top:4px; padding:2px 8px; font-size:12px; }
+.figure-missing { display:block; padding:24px 10px; text-align:center; background:#f6f8f8; color:var(--accent); }
+button.show-all { margin:8px 0 2px; font-size:13px; }
+th button.sort { border:0; background:none; padding:0 2px; cursor:pointer; color:var(--accent); font:inherit; }
 .dataset-summary a,.metadata-summary a,#saved-files a { color:var(--accent); text-underline-offset:.18em; }
 #saved-files { display:grid; gap:6px; margin-top:8px; overflow-wrap:anywhere; }
 .file-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
@@ -266,7 +283,8 @@ function resultTable(record) {
   const wrap = document.createElement("div");
   wrap.className = "table-wrap";
   if (record.kind === "dataset_summary") wrap.classList.add("dataset-summary");
-  if (record.kind === "metadata_summary") wrap.classList.add("metadata-summary");
+  if (record.kind === "metadata_summary" || record.kind === "literature") wrap.classList.add("metadata-summary");
+  if (record.kind === "literature") wrap.classList.add("literature-table");
   if (record.kind === "dataset_table") {
     wrap.classList.add("dataset-table");
     wrap.tabIndex = 0;
@@ -274,21 +292,59 @@ function resultTable(record) {
   }
   const table = document.createElement("table");
   const head = table.createTHead().insertRow();
-  for (const label of record.headings) {
+  record.headings.forEach((label, column) => {
     const cell = document.createElement("th");
     cell.scope = "col";
     cell.textContent = label;
+    if (record.sortable) {
+      // ▲▼ beside each heading: sort the rows by that column (numbers as numbers), again to reverse
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sort";
+      button.textContent = "↕";
+      button.title = t("按这一列排序");
+      button.setAttribute("aria-label", t("按「{0}」排序", label));
+      button.addEventListener("click", () => {
+        const ascending = record.sortedBy !== column || record.sortDescending;
+        const key = value => {
+          const part = Array.isArray(value) ? value[0] : value;
+          const text = String(part?.label ?? part ?? "");
+          const number = Number(text.replace(/[,%]/g, ""));
+          return text.trim() !== "" && Number.isFinite(number) ? number : text.toLowerCase();
+        };
+        record.rows = [...record.rows].sort((a, b) => {
+          const x = key(a[column]), y = key(b[column]);
+          const order = typeof x === typeof y ? (x < y ? -1 : x > y ? 1 : 0) : (typeof x === "number" ? -1 : 1);
+          return ascending ? order : -order;
+        });
+        record.sortedBy = column;
+        record.sortDescending = !ascending;
+        wrap.replaceWith(resultTable(record));
+      });
+      if (record.sortedBy === column) button.textContent = record.sortDescending ? "▼" : "▲";
+      cell.append(" ", button);
+    }
     head.appendChild(cell);
-  }
+  });
   const body = table.createTBody();
-  for (const values of record.rows) {
+  const limit = record.show_first && !record.expanded ? record.show_first : Infinity;
+  for (const values of record.rows.slice(0, limit)) {
     const row = body.insertRow();
     for (const value of values) {
       const cell = row.insertCell();
-      if (record.kind === "dataset_summary" || record.kind === "metadata_summary") {
+      if (record.kind === "dataset_summary" || record.kind === "metadata_summary" || record.kind === "literature") {
         const parts = Array.isArray(value) ? value : [value];
         parts.forEach((part, index) => {
           if (index) cell.append("、");
+          if (part?.href && /^https:\/\//.test(part.href)) {
+            const link = document.createElement("a");
+            link.href = part.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = part.label;
+            cell.append(link);
+            return;
+          }
           if (!part?.view) {
             cell.append(part);
             return;
@@ -302,6 +358,21 @@ function resultTable(record) {
     }
   }
   wrap.appendChild(table);
+  if (record.rows.length > limit) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "secondary show-all";
+    more.textContent = t("显示全部 {0} 篇", record.rows.length.toLocaleString());
+    more.addEventListener("click", () => { record.expanded = true; wrap.replaceWith(resultTable(record)); });
+    wrap.appendChild(more);
+  } else if (record.show_first && record.expanded && record.rows.length > record.show_first) {
+    const fewer = document.createElement("button");
+    fewer.type = "button";
+    fewer.className = "secondary show-all";
+    fewer.textContent = t("只显示前 {0} 篇", record.show_first);
+    fewer.addEventListener("click", () => { record.expanded = false; wrap.replaceWith(resultTable(record)); });
+    wrap.appendChild(fewer);
+  }
   if (record.note || record.note_link) {
     const note = document.createElement("p");
     note.className = "hint";
@@ -313,7 +384,7 @@ function resultTable(record) {
 }
 
 function replyTable(record) {
-  if (record.kind === "dataset_summary") return resultTable(record);
+  if (record.kind === "dataset_summary" || record.kind === "literature") return resultTable(record);
   if (record.kind === "match_summary") {
     const note = document.createElement("p");
     note.className = "hint";
@@ -335,13 +406,42 @@ function replyTable(record) {
 // Light layout for the plain-text answers (built with DOM nodes, never innerHTML):
 // a short line ending in 「：」/":" is a heading, 「· 」 lines are a list, indented 「1. 」 lines are its numbered
 // sub-steps, 「名称：值」 bullets get the name in bold, and the 「来源 …」 / "Source …" line is set small.
+// 「[PMID 123](https://…)」 in an answer is a link; everything else stays text.
+// Also 「**bold**」 and 「[[an example]]」 (drawn lighter, as in the help menu).
+function appendInline(node, text) {
+  const pattern = /\[\[([^\]\n]+)\]\]|\*\*([^*\n]+)\*\*|\[([^\]\n]{1,120})\]\((https:\/\/[^\s)]+)\)/g;
+  let at = 0, match;
+  while ((match = pattern.exec(text))) {
+    if (match.index > at) node.append(text.slice(at, match.index));
+    if (match[1] !== undefined) {
+      const example = document.createElement("span");
+      example.className = "example";
+      example.textContent = match[1];
+      node.append(example);
+    } else if (match[2] !== undefined) {
+      const bold = document.createElement("b");
+      bold.textContent = match[2];
+      node.append(bold);
+    } else {
+      const link = document.createElement("a");
+      link.href = match[4];
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = match[3];
+      node.append(link);
+    }
+    at = match.index + match[0].length;
+  }
+  if (at < text.length) node.append(text.slice(at));
+}
+
 function formatMessage(message) {
   const box = document.createElement("div");
   box.className = "summary formatted";
   const text = String(message ?? "");
   if (!/\n/.test(text)) {
     const p = document.createElement("p");
-    p.textContent = text;
+    appendInline(p, text);
     box.appendChild(p);
     return box;
   }
@@ -350,22 +450,29 @@ function formatMessage(message) {
   const heading = line => line.length <= 48 && /[：:]\s*$/.test(line) && !/^\s*[·•]/.test(line) && !/https?:/.test(line);
   const withLabel = (node, value) => {
     const m = value.match(/^([^：:。，,.]{1,24}?)([：:])\s*(.+)$/);
-    if (m && !/^\d/.test(m[1]) && !/https?$/.test(m[1])) {
+    if (m && !/^\d/.test(m[1]) && !/https?$/.test(m[1]) && !/[\[\]“"*]/.test(m[1])) {
       const b = document.createElement("span");
       b.className = "label";
       b.textContent = m[1] + m[2];
-      node.append(b, " " + m[3]);
-    } else node.textContent = value;
+      node.append(b, " ");
+      appendInline(node, m[3]);
+    } else appendInline(node, value);
   };
   for (const raw of text.split("\n")) {
     const line = raw.replace(/\s+$/, "");
     if (!line.trim()) { list = null; last = null; continue; }
     const s = line.match(step), b = line.match(bullet);
-    if (s && last) {
+    if (/^#{2,3}\s/.test(line)) {        // 「## 标题」: a highlighted section title; 「### 标题」: a bold title (a paper)
+      const h = document.createElement("h4");
+      h.className = /^###/.test(line) ? "paper" : "section";
+      appendInline(h, line.replace(/^#{2,3}\s+/, ""));
+      box.appendChild(h);
+      list = null; last = null;
+    } else if (s && last) {
       let ol = last.querySelector(":scope > ol");
       if (!ol) { ol = document.createElement("ol"); last.appendChild(ol); }
       const li = document.createElement("li");
-      li.textContent = s[2];
+      appendInline(li, s[2]);
       ol.appendChild(li);
     } else if (b) {
       if (!list) { list = document.createElement("ul"); box.appendChild(list); }
@@ -381,7 +488,7 @@ function formatMessage(message) {
       const p = document.createElement("p");
       if (/^(来源|Source)\b|^来源 /.test(line.trim())) p.className = "source";
       else if (first) p.className = "lead";
-      p.textContent = line.trim();
+      appendInline(p, line.trim());
       box.appendChild(p);
       list = null; last = null;
     }
@@ -507,8 +614,74 @@ function showReply(response, reply) {
     return;
   }
   const item = show(reply.message, response.ok ? "agent" : "error", reply.data, reply.preview, reply.plot_options, reply.chart, reply.table, reply.plot_start);
+  if (Array.isArray(reply.figures) && reply.figures.length) item.appendChild(figureGallery(reply.figures));
   if (id) uploadMessages.set(id, item);
   return item;
+}
+
+// Figures of open-access papers: the image (served and cached by this computer), its label, the paper with its
+// link, the legend (shortened, 「展开」 for all of it) and the licence. A click opens the full-size image.
+function figureGallery(figures) {
+  const gallery = document.createElement("div");
+  gallery.className = "figure-gallery";
+  for (const figure of figures) {
+    const card = document.createElement("figure");
+    card.className = "paper-figure";
+    const open = document.createElement("a");
+    open.href = figure.src;
+    open.target = "_blank";
+    open.rel = "noopener";
+    const image = document.createElement("img");
+    image.loading = "lazy";
+    image.alt = `${figure.label} ${figure.paper}`;
+    image.src = figure.src;
+    image.addEventListener("error", () => {
+      const missing = document.createElement("a");
+      missing.className = "figure-missing";
+      missing.href = figure.figure_url;
+      missing.target = "_blank";
+      missing.rel = "noopener noreferrer";
+      missing.textContent = t("这张图没能取到，打开原文看图");
+      open.replaceWith(missing);
+    }, {once: true});
+    open.append(image);
+    const caption = document.createElement("figcaption");
+    const head = document.createElement("div");
+    head.className = "figure-head";
+    const label = document.createElement("b");
+    label.textContent = figure.label || t("图");
+    const paper = document.createElement("a");
+    paper.href = figure.url;
+    paper.target = "_blank";
+    paper.rel = "noopener noreferrer";
+    paper.textContent = `#${figure.number} ${figure.paper}${figure.year ? " · " + figure.year : ""} · ${figure.ref}`;
+    head.append(label, " ", paper);
+    const legend = document.createElement("p");
+    const short = figure.caption.length > 260 ? figure.caption.slice(0, 258) + "…" : figure.caption;
+    legend.textContent = short;
+    caption.append(head, legend);
+    if (short !== figure.caption) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "figure-more";
+      more.textContent = t("展开图注");
+      more.addEventListener("click", () => {
+        const full = legend.textContent === short;
+        legend.textContent = full ? figure.caption : short;
+        more.textContent = full ? t("收起图注") : t("展开图注");
+      });
+      caption.append(more);
+    }
+    if (figure.license) {
+      const licence = document.createElement("p");
+      licence.className = "figure-license";
+      licence.textContent = t("许可：{0}", figure.license);
+      caption.append(licence);
+    }
+    card.append(open, caption);
+    gallery.append(card);
+  }
+  return gallery;
 }
 
 // 「接着：…」: this answer was given as a follow-up on an earlier one; 「这是新问题」 asks the same text again as new.
@@ -559,7 +732,10 @@ function addFeedback(item, question, reply) {
         {className: "hint", textContent: ok ? t("已记下，谢谢。之后会用来改进。") : t("没有记下，请再试一次。")}));
     }
     save.addEventListener("click", submit);
-    note.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); submit(); } });
+    note.addEventListener("keydown", event => {
+      // Enter while an input method is composing (pinyin → English letters) picks the candidate; it is not a submit
+      if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); submit(); }
+    });
   });
   item.appendChild(bar);
 }

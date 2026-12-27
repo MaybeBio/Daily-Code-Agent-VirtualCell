@@ -151,10 +151,27 @@ def run_in_silico_knockout(
     """Perform single- or combinatorial multi-gene in-silico knockout and project latent drift to UMAP."""
     model.eval()
     gene_map = {g.upper(): i for i, g in enumerate(gene_vocab)}
-    ko_indices = [gene_map[g.strip().upper()] for g in knockout_genes if g.strip().upper() in gene_map]
-    ko_valid_names = [gene_vocab[i] for i in ko_indices]
+    cleaned_req = [g.strip() for g in knockout_genes if g and g.strip()]
+    ko_indices: list[int] = []
+    ko_valid_names: list[str] = []
+    missing_genes: list[str] = []
+    seen: set[str] = set()
+    for g in cleaned_req:
+        up = g.upper()
+        if up in seen:
+            continue
+        seen.add(up)
+        if up in gene_map:
+            idx = gene_map[up]
+            ko_indices.append(idx)
+            ko_valid_names.append(gene_vocab[idx])
+        else:
+            missing_genes.append(g)
     if not ko_indices:
-        raise ValueError(f"None of the requested genes {knockout_genes} exist in the model vocabulary.")
+        raise ValueError(
+            f"请求敲除的基因 {cleaned_req} 均不在当前模型词表（{len(gene_vocab)} 基因）中，"
+            "请切换至 Base/Large 档位或输入词表内基因。"
+        )
 
     x_wt = np.ascontiguousarray(x_cells, dtype=np.float32)
     x_ko = x_wt.copy()
@@ -200,6 +217,7 @@ def run_in_silico_knockout(
 
     result: dict[str, Any] = {
         "knocked_out_genes": ko_valid_names,
+        "missing_genes": missing_genes,
         "n_cells": int(len(x_wt)),
         "mean_latent_shift": round(float(shifts.mean()), 5),
         "std_latent_shift": round(float(shifts.std()), 5),
@@ -210,9 +228,10 @@ def run_in_silico_knockout(
     }
 
     # Optional UMAP perturbation vector field via kNN barycentric projection
-    if ref_embeddings is not None and ref_umap is not None:
+    if ref_embeddings is not None and ref_umap is not None and len(ref_embeddings) > 0:
         ref_norm = ref_embeddings / (np.linalg.norm(ref_embeddings, axis=1, keepdims=True) + 1e-8)
-        nn_idx = NearestNeighbors(n_neighbors=15, metric="cosine").fit(ref_norm)
+        n_nb = min(15, len(ref_norm))
+        nn_idx = NearestNeighbors(n_neighbors=n_nb, metric="cosine").fit(ref_norm)
 
         def _project_umap(z_q: np.ndarray) -> np.ndarray:
             dists, inds = nn_idx.kneighbors(z_q)

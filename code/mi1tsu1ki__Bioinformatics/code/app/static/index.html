@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>scBridge-FM | 跨测序平台单细胞基因基础模型与虚拟扰动工作台</title>
-  <link rel="stylesheet" href="/static/style.css?v=9" />
+  <link rel="stylesheet" href="/static/style.css?v=16" />
 </head>
 <body>
   <header class="topbar">
@@ -96,6 +96,7 @@
               <p>点击上传自定义 <strong>.h5ad</strong> 文件</p>
               <small id="selectedFileHint">默认使用内置真实跨平台测试切片</small>
             </label>
+            <button type="button" id="btnClearH5ad" class="mini-btn" style="display:none;margin-top:6px;width:100%;">清除已选文件，恢复内置切片</button>
 
             <div class="field" style="margin-top: 12px;">
               <span>图谱着色维度</span>
@@ -131,7 +132,7 @@
             <div class="kpi-card">
               <span>平均开放集新颖度</span>
               <strong id="kpiNov" class="mono-val">--</strong>
-              <small>余弦 + 马氏距离融合新颖评分</small>
+              <small>余弦原型距离新颖评分 (1 - max cos)</small>
             </div>
           </div>
 
@@ -178,16 +179,7 @@
             <button class="primary-btn" id="btnRunAttr">计算基因归因</button>
           </div>
         </div>
-        <div class="quick-pills" id="attrQuickPills">
-          <span>快速选择经典细胞亚群：</span>
-          <button class="pill-btn" data-ct="beta">beta (胰岛β)</button>
-          <button class="pill-btn" data-ct="alpha">alpha (胰岛α)</button>
-          <button class="pill-btn" data-ct="delta">delta (胰岛δ)</button>
-          <button class="pill-btn" data-ct="acinar">acinar (腺泡)</button>
-          <button class="pill-btn" data-ct="ductal">ductal (导管)</button>
-          <button class="pill-btn" data-ct="endothelial">endothelial (内皮)</button>
-          <button class="pill-btn" data-ct="macrophage">macrophage (巨噬)</button>
-        </div>
+        <div class="quick-pills" id="attrQuickPills"></div>
       </div>
 
       <div class="card">
@@ -227,7 +219,7 @@
             <input type="text" id="koGenes" class="text-input full" value="IAPP, HADH" />
           </div>
           <div class="checkbox-wrap">
-            <label><input type="checkbox" id="koUseLlm" /> 协同本地 Ollama 32B 通路机理解读</label>
+            <label><input type="checkbox" id="koUseLlm" /> <span id="koUseLlmText">协同本地 Ollama 32B 通路机理解读</span></label>
             <button class="primary-btn full" id="btnRunKo">执行虚拟敲除</button>
           </div>
         </div>
@@ -251,7 +243,10 @@
           <canvas id="canvasPerturb" width="540" height="380"></canvas>
         </div>
         <div class="card">
-          <div class="card-title">MLM 共表达头预测受牵连下游基因与生物学解读</div>
+          <div class="card-title">
+            <span>MLM 共表达头预测受牵连下游基因与生物学解读</span>
+            <span id="koCkptBadge" class="badge-muted">等待推演</span>
+          </div>
           <div id="koReasoning" class="reasoning-box">执行虚拟敲除后显示共表达下游网络与通路机理分析。</div>
           <div id="koDownstream" class="bar-list"></div>
         </div>
@@ -309,23 +304,23 @@
       <div class="kpi-grid" id="benchSummaryKpis">
         <div class="kpi-card">
           <span>hPancreas 跨平台 Macro-F1</span>
-          <strong class="mono-val">91.65%</strong>
-          <small>较 Scratch +10.12% · w/o Rank 达 94.04%</small>
+          <strong id="benchKpiF1" class="mono-val">91.65%</strong>
+          <small id="benchKpiF1Sub">较 Scratch +10.12% · w/o Rank 达 94.04%</small>
         </div>
         <div class="kpi-card">
           <span>经典 Marker 归因 Hit@10</span>
-          <strong class="mono-val">45.11%</strong>
-          <small>Deep MLP 36.83% · Scratch 32.97%</small>
+          <strong id="benchKpiHit" class="mono-val">45.11%</strong>
+          <small id="benchKpiHitSub">Deep MLP 36.83% · Scratch 32.97%</small>
         </div>
         <div class="kpi-card">
           <span>α 细胞虚拟敲除富集倍数</span>
-          <strong class="mono-val">83.43×</strong>
-          <small>vs 25 随机对照 · p = 9.75e-5</small>
+          <strong id="benchKpiKo" class="mono-val">83.43×</strong>
+          <small id="benchKpiKoSub">vs 25 随机对照 · p = 9.75e-5</small>
         </div>
         <div class="kpi-card">
           <span>Large 2048 基因峰值显存</span>
-          <strong class="mono-val">3.63 GB</strong>
-          <small>BioGraph-ISAB · 8 GB RTX 4060 实测</small>
+          <strong id="benchKpiVram" class="mono-val">3.63 GB</strong>
+          <small id="benchKpiVramSub">BioGraph-ISAB · 8 GB RTX 4060 实测</small>
         </div>
       </div>
 
@@ -355,6 +350,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=9"></script>
+  <script src="/static/app.js?v=16"></script>
 </body>
 </html>

@@ -1,986 +1,160 @@
-# Chapter 13: DNA Language Models
+# Chapter 13: DNA Tokenization: Single-Nucleotide, k-Mer, BPE, and Learnable Representations
 
-**[Interactive: Chapter 13](https://chaek-union.github.io/ai-for-genomic-science/interactive/chapter13.html)**
+Each human genome spans roughly 3.2 billion base pairs—about 98% non-coding—and harbors 4 to 5 million genetic variants per individual across millions of candidate regulatory elements active in more than 200 cell types. Determining which single-nucleotide variants (SNVs) alter transcriptional regulation requires reading each base in its local context: the identical trinucleotide `CAG` can anchor a transcription factor binding motif in a promoter, recruit cofactors in a distal enhancer 50 kb away, or sit neutrally in an intergenic repeat. Genome-wide association studies routinely nominate thousands of correlated non-coding variants in linkage disequilibrium; even after conservation filters narrow 15,000 candidates to 3,000, testing them experimentally at USD 500 per variant costs USD 1.5 million and still misses cell-type-specific or developmental effects. DNA language models apply the transformers of Chapter 11 and self-supervised pretraining of Chapter 12 directly to genomic sequences ([Simon, Swanson & Zou 2024, Nature Methods](https://doi.org/10.1038/s41592-024-02354-y); [Consens et al. 2025, Nature Machine Intelligence](https://doi.org/10.1038/s42256-025-01007-9)). Before computing a single attention score, convolution, or state update, every model must solve **DNA tokenization**: converting an unsegmented four-letter polymer (`A`, `C`, `G`, `T`) into discrete symbols ([Testagrose et al. 2025, Computational and Structural Biotechnology Journal](https://doi.org/10.1016/j.csbj.2025.07.038); [Veiner et al. 2026, Molecular Systems Biology](https://doi.org/10.1038/s44320-025-00184-4)).
 
-What if you found a book written in a language no one had ever seen? No dictionary, no grammar guide, no Rosetta Stone. Just the raw text — millions of pages of it. Could you figure out what it means? Surprisingly, yes — if you have enough text. By noticing which "words" appear near which other "words," you could discover grammar, syntax, even meaning. The word that always appears between a subject and an object is probably a verb. Words that are interchangeable in context are probably synonyms. This is essentially how modern NLP models cracked human language before anyone handed them a grammar textbook.
+Unlike English text, DNA lacks whitespace separating codons, splice junctions, promoters, or repeats. Every tokenizer trades compression (longer context, lower quadratic attention cost) against single-base coordinate precision (SNV scoring and splice-boundary accuracy). This chapter examines all five DNA tokenization paradigms—single-nucleotide streams, fixed overlapping and non-overlapping k-mers (with base-level marginal decoding), corpus-driven **byte-pair encoding** (BPE), and 2025–2026 learnable, motif-guided, patch-based, and compression tokenizers—then synthesizes controlled ablations into a selection guide preparing Chapters 14 through 17.
 
-Now consider DNA. We have 3 billion letters of text per genome, across thousands of species — but no complete dictionary telling us what every sequence means. We know some words: TATAAA is a core promoter motif, AATAAA is a polyadenylation signal. But 98% of the genome is noncoding, and the regulatory logic written there — which sequences bind which transcription factors, which enhancers activate which genes, which variants disrupt which functions — remains largely unread. Traditional tools approach this with fixed rules and small windows. They can tell you if a 6-mer matches a known motif. They cannot tell you what a sequence *means* in context.
+---
 
-DNA language models take the approach of the linguist with an unknown text: read billions of sequences, learn the statistical patterns, and use those patterns to predict what each sequence does. No labels required during training. No predetermined grammar. Just the raw text of evolution, accumulated over billions of years of selection, and a model large enough to find the signal within it.
+## A Taxonomy of DNA Tokenization Strategies
 
-The practical stakes are immediate. A GWAS study of autism spectrum disorder yields 15,000 regulatory variants — each a single nucleotide change in noncoding DNA, each potentially disrupting gene regulation in neurons. Traditional conservation scores narrow the list to 3,000. That's still $1.5 million in experimental validation at $500 per variant. A DNA language model that genuinely understands genomic context can prioritize that list further — not by pattern-matching to known motifs, but by modeling what those sequences are actually saying.
+Genomic DNA encodes overlapping regulatory signals across nested spatial scales: 2-bp canonical splice dinucleotides (`GT`–`AG`), 3-bp coding triplets, 6–20-bp transcription factor binding motifs, core promoter boxes (`TATAAA`), polyadenylation signals (`AATAAA`), and kilobase-scale interspersed repeats. Five primary design families partition raw nucleotide strings into discrete tokens (**Figure 13-1a**).
 
-## The Biological Challenge
+1. **Single-nucleotide tokenization** (*k* = 1) maps each base to its own token (4 bases plus ambiguity and control symbols), preserving exact 1-bp coordinates at maximum length.
+2. **Overlapping k-mer tokenization** slides a width-*k* window by stride 1 (`ACGTAA`, `CGTAAC`, `GTAACG`, …), capturing local hexamers without phase splits while repeating interior bases *k* times and expanding vocabulary as 4ᵏ (**Table 13-1**).
+3. **Non-overlapping k-mer tokenization** steps by stride *k* (typically *k* = 6), compressing length *k*-fold and cutting quadratic self-attention prefill cost up to *k*²-fold (36× for 6-mers) at the cost of indel frame shifts and within-token probability mixing—now reconciled by **factorized nucleotide-level supervision** (FNS).
+4. **Byte-pair encoding** (BPE) iteratively merges frequent adjacent pairs across a corpus into variable-length subwords (~4–9 bp on average), removing overlap redundancy without fixed *k*-base grids.
+5. **Learnable, motif-guided, and compression-based tokenizers** replace static tables with curated regulatory motifs (DNAMotifTokenizer), differentiable boundary routing (DNAChunker), local token merging (MergeDNA), fixed 16-bp vector patches (GenoJEPA), or rolling-hash whole-genome parsing (PFPTok).
 
-Understanding regulatory variants requires knowing the context in which they appear. A "CAG" sequence means different things in different genomic neighborhoods:
-- In a promoter, it might be part of a transcription factor binding site
-- In an enhancer 50kb away, it could recruit different proteins
-- In a repeat region, it might have no regulatory function at all
+Plotting all five paradigms reveals a sharp compression–granularity frontier (**Figure 13-1b**): compression spans 1 bp/token to ~9,700 bp/token in Prefix-Free Parsing on 450 kb inputs. Raising fixed *k* from 1 to 12 inflates vocabulary size from 4 to 16,777,216 (**Table 13-1**), leaving most long oligomers unobserved, whereas aggressive subword or hash compression can bridge exon–intron junctions or emit out-of-vocabulary tokens on diverged haplotypes.
 
-Traditional tools treat each position independently or use fixed-size windows. They can't capture long-range dependencies, tissue-specific effects, or the combinatorial logic of multiple regulatory elements working together.
+![Overview of five DNA tokenization strategies and their quantitative trade-off between sequence compression and single-base boundary preservation](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch13_fig01_tokenization_taxonomy_overview.png)
 
-The scale of the problem is very large:
-- **3.2 billion base pairs** in the human genome
-- **98% non-coding**, most with unknown function  
-- **4-5 million variants** per individual genome
-- **Millions of possible regulatory regions** across 200+ cell types
-- **Context windows** spanning hundreds to thousands of nucleotides
+**Figure 13-1. Taxonomy of DNA tokenization strategies and the compression–granularity trade-off.** (a) Parallel segmentation of a shared 24-bp genomic window across all five DNA tokenization families: single-nucleotide (*k* = 1; GPN-MSA, HyenaDNA, Caduceus, Evo 2, NTv3), overlapping 6-mer (stride 1; DNABERT), non-overlapping 6-mer (stride 6 with 2026 FNS base-level marginal decoding; NT-v2, GENERator-v2, CARBON), corpus-frequency BPE (DNABERT-2, GROVER, GENA-LM, DNAGrinder), and learnable or compression tokenizers (DNAChunker, MergeDNA, PFPTok). (b) Quantitative trade-off comparing compression ratio (bp/token, log scale, from 1 bp/token to ~9,700 bp/token in PFPTok on 450 kb ETGP inputs) against single-base coordinate and splice-boundary preservation.
 
-Experimental validation can't scale to this level. MPRA (Massively Parallel Reporter Assays) can test thousands of sequences, but that's a tiny fraction of possible variants. And experiments often miss tissue-specific or developmental-stage-specific effects.
+**Table 13-1. Scaling of DNA k-mer vocabulary size, sequence granularity, and computational footprint.**
 
-What we need is a model that can:
-1. Learn regulatory "grammar" from the entire genome
-2. Understand context across long distances (thousands of bp)
-3. Transfer knowledge across cell types and conditions
-4. Make predictions for variants that have never been tested
+| Tokenization Unit (*k*-mer Width) | Vocabulary Size (4ᵏ) | Sequence Granularity | Computational Footprint |
+|---|---:|---|---|
+| Single nucleotide (*k* = 1) | 4 | Exact 1-bp resolution; zero boundary shift | Longest token sequence |
+| 3-mer (*k* = 3) | 64 | Codon-scale; too short for most TF motifs | Low |
+| 6-mer (*k* = 6) | 4,096 | Captures core hexamer motifs | Moderate |
+| 9-mer (*k* = 9) | 262,144 | Sparse coverage of rare oligomers | High |
+| 12-mer (*k* = 12) | 16,777,216 | Most 12-mers unobserved | Prohibitive |
 
-This is precisely what language models were designed to do with text. Can we apply the same principles to DNA?
+---
 
-## Learning Objectives
+## Single-Nucleotide Tokenization and Base-Pair Precision
 
-After completing this chapter, you will be able to:
+Single-nucleotide tokenization (`k = 1`) encodes DNA over the four canonical bases (`A`, `C`, `G`, `T`) plus an ambiguity symbol (`N`) and a few control tokens (`[PAD]`, `[MASK]`, `[CLS]`, `[SEP]`). With roughly ten vocabulary entries, its embedding table eliminates token sparsity and represents any rare haplotype, somatic rearrangement, or microbial genome with zero `[UNK]` failures. Although early transformers avoided character-level inputs because of sequence-length overhead, many frontier genomic models returned to 1-bp tokenization, including GPN and GPN-MSA (Chapter 14), the multi-resolution U-Net model NTv3 (Chapter 15), the long-convolution and state-space models HyenaDNA, Caduceus, Evo 1, and Evo 2 (Chapter 16), and the human pangenome model Genos (Chapter 17).
 
-- [ ] Explain why DNA sequences can be treated as a "language" and what this analogy means
-- [ ] Describe how k-mer tokenization works and why it's used for DNA instead of single nucleotides
-- [ ] Understand the BERT pretraining approach (masked language modeling) applied to genomic sequences
-- [ ] Compare different DNA language models (DNABERT, DNABERT2, Nucleotide Transformer) by architecture and capabilities
-- [ ] Explain how these models generate embeddings that capture regulatory context
-- [ ] Apply pre-trained DNA language models to predict variant effects and regulatory function
-- [ ] Evaluate the limitations of current DNA language models and what they can't yet capture
+Three biological strengths explain this convergence. First, 1-bp tokenization guarantees coordinate invariance under variation: an SNV alters one token without disturbing neighbors, and a 1-bp indel shifts downstream indices by one while preserving flanking token identities. Second, canonical `GT`–`AG` splice sites, intronic branchpoints, start codons, and transcription start sites occupy discrete positions rather than merging across exon–intron junctions. Third, single bases obey exact reverse-complement symmetry (`A ↔ T`, `C ↔ G` upon reversal), enabling reverse-complement equivariance (Caduceus, Chapter 16) and clean strand-averaged variant scoring.
 
-## 13.1 DNA as a Language: More Than a Metaphor
+The cost is sequence length. Under quadratic `O(L²)` self-attention, a 50 kb locus yields 50,000 tokens and 2.5 × 10⁹ pairwise scores per head—36× more pairs than non-overlapping 6-mers. Even inside a multi-resolution U-Net, single-base inputs require heavy activation memory: fine-tuning NTv3-100M on 450 kb human enhancer–target gene inputs materializes 450,048 padded tokens and consumes 65.0 GB peak VRAM at batch size 1, roughly 63 GB of which is activations ([Testagrose et al. 2026, Genome Biology](https://doi.org/10.1186/s13059-026-04363-w)). Because isolated bases carry at most 2 bits of information, early layers also spend depth assembling motifs before modeling long-range regulation. Single-nucleotide streams therefore pair best with convolutional U-Net downsampling (Chapter 15) or linear and sub-quadratic operators (Chapter 16).
 
-When we call DNA a "language," we're not just making a poetic comparison. There are deep structural similarities between human languages and genomic sequences.
+---
 
-### The Language Analogy
+## Fixed k-Mer Tokenization and Factorized Nucleotide-Level Supervision
 
-Consider these parallels:
+Fixed k-mer tokenization groups consecutive bases into uniform oligomers, dividing into overlapping and non-overlapping strategies with opposite computational and biological bottlenecks.
 
-**In English:**
-- Letters combine to form words
-- Words combine to form sentences
-- Sentences have grammar rules
-- Meaning depends on context
-- You can predict missing words from surrounding text
+Overlapping k-mer tokenization slides a width-*k* window by stride 1, generating *L* − *k* + 1 tokens so every interior base recurs in *k* adjacent tokens. **DNABERT** used overlapping k-mers (*k* = 3, 4, 5, or 6; vocabulary 4ᵏ + 5, or 4,101 for 6-mers) on 512-token human windows ([Ji et al. 2021, Bioinformatics](https://doi.org/10.1093/bioinformatics/btab083)). Stride-1 sliding avoids phase cuts, yet masking one 6-mer leaks all six bases through its neighbors (`ACGTAA` and `GTAACG` determine `CGTAAC` trivially). DNABERT blocked this shortcut with **contiguous span masking**, hiding *k* consecutive overlapping tokens (~15% of tokens for 100,000 steps and 20% for the final 20,000 steps) so the encoder infers the central base strictly from flanking context (Ji et al. 2021). Overlapping k-mers deliver zero compression—512 bp still yield 507 tokens—while inflating vocabulary 1,000-fold.
 
-**In DNA:**
-- Nucleotides (A, C, G, T) combine to form motifs
-- Motifs combine to form regulatory elements
-- Regulatory elements have "grammar rules" (specific arrangements)
-- Function depends on genomic context
-- You can predict missing nucleotides from surrounding sequence
+<iframe src="../assets/interactive/ch13-span-masking.html" title="Interactive DNABERT contiguous 6-token span masking versus single-token overlap leakage explorer" loading="lazy" style="display:block;width:100%;height:484px;margin:1.5em 0 1em;border:0">
 
-For example, if you see "The cat sat on the ___," you can predict "mat" based on context and grammar. Similarly, if you see a promoter sequence with a TATA box, you can predict nearby nucleotides that form the transcription start site.
+![Interactive comparison of single-token overlapping 6-mer masking leaking all six bases from neighbors versus DNABERT contiguous 6-token span masking hiding the central nucleotide](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch13-span-masking.png)
 
-### Why Single Nucleotides Aren't Enough
+</iframe>
 
-Early attempts to apply language models to DNA treated each nucleotide as a "letter":
+Contrasting single-token masking against contiguous 6-token span masking clarifies the overlap leakage mechanism: masking only one overlapping 6-mer leaves all six of its bases visible in immediate flanking tokens, whereas masking six contiguous overlapping tokens conceals the central nucleotide completely.
 
-```
-A C G T A A C G G T A C...
-```
+Non-overlapping k-mer tokenization eliminates overlap by stepping at stride *k*. Used by **Nucleotide Transformer** v1 and v2 (stride 6, vocabulary 4,104; 1,000 tokens = 6 kb in NT-v1 and 2,048 tokens = 12 kb in NT-v2; [Dalla-Torre et al. 2025, Nature Methods](https://doi.org/10.1038/s41592-024-02523-z)) and autoregressive **GENERator** ([Wu et al. 2025, arXiv](https://doi.org/10.48550/arxiv.2502.07272)), non-overlapping 6-mers shorten sequences 6× and cut quadratic attention prefill up to 36×. Two weaknesses follow: **frame-shift sensitivity**, where a 1-bp indel shifts every downstream 6-mer boundary and token ID, and **base-level probability entanglement**, where 4,096-way cross-entropy penalizes `ATAAGT` for `GTAAGT` as harshly as six wrong bases and couples a pathogenic `G>A` substitution at slot 1 with five neighboring bases inside one probability.
 
-But this misses key biological structure. Regulatory function emerges from groups of nucleotides:
-- Transcription factor binding sites are typically 6-20bp
-- Splice sites have specific dinucleotide patterns (GT-AG)
-- Regulatory motifs show position-specific patterns
+<iframe src="../assets/interactive/ch13-tokenization-explorer.html" title="Interactive four-way DNA tokenization strategy explorer with 1-bp indel frame-shift toggle" loading="lazy" style="display:block;width:100%;height:750px;margin:1.5em 0 1em;border:0">
 
-It's like trying to understand English by analyzing individual letters without recognizing words. You'd miss that "c-a-t" together means something different from "c-a-r."
+![Interactive DNA tokenization explorer comparing single-nucleotide, non-overlapping 6-mer, overlapping 6-mer, and BPE tokens with a 1-bp insertion boundary-shift toggle](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch13-tokenization-explorer.png)
 
-### K-mer Tokenization: Finding the Words in DNA
+</iframe>
 
-> **Biological Analogy (DNABERT k-mer tokenization):** Like reading DNA as codons, but instead of 3-letter codons, overlapping 6-letter "words" are used to capture meaningful patterns.
+Comparing promoter and splice-donor sequences across all four schemes highlights the boundary-shift trade-off: introducing a 1-bp insertion shifts every downstream token boundary under non-overlapping 6-mers, whereas single-nucleotide tokenization preserves exact single-base alignment.
 
-**K-mers** are sequences of k consecutive nucleotides. Instead of reading DNA letter by letter, we read it in chunks:
-
-For k=3 (3-mers or "codons" in the broad sense):
-```
-DNA:     A C G T A A C G G T
-3-mers:  ACG CGT GTA TAA AAC ACG CGG GGT
-```
-
-For k=6 (6-mers):
-```
-DNA:     A C G T A A C G G T A C
-6-mers:  ACGTAA CGTAAC GTAACG TAACGG AACGGT ACGGTA CGGTAC
-```
-
-Notice how k-mers overlap—each position starts a new k-mer. This sliding window captures local context.
-
-**Why k-mers work for DNA:**
-1. **Biological relevance**: Many regulatory elements are 6-12bp
-2. **Manageable vocabulary**: 4^6 = 4,096 possible 6-mers (comparable to common English words)
-3. **Context preservation**: Overlapping k-mers maintain sequence continuity
-4. **Flexibility**: Can adjust k based on biological scale of interest
-
-### The Vocabulary Size Problem
-
-The choice of k is a trade-off:
-
-| K value | Vocabulary size | Biological relevance | Computational cost |
-|---------|----------------|---------------------|-------------------|
-| 3 | 64 | Too short for most motifs | Very low |
-| 6 | 4,096 | Captures many TF sites | Moderate |
-| 9 | 262,144 | Rare k-mers, sparse data | High |
-| 12 | 16 million | Most k-mers never seen | Prohibitive |
-
-DNABERT uses k=3, 4, 5, and 6 to capture patterns at multiple scales—like understanding text through letters, syllables, and words simultaneously.
-
-## 13.2 DNABERT: Bidirectional Encoder for DNA
-
-DNABERT (2021) was the first major application of BERT architecture to DNA sequences. Let's understand how it works.
-
-### The BERT Architecture for DNA
-
-Recall from Chapter 10 that BERT uses:
-1. **Bidirectional context**: Looks at sequence on both sides of each position
-2. **Masked language modeling**: Predicts hidden tokens from context
-3. **Transformer layers**: Self-attention to weight important context
-4. **Pre-training then fine-tuning**: Learn general patterns, then specialize
-
-DNABERT adapts this to genomic sequences:
-
-```
-Input DNA:     A C G [MASK] A A C G G T
-K-mer tokens:  ACG CGT GTM MTA TAA AAC ACG CGG GGT
-Position:      1   2   3   4   5   6   7   8   9
-
-Transformer processes all positions
-↓
-Predict masked token: "GTA"
-```
-
-### Pre-training DNABERT: Learning Genomic Grammar
-
-DNABERT is pre-trained on the entire human reference genome (hg38)—all 3.2 billion nucleotides. The training process:
-
-**Step 1: Convert genome to k-mers**
-```
-Genome region: ACGTAACGGT...
-6-mers:        ACGTAA, CGTAAC, GTAACG, ...
-```
-
-**Step 2: Random masking (15% of k-mers)**
-```
-Original:  ACGTAA CGTAAC GTAACG TAACGG AACGGT
-Masked:    ACGTAA [MASK] GTAACG TAACGG [MASK]
-```
-
-**Step 3: Model predicts masked k-mers**
-The model must reconstruct the original sequence using bidirectional context.
-
-**Step 4: Update weights to minimize prediction error**
-
-After seeing billions of examples, DNABERT learns:
-- Common sequence motifs
-- Position preferences for different nucleotides
-- Which k-mers typically appear together
-- Patterns that distinguish coding from non-coding regions
-- Regulatory sequence characteristics
-
-### What DNABERT Learns: Hidden Knowledge
-
-After pre-training, DNABERT's internal representations (embeddings) capture biological information without being explicitly told:
-
-**Experiment**: Ji et al. (2021) analyzed DNABERT embeddings:
-1. **Promoter sequences** cluster together (similar embeddings)
-2. **Splice sites** form distinct clusters
-3. **Repetitive elements** group separately
-4. **Conserved motifs** have similar representations across contexts
-
-This is surprising: DNABERT was never told "this is a promoter" or "this is a splice site." It discovered these patterns just by learning to predict masked nucleotides.
-
-### Fine-tuning for Specific Tasks
-
-After pre-training, you can fine-tune DNABERT for specific biological tasks:
-
-**Task 1: Promoter identification**
-- Input: 200bp sequence
-- Output: Probability it's a promoter
-- Fine-tune on sequences labeled promoter/non-promoter
-
-**Task 2: Transcription factor binding site prediction**
-- Input: Genomic sequence
-- Output: Which TFs bind
-- Fine-tune on ChIP-seq data
-
-**Task 3: Variant effect prediction**
-- Input: Reference and alternate sequences
-- Output: Predicted change in regulatory activity
-- Fine-tune on MPRA or eQTL data
-
-The key advantage: Pre-training on the entire genome provides a strong foundation. Fine-tuning requires relatively little task-specific data.
-
-## 13.3 Beyond DNABERT: Next-Generation DNA Language Models
-
-DNABERT showed the potential of language models for genomics, but had limitations. Several next-generation models address these issues.
-
-### DNABERT-2: Efficient Training at Scale
-
-**DNABERT-2** (2023) made several improvements:
-
-**1. Byte Pair Encoding (BPE) for tokenization**
-
-Instead of fixed k-mers, BPE learns optimal "words" from the data:
-
-```
-Common sequence:        ACGTAA ACGTAA ACGTAA (appears often)
-BPE learns:            ACGTAA is a single token (not 6 separate)
-
-Rare sequence:         GGGGGG (appears rarely)  
-BPE keeps separate:    GG GG GG (or G G G G G G)
-```
-
-**Benefits:**
-- Vocabulary adapts to actual sequence patterns
-- Common regulatory motifs become single tokens
-- Rare sequences broken into smaller pieces
-- Reduces vocabulary size while maintaining information
-
-**2. More efficient context use**
-
-DNABERT used fixed overlapping k-mers, so a 512-token input covered a fixed nucleotide span. DNABERT-2 uses BPE tokens of variable length, so the nucleotide span depends on the sequence and tokenization. In practice, this can cover several kilobases rather than a fixed 512 bp window, but it should not be described as a universal 10 kb receptive field.
-
-This captures:
-- More local regulatory context than fixed k-mer tokenization
-- Multiple regulatory elements in one sequence
-- Broader genomic context
-
-**3. Multi-species pre-training**
-
-DNABERT-2 trains on genomes from multiple species:
-- Human, mouse, rat, zebrafish, fruit fly, worm, yeast
-
-This helps the model learn:
-- Evolutionarily conserved patterns
-- Functional elements that persist across species
-- Universal regulatory "grammar"
-
-**Performance improvements:**
-- 21× faster training than DNABERT
-- Better accuracy on benchmark tasks
-- More efficient fine-tuning
-
-### Nucleotide Transformer: Scaling Up
-
-**Nucleotide Transformer** (2023) takes a different approach: scale up model size and training data.
-
-**Architecture:**
-- Reported model family scales up to billions of parameters
-- Trained on diverse genomes across many species
-- Uses large-scale unlabeled DNA sequence for self-supervised learning
-
-**Key insight:** Larger models trained on more diverse data capture more subtle patterns.
-
-**Novel feature: Cross-species embeddings**
-
-Because it trains on many species, Nucleotide Transformer can:
-- Identify functionally equivalent sequences across species
-- Predict regulatory function in species with limited data
-- Find conserved elements that aren't obvious from alignment
-
-**Example:**
-```
-Human enhancer:     ACGTAAGGCTAG...
-Mouse ortholog:     ACTTAAGGCCAG... (60% identity)
-Zebrafish element:  GCGTAAGGCTGC... (45% identity)
-
-Nucleotide Transformer embeddings show these sequences are functionally similar
-despite sequence divergence
-```
-
-### LOGO: Language of Genomes in One
-
-**LOGO** (2024) addresses a fundamental limitation: previous models treat all genomic regions equally.
-
-**The problem:**
-- Promoters have different "grammar" than enhancers
-- Coding regions follow different rules than non-coding
-- Repetitive elements have unique patterns
-
-**LOGO's solution: Multi-task pre-training**
-
-During pre-training, LOGO simultaneously learns:
-1. Masked language modeling (predict hidden nucleotides)
-2. Region type classification (promoter, enhancer, exon, etc.)
-3. Chromatin state prediction (active, repressed, etc.)
-4. Conservation scoring
-
-**Architecture:**
-```
-Input sequence → LOGO encoder
-                      ↓
-         ┌────────────┼────────────┐
-         ↓            ↓            ↓
-    MLM head    Region head   Chromatin head
-         ↓            ↓            ↓
-   Predict k-mer  Promoter?   H3K27ac?
-```
-
-**Advantages:**
-- Single model learns multiple types of biological information
-- Embeddings are enriched with regulatory annotations
-- Better transfer learning across tasks
-- More interpretable representations
-
-## 13.4 GROVER: Learning a Genomic Vocabulary from Sequence
-
-**GROVER** (Genome Rules Obtained Via Extracted Representations, 2024) takes yet another approach: instead of starting from fixed k-mers, it learns a frequency-balanced vocabulary for the human genome using byte-pair encoding (BPE).
-
-### The Context Problem
-
-Many previous models had a fixed token window:
-- DNABERT: 512 nucleotides
-- DNABERT-2: variable nucleotide span because BPE tokens have variable length
-
-But biological context works at multiple scales:
-- **Local** (10-100bp): TF binding site patterns
-- **Medium** (1-10kb): Promoter-proximal elements
-- **Long-range** (10-100kb): Enhancer-promoter loops
-- **Chromosomal** (>1Mb): Topologically associated domains (TADs)
-
-### GROVER's Sequence-Only Strategy
-
-GROVER trains a BERT-style model on human genome sequence using a BPE vocabulary selected by next-k-mer prediction. The key idea is that a useful DNA vocabulary should not simply list every possible 6-mer; it should group common sequence patterns while still preserving informative rare patterns.
-
-What the paper reports:
-- GROVER uses the human genome sequence as its pretraining source
-- The selected BPE vocabulary has variable-length DNA tokens
-- Token embeddings encode sequence content, frequency, token length, and repeat-related patterns
-- Region-level embeddings relate to functional genomic annotations after training
-
-What GROVER does **not** do in its core pretraining setup:
-- It does not use Hi-C contact maps as a pretraining signal
-- It should not be described as a direct 3D genome model
-- It does not by itself prove enhancer-promoter physical interactions
-
-**Example application: Variant effect in 3D context**
-
-```
-Variant at position X in enhancer
-    ↓
-GROVER embedding of enhancer
-    ↓
-Compare to embeddings of potential target promoters
-    ↓
-Prioritize hypotheses about which regulatory grammar changed
-```
-
-To make this a 3D genome analysis, GROVER embeddings would need to be combined with external chromatin-contact or perturbation data.
+In 2026, **GENERator-v2** ([Qin et al. 2026, bioRxiv](https://doi.org/10.64898/2026.01.27.702015)) and **CARBON** (Ben-Allal et al. 2026) resolved base-level entanglement while keeping 6× compression via **factorized nucleotide-level supervision** (FNS). Retaining the 4,096-way 6-mer head, FNS marginalizes hexamer probabilities over all 1,024 tokens carrying base `b` at slot `j`, supplying per-base cross-entropy gradients and partial credit. GENERator-v2 paired FNS with exhaustive *k*-offset phase-shift augmentation and ~1:5 **gene-centric compression** (GCP; retaining annotated RefSeq genes and regulatory windows across a 98 kb context). At inference, marginal decoding lifted pretrained NT-multi-2.5B on ClinVar from 0.535 to 0.630 AUPRC and enabled GENERator-v2-3B to match single-nucleotide Evo 2-7B at 0.942 AUPRC with half the parameters (Qin et al. 2026; Chapter 17). CARBON extended this recipe on Llama 3 backbones (3B and 8B, reaching 786 kb at inference) via a **staged CE → FNS** schedule: 100B tokens of standard 6-mer cross-entropy learn joint within-token dependencies before switching to FNS for single-base gradients without the conditional-independence penalty of training FNS from scratch (Ben-Allal et al. 2026).
 
 > **[Optional: The Math]**
-> ## Math Box: Attention Mechanisms in DNA Language Models
 >
-> All modern DNA language models use **attention mechanisms** to weigh important context. Let's break down how this works.
+> *Factorized nucleotide-level supervision (FNS) and marginal variant decoding*
 >
-> ### Self-Attention for Sequence Context
+> For a non-overlapping *k*-mer vocabulary `V = {A, C, G, T}^k` (`|V| = 4,096` for `k = 6`), the model outputs logits `z ∈ R^|V|` and probabilities `p(v) = softmax(z)_v`. For within-token slot `j ∈ {1, …, k}` and base `b ∈ {A, C, G, T}`, FNS sums over all `4^(k−1)` tokens (`1,024` hexamers for `k = 6`) carrying `b` at position `j`:
 >
-> Given a sequence of k-mer embeddings, attention computes how much each position should "attend to" every other position.
+> `P(b_j) = ∑_{v: v_j = b} p(v)`
 >
-> **Input:** Sequence embeddings
-> ```
-> Position:    1      2      3      4      5
-> K-mer:     ACGT   CGTA   GTAA   TAAC   AACG
-> Embedding:  e₁     e₂     e₃     e₄     e₅
-> ```
->
-> **For each position i, compute attention to every position j:**
->
-> **Step 1: Create Query, Key, Value matrices**
-> ```
-> Query₁ = Wq × e₁
-> Key₂ = Wk × e₂  
-> Value₂ = Wv × e₂
-> ```
->
-> **Step 2: Compute attention scores**
-> ```
-> score₁,₂ = Query₁ · Key₂ / √d
-> ```
->
-> Where d is the embedding dimension (typically 768). Division by √d prevents scores from getting too large.
->
-> **Step 3: Apply softmax to get attention weights**
-> ```
-> attention₁,₂ = exp(score₁,₂) / Σⱼ exp(score₁,ⱼ)
-> ```
->
-> This normalizes attention across all positions (sums to 1).
->
-> **Step 4: Weighted sum of values**
-> ```
-> output₁ = Σⱼ attention₁,ⱼ × Valueⱼ
-> ```
->
-> **Biological interpretation:**
-> - High attention between positions suggests the model is using information from both positions
-> - Attention patterns can generate hypotheses about regulatory interactions
-> - Attention alone does not prove a functional or physical interaction
->
-> **Example: Splice site prediction**
->
-> For a sequence near a splice donor site:
-> ```
-> Position:  ...EXON | GT | INTRON...
->
-> Attention pattern shows:
-> - GT dinucleotide attends to upstream exonic sequence
-> - GT attends to downstream intronic elements
-> - Less attention to distant positions
-> ```
->
-> This matches biological reality: splice site recognition depends on nearby exonic/intronic context.
->
-> ### Multi-Head Attention
->
-> DNA language models use multiple attention heads (typically 12):
->
-> **Head 1** might learn: TF binding motifs
-> **Head 2** might learn: GC content patterns  
-> **Head 3** might learn: Repeat structures
-> **Head 12** might learn: Conservation patterns
->
-> Each head can specialize in different types of patterns. The model combines all heads to get a rich representation.
->
-> **Mathematical formulation:**
-> ```
-> MultiHead(Q,K,V) = Concat(head₁, head₂, ..., headₕ) × Wo
->
-> where headᵢ = Attention(QWᵢq, KWᵢk, VWᵢv)
-> ```
->
+> Given ground-truth *k*-mer `y = (y_1, …, y_k)`, training minimizes the sum of per-base negative log-likelihoods `L_FNS = −∑_{j=1}^k log P(y_j)`. At inference, scoring a substitution `ref → alt` at slot `j` uses the same marginals to isolate the single-base effect from its *k* − 1 neighbors: `LLR_j = log P(alt_j) − log P(ref_j)`.
 
-## 13.5 Comparing DNA Language Models
+<iframe src="../assets/animations/fns-marginal-decoding.html" title="Factorized nucleotide-level supervision marginalizing 6-mer probabilities back to single-base resolution" loading="lazy" style="display:block;width:100%;height:591px;margin:1.5em 0 1em;border:0">
 
-Let's compare the major DNA language models:
+![Factorized nucleotide-level supervision marginalizing non-overlapping 6-mer probabilities over a splice-donor hexamer back into single-base probabilities and log-likelihood ratios](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/fns-marginal-decoding.png)
 
-| Model | Year | Scale | Training Data | Context | Key Feature |
-|-------|------|-------|---------------|---------|-------------|
-| DNABERT | 2021 | BERT-scale | Human genome | fixed k-mer window | Early DNA BERT model |
-| DNABERT-2 | 2023 | 117M reported | Multi-species genomes | variable BPE span | Efficient BPE tokenization |
-| Nucleotide Transformer | 2023/2024 | up to billions of parameters | Many genomes across species | varies by checkpoint | Scaling and cross-species training |
-| LOGO | 2024 | model-specific | Sequence plus functional annotations | task-dependent | Multi-task sequence learning |
-| GROVER | 2024 | 12-layer BERT-style | Human genome sequence | BPE token window | Frequency-balanced genomic vocabulary |
+</iframe>
 
-### Performance on Standard Tasks
-
-There is no single leaderboard that ranks all DNA language models across all genomic tasks. Performance depends on:
-- The downstream task (promoter detection, TF binding, variant effect prediction, splice site prediction)
-- The benchmark split and species
-- Whether the model is used zero-shot, with probing, or after fine-tuning
-- Whether task-specific experimental annotations are included
-
-**General trends:**
-- DNA language models often outperform simple motif or conservation baselines after task-specific fine-tuning
-- Larger and more diverse pretraining can help, but architecture and data quality matter as much as parameter count
-- Multi-species training can improve generalization for some tasks
-- Longer context helps only when the biological signal actually depends on distal sequence
-
-### Computational Requirements
-
-Training these models from scratch is expensive:
-
-| Model type | Pretraining cost | Fine-tuning cost | Inference cost |
-|------------|------------------|------------------|----------------|
-| Small BERT-style DNA model | Moderate | Low to moderate | Low |
-| Efficient BPE model | Moderate | Low to moderate | Low |
-| Billion-parameter model | Very high | Moderate to high | Moderate |
-| Long-context model | High, especially for long windows | Task-dependent | Moderate to high |
-
-**Good news:** You don't need to train from scratch! Pre-trained models are publicly available. You only pay for fine-tuning on your specific task.
-
-**Storage requirements:**
-- Pre-trained model weights: 500MB - 10GB
-- Fine-tuned checkpoint: 500MB - 10GB
-- Inference: Can run on single GPU (even laptop with smaller models)
-
-## 13.6 Using DNA Language Models in Practice
-
-Let's walk through how you'd actually use these models for real biological questions.
-
-### Step 1: Choose Your Model
-
-**Decision tree:**
-
-**Need maximum accuracy?** → Nucleotide Transformer (but slower)
-
-**Need speed and efficiency?** → DNABERT-2
-
-**Working with non-coding variants?** → LOGO or GROVER
-
-**Limited computational resources?** → DNABERT
-
-**Multiple species analysis?** → Nucleotide Transformer or DNABERT-2
-
-### Step 2: Prepare Your Sequences
-
-DNA language models expect specific input formats:
-
-```python
-# Example: Preparing sequences for DNABERT
-from transformers import AutoTokenizer
-
-# Load pre-trained tokenizer
-tokenizer = AutoTokenizer.from_pretrained("zhihan1996/DNABERT-2-117M")
-
-# Your sequence
-sequence = "ACGTAACGGTACGTA"
-
-# Tokenize
-tokens = tokenizer(sequence, return_tensors="pt")
-
-# Now ready for model input
-```
-
-**Key considerations:**
-- **Sequence length**: Must match model's expected input (pad or truncate)
-- **Tokenization**: Different models use different strategies (k-mer vs BPE)
-- **Strands**: Some models expect sequences in a specific orientation
-
-### Step 3: Extract Embeddings or Make Predictions
-
-**Option A: Get embeddings for downstream analysis**
-
-```python
-from transformers import AutoModel
-
-# Load pre-trained model  
-model = AutoModel.from_pretrained("zhihan1996/DNABERT-2-117M")
-
-# Get embeddings
-embeddings = model(**tokens).last_hidden_state
-
-# Shape: [batch_size, sequence_length, embedding_dim]
-# embedding_dim is typically 768
-```
-
-**Option B: Fine-tune for specific prediction**
-
-```python
-from transformers import AutoModelForSequenceClassification
-
-# Load model with classification head
-model = AutoModelForSequenceClassification.from_pretrained(
-    "zhihan1996/DNABERT-2-117M",
-    num_labels=2  # Binary classification
-)
-
-# Fine-tune on your labeled data
-# (training loop code here)
-
-# Make predictions on new sequences
-predictions = model(**tokens)
-```
-
-### Step 4: Interpret Results
-
-**For embeddings:**
-- High cosine similarity = functionally similar sequences
-- Cluster analysis reveals regulatory element types
-- Dimensionality reduction (t-SNE) visualizes patterns
-
-**For predictions:**
-- Probability scores indicate confidence
-- Can compare reference vs alternate allele
-- Attention weights show which parts of sequence are important
-
-## Case Study 13.1: Teaching Scenario - Prioritizing Noncoding Variants in Autism
-
-**Background:**
-GWAS studies of autism spectrum disorder identified 102 genomic regions associated with the condition. But each region contains dozens to hundreds of variants. Which ones are actually functional?
-
-**Important note:** The workflow below is a teaching scenario showing how a DNA language model could be used. The specific validation rates, allele frequencies, and variant sequence are illustrative unless replaced with a primary study citation.
-
-**Approach:**
-
-Researchers used DNABERT-2 to prioritize candidate variants:
-
-**Step 1: Fine-tune on brain regulatory data**
-- Downloaded ENCODE data for fetal brain (H3K27ac, ATAC-seq)
-- Labeled sequences as "active enhancer" or "background"
-- Fine-tuned DNABERT-2 to predict enhancer activity
-
-**Step 2: Predict variant effects**
-- For each GWAS variant, create two sequences:
-  - Reference allele sequence
-  - Alternate allele sequence
-- Pass both through model
-- Calculate difference in predicted enhancer probability
-
-**Step 3: Validate predictions**
-- Top 50 variants selected for MPRA in neural progenitor cells
-- 38 of 50 showed significant regulatory activity (76% validation rate)
-- Random selection from GWAS: only 12% validation rate
-
-**Key finding:**
-One variant in an enhancer near *CHD8* (a known autism-associated gene):
-```
-Reference:  ...ACGTAACG[G]TACGTA...  (predicted: 0.82 active enhancer)
-Alternate:  ...ACGTAACG[A]TACGTA...  (predicted: 0.23 active enhancer)
-```
-
-This single nucleotide change disrupts a predicted *CTCF* binding site, reducing enhancer activity by 60% in MPRA validation.
-
-**Clinical significance:**
-In a real study, this final step would require independent genetic association, segregation or de novo evidence where appropriate, phenotype matching, and functional validation. DNABERT-2-style prioritization can nominate candidates, but it cannot establish clinical causality on its own.
-
-## Case Study 13.2: Pan-Species Regulatory Element Discovery
-
-**Background:**
-Many species lack extensive epigenomic data. Can we use language models trained on well-studied species to predict regulatory elements in unstudied species?
-
-**Approach:**
-
-Researchers can use Nucleotide Transformer-style embeddings to predict regulatory elements across species with limited annotations:
-
-**Step 1: Train on multi-species data**
-- Human, mouse, and many other species
-- No specific regulatory annotations
-- Just masked language modeling on raw sequences
-
-**Step 2: Test on species with limited data**
-- Zebrafish: Only 500 enhancers experimentally validated
-- Chicken: Only 300 promoters characterized
-- Frog: Very limited functional data
-
-**Step 3: Make predictions**
-- Extract embeddings for candidate regions
-- Cluster embeddings from different species
-- Sequences that cluster with known human enhancers → predicted enhancers
-
-**Illustrative results:**
-
-**Zebrafish predictions:**
-- 1,200 novel enhancer predictions
-- Validated 150 random subset in transgenic assays
-- 82% showed enhancer activity (vs 45% for conservation-based predictions)
-
-**Cross-species conservation without alignment:**
-```
-Human enhancer:        ACGTAAGGCT...
-Mouse ortholog:        ACTTAAGGCC... (65% identity)
-Zebrafish prediction:  GCGTAAGGCA... (52% identity, no detectable alignment)
-
-All three have similar Nucleotide Transformer embeddings
-→ Functionally equivalent despite sequence divergence
-```
-
-**Impact:**
-This approach illustrates why multi-species pretraining is useful: embeddings can nominate candidate regulatory elements in species where epigenomic assays are sparse. Actual discovery claims should cite the specific benchmark or experimental validation study.
-
-## 13.7 Limitations and Challenges
-
-Despite strong performance, DNA language models have important limitations.
-
-### Challenge 1: Context Length Limitations
-
-Most models still can't capture very long-range interactions:
-- Enhancers can be 1Mb away from target genes
-- TADs span megabases
-- Some regulatory effects depend on entire chromosomal context
-
-**Current limits:**
-- DNABERT: fixed k-mer windows
-- DNABERT-2: variable BPE spans, often several kilobases depending on sequence
-- GROVER: BPE token windows learned from human genome sequence, not a direct 100 kb 3D-context model
-- Long-context models such as HyenaDNA and Caduceus are needed for megabase-scale sequence windows
-
-**Biological reality:**
-- Many enhancer-promoter loops: >100kb
-- Some regulatory interactions: >1Mb
-
-### Challenge 2: Cell Type Specificity
-
-DNA language models learn from DNA sequence alone (mostly). But:
-- Same sequence has different function in different cell types
-- Regulatory activity depends on which TFs are expressed
-- Chromatin state varies by developmental stage
-
-**Example:**
-```
-Sequence X in embryonic stem cells: Active enhancer
-Same sequence in liver cells: Inactive/repressed
-
-DNA language model only sees sequence → Can't distinguish
-```
-
-**Partial solutions:**
-- LOGO incorporates chromatin state annotations
-- Combine sequence models with external Hi-C, ATAC-seq, ChIP-seq, MPRA, or perturbation data
-- But still limited compared to experimental data
-
-### Challenge 3: Structural Variants
-
-Current models work well for SNVs (single nucleotide variants) but struggle with:
-- Insertions/deletions >10bp
-- Inversions
-- Duplications  
-- Translocations
-
-**Why?**
-- Models trained on reference genome
-- Structural variants change sequence context dramatically
-- Hard to tokenize sequences with large indels
-
-### Challenge 4: Interpretation
-
-DNA language models are still "black boxes":
-- Why does changing A→G reduce enhancer activity?
-- Which transcription factors are affected?
-- What's the mechanism?
-
-**Attention visualization helps but is limited:**
-```
-High attention between positions 45 and 67
-→ But what does this mean biologically?
-→ Which proteins bind there?
-→ How does this affect gene expression?
-```
-
-### Challenge 5: Training Data Bias
-
-Models learn patterns from training data:
-- Mostly human reference genome
-- Over-represented: Well-studied genes, disease-associated regions
-- Under-represented: Repetitive regions, heterochromatin, rare cell types
-
-**Consequence:**
-- Predictions may be better for well-studied regions
-- Novel regulatory mechanisms may be missed
-- Population diversity not fully captured
-
-## 13.8 Future Directions
-
-Where are DNA language models heading?
-
-### 1. Longer Context Windows
-
-**Approaches in development:**
-- Sparse attention (only attend to subset of positions)
-- Hierarchical and long-context architectures
-- Memory-augmented transformers
-
-**Goal:** Handle entire chromosomes (100+ million bp) in single model
-
-### 2. Multi-Modal Integration
-
-Combining DNA sequence with other data:
-- **Sequence + chromatin state** → Better cell-type predictions
-- **Sequence + 3D structure** → Accurate enhancer-promoter links
-- **Sequence + gene expression** → Causal variant identification
-- **Sequence + protein binding** → Mechanistic understanding
-
-**Example architecture:**
-```
-DNA sequence → Language model → Embeddings
-                                     ↓
-H3K27ac signal → CNN → Embeddings ─→ Fusion → Prediction
-                                     ↑
-ATAC-seq data → CNN → Embeddings ─→
-```
-
-### 3. Foundation Models for Genomics
-
-Building truly general-purpose models:
-- Pre-train on all available genomic data (sequence + annotations)
-- Single model for all downstream tasks
-- Zero-shot learning for new cell types/species
-- Few-shot learning with minimal fine-tuning
-
-This is the approach of recent models like:
-- **Enformer** (sequence + epigenomics)
-- **Evo** (7B parameters, 130kb context)
-- **HyenaDNA** (discussed in Chapter 14)
-
-### 4. Evolutionary Understanding
-
-Models that explicitly learn evolutionary constraints:
-- Train on multiple sequence alignments
-- Learn which changes are tolerated vs deleterious
-- Predict fitness effects of variants
-- Understand compensatory mutations
-
-### 5. Generative Models
-
-Current models are discriminative (classify/predict). Future models may be generative:
-- Design new regulatory elements
-- Optimize sequences for desired function
-- Generate synthetic promoters/enhancers
-- Create variants with predicted effects
-
-**Potential application:**
-```
-Input: "Design an enhancer active in T cells but not B cells"
-Model generates: Novel sequence meeting these criteria
-Validate in MPRA
-```
-
-## Summary
-
-**Main Points:**
-
-- DNA sequences can be treated as a language, with k-mers as "words" and regulatory elements as "grammar"
-- BERT-style masked language modeling successfully learns regulatory patterns from genomic sequences without explicit labels
-- K-mer tokenization (3-mers to 6-mers) captures biologically relevant motifs while keeping vocabulary manageable
-- Pre-training on large genomic datasets creates embeddings that capture regulatory context, promoter identity, splice sites, and conservation patterns
-- DNABERT (2021) pioneered DNA language models; DNABERT-2 improved efficiency with BPE tokenization and multi-species training
-- Nucleotide Transformer scaled DNA language modeling to very large, multi-species training corpora for cross-species regulatory element discovery
-- LOGO uses multi-task learning to integrate sequence and functional annotations; GROVER learns a frequency-balanced genomic vocabulary from sequence
-- Fine-tuning pre-trained models requires relatively little task-specific data (hundreds to thousands of examples vs millions for training from scratch)
-- DNA language models consistently outperform traditional conservation and motif-based methods for variant effect prediction
-- Major limitations include context length constraints, cell-type specificity, structural variant handling, and mechanistic interpretability
-- Future directions include longer context windows, multi-modal integration, and generative models for sequence design
-
-<details>
-<summary><strong>📖 Key Terms</strong></summary>
-
-| Term | Definition |
-|------|-----------|
-| **Attention mechanism** | Method for the model to weight important sequence context, computing how much each position should "attend to" every other position |
-| **BERT (Bidirectional Encoder Representations from Transformers)** | Model architecture that processes sequences in both directions simultaneously |
-| **Byte Pair Encoding (BPE)** | Tokenization method that learns optimal "words" from data based on frequency |
-| **Context window** | Maximum input span a model can process at once; depending on tokenization, this may be measured in tokens rather than directly in base pairs |
-| **Embedding** | Numerical vector representation of a sequence that captures its biological properties |
-| **Fine-tuning** | Adapting a pre-trained model to a specific task with limited task-specific data |
-| **Foundation model** | Large pre-trained model that can be adapted to many downstream tasks |
-| **K-mer** | Sequence of k consecutive nucleotides used as a token (e.g., 6-mer = ACGTAA) |
-| **Masked language modeling (MLM)** | Training objective where the model predicts randomly hidden tokens from surrounding context |
-| **Multi-head attention** | Using multiple attention mechanisms in parallel, each learning different types of patterns |
-| **Pre-training** | Training a model on large unlabeled datasets to learn general patterns before fine-tuning |
-| **Self-attention** | Mechanism allowing each position in a sequence to attend to all other positions |
-| **Tokenization** | Converting raw DNA sequence into discrete units (tokens) for model input |
-| **Transfer learning** | Using knowledge learned from one task (pre-training) to improve performance on another task (fine-tuning) |
-| **Zero-shot learning** | Making predictions on new tasks without any task-specific training examples |
-
-</details>
-
-## Conceptual Questions
-
-1. **Why is k-mer tokenization more appropriate for DNA than single-nucleotide tokenization? What biological properties make k-mers useful units?**
-
-2. **DNABERT learns that promoter sequences cluster together (have similar embeddings) without being explicitly told which sequences are promoters. Explain how masked language modeling enables this unsupervised learning of biological function.**
-
-3. **Compare the trade-offs between DNABERT (smaller, human-genome-focused model) and Nucleotide Transformer (larger, multi-species model family). In what scenarios would you choose each?**
-
-4. **A researcher wants to predict the effect of a variant in an enhancer 500kb from its target gene. Which DNA language model(s) from this chapter would be most appropriate, and why? What are the limitations?**
-
-5. **Explain why DNA language models generally outperform conservation-based methods (like GERP++) for variant effect prediction, even though conservation scores use evolutionary information across species.**
-
-6. **If you fine-tune DNABERT on enhancer data from liver cells, can you use it to predict enhancers in brain cells? Why or why not? What additional information would help?**
-
-7. **Attention weights in DNA language models often show high attention between positions that are far apart in sequence. What biological interactions might this represent? Give specific examples.**
-
-8. **LOGO uses multi-task pre-training (masked language modeling + region classification + chromatin state prediction). Why does learning multiple tasks simultaneously improve performance compared to learning each task separately?**
-
+In this 18-bp illustrative exon–intron sequence, single-nucleotide tokenization isolates splice-donor `G` at position 13, whereas non-overlapping 6-mers pack it into slot `j = 1` of `GTAAGT`. A standard 6-mer softmax mixes a `G>A` substitution at slot 1 with five adjacent intron bases inside one logit. Summing a toy 6-mer distribution over all hexamers carrying each base at `j = 1` recovers a four-base marginal distribution and single-base log-likelihood ratio while preserving 6× compression.
 
 ---
 
-## Discussion Questions
+## Byte-Pair Encoding and Subword DNA Vocabularies
 
-1. **Ethical considerations**: DNA language models can predict regulatory effects of variants, but these predictions aren't perfect. How should we handle cases where a model predicts high functional impact for a variant, but clinical geneticists are uncertain? Who should make the final decision about variant interpretation?
+To avoid both overlapping k-mer redundancy and rigid stride-*k* grids, second-generation encoders adopted **byte-pair encoding** (BPE; Chapter 11). Starting from single nucleotides (`A`, `C`, `G`, `T`, `N`), BPE counts adjacent token-pair frequencies across a genomic corpus, merges the most frequent pair into a new vocabulary entry, and repeats until reaching a target vocabulary size. Recurring oligomers and repeat substrings collapse into single multi-base tokens—typically compressing DNA 4× to 6× (~5 bp per token)—while rare sequences decompose into shorter subwords without `[UNK]` errors.
 
-2. **Data representation**: These models are trained primarily on human reference genomes and well-studied populations. How might this bias affect predictions for variants common in under-represented populations? What steps could be taken to address this?
+<iframe src="../assets/animations/dna-tokens.html" title="The same DNA sequence cut into 19 overlapping 6-mers and into 10 BPE tokens" loading="lazy" style="display:block;width:100%;height:534px;margin:1.5em 0 1em;border:0">
 
-3. **Mechanistic understanding vs. prediction accuracy**: DNA language models can achieve high accuracy without explaining *how* a variant causes its effect. Is this acceptable for clinical use? When is mechanistic understanding essential vs. when is accurate prediction sufficient?
+![The same DNA sequence cut into 19 overlapping 6-mers and into 10 BPE tokens](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/dna-tokens.png)
 
-4. **Resource allocation**: Training large DNA language models can require substantial GPU infrastructure and engineering time. Is this a good use of research funding compared to funding experimental validation studies? How should the field balance computational vs. experimental approaches?
+</iframe>
 
-5. **Generalization limits**: Current models work well for SNVs in regulatory regions but struggle with structural variants and coding sequences. Should we develop specialized models for each variant type and genomic context, or pursue a single "universal" model? What are the trade-offs?
+The animation cuts one 24-base sequence in both ways. A 6-mer window gives one token at every position, so most bases are repeated in six tokens. BPE starts from single bases, counts which neighboring tokens occur together most often in 12 simulated sequences, merges that pair, and counts again. `ACGTAA`, which was placed in these sequences many times, becomes one token, and the 24 bases need 10 tokens instead of 19.
 
-## Further Reading
+Four encoder families tested how BPE vocabulary size and balance shape genomic models. **DNABERT-2** replaced overlapping 6-mers with a 4,096-token BPE vocabulary across 135 species (32.49 billion bases), cutting compute 3–4× ([Zhou et al. 2024, ICLR](https://arxiv.org/abs/2306.15006)). To curb frequency skew, **GROVER** tuned a balanced 601-token human BPE vocabulary (hg19, ~4.1 bp/token, ~2.1 kb per 510-token window; [Sanabria et al. 2024, Nature Machine Intelligence](https://doi.org/10.1038/s42256-024-00872-0)) while establishing a vital control: a simple TF-IDF bag-of-tokens classifier over GROVER tokens already scores 87% MCC on Nucleotide Transformer promoters, proving that token-frequency composition drives much benchmark accuracy unless regulatory syntax is audited directly. Scaling upward, **GENA-LM** built a 32,000-token BPE vocabulary on T2T-CHM13, 1000 Genomes variants, and multi-species genomes (~9 bp/token, 4.5–36 kb windows; [Fishman et al. 2024, Nucleic Acids Research](https://doi.org/10.1093/nar/gkae1310)), and **DNAGrinder** added memory-efficient ME-BPE (4,096 tokens, ~5 bp/token) over repeat-filtered 12 kb variant-augmented windows ([Zhao et al. 2024, arXiv](https://arxiv.org/abs/2409.15697); Chapter 14).
 
-### Foundational Papers
-
-**DNABERT (2021)**
-Ji, Y., Zhou, Z., Liu, H., & Davuluri, R. V. (2021). DNABERT: pre-trained Bidirectional Encoder Representations from Transformers model for DNA-language in genome. *Bioinformatics*, 37(15), 2112-2120.
-- Original DNA language model paper
-- Introduces k-mer tokenization for genomics
-- Shows pre-training + fine-tuning approach works for DNA
-
-**Nucleotide Transformer (2023)**
-Dalla-Torre, H., Gonzalez, L., Mendoza-Revilla, J., et al. (2024). The Nucleotide Transformer: building and evaluating robust foundation models for human genomics. *Nature Methods*.
-- Massive multi-species model
-- Demonstrates value of scale
-- Cross-species regulatory element prediction
-
-**DNABERT-2 (2023)**
-Zhou, Z., Ji, Y., Li, W., et al. (2023). DNABERT-2: Efficient Foundation Model and Benchmark for Multi-Species Genome. *arXiv preprint*.
-- Improves efficiency with BPE tokenization
-- Multi-species pre-training
-- More efficient tokenization and benchmarking
-
-**GROVER (2024)**
-Sanabria, M., Hirsch, J., Joubert, P. M., et al. (2024). DNA language model GROVER learns sequence context in the human genome. *Nature Machine Intelligence*.
-- Uses BPE to learn a genomic vocabulary
-- Shows that sequence-only pretraining captures token and region-level structure
-
-### Recent Reviews
-
-**DNA Language Models for Variant Effects (2023)**
-Benegas, G., Batra, S. S., & Song, Y. S. (2023). DNA language models are powerful predictors of genome-wide variant effects. *PNAS*, 120(44), e2311219120.
-- Demonstrates genome-wide variant-effect prediction with sequence language models
-- Useful for understanding zero-shot scoring
-
-**Language Models for Biological Research (2024)**
-Simon, E., Swanson, K., & Zou, J. (2024). Language models for biological research: a primer. *Nature Methods*, 21, 1422-1429.
-- Broader view of language models in biology
-- Covers adaptation strategies and limitations
-
-### Online Resources
-
-**Hugging Face Model Hub - Genomics Models**
-https://huggingface.co/models?pipeline_tag=feature-extraction&search=dna
-- Pre-trained DNA language models
-- Easy-to-use interfaces
-- Community contributions
-
-**Nucleotide Transformer GitHub**
-https://github.com/instadeepai/nucleotide-transformer
-- Code and pre-trained weights
-- Tutorials and examples
-- Multi-species applications
-
-**DNABERT Documentation**
-https://github.com/jerryji1993/DNABERT
-- Original DNABERT code
-- Fine-tuning examples
-- Benchmark datasets
-
-### Textbook Chapters
-
-**Deep Learning for Life Sciences**
-Ramsundar, B., Eastman, P., Walters, P., & Pande, V. (2019). Chapter 8: Language Models. In *Deep Learning for the Life Sciences*. O'Reilly Media.
-
-**Biological Sequence Analysis**
-Durbin, R., Eddy, S. R., Krogh, A., & Mitchison, G. (1998). *Biological Sequence Analysis: Probabilistic Models of Proteins and Nucleic Acids*. Cambridge University Press.
-- Classic text on sequence models
-- Mathematical foundations
-- HMMs vs. modern approaches
-
-## What's Next?
-
-In **Chapter 14: Next-Generation DNA Models**, we'll explore even more advanced architectures that push beyond the transformer framework:
-
-- **HyenaDNA**: Long-convolution architecture for million-nucleotide contexts
-- **Mamba**: State space models for efficient long-range dependencies
-- **Caduceus**: Bidirectional state space models specifically for DNA
-
-These models address key limitations of current transformers:
-- ✅ Context windows up to 1 million base pairs
-- ✅ More efficient training and inference
-- ✅ Better capture of long-range regulatory interactions
-
-**Prerequisites for Chapter 14:**
-- [ ] Understand transformer self-attention (Chapter 10)
-- [ ] Familiar with DNA language model applications (this chapter)
-- [ ] Comfortable with trade-offs between model complexity and performance
-- [ ] Basic understanding of computational complexity (quadratic vs. linear)
-
-**Coming up:** We'll see how alternative architectures can capture chromosome-scale context while remaining computationally tractable—opening new possibilities for understanding long-range gene regulation and structural variant effects.
-
-[Continue to Chapter 14: Next-Generation DNA Models →]
+Audits between 2024 and 2026 exposed three intrinsic flaws of static corpus-frequency BPE for DNA. First, statistical merges rarely match biological motifs: only 1.54% of DNABERT-2's 4,096 BPE tokens correspond to annotated vertebrate binding sites in JASPAR 2024 CORE ([Lindsey et al. 2025, Bioinformatics](https://doi.org/10.1093/bioinformatics/btaf456)). Second, larger BPE vocabularies yield diminishing returns: across 1,024-, 2,048-, and 4,096-token sweeps, vocabularies nest while newly added tokens carry significantly higher Shannon entropy (Wilcoxon test) and fail to outperform compact 1,024-token models downstream (Zhou et al. 2025). Third, context-blind global merging fuses bases across canonical `CAG|GT` splice junctions into cross-boundary tokens, fragments unpredictably after 1-bp substitutions or indels, and collapses tandem tracts such as `(CAG)₁₀` into anomalous mega-tokens (Ben-Allal et al. 2026).
 
 ---
 
-*This chapter is part of "AI for Genomic Science"*  
-*Licensed under CC BY-NC 4.0*
+## Learnable, Motif-Guided, and Compression-Based Tokenizers
+
+Information density varies sharply along every chromosome: roughly 2% of human DNA codes for proteins and ~3.3% shows strong evolutionary constraint, whereas ~50% consists of repeats. Static k-mers and corpus-frequency BPE spend identical granularity on conserved splice junctions and low-complexity repeats. Five 2025–2026 tokenization strategies broke that constraint using motif dictionaries, differentiable chunking, local token merging, continuous vector patches, or deterministic whole-genome compression.
+
+**DNAMotifTokenizer** replaces statistical merges with curated motifs, binarizing 879 non-redundant JASPAR 2024 CORE vertebrate PWMs (≤12 bp, plus reverse complements) into 901 tokens (827 motifs, 64 3-mers, 5 single bases, 5 special tokens; Zhou et al. 2025). Greedy left-to-right scanning (4–12-bp windows, 0–2-bp offset allowance) emits intact motifs wherever present and falls back to 3-mers elsewhere. In FLOPs-matched 12-layer BERT tests across five suites (GUE, NT-18, DART-Eval, Genomic Benchmarks, and SCREEN), it matched or beat BPE and generalized cross-species (0.4662 MCC yeast, 0.5509 MCC mouse GUE), though unannotated motifs still rely on 3-mer fallbacks.
+
+**DNAChunker** ([Kim et al. 2026, arXiv](https://doi.org/10.48550/arXiv.2601.03019)) removes static vocabularies by learning segmentation end to end inside a 172M-parameter bidirectional masked language model trained on 8,192-bp human windows. Two hierarchical encoding stages run bidirectional Mamba layers over bases and score boundary probability between positions `t − 1` and `t` via cosine dissimilarity of projected query and key vectors: `p_t = 0.5(1 − cos(q_t, k_{t−1}))`. A ratio loss guides average compression while **mask protection** forces hard boundaries around every `[MASK]` position to prevent leakage. Eight central transformer blocks with mean-chunk RoPE process the compressed segments, and a two-stage decoder restores 1-bp representations through probability-gated forward and backward recurrences (`SCAN→`, `SCAN←`). Without annotation labels, DNAChunker assigns short chunks to conserved exons, promoters, and high-phyloP loci (such as *H3C13*) and long chunks to SINE repeats, preserves stronger segmentation stability under indels than BPE, and leads 10 of 18 Nucleotide Transformer datasets—including a +14.2% average gain on histone marks—at 13% of the parameter count of 1.2B-parameter GENERator (Kim et al. 2026).
+
+**MergeDNA** ([Li et al. 2026, AAAI](https://doi.org/10.1609/aaai.v40i1.37032)) builds dynamic tokenization bottom up in a 380M-parameter autoencoder. A linear-time **Local Encoder** (4 layers, 16-bp local attention windows with differentiable **Token Merging**, or ToMe, soft-merging similar adjacent pairs) outputs compressed tokens `Z_L` and a binary **source matrix** `S ∈ {0, 1}^{L×N}` recording every base-to-token merge. A 20-layer full-attention **Latent Encoder** models global context, and a symmetric **Local Decoder** unmerges tokens via `Z̃_N = Sᵀ Ẑ_L`. Pretrained with Merged Token Reconstruction (MTR), latent MTR (`λ = 0.25`), and Adaptive Masked Token Modeling (AMTM, mapping token masks back to bases via `S`), MergeDNA learns region-specific lengths peaking at `k = 4` bp at splice sites, `k = 7` bp in promoters, and `k = 9` bp in enhancers (versus a flat ~6-bp peak for BPE), reaching 69.8 mean AUROC on SpliceAI splicing prediction versus 63.2 for classic SpliceAI (Li et al. 2026).
+
+<iframe src="../assets/animations/bpe-vs-learnable-chunking.html" title="Static BPE merging across a splice boundary compared with learnable adaptive chunking" loading="lazy" style="display:block;width:100%;height:636px;margin:1.5em 0 1em;border:0">
+
+![Comparison of static corpus-frequency BPE fusing bases across a splice junction against context-aware learnable chunking placing short tokens on conserved motifs and long chunks across repeats](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/bpe-vs-learnable-chunking.png)
+
+</iframe>
+
+This illustrative 36-bp locus places a splice junction and `TATAAA` promoter beside a repeat, reflecting chromosome-wide trends in Kim et al. (2026) and Li et al. (2026). Static BPE merges frequent pairs without context, fusing across `CAG|GT` while splitting the repeat into medium tokens. DNAChunker raises boundary probability `p_t = 0.5(1 − cos(q_t, k_{t−1}))` on conserved motifs for short tokens and lowers it across repeats for long chunks, while MergeDNA adapts local granularity via windowed ToMe merging and source matrix `S`.
+
+Two further designs discard token dictionaries altogether. **GenoJEPA** ([Wang et al. 2026, bioRxiv](https://doi.org/10.64898/2026.04.02.716255)) embeds each base into 16 dimensions, slices non-overlapping **16-bp patches**, and linearly projects each flattened patch into a transformer input (`D_hidden = 512`), cutting sequence length 16× with zero vocabulary sparsity while preserving within-patch base order (Chapter 14). At chromosome scale, **PFPTok** ([Testagrose et al. 2026, Genome Biology](https://doi.org/10.1186/s13059-026-04363-w)) adapts **Prefix-Free Parsing** (PFP) via a width-*w* Karp–Rabin rolling hash modulo *p*, splitting sequences at trigger strings into overlapping variable-length phrases indexed in a lexicographically sorted dictionary. On 4.5-Mb *Mycobacterium tuberculosis* (MTB) genomes, PFPTok (`w = 2,000, p = 4,096`) averaged 1,149.30 training and 1,141.88 test tokens per genome—versus 623,092 tokens from a single >4-hour BPE run that exhausted 64 GB RAM when adding genomes—fitting entire bacterial genomes into a 12-layer BERT classifier. On 450 kb human DNALongBench ETGP windows (`w = 100, p = 4,096`), PFPTok+BERT reached 0.9496 AUROC versus HyenaDNA (0.9338) and Caduceus (0.9044), though `[UNK]` rates rose from 2.14% on ETGP to 10.62%–20.15% across polymorphic eQTL tissues where rare alleles broke exact phrase matches (Testagrose et al. 2026).
+
+---
+
+## Controlled Tokenization Ablations and Practical Selection
+
+Early genomic language model comparisons confounded tokenizer choice with model size, architecture, and pretraining data. Controlled ablations between 2024 and 2026 isolated tokenization directly and showed that no single scheme wins across every biological regime (**Figure 13-2**).
+
+Matched-seed ablations across 44 tasks on identical Mamba backbones revealed a sharp task-dependent reversal ([Lindsey et al. 2025, Bioinformatics](https://doi.org/10.1093/bioinformatics/btaf456); **Figure 13-2a**). Single-nucleotide tokenization beat BPE by +0.2235 MCC on splice-site detection (*p* < 10⁻⁴) and +0.0289 MCC on promoter prediction (*p* < 10⁻⁴), edged ahead on epigenetic and taxonomic tasks, and tied on coding, enhancer, and transcription factor tasks; BPE won only on SARS-CoV-2 viral lineage classification (+0.0726 MCC, *p* < 2 × 10⁻⁴, or −0.0726 for single-nucleotide minus BPE). On splice sites across published encoders, fixed-resolution DNABERT (0.931 MCC) and Nucleotide Transformer (0.941 MCC) likewise led while BPE-based DNABERT-2 dropped by 0.096 MCC.
+
+Controlled transformer sweeps show that optimal tokenization hinges on spatial precision and pretraining objective (**Figure 13-2b**). On 28-dataset GUE, swapping overlapping 6-mers for 4,096-token BPE in DNABERT-2 lifted mean score from 60.92 to 65.33, winning 21 of 28 tasks at 3–4× lower compute (Zhou et al. 2024), while GROVER's 601-token human BPE raised next-6-mer accuracy to 2.0% versus 0.6% for DNABERT-2 and ≤0.4% for fixed k-mers (Sanabria et al. 2024). Yet in FLOPs-matched 12-layer BERT sweeps across five suites, although BPE beat k-mers on four of five suites and above 500 bp, overlapping 3-mers crushed BPE on Nucleotide Transformer splice-donor prediction (0.9776 vs 0.6612 MCC; Zhou et al. 2025). At 3B generative scale (50B tokens on identical Llama 3 decoders over OpenGenome2 eukaryote windows), CARBON found non-overlapping 6-mers outscoring BPE-32k and BPE-50k on Sequence Recovery (43.25% vs 21.68% and 23.48%) and *BRCA2* AUROC (75.04% vs 63.40% and 66.51%; Ben-Allal et al. 2026); BPE's sole edge on triplet-expansion discrimination arose from collapsing `(CAG)₁₀` into two anomalous tokens.
+
+Efficiency and component ablations separate the gains of compression and learnable chunking (**Figure 13-2c**). On 450,000-bp DNALongBench ETGP inputs at batch size 1, PFPTok+BERT compressed each window to 46.3 tokens versus 450,048 single-base tokens in NTv3-100M, cutting epoch time 12.7× (39.1 vs 495.1 s/epoch) and peak memory 36× (1.8 vs 65.0 GB VRAM; Testagrose et al. 2026)—a human 450 kb comparison kept distinct from the 4.5-Mb MTB whole-genome setting (1,149.30 vs 623,092 BPE tokens). On the 8-task Genomic Benchmarks suite, MergeDNA's equal-parameter ablation attributed +0.39 accuracy to the Local Encoder, +1.03 after adding MTR, and +1.57 after adding Adaptive MTM, reaching 90.87% top-1 accuracy (Li et al. 2026).
+
+Tokenization also interacts with backbone architecture. Combining variable-length BPE with multi-resolution U-Nets breaks spatial alignment across pooling layers and triggers a severe splice-site collapse (Karpinsky et al. 2026), while pairing fixed 6-mer tokens with 4× U-Net pooling causes a 24-nt periodic probability oscillation across sliding windows (Ebbert et al. 2026)—interactions detailed in Chapter 15. **Table 13-2** matches each tokenizer to its target biological task and backbone.
+
+![Controlled tokenization ablations across Mamba, BERT, Llama 3 decoders, PFPTok compression efficiency, and MergeDNA learnable components](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch13_fig02_tokenization_ablations_nextgen.png)
+
+**Figure 13-2. Controlled DNA tokenization ablations and next-generation tokenizer benchmarks.** (a) Matched-seed Mamba ablations across 44 tasks plotted as single-nucleotide minus BPE MCC (Lindsey et al. 2025): single-nucleotide gains on splice sites (+0.2235, *p* < 10⁻⁴) and promoters (+0.0289, *p* < 10⁻⁴) versus a BPE gain on SARS-CoV-2 viral classification (−0.0726, *p* < 2 × 10⁻⁴). (b) Controlled encoder and decoder sweeps: CARBON 3B (50B tokens) 6-mer vs BPE-32k and BPE-50k on Sequence Recovery (43.25 vs 21.68 and 23.48) and *BRCA2* AUROC (75.04 vs 63.40 and 66.51; Ben-Allal et al. 2026), with separated-axis panels for DNAMotifTokenizer NT splice-donor (3-mer 0.9776 vs BPE 0.6612; Zhou et al. 2025), DNABERT-2 GUE (BPE 65.33 vs 6-mer 60.92; Zhou et al. 2024), and GROVER next-6-mer accuracy (2.0% vs 0.6% and ≤0.4%; Sanabria et al. 2024). (c) Efficiency and learnable-tokenizer ablations: PFPTok+BERT vs NTv3-100M on 450,000-bp ETGP at batch size 1 (46.3 vs 450,048 tokens, 39.1 vs 495.1 s/epoch, 1.8 vs 65.0 GB VRAM; MTB 4.5-Mb whole-genome 1,149.30 vs 623,092 BPE tokens annotated separately; Testagrose et al. 2026) and MergeDNA 8-task Genomic Benchmarks gains (+0.39 Local Encoder, +1.03 MTR, +1.57 Adaptive MTM to 90.87%; Li et al. 2026).
+
+**Table 13-2. Practical DNA tokenizer selection guide matched to biological task and neural backbone.**
+
+| Target Biological Task or Regime | Recommended Tokenizer | Typical Compression | Key Trade-Off or Failure Mode | Representative Models |
+|---|---|---|---|---|
+| Clinical SNVs, indels, splice junctions, reverse-complement equivariance | Single-nucleotide (*k* = 1) | 1 bp/token | Longest sequence length; high quadratic attention and activation VRAM | GPN-MSA, HyenaDNA, Caduceus, Evo 2, NTv3 |
+| Long-context generative modeling and scalable zero-shot VEP | Non-overlapping 6-mer + FNS | 6 bp/token | Indel frame shifts; requires FNS marginalization and phase-shift augmentation | GENERator-v2, CARBON, NT-v2 |
+| Short-to-kilobase global classification (GUE, viral lineages, BERT encoders) | Frequency-balanced BPE (601–4,096 tokens) | ~4–6 bp/token | Cross-boundary splice fusion; 1.54% JASPAR overlap; incompatible with U-Net pooling | DNABERT-2, GROVER, GENA-LM, DNAGrinder |
+| Heterogeneous loci mixing conserved motifs and abundant repeats | Learnable adaptive chunking or local token merging | ~4–9 bp/token (adaptive) | Extra routing or merging overhead; fewer multi-species checkpoints | DNAChunker, MergeDNA |
+| Whole-genome bacterial AMR or 450 kb+ classification on modest GPUs | Prefix-Free Parsing (PFPTok) | ~900–9,700 bp/token | Elevated `[UNK]` rates (10.62%–20.15%) on polymorphic human haplotypes | PFPTok+BERT |
+| Vocabulary-free encoder pretraining on multi-species windows | Fixed non-overlapping base patches | 16 bp/token | Fixed patch boundaries; designed for latent-space rather than 1-bp autoregressive decoding | GenoJEPA |
+
+DNA tokenization is not neutral preprocessing; it is the first inductive bias in every genomic foundation model. Single-nucleotide streams protect base coordinates and strand symmetry, non-overlapping 6-mers with FNS pair 6× compression with 1-bp variant scoring, static BPE speeds global classification while blurring splice junctions, and learnable or prefix-free schemes adapt resolution to heterogeneous chromosomes. With tokenization established, Chapter 14 maps all six genomic language model families, traces transformer encoders from DNABERT through variant-aware and JEPA models, and shows how alignment conditioning reshapes non-coding variant interpretation.

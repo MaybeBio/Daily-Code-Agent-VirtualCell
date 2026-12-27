@@ -1,0 +1,18 @@
+name: 데이터·라벨 제보 / Dataset or label correction
+description: 공개 데이터 추가, 정보 정정, 라벨 근거 제보 / Suggest a public dataset or correction
+body:
+  - type: input
+    id: source
+    attributes:
+      label: 공개 데이터·논문 링크 / Public dataset or paper URL
+      placeholder: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE125449
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: 추가하거나 고칠 내용 / Suggested addition or correction
+      description: '한 문장으로 시작해도 됩니다. 환자 기록이나 비공개 파일은 첨부하지 마세요. / One sentence is enough to start. Exclude patient records and private files.'
+      placeholder: '예 / Example: GSE...의 저자 라벨은 부록 표 S2에 있습니다. / The author labels are in supplementary table S2.'
+    validations:
+      required: true

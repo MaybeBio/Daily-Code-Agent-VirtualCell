@@ -382,7 +382,7 @@ def _repo(tmp_path: Path) -> Path:
     _git(repo, "config", "user.email", "t@example.invalid")
     _git(repo, "config", "user.name", "t")
     _git(repo, "config", "commit.gpgsign", "false")
-    _write(repo / "workstreams/lung-on-chipsim/qgr/r.md", "receipt\n")
+    _write(repo / "airdlc/context/lung-on-chipsim/qgr/r.md", "receipt\n")
     _write(repo / "projects/lung-on-chipsim/configs/poc_compounds.yaml", "a\n")
     _write(repo / "other.txt", "x\n")
     _git(repo, "add", "-A")
@@ -400,15 +400,15 @@ def test_protected_unchanged_passes_and_other_changes_do_not_matter(tmp_path: Pa
 
 def test_protected_change_committed_or_not_is_a_finding(tmp_path: Path) -> None:
     repo = _repo(tmp_path)
-    _write(repo / "workstreams/lung-on-chipsim/qgr/r.md", "edited\n")
+    _write(repo / "airdlc/context/lung-on-chipsim/qgr/r.md", "edited\n")
     _git(repo, "commit", "-qam", "edit")
     _write(repo / "projects/lung-on-chipsim/configs/poc_compounds.yaml", "b\n")
-    _write(repo / "workstreams/lung-on-chipsim/paper/new.md", "new\n")
+    _write(repo / "airdlc/context/lung-on-chipsim/paper/new.md", "new\n")
     paths = {f.path for f in checks.check_protected(repo, "base")}
     assert paths == {
-        "workstreams/lung-on-chipsim/qgr/r.md",
+        "airdlc/context/lung-on-chipsim/qgr/r.md",
         "projects/lung-on-chipsim/configs/poc_compounds.yaml",
-        "workstreams/lung-on-chipsim/paper/new.md",
+        "airdlc/context/lung-on-chipsim/paper/new.md",
     }
 
 
@@ -424,6 +424,128 @@ def test_ruled_transition_is_exact(tmp_path: Path) -> None:
     _git(repo, "commit", "-qm", "csv")
     found = checks.check_protected(repo, "base")
     assert [f.path for f in found] == ["projects/lung-on-chipsim/configs/pgp_adjudication.csv"]
+
+
+OLD_QGR = "workstreams/lung-on-chipsim/qgr/"
+NEW_QGR = "airdlc/context/lung-on-chipsim/qgr/"
+
+
+def _relocation_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A repository whose base holds a two-file folder at the old path, pinned by its tree."""
+    repo = tmp_path / "m"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "main")
+    for key, value in (("user.email", "t@example.invalid"), ("user.name", "t")):
+        _git(repo, "config", key, value)
+    _git(repo, "config", "commit.gpgsign", "false")
+    _write(repo / OLD_QGR / "r.md", "receipt\n")
+    _write(repo / OLD_QGR / "evidence/e.txt", "evidence\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "base")
+    _git(repo, "branch", "base")
+    tree = _git(repo, "rev-parse", f"HEAD:{OLD_QGR.rstrip('/')}")
+    monkeypatch.setattr(checks, "RULED_RELOCATIONS", {NEW_QGR: (OLD_QGR, tree, "test")})
+    return repo
+
+
+def _move(repo: Path) -> None:
+    (repo / NEW_QGR).parent.mkdir(parents=True, exist_ok=True)
+    _git(repo, "mv", OLD_QGR.rstrip("/"), NEW_QGR.rstrip("/"))
+
+
+def test_ruled_relocation_of_the_identical_folder_passes(tmp_path, monkeypatch) -> None:
+    repo = _relocation_repo(tmp_path, monkeypatch)
+    _move(repo)
+    _git(repo, "commit", "-qm", "move")
+    assert checks.check_protected(repo, "base") == []
+    monkeypatch.setattr(checks, "RULED_RELOCATIONS", {})
+    assert len(checks.check_protected(repo, "base")) == 4
+
+
+@pytest.mark.parametrize(
+    "change", ["edit", "add", "drop", "copy", "uncommitted", "untracked", "untracked-old"]
+)
+def test_ruled_relocation_with_any_other_change_is_a_finding(tmp_path, monkeypatch, change) -> None:
+    repo = _relocation_repo(tmp_path, monkeypatch)
+    _move(repo)
+    if change == "edit":
+        _write(repo / NEW_QGR / "r.md", "edited\n")
+    elif change == "add":
+        _write(repo / NEW_QGR / "new.md", "new\n")
+    elif change == "drop":
+        (repo / NEW_QGR / "evidence/e.txt").unlink()
+    elif change == "copy":
+        _write(repo / OLD_QGR / "r.md", "receipt\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "move and more")
+    if change == "uncommitted":
+        _write(repo / NEW_QGR / "r.md", "edited\n")
+    elif change == "untracked":
+        _write(repo / NEW_QGR / "new.md", "new\n")
+    elif change == "untracked-old":
+        _write(repo / OLD_QGR / "r.md", "receipt\n")
+    # No part of the move is exempt: both folders are reported, not only the changed file.
+    paths = {f.path for f in checks.check_protected(repo, "base")}
+    assert {OLD_QGR + "evidence/e.txt", NEW_QGR + "r.md"} <= paths
+
+
+def test_ruled_relocation_needs_the_pinned_folder_on_the_base(tmp_path, monkeypatch) -> None:
+    """The base moved on from the pin, so arriving at the pinned tree would undo its change."""
+    repo = _relocation_repo(tmp_path, monkeypatch)
+    _write(repo / OLD_QGR / "r.md", "newer\n")
+    _git(repo, "commit", "-qam", "newer receipt")
+    _git(repo, "branch", "-f", "base")
+    _write(repo / OLD_QGR / "r.md", "receipt\n")
+    _git(repo, "commit", "-qam", "back to the pin")
+    _move(repo)
+    _git(repo, "commit", "-qm", "move")
+    assert len(checks.check_protected(repo, "base")) == 4
+
+
+@pytest.mark.parametrize("old_on_base", [True, False])
+def test_ruled_relocation_needs_no_new_folder_on_the_base(
+    tmp_path, monkeypatch, old_on_base
+) -> None:
+    """A base that already holds the new folder is past the move, whatever it still has at the old."""
+    repo = _relocation_repo(tmp_path, monkeypatch)
+    _move(repo)
+    _write(repo / NEW_QGR / "r.md", "newer\n")
+    if old_on_base:
+        _write(repo / OLD_QGR / "r.md", "receipt\n")
+        _write(repo / OLD_QGR / "evidence/e.txt", "evidence\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "new folder on the base")
+    _git(repo, "branch", "-f", "base")
+    if old_on_base:
+        _git(repo, "rm", "-rq", OLD_QGR.rstrip("/"))
+    _write(repo / NEW_QGR / "r.md", "receipt\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "back to the pin")
+    paths = {f.path for f in checks.check_protected(repo, "base")}
+    assert NEW_QGR + "r.md" in paths
+
+
+def test_ruled_relocation_works_once(tmp_path, monkeypatch) -> None:
+    """Once the base holds the new folder, an edit there and a move back are findings."""
+    repo = _relocation_repo(tmp_path, monkeypatch)
+    _move(repo)
+    _git(repo, "commit", "-qm", "move")
+    _git(repo, "branch", "-f", "base")
+    assert checks.check_protected(repo, "base") == []
+    _write(repo / NEW_QGR / "r.md", "edited\n")
+    _git(repo, "commit", "-qam", "edit")
+    assert [f.path for f in checks.check_protected(repo, "base")] == [NEW_QGR + "r.md"]
+    _git(repo, "reset", "-q", "--hard", "base")
+    (repo / OLD_QGR).parent.mkdir(parents=True, exist_ok=True)
+    _git(repo, "mv", NEW_QGR.rstrip("/"), OLD_QGR.rstrip("/"))
+    _git(repo, "commit", "-qm", "move back")
+    assert len(checks.check_protected(repo, "base")) == 4
+
+
+def test_ruled_relocations_pin_protected_folders() -> None:
+    for new, (old, tree, ruling) in checks.RULED_RELOCATIONS.items():
+        assert {old, new} <= set(checks.PROTECTED_PATHS)
+        assert re.fullmatch(r"[0-9a-f]{40}", tree) and ruling
 
 
 # ------------------------------------------------------------------ generate (R6) and bundle (R8)
@@ -560,7 +682,9 @@ def test_ledger_paths_can_break_across_lines() -> None:
     assert re.search(r"^\\usepackage\[hyphens\]\{url\}", tex, re.MULTILINE)
     definition = re.search(r"^\\newcommand\{\\ledger\}\[1\]\{(.*)\}$", tex, re.MULTILINE)
     assert definition is not None
-    assert definition.group(1) == "\\nolinkurl{workstreams/lung-on-chipsim/findings-staging/#1.md}"
+    assert (
+        definition.group(1) == "\\nolinkurl{airdlc/context/lung-on-chipsim/findings-staging/#1.md}"
+    )
     assert "\\detokenize" not in definition.group(1)
 
 

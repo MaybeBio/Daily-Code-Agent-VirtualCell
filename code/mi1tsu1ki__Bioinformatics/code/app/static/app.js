@@ -5,6 +5,64 @@ const PALETTE = [
 ];
 
 let lastAtlasData = null;
+window._datasetMeta = {};
+
+function escapeHtml(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const TIER_LABELS = {
+  base: "Base（1024 基因 · 6L · 6.83M 主力）",
+  light: "Light（512 基因 · 4L · 1.22M 轻量）",
+  large: "Large（2048 基因 · 8L · 20.07M 旗舰）",
+};
+
+const DATASET_SUPPORTED_TIERS = {
+  hpancreas: ["base", "light", "large"],
+  myeloid: ["base"],
+  ms: ["base"],
+};
+
+function syncAtlasTierOptions() {
+  const ds = document.getElementById("atlasDataset").value;
+  const sel = document.getElementById("atlasTier");
+  const prev = sel.value;
+  const meta = window._datasetMeta[ds];
+  const avail = meta && Array.isArray(meta.available_tiers) ? meta.available_tiers : null;
+  const supportedList = DATASET_SUPPORTED_TIERS[ds] || ["base"];
+  let html = `<option value="">自动匹配推荐档位</option>`;
+  for (const t of ["base", "light", "large"]) {
+    const supported = supportedList.includes(t);
+    const ok = supported && (!avail || avail.includes(t));
+    const suffix = ok ? "" : (!supported ? "（当前图谱未提供）" : "（本地未下载权重）");
+    html += `<option value="${t}"${ok ? "" : " disabled"}>${TIER_LABELS[t]}${suffix}</option>`;
+  }
+  sel.innerHTML = html;
+  if (prev && supportedList.includes(prev) && (!avail || avail.includes(prev))) {
+    sel.value = prev;
+  } else {
+    sel.value = "";
+  }
+}
+
+function clearUploadedFile() {
+  const input = document.getElementById("h5adFile");
+  const hint = document.getElementById("selectedFileHint");
+  const clearBtn = document.getElementById("btnClearH5ad");
+  if (input) input.value = "";
+  if (hint) hint.textContent = "默认使用内置真实跨平台测试切片";
+  if (clearBtn) clearBtn.style.display = "none";
+}
+
+document.getElementById("atlasDataset").addEventListener("change", () => {
+  syncAtlasTierOptions();
+  clearUploadedFile();
+});
 
 // --- Tab navigation ---
 document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -34,26 +92,45 @@ async function loadStatus() {
     gpuPill.textContent = `${hw.device.toUpperCase()}: ${hw.device_name}${vramText}`;
     gpuPill.className = hw.device === "cpu" ? "pill pill-muted" : "pill pill-ok";
 
+    const koLlmText = document.getElementById("koUseLlmText");
     if (st.ollama_available && st.ollama_models.length > 0) {
       ollamaPill.textContent = `本地 Ollama: ${st.ollama_models.slice(0, 2).join(" / ")}`;
       ollamaPill.className = "pill pill-ok";
+      if (koLlmText) koLlmText.textContent = "协同本地 Ollama 32B 通路机理解读";
     } else {
       ollamaPill.textContent = "离线权威 Marker 知识库就绪";
       ollamaPill.className = "pill pill-muted";
+      if (koLlmText) koLlmText.textContent = "协同通路机理解读（未检测到 Ollama，将自动启用离线知识库）";
     }
 
-    banner.textContent = `硬件自适应：${hw.device_name}（${hw.device.toUpperCase()}，RAM ${hw.system_ram_gb} GB${hw.vram_gb ? `，VRAM ${hw.vram_gb} GB` : ""}），默认推荐 ${hw.recommended_tier.toUpperCase()} 档位。`;
+    window._datasetMeta = {};
+    if (Array.isArray(st.datasets)) {
+      st.datasets.forEach((d) => { window._datasetMeta[d.key] = d; });
+    }
+
+    if (!st.checkpoints || st.checkpoints.length === 0) {
+      banner.className = "hardware-banner warn-banner";
+      banner.innerHTML = `未检测到可用模型权重（<code>checkpoints/scbridge_*.pt</code>）。请先运行 <code>python scripts/download_weights.py --repo mi1tsu1ki/Bioinformatics --tag v0.1.0</code> 下载 Release 权重；Tab 4 离线知识库与 Tab 5 实验看板仍可正常浏览。`;
+    } else {
+      banner.className = "hardware-banner";
+      banner.textContent = `硬件自适应：${hw.device_name}（${hw.device.toUpperCase()}，RAM ${hw.system_ram_gb} GB${hw.vram_gb ? `，VRAM ${hw.vram_gb} GB` : ""}），默认推荐 ${hw.recommended_tier.toUpperCase()} 档位。`;
+    }
     document.getElementById("metaBackend").textContent = hw.device.toUpperCase();
     document.getElementById("metaTier").textContent = hw.recommended_tier.toUpperCase();
     document.getElementById("metaCkpts").textContent = `${st.checkpoints.length} 份`;
     document.getElementById("metaRam").textContent = `${hw.system_ram_gb} GB`;
+
+    syncAtlasTierOptions();
+    syncAttrPresets(document.getElementById("attrDataset").value);
+    syncKoPresets(document.getElementById("koDataset").value);
 
     const sel = document.getElementById("gptModel");
     let opts = `<option value="offline_kb">离线权威 Marker 知识库（&lt;0.01s · 零幻觉 · 推荐）</option>`;
     if (st.ollama_models && st.ollama_models.length > 0) {
       opts += st.ollama_models.map((m) => {
         const hint = m.toLowerCase().includes("r1") ? "长思维链 · 约 2–4 分钟" : "本地 32B · 约 30–60s";
-        return `<option value="${m}">Ollama: ${m}（${hint}）</option>`;
+        const safeM = escapeHtml(m);
+        return `<option value="${safeM}">Ollama: ${safeM}（${hint}）</option>`;
       }).join("");
     }
     sel.innerHTML = opts;
@@ -132,7 +209,7 @@ function redrawAtlas() {
 
   const leg = document.getElementById("atlasLegend");
   if (isCont) {
-    leg.innerHTML = `<span class="legend-item">颜色越偏红表示与已知原型余弦/马氏距离越远（潜在未知新亚群）</span>`;
+    leg.innerHTML = `<span class="legend-item">颜色越偏红表示与已知类别原型余弦距离越远（1 - max cos 越高，潜在未知新亚群）</span>`;
   } else {
     const counts = {};
     labels.forEach((l) => { counts[l] = (counts[l] || 0) + 1; });
@@ -140,7 +217,7 @@ function redrawAtlas() {
     leg.innerHTML = entries.map(([name, cnt]) => `
       <span class="legend-item">
         <span class="legend-swatch" style="background:${colorMap[name]}"></span>
-        <b>${name}</b> (${cnt}, ${((100 * cnt) / labels.length).toFixed(1)}%)
+        <b>${escapeHtml(name)}</b> (${cnt}, ${((100 * cnt) / labels.length).toFixed(1)}%)
       </span>
     `).join("");
   }
@@ -151,7 +228,11 @@ document.querySelectorAll('input[name="colorBy"]').forEach((r) => r.addEventList
 document.getElementById("h5adFile").addEventListener("change", (e) => {
   const f = e.target.files[0];
   document.getElementById("selectedFileHint").textContent = f ? `已选自定义文件：${f.name}` : "默认使用内置真实跨平台测试切片";
+  const clearBtn = document.getElementById("btnClearH5ad");
+  if (clearBtn) clearBtn.style.display = f ? "block" : "none";
 });
+
+document.getElementById("btnClearH5ad").addEventListener("click", clearUploadedFile);
 
 document.getElementById("btnRunAtlas").addEventListener("click", async () => {
   const btn = document.getElementById("btnRunAtlas");
@@ -173,11 +254,20 @@ document.getElementById("btnRunAtlas").addEventListener("click", async () => {
     document.getElementById("kpiCells").textContent = data.n_cells;
     document.getElementById("kpiOverlap").textContent = `${(data.gene_overlap_ratio * 100).toFixed(1)}%`;
     const ovSub = document.getElementById("kpiOverlapSub");
-    if (ovSub) ovSub.textContent = `对齐 ${data.matched_genes}/${data.n_vocab_genes} 高变基因`;
+    if (ovSub) {
+      const tierTag = data.loaded_tier ? ` · ${data.loaded_tier.toUpperCase()} 档` : "";
+      const fbNote = data.tier_fallback ? "（已自动回退）" : "";
+      ovSub.textContent = `对齐 ${data.matched_genes}/${data.n_vocab_genes} 基因${tierTag}${fbNote}`;
+    }
     document.getElementById("kpiConf").textContent = `${(data.mean_confidence * 100).toFixed(1)}%`;
     document.getElementById("kpiNov").textContent = data.mean_novelty.toFixed(4);
     redrawAtlas();
   } catch (err) {
+    if (lastAtlasData) {
+      redrawAtlas();
+    } else {
+      leg.textContent = "请点击左侧「运行跨平台自动注释与 UMAP 对齐」加载图谱数据。";
+    }
     alert("注释运行失败: " + err.message);
   } finally {
     btn.disabled = false;
@@ -270,18 +360,34 @@ const DATASET_PRESETS = {
   },
 };
 
-function populateCellTypeSelect(selectId, classes, selectedValue) {
+function getPresentClasses(dataset, fallbackClasses) {
+  const meta = window._datasetMeta[dataset];
+  const counts = meta && meta.demo_cell_type_counts ? meta.demo_cell_type_counts : null;
+  if (!counts || Object.keys(counts).length === 0) {
+    return { classes: fallbackClasses, counts: null };
+  }
+  const present = fallbackClasses.filter((ct) => (counts[ct] || 0) > 0);
+  return { classes: present.length > 0 ? present : fallbackClasses, counts };
+}
+
+function populateCellTypeSelect(selectId, classes, selectedValue, countsMap = null) {
   const sel = document.getElementById(selectId);
-  sel.innerHTML = classes.map((ct) => `<option value="${ct}">${ct}</option>`).join("");
-  sel.value = selectedValue;
+  sel.innerHTML = classes.map((ct) => {
+    const safeCt = escapeHtml(ct);
+    const label = countsMap && countsMap[ct] ? `${safeCt} (${countsMap[ct]} 细胞)` : safeCt;
+    return `<option value="${safeCt}">${label}</option>`;
+  }).join("");
+  sel.value = classes.includes(selectedValue) ? selectedValue : (classes[0] || "");
 }
 
 function syncAttrPresets(dataset) {
   const cfg = DATASET_PRESETS[dataset] || DATASET_PRESETS.hpancreas;
-  populateCellTypeSelect("attrCellType", cfg.allClasses, cfg.defaultCt);
+  const { classes, counts } = getPresentClasses(dataset, cfg.allClasses);
+  populateCellTypeSelect("attrCellType", classes, cfg.defaultCt, counts);
+  const availPills = cfg.attrPills.filter(([ct]) => classes.includes(ct));
   const wrap = document.getElementById("attrQuickPills");
-  wrap.innerHTML = `<span>快速选择${cfg.label}：</span>` + cfg.attrPills
-    .map(([ct, label]) => `<button class="pill-btn" data-ct="${ct}">${label}</button>`)
+  wrap.innerHTML = `<span>快速选择${escapeHtml(cfg.label)}：</span>` + availPills
+    .map(([ct, label]) => `<button class="pill-btn" data-ct="${escapeHtml(ct)}">${escapeHtml(label)}</button>`)
     .join("");
   wrap.querySelectorAll(".pill-btn").forEach((p) => {
     p.addEventListener("click", () => {
@@ -293,11 +399,13 @@ function syncAttrPresets(dataset) {
 
 function syncKoPresets(dataset) {
   const cfg = DATASET_PRESETS[dataset] || DATASET_PRESETS.hpancreas;
-  populateCellTypeSelect("koCellType", cfg.allClasses, cfg.koDefault.ct);
+  const { classes, counts } = getPresentClasses(dataset, cfg.allClasses);
+  populateCellTypeSelect("koCellType", classes, cfg.koDefault.ct, counts);
   document.getElementById("koGenes").value = cfg.koDefault.genes;
+  const availPills = cfg.koPresets.filter(([ct]) => classes.includes(ct));
   const wrap = document.getElementById("koQuickPills");
-  wrap.innerHTML = `<span>${cfg.label}经典敲除预设：</span>` + cfg.koPresets
-    .map(([ct, genes, label]) => `<button class="pill-btn ko-preset" data-ct="${ct}" data-genes="${genes}">${label}</button>`)
+  wrap.innerHTML = `<span>${escapeHtml(cfg.label)}经典敲除预设：</span>` + availPills
+    .map(([ct, genes, label]) => `<button class="pill-btn ko-preset" data-ct="${escapeHtml(ct)}" data-genes="${escapeHtml(genes)}">${escapeHtml(label)}</button>`)
     .join("");
   wrap.querySelectorAll(".ko-preset").forEach((p) => {
     p.addEventListener("click", () => {
@@ -334,12 +442,13 @@ document.getElementById("btnRunAttr").addEventListener("click", async () => {
     const mv = data.marker_validation;
     const badge = document.getElementById("attrHitBadge");
     badge.className = mv.hit_count > 0 ? "badge-ok" : "badge-muted";
-    badge.textContent = `Top-10 命中经典 Marker: ${mv.hit_count} 个 (${(mv.hit_rate * 100).toFixed(0)}%) · ${mv.hits.join(", ") || "无"}`;
+    const tierNote = data.loaded_tier ? ` · ${data.loaded_tier.toUpperCase()} 档` : "";
+    badge.textContent = `Top-10 命中经典 Marker: ${mv.hit_count} 个 (${(mv.hit_rate * 100).toFixed(0)}%) · ${mv.hits.join(", ") || "无"}${tierNote}`;
 
     const maxScore = Math.max(...data.top_genes.map((g) => g.score), 1e-6);
     document.getElementById("attrBars").innerHTML = data.top_genes.map((g) => `
       <div class="bar-row">
-        <div class="gene-tag">${g.gene}${g.is_canonical ? '<span class="marker-star">Marker</span>' : ""}</div>
+        <div class="gene-tag">${escapeHtml(g.gene)}${g.is_canonical ? '<span class="marker-star">Marker</span>' : ""}</div>
         <div class="bar-track"><div class="bar-fill ${g.is_canonical ? "canonical" : ""}" style="width:${(100 * g.score / maxScore).toFixed(1)}%"></div></div>
         <div style="font-size:12px;color:#5a6d82;" class="mono-val">归因 ${g.score.toFixed(3)} · 表达 ${(g.pct_expressed * 100).toFixed(0)}%</div>
       </div>
@@ -403,8 +512,9 @@ function renderPerturbVectors(vec) {
 
 document.getElementById("btnRunKo").addEventListener("click", async () => {
   const btn = document.getElementById("btnRunKo");
+  const useLlm = document.getElementById("koUseLlm").checked;
   btn.disabled = true;
-  btn.textContent = "虚拟敲除推演中...";
+  btn.textContent = useLlm ? "敲除与 32B 解读中 (约 30–60s)..." : "虚拟敲除推演中...";
   try {
     const genes = document.getElementById("koGenes").value.split(/[,\s]+/).filter(Boolean);
     const resp = await fetch("/api/perturb", {
@@ -414,7 +524,7 @@ document.getElementById("btnRunKo").addEventListener("click", async () => {
         dataset: document.getElementById("koDataset").value,
         cell_type: document.getElementById("koCellType").value.trim(),
         genes,
-        use_llm: document.getElementById("koUseLlm").checked,
+        use_llm: useLlm,
       }),
     });
     const data = await resp.json();
@@ -423,18 +533,27 @@ document.getElementById("btnRunKo").addEventListener("click", async () => {
     document.getElementById("koShift").textContent = data.mean_latent_shift.toFixed(4);
     document.getElementById("koProbWt").textContent = `${(data.mean_prob_wt * 100).toFixed(1)}%`;
     document.getElementById("koProbKo").textContent = `${(data.mean_prob_ko * 100).toFixed(1)}%`;
-    document.getElementById("koProbDelta").textContent = `${(data.mean_prob_delta * 100).toFixed(2)}%`;
+    const dp = data.mean_prob_delta * 100;
+    document.getElementById("koProbDelta").textContent = `${dp > 0 ? "+" : ""}${dp.toFixed(2)}%`;
 
     renderPerturbVectors(data.umap_vectors);
+    const koBadge = document.getElementById("koCkptBadge");
+    if (koBadge && data.checkpoint_name) {
+      koBadge.className = "badge-ok";
+      koBadge.textContent = `${data.checkpoint_name} (${(data.loaded_tier || "").toUpperCase()})`;
+    }
+    const missingLine = data.missing_genes && data.missing_genes.length > 0
+      ? `<div style="margin-top:6px;color:#9c5700;"><b>词表提示：</b>以下请求基因不在当前权重词表中已跳过：<code>${escapeHtml(data.missing_genes.join(", "))}</code></div>`
+      : "";
     document.getElementById("koReasoning").innerHTML = `
-      <b>推理来源：</b><code>${data.bio_reasoning.mode}</code> ${data.bio_reasoning.model ? `(${data.bio_reasoning.model})` : ""}<br/>
-      ${data.bio_reasoning.summary_zh}
+      <b>推理来源：</b><code>${escapeHtml(data.bio_reasoning.mode)}</code> ${data.bio_reasoning.model ? `(${escapeHtml(data.bio_reasoning.model)})` : ""}<br/>
+      ${escapeHtml(data.bio_reasoning.summary_zh)}${missingLine}
     `;
 
     const maxD = Math.max(...data.top_affected_genes.map((g) => g.abs_delta), 1e-6);
     document.getElementById("koDownstream").innerHTML = data.top_affected_genes.slice(0, 8).map((g) => `
       <div class="bar-row">
-        <div class="gene-tag">${g.gene}</div>
+        <div class="gene-tag">${escapeHtml(g.gene)}</div>
         <div class="bar-track"><div class="bar-fill ${g.delta_expr < 0 ? "neg" : ""}" style="width:${(100 * g.abs_delta / maxD).toFixed(1)}%"></div></div>
         <div style="font-size:12px;color:#5a6d82;" class="mono-val">Δ重建 ${g.delta_expr >= 0 ? "+" : ""}${g.delta_expr.toFixed(4)}</div>
       </div>
@@ -537,10 +656,10 @@ document.getElementById("btnRunGpt").addEventListener("click", async () => {
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.detail || "推理失败");
     document.getElementById("gptResultBody").innerHTML = `
-      <div><b>模式与引擎：</b><code>${data.mode}</code> · <code>${data.model}</code> (${data.latency_sec}s)</div>
-      <div style="font-size:17px;margin:8px 0;"><b>推断细胞类型：</b>${data.predicted_cell_type} ${data.predicted_cell_type_zh ? `（${data.predicted_cell_type_zh}）` : ""} <span class="badge-ok">${data.confidence}</span></div>
-      <div><b>关键支撑基因：</b><code>${(data.key_supporting_genes || []).join(", ")}</code></div>
-      <div style="margin-top:8px;"><b>生物学机理解读：</b>${data.biological_rationale}</div>
+      <div><b>模式与引擎：</b><code>${escapeHtml(data.mode)}</code> · <code>${escapeHtml(data.model)}</code> (${escapeHtml(data.latency_sec)}s)</div>
+      <div style="font-size:17px;margin:8px 0;"><b>推断细胞类型：</b>${escapeHtml(data.predicted_cell_type)} ${data.predicted_cell_type_zh ? `（${escapeHtml(data.predicted_cell_type_zh)}）` : ""} <span class="badge-ok">${escapeHtml(data.confidence)}</span></div>
+      <div><b>关键支撑基因：</b><code>${escapeHtml((data.key_supporting_genes || []).join(", "))}</code></div>
+      <div style="margin-top:8px;"><b>生物学机理解读：</b>${escapeHtml(data.biological_rationale)}</div>
     `;
   } catch (err) {
     alert("命名推理失败: " + err.message);
@@ -569,37 +688,187 @@ async function loadBenchmarks() {
     gallery.innerHTML = (data.figures || []).map((fig) => {
       const label = FIGURE_TITLES[fig.name] || fig.name;
       return `
-      <div class="fig-card" onclick="openLightbox('${fig.url}', '${label}')">
-        <div class="fig-thumb"><img src="${fig.url}" alt="${label}" loading="lazy" /></div>
-        <p><span>${label}</span><span class="fig-sub">点击放大</span></p>
+      <div class="fig-card" data-url="${escapeHtml(fig.url)}" data-title="${escapeHtml(label)}">
+        <div class="fig-thumb"><img src="${escapeHtml(fig.url)}" alt="${escapeHtml(label)}" loading="lazy" /></div>
+        <p><span>${escapeHtml(label)}</span><span class="fig-sub">点击放大</span></p>
       </div>`;
     }).join("") || "<p>尚未生成实验图表，请先运行实验与绘图脚本。</p>";
+    gallery.querySelectorAll(".fig-card").forEach((card) => {
+      card.addEventListener("click", () => window.openLightbox(card.dataset.url, card.dataset.title));
+    });
 
     const tables = document.getElementById("benchTables");
     const s = data.summary || {};
-    if (s.cross_platform_benchmarks && s.cross_platform_benchmarks.hpancreas) {
-      const rows = Object.entries(s.cross_platform_benchmarks.hpancreas).map(([name, m]) => {
-        const isOurs = name.includes("Pan-Organ");
-        return `
-        <tr class="${isOurs ? "row-highlight" : ""}">
-          <td><b>${name}</b></td>
-          <td>${(m.accuracy * 100).toFixed(2)}%</td>
-          <td><b>${(m.macro_f1 * 100).toFixed(2)}%</b></td>
-          <td>${(m.rare_recall * 100).toFixed(2)}%</td>
-          <td>${m.scib_composite !== undefined ? m.scib_composite.toFixed(4) : "--"}</td>
-          <td>${m.train_sec}s</td>
-        </tr>`;
-      }).join("");
-      tables.innerHTML = `
-        <div class="card">
-          <div class="card-title">Human Pancreas 跨平台基准实测对比（RTX 4060 Laptop 8 GB）</div>
-          <table class="data-table">
-            <thead><tr><th>方法</th><th>Accuracy</th><th>Macro-F1</th><th>稀有细胞 Recall</th><th>scIB 综合分</th><th>耗时</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
-      `;
+    const fmtPct = (v) => (v !== undefined && v !== null ? `${(v * 100).toFixed(2)}%` : "--");
+    const fmtNum = (v, d = 4) => (v !== undefined && v !== null ? Number(v).toFixed(d) : "--");
+
+    // Dynamically populate Tab 5 top KPI summary cards from /api/summary JSON
+    const hpBase = s.cross_platform_benchmarks?.hpancreas?.["scBridge-FM (Pan-Organ Base)"];
+    const hpScratch = s.cross_platform_benchmarks?.hpancreas?.["scBridge-FM (Scratch)"];
+    const hpNoRank = s.ablations_hpancreas?.["w/o Dual-Channel Rank Encoding"];
+    if (hpBase && hpBase.macro_f1 !== undefined) {
+      document.getElementById("benchKpiF1").textContent = fmtPct(hpBase.macro_f1);
+      const parts = [];
+      if (hpScratch && hpScratch.macro_f1 !== undefined) {
+        const diff = (hpBase.macro_f1 - hpScratch.macro_f1) * 100;
+        parts.push(`较 Scratch ${diff >= 0 ? "+" : ""}${diff.toFixed(2)}%`);
+      }
+      if (hpNoRank && hpNoRank.macro_f1 !== undefined) {
+        parts.push(`w/o Rank 达 ${fmtPct(hpNoRank.macro_f1)}`);
+      }
+      if (parts.length > 0) document.getElementById("benchKpiF1Sub").textContent = parts.join(" · ");
     }
+
+    const attrFull = s.marker_attribution?.scbridge_full?.mean_marker_hit_rate;
+    const attrMlp = s.marker_attribution?.deep_mlp?.mean_marker_hit_rate;
+    const attrScr = s.marker_attribution?.scbridge_scratch?.mean_marker_hit_rate;
+    if (attrFull !== undefined) {
+      document.getElementById("benchKpiHit").textContent = fmtPct(attrFull);
+      const parts = [];
+      if (attrMlp !== undefined) parts.push(`Deep MLP ${fmtPct(attrMlp)}`);
+      if (attrScr !== undefined) parts.push(`Scratch ${fmtPct(attrScr)}`);
+      if (parts.length > 0) document.getElementById("benchKpiHitSub").textContent = parts.join(" · ");
+    }
+
+    const koAlpha = s.in_silico_knockout?.alpha;
+    if (koAlpha && koAlpha.fold_enrichment !== undefined) {
+      document.getElementById("benchKpiKo").textContent = `${Number(koAlpha.fold_enrichment).toFixed(2)}×`;
+      const nCtrl = Array.isArray(koAlpha.control_knockouts) ? koAlpha.control_knockouts.length : 25;
+      const pStr = koAlpha.p_value !== undefined ? Number(koAlpha.p_value).toExponential(2).replace("e-0", "e-") : "--";
+      document.getElementById("benchKpiKoSub").textContent = `vs ${nCtrl} 随机对照 · p = ${pStr}`;
+    }
+
+    const lgVram = s.pretraining?.pan_organ_large?.peak_vram_gb ?? s.scaling_law_hpancreas?.large_2048?.peak_vram_gb;
+    if (lgVram !== undefined) {
+      if (Number(lgVram) > 0) {
+        document.getElementById("benchKpiVram").textContent = `${Number(lgVram).toFixed(2)} GB`;
+        const hwDev = s.hardware?.device;
+        const hwName = s.hardware?.device_name || "";
+        if (hwDev === "cuda" && hwName) {
+          const vGb = s.hardware?.vram_gb ? `${Math.round(Number(s.hardware.vram_gb))} GB ` : "";
+          const shortGpu = hwName.replace(/^NVIDIA\s+GeForce\s+/i, "").replace(/\s+Laptop\s+GPU$/i, "").trim();
+          document.getElementById("benchKpiVramSub").textContent = `BioGraph-ISAB · ${vGb}${shortGpu} 实测`;
+        } else {
+          document.getElementById("benchKpiVramSub").textContent = `BioGraph-ISAB · ${(hwDev || "CPU").toUpperCase()} 实测`;
+        }
+      } else {
+        const hwDev = (s.hardware?.device || "CPU").toUpperCase();
+        document.getElementById("benchKpiVram").textContent = `${hwDev} 统一内存`;
+        document.getElementById("benchKpiVramSub").textContent = `BioGraph-ISAB · ${hwDev} 实测`;
+      }
+    }
+
+    let cardsHtml = "";
+
+    if (s.cross_platform_benchmarks) {
+      const bm = s.cross_platform_benchmarks;
+      const spec = [
+        ["hpancreas", "Human Pancreas", [
+          "PCA+kNN (Scanpy-style)",
+          "Logistic Regression",
+          "Linear SVM",
+          "Deep MLP",
+          "scBridge-FM (Scratch)",
+          "scBridge-FM (Pan-Organ Base)",
+        ]],
+        ["myeloid", "Pan-Cancer Myeloid", [
+          "Logistic Regression",
+          "scBridge-FM (Scratch)",
+          "scBridge-FM (Pan-Organ Base)",
+        ]],
+        ["ms", "Multiple Sclerosis", [
+          "Logistic Regression",
+          "scBridge-FM (Scratch)",
+          "scBridge-FM (Pan-Organ Base)",
+        ]],
+      ];
+      const bmRows = [];
+      for (const [dsKey, dsLabel, methods] of spec) {
+        const dsData = bm[dsKey];
+        if (!dsData) continue;
+        for (const mName of methods) {
+          const m = dsData[mName];
+          if (!m) continue;
+          const isOurs = mName.includes("Pan-Organ Base");
+          const shortMethod = mName.replace(" (Scanpy-style)", "").replace("scBridge-FM ", "scBridge ");
+          bmRows.push(`
+          <tr class="${isOurs ? "row-highlight" : ""}">
+            <td>${escapeHtml(dsLabel)}</td>
+            <td><b>${escapeHtml(shortMethod)}</b></td>
+            <td>${fmtPct(m.accuracy)}</td>
+            <td><b>${fmtPct(m.macro_f1)}</b></td>
+            <td>${fmtPct(m.rare_recall)}</td>
+            <td>${fmtNum(m.scib_composite)}</td>
+          </tr>`);
+        }
+      }
+      if (bmRows.length > 0) {
+        cardsHtml += `
+        <div class="card">
+          <div class="card-title">三大跨平台/跨队列基准核心对比（RTX 4060 8 GB）</div>
+          <table class="data-table">
+            <thead><tr><th>队列</th><th>方法</th><th>Acc</th><th>Macro-F1</th><th>Rare Rec</th><th>scIB</th></tr></thead>
+            <tbody>${bmRows.join("")}</tbody>
+          </table>
+        </div>`;
+      }
+    }
+
+    if (s.ablations_hpancreas || s.scaling_law_hpancreas) {
+      const ab = s.ablations_hpancreas || {};
+      const sc = s.scaling_law_hpancreas || {};
+      const abSpec = [
+        ["w/o Dual-Channel Rank Encoding", "w/o Dual-Channel Rank (仅傅里叶)"],
+        ["Full (Pan-Organ + GraphBias + Rank + CORAL + Proto)", "Full (Base 1024g · 6L · 6.83M)"],
+        ["Pan-Organ Pretrain (MGM Only, w/o Contrastive)", "Pan-Organ MGM Only (去对比)"],
+        ["Single-Organ Pretrain", "Single-Organ Pretrain"],
+        ["Scratch (No Pretraining)", "Scratch (无预训练)"],
+        ["Finetune: LoRA (r=16)", "Finetune: LoRA (r=16)"],
+        ["Finetune: LoRA (r=8)", "Finetune: LoRA (r=8)"],
+        ["w/o Co-Expression Graph Bias", "w/o Co-Expression Graph Bias"],
+      ];
+      const abRows = [];
+      for (const [k, label] of abSpec) {
+        const m = ab[k];
+        if (!m) continue;
+        const isOurs = k.startsWith("Full (");
+        abRows.push(`
+        <tr class="${isOurs ? "row-highlight" : ""}">
+          <td><b>${escapeHtml(label)}</b></td>
+          <td>${fmtPct(m.accuracy)}</td>
+          <td><b>${fmtPct(m.macro_f1)}</b></td>
+          <td>${fmtPct(m.rare_recall)}</td>
+          <td>${fmtNum(m.scib_composite)}</td>
+        </tr>`);
+      }
+      for (const [k, label] of [
+        ["light_512", "Scaling: Light (512g / 4L / 1.22M)"],
+        ["large_2048", "Scaling: Large (2048g / 8L / 20.07M)"],
+      ]) {
+        const m = sc[k];
+        if (!m) continue;
+        abRows.push(`
+        <tr>
+          <td><b>${escapeHtml(label)}</b></td>
+          <td>${fmtPct(m.accuracy)}</td>
+          <td><b>${fmtPct(m.macro_f1)}</b></td>
+          <td>${fmtPct(m.rare_recall)}</td>
+          <td>${fmtNum(m.scib_composite)}</td>
+        </tr>`);
+      }
+      if (abRows.length > 0) {
+        cardsHtml += `
+        <div class="card">
+          <div class="card-title">核心架构消融与三档模型缩放律（Human Pancreas）</div>
+          <table class="data-table">
+            <thead><tr><th>消融 / 缩放配置</th><th>Acc</th><th>Macro-F1</th><th>Rare Rec</th><th>scIB</th></tr></thead>
+            <tbody>${abRows.join("")}</tbody>
+          </table>
+        </div>`;
+      }
+    }
+
+    tables.innerHTML = cardsHtml;
   } catch (err) {
     console.error(err);
   }

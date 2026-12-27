@@ -1,0 +1,70 @@
+# Standalone uv project defining the scGPT embedding-extraction environment.
+#
+# This is deliberately separate from the repo's main pyproject.toml: scGPT needs
+# its own torch/transformers stack that conflicts with the pinned
+# transformers==4.57.6 the Geneformer local-path dependency requires. Only the
+# two scGPT scripts (token_embedding/scgpt/tokenise.py, token_embedding/scgpt/get_token_embds.py) and
+# the shared token_embedding/common.py run in this env; SAE training/eval use the envs/sae env
+# (.venv-sae), not the main .venv or this one.
+#
+# Build it into <repo>/.venv-scgpt (run on the cluster — needs linux + CUDA):
+#   bash envs/scgpt/setup.sh
+# or manually, from the repo root:
+#   UV_PROJECT_ENVIRONMENT="$(pwd)/.venv-scgpt" uv sync --project envs/scgpt
+#
+# The scGPT scripts import the local token_embedding package (including
+# token_embedding/common.py) by running as `python -m token_embedding.scgpt.<module>`
+# from code/. That package is resolved via the working directory, NOT installed here, so this env does not (and must
+# not) contain the Geneformer library.
+
+[project]
+name = "scgpt-embed-env"
+version = "0.0.0"
+# Pinned to 3.11: zarr 3.x needs >=3.11, and torch 2.3 (below) has no wheel for
+# 3.13+. This is the exact combo envs/scgpt/setup_mac.sh installs on a Mac.
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "scgpt",
+    # scgpt/utils/util.py does `from IPython import get_ipython` at import time,
+    # but scgpt does not declare IPython as a dependency — so importing scgpt at
+    # all (e.g. its tokenizer) fails without it. Masked locally because
+    # setup_mac.sh installs ipykernel, which pulls IPython in. Plain `ipython`
+    # (not ipykernel) is enough: batch jobs need the module, not a Jupyter kernel.
+    "ipython",
+    # torchtext is discontinued and ABI-locked to torch 2.3.x; its libtorchtext.so
+    # will not load against any other torch, so torch and torchtext are pinned as a
+    # matched pair. torch comes from the CUDA 12.1 index below (cu121 wheels are the
+    # newest that exist for torch 2.3; they bundle their own CUDA runtime and run
+    # fine under a CUDA 12.8 driver).
+    "torch==2.3.*",
+    "torchtext==0.18.0",
+    "numpy<2",                             # torch 2.3 extensions predate the numpy 2 ABI
+    "scanpy>=1.9",
+    "datasets>=2.3.0,<3.0.0",              # scGPT pins <3.0.0; tokenise/get_token_embds use datasets
+    "pyarrow<15",                          # datasets 2.14.x uses pyarrow.PyExtensionType (removed in pyarrow 15)
+    "zarr>=3.1.0",                         # v3 API; >=3.1 clears the yanked/data-corruption 3.0.0-3.0.7 window
+    "tqdm>=4.66.0",
+    "matplotlib>=3.9.0",                   # preprocessing notebook diagnostics
+    "seaborn>=0.13.0",
+]
+
+[tool.uv]
+package = false                            # deps-only environment; do not build/install this project itself
+prerelease = "allow"
+
+# torch 2.3 CUDA wheels top out at cu121 — there is no cu128 build of 2.3, and
+# torchtext forces 2.3. cu121 wheels bundle their own CUDA runtime, so they run
+# under the cluster's CUDA 12.8 driver; `module load CUDA/12.8` still matters for
+# compiling flash-attn (the opt-in step in setup.sh).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu121" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]

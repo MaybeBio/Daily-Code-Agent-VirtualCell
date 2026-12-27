@@ -88,7 +88,7 @@ def gptcelltype_name_cluster(
     candidate_types: list[str] | None = None,
     model: str | None = None,
     base_url: str = "http://127.0.0.1:11434",
-    keep_alive: str | int = "2m",
+    keep_alive: str | int = 0,
     timeout: float = 120.0,
 ) -> dict[str, Any]:
     """Zero-shot cell-type naming from Top-K attributed/DEG genes via local Ollama or offline KB."""
@@ -140,8 +140,9 @@ def gptcelltype_name_cluster(
     t0 = time.time()
     is_reasoning = any(tok in chosen.lower() for tok in ("r1", "reason", "think"))
     num_pred = 1536 if is_reasoning else 512
+    eff_timeout = max(float(timeout), 300.0) if is_reasoning else float(timeout)
     try:
-        with httpx.Client(trust_env=False, timeout=timeout) as client:
+        with httpx.Client(trust_env=False, timeout=eff_timeout) as client:
             resp = client.post(
                 f"{base_url.rstrip('/')}/api/generate",
                 json={
@@ -168,6 +169,8 @@ def gptcelltype_name_cluster(
             "latency_sec": elapsed,
         }
     except Exception as exc:
+        if keep_alive == 0 or str(keep_alive) == "0":
+            unload_ollama_model(chosen, base_url=base_url)
         top = offline_matches[0] if offline_matches else None
         return {
             "mode": "offline_kb_fallback",
@@ -191,7 +194,7 @@ def gptcelltype_explain_perturbation(
     tissue: str = "Human Pancreas",
     model: str | None = None,
     base_url: str = "http://127.0.0.1:11434",
-    keep_alive: str | int = "2m",
+    keep_alive: str | int = 0,
     timeout: float = 120.0,
 ) -> dict[str, Any]:
     """Use local 32B reasoning LLM (or deterministic fallback) to interpret an in-silico knockout."""
@@ -199,9 +202,10 @@ def gptcelltype_explain_perturbation(
     chosen = select_best_text_model(installed, preferred=model)
     if chosen is None:
         return {
-            "mode": "offline_kb",
+            "mode": "offline_kb_fallback",
             "model": "deterministic_pathway_summary",
             "summary_zh": (
+                f"（未检测到本地 Ollama 文本模型服务，已自动切换为离线确定性通路摘要）"
                 f"在 {tissue} 的 {cell_type} 细胞群中虚拟敲除 {', '.join(knocked_out_genes)} 后，"
                 f"基础模型潜空间状态漂移 Δz={latent_shift:.4f}，目标细胞身份置信度变化 {confidence_drop:+.2%}；"
                 f"受共表达网络牵连变化最大的下游基因包括 {', '.join(top_affected_genes[:6])}。"
@@ -222,8 +226,9 @@ def gptcelltype_explain_perturbation(
     t0 = time.time()
     is_reasoning = any(tok in chosen.lower() for tok in ("r1", "reason", "think"))
     num_pred = 1536 if is_reasoning else 400
+    eff_timeout = max(float(timeout), 300.0) if is_reasoning else float(timeout)
     try:
-        with httpx.Client(trust_env=False, timeout=timeout) as client:
+        with httpx.Client(trust_env=False, timeout=eff_timeout) as client:
             resp = client.post(
                 f"{base_url.rstrip('/')}/api/generate",
                 json={
@@ -244,6 +249,8 @@ def gptcelltype_explain_perturbation(
             "latency_sec": round(time.time() - t0, 2),
         }
     except Exception as exc:
+        if keep_alive == 0 or str(keep_alive) == "0":
+            unload_ollama_model(chosen, base_url=base_url)
         return {
             "mode": "offline_kb_fallback",
             "model": f"fallback({chosen})",

@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      PIP_NO_CACHE_DIR: "1"
+    strategy:
+      # Report every version. GitHub cancels the whole matrix on the first failure
+      # by default, so one job's failure deletes the evidence from the other two,
+      # and which version survives is decided by runner scheduling. Measured on
+      # 2026-11-25: run 45670190126 failed on 3.10 and cancelled 3.11 and 3.12;
+      # run 45671908293, on a different commit, failed on 3.11 and cancelled 3.10
+      # and 3.12. A failure that belongs to one version cannot be told apart from
+      # one that belongs to all three while this is on.
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+    - name: Checkout repo
+      uses: actions/checkout@v7
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    # These tests use CPU execution and mocked model inference. Constrain the
+    # wheel so a dependency update cannot pull a multi-GB CUDA stack into CI.
+    - name: Install CPU PyTorch
+      run: python -m pip install -c .github/requirements-ci.txt torch --index-url https://download.pytorch.org/whl/cpu
+
+    - name: Install the package
+      run: python -m pip install -c .github/requirements-ci.txt -e .'[dev]'
+
+    - name: Verify CPU-only test environment
+      run: python .github/scripts/check_cpu_test_environment.py
+
+    # figure_helpers shells out to pip at import time to self-install matplotlib
+    # and pypdf. Installing them here keeps that off the test path, so a network
+    # hiccup surfaces as a failed install step rather than a confusing test error.
+    - name: Install figure dependencies
+      run: pip install matplotlib pypdf
+
+    - name: Run formatting/linting
+      run:  make lint
+
+    # Guard the scientific core against both whole-module and partial losses.
+    # Collection and execution are checked separately; optional model and
+    # hardware skips outside the protected core remain permitted.
+    - name: Check collected test coverage
+      run: |
+        set -o pipefail
+        python -m pytest tests/ -m 'not e2e and not slow' --collect-only -q \
+          | tee collected.txt
+        python .github/scripts/check_test_coverage.py collection collected.txt
+
+    # The sandbox tests require unprivileged user/mount/PID/network namespaces.
+    # Ubuntu hosted runners may restrict user namespaces through AppArmor. This
+    # changes only the disposable CI VM and keeps all isolation assertions live.
+    - name: Enable and verify user namespaces for sandbox tests
+      run: |
+        set -euo pipefail
+        if [ -e /proc/sys/kernel/unprivileged_userns_clone ]; then
+          sudo sysctl -w kernel.unprivileged_userns_clone=1
+        fi
+        if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+        fi
+        unshare --map-root-user --user --mount --pid --fork --net --mount-proc --propagation private /bin/true
+
+    - name: Run tests
+      run: |
+        python -m pytest tests/ -m 'not e2e and not slow' -v --junitxml=test-results.xml
+        python .github/scripts/check_test_coverage.py runtime test-results.xml
+      env:
+        TEST_MODE: fast
+        # Twenty files import `figure_helpers`, which ships in a Claude plugin rather
+        # than on PyPI. The copy in vendor/figure-style serves it. See that directory's
+        # README for the upstream commit, the license and how to take a newer version.
+        #
+        # The loader in each figure script globs ~/.claude/plugins first and falls
+        # through to sys.path when nothing matches, so PYTHONPATH is enough and no
+        # source file needs to change. Measured with HOME pointed at an empty
+        # directory: 19 of 45 tests skip without this, none skip with it.
+        PYTHONPATH: ${{ github.workspace }}/vendor/figure-style
+        # Headless runner: no display, and one test renders and saves a figure.
+        MPLBACKEND: Agg

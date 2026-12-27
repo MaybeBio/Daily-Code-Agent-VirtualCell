@@ -34,7 +34,8 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from chipsim_transport.corpus.split import Split
-    from chipsim_transport.eval.harness import EvalReport
+    from chipsim_transport.env.outcome import TransportOutcome
+    from chipsim_transport.eval.harness import Delta, EvalReport
     from chipsim_transport.features.base import FeatureBlock
 
 
@@ -119,6 +120,122 @@ def render_report(
         )
 
     return text
+
+
+def render_env_outcome(
+    outcome: TransportOutcome,
+    *,
+    title: str = "chipsim-transport — transport Environment outcome",
+) -> str:
+    """Render a single `TransportOutcome` as a thin result surface.
+
+    Reuses this module's R6 discipline rather than inventing a second one: the
+    within-ensemble uncertainty (U1) is labelled as such, the mandatory
+    intestinal->lung limitation is carried from the outcome and the rendered
+    text is self-checked for it, a null anchor delta is framed as a
+    method-validation contribution (via the same `_verdict_prose`), and an
+    absent anchor substitutes no number.
+
+    Raises:
+        ReportError: the limitation section would be absent from the output, the
+            outcome's limitation does not state the intestinal->lung transfer
+            gap (R2), or the body makes a claim beyond the intestinal source
+            domain.
+    """
+    pred = outcome.prediction
+
+    parts = [
+        f"# {title}",
+        "",
+        "> **Unratified.** This document states a finding that a principal has not",
+        "> ratified. It is labelled unratified in place, where a reader meets it.",
+        "",
+        "## Prediction (within-ensemble uncertainty, U1)",
+        "",
+        (
+            f"The spread below is the **within-ensemble** SD over "
+            f"{pred.n_members} bagged members ({pred.uncertainty_kind}) — how much "
+            "equally-valid models of this corpus disagree about this compound. It is "
+            "U1, never the across-seed delta spread (U2), and never 'the epistemic "
+            "uncertainty'."
+        ),
+        "",
+        "| quantity | mean | within-ensemble SD |",
+        "|---|---|---|",
+        f"| log10 Papp (cm/s) | {pred.log_papp_mean:.4f} | {pred.log_papp_sd:.4f} |",
+        f"| Papp (cm/s) | {pred.papp_cm_s_mean:.3e} | — |",
+        (
+            f"| efflux propensity | {pred.efflux_propensity_mean:.4f} | "
+            f"{pred.efflux_propensity_sd:.4f} |"
+        ),
+        "",
+        "## Transport outcome",
+        "",
+        f"- Equilibrium fraction: {outcome.equilibrium_fraction:.4f}",
+        f"- Basolateral exposure (AUC): {outcome.basolateral_exposure:.4g}",
+        f"- Seed: {outcome.seed}; config digest: `{outcome.config_digest}`",
+        "",
+        _env_anchor(outcome.anchor_delta),
+        LIMITATION_HEADING,
+        "",
+        outcome.limitation.strip(),
+        "",
+    ]
+    text = "\n".join(parts)
+
+    if LIMITATION_HEADING not in text:
+        raise ReportError(
+            "the env-outcome report is missing its limitations section. R6 requires "
+            "the intestinal-source / lung-target gap be stated, never implied"
+        )
+
+    lowered = text.lower()
+    if "intestinal" not in lowered or "lung" not in lowered:
+        raise ReportError(
+            "the outcome's limitation does not state the intestinal->lung transfer "
+            "gap (R2). A non-empty limitation that omits the one caveat this "
+            "workstream exists to flag is not a limitation; the result surface refuses "
+            "to render without it"
+        )
+
+    offending = [c for c in FORBIDDEN_CLAIMS if c in lowered]
+    if offending:
+        raise ReportError(
+            f"the env-outcome report makes claim(s) beyond the intestinal source "
+            f"domain: {offending}. A limitation is worth nothing if the body "
+            "contradicts it"
+        )
+
+    return text
+
+
+def _env_anchor(delta: Delta | None) -> str:
+    """The LBM-vs-fallback anchor block, or an honest non-result when absent."""
+    if delta is None:
+        return (
+            "## Anchor (LBM vs fallback)\n"
+            "\n"
+            "The LBM-vs-baseline anchor comparison is **not available** in this "
+            "run: the LBM arm is UNAVAILABLE (no live molab session). No delta is "
+            "substituted — an absent arm is a non-result, not a small effect.\n"
+        )
+
+    bar = delta.null_bar.threshold(delta.spread)
+    return "\n".join(
+        [
+            "## Anchor (LBM vs fallback)",
+            "",
+            (
+                f"**{delta.metric}**: {delta.value:+.4f} "
+                f"(pooled across-seed spread {delta.spread:.4f}; "
+                f"pre-registered bar ±{bar:.4f} = "
+                f"{delta.null_bar.sd_multiple}×SD) → **{delta.verdict}**"
+            ),
+            "",
+            _verdict_prose(delta.verdict, delta.metric),
+            "",
+        ]
+    )
 
 
 def _method(result: EvalReport, blocks: Mapping[str, FeatureBlock]) -> str:

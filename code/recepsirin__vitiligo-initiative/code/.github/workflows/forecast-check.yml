@@ -1,0 +1,38 @@
+name: Forecast check
+
+# Weekly: score the sealed forecasts in forecasts/ against results posted on
+# ClinicalTrials.gov, rank pending results by what they would tell us, and list
+# what is new (Europe PMC, ClinicalTrials.gov; SEC filings if the optional
+# SEC_USER_AGENT secret names a contact). Read-only: writes to the run summary,
+# never commits or opens issues. No corpus needed.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install package
+        run: pip install -e .
+
+      - name: Score sealed forecasts
+        run: vitiligo discover check-forecasts forecasts --markdown "$GITHUB_STEP_SUMMARY"
+
+      - name: Watch for new evidence
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: vitiligo discover watch forecasts --days 8 --markdown "$GITHUB_STEP_SUMMARY"

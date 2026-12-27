@@ -1,0 +1,11 @@
+anndata
+datasets
+huggingface_hub
+mygene
+numpy
+pandas
+scanpy
+scipy
+statsmodels
+torch
+transformers

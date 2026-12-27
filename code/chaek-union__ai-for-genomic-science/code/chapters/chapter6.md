@@ -1,856 +1,187 @@
 # Chapter 6: Evolutionary Conservation and Traditional Tools
 
-**[Interactive: Chapter 6](https://chaek-union.github.io/ai-for-genomic-science/interactive/chapter6.html)**
-
-In 1975, Mary-Claire King and Allan Wilson published a paper that would quietly reshape how scientists think about the genome. Working with protein sequences from humans and chimpanzees, they found something that startled the field: the two species were, at the protein level, approximately 99% identical. Chimpanzees and humans share roughly the same hemoglobin, the same cytochrome c, the same albumin. By the molecular measure of their proteins, they are barely distinguishable.
-
-Yet the differences between a human and a chimpanzee — in cognition, in language, in anatomy, in the arc of development from embryo to adult — are not subtle. Something had to explain the gap between molecular similarity and biological divergence. King and Wilson proposed that the answer lay not in the proteins themselves but in *how* and *when* those proteins are expressed — in the regulatory sequences that control gene activity across development. The genes were the same; the instructions for using them were different.
-
-This paper planted a seed for a central idea that would take decades to fully germinate: **if a sequence is identical across species separated by millions of years of evolution, it must be doing something critically important.** Natural selection is conservative. Change costs something. Mutations that break essential functions disappear because organisms carrying them fail to reproduce. The sequences that persist unchanged across fish, mice, dogs, and humans do so because evolution has had millions of opportunities to alter them, and every time it tried, the result was worse. Unchanged means indispensable.
-
-The converse also holds: sequences that vary freely across species are probably tolerant of change. They can be modified without consequence, and so they accumulate differences over time. This asymmetry — conservation as a signal of function, variability as a signal of flexibility — is the foundation of everything in this chapter. It gives us, without a single additional experiment, a way to read the functional importance of any nucleotide directly from the record of life's history.
+In 1975, Mary-Claire King and Allan Wilson published a comparative study of human and chimpanzee proteins that reshaped molecular evolution. Across 44 surveyed proteins—including hemoglobin, cytochrome c, and serum albumin—human and chimpanzee amino acid sequences proved roughly 99% identical ([King & Wilson 1975, Science](https://doi.org/10.1126/science.1090005)). Pronounced anatomical, cognitive, and developmental differences nevertheless separate the two species. King and Wilson proposed that the answer lay not in the proteins themselves, but in regulatory sequences controlling when, where, and how strongly those genes are expressed during development. Their comparison also crystallized a central principle of computational genomics. Sequences preserved across millions of years of divergence stay unchanged because purifying selection removes deleterious mutations before organisms reproduce. Conversely, nucleotides that vary freely across distant lineages tolerate substitution without measurable fitness cost. Reading that natural evolutionary record across living genomes allows researchers to prioritize functional nucleotides directly from comparative sequence data before launching slow or expensive laboratory assays.
 
 ---
 
-## The Biological Challenge: Why We Need Conservation-Based Prediction
+## The Biological Challenge of Conservation-Based Prioritization
 
-The scale of modern genomics creates a fundamental problem: **we can sequence genomes faster than we can understand them**. A single whole-genome sequence generates millions of variants. Even after filtering by frequency and focusing on coding regions, we're left with thousands of candidate variants that could cause disorders.
-
-We can't functionally test every variant. Here's why:
-
-**Time constraints**: Functional experiments take weeks to months per variant. A patient with an undiagnosed disorder needs answers in weeks or months, not years.
-
-**Cost barriers**: Each functional assay costs $2,000-10,000 depending on complexity. Testing thousands of variants would cost millions of dollars per patient—completely impractical for clinical diagnostics.
-
-**Technical limitations**: Many human proteins can't be easily studied in cell culture or model organisms. Some require specific developmental contexts, cell types, or tissue environments that are difficult or impossible to recreate experimentally.
-
-**Phenotype complexity**: Even when we can test a variant, interpreting the results isn't straightforward. A protein might retain 80% of its normal function—is that enough? Does partial loss of function cause a disorder? The answer depends on the gene and the biological context.
-
-But here's the key point that makes variant prioritization possible: **evolution has already done millions of experiments for us**.
-
-Every species alive today is a lineage that has survived millions of years of natural selection. Mutations that break critical biological functions tend to disappear because organisms carrying them don't survive to reproduce. Meanwhile, mutations in less important regions—or neutral changes that don't affect function—accumulate freely over time.
-
-This means that if we compare a DNA sequence across many species and find that a particular nucleotide is identical (or nearly identical) in humans, chimpanzees, mice, dogs, chickens, and even fish, that nucleotide is probably doing something important. Any mutation at that position likely has functional consequences.
-
-Conversely, if a nucleotide varies freely across species, mutations there probably don't matter much.
-
-This is the foundation of **conservation-based variant prediction**: we use evolutionary patterns—the signature of natural selection acting over millions of years—to predict which variants are likely to have functional impact without doing direct experiments.
-
-In this chapter, you'll learn:
-- How conservation is measured across species (PhyloP, PhastCons, GERP++)
-- How conservation helps predict variant effects in proteins (SIFT, PolyPhen-2)
-- How to use these tools to prioritize variants in real diagnostic workflows
-- The strengths and limitations of conservation-based prediction
-
-By the end, you'll understand how Dr. Chen can narrow down 2,500 candidates to perhaps 10-20 high-priority variants that warrant further investigation—making the impossible problem solvable.
+Modern whole-genome sequencing generates roughly 4.5 to 5.0 million variants per patient, leaving thousands of rare coding and regulatory candidates even after population allele-frequency filtering. Direct experimental testing cannot evaluate every candidate at clinical timescales. Functional assays in cultured cells or model organisms require weeks to months and cost roughly USD 2,000 to USD 10,000 or more per variant, placing exhaustive testing of thousands of variants far beyond clinical budgets. Many human proteins and tissue-specific enhancers also resist faithful modeling in accessible cell lines because their activity depends on embryonic cell states or intact organ physiology. Even when an assay succeeds, partial reductions in biochemical activity—such as retaining 70–80% of normal enzymatic rate—have gene-specific clinical consequences that vary with dosage sensitivity and genetic background. **Evolutionary conservation**—the preservation of DNA or amino acid sequence across species due to purifying selection against deleterious mutations—together with human population constraint offers a scalable computational filter grounded in natural selection. By measuring which nucleotides remain preserved across vertebrates, mammals, or primates and which human genes show depletion of damaging mutations across hundreds of thousands of people, computational geneticists such as Dr. Sarah An can reduce thousands of rare patient variants to roughly ten to twenty top candidates for clinical review, combining DNA-level phylogenetic conservation scores (phyloP, phastCons, GERP++), protein-level missense predictors (SIFT, PolyPhen-2), clinical filtering pipelines, and modern gene- and genome-wide constraint metrics (pLI, LOEUF, `s_het`, regional missense constraint, and Gnocchi) while accounting for where each approach breaks down.
 
 ---
 
-## Learning Objectives
+## Purifying Selection and Multi-Scale Conservation
 
-By the end of this chapter, you will be able to:
+### Purifying Selection Across Species
 
-- [ ] Explain why evolutionary conservation indicates functional importance
-- [ ] Interpret conservation scores (PhyloP, PhastCons, GERP++) for DNA sequences
-- [ ] Use SIFT and PolyPhen-2 to predict the impact of amino acid changes
-- [ ] Describe how multiple sequence alignments reveal conserved positions
-- [ ] Apply conservation-based filtering to prioritize variants in a diagnostic setting
-- [ ] Recognize the limitations of conservation-based predictions
-- [ ] Understand when conservation-based tools work well and when they fail
+Comparing **orthologs**—homologous genes in different species descended from a single gene in their last common ancestor—works much like comparing surviving copies of an ancient manuscript transcribed across centuries: scribal errors accumulate freely in decorative margins, whereas critical legal or liturgical passages remain invariant because alterations render the text unusable. Every human newborn carries roughly 70 *de novo* mutations absent from both parents ([Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)), continually injecting variation across the genome. When a mutation disrupts an essential active site, splice junction, or developmental enhancer, carriers experience reduced survival or reproduction, so purifying selection removes that allele over generations. When a mutation lands in neutrally evolving sequence, genetic drift lets lineages diverge freely across millions of years. The insulin gene (*INS*) illustrates how purifying selection preserves essential function across deep vertebrate time. Measured across the full 110-amino-acid preproinsulin precursor (which includes the signal peptide and connecting C-peptide), human sequence identity is 98.2% with chimpanzee (108 of 110 residues), 81.8% with mouse *Ins2* (79.1% with mouse *Ins1*), 70.0% with chicken, and 55.5% with zebrafish. Restricted to the 51-amino-acid mature insulin hormone (B and A chains), conservation is even stricter: 100% identical to chimpanzee, 92.2% to mouse, 88.2% to chicken, and 72.5% to zebrafish after roughly 430 million years of divergence. Less constrained loci such as olfactory receptors or pigmentation modifiers diverge much more rapidly because coding changes rarely impair survival or fertility.
 
----
+<iframe src="../assets/animations/evolution-filter.html" title="How evolution leaves conserved columns in the insulin gene" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
 
-## 6.1 The Logic of Conservation
+![How evolution leaves conserved columns in the insulin gene](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/evolution-filter.png)
 
-Before we turn to specific tools and scores, let's make sure the underlying logic is clear.
+</iframe>
 
-### Why Conservation Matters
+**Animation: Twenty-four coding bases of the insulin gene (*INS*, B-chain residues 4–11) traced from an inferred common ancestor to six living vertebrates.** All six real sequences encode the exact same eight amino acids, so surviving differences fall almost exclusively at synonymous third-codon positions. The bar chart displays UCSC hg38 `phyloP100way` scores; the known neonatal diabetes mutation `p.Gly32Ser` lands on a strongly conserved nucleotide.
 
-Imagine you're an archaeologist studying ancient texts. You find ten copies of the same manuscript from different time periods, written by scribes who copied from earlier versions. Most words vary between copies—the scribes made mistakes, used different spelling, or updated old language. But a few specific phrases appear **identically** in all ten manuscripts.
+### Multi-Scale Conservation: Nucleotide, Protein, and Structure
 
-What does that tell you? Those identical phrases are probably important—maybe they're religious invocations, legal terms, or critical instructions that scribes were trained never to alter. The consistency across copies, despite errors elsewhere, signals importance.
-
-Evolution works similarly, but instead of manuscripts, we're comparing DNA sequences across species. Instead of scribes, we have mutation and natural selection. And instead of centuries, we're looking across millions of years.
-
-### How Evolution Acts as a Filter
-
-DNA mutates constantly. In humans, each newborn carries about 70 new mutations that neither parent had. Multiply that across millions of individuals and billions of years, and you get an enormous amount of genetic variation.
-
-But not all mutations persist. Natural selection acts as a filter:
-
-**For critical sequences**: Mutations that break important functions reduce survival or reproduction. Organisms carrying these mutations are less likely to pass them on. Over time, such mutations disappear from the population. The result? These sequences stay nearly identical across millions of years and across many species.
-
-**For non-critical sequences**: Mutations that don't affect function—or affect it only mildly—accumulate freely. These sequences drift and diverge between species. After millions of years, they might be completely different.
-
-This creates a clear pattern: **high conservation = functional importance**.
-
-### A Concrete Example: Insulin
-
-Let's look at a real gene: *INS*, which encodes insulin. Insulin is critical for regulating blood sugar. Without functional insulin, you get diabetes.
-
-If we compare the insulin protein sequence across species, we find:
-- Humans and chimpanzees: 100% identical (0 differences)
-- Humans and mice: 83% identical
-- Humans and chickens: 73% identical  
-- Humans and zebrafish: 56% identical
-
-Even after 450 million years of evolution separating humans from fish, more than half of insulin's sequence remains unchanged. Why? Because mutations in insulin are often harmful—they cause diabetes or are lethal during development. Natural selection removes them.
-
-Now compare this to a less critical gene—say, one involved in hair color or scent detection. Those genes vary much more freely between species because mutations there don't usually affect survival.
-
-### What Conservation Tells Us About Variants
-
-When we find a new variant in a patient, we can ask: **Does this variant occur at a highly conserved position?**
-
-**Variant at a conserved position**: This nucleotide has been preserved for millions of years. Changing it likely disrupts function. The variant is more likely to have functional impact.
-
-**Variant at a non-conserved position**: This nucleotide varies naturally between species. Changing it is probably harmless. The variant is less likely to cause problems.
-
-This doesn't give us absolute certainty—conservation is a probability, not a guarantee—but it dramatically narrows our search space.
-
-### Conservation Works at Multiple Levels
-
-We can measure conservation at different scales:
-
-**Nucleotide level**: Is this specific DNA base conserved across species?
-- Tools: PhyloP, PhastCons, GERP++
-- Useful for: Any position in the genome (coding or non-coding)
-
-**Amino acid level**: Is this position in the protein sequence conserved?
-- Tools: SIFT, PolyPhen-2
-- Useful for: Missense variants (amino acid changes)
-
-**Structural level**: Does the 3D structure of the protein remain similar?
-- Tools: Structure-based predictions (we'll cover these in later chapters)
-- Useful for: Understanding why certain positions matter
-
-In the next sections, we'll explore how each of these levels of conservation is measured and applied to variant interpretation.
+Conservation carries predictive information across three distinct biological scales, and each scale matches a different class of genetic variant (**Figure 6-1a**). At the single-nucleotide level, phylogenetic tools such as phyloP, phastCons, and GERP++ score every genomic coordinate—coding or non-coding—by comparing observed substitutions across living species against a neutral evolutionary tree. At the amino acid level, missense predictors such as SIFT and PolyPhen-2 analyze orthologous protein sequences, physicochemical side-chain properties, and three-dimensional structural context. Those protein models ask whether a particular amino acid replacement is tolerated at a specific residue position. At the gene and regional level, human population constraint metrics such as pLI, LOEUF, regional missense constraint, and `s_het` quantify whether contemporary human populations are depleted of damaging mutations relative to background mutation-rate expectations. Distinguishing these estimands matters clinically because each measures a different evolutionary process. Deep cross-species conservation captures biochemical constraint across hundreds of millions of years, whereas human population intolerance reflects heterozygous fitness effects in modern humans. A gene can therefore show intense cross-species conservation at individual codons while displaying zero heterozygous loss-of-function depletion in humans—a biological divergence central to interpreting recessive and adult-onset disease genes later in this chapter (**Figure 6-1b**).
 
 ---
 
-## 6.2 Measuring DNA Conservation Across Species
+## Cross-Species DNA Conservation Scores
 
-Now let's get specific: how do we actually measure whether a DNA position is conserved?
+### Multiple Sequence Alignments and Modern Comparative Catalogs
 
-The process involves three steps:
-1. **Align sequences** from many species
-2. **Calculate conservation scores** based on evolutionary models
-3. **Interpret scores** to predict variant impact
+Quantifying DNA conservation begins with a **multiple sequence alignment (MSA)** that places orthologous genomic intervals from dozens to hundreds of species into homologous columns while accounting for insertions, deletions, and phylogenetic branching order. In the six-vertebrate alignment below, column 6 carries adenine in human, chimpanzee, dog, chicken, and zebrafish with only a single cytosine change in mouse, indicating strong selective constraint across vertebrates, whereas column 5 carries guanine across mammals and cytosine in birds and fish, pointing to looser constraint or lineage-specific divergence. Real whole-genome MSAs span wide evolutionary scales and determine what biological signals a conservation score can detect. Classic UCSC tracks compare 100 vertebrates across ~500 million years of evolution, isolating ancient protein-coding exons and deep developmental enhancers. Recent consortium releases have dramatically increased mammalian and primate resolution. The Zoonomia Project compared 241 placental mammal assemblies across ~100 million years, characterizing 924,641 ENCODE candidate *cis*-regulatory elements (cCREs) and 15.6 million transcription factor binding sites ([Andrews et al. 2023, Science](https://doi.org/10.1126/science.abn7930)). Merging Zoonomia with 239 sequenced primate genomes into a 441-mammal MSA revealed 111,318 accessible chromatin sites, 267,410 transcription factor binding sites, and 2,178 exons constrained exclusively within primates—elements invisible to deeper vertebrate comparisons ([Kuderna et al. 2023, Nature](https://doi.org/10.1038/s41586-023-06798-8)). Because phylogenetic depth sets the statistical power and upper numerical ceiling of every conservation score, clinicians and researchers always report which species panel produced a given value.
 
-### Step 1: Multiple Sequence Alignment
+<iframe src="../assets/interactive/ch06-msa-conservation.html" title="Interactive six-species multiple sequence alignment and clade conservation explorer" loading="lazy" style="display:block;width:100%;height:554px;margin:1.5em 0 1em;border:0">
 
-First, we need to compare the same genomic region across many species. This requires a **multiple sequence alignment (MSA)**—lining up DNA sequences so we can see which positions match and which differ.
+![Interactive six-vertebrate DNA multiple sequence alignment highlighting column-level conservation and clade alignment ceilings](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch06-msa-conservation.png)
 
-Here's a simple example. Let's say we're looking at a short stretch of DNA around a specific position:
+</iframe>
 
-```
-Human:     ATGCGATCGAGTC
-Chimp:     ATGCGATCGAGTC
-Mouse:     ATGCGCTCGAGTC
-Dog:       ATGCGATCGAGTC
-Chicken:   ATGCCATCGAGTC
-Zebrafish: ATGCCATAGAGTC
-           ||||  || ||||
-           Conservation pattern
-```
+Comparing invariant alignment columns against single-lineage substitutions (column 6) and mammal-versus-bird/fish divergences (column 5) across vertebrate, mammalian, and primate clade panels shows how species-tree span governs phyloP ceilings and primate-specific discovery.
 
-At position 6, we see:
-- Human, chimp, dog: **A**
-- Mouse: **C**  
-- Chicken, zebrafish: **A**
+### PhyloP, PhastCons, and GERP++
 
-Most species have **A**, but mouse has **C**. This position is **highly conserved**, meaning mutations here are rare and probably disrupt function.
+Three classic phylogenetic scoring methods—phyloP, phastCons, and GERP++—extract complementary evolutionary signals from whole-genome MSAs (**Table 6-1**). **PhyloP** (phylogenetic p-value; [Pollard et al. 2010, Genome Research](https://doi.org/10.1101/gr.097857.109)) tests each individual nucleotide column against a neutral substitution model using statistical tests such as likelihood ratio or score tests and reports a signed −log₁₀ p-value. Positive phyloP values mark sites evolving slower than neutral expectation (purifying selection), values near zero match neutral drift, and negative values indicate faster-than-neutral evolution (potential positive selection or local hypermutability). Numerical magnitudes depend on species tree depth: in the UCSC 100-way vertebrate track, scores exceed +10 at invariant coding positions, whereas 241-mammal Zoonomia phyloP peaks near +8.9 and primate-only panels have narrower ceilings (Kuderna et al. 2023). For example, the classic cystic fibrosis gating mutation *CFTR* `c.1652G>A` (`p.Gly551Asp`, GRCh38 `chr7:117,587,806 G>A`, `ENST00000003084.11`) sits at a nucleotide with UCSC `phyloP100way = 8.82` (top 0.1% of the genome), which reflects extreme vertebrate conservation. **PhastCons** ([Siepel et al. 2005, Genome Research](https://doi.org/10.1101/gr.3715005)) applies a two-state phylogenetic hidden Markov model (phylo-HMM) to assign every base a posterior probability between 0 and 1 of belonging to a contiguous conserved element. Because neighboring bases share hidden-state transitions, phastCons excels at delineating multi-base regulatory regions such as enhancers and promoters (`phastCons > 0.8` marks high-confidence conserved elements; `chr7:117,587,806` carries `phastCons100way = 1.00`). **GERP++** (Genomic Evolutionary Rate Profiling; [Davydov et al. 2010, PLOS Computational Biology](https://doi.org/10.1371/journal.pcbi.1001025)) quantifies rejected substitutions (`RS = n(1 − r)`), subtracting observed substitutions from the neutral expectation *n* across the species tree. Crucially, the theoretical maximum GERP++ RS at any site equals the total neutral branch length *n* of the underlying species tree—`5.83` substitutions per site in the original 34-mammal panel of Davydov et al. (2010) and ~6.17 in the UCSC 35-mammal track—so values near `5.5–5.8` already indicate near-total evolutionary rejection across mammals on a bounded scale (**Table 6-1**). In a clinical prioritization workflow, Dr. Sarah An pairs these nucleotide scores with functional consequence and population allele frequency. Filtering ~2,500 rare coding variants to sites with `phyloP100way > 2` or `GERP++ > 4` eliminates hundreds of poorly conserved polymorphisms and narrows the list to roughly 400 prioritized variants. Combining high conservation with predicted protein-truncating consequences, damaging missense calls, and patient phenotype fit reduces the active list further to roughly twenty to thirty variants for detailed clinical review.
 
-Now look at position 5:
-- Humans, chimps, dogs: **G**
-- Mouse: **G**
-- Chicken: **C**
-- Zebrafish: **C**
+**Table 6-1. Cross-species nucleotide conservation scoring methods.**
 
-This position varies more—mammals have G, but birds and fish have C. This suggests the position is **less conserved** and more tolerant of variation.
-
-Real alignments use dozens to hundreds of species and sophisticated algorithms to handle insertions, deletions, and complex evolutionary relationships. Projects like the **Zoonomia Project** (241 mammal genomes) and the **Vertebrate Genomes Project** provide the data for these alignments.
-
-### Step 2: Conservation Scores
-
-Once we have an alignment, we calculate conservation scores. Several different scoring methods exist, each with slightly different approaches:
-
-#### PhyloP (Phylogenetic P-value)
-
-**What it measures**: PhyloP asks, "Is this position evolving slower or faster than expected by chance?"
-
-**How it works**: PhyloP uses a statistical model of neutral evolution (no selection). It compares the observed rate of change at each position to what we'd expect under neutrality.
-
-**Score interpretation**:
-- **Positive scores**: Position evolves slower than expected → conserved → likely functional
-- **Negative scores**: Position evolves faster than expected → not conserved → likely neutral
-- **Score around zero**: Evolution matches neutral expectation
-
-**Typical ranges**:
-- PhyloP > 2: Strong conservation (top ~5% of genome)
-- PhyloP > 5: Very strong conservation (top ~0.1%)
-- PhyloP < -2: Fast evolution (possibly under positive selection)
-
-**Example**: A variant at position chr7:117,548,401 has a PhyloP score of 6.2. This means this position is in the top 0.1% most conserved positions in the genome. A mutation here is very likely to have functional consequences.
-
-#### PhastCons (Phylogenetic Analysis with Space/Time models)
-
-**What it measures**: PhastCons identifies **conserved elements**—stretches of DNA (not just single positions) that are conserved as a block.
-
-**How it works**: Instead of scoring each position independently, PhastCons looks for regions where many adjacent positions are all conserved. It uses a hidden Markov model to segment the genome into conserved and non-conserved elements.
-
-**Score interpretation**:
-- **Score 0 to 1**: Probability that a position belongs to a conserved element
-- PhastCons > 0.8: High probability of being in a conserved element
-- PhastCons < 0.2: Probably not conserved
-
-**Why it's useful**: PhastCons is better at identifying regulatory elements (enhancers, promoters) because these often consist of multiple conserved transcription factor binding sites clustered together.
-
-**Example**: A variant falls in a region with PhastCons score 0.95, meaning there's a 95% probability this region is under selective constraint. Even if the specific nucleotide isn't perfectly conserved, the region as a whole matters.
-
-#### GERP++ (Genomic Evolutionary Rate Profiling)
-
-**What it measures**: GERP++ calculates "rejected substitutions"—how many mutations evolution has rejected at this position compared to neutral expectation.
-
-**How it works**:
-1. Calculate expected number of substitutions at a position under neutral evolution
-2. Count observed substitutions in the alignment
-3. Subtract: GERP score = Expected - Observed
-
-**Score interpretation**:
-- **Positive GERP**: Fewer substitutions than expected → conserved
-- **Negative GERP**: More substitutions than expected → not conserved
-- GERP > 2: Moderate conservation
-- GERP > 4: Strong conservation
-- GERP > 6: Very strong conservation
-
-**Why it's useful**: GERP scores are intuitive—the score literally tells you how many mutations have been "rejected" by natural selection.
-
-**Example**: A position has GERP++ score of 5.8. This means ~6 mutations that should have occurred by chance were removed by selection. This position is critical.
-
-### Comparing the Three Scores
-
-All three scores measure conservation, but with different approaches:
-
-| Score | Measures | Best For | Interpretation |
-|-------|----------|----------|----------------|
-| **PhyloP** | Single-nucleotide conservation | Prioritizing individual variants | Positive = conserved |
-| **PhastCons** | Conserved elements/regions | Finding regulatory regions | 0-1 probability scale |
-| **GERP++** | Rejected substitutions | Understanding selection strength | Number of rejected mutations |
-
-In practice, you'll often see all three scores reported for a variant. They usually agree—if one says "conserved," the others do too—but occasionally they differ, which can provide extra detail.
-
-### Practical Application: Filtering Variants
-
-Here's how Dr. Chen might use conservation scores to prioritize her 2,500 rare coding variants:
-
-**Step 1**: Filter by conservation
-- Keep variants with PhyloP > 2 OR GERP > 4
-- This removes variants at non-conserved positions
-- Reduces list from 2,500 to ~400 variants
-
-**Step 2**: Combine with other information
-- Check if variant changes amino acid (missense)
-- Check if variant creates a stop codon (nonsense)
-- Check variant frequency in control populations
-
-**Step 3**: Focus on top candidates
-- Variants at highly conserved positions (PhyloP > 5) get highest priority
-- Variants creating protein-truncating changes get high priority
-- Variants in genes associated with the patient's phenotype get high priority
-
-This workflow doesn't give definitive answers, but it makes the problem tractable—narrowing 2,500 candidates to maybe 20-30 that warrant detailed investigation.
+| Score | Primary estimand | Typical scale and tree ceiling | Primary genomic use |
+|---|---|---|---|
+| phyloP | Single-base departure from neutral rate (−log₁₀ p-value, signed) | ~−20 to +10+ (100-way vertebrate); ~−10 to +8.9 (241-mammal) | Pinpointing single conserved or accelerated nucleotides |
+| phastCons | Posterior probability of membership in a conserved element (2-state phylo-HMM) | 0.0 to 1.0 (element-level probability) | Segmenting multi-base enhancers, promoters, and exons |
+| GERP++ | Rejected substitutions (`RS = n(1 − r)`) | Bounded above by neutral tree length (*n* = 5.83 in 34 mammals) | Measuring cumulative substitutions purged by selection |
 
 ---
 
-## 6.3 Predicting Protein-Level Effects: SIFT and PolyPhen-2
+## Protein-Level Missense Predictors: SIFT and PolyPhen-2
 
-Conservation scores like PhyloP and GERP work at the DNA level—they tell us if a nucleotide position is conserved. But for **missense variants** (variants that change one amino acid to another), we want to know specifically: **Does this amino acid change disrupt protein function?**
+### SIFT: Amino Acid Profile Tolerance
 
-This requires protein-level analysis. The two most widely used tools are **SIFT** and **PolyPhen-2**.
+Nucleotide conservation scores tell whether a genomic coordinate is constrained, but a missense variant changes one specific amino acid into another, and different replacements at the exact same position can have opposite biochemical consequences. **SIFT** (Sorting Intolerant From Tolerant; [Ng & Henikoff 2003, Nucleic Acids Research](https://doi.org/10.1093/nar/gkg509)) predicts substitution impact strictly from orthologous protein sequences. Given a query protein, SIFT retrieves homologous sequences across species and weights them to correct for phylogenetic redundancy. It then computes a position-specific probability distribution over all 20 amino acids at every column (supplemented by Dirichlet mixture pseudocounts) and normalizes each amino acid's probability by the most frequent residue in that column. Substitutions with normalized probability below `0.05` are predicted deleterious, whereas scores of `0.05` or higher are predicted tolerated. A median sequence information content check (threshold `3.0`) flags protein columns that lack sufficient evolutionary diversity and yield low-confidence calls. Across classic benchmarks, SIFT achieves roughly 69% true-positive sensitivity on known disease substitutions with an ~20% false-positive rate on neutral polymorphisms (Ng & Henikoff 2003). As a concrete clinical example, the established hereditary breast and ovarian cancer variant *BRCA1* `c.191G>A` (`p.Cys64Tyr`, `ENST00000357654.9`, GRCh38 `chr17:43,106,477 C>T`) alters a zinc-coordinating cysteine in the RING domain (residues 24–65) that is invariant across vertebrate orthologs, yielding `SIFT = 0.00` (deleterious). SIFT runs rapidly and stays transparent to interpret, yet it ignores three-dimensional protein folding and loses power in young or primate-specific genes lacking deep ortholog sets.
 
-### Understanding Missense Variants
+<iframe src="../assets/animations/sift-column.html" title="How SIFT reads one column of a protein alignment" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
 
-A missense variant changes one amino acid in a protein to a different amino acid. For example:
+![How SIFT reads one column of a protein alignment](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/sift-column.png)
 
-```
-Normal:  ...Leucine - Proline - Glycine - Alanine...
-Variant: ...Leucine - Proline - Arginine - Alanine...
-                                  ^
-                         Glycine → Arginine
-```
+</iframe>
 
-Whether this change matters depends on:
-1. **Location**: Is this amino acid in a critical region (active site, binding pocket)?
-2. **Chemical properties**: How different are the two amino acids?
-3. **Conservation**: Is this position highly conserved across species?
-4. **Structural impact**: Does the change disrupt the protein's 3D structure?
+**Animation: Position 45 of human preproinsulin (`Glu`) across 176 vertebrate orthologs from Ensembl.** Unlike a single-base conservation score that assigns one number to the coordinate, SIFT scores every replacement individually: substituting aspartate (`p.Glu45Asp`, seen naturally across dozens of vertebrates) scores `0.47` (tolerated), whereas substituting positively charged lysine (`p.Glu45Lys`, never observed in the column) scores `0.01` (deleterious).
 
-SIFT and PolyPhen-2 integrate multiple sources of information to predict whether an amino acid substitution will be tolerated or damaging.
+### PolyPhen-2: Sequence, Structure, and Naïve Bayes Models
 
-### SIFT (Sorting Intolerant From Tolerant)
+**PolyPhen-2** (Polymorphism Phenotyping v2; [Adzhubei et al. 2010, Nature Methods](https://doi.org/10.1038/nmeth0410-248)) extends homology profiling by training a Naïve Bayes probabilistic classifier over 11 features. Eight features derive from sequence comparisons (including position-specific independent count [PSIC] profile score differences, homolog depth, and CpG or codon context), and three derive from three-dimensional protein structures whenever an experimental or homologous crystal structure exists (solvent accessibility, hydrophobic core burial, and crystallographic B-factor). PolyPhen-2 ships two distinct models trained on different negative sets to match two distinct analytical tasks. The HumDiv model contrasts Mendelian disease-causing mutations against amino acid differences observed between humans and closely related mammalian homologs; it is recommended for evaluating rare alleles in complex traits or dense evolutionary regions and reaches roughly 92% true-positive rate at a 20% false-positive rate, with categorical thresholds near `0.957` (probably damaging) and `0.453` (possibly damaging). The HumVar model contrasts all human disease-associated UniProt alleles against common human nonsynonymous polymorphisms (`MAF > 1%`); it is recommended for Mendelian clinical diagnostics, where separating rare pathogenic variants from mild neutral human polymorphisms is harder (73% true-positive rate at 20% false-positive rate; thresholds near `0.909` and `0.447`). On the same RING-domain *BRCA1* variant `c.191G>A` (`p.Cys64Tyr`), PolyPhen-2 assigns a score of `0.973` (probably damaging) because replacing a small buried zinc-ligating cysteine with a bulky aromatic tyrosine simultaneously violates evolutionary conservation, disrupts metal coordination, and clashes sterically. On a real Holt-Oram syndrome diagnostic case—an 8-year-old child with atrial septal defects and upper-limb radial malformations carrying *TBX5* `c.238G>A` (`p.Gly80Arg`, `ENST00000405440.7`, GRCh38 `chr12:114,401,830 C>T`) inside the T-box DNA-binding domain (residues 58–238)—DNA conservation (`phyloP100way = 7.73`, `phastCons100way = 1.00`), protein predictions (`SIFT = 0.00`, `PolyPhen-2 = 0.981`), absence from gnomAD v4, and ClinVar pathogenic assertions converge cleanly on a molecular diagnosis. When SIFT and PolyPhen-2 disagree (roughly 15–20% of missense variants), discordance usually signals that the variant lies in an intrinsically disordered loop lacking 3D coordinates, occupies a lineage-restricted protein, or sits in a mild-effect gray zone requiring gene-level and clinical evidence (**Table 6-2**).
 
-**Core principle**: SIFT uses evolutionary conservation of amino acids across species. If an amino acid position has remained the same across many species, changing it is probably harmful.
+**Table 6-2. Diagnostic interpretation of concordant and discordant SIFT and PolyPhen-2 predictions.**
 
-**How it works**:
+| SIFT prediction | PolyPhen-2 prediction | Practical diagnostic interpretation |
+|---|---|---|
+| Deleterious (`< 0.05`) | Probably damaging (`> 0.91` HumVar / `> 0.96` HumDiv) | Concordant computational support; check gene constraint, segregation, and ClinVar |
+| Tolerated (`≥ 0.05`) | Benign (`< 0.45`) | Concordant benign computational signal; still check splice impact (not modeled by SIFT/PP2) |
+| Deleterious (`< 0.05`) | Benign (`< 0.45`) | Discordant; inspect homolog depth (SIFT low-confidence warning) and structural burial |
+| Tolerated (`≥ 0.05`) | Probably damaging (`> 0.91`) | Discordant; inspect local 3D active-site clash or paralog homology noise |
 
-1. **Build alignment**: Collect protein sequences from many species (orthologs—the same protein in different species)
+The threshold comparison below illustrates how adjusting SIFT and PolyPhen-2 cutoffs shifts concordance and discordance across simulated variants alongside four verified clinical anchor variants—including a ClinVar Benign false positive in *SCN2A*.
 
-2. **Calculate position-specific profile**: For each amino acid position, count which amino acids appear across species
+<iframe src="../assets/interactive/ch06-sift-polyphen.html" title="Interactive SIFT versus PolyPhen-2 concordance and discordance explorer" loading="lazy" style="display:block;width:100%;height:713px;margin:1.5em 0 1em;border:0">
 
-3. **Score the substitution**: If the variant introduces an amino acid rarely or never seen at that position in other species, it's probably damaging
+![Interactive SIFT versus PolyPhen-2 scatter plot with adjustable HumVar and HumDiv thresholds and four verified clinical anchor variants](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch06-sift-polyphen.png)
 
-**Score interpretation**:
-- **SIFT score**: 0 to 1
-- SIFT < 0.05: Predicted "deleterious" (damaging)
-- SIFT ≥ 0.05: Predicted "tolerated"
+</iframe>
 
-**Example**: Position 456 in protein BRCA1
-- Normally: Glycine (G)
-- Across 100 species: 98 have Glycine, 2 have Alanine
-- Variant changes Glycine → Arginine
-
-SIFT score = 0.01 (very low) → "Deleterious"
-
-Why? Arginine never appears at this position in any species. The substitution is unprecedented in evolution, suggesting it will break function.
-
-**Strengths**:
-- Simple, interpretable
-- Fast computation
-- Works well for evolutionarily conserved proteins
-
-**Limitations**:
-- Requires orthologs (doesn't work for human-specific genes)
-- Doesn't consider protein structure
-- Binary classification can oversimplify
-
-### PolyPhen-2 (Polymorphism Phenotyping v2)
-
-**Core principle**: PolyPhen-2 integrates multiple features—conservation, structural information, and physicochemical properties—using a machine learning model to predict variant impact.
-
-**How it works**:
-
-1. **Conservation analysis**: Like SIFT, checks if substitution is seen in other species
-
-2. **Structural analysis**: Maps variant to 3D protein structure (if available) and checks:
-   - Is it in an active site or binding pocket?
-   - Does the substitution change the local structure?
-   - Does it affect protein stability?
-
-3. **Physicochemical properties**: Considers:
-   - Size of amino acids (small vs. large)
-   - Charge (positive, negative, neutral)
-   - Hydrophobicity (water-loving vs. water-fearing)
-
-4. **Machine learning prediction**: Combines all features using a naïve Bayes classifier trained on known disease-causing and neutral variants
-
-**Score interpretation**:
-- **PolyPhen-2 score**: 0 to 1
-- Score > 0.85: "Probably damaging"
-- Score 0.45-0.85: "Possibly damaging"
-- Score < 0.45: "Benign"
-
-**Example**: The same BRCA1 variant (Glycine → Arginine at position 456)
-
-PolyPhen-2 score = 1.0 ("Probably damaging")
-
-Why?
-- Glycine is highly conserved (conservation signal)
-- Position 456 is in a DNA-binding domain (structural context)
-- Glycine is tiny and flexible; Arginine is large and charged (physicochemical mismatch)
-
-**Strengths**:
-- Integrates multiple information sources
-- Considers 3D structure when available
-- Generally more accurate than SIFT alone
-- Provides confidence levels (probably vs. possibly damaging)
-
-**Limitations**:
-- More complex (harder to interpret why it made a prediction)
-- Requires protein structure (doesn't work well for disordered regions)
-- Still imperfect—many false positives and false negatives
-
-### Combining SIFT and PolyPhen-2
-
-In practice, researchers often use both tools and look for agreement:
-
-| SIFT | PolyPhen-2 | Interpretation |
-|------|-----------|----------------|
-| Deleterious | Probably damaging | High confidence: likely disruptive |
-| Tolerated | Benign | High confidence: likely neutral |
-| Deleterious | Benign | **Conflicting**: Needs further investigation |
-| Tolerated | Probably damaging | **Conflicting**: Needs further investigation |
-
-When tools disagree, it's often because:
-- SIFT relies more on conservation; PolyPhen-2 considers structure
-- The variant might be in a disordered region (no structure)
-- The variant might be human-specific (no orthologs for SIFT)
-
-Conflicting predictions don't mean the tools are broken—they mean the variant is in a gray zone where evolutionary and structural evidence don't align neatly.
-
-### Real Example: Interpreting a Patient Variant
-
-Let's walk through a real diagnostic scenario:
-
-**Patient**: 8-year-old with developmental delays and heart defects
-
-**Variant found**: *TBX5* gene, c.734G>A, p.Gly245Glu
-- Changes amino acid at position 245 from Glycine (G) to Glutamate (E)
-
-**Conservation scores**:
-- PhyloP: 7.1 (very highly conserved)
-- GERP++: 5.9 (strong conservation)
-
-**Protein prediction**:
-- SIFT: 0.00 (deleterious)
-- PolyPhen-2: 0.99 (probably damaging)
-
-**Interpretation**:
-1. Position is highly conserved at DNA level (PhyloP, GERP)
-2. Amino acid change is predicted damaging by both protein-level tools
-3. Gene *TBX5* is associated with Holt-Oram syndrome (heart and limb defects)
-4. Patient's phenotype matches the gene's known function
-
-**Conclusion**: This variant is very likely the cause of the patient's condition. It should be classified as "likely pathogenic" and reported to the clinician.
-
-This is exactly the type of prioritization that makes clinical genomics possible—conservation-based tools help us go from thousands of candidates to a small number of high-confidence answers.
+Switching between HumVar (`0.909`), HumDiv (`0.957`), and Possibly Damaging (`0.447`) cutoffs shows how *BRCA1* `p.Cys64Tyr`, *TBX5* `p.Gly80Arg`, and *KCNQ2* `p.Arg213Gln` stay tightly anchored in the concordant-damaging corner while ClinVar Benign *SCN2A* `p.Ile1014Phe` (`SIFT = 0.00`, `PolyPhen-2 = 0.750`) flips between discordant and false-positive regimes.
 
 ---
 
-## 6.4 The Variant Prioritization Pipeline
+## Clinical Variant Filtration Pipeline
 
-Now let's put everything together: how do conservation-based tools fit into a real diagnostic workflow?
+In clinical genetics laboratories, conservation and protein-level predictors operate inside a staged variant-filtration pipeline that compresses 4.5 to 5.0 million WGS calls (or 20,000–30,000 exonic calls in WES) down to one to three reportable diagnostic candidates (**Table 6-3**). Quality control first removes low-depth, strand-biased, and poorly mapped artifacts, leaving ~3.5–4.5 million high-confidence WGS calls. Population allele-frequency filtering against gnomAD v4.1 (807,162 individuals) next eliminates variants too common to cause the patient's rare Mendelian condition (typically `MAF > 1%` for general screening, tightened to `< 0.01%` or absent for severe dominant early-onset disorders), reducing genome-wide calls to roughly 50,000 rare variants or ~500–1,000 rare exonic variants. Functional region annotation restricts focus to protein-coding exons, canonical and cryptic splice regions, and strongly conserved or tissue-active regulatory elements (`~5,000` WGS candidates), after which nucleotide conservation (`phyloP100way > 2`, `GERP++ > 4`) and missense scoring (`SIFT`, `PolyPhen-2`, or calibrated ensemble predictors covered in Chapter 7) reduce coding lists to roughly 100–500 prioritized variants. Gene-phenotype matching against OMIM, ClinVar, and GenCC narrows candidates to roughly 10–50 genes compatible with the patient's clinical features. Family inheritance filtering in parent-child trios—isolating *de novo* alleles when both parents are unaffected, or biallelic homozygous and compound-heterozygous pairs for recessive pedigrees—typically leaves 5 to 15 candidates for literature, database, and ACMG/AMP curation, yielding 1 to 3 final diagnostic candidates (**Table 6-3**). Across large clinical exome cohorts, this pipeline achieves a molecular diagnostic yield of approximately 25–50% depending on phenotype category. The remaining half or more of cases go unsolved during standard WES review because the causal variant sits in unsequenced deep-intronic or distal regulatory DNA, consists of a structural variant or tandem repeat expansion missed by short-read exomes, affects a disease gene not yet characterized in clinical databases, or reflects complex polygenic or non-genetic etiology.
 
-### The Challenge Restated
+**Table 6-3. Staged clinical variant-filtration pipeline across WGS and WES.**
 
-Starting point: **Whole-genome or whole-exome sequencing** from a patient with an undiagnosed condition
-
-Raw data: **4-5 million variants** per genome
-
-Goal: Identify the 1-5 variants causing the patient's disorder
-
-Problem: Can't test all variants experimentally
-
-Solution: **Multi-step filtering pipeline** using conservation and other criteria
-
-### Step-by-Step Pipeline
-
-Here's a typical variant prioritization workflow used in clinical genetics labs:
-
-#### Step 1: Quality Filtering
-**Remove low-quality variants**
-- Filter out sequencing errors
-- Keep only high-confidence variant calls
-- Result: ~4 million → ~3.5 million variants
-
-#### Step 2: Frequency Filtering  
-**Remove common variants**
-- Common variants (MAF > 1% in population databases) are unlikely to cause rare disorders
-- Check frequency in gnomAD, 1000 Genomes, etc.
-- Result: ~3.5 million → ~50,000 rare variants
-
-#### Step 3: Functional Region Filtering
-**Focus on potentially functional variants**
-- Exonic variants (change protein sequence)
-- Splice site variants (affect RNA splicing)
-- Conserved regulatory regions (PhastCons > 0.8)
-- Result: ~50,000 → ~5,000 candidates
-
-#### Step 4: Conservation Filtering
-**Apply conservation scores**
-- Keep variants with PhyloP > 2 OR GERP > 4
-- For missense: Keep SIFT < 0.05 OR PolyPhen-2 > 0.45
-- Result: ~5,000 → ~500 candidates
-
-#### Step 5: Gene-Phenotype Matching
-**Prioritize genes relevant to patient's phenotype**
-- Compare patient's symptoms to known gene-disease associations
-- Use databases like OMIM, ClinVar, GenCC
-- Result: ~500 → ~20-50 high-priority candidates
-
-#### Step 6: Inheritance Pattern Matching
-**Consider family structure**
-- If patient has unaffected parents: Look for de novo variants
-- If patient has affected siblings: Look for recessive variants
-- Result: ~20-50 → ~5-15 top candidates
-
-#### Step 7: Literature and Database Review
-**Check each candidate**
-- Has this specific variant been reported before?
-- Are similar variants reported in ClinVar?
-- Do case reports describe similar phenotypes?
-- Result: ~5-15 → 1-3 diagnostic candidates
-
-### Real Numbers from Clinical Labs
-
-Studies of diagnostic yield in clinical exome sequencing show:
-
-**Starting variants**: 20,000-30,000 (in exonic regions)  
-**After frequency filtering**: 500-1,000  
-**After conservation filtering**: 100-200  
-**After phenotype matching**: 10-30  
-**After manual review**: 2-5 reported to clinician  
-
-**Diagnostic rate**: ~25-50% of cases receive a molecular diagnosis
-
-This means even with perfect filtering, about half of patients don't get answers—either because:
-1. The causal variant is in a region we don't sequence (deep intronic, regulatory)
-2. The disorder is caused by something other than SNVs (e.g., structural variants, repeat expansions)
-3. The causal variant is in a gene we don't yet know causes human disorders
-4. The disorder isn't primarily genetic
+| Pipeline stage | Filtering criteria | Typical WGS volume | Typical WES volume |
+|---|---|---|---|
+| Technical quality control | Read depth, genotype quality, allele balance, mappability | ~4.5–5.0M → ~3.5–4.5M | ~25,000 → ~22,000 |
+| Population allele frequency | gnomAD v4.1 MAF `< 0.1%` (or stricter for dominant disease) | ~3.5–4.5M → ~50,000 | ~22,000 → ~500–1,000 |
+| Functional region annotation | Coding exons, splice regions, conserved cCREs | ~50,000 → ~5,000 | ~500–1,000 → ~300–600 |
+| Conservation and missense scoring | phyloP, GERP++, SIFT, PolyPhen-2, regional constraint | ~5,000 → ~500 | ~300–600 → ~100–200 |
+| Phenotype and trio inheritance | OMIM/GenCC fit; *de novo* or biallelic segregation | ~500 → ~5–15 | ~100–200 → ~5–15 |
+| Clinical ACMG/AMP curation | ClinVar, functional studies, gene validity | ~5–15 → 1–3 | ~5–15 → 1–3 |
 
 ---
 
-## 6.5 Limitations and Caveats
+## Failure Modes of Conservation and Recent Evolutionary Advances
 
-Conservation-based tools are effective, but they're not perfect. It's important to understand when they work well and when they fail.
+### Regimes of Accuracy and Biological Failure Modes
 
-### When Conservation Works Well
+Evolutionary conservation works most accurately in ancient, essential housekeeping and developmental pathways—histones, ribosomal subunits, DNA repair enzymes, ion channels, and Hox transcription factors—where purifying selection has operated continuously across hundreds of millions of years. Four recurring biological regimes nevertheless break the assumption that low cross-species conservation implies neutrality or that high conservation guarantees pathogenicity. First, rapidly evolving genes experience diversifying or sexual selection by design. Major histocompatibility complex (MHC) receptors, immunoglobulins, reproductive surface proteins, and the meiotic recombination regulator *PRDM9* accumulate high interspecies divergence precisely because rapid sequence turnover is central to their function, causing conservation scores to systematically underestimate deleterious variants such as infertility-causing *PRDM9* alleles. Second, human-specific and primate-specific genes—exemplified by *ARHGAP11B*, a human-specific gene driving neocortical progenitor expansion that is absent even from chimpanzees—lack deep vertebrate orthologs, leaving SIFT and vertebrate phyloP blind. Third, regulatory elements turn over far faster than coding exons, and recent positive selection can create strongly functional alleles at poorly conserved positions; the regulatory variant in the *LCT* enhancer conferring adult lactase persistence arose ~10,000 years ago under strong selection in dairying populations despite low vertebrate conservation. Fourth, compensatory co-evolution couples pairs of positions—as in base-paired transfer RNA (tRNA) stems or contacting protein residues—where a substitution destructive on one background is rescued by a paired mutation in another lineage, violating the site-independence assumption of phyloP and SIFT. Even inside well-studied coding genes, single-site tools exhibit ~20–40% false-positive rates and ~10–20% false-negative rates under hard binary cutoffs, motivating both calibrated probabilistic evidence scoring (Chapter 7) and direct clinical integration.
 
-**Highly conserved proteins across all life**
-- Example: Histones, ribosomal proteins, core metabolic enzymes
-- These proteins haven't changed much in a billion years
-- Conservation signals are strong and reliable
+### Mammalian, Primate, and Phylogeny-Aware Language Model Advances
 
-**Coding variants in well-studied genes**
-- Example: *BRCA1*, *CFTR*, *TP53*
-- Lots of orthologs available for alignment
-- Crystal structures available for PolyPhen-2
-- Extensive validation data
+Comparative genomics between 2023 and 2026 directly targeted those classical blind spots by shifting from shallow vertebrate panels to dense clade-specific genomic comparisons and self-supervised evolutionary models (**Figure 6-1a**). Across 241 placental mammals in Zoonomia, 47.5% of ENCODE cCREs fall under broad mammalian conservation (Group 1), 11.7% are actively evolving (Group 2), and 10.2% are primate-specific (Group 3, roughly 90% derived from transposable elements near olfactory, immune, and KRAB zinc-finger genes; Andrews et al. 2023). The 2.02 million mammalian-constrained transcription factor binding sites occupy just 0.8% of the genome yet account for an 18.2-fold enrichment in heritability across 69 human complex traits (Andrews et al. 2023). Adding 239 primate genomes to build a 441-mammal MSA uncovered 33,368 primate ultraconserved elements and 93 likely causal regulatory variants constrained exclusively along the primate branch (Kuderna et al. 2023). At the coding level, sequencing 809 individuals across 233 primate species cataloged 4.3 million common primate missense variants ([Gao et al. 2023, Science](https://doi.org/10.1126/science.abn8197)). Roughly 99% of human-overlapping common primate variants are benign in ClinVar, compared with 87% in non-primate mammals and 71% in chicken. That label-free benign signal trained the 3D convolutional predictor PrimateAI-3D while identifying 39 genes—including *CFTR* and *GJB2*—whose constraint relaxed in humans relative to other primates (Gao et al. 2023). Finally, phylogeny-aware DNA language models such as GPN-MSA (trained across 100 vertebrate MSAs; [Benegas et al. 2025, Nature Biotechnology](https://doi.org/10.1038/s41587-024-02511-w)) and GPN-Star (incorporating vertebrate, mammalian, and primate whole-genome MSAs alongside species trees; [Ye et al. 2026, Nature](https://doi.org/10.1038/s41586-026-11005-5)) learn epistatic and multi-nucleotide constraints directly from multispecies data, superseding single-site phyloP and GERP++ across coding and non-coding benchmarks and bridging directly to the genomic language models of Part 4.
 
-**Ancient, essential functions**
-- DNA repair, transcription, translation
-- Developmental pathways (Hox genes, Notch signaling)
-- Selection has been acting for hundreds of millions of years
+![Multi-timescale evolutionary constraint cladogram and cross-species conservation versus human constraint regimes](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch06_fig01_constraint_timescales.png)
 
-### When Conservation Fails or Misleads
-
-#### 1. Rapidly Evolving Genes
-
-Some genes evolve quickly by necessity:
-
-**Immune system genes**: MHC genes, immunoglobulins, T-cell receptors
-- These NEED to vary to recognize diverse pathogens
-- High variation doesn't mean lack of function—it IS the function
-- Conservation scores will misleadingly suggest these are non-functional
-
-**Reproductive genes**: Sperm surface proteins, egg coat proteins
-- Evolve rapidly due to sexual selection and species barriers
-- Variants that look "damaging" by conservation might be normal population variation
-
-**Example**: *PRDM9* (recombination hotspot determination)
-- Evolves extremely fast
-- Low conservation scores
-- But variants in *PRDM9* can cause infertility
-- Conservation-based tools underestimate importance
-
-#### 2. Human-Specific or Primate-Specific Genes
-
-**Young genes**: Genes that arose recently in evolution have few or no orthologs in distant species
-
-**Example**: *ARHGAP11B*
-- Human-specific gene (not even in chimpanzees)
-- Important for human brain development
-- SIFT cannot assess variants (no orthologs to align)
-- Conservation scores are uninformative
-
-#### 3. Regulatory Variants
-
-**Enhancers and promoters**:
-- Often less conserved than coding sequences
-- Can have functional variation even at conserved sites
-- Conservation scores capture only part of the regulatory logic
-
-**Example**: Lactase persistence enhancer
-- The variant that allows adults to digest milk (*LCT* enhancer)
-- Arose ~10,000 years ago in some human populations
-- Under strong positive selection in dairy-farming populations
-- But conservation scores across species show LOW conservation
-- Why? Because it's a recent, population-specific adaptation
-
-#### 4. Compensatory Evolution
-
-Sometimes a variant at one position is tolerated ONLY if there's a specific change at another position.
-
-**Example**: tRNA structure
-- tRNAs have base-pairing stems
-- A mutation disrupting one side of a stem looks damaging
-- But if both sides mutate together (compensatory changes), structure is maintained
-- Single-position conservation scores miss these co-evolutionary patterns
-
-### False Positives and False Negatives
-
-**False positives** (predicted damaging but actually neutral):
-- ~20-40% of variants predicted "damaging" by SIFT/PolyPhen-2 are actually benign when tested experimentally
-- Why? Tools are conservative—they err on the side of caution
-- Clinical labs must validate before reporting
-
-**False negatives** (predicted benign but actually damaging):
-- Rarer (~10-20%) but still happen
-- Often due to variants in poorly conserved genes or regulatory regions
-- Can lead to missed diagnoses
-
-**Practical implication**: Never rely solely on conservation scores. Always integrate with:
-- Clinical phenotype
-- Family history / inheritance pattern
-- Functional studies when possible
-- Literature evidence
+**Figure 6-1. Multi-timescale evolutionary constraint and conservation-versus-constraint disagreement regimes.** (a) Phylogenetic cladogram anchored to divergence depth from deep vertebrate panels (`~430 Ma`, 100-way vertebrates: phyloP/GERP++) through the Zoonomia 241-mammal alignment (`~100 Myr` span) and 233-primate cohorts (`809` individuals: PrimateAI-3D) to contemporary human population cohorts (gnomAD `76k–807k`: LOEUF, `s_het`, Gnocchi). (b) Qualitative 2×2 conceptual quadrant diagram (unnumbered Low-to-High axes) contrasting ancient haploinsufficient genes (*SCN1A*, *SCN2A*, *KCNQ2*, *MECP2*), cross-species-conserved yet heterozygous-tolerant recessive or adult-onset genes (*CFTR*, *BRCA1*), human-specific non-coding constraint (Gnocchi 1-kb windows showing `7.28×` promoter cCRE and `3.24×` GWAS enrichment), and unconstrained loci (*OR4F5*).
 
 ---
 
-## 6.6 Beyond Single-Variant Predictions: Constraint Metrics
+## Population-Based Gene and Genomic Constraint
 
-Conservation scores assess individual positions, but what if we zoom out and ask: **Which genes tolerate variation, and which don't?**
+### From RVIS to gnomAD pLI and LOEUF
 
-This question has led to **gene-level constraint metrics**—scores that summarize how much variation a gene tolerates overall.
+Cross-species conservation averages selection over tens to hundreds of millions of years, whereas large-scale human exome and genome sequencing directly measures purifying selection acting inside contemporary human populations. Early gene-intolerance scoring began with the Residual Variation Intolerance Score (RVIS), computed across 6,503 exomes and 16,956 genes to reveal opposing tolerance profiles between severe developmental-disorder genes and immunological loci ([Petrovski et al. 2013, PLOS Genetics](https://doi.org/10.1371/journal.pgen.1003709)). Scaling to 141,456 individuals in gnomAD v2.1.1 (125,748 exomes and 15,708 genomes; Karczewski et al. 2020) and 807,162 individuals in gnomAD v4.1 (730,947 exomes and 76,215 genomes; [Guez et al. 2026, medRxiv](https://doi.org/10.64898/2026.03.23.26349081)) enabled trinucleotide-context mutation-rate models that compare expected versus observed predicted loss-of-function (pLoF) variants—nonsense, frameshift, and canonical splice-site changes—in every human gene. Two gene-level metrics became clinical staples for measuring **haploinsufficiency**—the genetic mechanism in which loss of one functional gene copy is insufficient for normal physiology and causes dominant disease. The **probability of loss-of-function intolerance (pLI)** classifies genes into tolerant (`pLI < 0.1`) versus severely haploinsufficient (`pLI > 0.9`) regimes based on heterozygous pLoF depletion. Because pLI behaves almost as a binary switch and depends on gene length and sample size, gnomAD introduced **LOEUF (loss-of-function observed/expected upper bound fraction)**: the upper 90% confidence bound on the observed-to-expected pLoF ratio. In gnomAD v2.1.1, `LOEUF < 0.35` defines approximately the first decile (~10%, ~2,000–2,900 genes) of strongest haploinsufficient constraint, while `LOEUF > 1.0` indicates minimal heterozygous depletion. Critically, LOEUF is sensitive to cohort size: at 730,947 exomes in gnomAD v4, mutational saturation (96.3% of methylated CpG synonymous transitions already observed) pushes observed/expected ratios upward, shifting the recommended stringent cutoff toward `LOEUF < 0.6` (**Figure 6-2a**) and motivating refined pLoF filtering via `LOFTEE-2` (0.90 precision) and missense-augmented `LOEUF-MIS` (Guez et al. 2026).
 
-### The Concept of Constraint
+### Interpreting Constraint Across Disease Inheritance Modes
 
-**Constrained genes**: Accumulate very few loss-of-function variants in the population
-- Why? Because such variants reduce fitness (survival or reproduction)
-- Natural selection removes them
-- These genes are under strong selective **constraint**
+A pervasive misconception in clinical genomics is that every famous disease gene must show high pLI and low LOEUF. Live gnomAD data demonstrate the exact opposite: heterozygous pLoF constraint measures reproductive fitness loss in *heterozygotes*, so inheritance mode and age of onset completely reshape a gene's score (**Figure 6-1b**, **Figure 6-2a**, and **Table 6-4**). Early-onset dominant haploinsufficient neurodevelopmental genes experience intense heterozygous purifying selection—for example, *SCN1A* (`v2.1.1 LOEUF = 0.071`, `pLI = 1.00`; `v4 LOEUF = 0.107`, `pLI = 1.00`), *SCN2A* (`v2.1.1 exp 82.7, obs 5, LOEUF = 0.127, pLI = 1.00`; `v4 exp 188.7, obs 20, LOEUF = 0.154, pLI = 1.00`), and *KCNQ2* (`v2.1.1 exp 39.8, obs 2, LOEUF = 0.158, pLI = 1.00`; `v4 exp 84.8, obs 14, LOEUF = 0.258, pLI = 1.00`). X-linked Rett syndrome gene *MECP2* illustrates sample-size and X-chromosome power effects: gnomAD v2.1.1 expects `11.7` pLoF variants and observes `1` (`LOEUF = 0.407`, `pLI = 0.894`), rising in gnomAD v4 to `22.2` expected versus `2` observed (`LOEUF = 0.284`, `pLI = 1.00`). By contrast, *CFTR*—the causal gene for autosomal recessive cystic fibrosis—displays zero heterozygous pLoF constraint (`v2.1.1 exp 77.1, obs 84, LOEUF = 1.307, pLI ≈ 0.00`; `v4 exp 171.6, obs 181, LOEUF = 1.193, pLI ≈ 0.00`) because single-copy carriers are healthy and reproduce normally. Similarly, *BRCA1*—a flagship hereditary breast and ovarian cancer suppressor—shows weak heterozygous constraint (`v2.1.1 exp 75.2, obs 55, LOEUF = 0.915, pLI ≈ 0.00`; `v4 exp 173.7, obs 140, LOEUF = 0.928, pLI ≈ 0.00`) because hereditary cancer onset typically occurs in mid-to-late adulthood after peak reproductive years, blunting natural selection. Late-onset modifier *APOE* (`v2.1.1 LOEUF = 1.034, pLI = 0.002`; `v4 LOEUF = 1.295, pLI = 0.001`) and benign-tolerant genes such as *ABCA8* (`v2.1.1 exp 81.3, obs 80, LOEUF = 1.19`) likewise sit above `1.0`. Tiny genes such as *OR4F5* (`v2.1.1 exp 2.3, obs 2, LOEUF = 1.84, pLI = 0.030`; `v4 exp 5.8, obs 1, LOEUF = 0.820`) suffer wide statistical intervals because expected counts are too small for stable estimation (**Table 6-4**).
 
-**Unconstrained genes**: Accumulate loss-of-function variants freely
-- Why? Because losing one copy (or even both) doesn't harm fitness much
-- These genes are NOT under strong selective constraint
+**Table 6-4. Gene-level loss-of-function constraint across nine reference genes in gnomAD v2.1.1 and v4.**
 
-The key point: **Genes under strong constraint are more likely to cause disorders when mutated**.
+| Gene | Clinical phenotype and mode | gnomAD v2.1.1 (exp / obs pLoF; LOEUF; pLI) | gnomAD v4 (exp / obs pLoF; LOEUF; pLI) | Selection interpretation |
+|---|---|---|---|---|
+| *SCN1A* | Dravet / GEFS+ epilepsy (AD, early onset) | LOEUF `0.071`; pLI `1.00` | LOEUF `0.107`; pLI `1.00` | Extreme heterozygous haploinsufficiency constraint |
+| *SCN2A* | Epileptic encephalopathy / ASD (AD) | `82.7 / 5`; LOEUF `0.127`; pLI `1.00` | `188.7 / 20`; LOEUF `0.154`; pLI `1.00` | Strong heterozygous constraint |
+| *KCNQ2* | Neonatal epileptic encephalopathy (AD) | `39.8 / 2`; LOEUF `0.158`; pLI `1.00` | `84.8 / 14`; LOEUF `0.258`; pLI `1.00` | Strong heterozygous constraint |
+| *MECP2* | Rett syndrome (X-linked dominant) | `11.7 / 1`; LOEUF `0.407`; pLI `0.894` | `22.2 / 2`; LOEUF `0.284`; pLI `1.00` | High constraint; v2→v4 shows X-linked power gain |
+| *BRCA1* | Hereditary breast/ovarian cancer (AD, adult onset) | `75.2 / 55`; LOEUF `0.915`; pLI `0.00` | `173.7 / 140`; LOEUF `0.928`; pLI `0.00` | Weak het selection due to post-reproductive cancer onset |
+| *APOE* | Late-onset Alzheimer risk modifier | `11.5 / 6`; LOEUF `1.034`; pLI `0.002` | `13.1 / 10`; LOEUF `1.295`; pLI `0.001` | Unconstrained late-onset modifier |
+| *ABCA8* | No severe Mendelian haploinsufficiency | `81.3 / 80`; LOEUF `1.19`; pLI `0.00` | Unconstrained | Long gene tolerant to heterozygous LoF |
+| *CFTR* | Cystic fibrosis (autosomal recessive) | `77.1 / 84`; LOEUF `1.307`; pLI `0.00` | `171.6 / 181`; LOEUF `1.193`; pLI `0.00` | Unconstrained because heterozygous carriers are healthy |
+| *OR4F5* | Olfactory receptor (short gene) | `2.3 / 2`; LOEUF `1.84`; pLI `0.030` | `5.8 / 1`; LOEUF `0.820`; pLI `0.719` | Very low expected count yields noisy LOEUF/pLI |
 
-### pLI (Probability of Loss-of-Function Intolerance)
+<iframe src="../assets/animations/lof-constraint.html" title="How missing loss-of-function variants reveal a constrained gene" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
 
-**Developed by**: Exome Aggregation Consortium (ExAC) → Genome Aggregation Database (gnomAD)
+![How missing loss-of-function variants reveal a constrained gene](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/lof-constraint.png)
 
-**What it measures**: The probability that a gene is intolerant to loss-of-function (LoF) variants
+</iframe>
 
-**How it works**:
-1. Count expected number of LoF variants in a gene (based on gene size and mutation rate)
-2. Count observed number of LoF variants in the population (from gnomAD: 125,000+ exomes)
-3. Compare expected vs. observed
+**Animation: Expected versus observed pLoF variants drawn to coding-length scale using exact gnomAD v2.1.1 counts.** *SCN2A* (82.7 expected, 5 observed, LOEUF `0.127`) and *ABCA8* (81.3 expected, 80 observed, LOEUF `1.19`) have almost identical expected counts yet opposite constraint signatures, whereas short *INS* (4.0 expected, 1 observed, 90% CI `0.088–1.172`) illustrates why small genes carry wide LOEUF confidence intervals.
 
-**If observed << expected**: Gene is intolerant → High constraint → pLI close to 1  
-**If observed ≈ expected**: Gene is tolerant → Low constraint → pLI close to 0
+### Short-Gene Bias, Regional Missense Constraint, and Non-Coding Constraint
 
-**Interpretation**:
-- pLI > 0.9: Gene is highly intolerant to LoF (haploinsufficient)
-- pLI < 0.1: Gene is tolerant to LoF
+Three newer human-constraint methods overcome key limitations of whole-gene LOEUF (**Figure 6-2b**). First, because roughly 25% of human genes are too short to accumulate high expected pLoF counts (like *INS* in the animation above), LOEUF cannot reliably separate constrained from neutral short genes. **GeneBayes** addresses this short-gene power gap by fitting an empirical Bayes model of heterozygous selection coefficients (`s_het`) across 19,071 genes using individual pLoF allele frequencies alongside gene-level expression and functional features ([Zeng et al. 2024, Nature Genetics](https://doi.org/10.1038/s41588-024-01820-9)). GeneBayes achieves higher accuracy on short genes (`ρ = 0.71`, approaching `0.94` for long genes) and detects 16 of 18 short ribosomal Diamond-Blackfan anemia genes compared with only 6 of 18 recovered by `LOEUF < 0.35` (Zeng et al. 2024; **Figure 6-2b**). Second, many proteins combine dispensable linkers with strictly intolerant catalytic or pore domains, so whole-gene missense constraint averages away localized hotspots. **Regional missense constraint (MCR)** partitions transcripts into sub-genic coding intervals: across 17,841 transcripts in gnomAD v4, 36% (6,361 transcripts) exhibit two or more distinct missense constraint regions (median length 339 bp), with `OE ≤ 0.36` reaching ACMG Moderate pathogenic evidence ([Samocha et al. 2017, bioRxiv](https://doi.org/10.1101/148353); [Wang, Chao et al. 2024, bioRxiv](https://doi.org/10.1101/2024.04.11.588920)). Combining regional missense depletion with deleteriousness scores (`MPC`) even catches pathogenic variants inside intrinsically disordered domains—such as the *TARDBP* C-terminus—where 3D-structure-dependent AlphaMissense misses 16 of 23 known pathogenic alleles (Wang, Chao et al. 2024). Third, whole-genome sequencing of 76,156 individuals in gnomAD v3.1.2 (390.4 million SNVs) enabled **Gnocchi**, a 1 kb whole-genome human mutational constraint map extending population constraint outside exons ([Chen et al. 2024, Nature](https://doi.org/10.1038/s41586-023-06045-0)). Constrained non-coding Gnocchi windows show 7.28-fold enrichment for promoter cCREs and 3.24-fold enrichment for fine-mapped GWAS causal variants, outperforming cross-species phyloP, phastCons, and GERP++ for non-coding human variant prioritization (Chen et al. 2024; **Figure 6-1b**).
 
-**Example**:
-- *MECP2* (Rett syndrome gene): pLI = 1.0
-  - Expected LoF variants: 15
-  - Observed LoF variants: 0
-  - Interpretation: Every LoF variant is being removed by selection → gene is essential
+![Paired gnomAD v2.1.1 versus v4 LOEUF across nine genes and short-gene power recovery by GeneBayes](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch06_fig02_gnomad_loeuf_shet.png)
 
-- *OR4F5* (olfactory receptor): pLI = 0.0
-  - Expected LoF variants: 2
-  - Observed LoF variants: 12
-  - Interpretation: LoF variants are tolerated → gene is not essential
-
-**Clinical application**: If a patient has a de novo LoF variant in a gene with pLI = 1.0, that variant deserves high priority. But pLI alone does not establish causality; interpretation still requires phenotype match, gene-disease validity, inheritance pattern, population frequency, and other ACMG-style evidence.
-
-### LOEUF (Loss-of-Function Observed/Expected Upper Bound Fraction)
-
-**What it measures**: Similar to pLI but provides a continuous score rather than a probability
-
-**How it works**:
-- Calculates ratio: observed LoF / expected LoF
-- Adds confidence intervals to account for statistical uncertainty
-- LOEUF = upper bound of the confidence interval
-
-**Interpretation**:
-- LOEUF < 0.35: Strong constraint (top ~20% most constrained genes)
-- LOEUF > 1.0: Little to no constraint
-
-**Advantage over pLI**: LOEUF provides a continuous spectrum and is more robust for genes with small numbers of variants
-
-**Example**:
-- *BRCA1*: LOEUF = 0.11 (very constrained)
-- *CFTR*: LOEUF = 0.14 (very constrained)
-- *APOE*: LOEUF = 0.88 (less constrained—some LoF is tolerated)
+**Figure 6-2. Quantitative gene-level LoF constraint across gnomAD releases and short-gene power recovery.** (a) Paired comparison of exact gnomAD v2.1.1 (filled navy circles) versus v4 (open diamonds) LOEUF values across all nine reference genes in Table 6-4 (*ABCA8* reported in v2.1.1 only), illustrating the decile threshold shift from `0.35` (v2.1.1) to `0.60` (v4). (b) Left: exact Poisson two-sided 90% CI upper bound (95th percentile, `qgamma(0.95, obs + 1)/exp`) showing why short genes with few expected LoF sites cannot clear `LOEUF < 0.35` even with zero observed LoF variants (`exp = 2, obs = 0` gives upper bound `1.50`). Right: Diamond-Blackfan anemia ribosomal-gene detection improves from `6/18` under `LOEUF < 0.35` to `16/18` using empirical-Bayes GeneBayes `s_het`.
 
 ---
 
-## 6.7 Putting It All Together: A Real Diagnostic Case
+## Clinical Diagnostic Case Study
 
-Let's walk through a complete example to see how conservation-based tools work in practice.
+Applying multi-scale conservation and population constraint to a trio diagnostic case illustrates both their filtering power and their limitations (**Table 6-5**). Consider a 3-year-old girl referred to Dr. Sarah An with severe global developmental delay, infantile-onset seizures beginning at 6 months, microcephaly, and reduced cerebral white matter on MRI, born to unaffected parents with no family history of epilepsy. Trio whole-exome sequencing calls 22,458 exonic variants; restricting to gnomAD v4 allele frequency `< 0.1%` leaves 1,247 rare variants, and family segregation filtering leaves 23 rare *de novo* or biallelic candidates across 16 genes, including three prioritized missense variants verified against Ensembl GRCh38, UCSC `phyloP100way`, ClinVar, and gnomAD v4. Candidate 1 is a *de novo* missense variant in *KCNQ2* (`ENST00000359125.7:c.638G>A`, `p.Arg213Gln`, GRCh38 `chr20:63,444,711 C>T`), altering a voltage-sensor S4 transmembrane arginine (residues 197–215) in a neuronal potassium channel. It is absent from gnomAD v4 (`0 / 1,442,488` exome alleles), strongly conserved (`phyloP100way = 7.72`, `phastCons100way = 1.00`), unanimously predicted damaging (`SIFT = 0.00`, `PolyPhen-2 = 0.993`, `CADD = 32.0`, `REVEL = 0.901`), sits inside a strongly constrained gene (`pLI = 1.00`, `LOEUF = 0.158` in v2.1.1 / `0.258` in v4), matches *KCNQ2*-related epileptic encephalopathy clinically, and is classified Pathogenic/Likely pathogenic in ClinVar. Candidate 2 is an ultra-rare missense variant in the giant muscle structural gene *TTN* (`ENST00000589042.5:c.60850A>G`, `p.Thr20284Ala`, GRCh38 `chr2:178,590,875 T>C`; gnomAD v4 `AF = 8.2 × 10⁻⁶`), which shows weak conservation (`phyloP100way = 1.74`), benign protein scoring (`PolyPhen-2 = 0.00`, `REVEL = 0.165`), no phenotypic match to infantile epileptic encephalopathy, and a Benign ClinVar classification—allowing immediate deprioritization. Candidate 3 is an ultra-rare missense variant in the neuronal sodium channel *SCN2A* (`ENST00000375437.7:c.3040A>T`, `p.Ile1014Phe`, GRCh38 `chr2:165,354,312 A>T`), absent from gnomAD v4, located in a strongly constrained epilepsy gene (`pLI = 1.00`, `LOEUF = 0.127` in v2.1.1 / `0.154` in v4), and flagged as conserved and damaging by single-tool predictors (`phyloP100way = 3.70`, `SIFT = 0.00`, `PolyPhen-2 = 0.75`, `CADD = 23.6`), yet independently established as Benign in ClinVar (with borderline `REVEL = 0.494`). Resolving *KCNQ2* `p.Arg213Gln` as the molecular diagnosis while recognizing *SCN2A* `p.Ile1014Phe` as an *in silico* false positive shows why conservation and constraint narrow the search space dramatically yet never replace database, segregation, and functional verification (**Table 6-5**).
 
-### Patient Presentation
+**Table 6-5. Trio clinical diagnostic case study comparing three prioritized missense candidates.**
 
-**Patient**: 3-year-old girl  
-**Symptoms**:
-- Global developmental delay (can't walk or speak)
-- Seizures starting at 6 months
-- Microcephaly (small head)
-- Brain MRI shows reduced white matter
+| Candidate variant (GRCh38) | Gene function and gnomAD constraint | Conservation & protein scores | gnomAD v4 & ClinVar status | Diagnostic disposition |
+|---|---|---|---|---|
+| *KCNQ2* `c.638G>A` (`p.Arg213Gln`), `chr20:63,444,711 C>T` | Neuronal K⁺ channel S4 voltage sensor; pLI `1.00`, LOEUF `0.158` (v2) / `0.258` (v4) | `phyloP100way = 7.72`, `SIFT = 0.00`, `PP2 = 0.993`, `CADD = 32.0`, `REVEL = 0.901` | Absent (`0/1.44M`); ClinVar Pathogenic/Likely pathogenic | Confirmed molecular diagnosis |
+| *TTN* `c.60850A>G` (`p.Thr20284Ala`), `chr2:178,590,875 T>C` | Giant sarcomeric muscle protein; non-matching phenotype | `phyloP100way = 1.74`, `PP2 = 0.00`, `REVEL = 0.165` | `12/1.46M` (`AF = 8.2×10⁻⁶`); ClinVar Benign | Low priority; ruled out |
+| *SCN2A* `c.3040A>T` (`p.Ile1014Phe`), `chr2:165,354,312 A>T` | Neuronal Na⁺ channel; pLI `1.00`, LOEUF `0.127` (v2) / `0.154` (v4) | `phyloP100way = 3.70`, `SIFT = 0.00`, `PP2 = 0.75`, `CADD = 23.6`, `REVEL = 0.494` | Absent in v4; ClinVar Benign | False-positive conservation call; ruled out |
 
-**Family history**: Parents unaffected, no family history of neurological disorders
-
-**Initial diagnosis**: Unknown
-
-### Sequencing and Initial Filtering
-
-**Test ordered**: Trio exome sequencing (patient + both parents)
-
-**Initial variants called**: 22,458 exonic variants
-
-**Step 1 - Frequency filtering** (MAF < 0.1%): Remaining: 1,247 rare variants
-
-**Step 2 - Inheritance filtering** (de novo or recessive):
-- De novo variants: 3 variants
-- Homozygous variants: 12 variants
-- Compound heterozygous: 4 gene pairs
-- **Total candidates: 23 variants across 16 genes**
-
-### Applying Conservation-Based Tools
-
-#### Candidate 1: *KCNQ2* c.638G>A (p.Arg213Gln)
-
-**Type**: Missense, de novo
-
-**Conservation**:
-- PhyloP: 6.8 (very high)
-- GERP++: 5.9 (high)
-
-**Protein predictions**:
-- SIFT: 0.001 (deleterious)
-- PolyPhen-2: 0.98 (probably damaging)
-
-**Gene constraint**:
-- pLI: 1.0 (completely intolerant to LoF)
-- LOEUF: 0.08 (top 5% most constrained)
-
-**Gene function**: Potassium channel, critical for neuronal excitability
-
-**Known gene-disease association**: *KCNQ2* mutations cause epileptic encephalopathy (matches patient phenotype!)
-
-**ClinVar**: Similar variants reported as "pathogenic"
-
-**Assessment**: **STRONG CANDIDATE** - This looks like the causative variant
-
-#### Candidate 2: *TTN* c.53479G>T (p.Val17827Phe)
-
-**Type**: Missense, de novo
-
-**Conservation**:
-- PhyloP: 1.2 (moderate)
-- GERP++: 2.1 (weak)
-
-**Protein predictions**:
-- SIFT: 0.12 (tolerated)
-- PolyPhen-2: 0.35 (benign)
-
-**Gene function**: Giant muscle protein
-
-**Assessment**: **LOW PRIORITY** - Likely benign variant
-
-#### Candidate 3: *SCN2A* c.2447A>G (p.Glu816Gly)
-
-**Type**: Missense, de novo
-
-**Conservation**:
-- PhyloP: 5.2 (high)
-- GERP++: 5.1 (high)
-
-**Protein predictions**:
-- SIFT: 0.02 (deleterious)
-- PolyPhen-2: 0.89 (probably damaging)
-
-**Gene function**: Sodium channel, critical for action potential generation
-
-**Known gene-disease association**: *SCN2A* mutations cause epilepsy and developmental delay (excellent match!)
-
-**Assessment**: **STRONG CANDIDATE** - Also looks causative
-
-### Resolution
-
-Two strong candidates: *KCNQ2* and *SCN2A*. Both fit the phenotype. Both have high conservation. Both are predicted damaging.
-
-**Next steps**:
-
-1. **Functional studies**: Test both variants in cell culture
-   - *KCNQ2* variant: Patch-clamp shows loss of channel function → **Confirmed pathogenic**
-   - *SCN2A* variant: Patch-clamp shows normal function → **Likely benign** (surprising!)
-
-**Final Diagnosis**: *KCNQ2*-related epileptic encephalopathy
-
-**Lessons from This Case**:
-1. Conservation helped narrow candidates: From 22,000 variants to 2 strong candidates
-2. Conservation isn't perfect: *SCN2A* variant looked damaging by all predictions but turned out to be neutral
-3. Phenotype matching is essential
-4. Functional validation matters when possible
-5. Clinical context wins: the combination provides confident diagnostic conclusions
-
----
-
-## Summary
-
-### Main Points
-
-**The value of evolutionary information:**
-- Evolution has tested billions of mutations over millions of years—we can use this information without doing experiments ourselves
-- High conservation = functional importance; positions that stay unchanged across species are probably doing something critical
-- Conservation works at multiple levels: nucleotides (PhyloP, GERP), amino acids (SIFT, PolyPhen-2), and genes (pLI, LOEUF)
-
-**DNA-level conservation scores:**
-- PhyloP measures single-nucleotide conservation; positive scores indicate slower evolution than expected (conserved positions)
-- GERP++ counts "rejected substitutions"—how many mutations natural selection has removed at each position
-- PhastCons identifies conserved elements (stretches of consecutive conserved positions), useful for finding regulatory regions
-- Typical thresholds: PhyloP > 2, GERP > 4, PhastCons > 0.8 for strong conservation
-
-**Protein-level predictions:**
-- SIFT asks "Is this substitution seen in other species?" If no → probably damaging (score < 0.05 = deleterious)
-- PolyPhen-2 integrates conservation + structure + physicochemical properties (score > 0.85 = probably damaging)
-- Tools can disagree (~20% of variants); use both scores plus clinical judgment
-
-**Gene-level constraint:**
-- pLI (probability of loss-of-function intolerance): pLI > 0.9 means gene is haploinsufficient
-- LOEUF (loss-of-function observed/expected upper bound): LOEUF < 0.35 indicates strong constraint
-- Genes under strong constraint are more likely to cause disorders when mutated
-
-**Limitations to remember:**
-- Conservation-based tools have ~20-30% false positive rate
-- Tools fail for: rapidly evolving genes (immune, reproductive), human-specific genes, recent adaptations
-- Always integrate with: population frequency, clinical phenotype, family history, functional studies
-
----
-
-<details>
-<summary><strong>📖 Key Terms</strong></summary>
-
-| Term | Definition |
-|------|-----------|
-| **Conservation score** | A numerical measure of how much a DNA position or amino acid has been preserved across species through evolution |
-| **PhyloP** | Conservation score measuring whether a position evolves slower (positive score) or faster (negative score) than expected by chance |
-| **GERP++ (Genomic Evolutionary Rate Profiling)** | Score representing the number of mutations rejected by natural selection at a given position |
-| **PhastCons** | Score (0-1) representing the probability that a position belongs to a conserved element |
-| **SIFT (Sorting Intolerant From Tolerant)** | Tool predicting whether an amino acid substitution is tolerated (score ≥ 0.05) or deleterious (score < 0.05) based on evolutionary conservation |
-| **PolyPhen-2 (Polymorphism Phenotyping v2)** | Machine learning tool integrating conservation, structure, and physicochemical properties to predict variant impact |
-| **Missense variant** | A genetic variant that changes one amino acid to another in a protein sequence |
-| **Multiple sequence alignment (MSA)** | Arrangement of DNA or protein sequences from multiple species to identify conserved and variable positions |
-| **Ortholog** | The same gene in different species (e.g., human insulin vs. mouse insulin) |
-| **pLI (Probability of Loss-of-Function Intolerance)** | Score (0-1) indicating how intolerant a gene is to loss-of-function variants; scores > 0.9 suggest haploinsufficiency |
-| **LOEUF (Loss-of-Function Observed/Expected Upper Bound)** | Ratio of observed to expected loss-of-function variants in a gene; scores < 0.35 indicate strong constraint |
-| **Constraint** | The degree to which a gene or genomic region is intolerant to variation due to selection against deleterious mutations |
-| **Haploinsufficiency** | Condition where one functional copy of a gene is not enough for normal function |
-
-</details>
-
----
-
-## Test Your Understanding
-
-1. Explain why a highly conserved DNA position is more likely to be functionally important than a non-conserved position. What evolutionary forces create this pattern?
-
-2. Compare and contrast PhyloP, GERP++, and PhastCons. When might each score be most useful?
-
-3. A variant has SIFT score of 0.01 (deleterious) but PolyPhen-2 score of 0.2 (benign). What might explain this discrepancy? How would you investigate further?
-
-4. Why do immune system genes and reproductive genes often have low conservation scores? Does this mean variants in these genes are harmless?
-
-5. Explain the difference between pLI and LOEUF. Why might a gene have pLI = 0.98 but still occasionally have loss-of-function variants in the population?
-
-6. A patient has a de novo missense variant in a gene with pLI = 0.02 and LOEUF = 1.8. How would you interpret this finding? Would you prioritize this as a causative variant?
-
-7. Why might conservation-based tools fail to identify pathogenic variants in human-specific genes or recently evolved genes?
-
-8. Describe a scenario where a variant at a non-conserved position could still be pathogenic. How would you identify such variants?
+Across deep vertebrate, mammalian, primate, and human population timescales, single-base phylogenetic scores (phyloP, phastCons, GERP++), clade-specific comparative alignments (Zoonomia 241 mammals and 239 primates; **Figure 6-1a**), ortholog-based protein predictors (SIFT and PolyPhen-2), and human population constraint metrics (pLI, LOEUF, GeneBayes `s_het`, regional missense constraint, and non-coding Gnocchi; **Figure 6-1b** and **Figure 6-2**) each illuminate a distinct slice of purifying selection. Because individual conservation and protein predictors still disagree on roughly 15–20% of missense variants and struggle when evolutionary constraint diverges from clinical pathogenicity, combining complementary signals systematically motivates the calibrated machine-learning ensembles and modern deep variant effect predictors examined in Chapter 7.

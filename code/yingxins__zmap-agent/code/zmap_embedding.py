@@ -284,6 +284,8 @@ def try_embedding(root, question, context, gene_hint=None):
 
     text = normalized(question)
     context = context if isinstance(context, dict) else {}
+    if asks_why(text) and not PLOT_WORD.search(re.sub(r"draw|画", " ", text)):
+        return None                       # 「为什么要画 UMAP」 is answered in words (the agent), not with a plot
     if wants_variance(text) and not wants_embedding(text):
         text = "x_pca " + NOT_A_PLOT.sub(" ", text)           # the PCA plot carries the variance per PC
     projection = wants_projection_plot(text)
@@ -340,15 +342,25 @@ def _permutation(lower):
     return wants_permutation_test(lower)
 
 
+WHY = re.compile(r"为什么|为啥|有什么用|干什么用|用来干|原理|是什么意思|什么意思|是什么|"
+                 r"(?<![a-z])(?:why|what\s+(?:is|are|does)\s+(?:a\s+|an\s+|the\s+)?(?:umap|pca)|purpose|explain|"
+                 r"what\s+for)(?![a-z])")
+
+
+def asks_why(text):
+    """「为什么要画 UMAP」"why do we need a umap": a question about the method, not a plot request."""
+    return bool(WHY.search(normalized(text)))
+
+
 def wants_new_plot(text):
     """「画一个新的 UMAP」 / "draw a new umap": compute it again (then plot), not the stored one."""
     lower = normalized(text)
-    return bool(NEW_PLOT.search(lower)) and not _reference(lower) and not _permutation(lower)
+    return bool(NEW_PLOT.search(lower)) and not _reference(lower) and not _permutation(lower) and not asks_why(lower)
 
 
 def wants_computation(text):
     lower = normalized(text)
-    return bool(COMPUTE.search(lower)) and not PLOT_WORD.search(lower) and not _permutation(lower)
+    return bool(COMPUTE.search(lower)) and not PLOT_WORD.search(lower) and not _permutation(lower) and not asks_why(lower)
 
 
 def targets_in(text):
@@ -474,16 +486,18 @@ def build_grid(plan):
                 keys.add(pca_keys[identity])
             entry["pca_key"] = pca_keys[identity]
         if plan.get("harmony"):                       # zmap_harmony: the corrected components, and the UMAP from them
-            from zmap_harmony import key_tag
+            from zmap_harmony import METHODS, key_tag, method_of
 
             # The parameters are in the names, so rounds with different settings sit side by side in one file
-            # (X_pca_harmony_theta2_lambda1, X_pca_harmony_theta4_lambda1, …); the same settings again replace.
-            tag = key_tag(plan["harmony"])
-            entry["harmony_key"] = "X_pca_harmony" + tag
+            # (X_pca_harmony_theta2_lambda1, X_pca_harmony_theta4_lambda1, X_scVI_latent30_layers2, …);
+            # the same settings again replace.
+            names_of = METHODS[method_of(plan["harmony"])]
+            tag = key_tag(plan["harmony"], entry["n_top_genes"])
+            entry["harmony_key"] = names_of["key"] + tag
             umap_tag = "".join(f"_{PARAMS[n]['tag']}{_tag_value(entry[n])}" for n in names
                                if PARAMS[n]["step"] == "umap" and entry[n] != PARAMS[n]["default"])
         if "umap" in plan["targets"] and plan.get("harmony"):
-            name = "X_umap_harmony" + tag + umap_tag
+            name = names_of["umap"] + tag + umap_tag
             keys.add(name)
             entry["umap_key"] = name
         elif "umap" in plan["targets"]:
@@ -539,7 +553,7 @@ def wants_existing_check(text):
     """A plot request that names no obsm key in full: ask whether to plot what is there or compute it again."""
     lower = normalized(text)
     return wants_embedding(lower) and not wants_computation(lower) and not wants_new_plot(lower) and not _permutation(lower) \
-        and not wants_variance(lower) \
+        and not wants_variance(lower) and not asks_why(lower) \
         and not EXPLICIT_KEY.search(lower) and not _reference(lower)
 
 

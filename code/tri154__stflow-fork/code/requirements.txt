@@ -1,0 +1,13 @@
+transformers
+wandb
+pandas
+h5py
+scanpy
+matplotlib
+scikit-learn
+h5py
+scanpy
+mygene
+scprep
+torch_geometric
+scvi-tools

@@ -1,7 +1,7 @@
 """CTO #253 (a-f + additions): structural Adamson construct parser + Norman stable-ID joins.
 
 Fixture labels are the REAL raw ``obs.perturbation`` labels of the scPerturb
-files (workstreams/perturb-seq-eval/qgr/evidence/raw-label-inventory.json.txt).
+files (airdlc/context/perturb-seq-eval/qgr/evidence/raw-label-inventory.json.txt).
 Expression values are explicit arrays; nothing is drawn at random.
 """
 

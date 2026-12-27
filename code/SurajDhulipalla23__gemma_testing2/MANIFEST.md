@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/SurajDhulipalla23/gemma_testing2
-- 快照日期: 2026-12-20
-- 快照 commit: [`b840d11fadc1`](https://github.com/SurajDhulipalla23/gemma_testing2/commit/b840d11fadc1ff0d8dbfd78e3388c15117aece75)
+- 快照日期: 2026-12-27
+- 快照 commit: [`05bc40e559f1`](https://github.com/SurajDhulipalla23/gemma_testing2/commit/05bc40e559f12601d761086c0c59fa048a7abe10)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (70 个文件, 626.5 KB)
+## 保留 (81 个文件, 819.8 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 64 | 513.2 KB |
-| 文档 | 3 | 80.5 KB |
-| README | 1 | 28.7 KB |
+| 源码 | 74 | 632.0 KB |
+| 文档 | 4 | 138.3 KB |
+| README | 1 | 45.4 KB |
 | 构建/配置 | 2 | 4.1 KB |
 
-按后缀: `.py` 64 (513.2 KB)、`.md` 4 (109.2 KB)、`.yaml` 1 (2.7 KB)、`pyproject.toml` 1 (1.4 KB)
+按后缀: `.py` 74 (632.0 KB)、`.md` 5 (183.7 KB)、`.yaml` 1 (2.7 KB)、`pyproject.toml` 1 (1.4 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

@@ -1,6 +1,6 @@
 """Unit tests of the peer-review checker (C9) and the citation collector (C8).
 
-Spec: workstreams/perturb-seq-peer-review/AND.md (Per-requirement spec) and PLAN.md phase 1.
+Spec: airdlc/context/perturb-seq-peer-review/AND.md (Per-requirement spec) and PLAN.md phase 1.
 Each test builds a small fixture repository in tmp_path (a git repo with the project layout and a
 `v0.6.3` tag), so no test depends on the real repository's history.
 """
@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "peer_review"
 PROJ = "projects/perturb-seq-eval"
 PR_REL = f"{PROJ}/paper/peer_review"
-APPROVALS_REL = "workstreams/perturb-seq-peer-review/approvals.md"
+APPROVALS_REL = "airdlc/context/perturb-seq-peer-review/approvals.md"
 
 
 def _load(rel: str, name: str):
@@ -158,6 +158,26 @@ def test_lock_passes_with_a_change_outside_the_locked_paths(repo):
     _git(repo, "commit", "-qam", "edit")
     code, lines = run(repo, "lock")
     assert code == 0, lines
+
+
+@pytest.mark.parametrize("change", ["ruled", "other", "more", "uncommitted", "base"])
+def test_lock_passes_only_the_exact_ruled_change(repo, monkeypatch, change):
+    """A ruled change passes on its two pinned blobs; any other content of that file still fails."""
+    rel = "scripts/paper/fill_v060_numbers.py"
+    path = repo / PROJ / rel
+    before = _git(repo, "rev-parse", f"v0.6.3:{PROJ}/{rel}").strip()
+    path.write_text("ruled\n")
+    after = _git(repo, "hash-object", str(path)).strip()
+    pin = ("0" * 40 if change == "base" else before, after, "test")
+    monkeypatch.setattr(check, "RULED_LOCK_CHANGES", {rel: pin})
+    if change in ("other", "more"):
+        path.write_text("other\n" if change == "other" else "ruled\nmore\n")
+    _git(repo, "commit", "-qam", "edit")
+    if change == "uncommitted":
+        path.write_text("ruled\nmore\n")
+    code, lines = run(repo, "lock")
+    assert code == (0 if change == "ruled" else 1), lines
+    assert any(rel in ln for ln in lines) == (change != "ruled"), lines
 
 
 def test_lock_fails_when_a_reproduction_test_loses_an_assert(repo):
@@ -4177,9 +4197,14 @@ def _short_hash(sha: str) -> str:
 def test_supp_short_hash_of_an_all_digit_prefix_is_still_found():
     """QG F1: a hash whose first 7 characters are digits is found from its first letter, or from
     12 digits; the 7-digit prefix alone is not taken for a hash."""
-    for sha in ("2018531" + "78c446eb0221b61bfd7d0fb5b1abbdf43", "123456789012" + "a" * 28):
+    for sha, short in (
+        ("2018531" + "78c446eb0221b61bfd7d0fb5b1abbdf43", "201853178c"),
+        ("123456789012" + "a" * 28, "123456789012"),
+    ):
+        assert _short_hash(sha) == short
         assert check.commit_tokens(f"amended in {sha[:7]}\n", {sha}) == []
-        assert check.commit_tokens(f"amended in {_short_hash(sha)}\n", {sha}) == [_short_hash(sha)]
+        assert check.commit_tokens(f"amended in {short}\n", {sha}) == [short]
+    assert _short_hash("623669b" + "0" * 33) == "623669b"  # a letter in the first 7: 7 characters
 
 
 def test_supp_a_shallow_clone_cannot_be_checked(repo, tmp_path):
@@ -4558,8 +4583,9 @@ def test_supp_build_replaces_the_repository_identifiers(tmp_path, capsys):
     root = proj.parents[1]
     _git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base")
     sha = _git(root, "rev-parse", "HEAD").strip()
+    short = _short_hash(sha)
     files = {
-        f"configs/runs/2026-{sha[:7]}.json": f'{{"commit": "{sha}", "short": "{sha[:7]}"}}\n',
+        f"configs/runs/2026-{short}.json": f'{{"commit": "{sha}", "short": "{short}"}}\n',
         "artifacts/v0.6.0/paths.json": '{"p": "/home/ada/src/some-repo/projects/x/data.json"}\n',
         "src/perturb_eval/some_repo_tools.py": "import some_repo  # Some-Repo tools\n",
         "artifacts/v0.6.0/other.json": '{"sha": "0123456789abcdef0123456789abcdef01234567"}\n',
@@ -4577,7 +4603,7 @@ def test_supp_build_replaces_the_repository_identifiers(tmp_path, capsys):
         body = {n: z.read(n).decode() for n in names}
     assert "supplementary/configs/runs/2026-anoncommit1.json" in names
     run = body["supplementary/configs/runs/2026-anoncommit1.json"]
-    assert sha not in run and sha[:7] not in run and run.count("anoncommit1") == 2
+    assert sha not in run and short not in run and run.count("anoncommit1") == 2
     paths = body["supplementary/artifacts/v0.6.0/paths.json"]
     assert "/home/ada" not in paths and "some-repo" not in paths
     assert (

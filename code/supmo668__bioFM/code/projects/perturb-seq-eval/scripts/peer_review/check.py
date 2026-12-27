@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Peer-review deliverable checker (C9 of workstreams/perturb-seq-peer-review/AND.md).
+"""Peer-review deliverable checker (C9 of airdlc/context/perturb-seq-peer-review/AND.md).
 
     check.py <deliverable> [--root DIR] [--pr-dir DIR] [--approvals FILE] [--today YYYY-MM-DD]
              [--pdf FILE] [--zip FILE]
@@ -45,7 +45,7 @@ import yaml
 
 PROJECT_REL = "projects/perturb-seq-eval"
 PR_REL = "paper/peer_review"
-APPROVALS_REL = "workstreams/perturb-seq-peer-review/approvals.md"
+APPROVALS_REL = "airdlc/context/perturb-seq-peer-review/approvals.md"
 BASE_TAG = "v0.6.3"
 
 # AND.md, "lock check": no change against v0.6.3 under these project-relative paths.
@@ -59,6 +59,15 @@ LOCKED_PATHS = (
     "paper/sections/generated_numbers.tex",
     "paper/sections/generated_exploratory.tex",
 )
+# Changes to a locked file that a ruling allows, each pinned by git blob hash: path -> (blob at
+# BASE_TAG, the one other blob allowed, ruling). Any other content of the file is a violation.
+RULED_LOCK_CHANGES = {
+    "scripts/paper/fill_v060_numbers.py": (
+        "abe839485a5954287c691c2dfc182851262004a2",
+        "5b0c151c3f2bae1951ce2f33667fad99e6ad655c",
+        "CONA-294: the default folder of the two archive manifests follows the move to airdlc/",
+    ),
+}
 # The reproduction tests may change an expected string but may not lose an assert (T2.2).
 REPRODUCTION_TESTS = (
     "tests/test_fill_v060_numbers.py",
@@ -213,6 +222,18 @@ def _assert_counts(source: str) -> dict[str, int]:
     return counts
 
 
+def _ruled_lock_change(ctx: Ctx, prefix: str, path: str) -> bool:
+    """True when the locked file differs from BASE_TAG by exactly a ruled change: in the commit
+    and in the working tree it has the ruled blob, and BASE_TAG has the pinned one."""
+    ruled = RULED_LOCK_CHANGES.get(path.removeprefix(f"{prefix}/"))
+    if ruled is None or not (ctx.root / path).is_file():
+        return False
+    before = _git(ctx, "rev-parse", "--verify", "--quiet", f"{BASE_TAG}:{path}").stdout.strip()
+    head = _git(ctx, "rev-parse", "--verify", "--quiet", f"HEAD:{path}").stdout.strip()
+    now = _git(ctx, "hash-object", "--", path).stdout.strip()
+    return (before, head, now) == (ruled[0], ruled[1], ruled[1])
+
+
 def check_lock(ctx: Ctx) -> list[str]:
     if _git(ctx, "rev-parse", "--verify", "--quiet", f"{BASE_TAG}^{{commit}}").returncode:
         return [f"lock: base tag {BASE_TAG} not found; the lock check cannot run"]
@@ -222,6 +243,8 @@ def check_lock(ctx: Ctx) -> list[str]:
     changed = _git(ctx, "diff", "--name-only", BASE_TAG, "--", *specs).stdout.split()
     untracked = _git(ctx, "ls-files", "--others", "--exclude-standard", "--", *specs).stdout
     for path in sorted(set(changed) | set(untracked.split())):
+        if _ruled_lock_change(ctx, prefix, path):
+            continue
         errs.append(f"lock: {path} changed against {BASE_TAG} (locked path)")
     for rel in REPRODUCTION_TESTS:
         path = ctx.project / rel

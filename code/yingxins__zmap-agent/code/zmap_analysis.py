@@ -283,10 +283,16 @@ def differential_expression(dataset, file, lexicon, plan):
     scope = np.ones(n_cells, dtype=bool)
     for column, values in plan["filters"].items():
         scope &= np.isin(_cell_labels(obs, n_cells, column), values)
-    kind, path, node = choose_matrix(dataset, n_cells, n_genes)
+    if plan.get("matrix_path"):                          # chosen in the confirmed plan (zmap_de)
+        kind, path = plan["matrix_kind"], plan["matrix_path"]
+        node = dataset[path]
+    else:
+        kind, path, node = choose_matrix(dataset, n_cells, n_genes)
     _, var_index, _ = frame_info(var)
     names = np.asarray([visible_value(v) for v in frame_values(var, var_index, slice(0, n_genes))], dtype=object) \
         if var_index else np.asarray([str(i) for i in range(n_genes)], dtype=object)
+    fdr_cut, fc_cut = float(plan.get("fdr", SIGNIFICANT_FDR)), float(plan.get("log2fc", SIGNIFICANT_LOG2FC))
+    table_rows = int(plan.get("top_n", TABLE_ROWS // 2)) * 2
 
     def contrast(mask_a, mask_b):
         rows = np.flatnonzero(mask_a | mask_b)
@@ -326,7 +332,7 @@ def differential_expression(dataset, file, lexicon, plan):
             raise NotAnalysis(T("「{0}」只有 {1:,} 个细胞，太少，无法做检验（每组至少 3 个）。", label, int(mask.sum())))
     result = contrast(mask_a, mask_b)
     tested = np.flatnonzero(result["tested"])
-    significant = tested[(result["fdr"][tested] < SIGNIFICANT_FDR) & (np.abs(result["log2fc"][tested]) >= SIGNIFICANT_LOG2FC)]
+    significant = tested[(result["fdr"][tested] < fdr_cut) & (np.abs(result["log2fc"][tested]) >= fc_cut)]
     up = significant[result["log2fc"][significant] > 0]
     down = significant[result["log2fc"][significant] < 0]
     by_strength = lambda genes: genes[np.lexsort((-np.abs(result["z"][genes]), result["fdr"][genes]))]
@@ -339,22 +345,46 @@ def differential_expression(dataset, file, lexicon, plan):
                 plan["column"], a_label, result["n_a"], b_label, result["n_b"], scope_text, len(tested), unit_text(kind))
     lead = T("解读：{0}", reading)
     summary = T("FDR < {0} 且 |log2FC| ≥ {1} 的基因：{2} 中上调 {3:,} 个，下调 {4:,} 个。",
-                SIGNIFICANT_FDR, SIGNIFICANT_LOG2FC, a_label, len(up), len(down))
+                fdr_cut, fc_cut, a_label, len(up), len(down)).strip()
     if len(up):
-        summary += T("最显著的上调基因：{0}。", "、".join(names[up[:5]]))
+        summary += "\n· " + T("最显著的上调基因：{0}。", "、".join(names[up[:5]])).strip()
     if len(down):
-        summary += T("最显著的下调基因：{0}。", "、".join(names[down[:5]]))
-    saved = T("完整结果（{0:,} 个基因）已保存到 {1}。", len(tested), _shown_path(csv_path))
-    top = np.concatenate([up[:TABLE_ROWS // 2], down[:TABLE_ROWS // 2]])
+        summary += "\n· " + T("最显著的下调基因：{0}。", "、".join(names[down[:5]])).strip()
+    from zmap_pitfalls import block, de_result
+
+    warnings = block(de_result(len(up), len(down), len(tested), float(result["p"][tested].min()) if len(tested) else None,
+                               "wilcoxon", replicates=bool(plan.get("sample_key"))))
+    if warnings:
+        summary += "\n" + warnings
+    saved = "\n" + T("完整结果（{0:,} 个基因）已保存到 {1}。", len(tested), _shown_path(csv_path)).strip()
+    top = np.concatenate([up[:table_rows // 2], down[:table_rows // 2]])
     if not len(top):
-        top = tested[np.argsort(result["p"][tested])[:TABLE_ROWS]]
+        top = tested[np.argsort(result["p"][tested])[:table_rows]]
     rows = [[names[i], f"{result['log2fc'][i]:+.2f}", f"{result['pct_a'][i]:.0%}", f"{result['pct_b'][i]:.0%}",
              f"{result['p'][i]:.2g}", f"{result['fdr'][i]:.2g}"] for i in top]
     table = {**file, "kind": "metadata_summary",
              "headings": [T("基因"), "log2FC", T("{0} 检出", a_label), T("{0} 检出", b_label), "p", "FDR"], "rows": rows,
-             "note": T("按 FDR 排序，上调和下调各列出前 {0} 个；正的 log2FC 表示在 {1} 中更高。", TABLE_ROWS // 2, a_label)}
+             "note": T("按 FDR 排序，上调和下调各列出前 {0} 个；正的 log2FC 表示在 {1} 中更高。", table_rows // 2, a_label)}
     chart = _volcano(file, names, result, tested, a_label, b_label, reading)
-    return {"message": f"{lead}\n{summary}{saved}\n{source}", "table": table, "chart": chart,
+    chart.update(fdr_cutoff=fdr_cut, log2fc_cutoff=fc_cut)
+    options = None
+    if plan.get("plots"):
+        from zmap_de import wilcoxon_charts
+
+        options = wilcoxon_charts(dict(node=node, kind=kind, n_genes=n_genes, names=names, result=result, tested=tested,
+                                       up=up, down=down, masks=(mask_a, mask_b), labels=(a_label, b_label),
+                                       file=file, reading=reading, volcano=chart, fdr=fdr_cut, log2fc=fc_cut,
+                                       top_n=table_rows // 2), plan["plots"])
+        chart = options[0]["chart"] if options else chart
+    hint = ""
+    if plan["b"] and not plan["filters"]:
+        from zmap_differential import replicates_hint
+
+        hint = replicates_hint(dataset, plan["column"], (a_label, b_label))
+    hint = f"\n{hint}" if hint else ""
+    # several plots: the page shows them as buttons when there is no single "chart"
+    shown = {"plot_options": options, "plot_start": 0} if options and len(options) > 1 else {"chart": chart}
+    return {"message": f"{lead}\n{summary}{saved}{hint}\n{source}", "table": table, **shown,
             "routing": {"method": "query", "op": "differential_expression",
                         "query": {"column": plan["column"], "a": a_label, "b": b_label, "filters": plan["filters"],
                                   "matrix": path, "normalisation": kind}},
@@ -389,6 +419,11 @@ def _markers(file, plan, labels, scope, contrast, names, kind, path, scope_text,
     preview = "；".join(T("{0}：{1}", g, "、".join(top_genes[g][:3]) or "—") for g, _, _ in per_group[:4])
     message = T("解读：{0}\n标记基因指 FDR < {1} 且在该组中更高（log2FC ≥ {2}）的基因。{3}{4}完整结果已保存到 {5}。",
                 reading, SIGNIFICANT_FDR, SIGNIFICANT_LOG2FC, preview, T("；其余见表格。") if len(per_group) > 4 else "。", _shown_path(csv_path))
+    from zmap_pitfalls import block, markers as marker_pitfalls
+
+    warnings = block(marker_pitfalls(plan["column"], per_group))
+    if warnings:
+        message += "\n" + warnings
     table = {**file, "kind": "metadata_summary",
              "headings": [plan["column"], T("细胞数"), T("标记基因数"), T("最显著的标记基因")], "rows": rows}
     return {"message": f"{message}\n{source}", "table": table,

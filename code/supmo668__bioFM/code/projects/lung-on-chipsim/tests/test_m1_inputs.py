@@ -344,7 +344,7 @@ def _live_worksheet():
 
     return load_sourcing_worksheet(
         PROJECT_ROOT.parent.parent
-        / "workstreams/lung-on-chipsim/experiment-setup/sourcing-worksheet.yaml"
+        / "airdlc/context/lung-on-chipsim/experiment-setup/sourcing-worksheet.yaml"
     )
 
 

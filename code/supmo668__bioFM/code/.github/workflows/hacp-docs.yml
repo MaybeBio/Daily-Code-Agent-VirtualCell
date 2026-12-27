@@ -12,14 +12,14 @@ on:
       - "docs/hacp/**"
       - "scripts/hacp_linkcheck.py"
       - "scripts/hacp_sync_check.py"
-      - "workstreams/**/approvals.md"
+      - "airdlc/context/**/approvals.md"
       - ".github/workflows/hacp-docs.yml"
   pull_request:
     paths:
       - "docs/hacp/**"
       - "scripts/hacp_linkcheck.py"
       - "scripts/hacp_sync_check.py"
-      - "workstreams/**/approvals.md"
+      - "airdlc/context/**/approvals.md"
       - ".github/workflows/hacp-docs.yml"
   workflow_dispatch:
 
@@ -84,7 +84,7 @@ jobs:
           import glob, pathlib, re, sys
           bad = []
           checked = 0
-          for f in sorted(glob.glob("workstreams/*/approvals.md")):
+          for f in sorted(glob.glob("airdlc/context/*/approvals.md")):
               nums = re.findall(r"^\| (\d+) \|", pathlib.Path(f).read_text(encoding="utf-8"), re.M)
               checked += len(nums)
               seen, dupes = set(), []
@@ -100,5 +100,5 @@ jobs:
           if bad:
               sys.exit("approvals-rows: " + "; ".join(bad))
           print(f"approvals-rows: {checked} rows across "
-                f"{len(glob.glob('workstreams/*/approvals.md'))} workstream(s), no duplicates")
+                f"{len(glob.glob('airdlc/context/*/approvals.md'))} workstream(s), no duplicates")
           PY

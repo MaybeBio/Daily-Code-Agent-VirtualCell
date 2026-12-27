@@ -22,7 +22,7 @@ on:
       - "projects/lung-on-chipsim/tests/**"
       - "projects/lung-on-chipsim/paper/**"
       - "projects/lung-on-chipsim/CITATION.cff"
-      - "workstreams/lung-on-chipsim/**"
+      - "airdlc/context/lung-on-chipsim/**"
       - "scripts/publish/**"
       - ".github/workflows/chipsim-m1-inputs.yml"
       # The referee-key pin tests read agency.yaml (CONA-179): a key change alone must run them.
@@ -40,7 +40,7 @@ on:
       - "projects/lung-on-chipsim/tests/**"
       - "projects/lung-on-chipsim/paper/**"
       - "projects/lung-on-chipsim/CITATION.cff"
-      - "workstreams/lung-on-chipsim/**"
+      - "airdlc/context/lung-on-chipsim/**"
       - "scripts/publish/**"
       - ".github/workflows/chipsim-m1-inputs.yml"
       # The referee-key pin tests read agency.yaml (CONA-179): a key change alone must run them.

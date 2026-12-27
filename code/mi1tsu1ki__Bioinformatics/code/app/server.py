@@ -6,12 +6,28 @@ from contextlib import asynccontextmanager
 import json
 import mimetypes
 import os
+import sys
 import tempfile
 import threading
 import webbrowser
 from pathlib import Path
 from typing import Any
 
+# Set macOS / cross-platform safety env vars & local caches BEFORE importing anndata/torch/numba
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
+os.environ.setdefault("HDF5_USE_FILE_LOCKING", "FALSE")
+
+# Ensure local src/ package is importable even without editable install
+_SRC_DIR = Path(__file__).resolve().parents[1] / "src"
+if _SRC_DIR.is_dir() and str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from scbridge_fm.paths import configure_local_caches
+
+paths = configure_local_caches()
+
+import anndata as ad
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
@@ -24,13 +40,46 @@ mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
 
 from scbridge_fm.configs import BENCHMARK_METADATA
-from scbridge_fm.paths import configure_local_caches
 from scbridge_fm.pipeline import ScBridgePipeline
 
-paths = configure_local_caches()
 pipeline = ScBridgePipeline()
 
-_demo_annotate_cache: dict[tuple[str, str, int], dict[str, Any]] = {}
+_demo_annotate_cache: dict[tuple[Any, ...], dict[str, Any]] = {}
+_demo_celltype_cache: dict[str, dict[str, int]] = {}
+
+
+def _get_demo_celltype_counts(dataset: str) -> dict[str, int]:
+    if dataset in _demo_celltype_cache:
+        return _demo_celltype_cache[dataset]
+    demo = paths.data_demo / f"{dataset}_demo.h5ad"
+    if not demo.exists():
+        return {}
+    try:
+        adata = ad.read_h5ad(demo, backed="r")
+        try:
+            label_col = next(
+                (c for c in ("Celltype", "cell_type", "celltype", "str_labels", "label") if c in adata.obs.columns),
+                None,
+            )
+            if label_col is None:
+                counts: dict[str, int] = {}
+            else:
+                vc = adata.obs[label_col].dropna().astype(str).value_counts()
+                counts = {str(k): int(v) for k, v in vc.items()}
+        finally:
+            if getattr(adata, "file", None) is not None:
+                adata.file.close()
+        _demo_celltype_cache[dataset] = counts
+        return counts
+    except Exception:
+        return {}
+
+
+def _open_browser_safely(target: str) -> None:
+    try:
+        webbrowser.open(target)
+    except Exception:
+        pass
 
 
 @asynccontextmanager
@@ -38,7 +87,9 @@ async def _lifespan(_app: FastAPI):
     if os.environ.get("SCBRIDGE_OPEN_BROWSER") == "1":
         port = os.environ.get("PORT", "8000")
         url = f"http://127.0.0.1:{port}"
-        threading.Timer(1.5, webbrowser.open, args=[url]).start()
+        t = threading.Timer(1.5, _open_browser_safely, args=[url])
+        t.daemon = True
+        t.start()
     yield
 
 
@@ -119,7 +170,7 @@ def get_status() -> dict[str, Any]:
         if key not in {"hpancreas", "myeloid", "ms"}:
             continue
         has_demo = (paths.data_demo / f"{key}_demo.h5ad").exists()
-        has_ckpt = any(c["name"].startswith(f"scbridge_{key}_") for c in st["checkpoints"])
+        available_tiers = [c["tier"] for c in st["checkpoints"] if c.get("dataset") == key]
         demos.append(
             {
                 "key": key,
@@ -127,7 +178,9 @@ def get_status() -> dict[str, Any]:
                 "tissue": meta["tissue"],
                 "description": meta["description"],
                 "has_demo": has_demo,
-                "has_checkpoint": has_ckpt,
+                "has_checkpoint": len(available_tiers) > 0,
+                "available_tiers": available_tiers,
+                "demo_cell_type_counts": _get_demo_celltype_counts(key),
             }
         )
     st["datasets"] = demos
@@ -165,6 +218,8 @@ async def annotate_endpoint(
     file: UploadFile | None = File(None),
 ) -> dict[str, Any]:
     try:
+        if max_cells < 1:
+            raise HTTPException(status_code=400, detail="max_cells 必须为正整数（>= 1）。")
         norm_tier = tier or None
         if file is not None and file.filename:
             if not file.filename.lower().endswith(".h5ad"):
@@ -188,7 +243,8 @@ async def annotate_endpoint(
             res["source"] = f"upload:{file.filename}"
             return res
 
-        cache_key = (dataset, norm_tier or "", int(max_cells))
+        ckpt_sig = tuple(c["name"] for c in pipeline.available_checkpoints() if c["dataset"] == dataset)
+        cache_key = (dataset, norm_tier or "", int(max_cells), ckpt_sig)
         if cache_key in _demo_annotate_cache:
             return _demo_annotate_cache[cache_key]
 
@@ -205,6 +261,13 @@ async def annotate_endpoint(
         return res
     except HTTPException:
         raise
+    except OSError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=f"无法读取上传的 .h5ad 文件，请确认其为合法未损坏的 HDF5/AnnData 格式（{exc}）。",
+        ) from exc
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -212,6 +275,8 @@ async def annotate_endpoint(
 @app.post("/api/attribute")
 def attribute_endpoint(req: AttributeRequest) -> dict[str, Any]:
     try:
+        if req.top_k < 1:
+            raise HTTPException(status_code=400, detail="top_k 必须为正整数（>= 1）。")
         demo_path = _resolve_demo_h5ad(req.dataset)
         return pipeline.attribute_cell_type(
             demo_path,
@@ -220,25 +285,36 @@ def attribute_endpoint(req: AttributeRequest) -> dict[str, Any]:
             tier=req.tier,
             top_k=req.top_k,
         )
-    except Exception as exc:
+    except HTTPException:
+        raise
+    except (FileNotFoundError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 @app.post("/api/perturb")
 def perturb_endpoint(req: PerturbRequest) -> dict[str, Any]:
     try:
+        cleaned = [g.strip() for g in req.genes if g and g.strip()]
+        if not cleaned:
+            raise HTTPException(status_code=400, detail="请至少输入 1 个要敲除的基因符号。")
         demo_path = _resolve_demo_h5ad(req.dataset)
         return pipeline.perturb_genes(
             demo_path,
             cell_type=req.cell_type,
-            knockout_genes=req.genes,
+            knockout_genes=cleaned,
             dataset=req.dataset,
             tier=req.tier,
             use_llm=req.use_llm,
             ollama_model=req.ollama_model,
         )
-    except Exception as exc:
+    except HTTPException:
+        raise
+    except (FileNotFoundError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 @app.post("/api/gptcelltype")
@@ -250,5 +326,7 @@ def gptcelltype_endpoint(req: GptCellTypeRequest) -> dict[str, Any]:
         return pipeline.name_genes_gptcelltype(genes=cleaned, tissue=req.tissue, model=req.model)
     except HTTPException:
         raise
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc

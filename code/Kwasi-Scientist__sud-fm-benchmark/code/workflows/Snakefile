@@ -1,0 +1,14 @@
+# Reproducible Snakemake DAG for Project 10 (wired in Ticket T8)
+configfile: "configs/smoke_synthetic.yaml"
+
+
+rule all:
+    input:
+        "outputs/config_validated.ok"
+
+
+rule validate_configs:
+    output:
+        touch("outputs/config_validated.ok")
+    shell:
+        "sud-fm-bench validate-configs --study configs/study.yaml"

@@ -1,0 +1,103 @@
+name: Catalogue quality gates
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-maintenance.txt
+      - run: python3 -m pip install -r requirements-maintenance.txt
+      - name: Deterministic build, FAIR schema, and semantic gates
+        run: python3 maintenance/run_maintenance.py --mode release --skip-links
+      - name: Synthetic fault-injection suite
+        run: python3 maintenance/simulate_maintenance.py
+      - name: Link-audit routing and verdict tests (offline)
+        run: python3 -m unittest discover -s maintenance -p "test_*.py" -v
+      - name: Upload transparent reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maintenance-reports
+          path: .maintenance-output/
+          include-hidden-files: true
+
+  live-links:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write          # only to open or update the one link-check issue below
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-maintenance.txt
+      - run: python3 -m pip install -r requirements-maintenance.txt
+      # GITHUB_TOKEN is sent to api.github.com only, HF_TOKEN to huggingface.co only.
+      # HF_TOKEN is optional: without the secret the audit runs anonymously.
+      # Addresses that never answer, or whose server reports its own failure (5xx),
+      # are listed in the issue and do not turn this scheduled run red; a 404/410
+      # still fails it.
+      - name: Audit every external catalogue URL
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 maintenance/run_maintenance.py --mode full --tolerate-unanswered
+      # always() so a red audit cannot suppress its own report. One open issue at a
+      # time: a week nobody dealt with adds a comment instead of a second issue.
+      - name: Open or update the link-check issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          body=.maintenance-output/link-attention.md
+          if [ ! -f "$body" ]; then
+            mkdir -p .maintenance-output
+            printf '## Weekly link check, %s\n\nThe link audit did not finish, so no link was judged this week. The run log says why.\n' "$(date -u +%Y-%m-%d)" > "$body"
+          fi
+          if [ ! -s "$body" ]; then
+            echo "No link needs attention; no issue opened or updated."
+            exit 0
+          fi
+          {
+            cat "$body"
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (the full table is in its live-link-audit artifact)"
+          } > "$RUNNER_TEMP/link-issue.md"
+          gh label create link-check --color FBCA04 \
+            --description "The weekly link check found something for a person to look at" 2>/dev/null || true
+          existing=$(gh issue list --label link-check --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file "$RUNNER_TEMP/link-issue.md"
+          else
+            gh issue create \
+              --title "Link check needs a look ($(date -u +%Y-%m-%d))" \
+              --body-file "$RUNNER_TEMP/link-issue.md" \
+              --label link-check
+          fi
+      - name: Upload link evidence and report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: live-link-audit
+          path: .maintenance-output/
+          include-hidden-files: true

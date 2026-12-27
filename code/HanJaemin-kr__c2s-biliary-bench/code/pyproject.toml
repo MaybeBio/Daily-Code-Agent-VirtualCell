@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "c2s-biliary"
+version = "0.1.0"
+description = "Benchmark of C2S-Scale (Cell2Sentence) models on biliary tract cancer single-cell RNA-seq data"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pandas>=2.0",
+    "anndata>=0.10",
+]
+
+[project.optional-dependencies]
+# Needed only to run the model (scripts/02_predict.py).
+# Install a CUDA build of torch first; RTX 50-series needs torch>=2.7 with CUDA 12.8.
+model = [
+    "torch>=2.7",
+    "transformers>=4.45",
+    "accelerate>=1.0",
+    "sentencepiece",
+    "protobuf",  # transformers needs it to read the SentencePiece tokenizer file
+    "bitsandbytes>=0.45",
+]
+# Needed only for marker-based reference labels (scripts/04_reference_labels.py).
+annotate = ["scanpy>=1.10", "igraph", "scikit-learn"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

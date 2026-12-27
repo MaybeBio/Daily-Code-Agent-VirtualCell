@@ -7,12 +7,15 @@
 
 **SIGMMA: Spatial transcriptome–histology Image representation learning via hierarchical Graph-based Multi-scale Multi-modal Alignment**
 
+[![bioRxiv](https://img.shields.io/badge/bioRxiv-2026.12.17.774243-b31b1b)](https://www.biorxiv.org/content/10.64898/2026.12.17.774243v1)
 [![Docs](https://img.shields.io/badge/Docs-Read%20the%20Docs-8ca1af)](https://sigmma.readthedocs.io/)
 [![PyPI](https://img.shields.io/pypi/v/sigmma?color=2563eb)](https://pypi.org/project/sigmma/)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-SIGMMA--141M-ffcc4d)](https://huggingface.co/lotfollahi-lab/SIGMMA-141M)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-SIGMMA--76M-ffcc4d)](https://huggingface.co/lotfollahi-lab/SIGMMA-76M)
 [![Python](https://img.shields.io/badge/Python-3.11-3776ab)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey)](https://github.com/Lotfollahi-lab/SIGMMA/blob/main/LICENSE)
 
-[Documentation](https://sigmma.readthedocs.io/) · [Installation](#installation) · [Quick start](#quick-start) · [Downstream tasks](#downstream-tasks) · [Citation](#citation)
+[Preprint](https://www.biorxiv.org/content/10.64898/2026.12.17.774243v1) · [Documentation](https://sigmma.readthedocs.io/) · [Model weights](#3-pretrained-sigmma-weights-optional) · [Installation](#installation) · [Quick start](#quick-start) · [Downstream tasks](#downstream-tasks) · [Citation](#citation)
 
 </div>
 
@@ -90,7 +93,7 @@ Conda binaries passed SIGMMA wheel installation, `pip check`, core imports,
 graph forward/backward checks on CPU and A100 CUDA 12.1, and all four CLI
 `--help` checks. See [the tested Conda route](https://sigmma.readthedocs.io/en/latest/installation.html#validated-conda-route)
 for commands.
-This validated an earlier local wheel build, not the published 0.1.0 artifact
+This validated an earlier local wheel build, not the published 0.1.1 artifact
 or model accuracy. Direct DGL pip wheel installation remains unverified: `data.dgl.ai`
 still terminates TLS before sending a certificate. Previous GPU gradient
 comparisons used a diagnostic objective containing KL; they do not establish
@@ -210,6 +213,21 @@ variant is UNI2-h. Use UNI2-h weights for this default, not the older UNI v1
 checkpoint. The separate trained SIGMMA checkpoint belongs in
 `model.checkpoint_path`. Download access and use remain subject to the upstream
 model terms; SIGMMA does not redistribute the weights.
+
+### 3. Pretrained SIGMMA weights (optional)
+
+Pretrained SIGMMA weights are available on Hugging Face
+(CC BY-NC-ND 4.0, non-commercial academic research only):
+
+| Model | Training data | Notes |
+|---|---|---|
+| [SIGMMA-141M](https://huggingface.co/lotfollahi-lab/SIGMMA-141M) | HST-Corpus-141M: 640 Xenium sections, ~141.7M cells (in-house and HEST-1k) | Trained on every section with no held-out split; do not benchmark it on HST-Corpus-141M sections |
+| [SIGMMA-76M](https://huggingface.co/lotfollahi-lab/SIGMMA-76M) | HST-Corpus-76M: 353 in-house Xenium sections, ~76M cells | A held-out test split (55 sections) was used for benchmarking |
+
+Each repository holds the SIGMMA-specific weights as a `safetensors` adapter
+together with the model `config.yaml`; the UNI2-h backbone is not included and
+must be downloaded as described above. See each model card for loading
+instructions and limitations.
 
 ## Quick start
 
@@ -360,7 +378,22 @@ require the benchmark package.
 
 ## Citation
 
-The manuscript is in preparation; a citation will be added upon publication.
+If you use SIGMMA in your research, please cite our preprint:
+
+> Jeong, D., Leonardi, C., Sallese, M. R., *et al.* Multiscale histopathology informed by
+> spatial transcriptomics enables virtual patient and tissue phenotyping. *bioRxiv* (2026).
+> [doi:10.64898/2026.12.17.774243](https://doi.org/10.64898/2026.12.17.774243)
+
+```bibtex
+@article{jeong2026multiscale,
+  title   = {Multiscale histopathology informed by spatial transcriptomics enables virtual patient and tissue phenotyping},
+  author  = {Jeong, Dabin and Leonardi, Carlo and Sallese, Marta Rosa and others},
+  journal = {bioRxiv},
+  year    = {2026},
+  doi     = {10.64898/2026.12.17.774243},
+  url     = {https://www.biorxiv.org/content/10.64898/2026.12.17.774243v1}
+}
+```
 
 ## License
 

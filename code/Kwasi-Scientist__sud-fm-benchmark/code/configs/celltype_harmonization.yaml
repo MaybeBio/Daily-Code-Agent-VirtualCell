@@ -1,0 +1,67 @@
+# Canonical 7-class human DLPFC/PFC cortical cell-class harmonization map
+canonical_classes:
+  - Excitatory_Neuron
+  - Inhibitory_Neuron
+  - Astrocyte
+  - Microglia
+  - Oligodendrocyte
+  - OPC
+  - Endothelial_Vascular
+
+# Orthogonal canonical DLPFC marker panels for Stage 07 integrity checks
+canonical_markers:
+  Excitatory_Neuron: ["SLC17A7", "SATB2", "RORB", "CUX2", "THEMIS"]
+  Inhibitory_Neuron: ["GAD1", "GAD2", "PVALB", "SST", "VIP", "LAMP5"]
+  Astrocyte: ["AQP4", "GFAP", "ALDH1L1", "SLC1A2"]
+  Microglia: ["CSF1R", "P2RY12", "CX3CR1", "C3"]
+  Oligodendrocyte: ["MBP", "PLP1", "MOG", "MOBP"]
+  OPC: ["PDGFRA", "VCAN", "CSPG4", "OLIG1"]
+  Endothelial_Vascular: ["CLDN5", "FLT1", "PECAM1", "RGS5"]
+
+# Exact author-label aliases mapped per cohort (unmapped labels trigger explicit audit failure)
+aliases:
+  Excitatory_Neuron:
+    - "Excitatory"
+    - "Ex"
+    - "Exc"
+    - "Glutamatergic"
+    - "L2/3 IT"
+    - "L4 IT"
+    - "L5 IT"
+    - "L6 IT"
+    - "L5 ET"
+    - "L6 CT"
+    - "L6b"
+    - "L5/6 NP"
+  Inhibitory_Neuron:
+    - "Inhibitory"
+    - "Inh"
+    - "GABAergic"
+    - "Pvalb"
+    - "Sst"
+    - "Vip"
+    - "Lamp5"
+    - "Sncg"
+    - "Chandelier"
+  Astrocyte:
+    - "Astro"
+    - "Ast"
+    - "Astrocytes"
+  Microglia:
+    - "Micro"
+    - "Mic"
+    - "Microglia-PVM"
+  Oligodendrocyte:
+    - "Oligo"
+    - "Oli"
+    - "Oligodendrocytes"
+  OPC:
+    - "OPCs"
+    - "Oligodendrocyte Precursor"
+  Endothelial_Vascular:
+    - "Endo"
+    - "Endothelial"
+    - "VLMC"
+    - "Pericyte"
+    - "VSMC"
+    - "Vascular"

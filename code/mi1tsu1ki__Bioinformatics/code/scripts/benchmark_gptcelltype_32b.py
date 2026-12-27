@@ -1,7 +1,7 @@
 """Benchmark local Ollama 32B reasoning models (qwen2.5:32b & deepseek-r1:32b) on GPTCelltype tasks:
 1. Zero-shot cell-type naming from scBridge-FM Top-10 attributed genes vs. Deep MLP Top-10 genes.
 2. Zero-shot De Novo naming of the Open-Set held-out 'delta' cluster purely from its Wilcoxon DEGs.
-3. Biological pathway interpretation of the INS + IAPP double-gene in-silico knockout.
+3. Biological pathway interpretation of the IAPP + HADH double-gene in-silico knockout.
 Explicitly unloads Ollama models (keep_alive=0) after evaluation so VRAM/RAM stays completely clean.
 """
 

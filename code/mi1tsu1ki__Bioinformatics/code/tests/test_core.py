@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import os
+
 import numpy as np
+import scbridge_fm
 import torch
 
 from scbridge_fm.data import compute_coexpression_prior
@@ -20,13 +23,31 @@ from scbridge_fm.model import ScBridgeConfig, ScBridgeFM, apply_lora_to_backbone
 
 
 def test_hardware_detection_and_safe_amp() -> None:
+    from scbridge_fm.ollama_bio import gptcelltype_explain_perturbation
+
     hw = detect_hardware(prefer_device="cpu")
     assert hw.device == "cpu"
     assert hw.recommended_tier == "light"
+    assert os.environ.get("KMP_DUPLICATE_LIB_OK") == "TRUE"
+    assert os.environ.get("PYTORCH_ENABLE_MPS_FALLBACK") == "1"
+    assert os.environ.get("HDF5_USE_FILE_LOCKING") == "FALSE"
+    assert scbridge_fm.__version__ == "0.1.0"
     # Safe AMP on CPU must be a no-op context manager
     with amp_context(torch.device("cpu"), enabled=True):
         x = torch.randn(2, 4)
         assert x.shape == (2, 4)
+
+    fb = gptcelltype_explain_perturbation(
+        "beta",
+        ["IAPP", "HADH"],
+        0.32,
+        -0.14,
+        ["ATP1A1"],
+        tissue="Human Pancreas",
+        model="offline",
+    )
+    assert fb["mode"] == "offline_kb_fallback"
+    assert "Human Pancreas" in fb["summary_zh"]
 
 
 def test_scbridge_pretrain_and_classify_forward() -> None:
@@ -71,6 +92,16 @@ def test_scbridge_pretrain_and_classify_forward() -> None:
     assert torch.isfinite(coral_alignment_loss(out_cls["cell_emb"], batches))
     assert torch.isfinite(rbf_mmd_alignment_loss(out_cls["cell_emb"], batches))
 
+    # Verify MPS GEMM attention path matches native SDPA mathematically
+    attn_mod = model.blocks[0].attn
+    attn_mod.eval()
+    q = torch.randn(2, 4, 8, 8)
+    k = torch.randn(2, 4, 16, 8)
+    v = torch.randn(2, 4, 16, 8)
+    out_sdpa = attn_mod._attend(q, k, v, 0.0, force_matmul=False)
+    out_gemm = attn_mod._attend(q, k, v, 0.0, force_matmul=True)
+    assert torch.allclose(out_sdpa, out_gemm, atol=1e-5)
+
 
 def test_lora_injection_and_knockout() -> None:
     cfg = ScBridgeConfig(n_genes=48, d_model=32, n_layers=2, n_heads=4, n_classes=4)
@@ -90,6 +121,7 @@ def test_lora_injection_and_knockout() -> None:
 def test_markers_and_open_set_novelty() -> None:
     hit = compute_marker_hit_rate(["INS", "IAPP", "FOO", "GCG", "PDX1"], "beta", top_k=5)
     assert hit["hit_count"] == 3
+    assert compute_marker_hit_rate(["INS"], "beta", top_k=0)["top_k"] == 1
     matches = offline_match_celltype_from_genes(["GHRL", "MBOAT4", "PHGR1", "ACSL1"])
     assert matches[0]["cell_type"] == "epsilon"
 
@@ -108,6 +140,36 @@ def test_markers_and_open_set_novelty() -> None:
     res = evaluate_open_set_novelty_and_deg(z_tr, y_tr, z_q, x_q, is_unseen, vocab, n_known_classes=2)
     assert res["auroc_combined"] > 0.85
     assert res["top_degs"][0]["gene"] == "G0"
+
+
+def test_offline_kb_respects_tissue_hint() -> None:
+    pan_top = offline_match_celltype_from_genes(["SST"], tissue_hint="Human Pancreas")[0]["cell_type"]
+    cns_top = offline_match_celltype_from_genes(["SST"], tissue_hint="Human Brain / CNS")[0]["cell_type"]
+    assert pan_top == "delta"
+    assert cns_top == "sst-expressing interneuron"
+
+
+def test_knockout_small_reference_and_missing_genes() -> None:
+    cfg = ScBridgeConfig(n_genes=32, d_model=32, n_layers=1, n_heads=4, n_classes=3)
+    model = ScBridgeFM(cfg)
+    vocab = ["INS", "GCG", "SST"] + [f"GENE{i}" for i in range(29)]
+    x = np.abs(np.random.randn(6, 32)).astype(np.float32) + 0.5
+    ref_emb = np.random.randn(5, 32).astype(np.float32)  # < 15 cells
+    ref_umap = np.random.randn(5, 2).astype(np.float32)
+    res = run_in_silico_knockout(
+        model,
+        x,
+        vocab,
+        ["INS", "NONEXISTENT_GENE"],
+        target_class_idx=0,
+        device=torch.device("cpu"),
+        ref_embeddings=ref_emb,
+        ref_umap=ref_umap,
+    )
+    assert res["knocked_out_genes"] == ["INS"]
+    assert res["missing_genes"] == ["NONEXISTENT_GENE"]
+    assert "umap_vectors" in res
+    assert len(res["umap_vectors"]["x"]) == 6
 
 
 def test_class_weights() -> None:

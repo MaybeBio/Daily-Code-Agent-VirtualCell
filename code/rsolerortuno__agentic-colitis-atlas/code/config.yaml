@@ -1,0 +1,117 @@
+# Deterministic settings of the ulcerative colitis atlas. Changing these changes results; every run records this file.
+question: "What are the candidate therapeutic targets and biomarkers in ulcerative colitis, and how strong is the evidence for each?"
+disease:
+  name: ulcerative colitis
+  short: UC
+  mondo: "MONDO:0005101"
+  open_targets_id: "MONDO_0005101"  # Open Targets 2026 uses the MONDO id (EFO_0000729 returns nothing)
+  open_targets_top: 2000
+  doid: "DOID:8577"
+
+literature:
+  disease_query: "ulcerative colitis"
+  disease_pattern: "\\b(ulcerative colitis|UC|colitis ulcerosa)\\b"
+  disease_pmids: 100
+  top_genes: 50
+  pmids_per_gene: 5
+  max_extraction_abstracts: 100
+  extraction_batch_size: 25
+
+expression:
+  padj: 0.05
+  min_abs_log2fc: 1.0
+
+# The remaining sections (convergence, profiles, discovery, pathways, treatment) are added by the milestone that
+# introduces them, with the decision recorded in evals/history.md before results are measured.
+
+convergence:
+  # v1 (M6). Decided before the first ranking was seen; changes are logged in evals/history.md.
+  version: 1
+  expression_cap: 3.0      # |meta log2FC| at which the expression stream reaches 1
+  paired_cap: 2.0          # |paired inflamed vs non-inflamed log2FC| at which the inflammation stream reaches 1
+  stream_weights:
+    expression: 2.0        # meta-analysis of UC vs control (eight cohorts)
+    replication: 1.0       # share of cohorts with a significant same-direction change
+    inflammation: 1.0      # inflamed vs non-inflamed mucosa of the same patient
+    genetics: 2.0          # Open Targets germline genetic association
+    literature: 1.0        # validated local relations or Open Targets literature
+    tractability: 0.5      # clinical drug 1, predicted tractable 0.5
+  top_n_report: 100
+
+profiles:
+  # M14 (decided before measuring; evals/history.md). No literature, no drug history.
+  target:
+    expression_up: 2.0
+    tissue_change: 1.0
+    genetics: 2.0
+    tractability_predicted: 0.5
+  biomarker:
+    expression_any: 2.0
+    replication: 1.0
+    activity: 1.0
+    inflammation: 1.0
+
+surface_safety:
+  # B13-M63 (2026-12-24): curated surfaceome and normal-tissue proteome, ported from the ccRCC atlas (m16). Fixed before the
+  # layers were computed (evals/history.md, commit 06328f3).
+  inputs_dir: surface                  # data/raw/surface, with its manifest (copied unchanged from the ccRCC repository)
+  ts_enriched: 4.0                     # GTEx proteome tissue-specificity score at or above which a protein is tissue-enriched
+  organ_of_interest_proteome: ["Colon Sigmoid", "Colon Transverse"]   # not counted as vital organs in colitis
+  vital_proteome: ["Adrenal Gland", "Brain Cerebellum", "Brain Cortex", "Esophagus Mucosa", "Esophagus Muscle", "Heart Atrial",
+                   "Heart Ventricle", "Liver", "Lung", "Muscle Skeletal", "Pancreas", "Small Intestine", "Spleen", "Stomach"]
+  controls:
+    surface_and_approved_drug: ["ITGA4", "ITGB7"]
+    tissue_enriched: ["ALB", "APOA1", "TNNT2", "MYH7"]
+    tissue_enriched_min: 3
+
+qtl_mr:
+  # B13-M64 (2026-12-24): one Mendelian-randomisation engine (src/ucatlas/qtl_mr.py, byte-identical in the colitis and ccRCC
+  # repositories). Everything that depends on the disease is here. The v3 modules mr.py / mr_colon.py are not changed; the engine
+  # reproduces their estimates (evals/block13/m64_qtl_regression_colitis.json).
+  open_targets: https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output
+  p_instrument: 5.0e-8
+  mhc: ["6", 25000000, 34000000]
+  q_coloc: 0.05
+  coloc_trait_regex: "ulcerative colitis|inflammatory bowel|crohn"
+  coloc_cache: extra/ot_coloc_cache.json
+  outcome:
+    name: ulcerative colitis (de Lange 2017, GCST004133)
+    file: gwas/GCST004133_uc_delange2017.h.tsv.gz
+    format: gwas_catalog_harmonised
+    log_odds: true
+  layers:
+    plasma:
+      kind: protein
+      exposure_kind: plasma pQTL
+      extract: extra/ot_pqtl_credible_sets.parquet
+      select: [{id_prefix: UKB_PPP_EUR}]
+    colon_tissue:
+      kind: tissue
+      exposure_kind: colon tissue eQTL
+      z_from_p: true
+      extract: extra/ot_gut_eqtl_credible_sets.parquet
+      select:
+        - {project: GTEx-v10, study_type: eqtl, id_prefix: gtex-v10_ge_, biosample: [UBERON_0001157, UBERON_0001159, UBERON_0001052],
+           biosample_names: {UBERON_0001157: transverse colon, UBERON_0001159: sigmoid colon, UBERON_0001052: rectum}}
+        - {project: CEDAR, study_type: eqtl, biosample: [UBERON_0001157, UBERON_0001159, UBERON_0001052],
+           biosample_names: {UBERON_0001157: transverse colon, UBERON_0001159: sigmoid colon, UBERON_0001052: rectum}}
+    gut_cell:
+      kind: cell
+      exposure_kind: gut cell-type single-cell eQTL
+      z_from_p: true
+      extract: extra/ot_gut_eqtl_credible_sets.parquet
+      select: [{project: OTAR2057_IBDverse, study_type: sceqtl, label_regex: "IBDverse_ge_(.*)_ENSG"}]
+    colon_sqtl:                      # new in B13-M64: splicing QTL of colon; the extract is built by download_extracts()
+      kind: tissue
+      exposure_kind: colon tissue sQTL
+      z_from_p: true
+      extract: extra/ot_colon_splicing_credible_sets.parquet
+      select: [{project: GTEx-v10, study_type: sqtl, biosample: [UBERON_0001157, UBERON_0001159],
+                biosample_names: {UBERON_0001157: transverse colon, UBERON_0001159: sigmoid colon}}]
+    colon_tuqtl:                     # new in B13-M64: transcript-usage QTL of colon
+      kind: tissue
+      exposure_kind: colon tissue tuQTL
+      z_from_p: true
+      extract: extra/ot_colon_splicing_credible_sets.parquet
+      select: [{project: GTEx-v10, study_type: tuqtl, biosample: [UBERON_0001157, UBERON_0001159],
+                biosample_names: {UBERON_0001157: transverse colon, UBERON_0001159: sigmoid colon}}]

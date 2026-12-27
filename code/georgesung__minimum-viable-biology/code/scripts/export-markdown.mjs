@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Export Minimum Viable Biology (Overview + Chapters 0–11 + Labs 01–10) into:
+ * Export Minimum Viable Biology (Overview + Bio 101 + Glossary + Chapters 0–11 + Labs 01–10) into:
  *   1. Single flat Markdown file:   <outDir>/minimum-viable-biology.md
  *   2. Part-organized ZIP archive:  <outDir>/minimum-viable-biology.zip
  *
@@ -15,6 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { GLOSSARY_CATEGORIES, GLOSSARY_MAP, GLOSSARY_TERMS } from '../src/data/glossary.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS_DIR = path.join(ROOT, 'src/content/docs');
@@ -25,6 +26,11 @@ const REPO_URL = 'https://github.com/georgesung/minimum-viable-biology';
 const COLAB_BASE =
   'https://colab.research.google.com/github/georgesung/minimum-viable-biology/blob/main/notebooks';
 const BUNDLE = 'minimum-viable-biology';
+
+const START_HERE_PART = {
+  id: 'start-here',
+  title: 'Start Here — Orientation & Glossary',
+};
 
 const PARTS = [
   { id: 'part-1-molecular-foundations', title: 'Part I — Molecular & Physical Foundations', maxCh: 3 },
@@ -51,11 +57,28 @@ function parseFrontmatter(raw) {
   };
 }
 
+function renderGlossaryMarkdown() {
+  const sections = [];
+  for (const cat of GLOSSARY_CATEGORIES) {
+    const entries = GLOSSARY_TERMS.filter((t) => t.category === cat.id);
+    if (!entries.length) continue;
+    const rows = [
+      `## ${cat.label}`,
+      '',
+      cat.description,
+      '',
+      '| Term | Plain-English Meaning | ML Mental Model |',
+      '| :--- | :--- | :--- |',
+      ...entries.map((e) => `| **${e.term}** | ${e.short.replace(/\|/g, '\\|')} | ${e.analogy.replace(/\|/g, '\\|')} |`),
+    ];
+    sections.push(rows.join('\n'));
+  }
+  return sections.join('\n\n');
+}
+
 function discoverItems() {
-  const mdxFiles = fs
-    .readdirSync(DOCS_DIR)
-    .filter((f) => f.endsWith('.mdx') && f !== 'index.mdx')
-    .sort();
+  const allMdx = fs.readdirSync(DOCS_DIR).filter((f) => f.endsWith('.mdx'));
+  const chapterFiles = allMdx.filter((f) => /^\d{2}-/.test(f)).sort();
   const nbFiles = fs
     .readdirSync(NB_DIR)
     .filter((f) => /^lab\d+.*\.ipynb$/.test(f))
@@ -72,7 +95,22 @@ function discoverItems() {
     },
   ];
 
-  for (const file of mdxFiles) {
+  // Orientation pages before Chapter 0
+  for (const orientSlug of ['bio-101', 'glossary']) {
+    const orientFile = `${orientSlug}.mdx`;
+    if (allMdx.includes(orientFile)) {
+      items.push({
+        kind: 'mdx',
+        slug: orientSlug,
+        chNum: null,
+        src: path.join(DOCS_DIR, orientFile),
+        zipRel: `${BUNDLE}/${START_HERE_PART.id}/${orientSlug}.md`,
+        part: START_HERE_PART,
+      });
+    }
+  }
+
+  for (const file of chapterFiles) {
     const slug = file.replace(/\.mdx$/, '');
     const chNum = Number.parseInt(slug.split('-')[0], 10);
     const part = partForChapter(chNum);
@@ -132,6 +170,9 @@ function cleanMdxOutsideCode(text, item, mode, slugMap, nbMap) {
   const pageUrl = item.slug === 'index' ? `${SITE_URL}/` : `${SITE_URL}/${item.slug}/`;
   return text
     .replace(/^import\s+\w+\s+from\s+['"][^'"]+['"];?\s*$/gm, '')
+    .replace(/<Term\s+id="([^"]+)">([\s\S]*?)<\/Term>/g, (_, _id, inner) => inner)
+    .replace(/<Term\s+id="([^"]+)"\s*\/>/g, (_, id) => GLOSSARY_MAP.get(id)?.term || id)
+    .replace(/<GlossaryDirectory\s*\/>/g, () => renderGlossaryMarkdown())
     .replace(/<ColabBadge([\s\S]*?)\/>/g, (_, attrs) => {
       const nb = (attrs.match(/notebook="([^"]*)"/) || [])[1] || '';
       const title = (attrs.match(/title="([^"]*)"/) || [])[1] || nb;
@@ -143,7 +184,7 @@ function cleanMdxOutsideCode(text, item, mode, slugMap, nbMap) {
       }
       return `> **Companion Colab Lab:** [${title}](${colabUrl})`;
     })
-    .replace(/<([A-Z]\w*)\s*\/>/g, (_, name) => `> *[Interactive widget \`${name}\` on ${pageUrl}]*`)
+    .replace(/<([A-Z]\w*)(?:\s+[\s\S]*?)?\/>/g, (_, name) => `> *[Interactive visual \`${name}\` on ${pageUrl}]*`)
     .replace(/(\]\()(\/[^)\s]*)(\))/g, (_, open, target, close) => {
       const [rawPath, anchor] = target.split('#');
       const slug = rawPath.replace(/^\/+|\/+$/g, '') || 'index';
@@ -252,7 +293,7 @@ function main() {
     '  Minimum Viable Biology — Bio × AI Speedrun for Machine Learning Engineers',
     `  Author: Jou-ching (George) Sung (https://georgesung.com)`,
     `  Site: ${SITE_URL} | Repo: ${REPO_URL}`,
-    '  Includes: Overview, Chapters 0–11, and executed Colab Labs 01–10',
+    '  Includes: Overview, Bio 101 Primer, Bio <-> ML Glossary, Chapters 0–11, and executed Colab Labs 01–10',
     '-->',
   ].join('\n');
   const flatBody = items
@@ -278,14 +319,15 @@ function main() {
         const fname = path.posix.basename(it.zipRel);
         if (it.kind === 'mdx') {
           const { title } = parseFrontmatter(fs.readFileSync(it.src, 'utf8'));
-          partReadmes.get(it.part.id).push(`- **[Chapter ${it.chNum}: ${title}](${fname})**`);
+          const prefix = it.chNum !== null ? `Chapter ${it.chNum}: ` : '';
+          partReadmes.get(it.part.id).push(`- **[${prefix}${title}](${fname})**`);
         } else {
           partReadmes.get(it.part.id).push(`  - Lab: [${it.notebook}](${fname}) ([Open in Colab](${COLAB_BASE}/${it.notebook}))`);
         }
       }
     }
 
-    for (const part of PARTS) {
+    for (const part of [START_HERE_PART, ...PARTS]) {
       const lines = partReadmes.get(part.id);
       if (!lines) continue;
       fs.writeFileSync(

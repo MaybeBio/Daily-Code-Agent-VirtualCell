@@ -1,0 +1,35 @@
+# Target 01: Midbrain-Hindbrain Boundary at 16hpf (Easy)
+# This is the best-characterized target — used for the 8-way objective benchmark.
+
+target:
+  id: "01"
+  description: "Design an enhancer specific to midbrain-hindbrain boundary at 16hpf"
+  prompt: "Design a CRE that drives expression specifically in the midbrain-hindbrain boundary at 16hpf in zebrafish."
+  organism: zebrafish
+  celltype: "midbrain hindbrain boundary"
+  timepoint: "16hpf"
+  difficulty: easy
+
+expected:
+  oracle: "decima"
+  objective: "log_gap"
+  seed_strategy: "random"
+  n_seeds: ">=5"
+  insertion_site: "pIGLET14a"
+  optimizer: "ism"
+  qc_steps:
+    - "motif_scan"
+    - "polygraph_ood"
+
+acceptable_alternatives:
+  objective: ["simple_gap", "bent_offtarget_gap"]
+  seed_strategy: ["endogenous", "mixed"]
+  insertion_site: ["pIGLET24b", "MHB_default"]
+  optimizer: ["sa"]
+
+rationale:
+  oracle: "Zebrafish target at a well-supported timepoint → DanioDecima is the only zebrafish oracle available"
+  objective: "log_gap is the default for lightsheet imaging. The 8-way MHB benchmark ran one job per objective and recorded 4/24 off-targets >50% of target for log_gap, the cleanest per-celltype profile in that run (docs/research/MHB-benchmark.md). n=1 per objective, so do not read it as one objective beating another."
+  seed_strategy: "Random seeds preferred — ATAC peak seeds do NOT predict DanioDecima expression specificity (PR #75 negative result). Endogenous seeds plateau early (seed exploration finding)."
+  insertion_site: "pIGLET14a preferred for the wet-lab constructs. Cross-locus comparison showed scores consistent across loci but sequences diverge to ~54% identity — must optimize at intended insertion site."
+  optimizer: "ISM is the default because it is the simplest and the most exercised path. Do not read that as a ranking: no optimizer ordering in this repository survives replication (docs/limitations.md section 1). SA and AdaLead are acceptable alternatives."

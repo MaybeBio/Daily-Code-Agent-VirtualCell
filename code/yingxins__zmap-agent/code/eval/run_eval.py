@@ -82,12 +82,16 @@ def install_stubs(stack, recorder):
 
     def call_annotate(args, upload=None, timeout=60):
         layer = args[args.index("--count-layer") + 1] if "--count-layer" in args else None
-        workflow = "project" if "--projection" in args else ("doublets" if "doublets" in args else
+        workflow = "project" if "--projection" in args else ("differential" if "differential" in args else
+                                                             "preprocess" if "preprocess" in args else
+                                                             "doublets" if "doublets" in args else
                                                              "embedding" if "embedding" in args else
                                                              "batch" if "batch" in args else "annotate")
         extra = {"methods": args[args.index("--methods") + 1]} if "--methods" in args else {}
         if "--batch" in args:
             extra = json.loads(args[args.index("--batch") + 1])
+        if "--differential" in args:
+            extra = {"method": json.loads(args[args.index("--differential") + 1]).get("method")}
         recorder.add("c4", workflow=workflow, args={"step": args[0].lstrip("-"), "count_layer": layer, **extra})
         raise C4Error(f"{STUB} C4 annotate")
 
@@ -112,6 +116,48 @@ def install_stubs(stack, recorder):
     stack.enter_context(patch.object(zmap_dialog, "query_p32", query_p32))
     stack.enter_context(patch.object(zmap_dialog, "query_portal", query_portal))
     stack.enter_context(patch.object(zmap_dialog.Dialog, "plot", plot))
+
+    import zmap_literature
+
+    fixtures = EVAL.parent / "tests" / "fixtures" / "literature"
+
+    def literature_fetch(url):                   # recorded answers in the Europe PMC / PubMed formats, never the network
+        recorder.add("literature", url=url[:120])
+        if "fullTextXML" in url:
+            if "PMC9000001" not in url:
+                raise zmap_literature.LiteratureError("404", 404)
+            return (fixtures / "fulltext_PMC9000001.xml").read_bytes()
+        if "/references" in url:                 # reference lists of the study map
+            ident = url.split("/references")[0].rsplit("/", 1)[-1]
+            path = fixtures / f"references_{ident}.json"
+            return path.read_bytes() if path.is_file() else b'{"hitCount": 0, "referenceList": {"reference": []}}'
+        name = "esearch_cdx4.json" if "esearch" in url else "efetch_cdx4.xml" if "efetch" in url else "europepmc_cdx4.json"
+        return (fixtures / name).read_bytes()
+
+    stack.enter_context(patch.object(zmap_literature, "FETCH", literature_fetch))
+    import zmap_zfin
+
+    def zfin_fetch(url):                           # synthetic files in ZFIN's download format
+        recorder.add("zfin", url=url)
+        return (fixtures / ("zfin_stage_ontology.txt" if "stage" in url else "zfin_wildtype-expression_fish.txt")).read_bytes()
+
+    stack.enter_context(patch.object(zmap_zfin, "FETCH", zfin_fetch))
+    stack.enter_context(patch.object(zmap_zfin, "CACHE", Path(tempfile.mkdtemp(prefix="zmap-zfin-"))))
+    stack.enter_context(patch.object(zmap_literature, "CACHE", Path(tempfile.mkdtemp(prefix="zmap-literature-"))))
+    import zmap_enrich
+
+    gene_sets = EVAL.parent / "tests" / "fixtures" / "enrichment"
+    gene_set_files = (("list/pathway/dre", "list_pathway_dre.txt"), ("link/pathway/dre", "link_pathway_dre.txt"),
+                      ("list/dre", "list_dre.txt"), ("DANRE-mod.gaf.gz", "DANRE-mod.gaf.gz"), ("go-basic.obo", "go-basic.obo"),
+                      ("NCBI2Reactome", "NCBI2Reactome_All_Levels.txt"))
+
+    def enrich_fetch(url):                         # small KEGG / GO / Reactome files in their real formats
+        recorder.add("gene_sets", url=url)
+        return (gene_sets / next(name for key, name in gene_set_files if key in url)).read_bytes()
+
+    stack.enter_context(patch.object(zmap_enrich, "FETCH", enrich_fetch))
+    stack.enter_context(patch.object(zmap_enrich, "CACHE", Path(tempfile.mkdtemp(prefix="zmap-genesets-"))))
+    stack.enter_context(patch.object(zmap_enrich, "EXPORTS", Path(tempfile.mkdtemp(prefix="zmap-enrich-exports-"))))
 
     real_route = zmap_vector.route
 
@@ -150,6 +196,32 @@ def classify(reply, events):
         return "ask.doublets"
     if routing.get("method") == "harmony_question":
         return "ask.harmony"
+    if routing.get("method") == "differential_question":
+        return "ask.differential"
+    if routing.get("method") == "preprocess_question":
+        return "ask.preprocess"
+    if routing.get("method") == "preprocess_state":
+        return "preprocess_state"
+    if routing.get("method") == "ledger":
+        return "ledger"
+    if routing.get("method") == "qc":
+        return f"qc.{routing.get('op')}"
+    if routing.get("method") == "literature":
+        return f"literature.{routing.get('op')}"
+    if routing.get("method") == "enrichment":
+        return f"enrichment.{routing.get('op')}"
+    if routing.get("method") == "save_result":
+        return "save_result"
+    if routing.get("method") == "differential_layers":
+        return "differential_layers"
+    if routing.get("method") == "differential_explain":
+        return "differential_explain"
+    if routing.get("method") == "differential":
+        return f"differential.{routing.get('op')}"
+    if routing.get("method") == "harmony_explain":
+        return "harmony_explain"
+    if routing.get("method") == "agent":
+        return "agent.answer"
     if routing.get("method") == "embedding_question":
         return "ask.embedding"
     if routing.get("method") == "intent_question":
@@ -238,6 +310,10 @@ def check_turn(expect, reply, status, route, events, live):
     route_ok, model_skipped = matches_route(expect.get("route", "*"), route, events, live)
     if not route_ok:
         problems.append(f"路由 {route}，期望 {expect.get('route')}")
+    unwanted = expect.get("not_route") or []
+    for option in unwanted if isinstance(unwanted, list) else [unwanted]:
+        if fnmatch.fnmatchcase(route, option):      # 「不该去这里」: e.g. ZMAP's reference is not the literature
+            problems.append(f"路由 {route}，不该是 {option}")
     args = route_args(events)
     for key, wanted in (expect.get("args") or {}).items():
         got = args.get(key)
@@ -292,7 +368,7 @@ class Client:
             self.gene_context = dict(case["gene_context"])
 
     def post(self, path, payload):
-        connection = HTTPConnection("127.0.0.1", self.server.server_port, timeout=180)
+        connection = HTTPConnection("127.0.0.1", self.server.server_port, timeout=int(os.environ.get("ZMAP_EVAL_TIMEOUT", "180")))
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         connection.request("POST", path, body=body, headers={
             "X-ZMAP-Session": self.server.session_key, "X-ZMAP-Dialog": self.tab,

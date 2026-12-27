@@ -5,8 +5,8 @@
 
 AmbiDose ambient subtraction is off unless ``denoise`` is set, and then it
 needs the unfiltered droplet matrix. Harmony, Scanorama, scVI, scFair, and
-AmbiDose are optional: a missing package prints an install line and prepare
-returns the same matrix. Highly variable genes are Scanpy
+AmbiDose are optional: a missing package raises ``ImportError`` with the
+install line. Highly variable genes are Scanpy
 ``seurat_v3`` and the Leiden resolution is 0.4. ``scfair=True`` uses scFair
 for both. Batch correction defaults to none. Harmony, ComBat, Scanorama and
 scVI change the neighbor representation. ``X`` stays log1p.
@@ -44,10 +44,13 @@ _MT_NMADS = 3.0
 _MT_MIN_PCT = 8.0
 _TOP_GENES = 20
 _PCA_CAP = 50
-_RIBO = {"human": ("RPS", "RPL"), "mouse": ("Rps", "Rpl", "RPS", "RPL")}
+_RIBO = {
+    "human": r"^RP(?:S(?:A|\d+(?:[AXYL]\d*)?)|L(?:P\d|\d+(?:AL|[AL]\d*)?))$",
+    "mouse": r"^(?:RP|Rp)(?:[Ss](?:[Aa]|\d+(?:[AaXxYyLl]\d*|[Rr][Tt])?)|[Ll](?:[Pp]\d|\d+(?:[Aa][Ll]|[AaLl]\d*)?))$",
+}
 _HB = {
-    "human": r"^HB[ABDEGMQZ]",
-    "mouse": r"^(?:HB|Hb)[ABDEGMQZabdegmqz]",
+    "human": r"^HB(?:A[12]|B|D|E1|G[12]|M|Q1|Z)$",
+    "mouse": r"^(?:HB|Hb)(?:[Aa][12]?-[AaXx]\d?|[Bb]-[BbYy][HhSsTt\d]{0,2}|[Qq]1[AaBb]?|[Aa][12]|[BbDd]|[Ee]1|[Gg][12]|[Mm]|[Qq]1|[Zz])$",
 }
 _BATCH_CORRECTION = ("none", "harmony", "combat", "scanorama", "scvi", "scvi+harmony")
 _NORMS = ("log1p", "shifted")
@@ -134,6 +137,8 @@ def prepare(
     when no h5 is present), a dict keyed by the sample name in ``batch_key``,
     or one AnnData that has that same column. One sample may be a single h5,
     mtx directory, or AnnData.
+    ``adata`` itself is changed and returned, except with ``denoise=True``.
+    Pass ``adata.copy()`` to keep the raw counts in your own variable.
     Each step logs when it starts and how many
     seconds it took. ``show=True`` then prints the QC rules and draws the QC
     figures, the variance elbow, and the UMAP.
@@ -196,13 +201,15 @@ def prepare(
         raise ValueError(RAW_REQUIRED)
     if correction in ("harmony", "combat", "scanorama", "scvi+harmony"):
         _require_batches(adata, batch_key)
-    if install_hint(
+    missing = _missing_optional(
         batch_correction=batch_correction,
         doublet_method=doublet_method,
         scfair=scfair,
         denoise=denoise,
-    ):
-        return adata
+    )
+    if missing:
+        lines = [f"{name} is not installed. Install it with: {_OPTIONAL[name]}" for name in missing]
+        raise ImportError("\n".join(lines))
     n_in = int(adata.n_obs)
     n_genes_in = int(adata.n_vars)
     started = time.perf_counter()
@@ -213,7 +220,7 @@ def prepare(
             grouped = f"{n_samples} samples, " if n_samples > 1 else ""
             note["detail"] = f"{grouped}{adata.n_obs} cells"
     elif not _integer_counts(adata.X):
-        raise ValueError("prepare expects raw integer counts in adata.X")
+        raise ValueError(_not_counts_message(adata))
     if (correction in ("scvi", "scvi+harmony") or doublet_method == "solo") and not _integer_counts(
         adata.X
     ):
@@ -763,6 +770,24 @@ def _normalize(adata: AnnData, transform: str) -> None:
     adata.uns["annotune_norm_target"] = target_sum
 
 
+def _not_counts_message(adata: AnnData) -> str:
+    message = "prepare expects raw integer counts in adata.X"
+    if "annotune_prep" in adata.uns and "counts" in adata.layers:
+        return (
+            f"{message}. This object was already prepared: prepare changes its input in place. "
+            "Go on to run(), reload the raw counts, or restore them with "
+            "adata.X = adata.layers['counts'].copy()"
+        )
+    if "counts" in adata.layers and _integer_counts(adata.layers["counts"]):
+        return (
+            f"{message}. adata.layers['counts'] holds them: adata.X = adata.layers['counts'].copy()"
+        )
+    raw = getattr(adata, "raw", None)
+    if raw is not None and _integer_counts(raw.X):
+        return f"{message}. adata.raw holds them: adata = adata.raw.to_adata()"
+    return message
+
+
 def _integer_counts(matrix) -> bool:
     values = matrix.data if sparse.issparse(matrix) else np.asarray(matrix).ravel()
     if values.size == 0:
@@ -789,10 +814,17 @@ def _resolve_sample_key(adata: AnnData, batch_key: str | None) -> str | None:
     if batch_key is not None:
         if batch_key not in adata.obs.columns:
             raise KeyError(f"batch_key={batch_key!r} not in adata.obs")
-        return batch_key
-    if "sample" in adata.obs.columns:
-        return "sample"
-    return None
+        key = batch_key
+    elif "sample" in adata.obs.columns:
+        key = "sample"
+    else:
+        return None
+    missing = int(adata.obs[key].isna().sum())
+    if missing:
+        raise ValueError(
+            f"obs[{key!r}] has {missing} cells with no sample; assign or remove them first"
+        )
+    return key
 
 
 def _sample_labels(adata: AnnData, sample_key: str | None) -> np.ndarray:
@@ -810,8 +842,16 @@ def _filter_qc(
 ) -> dict:
     names = adata.var_names.astype(str)
     adata.var["mt"] = names.str.startswith(_MT[species])
-    adata.var["ribo"] = names.str.startswith(_RIBO[species])
+    adata.var["ribo"] = names.str.contains(_RIBO[species], regex=True)
     adata.var["hb"] = names.str.contains(_HB[species], regex=True)
+    if not adata.var["mt"].any():
+        logger.warning(
+            "no gene name starts with %s, so no cell is removed for its mitochondrial share. "
+            "Check that species=%r is right and that var_names are gene symbols (first names: %s)",
+            " or ".join(_MT[species]),
+            species,
+            ", ".join(names[:3]),
+        )
     top_n = _TOP_GENES if adata.n_vars >= _TOP_GENES else None
     sc.pp.calculate_qc_metrics(
         adata,
@@ -822,7 +862,8 @@ def _filter_qc(
     )
     adata.obs["log1p_pct_counts_mt"] = np.log1p(adata.obs["pct_counts_mt"].to_numpy(dtype=float))
     labels = _sample_labels(adata, sample_key)
-    outlier = np.zeros(adata.n_obs, dtype=bool)
+    empty = adata.obs["total_counts"].to_numpy() == 0
+    outlier = empty.copy()
     percent = None if max_pct_mt is None else float(max_pct_mt)
     metrics = [
         ("log1p_total_counts", float(nmads), False),
@@ -832,7 +873,9 @@ def _filter_qc(
         metrics.append((f"pct_counts_in_top_{top_n}_genes", float(nmads), False))
     reported: list[dict] = []
     for batch in np.unique(labels):
-        mask = labels == batch
+        mask = (labels == batch) & ~empty
+        if not mask.any():
+            continue
         idx = np.flatnonzero(mask)
         rules = []
         batch_outlier = np.zeros(idx.shape[0], dtype=bool)
@@ -871,6 +914,15 @@ def _filter_qc(
             }
         )
     n_removed = int(outlier.sum())
+    for row in reported:
+        if row["n_removed"] * 2 > row["n_cells"]:
+            logger.warning(
+                "QC removed %d of %d cells in %s. Check that sample, or raise nmads (now %g)",
+                row["n_removed"],
+                row["n_cells"],
+                row["batch"],
+                nmads,
+            )
     if n_removed:
         adata._inplace_subset_obs(~outlier)
     return {
@@ -998,7 +1050,6 @@ def _drop_doublets(adata: AnnData, sample_key: str | None, chip: str) -> dict:
     labels = _sample_labels(adata, sample_key)
     predicted = np.zeros(adata.n_obs, dtype=bool)
     scores = np.full(adata.n_obs, np.nan)
-    position = {cell: index for index, cell in enumerate(adata.obs_names)}
     batches = []
     for name in np.unique(labels):
         idx = np.flatnonzero(labels == name)
@@ -1021,10 +1072,8 @@ def _drop_doublets(adata: AnnData, sample_key: str | None, chip: str) -> dict:
             if not (np.isfinite(current) and current >= 0.75 * expected):
                 threshold = _align_scrublet_threshold(score, sim, expected, threshold)
                 called = score > threshold
-        for cell, flag, value in zip(sub.obs_names, called, score, strict=True):
-            at = position[cell]
-            predicted[at] = bool(flag)
-            scores[at] = float(value)
+        predicted[idx] = called
+        scores[idx] = score
         batches.append(
             {
                 "batch": str(name),
@@ -1060,18 +1109,13 @@ def _is_missing(name: str) -> bool:
     return find_spec(name) is None
 
 
-def install_hint(
+def _missing_optional(
     *,
     batch_correction: str = "none",
     doublet_method: str = "none",
     scfair: bool = False,
     denoise: bool = False,
-) -> bool:
-    """Print an install line for each selected package that is missing.
-
-    Returns True when at least one is missing. The caller leaves the matrix
-    unchanged.
-    """
+) -> list[str]:
     correction = batch_correction.strip().casefold()
     needed: list[str] = []
     if correction in ("harmony", "scvi+harmony"):
@@ -1084,7 +1128,26 @@ def install_hint(
         needed.append("scfair")
     if denoise:
         needed.append("ambidose")
-    missing = [name for name in needed if _is_missing(name)]
+    return [name for name in needed if _is_missing(name)]
+
+
+def install_hint(
+    *,
+    batch_correction: str = "none",
+    doublet_method: str = "none",
+    scfair: bool = False,
+    denoise: bool = False,
+) -> bool:
+    """Print an install line for each selected package that is missing.
+
+    Returns True when at least one is missing.
+    """
+    missing = _missing_optional(
+        batch_correction=batch_correction,
+        doublet_method=doublet_method,
+        scfair=scfair,
+        denoise=denoise,
+    )
     for name in missing:
         print(f"{name} is not installed. Install it with: {_OPTIONAL[name]}", flush=True)
     return bool(missing)
@@ -1502,10 +1565,19 @@ def _select_genes(
                     flavor="seurat_v3",
                     batch_key=batch_key,
                 )
-            except ValueError:
+            except ValueError as exc:
                 if batch_key is None:
                     raise
                 # A tiny batch makes the seurat_v3 loess fit singular.
+                sizes = adata.obs[batch_key].astype(str).value_counts()
+                logger.warning(
+                    "highly variable genes could not be fit inside each %s (%s); they are fit on "
+                    "all cells together. The smallest is %s with %d cells",
+                    batch_key,
+                    exc,
+                    sizes.index[-1],
+                    int(sizes.iloc[-1]),
+                )
                 sc.pp.highly_variable_genes(
                     adata,
                     n_top_genes=count,

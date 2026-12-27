@@ -1,0 +1,114 @@
+# Frozen Gate 2 Study Configuration (Signed off 2026-12-26)
+# Every threshold is justified with PubMed PMIDs in docs/methods/parameter_justifications.md.
+study_name: "project10_dlpfc_sud_fm_benchmark"
+schema_version: "1.0.0"
+
+seeds:
+  global: 42
+  subsample: [42, 43, 44]
+  cv: 42
+  scvi: 42
+  permutation: 42
+  bootstrap: 42
+
+qc:
+  # Refinement 1 (Heumos 2023 PMID:37002403; Germain 2020 PMID:32873325; Song 2022 PMID:35236372):
+  # 300-gene / 500-UMI floor preserves low-RNA resting microglia while 500-gene is run in sensitivity.
+  min_genes: 300
+  min_genes_sensitivity: [300, 500]
+  max_genes: 7500
+  min_counts: 500
+  max_pct_mt: 5.0
+  max_pct_mt_sensitivity: [5.0, 10.0]
+  per_donor_mad_audit_k: 3.0
+  min_cells_per_gene: 10
+  doublet_method: "scrublet"
+  doublet_rate_per_1k: 0.008
+  doublet_rate_bounds: [0.01, 0.12]
+  require_hiv_negative: true
+  allowed_primary_regions: ["DLPFC", "BA9", "BA46", "PFC", "PFC_BA10"]
+
+subsampling:
+  max_total_nuclei: 45000
+  min_per_donor_cell_class: 25
+  min_nuclei_for_aggregation: 10
+  min_nuclei_sensitivity: [10, 20]
+
+features_and_baselines:
+  hvg_flavor: "seurat_v3"
+  n_top_hvgs: 3000
+  pca_n_comps: 50
+  scvi_n_latent: 20
+  scvi_n_latent_sensitivity: [10, 20, 30]
+  scvi_gene_likelihood: "nb"
+  scvi_batch_key: "library_id"
+  pydeseq2_design_factors: ["condition", "sex", "age_z", "pmi_z"]
+  decoupler_network: "collectri"
+  decoupler_method: "ulm"
+
+foundation_models:
+  geneformer:
+    - id: "geneformer_v1_10m"
+      repo_id: "ctheodoris/Geneformer"
+      subfolder: "Geneformer-V1-10M"
+      context_length: 2048
+      gene_id_type: "ensembl"
+      dtype: "float16"
+      t4_batch_size: 32
+    - id: "geneformer_v2_104m"
+      repo_id: "ctheodoris/Geneformer"
+      subfolder: "Geneformer-V2-104M"
+      context_length: 4096
+      gene_id_type: "ensembl"
+      dtype: "float16"
+      t4_batch_size: 16
+  scgpt:
+    - id: "scgpt_human"
+      checkpoint: "scGPT_human"
+      n_bins: 51
+      gene_id_type: "hgnc"
+      duplicate_symbol_policy: "sum_raw_counts"
+      fast_transformer: false
+      attention_backend: "pytorch_sdpa"
+      dtype: "float16"
+      t4_batch_size: 32
+    - id: "scgpt_brain"
+      checkpoint: "scGPT_brain"
+      n_bins: 51
+      gene_id_type: "hgnc"
+      duplicate_symbol_policy: "sum_raw_counts"
+      fast_transformer: false
+      attention_backend: "pytorch_sdpa"
+      dtype: "float16"
+      t4_batch_size: 32
+
+evaluation:
+  outer_cv_folds: 5
+  outer_cv_small_cohort_threshold: 15
+  outer_cv_small_cohort_folds: 4
+  inner_cv_folds: 3
+  l2_c_grid: [0.001, 0.01, 0.1, 1.0, 10.0]
+  donor_pooling_primary: "l2_mean"
+  donor_pooling_sensitivity: ["l2_mean", "trimmed_mean_10pct", "attention_mil"]
+  # Refinement 2 (Van Calster 2019 PMID:31842878; Huang 2020 PMID:32106284):
+  # Temperature/Platt recalibration with M=5 equal-frequency quantile ECE bins + Brier/NLL/slope primary.
+  calibration_primary: "temperature"
+  calibration_secondary: "platt"
+  ece_n_bins: 5
+  ece_binning_strategy: "quantile"
+  primary_calibration_metrics: ["brier", "nll", "calibration_slope", "calibration_intercept", "ece_q5"]
+  # Refinement 3 (Phipson & Smyth 2010 PMID:21044043):
+  # Exact permutation p = (b + 1) / (B + 1); B=200 for CI/null calibration, B=1000 for real-cohort FDR tests.
+  permutation_p_formula: "exact_plus_one"
+  n_permutations_ci_null: 200
+  n_permutations_real_fdr: 1000
+  n_bootstrap: 1000
+  fdr_alpha: 0.05
+  fdr_alpha_exploratory: 0.10
+
+tolerances:
+  cpu_rtol: 1.0e-4
+  gpu_fp16_min_cosine_sim: 0.995
+  gpu_fp16_max_delta_auroc: 0.01
+  max_t4_vram_gb: 13.0
+  max_cpu_rss_gb: 8.0

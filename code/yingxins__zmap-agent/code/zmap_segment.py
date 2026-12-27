@@ -41,7 +41,10 @@ KIND_WORDS = {
     "batch_plan": r"批次|batch|scib|lisi|kbet", "batch_result": r"批次|batch|scib|lisi|kbet",
     "distribution": r"分布|distribution|violin|小提琴|阈值|threshold", "doublets": r"双细胞|doublet|scrublet|scdblfinder",
     "annotation": r"注释|annotat|预测|predict", "embedding": r"umap|pca|嵌入|embedding",
-    "harmony": r"harmony|去批次|批次校正|校正|correction",
+    "harmony": r"harmony|scanorama|scvi|去批次|批次校正|校正|correction",
+    "preprocess": r"预处理|标准化|归一化|normaliz|log1p|scale|hvg|高变基因|preprocess",
+    "differential": r"差异表达|pseudo-?bulk|deseq|edger|differential\s+expression",
+    "abundance": r"差异丰度|比例|propeller|milo|sccoda|abundance|proportion",
 }
 
 

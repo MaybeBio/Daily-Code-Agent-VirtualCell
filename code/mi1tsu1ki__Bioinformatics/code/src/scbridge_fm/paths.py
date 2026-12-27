@@ -63,6 +63,9 @@ def get_paths(create: bool = True) -> ProjectPaths:
 
 def configure_local_caches() -> ProjectPaths:
     """Redirect Torch / Numba / Matplotlib / HuggingFace caches into project .cache."""
+    os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+    os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
+    os.environ.setdefault("HDF5_USE_FILE_LOCKING", "FALSE")
     paths = get_paths(create=True)
     os.environ.setdefault("TORCH_HOME", str(paths.cache_dir / "torch"))
     os.environ.setdefault("MPLCONFIGDIR", str(paths.cache_dir / "matplotlib"))

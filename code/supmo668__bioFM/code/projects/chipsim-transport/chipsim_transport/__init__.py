@@ -1,6 +1,6 @@
 """chipsim-transport-poc — an LBM-vs-fallback transport surrogate on public Caco-2 data.
 
-Built under the board-approved PVR (workstreams/chipsim-transport-poc/PVR.md) and the
+Built under the board-approved PVR (airdlc/context/chipsim-transport-poc/PVR.md) and the
 A&D beside it. Two standing rules govern every module here:
 
 1. No code in this package writes a biological number. Values arrive from a cited

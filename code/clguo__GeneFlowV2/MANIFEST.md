@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/clguo/GeneFlowV2
-- 快照日期: 2026-12-20
-- 快照 commit: [`5edbc88c6c46`](https://github.com/clguo/GeneFlowV2/commit/5edbc88c6c46fd217b84bd911038c0c7ad38d11a)
+- 快照日期: 2026-12-27
+- 快照 commit: [`dd013d0f2834`](https://github.com/clguo/GeneFlowV2/commit/dd013d0f2834ce28be9017df81b3a608d48cc2ce)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (273 个文件, 2.6 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 269 | 2.6 MB |
-| README | 2 | 28.7 KB |
+| 源码 | 269 | 2.5 MB |
+| README | 2 | 28.5 KB |
 | 构建/配置 | 1 | 2.0 KB |
 | 文档 | 1 | 1.0 KB |
 
-按后缀: `.py` 194 (2.4 MB)、`.sh` 75 (129.0 KB)、`.md` 2 (28.7 KB)、`.txt` 1 (2.0 KB)、`无后缀` 1 (1.0 KB)
+按后缀: `.py` 194 (2.4 MB)、`.sh` 75 (129.0 KB)、`.md` 2 (28.5 KB)、`.txt` 1 (2.0 KB)、`无后缀` 1 (1.0 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

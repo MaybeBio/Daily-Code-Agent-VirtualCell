@@ -1,667 +1,162 @@
-# Chapter 16: Single-Cell Foundation Models
+# Chapter 16: State-Space Models, Long Convolutions, and Sub-Quadratic Hybrids
 
-**[Interactive: Chapter 16](https://chaek-union.github.io/ai-for-genomic-science/interactive/chapter16.html)**
+Genomic organization spans six orders of magnitude: a single nucleotide marks a point mutation, 10 to 20 bp encode a transcription factor motif, 1 to 10 kb cover exons, splice sites, and core promoters, 100 kb connect distal enhancers to target genes, and 0.5 to 2 Mb define **topologically associating domains (TADs)**—megabase-scale 3D chromatin domains typically bounded by convergent CTCF sites. Chapter 15 showed how multi-resolution U-Net hybrids fit 1-Mb windows into quadratic self-attention by downsampling to 128-bp bins before skip connections restore base-pair outputs. This chapter asks how a model can read 1 million nucleotides directly at single-base resolution without intermediate downsampling.
 
-The download progress bar reads: terabytes of data. Tens of millions of cells. About 20,000 genes per cell. Human Cell Atlas-scale efforts and related public atlases are steadily mapping cell types across the body, and the datasets keep growing. If you printed each cell's expression profile on a single sheet of paper, the stack would stretch across cities.
+Dense all-pairs self-attention hits a hard mathematical wall because every position queries every other position, producing `L²` pairwise interactions per head and layer for sequence length *L*. At 10,000 bp, single-nucleotide attention computes 10⁸ pairs; at the 100-kb scale of *BRCA1*, it requires 10¹⁰ pairs (~40 GB per head in float32); at 1 Mb (1,000,000 bp), it demands 10¹² pairs (~4 TB per head); and across human chromosome 21 (~46 million bp), it would require 2.1 × 10¹⁵ pairs (~8.5 petabytes per head). Yet biological regulation routinely spans hundreds of kilobases to a megabase. The *SHH* limb enhancer (ZRS) inside intron 5 of *LMBR1* regulates *SHH* across ~1 Mb in humans and ~848 kb in mice ([Lettice et al. 2003, Human Molecular Genetics](https://doi.org/10.1093/hmg/ddg180); [Bower et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09221-6)), while distal regulatory domains controlling *MYC* and *SOX9* span 0.2 to 1.8 Mb ([Zhou 2022, Nature Genetics](https://doi.org/10.1038/s41588-022-01065-4)). Careful locus biology also guards against overstating enhancer distances: the *IRF6* cleft-lip enhancer MCS9.7 lies 9.7 to 22 kb upstream of *IRF6*, with validated causal variants `rs11119348` at −10 kb and `rs661849` at −22 kb ([Kumari et al. 2025, Nature Communications](https://doi.org/10.1038/s41467-025-61734-w)). Structural variants (kilobase-to-megabase deletions, duplications, and inversions), phased haplotypes, and long introns likewise require unbroken sequence continuity. Earlier transformer workarounds—sparse attention (Longformer and BigBird), sliding windows, or coarse bin pooling—either introduce arbitrary boundaries or blur base-level syntax before global mixing. Breaking the `O(L²)` wall at single-base resolution required **sub-quadratic sequence operators** scaling as `O(L log L)` or `O(L)`.
 
-The scale is not just logistically staggering — it breaks traditional analysis pipelines. No graduate student can manually annotate tens of millions of cells. No standard clustering algorithm scales well to this size. Batch correction across dozens of labs, protocols, and patient cohorts becomes a hard combinatorial problem. And yet, buried somewhere in those expression profiles are undiscovered cell states, rare populations that appear in disease but not in health, and regulatory programs that no one has described. The data contains answers. The question is how to ask it.
+<iframe src="../assets/animations/attention-cost.html" title="Comparisons for every pair of bases beside state updates in one pass" loading="lazy" style="display:block;width:100%;height:540px;margin:1.5em 0 1em;border:0">
 
-The solution mirrors what happened in natural language processing when the internet became too large for human curation: stop annotating everything manually, and instead train a model large enough to learn the structure of the data itself. GPT didn't need humans to label every sentence as grammatical or ungrammatical — it learned grammar by reading enough text. A single-cell foundation model doesn't need humans to annotate every cell — it learns what "normal" cell states look like by reading enough expression profiles, so it can spot what's abnormal, incomplete, or novel.
+![Comparisons for every pair of bases beside state updates in one pass](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/attention-cost.png)
 
-This is the shift this chapter describes: from analysis pipelines that require labeled data at every step, to foundation models that learn a general cellular language and then apply it wherever it's needed — across tissues, diseases, and species they've never seen before.
+</iframe>
 
----
+The animation counts the work directly. On the left, each square is one comparison between two bases, so a sequence of *n* bases fills an *n* × *n* square. On the right, a model that carries a state reads the sequence once and makes *n* updates. Each time the sequence doubles, the square needs four times as many comparisons and the single pass only twice as many updates. Counts of steps are compared here; the cost of one step differs between models.
 
-## The Biological Challenge
+<iframe src="../assets/interactive/ch16-receptive-field.html" title="Interactive genomic context window and dense attention memory explorer from 1 kb to 1 Mb" loading="lazy" style="display:block;width:100%;height:734px;margin:1.5em 0 1em;border:0">
 
-Single-cell RNA-sequencing has generated a rapidly growing volume of data. By the mid-2020s, public repositories and atlas projects contained gene expression measurements from well over 100 million individual cells. The Human Cell Atlas aims to create reference maps of human cell types across tissues, while related portals such as CELLxGENE aggregate standardized datasets at even larger scale.
+![Interactive genomic context window explorer across a 1-Mb locus displaying exact single-head float32 dense attention memory and conceptual distance reach](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch16-receptive-field.png)
 
-But this volume of data creates new challenges:
+</iframe>
 
-**The Scale Problem**: Each scRNA-seq experiment generates a matrix with 20,000–30,000 genes (rows) and 10,000–500,000 cells (columns). That's up to 15 billion measurements per experiment. Training a model on even a fraction of published datasets requires processing tens of billions of data points.
-
-**The Integration Problem**: Cells sequenced in different labs, using different protocols, from different individuals show substantial technical variation. A beta cell from Lab A looks different from a beta cell from Lab B, even though they're biologically similar. Integrating data across studies requires sophisticated methods to separate biological variation from technical noise.
-
-**The Annotation Problem**: Manually identifying cell types requires expert knowledge and is very time-consuming. The same cell type may have different names in different papers (pancreatic beta cell = β-cell = insulin-producing cell = INS+ cell). Creating consistent annotations across millions of cells is impossible without automation.
-
-**The Generalization Problem**: Traditional machine learning models trained on one tissue or condition often fail when applied to new contexts. A model trained on healthy pancreatic tissue may not recognize stressed beta cells from patients with diabetes. We need models that capture fundamental principles of cellular biology that transfer across contexts.
+Expanding the context window from 1 kb to 1 Mb brings distal enhancers and CTCF TAD boundaries into one contiguous pass as single-head float32 dense attention memory climbs from 4 MB at 1 kb to 40 GB at 100 kb and 4 TB at 1 Mb. Sub-quadratic operators remove that physical ceiling, though geometric reach alone never guarantees functional accuracy—a boundary tested across interpretability probes later in this chapter and systematic multi-model benchmarks in Chapter 17.
 
 ---
 
-## Learning Objectives
+## Sub-Quadratic Sequence Operators and Hybrid Architectures
 
-By the end of this chapter, you should be able to:
+Four architectural families read long single-nucleotide DNA sequences without spatial downsampling (**Figure 16-1**), replacing most or all dense `O(L²)` attention layers while trading off memory capacity, directionality, strand symmetry, and associative recall.
 
-- [ ] Explain how transfer learning applies to single-cell data analysis
-- [ ] Describe how transformer architectures are adapted for gene expression data
-- [ ] Compare and contrast different single-cell foundation models (scBERT, Geneformer, scGPT)
-- [ ] Understand how these models create meaningful gene and cell embeddings
-- [ ] Evaluate the appropriate use cases for different foundation model approaches
-- [ ] Interpret model predictions in terms of biological mechanisms
+First, **implicit long convolutions** (HyenaDNA; **Figure 16-1b**) generate global filters from relative positions via a small MLP and evaluate them with the **Fast Fourier Transform (FFT)** in `O(L log L)` time alongside element-wise gating. Second, **state-space models (SSMs)** advance a fixed-size hidden state `h_t` in `O(L)` time and `O(1)` autoregressive memory per step; **Mamba** upgrades fixed S4 recurrences into a **selective state-space model** by conditioning `B(t)`, `C(t)`, and step size `Δ(t)` on nucleotide `x(t)` while keeping diagonal `A` fixed (**Figure 16-1a**; **Table 16-1**). Third, **bidirectional and reverse-complement-equivariant SSMs** respect double-stranded DNA: **BiMamba** fuses forward and reversed `O(L)` scans, **Caduceus-PS** embeds **reverse-complement (RC) equivariance** inside channel-split MambaDNA blocks (**Figure 16-1a**), and reverse-complement consistency regularization (RCCR) enforces strand agreement through fine-tuning loss. Fourth, **multi-hybrid architectures** interleave sub-quadratic blocks with sparse attention layers (**Figure 16-1b**)—Evo 1 and Evo 2 pair multi-scale Hyena convolutions with rotary attention up to 1 Mb, HybriDNA alternates Mamba2 and Transformer blocks 7:1, and JanusDNA pairs dual Mamba plus 16-expert mixture-of-experts stacks with masked FlexAttention fusion.
 
----
+![Sub-quadratic state-space operators, bidirectional RC-equivariant BiMamba blocks, and four multi-hybrid megabase layer stacks](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch16_fig01_subquadratic_ssm_hybrids_overview.png)
 
-## 16.1 The Foundation Model Approach
+**Figure 16-1. Overview of sub-quadratic sequence operators and multi-hybrid DNA architectures.** (a) Left: Mamba selective discretization (`x(t)` projects to input-dependent `B(t)`, `C(t)`, and `Δ(t)`, computing `Ā_t = exp(Δ_t A)` to update hidden state `h_t` in `O(L)` time; Gu & Dao 2023). Right: Caduceus-PS channel-split MambaDNA embedding intrinsic reverse-complement (RC) equivariance via weight sharing, contrasted with post-hoc conjoining in Caduceus-Ph (Schiff et al. 2024). (b) Four single-nucleotide sub-quadratic and hybrid stacks with operator insets: HyenaDNA (implicit MLP + FFT `O(L log L)` convolution; Nguyen et al. 2023), Evo 2 StripedHyena 2 (SE, MR, and LI Hyena convolutions + rotary attention, 1 Mb; Brixi et al. 2026), HybriDNA (7:1 Mamba2:Transformer, 131 kb; Ma et al. 2025), and JanusDNA (dual forward/backward Mamba + 16-expert MoE + FlexAttention fusion for 100% bidirectional token loss; Duan et al. 2025).
 
-### What Makes a Model "Foundational"?
+**Table 16-1. State-space parameters and genomic filtering roles in Mamba.**
 
-The term "foundation model" emerged in 2021 to describe large AI systems trained on broad data that can be adapted to many downstream tasks. Think of GPT-3 for language or CLIP for images. These models learn general representations during pre-training, then can be fine-tuned for specific applications with minimal additional data.
+| State-Space Parameter | Mathematical Definition | Input Dependence | Genomic Filtering Role |
+|---|---|---|---|
+| `A` | Diagonal structured matrix (`A_n = −(n + 1)`) | Input-independent (fixed) | Sets baseline exponential memory decay timescales before discretization |
+| `B(t)` | `Linear_B(x(t))` | Input-dependent | Controls how strongly the current base writes into hidden state `h_t` |
+| `C(t)` | `Linear_C(x(t))` | Input-dependent | Selects which state features are read into output `y_t` |
+| `Δ(t)` | `Softplus(Linear_Δ(x(t)))` | Input-dependent | Modulates step size (`Ā_t = exp(Δ_t A)`) to retain motifs or skip repeats |
 
-For single-cell biology, this approach is a major change. Instead of training a new neural network from scratch for every biological question, we can:
-
-1. **Pre-train** once on massive datasets (millions of cells)
-2. **Fine-tune** quickly for specific tasks (hours instead of days)
-3. **Apply** zero-shot or few-shot learning to new cell types
-
-The key idea is that the pre-trained model learns a "universal language" of gene expression—patterns that hold across tissues, conditions, and even species.
-
-### Why Single-Cell Data is Well Suited for Foundation Models
-
-Single-cell datasets share key properties with language:
-
-**Structure**: Just as words appear in sequences with grammatical rules, genes are expressed in coordinated patterns governed by regulatory networks. Co-expressed genes are like phrases; regulatory modules are like grammar.
-
-**Context-dependence**: A gene's "meaning" depends on what other genes are expressed, just as a word's meaning depends on surrounding words. The gene CD4 in a T cell context has different biological implications than CD4 in a different cellular context.
-
-**Transferability**: Core biological principles (cell cycle, stress response, differentiation) appear across cell types, similar to how narrative structure transfers across texts.
-
-**Scale**: We have hundreds of millions of single-cell profiles—sufficient data to learn meaningful patterns.
-
-> **Biological analogy:** Think of scBERT, Geneformer, and scGPT as BERT for text, but instead of words, the "vocabulary" is genes, and instead of sentences, the "text" is a cell's gene expression profile. Just as BERT learns that "bank" means something different in "river bank" vs. "bank account," these models learn that CD4 means something different in a T cell versus a macrophage.
-
-### The Pre-training Objective
-
-Most single-cell foundation models use **masked gene prediction** as their pre-training task, directly inspired by BERT's masked language modeling:
-
-1. Start with a cell's gene expression profile (20,000 genes)
-2. Randomly mask 15% of gene values
-3. Train the model to predict the masked genes from the unmasked ones
-4. The model learns gene-gene relationships and cellular state representations
-
-This seemingly simple task forces the model to learn:
-- Which genes are co-regulated
-- Which gene expression patterns define cell types
-- How gene expression changes during cellular processes
-- What "normal" gene expression looks like (establishing a reference for detecting altered states)
+In **Table 16-1**, the fixed diagonal entries of `A` supply multi-scale decay horizons spanning short motifs to distant exons, whereas input-dependent `B(t)`, `C(t)`, and `Δ(t)` decide base by base which positions enter state memory and which repeats pass undisturbed. The following sections develop each operator's mathematics, strand symmetry, hybrid routing, and interpretability.
 
 ---
 
-## 16.2 scBERT: Adapting BERT to Single Cells
+## HyenaDNA, Continuous State-Space Models, and Selective Mamba
 
-### Architecture and Design
+**HyenaDNA**—a causal (decoder-only) single-nucleotide DNA model using implicit MLP-parameterized long convolutions and sequential gating—first extended single-base pretraining to 1 Mb (1,048,576 bp), adapting the Hyena operator ([Poli et al. 2023, ICML](https://arxiv.org/abs/2302.10866)) to human hg38 DNA ([Nguyen et al. 2023, NeurIPS](https://arxiv.org/abs/2306.15794); **Figure 16-1b**). Pretrained with next-nucleotide causal language modeling (CLM) from 0.4M to 6.6M parameters, HyenaDNA remained strictly unidirectional after ablations showed a bidirectional variant degraded accuracy on 7 of 8 datasets (Nguyen et al. 2023). Each block projects input *X* into data-dependent streams mixed via the order-2 recurrence `v * Conv(x_k * Conv(x_q))`, where `*` is element-wise gating and each causal filter `γ_θ(t)` is parameterized implicitly by a small positional MLP. Evaluating length-*L* convolutions via the **Fast Fourier Transform (FFT)** costs `O(L log₂ L)` per convolution (`O(L log L)` fixed order; `O(L log² L)` multi-order), training up to 160× faster than a 2-layer dense Transformer at 1 Mb without an `L × L` attention matrix while preserving exact single-nucleotide variant (SNV) boundaries across species classification, chromatin benchmarks, and megabase LINE, SINE, and tandem-repeat organization (Nguyen et al. 2023).
 
-scBERT (2022) was one of the first attempts to apply transformer architecture to single-cell data. The key idea was treating genes as "words" and cells as "sentences."
-
-**Input representation**: Each gene's expression is represented as:
-```
-Gene Embedding = Gene Identity Embedding + Expression Value Embedding
-```
-
-The gene identity tells the model "this is the BRCA1 gene," while the expression value indicates "it's highly expressed" or "barely detectable." This dual embedding captures both what genes are present and how active they are.
-
-**Architecture note**:
-scBERT follows the BERT pretraining/fine-tuning idea for scRNA-seq and uses attention-efficient transformer components to handle thousands of genes per cell. Exact layer counts, embedding sizes, and training sets depend on the implementation and should be cited from the model paper or repository when used in a methods section.
-
-### How scBERT Processes Cells
-
-Let's walk through what happens when scBERT sees a T cell:
-
-1. **Tokenization**: The cell's 20,000 gene expression values are converted to tokens. Genes with zero or very low expression might be filtered out, leaving ~5,000–8,000 "active" genes.
-
-2. **Embedding**: Each gene gets a 128-dimensional vector that combines gene identity and expression level. Highly variable genes (like T cell markers CD3D, CD3E) get specialized representations.
-
-3. **Self-attention**: The transformer layers allow every gene to "attend" to every other gene. CD3D can look at CD3E, CD8A, and other T cell markers to understand the cellular context.
-
-4. **Cell-level representation**: The final hidden states are pooled to create a single vector representing the entire cell's transcriptional state.
-
-### Practical Applications
-
-**Cell type annotation**: After pre-training, scBERT can be fine-tuned on labeled cells from one dataset and achieve strong performance on held-out cells. Performance on completely new datasets depends on tissue, batch effects, annotation granularity, and how closely the new data match the pretraining and fine-tuning data.
-
-**Batch effect correction**: Because scBERT learned gene expression patterns across many studies, it naturally learns to separate biological variation (real differences between cell types) from technical variation (differences between sequencing runs).
-
-**Gene imputation**: scBERT can predict expression levels for genes that were missed by sequencing (dropouts). The model uses patterns from other genes to infer what the missing values should be.
-
-### Limitations
-
-scBERT treats all genes equally, but we know that transcription factors and signaling molecules have outsized importance in determining cell state. The model doesn't incorporate our prior biological knowledge about gene regulatory networks.
-
-Also, scBERT operates on processed count data, losing information about RNA splicing, velocity (directionality of change), or spatial context that might be available in the original data.
-
----
-
-## 16.3 Geneformer: Gene Networks as Context
-
-### A Network-Aware Design
-
-Geneformer (2023) took a different approach by representing each cell as a ranked list of expressed genes. Instead of relying on absolute count values, it asks which genes are unusually high or low within a cell relative to a large reference corpus.
-
-**Rank-value encoding**: Genes are sorted by expression level within each cell:
-- Rank 1: Highest expressed gene
-- Rank 2: Second highest
-- ...
-- Rank N: Lowest detected gene
-
-This rank-based approach makes the model robust to technical variation in absolute expression levels. A gene might have 100 counts in one experiment and 1,000 counts in another, but if it's the 5th most highly expressed gene in both cases, it gets the same rank.
-
-**Why ranking matters**: In single-cell data, the relative order of gene expression often matters more than absolute values. If FOXP3 is among the top 50 expressed genes in a T cell, that's probably a regulatory T cell—regardless of whether FOXP3's count is 50 or 500.
-
-### The Geneformer Architecture
-
-**Model specifications**:
-- Pre-trained on about 30 million single-cell transcriptomes
-- Represents each cell using rank-value encoding of expressed genes
-- Learns gene and cell representations through self-supervised masked-gene prediction
-- Can be fine-tuned for downstream network-biology tasks with limited labeled data
-
-**Integration with biological knowledge**: Geneformer does not need to initialize gene embeddings from Gene Ontology annotations. Instead, it learns gene-gene relationships from large-scale single-cell expression context. Biological structure emerges from the self-supervised task and can then be probed through attention, perturbation, and fine-tuning analyses.
-
-### Transfer Learning and In Silico Perturbation
-
-Perhaps Geneformer's strongest capability is transfer learning for network biology. After pretraining, the model can be fine-tuned for tasks such as gene dosage sensitivity, chromatin dynamics, and disease-state modeling with much less task-specific data than would be needed to train from scratch.
-
-**Example**: Prioritizing cardiomyopathy targets
-1. Pretrain Geneformer on a large corpus of single-cell transcriptomes
-2. Fine-tune or adapt the model to cardiomyocyte disease data
-3. Perform in silico perturbations to nominate genes whose simulated changes shift cells toward a healthier state
-
-These predictions are hypotheses for experimental follow-up, not direct proof of therapeutic efficacy.
-
-### Mechanistic Interpretations
-
-Because Geneformer uses attention mechanisms, we can examine which genes the model focuses on when making predictions. In heart-cell analyses, attention and perturbation patterns can highlight cardiac transcription factors such as GATA4, NKX2-5, and MEF2C, which gives researchers hypotheses to compare with known biology.
-
-This interpretability is essential for biological applications. We don't just want a "black box" that makes good predictions; we want to understand why it makes those predictions and whether its reasoning matches biological mechanisms.
-
----
-
-## 16.4 scGPT: Generative Pre-training for Cells
-
-### From Classification to Generation
-
-scGPT (2023) asks a different question: instead of just predicting masked genes, can we generate entirely new cellular states? This generative approach enables new applications like:
-
-- Predicting how cells respond to drugs
-- Simulating cellular differentiation trajectories
-- Generating synthetic training data for rare cell types
-
-**Generative modeling**: Given a cell's current state, scGPT learns the probability distribution over possible next states. This is similar to how GPT predicts the next word in a sentence, but here we're predicting cellular state transitions.
-
-### Architecture Choices
-
-**Multi-task pre-training**: scGPT trains on three tasks simultaneously:
-
-1. **Masked gene prediction** (like scBERT)
-2. **Cell-cell similarity prediction** (which cells are neighbors in the tissue?)
-3. **Generative modeling** (what genes should be expressed together?)
-
-This multi-task approach forces the model to learn different aspects of cellular biology:
-- Task 1: Gene co-expression patterns
-- Task 2: Spatial and temporal relationships
-- Task 3: Statistical co-expression and generative structure; causal claims require perturbation experiments
-
-**Model specifications**:
-- 12 transformer layers
-- 512-dimensional embeddings
-- Pre-trained on a large public single-cell corpus
-- Can condition on cell type, tissue, and perturbation information
-- Processes ~100 cells per second
-
-### Conditional Generation
-
-A key feature in scGPT is **conditional generation**—the ability to generate cells with specific properties.
-
-**Example**: Simulating drug treatment
-```
-Input: Baseline cardiomyocyte + "doxorubicin treatment"
-Output: Predicted gene expression after drug exposure
-```
-
-The model learned patterns of how cells respond to perturbations by training on datasets where the same cell types were measured with and without treatments. It can then predict responses to drugs or genetic perturbations it hasn't seen during training.
-
-### Perturbation Prediction
-
-One of scGPT's strongest capabilities is predicting cellular responses to genetic perturbations:
-
-**Task**: What happens if we knock out gene X in cell type Y?
-
-The model approaches this by:
-1. Taking a reference cell of type Y
-2. Setting gene X's expression to zero
-3. Propagating this change through the learned gene network
-4. Predicting compensatory changes in other genes
-
-For example, knocking out a transcription factor might cause downstream target genes to decrease, while stress response genes increase to compensate. The model predicts these cascade effects.
-
-**Validation**: Perturbation prediction must be evaluated against CRISPR, drug-treatment, or other perturbation datasets in the relevant cell type. Reported correlations vary by benchmark and should not be treated as a universal performance guarantee.
-
----
-
-## 16.5 Model Comparison and Selection
-
-### Architectural Differences
-
-| Model family | Released | Main input | Key Idea | Best For |
-|--------------|----------|------------|----------------|----------|
-| **scBERT** | 2022 | scRNA-seq | BERT-style pretraining for cell annotation | Cell type annotation |
-| **Geneformer** | 2023 | scRNA-seq | Rank-value encoding and transfer learning | Network biology and in silico perturbation |
-| **scGPT** | 2024 | single-cell multi-omics-style inputs | Generative pretraining and perturbation modeling | Perturbation prediction and integration |
-| **scFoundation** | 2024 | large-scale transcriptomics | Large-scale transcriptomic representation learning | General transcriptomic transfer tasks |
-| **Multimodal/spatial models** | emerging | RNA, ATAC, spatial, protein | Incorporate additional measurements | Tissue context and regulatory mechanisms |
-
-### When to Use Each Model
-
-**Use scBERT when**:
-- You have standard scRNA-seq data
-- You need fast, accurate cell type annotation
-- You're integrating data across batches
-- Interpretability is less important than accuracy
-
-**Use Geneformer when**:
-- You have limited labeled training data
-- You need to identify rare cell types
-- You want biological interpretability
-- You're working with new cell types not in your training data
-
-**Use scGPT when**:
-- You're predicting responses to perturbations
-- You need to generate synthetic cells
-- You're studying cellular dynamics
-- You have paired perturbation datasets
-
-**Use multimodal or spatial models when**:
-- You have both RNA and chromatin accessibility data
-- You're studying gene regulation
-- You need to integrate across data modalities
-
-### Performance Benchmarks
-
-Benchmark numbers depend heavily on train/test split, tissue, cell ontology, preprocessing, and whether a model is fine-tuned. A model that performs well for cell type annotation may not be best for perturbation prediction, batch integration, or rare-state discovery. Choose based on your biological question, not just overall accuracy.
-
----
-
-> **[Optional: The Math] — Attention Mechanisms in Single-Cell Models**
+> **[Optional: The Math]**
 >
-> The self-attention mechanism is central to all these foundation models. Here's how it works for gene expression:
+> *Fast Fourier Transform and the Convolution Theorem*
 >
-> **Input**: A cell with gene expression values g₁, g₂, ..., gₙ
+> Directly sliding a length-*K* convolutional filter *H* across a DNA sequence *X* of length *L* requires `O(L × K)` multiply-add operations, reverting to `O(L²)` whenever `K ≈ L`. The Convolution Theorem equates linear convolution in the sequence domain to element-wise multiplication `*` in the frequency domain:
 >
-> **Step 1: Create Query, Key, Value matrices**
-> ```
-> Q = W_Q × [g₁, g₂, ..., gₙ]
-> K = W_K × [g₁, g₂, ..., gₙ]
-> V = W_V × [g₁, g₂, ..., gₙ]
-> ```
-> Where W_Q, W_K, W_V are learned weight matrices.
+> `Conv(X, H) = IFFT(FFT(X) * FFT(H))`
 >
-> **Step 2: Compute attention scores**
-> ```
-> Attention(gᵢ, gⱼ) = exp(Qᵢ · Kⱼ / √d) / Σⱼ exp(Qᵢ · Kⱼ / √d)
-> ```
-> This score represents "how much should gene i pay attention to gene j?"
->
-> **Step 3: Weighted combination**
-> ```
-> Output_i = Σⱼ Attention(gᵢ, gⱼ) × Vⱼ
-> ```
->
-> **Biological interpretation**: High attention from CD3D to CD3E makes sense—they're both T cell receptor components. High attention from FOXP3 to IL2RA makes sense—both are regulatory T cell markers. The model learns these gene-gene relationships from data.
+> Forward FFT costs `O(L log₂ L)`, frequency multiplication costs `O(L)`, and inverse IFFT costs `O(L log₂ L)`. At *L* = 1,000,000 bp, `L × log₂(L)` is roughly 2 × 10⁷ operations versus 10¹² pairwise attention comparisons, yielding megabase receptive fields without an `L × L` matrix.
+
+Whereas HyenaDNA relies on static frequency-domain kernels, **state-space models (SSMs)** originate in continuous-time linear systems mapping a 1D input `x(t)` through latent state `h(t)` via `h′(t) = A h(t) + B x(t)` and `y(t) = C h(t)`. Applying this differential equation to discrete nucleotides requires **zero-order hold (ZOH) discretization** with step size `Δ_t`, which integrates continuous dynamics over one base interval to yield `Ā_t = exp(Δ_t A)` and `B̄_t = (Δ_t A)⁻¹(exp(Δ_t A) − I) Δ_t B_t` (approximated as `B̄_t ≈ Δ_t B_t` in first-order diagonal layers), giving the discrete recurrence `h_t = Ā_t h_{t−1} + B̄_t x_t` and `y_t = C_t h_t`. In **Structured State-Space (S4)** models, fixed HiPPO-initialized matrices preserve long-range polynomial memory without vanishing gradients, yet linear time-invariance forces identical write and decay weights at every coordinate—treating a conserved enhancer motif identically to 50 kb of repetitive DNA.
+
+**Mamba** broke linear time-invariance by making `B(t)`, `C(t)`, and `Δ(t)` direct input-dependent projections of `x(t)` while keeping structured diagonal `A` (`A_n = −(n + 1)` under S4D-Real initialization) fixed ([Gu & Dao 2023, arXiv](https://arxiv.org/abs/2312.00752); **Table 16-1**). Because `A_n < 0`, a small step size `Δ_t → 0` drives `Ā_t = exp(Δ_t A) → 1` and `B̄_t → 0`, freezing prior state `h_{t−1}` and skipping repetitive bases; conversely, a large `Δ_t` shrinks `Ā_t` and amplifies `B̄_t`, flushing background noise to record a regulatory motif. Because time-varying parameters break static FFT convolution, Mamba uses a hardware-aware **parallel associative scan** fused inside GPU SRAM, running in `O(L)` work and `O(log L)` parallel depth during training and constant `O(1)` memory per step during autoregressive generation. Mamba achieves 4–5× higher inference throughput than same-size Transformers with FlashAttention-like activation memory (~16 bytes per token) and extrapolates synthetic induction-head retrieval to 1 million tokens (4,000× training length; Gu & Dao 2023). On 1-Mb (`2²⁰ bp`) 5-great-ape species classification (**Figure 16-2a**), selective state scaling outperformed HyenaDNA cleanly: against a 20.0% random baseline, Mamba-7M reached 81.31% and Mamba-1.4M reached 71.67%, versus 54.87% for HyenaDNA-1.4M (Gu & Dao 2023).
+
+<iframe src="../assets/animations/selective-state.html" title="What a fixed-size state keeps while reading a motif, a repeat and a TATA box" loading="lazy" style="display:block;width:100%;height:534px;margin:1.5em 0 1em;border:0">
+
+![What a fixed-size state keeps while reading a motif, a repeat and a TATA box](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/selective-state.png)
+
+</iframe>
+
+The width of each letter in the animation is the share of the state that the base still holds, calculated from the state update equation. With the same write strength at every base, the repeat pushes the early `GATAAG` motif out of the state. When the write strength depends on the input, the repeat is barely written and the motif is still there when the model reaches the TATA box. The write strengths shown here are fixed example values, not weights from a trained model.
 
 ---
 
-## 16.6 Fine-Tuning for Specific Tasks
+## Bidirectional BiMamba, Caduceus, and Reverse-Complement Symmetry
 
-### The Transfer Learning Pipeline
+Unidirectional models scan DNA strictly 5′→3′ on one strand, omitting two features of chromosomal biology: regulatory syntax depends on both upstream and downstream flanking motifs, and transcription factor sites, enhancers, and accessible chromatin act equivalently on either complementary strand.
 
-Foundation models are useful, but you'll almost always need to adapt them to your specific biological question. Here's the typical workflow:
+To capture bidirectional context in `O(L)` time, **BiMamba** runs selective Mamba scans forward (5′→3′) and reversed (3′→5′) with shared projections, summing both hidden states (`h_bi = h_fwd + h_bwd`) at every base ([Schiff et al. 2024, ICML](https://arxiv.org/abs/2403.03234); **Figure 16-1a**) so upstream enhancers and downstream promoters meet directly at an intervening variant.
 
-**Step 1: Load pre-trained model** — obtain the publicly released model weights from the authors' repository.
+<iframe src="../assets/animations/ssm-discretization-bimamba.html" title="Selective state-space discretization and bidirectional BiMamba state fusion across flanking motifs" loading="lazy" style="display:block;width:100%;height:636px;margin:1.5em 0 1em;border:0">
 
-**Step 2: Prepare your data** — normalize and filter your scRNA-seq data as described in Chapter 15.
+![Selective state-space step size controlling memory retention and forward-plus-reverse BiMamba state fusion at a central variant](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/ssm-discretization-bimamba.png)
 
-**Step 3: Fine-tune on labeled subset** — use 1,000 labeled cells to teach the model cell type classification for your specific tissue.
+</iframe>
 
-**Step 4: Apply to all cells** — classify all 50,000 cells using the fine-tuned model.
+In the illustrative state cell with fixed decay `A = −1.0`, step size `Δ(t)` sets both retention `Ā_t = exp(Δ_t A)` and write weight `B̄_t`: large steps (`Δ(t) = 0.85`, `Ā_t = 0.43`) write informative motifs (`GATAAG` and `TATAAA`), whereas tiny steps (`Δ(t) = 0.05`, `Ā_t = 0.95`) carry stored motifs unchanged across intervening repeats. Fusing forward and reverse selective scans yields `h_bi = h_fwd + h_bwd` in `O(L)` time using fixed example parameters rather than trained model weights.
 
-### How Much Data Do You Need?
+**Caduceus** separated bidirectionality from **reverse-complement (RC) equivariance**—the guarantee that reversing and complementing input DNA produces a deterministic, symmetric transformation of hidden representations and predictions—in a single-nucleotide hg38 masked language model spanning 470K to 7.7M parameters up to a verified maximum context of 131 kb (131,072 bp; Schiff et al. 2024). That 131-kb ceiling differs from 1-Mb architectures, so structural variants such as a 500-kb deletion cannot be processed in one pass without window splitting. Caduceus provides two strand-symmetric variants (**Figure 16-1a**): **Caduceus-Ph** (post-hoc conjoining) trains BiMamba with RC augmentation and averages forward and reverse-complement predictions at inference, whereas **Caduceus-PS** (parameter sharing) embeds intrinsic RC equivariance inside channel-split MambaDNA blocks, embeddings, and language-model heads so reverse-complementing the input deterministically permutes hidden channels without test-time doubling (Schiff et al. 2024). On 5-fold cross-validation across Genomic Benchmarks (**Figure 16-2b**), Caduceus outperformed matched CNNs, HyenaDNA, and unidirectional Mamba: Human Enhancers Ensembl rose from 74.4% (CNN-264K) to 84.9% (HyenaDNA-436K), 86.2% (Mamba-468K), 89.3% (Caduceus-Ph-470K), and 90.0% (Caduceus-PS-470K); Human Open Chromatin Regions (OCR) improved from 69.8% to 78.3%, 81.5%, 82.8%, and 81.8%; and Coding versus Intergenic classification reached 89.2%, 90.4%, 90.4%, 91.5%, and 91.0% across the same five models (Schiff et al. 2024).
 
-This is where foundation models help most. Traditional approaches might need:
-- 10,000+ labeled cells to train from scratch
-- Hours to days of computation
-- Careful hyperparameter tuning
+<iframe src="../assets/animations/both-strands.html" title="One DNA molecule read on one strand and on both strands" loading="lazy" style="display:block;width:100%;height:544px;margin:1.5em 0 1em;border:0">
 
-With pre-trained models:
-- **100–1,000 labeled cells** often sufficient for fine-tuning
-- **Minutes to hours** of computation
-- **Default hyperparameters** usually work well
+![One DNA molecule read on one strand and on both strands](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/both-strands.png)
 
-### Learning Rate Selection
+</iframe>
 
-When fine-tuning, use a much smaller learning rate than pre-training:
-- Pre-training: learning rate ~1e-3
-- Fine-tuning: learning rate ~1e-5 to 1e-6
+The motif in the animation lies on the lower strand. A model that has learned `GATAAG` and reads only the upper strand passes over it as `CTTATC`, yet it responds when the same molecule is turned around. Reading both strands in opposite directions and adding the results gives a signal at the motif whichever way the DNA is presented. The signal is a simple match score against `GATAAG`, used here in place of a trained model's output.
 
-Why? The pre-trained model has already learned good representations. You want to gently adjust these representations for your task, not overwrite them completely.
-
-**Layer freezing**: You can freeze earlier layers and only train later layers. This prevents overfitting when you have limited labeled data. Early layers learn general features (basic gene co-expression patterns), while later layers learn task-specific features (which patterns indicate specific cell types).
+Built-in equivariance requires specialized pretraining, whereas widely used backbones such as NT-v2, DNABERT-2, and HyenaDNA still flip predictions under reverse complementation even after RC data augmentation. **Reverse-complement consistency regularization (RCCR)** resolves this gap during fine-tuning without modifying architecture or doubling inference latency ([Ma 2025, arXiv](https://doi.org/10.48550/arXiv.2509.18529)). RCCR adds a task-aware penalty `λ × D(ϕ(f_θ(x)), ϕ(Π f_θ(RC(x))))` to the supervised loss, aligning position bins and strand channels via `Π` under symmetric KL divergence or aligned squared error. On NT-v2 splice-site classification (**Figure 16-2c**, right), RCCR cut the strand-flip rate (SFR) nearly in half from 0.043 (RC augmentation) to 0.024 while raising forward-to-RC correlation (RC-Corr) from 0.965 to 0.978 and MCC from 0.933 to 0.957 (Ma 2025). Crucially, on a GENCODE v49 strand-classification negative control (1,024-bp TSS windows where strand orientation is the label), imposing RCCR (`λ = 0.5`) lowered NT-v2 AUPRC from 0.9054 to 0.8930 (**Figure 16-2c**, right), demonstrating that RC symmetry must be enforced on strand-invariant elements (enhancers, chromatin peaks) but disabled on intrinsically strand-directed outputs (transcription direction, sense-strand splicing; Ma 2025).
 
 ---
 
-## 16.7 Embeddings: Capturing Cellular Identity
+## Multi-Hybrid Megabase Models: Evo 1, Evo 2, HybriDNA, and JanusDNA
 
-### What Are Cell Embeddings?
+Pure convolutions and fixed-size state-space recurrences deliver linear memory and high throughput, yet compressing hundreds of kilobases into a fixed-dimensional hidden vector gradually dilutes pinpoint key–value associative recall across long intervening stretches. Between 2024 and 2026, long-context DNA foundation models converged on **multi-hybrid architectures** that handle bulk megabase propagation with Hyena or Mamba layers while interleaving sparse attention layers for exact long-range lookup (**Figure 16-1b**).
 
-After processing a cell through the model, we get a high-dimensional vector (e.g., 512 dimensions) that represents that cell's transcriptional state. This is the **cell embedding**.
+<iframe src="../assets/animations/striped-hybrid-routing.html" title="Pure state-space memory decay beside periodic rotary attention lookup in a multi-hybrid backbone" loading="lazy" style="display:block;width:100%;height:634px;margin:1.5em 0 1em;border:0">
 
-Cells with similar embeddings should be biologically similar:
-- Two CD8+ T cells → similar embeddings
-- A CD8+ T cell and a hepatocyte → very different embeddings
+![Pure fixed-size state-space recall decay across intervening blocks compared with direct long-range lookup through a periodic attention layer in a multi-hybrid stack](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/striped-hybrid-routing.png)
 
-### Visualizing Embeddings
+</iframe>
 
-We can use dimensionality reduction (UMAP, t-SNE) to visualize these embeddings in 2D:
+Across this illustrative 40-block track, a pure fixed-size SSM compresses 31 intervening background blocks into one vector, diluting illustrative recall of an upstream key–value pair to 0.38 at the 3′ query. Interleaving one periodic rotary attention layer alongside seven Hyena or Mamba2 layers lets the query retrieve position 4 directly, raising illustrative recall to 0.94 while keeping megabase computation predominantly linear; these scores illustrate routing behavior rather than checkpoint benchmarks.
 
-```
-High-dim embedding (512-D) → UMAP → 2D plot
-```
+**Evo 1** introduced the StripedHyena causal single-nucleotide hybrid—29 Hyena layers and 3 rotary self-attention layers across 32 blocks (hidden dimension 4,096, 7B parameters, UTF-8 single-base tokens)—pretrained on OpenGenome (300 billion prokaryotic nucleotides; ~340 billion tokens at 2 × 10²² FLOPs) and extended to 131 kb via RoPE interpolation ([Nguyen et al. 2024, Science](https://doi.org/10.1126/science.ado9336)). Zero-shot Evo 1 likelihoods tracked prokaryotic protein and non-coding RNA mutational scans (*r* = 0.64 on 5S rRNA), promoter–ribosome-binding-site expression (*r* = 0.41), and gene essentiality across 43 of 58 microbial genomes (AUROC 0.86 and 0.81), while failing on human scans because OpenGenome excluded eukaryotes. **Evo 2** scaled this design across bacteria, archaea, and eukaryotes via **StripedHyena 2** (**Figure 16-1b**), interleaving short explicit (SE), medium regularized (MR), and long implicit (LI) Hyena blocks with rotary attention at 7B and 40B parameters ([Brixi et al. 2026, Nature](https://doi.org/10.1038/s41586-026-10176-5)). Pretrained on OpenGenome2 (9 trillion nucleotides with biosafety pathogen exclusion) and extended from 8 kb to 1 Mb via midtraining, Evo 2 runs up to 3× faster than dense Transformers at 1 Mb while passing megabase needle-in-a-haystack retrieval.
 
-**Key point**: Foundation model embeddings often produce cleaner, more interpretable UMAP plots than traditional methods (PCA on raw counts) because they've learned to emphasize biologically relevant variation while ignoring technical noise.
+**HybriDNA** ([Ma et al. 2025, arXiv](https://doi.org/10.48550/arXiv.2502.10807))—distinct from Ma (2025)—interleaves Mamba2 State-Space Duality (SSD) and Transformer blocks 7:1 (without explicit positional encodings, at single-base resolution) across 300M, 3B, and 7B checkpoints pretrained on 845 species up to 131 kb (**Figure 16-1b**). At 49,000 tokens on A100 GPUs, HybriDNA delivers 3.4× higher training throughput than FlashAttention-2 Transformers, which exhaust memory near 65,000 tokens (Ma et al. 2025). On Genomics Long-Range Benchmark (LRB) fine-tuned causal eQTL prediction (**Figure 16-2c**, left), extending context from 8 kb to 32 kb and 131 kb lifts AUROC from 0.71 to 0.72 and 0.74 (while zero-shot eQTL AUROC remains near 0.51), and echo embeddings boost 7B GUE accuracy across five of seven task groups (Ma et al. 2025).
 
-> **Biological analogy:** Gene regulatory network inference from embeddings is like reconstructing who gave instructions to whom in a cell — if gene A's expression always predicts gene B's across millions of cells, A might be upstream of B in the regulatory network. Foundation models make this inference much more reliable by drawing on patterns from far more cells than any single experiment.
+**JanusDNA** ([Duan et al. 2025, NeurIPS](https://doi.org/10.52202/085713-2314)) eliminates the ~15% token-loss ceiling of masked language models. Two independent 8-layer unidirectional Mamba stacks encode single-nucleotide hg38 DNA strictly forward and backward, alternating Mamba layers with 16-expert **mixture of experts (MoE)** feed-forward layers across half the blocks (**Figure 16-1b**). A masked **FlexAttention** fusion layer then combines left and right flanking states so every base is predicted from its full bidirectional context, yielding **100% token loss** per pass versus ~15% in standard MLM (Duan et al. 2025). Pretrained to 131 kb (scaling to 1 Mb on one 80-GB GPU), JanusDNA trains nearly twice as fast (~27 min per 1,000 steps) as masked baselines, leads 12 of 18 Nucleotide Transformer tasks and 8 of 9 DNALONGBENCH eQTL datasets over Caduceus-Ph, and applies post-hoc RC averaging at inference—helping most tasks except strand-specific splice sites (Duan et al. 2025). Together with Chapter 15's U-Net hybrid NTv3 and multi-window Phenformer (512 frozen 196-kb Enformer windows across ~88 Mb; [Träuble et al. 2025, arXiv](https://doi.org/10.48550/arXiv.2501.07737)), these models span the sub-quadratic landscape (**Table 16-2**).
 
-### Gene Embeddings
+<iframe src="../assets/interactive/ch16-arch-scaling.html" title="Interactive CNN, Transformer, Mamba SSM, and HyenaDNA information flow and log-log scaling explorer" loading="lazy" style="display:block;width:100%;height:778px;margin:1.5em 0 1em;border:0">
 
-Beyond cells, these models also create **gene embeddings**—vectors representing each gene's functional properties:
+![Interactive comparison of dilated CNN, dense Transformer, and Mamba/HyenaDNA/Evo 2 information flow over GATAAG and TATAA motifs with normalized log-log compute scaling from 1 kb to 1 Mb](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch16-arch-scaling.png)
 
-- Genes with similar embeddings have similar functions
-- Co-regulated genes cluster together
-- Transcription factors form a distinct cluster
+</iframe>
 
-**Application**: Finding genes with unknown function
-1. Get embedding for mystery gene
-2. Find nearest neighbors in embedding space
-3. Infer function from neighbors
+Contrasting dilated CNNs, dense Transformers, and sub-quadratic state-space or Hyena operators highlights how each routes information between `GATAAG` and `TATAA` motifs alongside exact normalized asymptotic compute from 1 kb (1.0×) to 1 Mb: linear `O(L)` CNN and Mamba scans grow 1,000× and `O(L log₂ L)` HyenaDNA FFT convolutions grow 2,000×, whereas dense `O(L²)` Transformer attention jumps 10⁶-fold.
 
-For example, if an uncharacterized gene's embedding is surrounded by cell cycle genes, it likely plays a role in cell division.
+![Empirical scaling of selective state-space models at 1 Mb, Caduceus Genomic Benchmarks, HybriDNA context extension, and RCCR strand consistency](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch16_fig02_ssm_scaling_bimamba_hybrids.png)
 
-### Cross-Species Embeddings
+**Figure 16-2. Empirical scaling across selective state-space models, bidirectional RC-equivariant blocks, and multi-hybrid architectures.** (a) Five-great-ape species classification at 1-Mb (2²⁰ bp) context (20.0% random, 54.87% HyenaDNA-1.4M, 71.67% Mamba-1.4M, 81.31% Mamba-7M; Gu & Dao 2023). (b) Genomic Benchmarks 5-fold CV accuracy (CNN-264K, HyenaDNA-436K, Mamba-468K, Caduceus-Ph-470K, Caduceus-PS-470K) across Human Enhancers Ensembl (74.4 / 84.9 / 86.2 / 89.3 / 90.0%), Human OCR (69.8 / 78.3 / 81.5 / 82.8 / 81.8%), and Coding vs Intergenic (89.2 / 90.4 / 90.4 / 91.5 / 91.0%; Schiff et al. 2024). (c) Left: HybriDNA LRB causal eQTL context scaling (8 kb 0.71 → 32 kb 0.72 → 131 kb 0.74; 3.4× throughput over FlashAttention-2 at 49k tokens; Ma et al. 2025). Right: RCCR on NT-v2 splice sites (SFR 0.043 → 0.024; RC-Corr 0.965 → 0.978) vs strand-specific negative control (AUPRC 0.9054 → 0.8930; Ma 2025).
 
-Some foundation models are trained on data from multiple species (human, mouse, zebrafish). This creates **cross-species embeddings** where:
+**Table 16-2. Architectural specifications and operating envelopes of sub-quadratic and multi-hybrid DNA models.**
 
-- Human heart cells and mouse heart cells map to similar locations
-- Orthologous genes (evolutionary counterparts) have similar embeddings
-- We can transfer knowledge from well-studied model organisms to human
-
-This is useful for studying human disorders where we can't do experiments directly.
+| Model | Core Operator | Complexity | Directionality & Strand Handling | Verified Max Context | Parameters | Pretraining Corpus & Objective |
+|---|---|---|---|---|---|---|
+| HyenaDNA | Implicit MLP + FFT long conv | `O(L log L)` | Unidirectional / causal (decoder-only) | 1 Mb | 0.4M–6.6M | Human hg38 next-nt CLM |
+| Mamba | Selective SSM (fixed `A`; input `B, C, Δ`) | `O(L)` | Unidirectional / causal | 1 Mb+ | 1.4M–7M (DNA eval) | Human DNA next-nt CLM |
+| Caduceus-Ph / PS | BiMamba + RC conjoining or MambaDNA | `O(L)` | Bidirectional + RC-equivariant | 131 kb | 470K–7.7M | Human hg38 single-nt MLM |
+| Evo 1 | StripedHyena (29 Hyena + 3 Attention) | Sub-quadratic hybrid | Unidirectional / causal | 131 kb | 7B | OpenGenome (300B prokaryotic nt) CLM |
+| Evo 2 | StripedHyena 2 (SE/MR/LI + Attention) | Sub-quadratic hybrid | Unidirectional / causal | 1 Mb | 7B / 40B | OpenGenome2 (9T multi-domain nt) CLM |
+| HybriDNA | 7:1 Mamba2 SSD + Transformer | Sub-quadratic hybrid | Causal (echo embeddings for FT) | 131 kb | 300M–7B | 845 species DNA next-nt CLM |
+| JanusDNA | Dual fwd/bwd Mamba + 16-expert MoE + FlexAttention | Sub-quadratic hybrid | Bidirectional (100% loss + post-hoc RC) | 131 kb (1 Mb inference) | Compact matched scales | Human hg38 bidirectional full-token loss |
 
 ---
 
-## Teaching Scenario: Identifying Disease-Associated Cell States in Type 2 Diabetes
+## Mechanistic Interpretability, Embedding Probes, and Megabase Loci
 
-**Background**: Type 2 diabetes involves dysfunction of pancreatic beta cells, but the molecular mechanisms remain unclear. Different patients show different patterns of beta cell stress and failure.
+Because long convolutions and state-space recurrences lack intuitive all-pairs attention maps, verifying what multi-billion-parameter sub-quadratic hybrids actually learn requires representation-level interpretability. On Evo 2 40B, Brixi et al. (2026) trained **sparse autoencoders (SAEs)**—dictionary-learning tools decomposing dense hidden activations into sparse, monosemantic genomic features. Mapped onto reference chromosomes (**Figure 16-3a**), eukaryotic SAE directions fired selectively on coding open reading frames (`f/15680`), introns (`f/28339`), exon start boundaries (`f/1050`), exon end boundaries (`f/25666`), and frameshifts or premature stop codons (`f/24278`), while prokaryotic features localized integrated prophages and CRISPR spacers (`f/19746`). Against human promoter motifs in HOCOMOCO v12, Evo 2's SAE recovered 70% of known motifs versus 35% for classical motif enrichment with HOMER (**Figure 16-3b**; Brixi et al. 2026). On variant pathogenicity, zero-shot Evo 2 likelihood shifts led all tested models on ClinVar coding non-SNVs (*n* = 1,236), non-coding non-SNVs (*n* = 3,894), and *BRCA1* non-coding SNVs (*n* = 1,125), while a lightweight ridge classifier on Evo 2 40B embeddings reached *BRCA1* AUROC 0.95 and AUPRC 0.88 (*n* = 789; **Figure 16-3c**), with `f/24278`, `f/1050`, and `f/25666` firing selectively when pathogenic indels disrupt reading frames or splice junctions.
 
-**The Challenge**: Researchers collect pancreatic islet samples from individuals with type 2 diabetes and unaffected controls. After scRNA-seq, they have expression data from many thousands of cells. But which specific beta cell states associate with the disorder?
+Intermediate hidden states encode richer pathogenicity signal than next-base likelihood shifts alone reveal. **EVEE** ([Pearce et al. 2026, bioRxiv](https://doi.org/10.64898/2026.04.10.717844)) harvests frozen layer-27 (of 32) sense and antisense embeddings from Evo 2 7B across 65-kb variant windows (49 kb upstream, 16 kb downstream, keeping the top 256 most divergent positions) and projects the reference-minus-alternate matrix `X` into a compressed ~500K-parameter covariance (Gram) probe `E = (XL)⊤(XR)` trained with 80/20 gene-disjoint ClinVar splits. Across 833,970 gene-disjoint ClinVar SNVs (**Figure 16-3c**), this probe reached 0.997 AUROC (intronic 0.984, missense 0.971, synonymous 0.961), surpassing mean-pooled probes, Evo 2 loss, CADD, AlphaMissense, GPN-MSA, NTv3, and AlphaGenome across consequence classes. Trained solely on SNVs, EVEE transferred zero-shot to 73,961 ClinVar indels at 0.986 AUROC (1 bp 0.989, 2–5 bp 0.991, 6–20 bp 0.984, >20 bp 0.916; vs CADD v1.7 indel 0.980 and NTv3 0.828). On a 158,616-variant consequence-balanced benchmark where consequence priors alone fall from 96% to 73% accuracy, EVEE reached 0.971 AUROC (matching AlphaMissense at 0.972 on missense and ahead of Evo 2 loss at 0.932 and GPN-MSA at 0.952; **Figure 16-3c**). Parallel layer-27 probes across 371 biological annotations (median binary AUC 0.919) isolate variant mechanisms—flagging intron–exon boundary loss (1.00 → 0.00), branchpoint loss (0.99 → 0.07), and polypyrimidine-tract loss (0.98 → 0.12) for the splice-disrupting *BRCA1* variant `c.4987-3C>G` (Pearce et al. 2026).
 
-**Foundation Model Approach**:
+![Evo 2 40B sparse autoencoder genomic features, HOCOMOCO promoter motif recall, and EVEE layer-27 covariance probe ClinVar benchmarks](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch16_fig03_evo2_sae_interpretability_evee.png)
 
-**Step 1: Transfer learning**
-- Used a scGPT-style model pre-trained on a large public single-cell corpus
-- Fine-tuned on 5,000 labeled beta cells from published studies
-- Model learned "typical" beta cell expression patterns
+**Figure 16-3. Mechanistic interpretability of Evo 2 via sparse autoencoders and EVEE covariance probes.** (a) Evo 2 40B sparse autoencoder (SAE) features mapped onto a eukaryotic gene locus (`f/1050`, `f/15680`, `f/28339`, `f/25666`, `f/24278`) and a separate prokaryotic strip (`f/19746`; Brixi et al. 2026). (b) HOCOMOCO v12 human promoter motif recall (Evo 2 SAE 70% vs HOMER 35%; Brixi et al. 2026). (c) Evo 2 7B layer-27 EVEE covariance probe ClinVar AUROC across gene-disjoint SNVs (0.997, *n* = 833,970), zero-shot indels (0.986, *n* = 73,961), and consequence-balanced variants (0.971, *n* = 158,616; Pearce et al. 2026), beside Evo 2 40B *BRCA1* ridge classification (AUROC 0.95, AUPRC 0.88, *n* = 789; Brixi et al. 2026).
 
-**Step 2: Identify altered states**
-- Applied model to patient samples
-- Model calculates "distance from typical beta cell state"
-- Cells with large distances are in altered states
+Applying megabase models in human genetics targets four locus problems: structural variants (100 kb–1 Mb deletions, duplications, and inversions removing CTCF insulators and fusing TADs, where 131-kb windows split the event), distal enhancer–promoter wiring, phased 100–500 kb haplotypes (distinguishing *cis* pharmacogenomic combinations from *trans* compound-heterozygous alleles), and fine-mapping across linkage-disequilibrium blocks. At *BCL11A* (fetal hemoglobin silencing in sickle cell disorder and β-thalassemia), a 12-kb composite erythroid enhancer inside intron 2 carries DNase hypersensitive peaks at +55, +58, and +62 kb downstream of the TSS, with human activity centered on h+58 kb (GATA1 motif) and h+55 kb (ATF4 motif) versus mouse m+62 kb ([Canver et al. 2015, Nature](https://doi.org/10.1038/nature15521); [Fontana et al. 2025, Cell Reports Medicine](https://doi.org/10.1016/j.xcrm.2025.102376)). At the obesity-associated *FTO* locus, 3D conformation, eQTL, and CRISPR assays showed intronic *FTO* risk variants regulate distant homeobox genes *IRX3* (~500 kb) and *IRX5* (~1.2 Mb), illustrating why megabase context is essential.
 
-**Step 3: Cluster altered cells**
-- Used model embeddings to cluster the altered beta cells
-- Found 4 distinct stressed states:
-  1. ER stress state (high expression of ATF4, DDIT3)
-  2. Inflammatory state (high IL1B, TNFA)
-  3. Dedifferentiation state (low INS, high FOS/JUN)
-  4. Senescent state (high CDKN2A, CDKN1A)
+Contrasting 3D genome folding against indel scoring defines the boundary between unsupervised scaling and supervision. **Orca**—a multiscale supervised hierarchical CNN trained on 1-Mb to 256-Mb Micro-C and Hi-C matrices ([Zhou 2022, Nature Genetics](https://doi.org/10.1038/s41588-022-01065-4))—reached held-out chromosome contact correlations of 0.78–0.85 in H1-ESC stem cells and 0.73–0.79 in HFF fibroblasts, predicting ectopic enhancer–promoter contacts from structural deletions. Fine-tuning unsupervised 1-Mb HyenaDNA or 131-kb Caduceus on 1-Mb Hi-C reaches only 0.115–0.133 stratum-adjusted correlation versus 0.230 for supervised Akita ([Cheng et al. 2025, Nature Communications](https://doi.org/10.1038/s41467-025-65077-4)). Conversely, causal hybrids excel on non-SNV indels, embedding probes, and guided synthesis—Evo 2 with Enformer and Borzoi beam search yielded synthetic regulatory sequences experimentally validated for cell-type-specific chromatin accessibility at AUROC 0.92–0.95 (Brixi et al. 2026). For complex neurodevelopmental loci such as *SHANK3*—whose rare coding and structural mutation spectrum in autism spectrum disorder was established across clinical cohorts ([Leblond et al. 2014, PLoS Genetics](https://doi.org/10.1371/journal.pgen.1004580))—clinical interpretation combines causal megabase indel priors and embedding probes with supervised epigenomic tracks, segregation, and functional assays.
 
-**Step 4: Patient stratification**
-- Different patients showed different proportions of these states
-- This explains clinical heterogeneity
-
-**Key Results**:
-- Patients with >20% dedifferentiated beta cells had worst glycemic control
-- ER stress state correlated with obesity measures
-- These cell states were invisible to traditional analysis
-
-**Clinical Implications**:
-- Suggests different patients might benefit from different therapeutic approaches
-- ER stress → might respond to PERK inhibitors
-- Inflammatory state → might respond to anti-inflammatory treatments
-- Enables precision medicine based on cellular phenotypes
-
-**Why Foundation Models Helped**:
-- Learned "typical" beta cell state from millions of reference cells
-- Could quantify deviations from typical in a principled way
-- Found biologically interpretable patterns
-- Required minimal manual tuning
-
----
-
-## 16.8 Multi-Modal Foundation Models
-
-### Beyond RNA: Integrating Data Modalities
-
-The newest generation of foundation models extends beyond scRNA-seq to integrate multiple data types:
-
-**scFoundation** (2024): A large-scale single-cell transcriptomics foundation model
-- Learns reusable representations from scRNA-seq expression profiles
-- Supports downstream tasks such as perturbation response and drug-response prediction
-- Multimodal models, including scGPT-style approaches, extend this idea by incorporating ATAC-seq, spatial context, or other measurements
-
-**Spatial foundation models**: Incorporate spatial information from spatial transcriptomics
-
-Traditional scRNA-seq loses spatial context—we don't know where cells were in the tissue. Spatial transcriptomics preserves this, but generates different data types.
-
-These models learn:
-- How cell types are spatially organized
-- Which cells communicate with neighbors
-- How spatial position affects gene expression
-
-**Trajectory and perturbation models**: Predict cellular differentiation trajectories
-
-During development, cells transition through intermediate states. Trajectory-aware models learn these temporal relationships from time-course, perturbation, or RNA velocity-style data.
-
-**Example**: Reprogramming fibroblasts to neurons
-1. Start with fibroblast gene expression
-2. A trajectory-aware model predicts effects of adding transcription factors
-3. Suggests optimal factor combinations
-4. Test the top predictions experimentally against random or baseline selections
-
----
-
-## 16.9 Limitations and Challenges
-
-### What Foundation Models Don't Capture
-
-**Causality**: These models learn correlations, not causal relationships. Just because genes X and Y are always co-expressed doesn't mean X causes Y (they might both be caused by Z).
-
-**Rare cell types**: Models are biased toward common cell types in training data. A cell type that appears in only 1% of training samples will be poorly represented.
-
-**Dynamic processes**: Current models see static snapshots. They struggle with rapidly changing processes (immune responses, cell cycle) where timing matters.
-
-**Cellular interactions**: Single-cell models analyze isolated cells. They miss intercellular signaling, physical contacts, and tissue-level organization (though spatial models are addressing this).
-
-### Technical Challenges
-
-**Computational requirements**:
-- Pre-training requires 100+ GPUs for weeks
-- Fine-tuning needs 1–8 GPUs for hours
-- Inference (applying trained models) can run on CPUs but is slow
-
-**Data quality**:
-- "Garbage in, garbage out" applies
-- If training data has annotation errors, model learns wrong patterns
-- Batch effects must be carefully handled
-
-### Interpretability Challenges
-
-Foundation models are complex. Understanding why they make specific predictions remains difficult:
-
-- Attention weights show what genes the model focuses on, but not why
-- Embeddings capture patterns, but may not match our biological categories
-- Models might rely on spurious correlations (artifacts) rather than true biology
-
-**Good practice**: Always validate model predictions experimentally when possible. Use the model to generate hypotheses, not as final proof.
-
----
-
-## 16.10 Practical Guidelines for Using Foundation Models
-
-### When to Use Pre-Trained Models
-
-**Good use cases**:
-- Standard scRNA-seq analysis tasks
-- Limited labeled training data available
-- Need fast iteration/experimentation
-- Working with well-studied tissues/cell types
-
-**Problematic use cases**:
-- Highly specialized organisms not in training data
-- Novel experimental protocols (spatial, temporal)
-- When you need perfect accuracy for clinical decisions
-- When interpretability is more important than performance
-
-### Workflow Recommendations
-
-**Start simple**:
-1. Try a pre-trained model with zero-shot learning
-2. If inadequate, fine-tune with minimal labeled data
-3. Only train from scratch if fine-tuning fails
-
-**Validate predictions**:
-- Compare to known marker genes
-- Check biological plausibility
-- Validate key findings experimentally
-- Use multiple models and compare results
-
-### Ethical Considerations
-
-**Training data bias**:
-- Most models trained primarily on data from individuals of European ancestry
-- May not generalize to other populations
-- Important for clinical applications
-
-**Clinical translation**:
-- Foundation models are research tools, not clinical diagnostic tools (yet)
-- FDA approval required before clinical use
-- Must validate on diverse populations
-
----
-
-## Summary
-
-### Main Points
-
-- **Foundation models** learn general patterns from massive datasets and can be adapted to specific tasks through fine-tuning, requiring far less labeled data than training from scratch
-
-- **scBERT** pioneered BERT-style masked gene prediction for single cells, treating genes as tokens and cells as sequences, achieving strong performance on cell type annotation
-
-- **Geneformer** introduced rank-value encoding and self-supervised transfer learning, enabling network-biology predictions and in silico perturbation analysis with limited task-specific data
-
-- **scGPT** added generative capabilities, allowing prediction of cellular responses to perturbations and simulation of drug treatments or genetic modifications
-
-- **Multimodal and spatial models** integrate RNA-seq with chromatin accessibility, spatial position, protein abundance, or temporal dynamics to capture additional biological complexity
-
-- **Transfer learning** greatly reduces data requirements: fine-tuning on 100–1,000 labeled cells often achieves performance that would require 10,000+ cells when training from scratch
-
-- **Cell and gene embeddings** provide interpretable, low-dimensional representations that capture biological similarity and can transfer knowledge across species
-
-- **Limitations** include lack of causal understanding, bias toward common cell types, computational requirements, and interpretability challenges that require careful validation
-
----
-
-<details>
-<summary><strong>📖 Key Terms</strong></summary>
-
-| Term | Definition |
-|------|-----------|
-| **Attention mechanism** | A neural network component that learns which parts of the input are most relevant for making predictions, allowing the model to focus on important gene-gene relationships |
-| **Batch effect** | Technical variation in gene expression measurements arising from different experimental conditions, sequencing runs, or laboratories rather than true biological differences |
-| **Cell embedding** | A high-dimensional vector representation of a cell's transcriptional state learned by a neural network, where similar cells have similar embeddings |
-| **Conditional generation** | The ability to generate synthetic data with specific properties by conditioning the generative model on desired characteristics (e.g., cell type, treatment condition) |
-| **Fine-tuning** | Adapting a pre-trained model to a specific task by training on a small amount of task-specific data with a low learning rate |
-| **Foundation model** | A large AI model trained on broad data that can be adapted to many downstream tasks, typically through fine-tuning or few-shot learning |
-| **Gene embedding** | A vector representation of a gene that captures its functional properties and regulatory relationships based on co-expression patterns across many cells |
-| **Generative model** | A model that learns the probability distribution of data and can generate new synthetic samples, rather than just classifying existing samples |
-| **In-context learning** | The ability to perform a task by seeing a few examples without any parameter updates or fine-tuning, analogous to few-shot learning in language models |
-| **Masked gene prediction** | A pre-training objective where random genes are hidden and the model learns to predict them from surrounding context, forcing it to learn gene-gene relationships |
-| **Multi-modal learning** | Training models on multiple data types simultaneously (e.g., RNA expression and chromatin accessibility) to learn relationships between modalities |
-| **Perturbation prediction** | Using trained models to forecast how cells will respond to genetic or chemical interventions without running actual experiments |
-| **Rank-value encoding** | Representing gene expression by ranking genes within each cell rather than using absolute expression values, making models more robust to technical variation |
-| **Transfer learning** | Training a model on one dataset or task, then applying or adapting it to a different but related task with minimal additional training |
-| **Zero-shot learning** | Applying a model to tasks or data types it has never been explicitly trained on, relying on general patterns learned during pre-training |
-
-</details>
-
----
-
-## Conceptual Questions
-
-1. **Explain why masked gene prediction is an effective pre-training objective for single-cell data.** What biological knowledge does a model gain by learning to predict masked genes from unmasked ones?
-
-2. **Compare rank-value encoding (Geneformer) with absolute expression values (scBERT).** In what scenarios would each approach be more appropriate? What biological assumptions does each make?
-
-3. **A foundation model trained primarily on immune cells is applied to analyze neurons.** What challenges might arise? How would you assess whether the model is making valid predictions?
-
-4. **Consider a model that achieves 98% accuracy on cell type classification but uses attention patterns that don't match known biology.** Is this model trustworthy? What additional validation would you require before using it for hypothesis generation?
-
-5. **How do foundation models handle the scale problem in single-cell biology?** Explain why training one large model on millions of cells is more effective than training separate models for each experiment.
-
-6. **Describe the trade-off between model size and computational efficiency.** When might you choose a smaller, faster model over a larger, more accurate one?
-
-7. **Explain how cell embeddings enable cross-species comparison.** What does it mean for a human T cell and a mouse T cell to have similar embeddings?
-
-8. **Why is fine-tuning with a small learning rate important?** What would happen if you used the same learning rate for fine-tuning as for pre-training?
-
----
-
-## Further Reading
-
-### Foundational Papers
-
-**scBERT**
-- Yang, F., Wang, W., Wang, F., et al. (2022). "scBERT as a large-scale pretrained deep language model for cell type annotation of single-cell RNA-seq data." *Nature Machine Intelligence*, 4, 852–866.
-
-**Geneformer**
-- Theodoris, C.V., Xiao, L., Chopra, A., et al. (2023). "Transfer learning enables predictions in network biology." *Nature*, 616, 616–624.
-
-**scGPT**
-- Cui, H., Wang, C., Maan, H., et al. (2024). "scGPT: toward building a foundation model for single-cell multi-omics using generative AI." *Nature Methods*, 21, 1470–1480.
-
-### Recent Reviews
-
-- Baek, S., Song, K., & Lee, I. (2025). "Single-cell foundation models: bringing artificial intelligence into cell biology." *Experimental & Molecular Medicine*, 57, 2169-2181.
-- Lähnemann, D., Köster, J., Szczurek, E., et al. (2020). "Eleven grand challenges in single-cell data science." *Genome Biology*, 21, 31.
-
-### Online Resources
-
-- CELLxGENE: https://cellxgene.cziscience.com/ (100M+ cells, standardized annotations)
-- Human Cell Atlas Data Portal: https://data.humancellatlas.org/
-- Geneformer repository: https://huggingface.co/ctheodoris/Geneformer
-
----
-
-## What's Next
-
-In **Chapter 17: Toward Whole-Cell Modeling**, we'll explore how foundation models are being integrated into complete models of entire cells. We'll see how:
-
-- Multiple data modalities (RNA, chromatin, protein, metabolism) can be integrated into unified cell models
-- Dynamic models capture temporal evolution of cellular states
-- Spatial models represent tissue architecture and cell-cell interactions
-- The *Mycoplasma genitalium* whole-cell model demonstrates feasibility of complete modeling
-- The Human Cell Atlas aims to create a reference map of all human cell types
-
-Before moving on, make sure you can:
-
-- [ ] Explain the key differences between scBERT, Geneformer, and scGPT
-- [ ] Describe when to use pre-trained models vs training from scratch
-- [ ] Interpret cell and gene embeddings from foundation models
-- [ ] Critically evaluate model predictions and identify when experimental validation is needed
+Sub-quadratic sequence operators—HyenaDNA's `O(L log L)` FFT convolutions, Mamba's `O(L)` selective state-space recurrences, Caduceus's bidirectional RC-equivariant blocks, and multi-hybrid stacks spanning Evo 1, Evo 2, HybriDNA, and JanusDNA—dismantled the quadratic memory wall at single-base resolution while sparse autoencoders and EVEE probes opened their internal representations. Yet context reach and scale alone cannot show where unconstrained DNA generation fails, which paradigm leads each task, or how homology leakage and confounding distort leaderboards—the focus of Chapter 17.

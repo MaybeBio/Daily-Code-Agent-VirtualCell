@@ -1,7 +1,7 @@
 name: peer-review-anon
 
 # Builds the anonymised TMLR manuscript and the anonymised supplementary ZIP of the Perturb-seq paper
-# (workstreams/perturb-seq-peer-review, C7 and R4; CONA-206), and checks both, on a GitHub runner.
+# (airdlc/context/perturb-seq-peer-review, C7 and R4; CONA-206), and checks both, on a GitHub runner.
 #
 # WHY IN CI. tectonic, pdftotext and pdfinfo (poppler) are not installed where the agents run, and
 # the agents do not install around that. arxiv-package builds the named paper here for the same

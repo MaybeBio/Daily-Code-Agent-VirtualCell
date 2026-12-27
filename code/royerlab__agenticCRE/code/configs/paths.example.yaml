@@ -1,0 +1,50 @@
+# AgenticCRE external-data paths — EXAMPLE
+#
+# Copy this file to `configs/paths.yaml` (git-ignored, per-worktree) OR — to
+# share ONE config across ALL git worktrees — to
+# `~/.config/agenticcre/paths.yaml` (or wherever `$AGENTICCRE_PATHS_FILE` points).
+# `configs/paths.yaml` does NOT propagate between worktrees; the shared config does.
+# Env vars take precedence over both. Resolution order: env var -> per-worktree
+# configs/paths.yaml -> shared config -> built-in default / clear error.
+# A REQUIRED path left blank/absent raises a clear, actionable error at use time.
+# See docs/reference/DATA.md for what each dataset is and where to obtain it.
+#
+# key:                 <path>                              # env var override
+
+# --- model checkpoints / external code ---
+decima_checkpoint:     ""   # DECIMA_CHECKPOINT_DIR   (Decima model checkpoint dir, contains version_0/)
+decima_src:            ""   # DECIMA_SRC_DIR          (DanioDecima daniodecima-main/src/decima containing lightning.py)
+ledidi_repo:           ""   # LEDIDI_REPO_DIR         (local clone of the ledidi repo, if used)
+
+# --- motif PWM databases ---
+cisbp_pwm_dir:         ""   # AGENTICCRE_CISBP_PWM_DIR (CellOracle CisBP_ver2_<species> motif data dir)
+cisbp_danio_consensus: ""   # AGENTICCRE_CISBP_DANIO_CONSENSUS (115-matrix consensus CSV)
+
+# --- single-cell atlases (zebrahub) ---
+zebrahub_rna:          ""   # AGENTICCRE_ZEBRAHUB_RNA          (zebrahub RNA .h5ad for Decima)
+zebrahub_atac:         ""   # AGENTICCRE_ZEBRAHUB_ATAC         (zebrahub ATAC .h5ad)
+zebrahub_master:       ""   # AGENTICCRE_ZEBRAHUB_MASTER       (zebrahub master .h5ad for DE analysis)
+zebrahub_multiome_dir: ""   # AGENTICCRE_ZEBRAHUB_MULTIOME_DIR (zebrahub multiome V3 peak-metadata dir)
+atac_peaks_bed:        ""   # AGENTICCRE_ATAC_PEAKS_BED
+atac_bam_dir:          ""   # AGENTICCRE_ATAC_BAM_DIR
+peak_cache:            ""   # AGENTICCRE_PEAK_CACHE (V3 peak_metadata_cache parquet)
+
+# --- reference genomes ---
+zebrafish_fasta:       ""   # AGENTICCRE_ZEBRAFISH_FASTA  (GRCz11 genome.fa)
+zebrafish_gtf:         ""   # AGENTICCRE_ZEBRAFISH_GTF    (GRCz11 genes.gtf.gz)
+reference_root:        ""   # AGENTICCRE_REFERENCE_ROOT   (root of shared alignment references, optional)
+hg38_fasta:            ""   # AGENTICCRE_HG38_FASTA       (GRCh38/hg38 genome.fa + .fai, UCSC "chr1" naming;
+                            #                              required by mammalian Decima unless genomepy has hg38 installed)
+
+# --- mammalian Decima (human) ---
+# metadata.h5ad supplies the per-gene 524,288 bp window + gene-mask offsets. It is
+# auto-discovered in the HuggingFace cache (Genentech/decima-data); set this only to
+# override that. decima_env_name is the conda env owning the `decima` package; the
+# oracle shells into it when the current interpreter cannot import decima.
+decima_metadata_h5ad:  ""   # AGENTICCRE_DECIMA_METADATA_H5AD
+decima_env_name:       ""   # AGENTICCRE_DECIMA_ENV  (default: gReLu-decima-hf)
+
+# Human/mouse genome FASTAs/GTFs are read directly from these env vars by the
+# agent (no key needed here): AGENTICCRE_HUMAN_FASTA / _GTF, AGENTICCRE_HG38_FASTA /
+# _GTF, AGENTICCRE_MOUSE_FASTA / _GTF, AGENTICCRE_GRCM39_FASTA / _GTF,
+# AGENTICCRE_MM10_FASTA / _GTF. See docs/reference/DATA.md.

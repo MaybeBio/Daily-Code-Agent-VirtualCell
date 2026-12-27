@@ -30,8 +30,8 @@ import sys
 import tempfile
 
 RUNS = Path.cwd() / "runs" / "zmap_annotate"
-RUN_ID = re.compile(r"(?:annot|dbl|emb|bat)-[0-9a-f]{24}")
-PREFIX = {"annotate": "annot-", "doublets": "dbl-", "embedding": "emb-", "batch": "bat-"}
+RUN_ID = re.compile(r"(?:annot|dbl|emb|bat|dif|pre)-[0-9a-f]{24}")
+PREFIX = {"annotate": "annot-", "doublets": "dbl-", "embedding": "emb-", "batch": "bat-", "differential": "dif-", "preprocess": "pre-"}
 DOUBLET_METHODS = ("scrublet", "scdblfinder")
 R_SCRIPT = r"""
 suppressPackageStartupMessages({library(Matrix); library(SingleCellExperiment); library(scDblFinder)})
@@ -89,22 +89,42 @@ def check_tools(python, analysis="annotate", rscript=""):
                          "print(sys.modules['zmap.predict.baseline2'].__file__)",
              "doublets": "import scanpy as sc; assert hasattr(sc.pp, 'scrublet'); print(sc.__file__)",
              "embedding": "import scanpy as sc, umap; print(sc.__version__, umap.__version__)",
+             "preprocess": "import scanpy as sc, importlib.metadata as m; print(m.version('scanpy'))",
              "harmony": "import scanpy as sc, umap, harmonypy, importlib.metadata as m; "
                         "print(sc.__version__, umap.__version__, m.version('harmonypy'))",
+             "scanorama": "import scanpy as sc, umap, scanorama, importlib.metadata as m; "
+                          "print(sc.__version__, umap.__version__, m.version('scanorama'))",
+             # scvi-tools and torch are only looked up here (importing them on the login node is slow)
+             "scvi": "import importlib.metadata as m, importlib.util as u; "
+                     "assert all(u.find_spec(p) for p in ('scvi', 'torch', 'scanpy', 'umap', 'skmisc')); "
+                     "assert tuple(map(int, m.version('scvi-tools').split('.')[:2])) >= (1, 2), 'scvi-tools too old'; "
+                     "print(m.version('scvi-tools'), m.version('torch'), m.version('scanpy'))",
              # Checked without importing: scib-metrics pulls in JAX, whose jaxlib needs AVX, and the C4 login node
              # (where this check runs) has no AVX. The job itself runs on a compute node.
+             # differential expression / abundance: looked up without importing (pertpy pulls in JAX: no AVX here)
+             "pydeseq2": "import importlib.metadata as m, importlib.util as u; "
+                         "assert all(u.find_spec(p) for p in ('pydeseq2', 'anndata', 'pandas')); print(m.version('pydeseq2'))",
+             "edger": "import importlib.metadata as m, importlib.util as u; "
+                      "assert all(u.find_spec(p) for p in ('anndata', 'pandas')); print(m.version('anndata'))",
+             "milo": "import importlib.metadata as m, importlib.util as u; "
+                     "assert all(u.find_spec(p) for p in ('pertpy', 'pydeseq2', 'scanpy', 'mudata')); print(m.version('pertpy'))",
+             "sccoda": "import importlib.metadata as m, importlib.util as u; "
+                       "assert all(u.find_spec(p) for p in ('pertpy', 'numpyro', 'jax', 'mudata')); print(m.version('pertpy'))",
              "batch": "import importlib.metadata as m, importlib.util as u; "
                       "assert all(u.find_spec(p) for p in ('scib_metrics', 'scanpy', 'jax')); "
                       "print(m.version('scib-metrics'), m.version('scanpy'), m.version('jaxlib'))"}[analysis]
     checks = [(python, [python, "-c", probe], None)]
     if rscript:
-        checks.append((rscript, [rscript, "--vanilla", "-e", "suppressPackageStartupMessages(library(scDblFinder)); "
-                                 "cat(as.character(packageVersion('scDblFinder')))"], clean_r_env()))
+        package = "edgeR" if analysis == "edger" else "scDblFinder"
+        checks.append((rscript, [rscript, "--vanilla", "-e", f"suppressPackageStartupMessages(library({package})); "
+                                 f"cat(as.character(packageVersion('{package}')))"], clean_r_env()))
     RUNS.mkdir(parents=True, exist_ok=True)
     cache_path = RUNS / "tools_check.json"
     cache = read_json(cache_path) if cache_path.is_file() else {}
     for program, command, env in checks:
         path = Path(program)
+        if not path.is_file() and (analysis in ("scanorama", "scvi") or (analysis in DIFFERENTIAL and program != rscript)):
+            raise ValueError(integrate_install(program, missing=True))
         if not path.is_file():
             raise ValueError(f"C4 上找不到 {program}。请在 config.json 里改成正确路径。")
         key = f"{' '.join(command)}:{path.stat().st_mtime_ns}"
@@ -114,10 +134,48 @@ def check_tools(python, analysis="annotate", rscript=""):
         if probe.returncode and analysis == "harmony" and "harmonypy" in probe.stderr:
             raise ValueError(f"{program} 里还没有 harmonypy。在终端运行一次（几十秒）：\n"
                              f"ssh c4 '{program} -m pip install harmonypy'\n装好后再说一次「去除批次效应」。")
+        if probe.returncode and analysis in ("scanorama", "scvi"):
+            raise ValueError(integrate_install(program, missing=False))
+        if probe.returncode and analysis in DIFFERENTIAL:
+            raise ValueError(differential_install(program, analysis, r_side=program == rscript))
         if probe.returncode:
             raise ValueError(f"{program} 无法加载所需的包：" + (probe.stderr.strip().splitlines() or ["?"])[-1])
         cache[key] = probe.stdout.strip()[-200:] or "ok"
     write_json(cache_path, cache)
+
+
+INSTALL_MARK = "[[integrate-env]]"      # the dialog turns this into a message in the user's language
+
+
+DIFFERENTIAL = ("pydeseq2", "edger", "milo", "sccoda")
+
+
+def differential_install(program, method, r_side):
+    """What to add for differential expression / abundance: Python packages to the integrate environment, or
+    edgeR to the R environment (the one scDblFinder uses)."""
+    path = Path(program)
+    env = path.parent.parent
+    conda = env.parent.parent / "bin" / "conda"
+    if r_side:
+        command = f"{conda} install -y -n {env.name} -c conda-forge -c bioconda bioconductor-edger"
+    else:
+        command = f"{env / 'bin' / 'pip'} install pydeseq2 \"pertpy[jax]\" mudata"
+    return INSTALL_MARK + json.dumps({"missing": False, "program": program, "command": f"ssh c4 '{command}'",
+                                      "kind": "edger" if r_side else "differential"})
+
+
+def integrate_install(program, missing):
+    """The command that (re)makes the environment for Scanorama and scVI: Python 3.12 (newer scanpy and
+    scvi-tools than 3.11 gets), CPU-only torch to keep it small."""
+    python = Path(program)
+    env = python.parent.parent                                  # …/envs/<name>
+    conda = env.parent.parent / "bin" / "conda"
+    pip = env / "bin" / "pip"
+    command = (("" if missing else f"{conda} env remove -y -n {env.name} && ")
+               + f"{conda} create -y -n {env.name} -c conda-forge python=3.12 && "
+               f"{pip} install \"torch<2.10\" --index-url https://download.pytorch.org/whl/cpu && "
+               f"{pip} install \"scvi-tools>=1.2\" \"scanpy>=1.12\" scanorama scikit-misc pydeseq2 \"pertpy[jax]\" mudata")
+    return INSTALL_MARK + json.dumps({"missing": missing, "program": program, "command": f"ssh c4 '{command}'"})
 
 
 def plan(args, code):
@@ -128,8 +186,14 @@ def plan(args, code):
     if doublets and (not methods or any(m not in DOUBLET_METHODS for m in methods)):
         raise ValueError("双细胞方法只能是 scrublet、scdblfinder 或两者。")
     rscript = args.rscript if "scdblfinder" in methods else ""
-    harmony = args.analysis == "embedding" and bool(json.loads(args.embedding or "{}").get("harmony"))
-    check_tools(args.tools_python, "harmony" if harmony else args.analysis, rscript)
+    correction = json.loads(args.embedding or "{}").get("harmony") if args.analysis == "embedding" else None
+    difference = json.loads(args.differential or "{}") if args.analysis == "differential" else None
+    if difference is not None:
+        validate_differential(difference)
+        rscript = args.rscript if difference["method"] == "edger" else ""
+        check_tools(args.tools_python, difference["method"], rscript)
+    else:
+        check_tools(args.tools_python, (correction.get("method") or "harmony") if correction else args.analysis, rscript)
     identity = {"input_sha256": args.sha256, "count_layer": args.count_layer, "tools_python": args.tools_python,
                 "code_sha256": sha256(code).hexdigest(), "projection": bool(args.projection)}
     if doublets:
@@ -141,10 +205,22 @@ def plan(args, code):
             raise ValueError("PCA/UMAP 参数组合无效（1–12 组）。")
         if spec.get("harmony"):
             h = spec["harmony"]
-            if len(grid) != 1 or not isinstance(h.get("batch_key"), str) or not (0 <= float(h.get("theta", -1)) <= 10) \
-                    or not (0 < float(h.get("lambda", 0)) <= 10) or not (0 < float(h.get("sigma", 0)) <= 1) \
-                    or not (1 <= int(h.get("max_iter", 0)) <= 100):
-                raise ValueError("Harmony 参数无效。")
+            method = h.get("method") or "harmony"
+            valid = {
+                "harmony": lambda: 0 <= float(h["theta"]) <= 10 and 0 < float(h["lambda"]) <= 10
+                and 0 < float(h["sigma"]) <= 1 and 1 <= int(h["max_iter"]) <= 100,
+                "scanorama": lambda: 5 <= int(h["knn"]) <= 100 and 1 <= float(h["sigma"]) <= 100
+                and 0 <= float(h["alpha"]) <= 1 and 500 <= int(h["batch_size"]) <= 100000,
+                "scvi": lambda: 2 <= int(h["n_latent"]) <= 100 and 1 <= int(h["n_layers"]) <= 5
+                and 16 <= int(h["n_hidden"]) <= 1024 and 0 <= int(h["max_epochs"]) <= 1000
+                and spec.get("matrix_kind") == "counts",
+            }
+            try:
+                ok = method in valid and len(grid) == 1 and isinstance(h.get("batch_key"), str) and valid[method]()
+            except (KeyError, TypeError, ValueError):
+                ok = False
+            if not ok:
+                raise ValueError("去批次参数无效（scVI 还需要原始计数）。")
         identity = dict(identity, projection=False, embedding=spec)
     if args.analysis == "batch":
         spec = json.loads(args.batch or "{}")
@@ -157,6 +233,12 @@ def plan(args, code):
                 or not set(metrics) <= {"ilisi", "kbet", "scib_batch", "bio", "pcr", "aggregate"}):
             raise ValueError("批次效应评估的参数无效（需要批次列、所选指标，以及最多 8 个嵌入；生物信号和其余批次指标还需要细胞类型列）。")
         identity = dict(identity, projection=False, batch=spec)
+    if difference is not None:
+        identity = dict(identity, projection=False, differential=difference, rscript=rscript)
+    if args.analysis == "preprocess":
+        spec = json.loads(args.preprocess or "{}")
+        validate_preprocess(spec)
+        identity = dict(identity, projection=False, preprocess=spec)
     run_id = PREFIX[args.analysis] + sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:24]
     record = dict(identity, analysis="zmap_annotate" if args.analysis == "annotate" else args.analysis, run_id=run_id,
                   name=args.name, size=args.size, partition=args.partition)
@@ -188,13 +270,16 @@ def submit(run_id, record, code):
     if not source.is_file() or file_sha256(source) != record["input_sha256"]:
         return dict(record, state="planned", uploaded=False, message="C4 上的输入文件缺失或与本机不一致，需要重新上传。")
     write_json(run_dir / "plan.json", record)
+    # scIB and scVI (trained on CPU) get more cores and time than the other jobs
+    heavy = "batch" if record.get("analysis") in ("batch", "differential") else \
+        "scvi" if ((record.get("embedding") or {}).get("harmony") or {}).get("method") == "scvi" else ""
     script = run_dir / "worker.py"
     script.write_bytes(code)
     command = ["sbatch", "--parsable", "--job-name=zmap-" + run_id.split("-")[0] + "-" + run_id.split("-")[1][:12],
                "--chdir=" + str(Path.cwd()), "--output=" + str(run_dir / "slurm.out"),
                "--error=" + str(run_dir / "slurm.err"),
-               "--time=" + ("04:00:00" if record.get("analysis") == "batch" else "02:00:00"),
-               "--cpus-per-task=" + ("8" if record.get("analysis") == "batch" else "4"),
+               "--time=" + ("06:00:00" if heavy == "scvi" else "04:00:00" if heavy else "02:00:00"),
+               "--cpus-per-task=" + ("8" if heavy else "4"),
                "--mem=" + ("64G" if record.get("projection") or record.get("analysis") == "batch" else "32G")]
     if record.get("partition"):
         command.append("--partition=" + record["partition"])
@@ -238,6 +323,10 @@ def fetch(run_dir):
             reply["predictions_gzip_b64"] = base64.b64encode((run_dir / "predictions.tsv.gz").read_bytes()).decode("ascii")
         if (run_dir / "embedding.npz").is_file():
             reply["embedding_npz_b64"] = base64.b64encode((run_dir / "embedding.npz").read_bytes()).decode("ascii")
+        if (run_dir / "differential.csv.gz").is_file():
+            reply["differential_csv_gzip_b64"] = base64.b64encode((run_dir / "differential.csv.gz").read_bytes()).decode("ascii")
+        if (run_dir / "preprocess.npz").is_file():
+            reply["preprocess_npz_b64"] = base64.b64encode((run_dir / "preprocess.npz").read_bytes()).decode("ascii")
         if (run_dir / "background.npz").is_file():
             reply["background_npz_b64"] = base64.b64encode((run_dir / "background.npz").read_bytes()).decode("ascii")
     return reply
@@ -300,6 +389,93 @@ def compute_doublets(run_dir, record):
     write_json(run_dir / "result.json", {"state": "completed", "n_cells": len(rows), "methods_run": info})
 
 
+def sparse_compat():
+    """scipy's sparse *arrays* (csr_array, which newer anndata hands out) have no .getnnz(); older scanpy still calls
+    it (neighbours, gene filters). Give them one that counts stored entries, as the sparse matrices do."""
+    import numpy as np
+    import scipy.sparse as sp
+
+    def getnnz(self, axis=None):
+        if axis is None:
+            return self.nnz
+        other = self.tocsr() if axis in (1, -1) else self.tocsc()
+        return np.diff(other.indptr)
+
+    for kind in ("csr_array", "csc_array", "coo_array"):
+        cls = getattr(sp, kind, None)
+        if cls is not None and not hasattr(cls, "getnnz"):
+            cls.getnnz = getnnz
+
+
+def run_scanorama(basis, batches, h):
+    """Scanorama on the PCA (scanpy.external.pp.scanorama_integrate, which wants each batch's cells together)."""
+    import importlib.metadata
+
+    import anndata as ad
+    import numpy as np
+    import scanpy as sc
+
+    order = np.argsort(batches.to_numpy(), kind="stable")
+    holder = ad.AnnData(X=np.zeros((len(order), 1), dtype=np.float32))
+    holder.obs["batch"] = batches.to_numpy()[order]
+    holder.obsm["X_basis"] = np.ascontiguousarray(basis[order], dtype=np.float32)
+    sc.external.pp.scanorama_integrate(holder, key="batch", basis="X_basis", adjusted_basis="X_scanorama",
+                                       knn=int(h["knn"]), sigma=float(h["sigma"]), alpha=float(h["alpha"]),
+                                       batch_size=int(h["batch_size"]), verbose=0,
+                                       # exact neighbours give the same result whatever the cell order; the
+                                       # approximate search (annoy) is only used where exact would be too slow
+                                       approx=len(order) > 50000)
+    corrected = np.empty_like(holder.obsm["X_scanorama"], dtype=np.float32)
+    corrected[order] = holder.obsm["X_scanorama"]
+    return corrected, importlib.metadata.version("scanorama")
+
+
+def run_scvi(adata, layer, batches, h, n_top_genes):
+    """scVI on the raw counts of the highly variable genes (seurat_v3, per batch); CPU training with early stopping."""
+    import importlib.metadata
+    import os
+
+    import anndata as ad
+    import numpy as np
+    import scanpy as sc
+    import scvi
+    import torch
+
+    torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", "4")))
+    scvi.settings.seed = 0
+    counts = adata.layers[layer] if layer else adata.X
+    work = ad.AnnData(X=counts.copy(), obs={"batch": batches.to_numpy()}, var=adata.var[[]])
+    work.obs_names = adata.obs_names
+    sc.pp.filter_genes(work, min_cells=3)          # genes seen in almost no cell break the HVG fit and add nothing
+    hvg = "all genes"
+    if work.n_vars > n_top_genes:
+        # seurat_v3 per batch is scVI's usual choice; its loess fit fails on small batches, so fall back step by step
+        for how, kwargs in (("seurat_v3 by batch", {"flavor": "seurat_v3", "batch_key": "batch"}),
+                            ("seurat_v3", {"flavor": "seurat_v3"})):
+            try:
+                sc.pp.highly_variable_genes(work, n_top_genes=n_top_genes, **kwargs)
+                hvg = how
+                break
+            except ValueError:
+                continue
+        else:
+            logged = work.copy()
+            sc.pp.normalize_total(logged, target_sum=1e4)
+            sc.pp.log1p(logged)
+            sc.pp.highly_variable_genes(logged, n_top_genes=n_top_genes, flavor="seurat")
+            work.var["highly_variable"] = logged.var["highly_variable"].to_numpy()
+            hvg = "seurat on log-normalised counts"
+        work = work[:, work.var["highly_variable"].to_numpy()].copy()
+    scvi.model.SCVI.setup_anndata(work, batch_key="batch")
+    model = scvi.model.SCVI(work, n_latent=int(h["n_latent"]), n_layers=int(h["n_layers"]),
+                            n_hidden=int(h["n_hidden"]), gene_likelihood="nb")
+    model.train(max_epochs=int(h["max_epochs"]) or None, accelerator="cpu", early_stopping=True)
+    latent = np.asarray(model.get_latent_representation(), dtype=np.float32)
+    epochs = len(model.history.get("elbo_train", [])) if hasattr(model, "history") else None
+    return latent, {"scvi": importlib.metadata.version("scvi-tools"), "epochs_trained": epochs, "n_genes_used": int(work.n_vars),
+                    "hvg": hvg}
+
+
 def compute_embedding(run_dir, record):
     """Inside the job: scanpy PCA → neighbours → UMAP for every parameter set of the grid.
 
@@ -338,9 +514,12 @@ def compute_embedding(run_dir, record):
         return pcas[(n_top, n_comps)]
 
     harmony = spec.get("harmony")
+    method = (harmony or {}).get("method") or "harmony"
     for entry in spec["grid"]:
         done = dict(entry)
-        if spec.get("pca_source"):
+        if harmony and method == "scvi":
+            basis = None                           # scVI learns from the counts, not from a PCA
+        elif spec.get("pca_source"):
             basis = np.asarray(adata.obsm[spec["pca_source"]], dtype=np.float32)
         else:
             basis, uns = pca_for(entry["n_top_genes"], entry["n_comps"])
@@ -349,14 +528,23 @@ def compute_embedding(run_dir, record):
                 arrays[f"varratio__{entry['pca_key']}"] = np.asarray(uns["variance_ratio"], dtype=np.float32)
                 arrays[f"variance__{entry['pca_key']}"] = np.asarray(uns["variance"], dtype=np.float32)
         if harmony and entry.get("harmony_key"):
+            batches = adata.obs[harmony["batch_key"]].astype(str)
+            if batches.nunique() < 2:
+                raise ValueError(f"obs.{harmony['batch_key']} 只有一个批次，没有可校正的。")
+        if harmony and entry.get("harmony_key") and method == "scanorama":
+            corrected, version = run_scanorama(basis, batches, harmony)
+            arrays[f"obsm__{entry['harmony_key']}"] = basis = corrected
+            done["harmony"] = dict(harmony, scanorama=version)
+        elif harmony and entry.get("harmony_key") and method == "scvi":
+            corrected, info = run_scvi(adata, layer, batches, harmony, int(entry["n_top_genes"]))
+            arrays[f"obsm__{entry['harmony_key']}"] = basis = corrected
+            done["harmony"] = dict(harmony, **info)
+        elif harmony and entry.get("harmony_key"):
             # Harmony on the PCA: the corrected components replace the PCA as the basis of the UMAP
             import importlib.metadata
 
             import harmonypy
 
-            batches = adata.obs[harmony["batch_key"]].astype(str)
-            if batches.nunique() < 2:
-                raise ValueError(f"obs.{harmony['batch_key']} 只有一个批次，没有可校正的。")
             out = harmonypy.run_harmony(basis, batches.to_frame(), [harmony["batch_key"]], theta=float(harmony["theta"]),
                                         lamb=float(harmony["lambda"]), sigma=float(harmony["sigma"]),
                                         max_iter_harmony=int(harmony["max_iter"]), random_state=0, verbose=False)
@@ -490,15 +678,398 @@ def compute_batch(run_dir, record):
                      (("scib_metrics", "scib-metrics"), ("scanpy", "scanpy"), ("umap", "umap-learn"), ("jax", "jax"))}})
 
 
+def validate_differential(spec):
+    """The differential job's settings, checked before anything runs."""
+    ok = (isinstance(spec, dict) and spec.get("method") in DIFFERENTIAL
+          and all(isinstance(spec.get(k), str) and spec.get(k) for k in ("condition_key", "sample_key"))
+          and isinstance(spec.get("groups"), list) and len(spec["groups"]) == 2
+          and all(isinstance(g, str) and g for g in spec["groups"]) and spec["groups"][0] != spec["groups"][1]
+          and isinstance(spec.get("celltype_key") or "", str))
+    if ok and spec["method"] in ("pydeseq2", "edger"):
+        ok = 1 <= int(spec.get("min_cells", 10)) <= 1000 and spec.get("matrix_kind") == "counts" \
+            and 5 <= int(spec.get("top_n", 20)) <= 100 and isinstance(spec.get("heatmap", False), bool)
+    only = spec.get("only") if isinstance(spec, dict) else None
+    if ok and only is not None:
+        ok = isinstance(only, dict) and len(only) <= 5 and all(
+            isinstance(k, str) and isinstance(v, list) and v and all(isinstance(x, str) for x in v) for k, v in only.items())
+    if ok and spec["method"] in ("milo", "sccoda"):
+        ok = bool(spec.get("celltype_key"))
+    if ok and spec["method"] == "milo":
+        ok = isinstance(spec.get("embedding"), str) and 5 <= int(spec.get("k", 30)) <= 200 \
+            and 0.01 <= float(spec.get("prop", 0.1)) <= 0.5
+    if ok and spec["method"] == "sccoda":
+        ok = 1000 <= int(spec.get("num_samples", 10000)) <= 100000 and 0 < float(spec.get("fdr", 0.2)) <= 0.5
+    if not ok:
+        raise ValueError("差异分析的参数无效。")
+
+
+def _groups_of(adata, spec):
+    """Cells of the two compared groups only, the condition as a two-level category (reference first)."""
+    import pandas as pd
+
+    cond, (reference, test) = spec["condition_key"], spec["groups"]
+    keys = [cond, spec["sample_key"]] + ([spec["celltype_key"]] if spec.get("celltype_key") else [])
+    keep = adata.obs[keys].notna().all(axis=1).to_numpy().copy()   # cells without a sample or label take no part
+    text = lambda key: adata.obs[key].astype(object).astype(str)
+    keep &= text(cond).isin([reference, test]).to_numpy()
+    for column, values in (spec.get("only") or {}).items():             # 「神经嵴里 RA 和 WT」: only those cells
+        keep &= text(column).isin(values).to_numpy()
+    adata = adata[keep].copy()
+    for key in keys:
+        adata.obs[key] = adata.obs[key].astype(object).astype(str)
+    adata.obs[cond] = pd.Categorical(adata.obs[cond], categories=[reference, test])
+    return adata
+
+
+def pseudobulk(adata, counts, spec):
+    """{cell type: (counts DataFrame samples x genes, metadata DataFrame)} — summed raw counts per sample and cell
+    type, kept where both groups have at least two samples with enough cells. Also which were skipped and why."""
+    import numpy as np
+    import pandas as pd
+    import scipy.sparse as sp
+
+    cond, sample, ct = spec["condition_key"], spec["sample_key"], spec.get("celltype_key") or ""
+    min_cells = int(spec.get("min_cells", 10))
+    types = adata.obs[ct].to_numpy() if ct else np.full(adata.n_obs, "all cells", dtype=object)
+    samples = adata.obs[sample].to_numpy()
+    groups_of_sample = adata.obs.groupby(sample, observed=True)[cond].agg(lambda v: v.iloc[0]).astype(str)
+    out, skipped = {}, {}
+    genes = adata.var_names.astype(str)
+    for name in sorted(set(types)):
+        in_type = types == name
+        rows, meta = [], []
+        for s in sorted(set(samples[in_type])):
+            cells = np.flatnonzero(in_type & (samples == s))
+            if len(cells) < min_cells:
+                continue
+            block = counts[cells]
+            rows.append(np.asarray(block.sum(axis=0)).ravel() if sp.issparse(block) else block.sum(axis=0))
+            meta.append({"sample": s, "condition": groups_of_sample[s], "n_cells": int(len(cells))})
+        meta = pd.DataFrame(meta)
+        per_group = meta["condition"].value_counts() if len(meta) else pd.Series(dtype=int)
+        if any(per_group.get(g, 0) < 2 for g in spec["groups"]):
+            skipped[name] = {g: int(per_group.get(g, 0)) for g in spec["groups"]}
+            continue
+        frame = pd.DataFrame(np.vstack(rows).round().astype(np.int64), index=meta["sample"].to_numpy(), columns=genes)
+        frame = frame.loc[:, frame.sum(axis=0) >= 10]                     # genes with almost no counts tell nothing
+        meta.index = meta["sample"].to_numpy()
+        out[name] = (frame, meta)
+    return out, skipped
+
+
+def run_pydeseq2(frame, meta, spec, cpus):
+    """PyDESeq2 on one pseudobulk table: Wald test of test vs reference, BH-adjusted."""
+    from pydeseq2.dds import DeseqDataSet
+    from pydeseq2.ds import DeseqStats
+
+    reference, test = spec["groups"]
+    meta = meta.assign(condition=meta["condition"].astype("category").cat.set_categories([reference, test]))
+    dds = DeseqDataSet(counts=frame, metadata=meta[["condition"]], design="~condition", quiet=True, n_cpus=cpus)
+    dds.deseq2()
+    stats = DeseqStats(dds, contrast=["condition", test, reference], quiet=True, n_cpus=cpus)
+    stats.summary()
+    table = stats.results_df.rename(columns={"log2FoldChange": "log2fc", "pvalue": "p", "padj": "fdr",
+                                             "baseMean": "base_mean"})
+    return table[["base_mean", "log2fc", "lfcSE", "stat", "p", "fdr"]]
+
+
+EDGER_SCRIPT = r"""
+suppressPackageStartupMessages(library(edgeR))
+args <- commandArgs(trailingOnly = TRUE)
+counts <- read.csv(args[1], row.names = 1, check.names = FALSE)
+meta <- read.csv(args[2], row.names = 1, check.names = FALSE)
+group <- factor(meta$condition, levels = c(args[4], args[5]))
+y <- DGEList(counts = t(as.matrix(counts)), group = group)
+keep <- filterByExpr(y, group = group)
+y <- y[keep, , keep.lib.sizes = FALSE]
+y <- normLibSizes(y)
+design <- model.matrix(~group)
+y <- estimateDisp(y, design)
+fit <- glmQLFit(y, design)
+res <- glmQLFTest(fit, coef = 2)
+tab <- topTags(res, n = Inf, sort.by = "none")$table
+write.csv(tab, args[3])
+cat(as.character(packageVersion("edgeR")))
+"""
+
+
+def run_edger(frame, meta, spec, rscript, work):
+    """edgeR quasi-likelihood F-test on one pseudobulk table (filterByExpr, TMM)."""
+    import pandas as pd
+
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "edger.R").write_text(EDGER_SCRIPT)
+    frame.to_csv(work / "counts.csv")
+    meta[["condition"]].to_csv(work / "meta.csv")
+    done = subprocess.run([rscript, "--vanilla", str(work / "edger.R"), str(work / "counts.csv"), str(work / "meta.csv"),
+                           str(work / "result.csv"), *spec["groups"]], capture_output=True, text=True, env=clean_r_env())
+    if done.returncode:
+        raise RuntimeError("edgeR: " + (done.stderr.strip().splitlines() or ["?"])[-1])
+    table = pd.read_csv(work / "result.csv", index_col=0)
+    table = table.rename(columns={"logFC": "log2fc", "PValue": "p", "FDR": "fdr", "logCPM": "log_cpm", "F": "stat"})
+    return table[["log_cpm", "log2fc", "stat", "p", "fdr"]], done.stdout.strip()[-20:]
+
+
+def _num(value):
+    """A float for JSON, None for NaN / infinity / missing."""
+    import math
+
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) else None
+
+
+def run_milo(adata, spec):
+    """Milo (pertpy): neighbourhoods on the chosen embedding, counted per sample, tested test vs reference."""
+    import numpy as np
+    import pertpy as pt
+    import scanpy as sc
+
+    cond, sample, ct = spec["condition_key"], spec["sample_key"], spec["celltype_key"]
+    basis = spec["embedding"]
+    if basis not in adata.obsm:
+        raise ValueError(f"文件里没有 obsm.{basis}，Milo 需要一个嵌入来建近邻图。")
+    sc.pp.neighbors(adata, use_rep=basis, n_neighbors=int(spec.get("k", 30)))
+    milo = pt.tl.Milo()
+    mdata = milo.load(adata)
+    milo.make_nhoods(mdata["rna"], prop=float(spec.get("prop", 0.1)))
+    milo.count_nhoods(mdata, sample_col=sample)
+    reference, test = spec["groups"]
+    milo.da_nhoods(mdata, design=f"~{cond}", model_contrasts=f"{cond}{test}-{cond}{reference}", solver="pydeseq2")
+    milo.annotate_nhoods(mdata, anno_col=ct)
+    var = mdata["milo"].var
+    umap = adata.obsm.get("X_umap")
+    rows = []
+    for _, row in var.iterrows():
+        entry = {"cell_type": str(row.get("nhood_annotation")), "log2fc": _num(row.get("logFC", np.nan)),
+                 "p": _num(row.get("PValue", np.nan)), "spatial_fdr": _num(row.get("SpatialFDR", np.nan)),
+                 "purity": _num(row.get("nhood_annotation_frac", np.nan))}
+        index = row.get("index_cell")
+        if umap is not None and index is not None and str(index) in adata.obs_names:
+            x, y = umap[adata.obs_names.get_loc(str(index))][:2]
+            entry["x"], entry["y"] = float(x), float(y)
+        rows.append(entry)
+    import importlib.metadata
+
+    return rows, importlib.metadata.version("pertpy")
+
+
+def run_sccoda(adata, spec):
+    """scCODA (pertpy): Bayesian composition model on cell counts per sample, test vs reference condition."""
+    import importlib.metadata
+
+    import pertpy as pt
+
+    cond, sample, ct = spec["condition_key"], spec["sample_key"], spec["celltype_key"]
+    reference, test = spec["groups"]
+    model = pt.tl.Sccoda()
+    data = model.load(adata, type="cell_level", generate_sample_level=True, cell_type_identifier=ct,
+                      sample_identifier=sample, covariate_obs=[cond])
+    data = model.prepare(data, modality_key="coda", formula=f"C({cond}, Treatment('{reference}'))",
+                         reference_cell_type="automatic")
+    model.run_nuts(data, modality_key="coda", num_samples=int(spec.get("num_samples", 10000)),
+                   num_warmup=max(500, int(spec.get("num_samples", 10000)) // 10), rng=0)
+    model.set_fdr(data, est_fdr=float(spec.get("fdr", 0.2)), modality_key="coda")
+    effects = model.get_effect_df(data, modality_key="coda").reset_index()
+    # the credible interval's columns are named after its kind and width (「ETI 89% lower」, 「HDI 3%」 in older versions)
+    low = next((c for c in effects.columns if c.endswith("lower") or c.startswith("HDI 3")), None)
+    high = next((c for c in effects.columns if c.endswith("upper") or c.startswith("HDI 97")), None)
+    rows = []
+    for _, row in effects.iterrows():
+        rows.append({"cell_type": str(row.get("Cell Type")), "effect": _num(row.get("Final Parameter")),
+                     "log2fc": _num(row.get("log2-fold change")), "inclusion": _num(row.get("Inclusion probability")),
+                     "low": _num(row.get(low)) if low else None, "high": _num(row.get(high)) if high else None,
+                     "expected": _num(row.get("Expected Sample"))})
+    params = data["coda"].uns.get("scCODA_params", {})
+    ref_name = params.get("reference_cell_type")
+    ref_name = str(ref_name) if ref_name is not None else None
+    return rows, ref_name, importlib.metadata.version("pertpy")
+
+
+def compute_differential(run_dir, record):
+    """Inside the job: pseudobulk DE (PyDESeq2 / edgeR) per cell type, or DA (Milo / scCODA)."""
+    import gzip
+    import os
+
+    import anndata as ad
+    import numpy as np
+
+    spec = record["differential"]
+    adata = ad.read_h5ad(run_dir / "input.h5ad")
+    adata.obs_names = adata.obs_names.astype(str)
+    adata.var_names = adata.var_names.astype(str)
+    adata = _groups_of(adata, spec)
+    cpus = int(os.environ.get("SLURM_CPUS_PER_TASK", "4"))
+    method = spec["method"]
+    extra = {"state": "completed", "method": method, "n_cells": int(adata.n_obs)}
+    if method in ("pydeseq2", "edger"):
+        layer = record.get("count_layer") or ""
+        counts = adata.layers[layer] if layer else adata.X
+        tables, skipped = pseudobulk(adata, counts, spec)
+        if not tables:
+            raise ValueError("没有哪个细胞类型在两组里都有至少 2 个样本（每个样本至少 "
+                             f"{spec.get('min_cells', 10)} 个细胞），做不了 pseudobulk。")
+        summaries, frames = [], []
+        for name, (frame, meta) in tables.items():
+            try:
+                if method == "pydeseq2":
+                    table = run_pydeseq2(frame, meta, spec, cpus)
+                else:
+                    table, version = run_edger(frame, meta, spec, record["rscript"], run_dir / "edger" / str(len(frames)))
+                    extra["edger"] = version
+            except Exception as exc:                  # one cell type failing does not lose the others
+                skipped[name] = f"{type(exc).__name__}: {exc}"[-200:]
+                continue
+            table = table.assign(cell_type=name).reset_index().rename(columns={"index": "gene"})
+            table = table.rename(columns={table.columns[0]: "gene"}) if "gene" not in table else table
+            frames.append(table)
+            significant = table[table["fdr"] < 0.05]
+            top = significant.sort_values("fdr").head(15)
+            heatmap = None
+            if spec.get("heatmap"):
+                half = max(int(spec.get("top_n", 20)) // 2, 1)
+                ranked = table.dropna(subset=["fdr"]).sort_values("fdr")
+                chosen = list(ranked[ranked["log2fc"] > 0]["gene"].head(half)) + \
+                    list(ranked[ranked["log2fc"] < 0]["gene"].head(half))
+                if chosen:
+                    cpm = frame.div(frame.sum(axis=1).clip(lower=1), axis=0) * 1e6
+                    order = meta.sort_values("condition", key=lambda c: c.map({spec["groups"][0]: 0}).fillna(1)).index
+                    block = np.log2(cpm.loc[order, chosen] + 1)
+                    heatmap = {"genes": [str(g) for g in chosen], "samples": [str(x) for x in order],
+                               "conditions": [str(meta.loc[x, "condition"]) for x in order],
+                               "values": [[round(float(v), 4) for v in block[g]] for g in chosen]}
+            summaries.append({"cell_type": name, "samples": meta["condition"].value_counts().to_dict(),
+                              "n_cells": int(meta["n_cells"].sum()), "tested": int(len(table)),
+                              "up": int((significant["log2fc"] > 0).sum()), "down": int((significant["log2fc"] < 0).sum()),
+                              "top": [{"gene": r.gene, "log2fc": round(float(r.log2fc), 3), "fdr": float(r.fdr)}
+                                      for r in top.itertuples()], "heatmap": heatmap})
+        import pandas as pd
+
+        if frames:
+            combined = pd.concat(frames, ignore_index=True)
+            (run_dir / "differential.csv.gz").write_bytes(gzip.compress(combined.to_csv(index=False).encode()))
+        extra.update(summaries=summaries, skipped=skipped)
+        if method == "pydeseq2":
+            import importlib.metadata
+
+            extra["pydeseq2"] = importlib.metadata.version("pydeseq2")
+    elif method == "milo":
+        rows, version = run_milo(adata, spec)
+        extra.update(nhoods=rows, pertpy=version)
+    else:
+        rows, reference_type, version = run_sccoda(adata, spec)
+        extra.update(effects=rows, reference_cell_type=reference_type, pertpy=version)
+    write_json(run_dir / "result.json", extra)
+
+
+def validate_preprocess(spec):
+    """The preprocessing job's settings (zmap_preprocess.job_spec), checked before anything runs."""
+    hvg, scale = spec.get("hvg") or {}, spec.get("scale") or {}
+    try:
+        ok = (isinstance(spec, dict) and 1e2 <= float(spec.get("target_sum", 1e6)) <= 1e8
+              and isinstance(spec.get("log1p"), bool)
+              and hvg.get("mode") in ("compute", "reuse", "skip")
+              and (hvg.get("mode") != "compute" or (200 <= int(hvg.get("n_top_genes", 2000)) <= 20000
+                                                    and hvg.get("flavor") in ("seurat", "cell_ranger", "seurat_v3")))
+              and isinstance(hvg.get("batch_key") or "", str)
+              and isinstance(scale.get("do"), bool)
+              and (scale.get("max_value") is None or 0 < float(scale.get("max_value")) <= 100)
+              and isinstance(scale.get("zero_center", True), bool)
+              and not (scale.get("do") and hvg.get("mode") == "skip"))
+    except (TypeError, ValueError):
+        ok = False
+    if not ok:
+        raise ValueError("预处理的参数无效。")
+
+
+def compute_preprocess(run_dir, record):
+    """Inside the job: the ZMAP query preprocessing (each cell scaled to target_sum, natural log1p; zmap-tools
+    preprocess_adata_query), then the highly variable genes and the scaling statistics of those genes.
+    Only the numbers go back (per-cell totals, the HVG table, per-gene mean and sd): the local side rebuilds the
+    normalised matrix from them, so the full matrix never has to cross the network twice."""
+    import importlib.metadata
+
+    import anndata as ad
+    import numpy as np
+    import scanpy as sc
+    import scipy.sparse as sp
+
+    spec = record["preprocess"]
+    adata = ad.read_h5ad(run_dir / "input.h5ad")
+    layer = record.get("count_layer") or ""
+    counts = adata.layers[layer] if layer else adata.X
+    counts = sp.csr_matrix(counts, dtype=np.float32) if not sp.issparse(counts) else counts.tocsr().astype(np.float32)
+    values = counts.data
+    if values.size and (values < 0).any():
+        raise ValueError(f"{'layers/' + layer if layer else 'X'} 里有负数，不是原始计数。")
+    non_integer = float(np.mean(np.abs(values - np.round(values)) > 1e-3)) if values.size else 0.0
+    totals = np.asarray(counts.sum(axis=1), dtype=np.float64).ravel()
+    batch = (spec.get("hvg") or {}).get("batch_key") or ""
+    obs = adata.obs[[batch]].astype(str) if batch else None
+    work = ad.AnnData(X=counts.copy(), obs=obs, var=adata.var[[]])
+    target = float(spec.get("target_sum", 1e6))
+    scale_rows = np.divide(target, totals, out=np.ones_like(totals), where=totals > 0)   # empty cells stay zero
+    work.X = sp.diags(scale_rows.astype(np.float32)) @ work.X
+    if spec.get("log1p"):
+        work.X = work.X.log1p()
+    arrays = {"cell_ids": np.asarray(adata.obs_names, dtype=str), "gene_ids": np.asarray(adata.var_names, dtype=str),
+              "totals": totals}
+    hvg = spec.get("hvg") or {}
+    info = {"state": "completed", "scanpy": importlib.metadata.version("scanpy"), "non_integer_fraction": non_integer,
+            "zero_libraries": int((totals == 0).sum()), "median_total": float(np.median(totals)),
+            "n_cells": int(adata.n_obs), "n_genes": int(adata.n_vars)}
+    mask = None
+    if hvg.get("mode") == "reuse":
+        mask = adata.var["highly_variable"].to_numpy().astype(bool)
+        info["hvg_flavor"] = "reused"
+    elif hvg.get("mode") == "compute":
+        flavor, n_top = hvg["flavor"], int(hvg.get("n_top_genes", 2000))
+        kwargs = {"n_top_genes": n_top, "flavor": flavor}
+        if batch:
+            kwargs["batch_key"] = batch
+        # seurat_v3 reads the counts (as Seurat v3 does), the others the log-normalised values
+        source = ad.AnnData(X=counts.copy(), obs=obs, var=adata.var[[]]) if flavor == "seurat_v3" else work
+        sc.pp.highly_variable_genes(source, **kwargs)
+        table = source.var
+        mask = table["highly_variable"].to_numpy().astype(bool)
+        for column in ("means", "dispersions_norm", "variances_norm", "highly_variable_rank",
+                       "highly_variable_nbatches"):
+            if column in table:
+                arrays[f"hvg__{column}"] = table[column].to_numpy(dtype=np.float64)
+        info["hvg_flavor"] = flavor
+    if mask is not None:
+        arrays["hvg"] = mask
+        info["n_hvg"] = int(mask.sum())
+    scale = spec.get("scale") or {}
+    if scale.get("do") and mask is not None and mask.any():
+        part = work.X[:, np.flatnonzero(mask)]
+        n = part.shape[0]
+        mean = np.asarray(part.mean(axis=0), dtype=np.float64).ravel()
+        square = np.asarray(part.multiply(part).mean(axis=0), dtype=np.float64).ravel()
+        variance = np.maximum(square - mean ** 2, 0) * (n / max(n - 1, 1))     # scanpy: unbiased (ddof=1)
+        std = np.sqrt(variance)
+        std[std == 0] = 1.0
+        arrays["scale_mean"], arrays["scale_std"] = mean, std
+    np.savez_compressed(run_dir / "preprocess.npz", **arrays)
+    write_json(run_dir / "result.json", info)
+
+
 def compute(run_dir):
     """Inside the job: both baseline2 classifiers on the uploaded file, one TSV of per-cell predictions."""
     record = read_json(run_dir / "plan.json")
+    sparse_compat()
     if record.get("analysis") == "batch":
         return compute_batch(run_dir, record)
     if record.get("analysis") == "doublets":
         return compute_doublets(run_dir, record)
     if record.get("analysis") == "embedding":
         return compute_embedding(run_dir, record)
+    if record.get("analysis") == "differential":
+        return compute_differential(run_dir, record)
+    if record.get("analysis") == "preprocess":
+        return compute_preprocess(run_dir, record)
     from zmap.predict.baseline2 import predict_baseline2
 
     layer = record.get("count_layer") or None
@@ -594,7 +1165,10 @@ def main():
     parser.add_argument("--tools-python", default="")
     parser.add_argument("--partition", default="")
     parser.add_argument("--projection", action="store_true")
-    parser.add_argument("--analysis", default="annotate", choices=("annotate", "doublets", "embedding", "batch"))
+    parser.add_argument("--analysis", default="annotate",
+                        choices=("annotate", "doublets", "embedding", "batch", "differential", "preprocess"))
+    parser.add_argument("--preprocess", default="")
+    parser.add_argument("--differential", default="")
     parser.add_argument("--batch", default="")
     parser.add_argument("--embedding", default="")
     parser.add_argument("--methods", default="")
@@ -606,7 +1180,12 @@ def main():
         try:
             compute(args.compute)
         except Exception as exc:
-            write_json(args.compute / "failure.json", {"state": "blocked", "message": f"{type(exc).__name__}: {exc}"[-1500:]})
+            import traceback
+
+            frames = traceback.extract_tb(exc.__traceback__)[-3:]       # where it broke, for the bug report
+            where = " ← ".join(f"{Path(f.filename).name}:{f.lineno} {f.name}" for f in reversed(frames))
+            write_json(args.compute / "failure.json", {"state": "blocked", "message": f"{type(exc).__name__}: {exc}"[-1200:],
+                                                       "where": where[-400:]})
             raise
         return
     try:

@@ -78,7 +78,7 @@ class PipelineConfig:
             data_dir=root / "data" / "tdc",
             checkpoint_dir=root / ".checkpoints",
             cache_dir=root / ".checkpoints" / "lbm-features",
-            ledger=repo / "workstreams" / "chipsim-transport-poc" / "ledger.md",
+            ledger=repo / "airdlc" / "context" / "chipsim-transport-poc" / "ledger.md",
         )
 
     @property

@@ -16,15 +16,20 @@ DEFAULTS = {
     "zmap_tools_python": "/path/on/cluster/anaconda3/envs/ZMAP-cpu/bin/python",   # where zmap-tools imports
     "doublet_rscript": "/path/on/cluster/anaconda3/envs/doublets/bin/Rscript",   # R with scDblFinder
     "scib_python": "/path/on/cluster/anaconda3/envs/scib/bin/python",   # Python with scib-metrics (batch effects)
+    "integrate_python": "/path/on/cluster/anaconda3/envs/integrate/bin/python",   # Scanorama and scVI
+    "diff_python": "",                                # PyDESeq2 / pertpy ("" = integrate_python)
+    "edger_rscript": "",                              # R with edgeR ("" = doublet_rscript)
     "annotate_partition": "",                         # SLURM partition for ZMAP annotation ("" = default)
     "query_engine": "first",                          # off | first (the structured query layer answers file questions)
+    "agent_engine": "first",                          # off | first: the local model dispatches questions, answers freely
     "router_engine": "first",                         # off | first (ask whether a question means the upload or ZMAP)
     "intent_engine": "first",                         # off | first: vector matching over the tool cards where rules give up
+    "literature": "on",                               # on | off: search Europe PMC / PubMed (free, no key) for papers
     "log": True,                                      # write logs/dialog_log.jsonl
     "model_idle_seconds": 600,
 }
 CHOICES = {"query_engine": ("off", "first"), "router_engine": ("off", "first"),
-           "intent_engine": ("off", "first")}
+           "intent_engine": ("off", "first"), "agent_engine": ("off", "first"), "literature": ("on", "off")}
 
 
 def load():

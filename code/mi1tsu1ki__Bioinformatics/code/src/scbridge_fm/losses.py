@@ -50,10 +50,16 @@ def info_nce_contrastive_loss(
     return 0.5 * (loss_12 + loss_21)
 
 
+def _sq_dists(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+    a2 = a.pow(2).sum(dim=-1, keepdim=True)
+    b2 = b.pow(2).sum(dim=-1).unsqueeze(0)
+    return (a2 + b2 - 2.0 * torch.matmul(a, b.t())).clamp(min=0.0)
+
+
 def coral_alignment_loss(embeddings: torch.Tensor, batch_ids: torch.Tensor) -> torch.Tensor:
     """Multi-batch Deep CORAL (mean + covariance) cross-platform distribution alignment loss."""
-    uniq = torch.unique(batch_ids)
-    if uniq.numel() < 2:
+    uniq = batch_ids.detach().cpu().unique().tolist()
+    if len(uniq) < 2:
         return embeddings.sum() * 0.0
 
     z = embeddings.float()
@@ -62,7 +68,7 @@ def coral_alignment_loss(embeddings: torch.Tensor, batch_ids: torch.Tensor) -> t
     covs: list[torch.Tensor] = []
 
     for b in uniq:
-        zb = z[batch_ids == b]
+        zb = z[batch_ids == int(b)]
         if zb.shape[0] < 4:
             continue
         mu = zb.mean(dim=0, keepdim=True)
@@ -84,12 +90,12 @@ def coral_alignment_loss(embeddings: torch.Tensor, batch_ids: torch.Tensor) -> t
 
 def rbf_mmd_alignment_loss(embeddings: torch.Tensor, batch_ids: torch.Tensor) -> torch.Tensor:
     """Multi-kernel RBF Maximum Mean Discrepancy alignment across sequencing batches."""
-    uniq = torch.unique(batch_ids)
-    if uniq.numel() < 2:
+    uniq = batch_ids.detach().cpu().unique().tolist()
+    if len(uniq) < 2:
         return embeddings.sum() * 0.0
 
     z = F.normalize(embeddings.float(), dim=-1)
-    groups = [z[batch_ids == b] for b in uniq if (batch_ids == b).sum() >= 4]
+    groups = [z[batch_ids == int(b)] for b in uniq if int((batch_ids == int(b)).sum().item()) >= 4]
     if len(groups) < 2:
         return embeddings.sum() * 0.0
 
@@ -99,9 +105,9 @@ def rbf_mmd_alignment_loss(embeddings: torch.Tensor, batch_ids: torch.Tensor) ->
     for i in range(len(groups)):
         for j in range(i + 1, len(groups)):
             x, y = groups[i], groups[j]
-            xx = torch.cdist(x, x).pow(2)
-            yy = torch.cdist(y, y).pow(2)
-            xy = torch.cdist(x, y).pow(2)
+            xx = _sq_dists(x, x)
+            yy = _sq_dists(y, y)
+            xy = _sq_dists(x, y)
             mmd = 0.0
             for s in sigmas:
                 kxx = torch.exp(-xx / (2.0 * s * s)).mean()
@@ -115,10 +121,10 @@ def rbf_mmd_alignment_loss(embeddings: torch.Tensor, batch_ids: torch.Tensor) ->
 
 def build_class_weights(labels: torch.Tensor, n_classes: int, beta: float = 0.999) -> torch.Tensor:
     """Effective-number class-balanced weights to protect rare single-cell subtypes."""
-    counts = torch.bincount(labels, minlength=n_classes).float().clamp(min=1.0)
+    counts = torch.bincount(labels.detach().cpu(), minlength=n_classes).float().clamp(min=1.0)
     eff_num = 1.0 - torch.pow(torch.tensor(beta, dtype=torch.float32), counts)
     weights = (1.0 - beta) / eff_num.clamp(min=1e-6)
     # Soften extreme ratios via sqrt while keeping rare-cell boost
     weights = torch.sqrt(weights)
     weights = weights / weights.mean()
-    return weights
+    return weights.to(labels.device)

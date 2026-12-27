@@ -49,7 +49,7 @@ artifacts:
   description: 'The compound roster (configs/poc_compounds.yaml): name, evidence DOI and date of record;
     the structure key is not deposited.'
 - path: projects/lung-on-chipsim/build/deposit/approvals.md
-  description: The workstream's decision record (workstreams/lung-on-chipsim/approvals.md).
+  description: The workstream's decision record (airdlc/context/lung-on-chipsim/approvals.md).
 - path: projects/lung-on-chipsim/build/deposit/2026-11-01-oct1-exploratory-pass1.md
   description: A staged findings ledger the manuscript cites; its status is its own front matter.
 - path: projects/lung-on-chipsim/build/deposit/2026-11-02-oct1-exploratory-pass2.md

@@ -28,7 +28,7 @@ bioFM/
 │   │                                              (M0 data spine; every biological input human-entered)
 │   └── aviary-biosim/                            (submodule: supmo668/Aviary-BioSim — the v2r loop
 │                                                  as a lab method, public repo)
-├── workstreams/                                  per-project PVR · A&D · sealed build plans · receipts
+├── airdlc/context/                               per-project PVR · A&D · sealed build plans · receipts
 ├── docs/
 │   └── hacp/                                     HACP review surfaces — §vision … §decision per project
 └── CLAUDE.md                                     agent operating instructions — HACP writer contract,

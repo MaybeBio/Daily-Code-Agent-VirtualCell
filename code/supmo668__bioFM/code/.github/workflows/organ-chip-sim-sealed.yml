@@ -1,0 +1,150 @@
+name: organ-chip-sim-sealed
+
+# The organ-chip-sim sealed suite in CI (CONA-292). It runs the agency.yaml line
+# tests.referee_command_organ-chip-sim on the PR's checkout, the way tools/referee runs it (eval from
+# the repository root, stdout and stderr together). The suite and its runner come from the sealed
+# branch test/organ-chip-sim-sealed (the referee line fetches it), never from the branch under test.
+#
+# Two modes, chosen by the history of the commit under test:
+#   - built: a commit in its history touches env/ or surrogate/ensemble.py. The run fails on any
+#     `RESULT fail` or `RESULT skip`, on a PLAN that is missing, repeated or 0, and on a RESULT count
+#     that differs from it. Deleting the paths later does not leave this mode. So a PR with only part of
+#     the build is red until the whole suite passes, and landing a part turns main red for every later
+#     PR: the build lands as one PR (PLAN.md, one hand-off at the end).
+#   - pre-build: no commit ever touched them, so the suite cannot pass yet. The run then checks only the
+#     wiring: one PLAN above 0 and at least one RESULT line. It says so in the summary: a green
+#     pre-build run is not a passing suite. A PR whose base is built while its own branch is not fails
+#     and must merge the base first.
+#
+# The log shows PLAN, counts and categories only. Any other line of the referee output is counted, not
+# printed: the implementer reads this log and must not see the sealed tests' text.
+#
+# Referee change (AIR-4491, the note above the referee lines in agency.yaml): a diff to this file is
+# reviewed as a change to the referee. An update to the sealed branch alone starts no run here; use
+# workflow_dispatch.
+
+on:
+  push:
+    branches: [main]
+    # The whole module, not only env/ and surrogate/ensemble.py: the suite also tests the runner,
+    # sandbox and split code the new environment reuses.
+    paths:
+      - "projects/chipsim-transport/**"
+      - "tests/sealed/organ-chip-sim/**"
+      - "agency.yaml"
+      - ".github/workflows/organ-chip-sim-sealed.yml"
+  pull_request:
+    paths:
+      - "projects/chipsim-transport/**"
+      - "tests/sealed/organ-chip-sim/**"
+      - "agency.yaml"
+      - ".github/workflows/organ-chip-sim-sealed.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: organ-chip-sim-sealed-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Its own job, so on its own runner: it runs code from the PR (the test package, pytest config), which
+  # could replace uv or git's config and forge the suite's result in a later step of the same job.
+  # No other workflow runs this module's tests, so the pin on the referee line runs here.
+  organ-chip-sim-referee-pin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: The referee line and this workflow are the reviewed ones
+        run: >-
+          uv run -q --no-project --no-config --python 3.12 --with pytest==9.0.3 --with pyyaml==6.0.3
+          python -m pytest -q -p no:cacheprovider --noconftest
+          projects/chipsim-transport/tests/test_organ_chip_sim_referee.py
+
+  # No step before the referee line may run code from the checkout.
+  organ-chip-sim-sealed-suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The PR head, not the synthetic merge commit: the result is for the commit the PR names.
+      # Full history: the mode check reads it, and the referee line fetches the sealed branch into it.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: tests.referee_command_organ-chip-sim
+        shell: bash
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          cmd="$(uv run -q --no-project --no-config --python 3.12 --with pyyaml==6.0.3 python -I -c '
+          import yaml
+          print(yaml.safe_load(open("agency.yaml"))["tests"]["referee_command_organ-chip-sim"])
+          ')"
+          sealed="$(git ls-remote origin refs/heads/test/organ-chip-sim-sealed | cut -f1)"
+          pkg=projects/chipsim-transport/chipsim_transport
+          built_in() { git rev-list --full-history -1 "$1" -- "$pkg/env" "$pkg/surrogate/ensemble.py"; }
+          built="$(built_in HEAD)"
+          # A PR branched before the build landed would get the lenient mode and hide a break until merge.
+          base="${GITHUB_BASE_REF:-}"
+          base_built=""
+          [ -z "$base" ] || base_built="$(built_in "origin/$base")"
+          if [ -z "$built" ] && [ -n "$base_built" ]; then
+            echo "::error::The environment is built on ${base} but not on this branch: merge ${base} into this branch."
+            exit 1
+          fi
+          mode=pre-build
+          [ -z "$built" ] || mode=built
+
+          out="$RUNNER_TEMP/referee.out"
+          # As tools/referee does: eval from the repository root, stdout and stderr together.
+          (eval "$cmd") >"$out" 2>&1 || true
+
+          count() { grep -cE "$1" "$out" || true; }
+          plans="$(count '^PLAN [0-9]+$')"
+          plan="$(sed -n -E 's/^PLAN ([0-9]+)$/\1/p' "$out" | head -1)"
+          pass="$(count '^RESULT pass ')"
+          fail="$(count '^RESULT fail ')"
+          skip="$(count '^RESULT skip ')"
+          results=$((pass + fail + skip))
+          other=$(($(count '') - plans - results))
+
+          {
+            echo "### organ-chip-sim sealed suite (${mode})"
+            echo ""
+            [ "$mode" = built ] || echo "**Wiring check only: the environment is not built on this commit, so the suite is not expected to pass.**"
+            echo ""
+            echo "commit $(git rev-parse --short HEAD) · sealed ${sealed:0:8}"
+            echo ""
+            echo "PLAN ${plan:-missing} · ${results} results · ${pass} pass · ${fail} fail · ${skip} skip · ${other} other line(s), not shown"
+            echo ""
+            echo '```'
+            # Verdict and category only, the fields tools/referee reads: never text after them.
+            awk '/^RESULT (fail|skip) /{print $2, $3}' "$out" | sort | uniq -c
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+          bad=0
+          err() { echo "::error::$1"; bad=1; }
+          [ "$plans" -eq 1 ] || err "Expected one PLAN line, got ${plans}."
+          [ "${plan:-0}" -gt 0 ] || err "PLAN is missing or 0: the suite did not run."
+          [ "$results" -gt 0 ] || err "No RESULT line: the suite did not run."
+          if [ "$mode" = built ]; then
+            [ "$results" -eq "${plan:-0}" ] || err "PLAN ${plan:-missing} but ${results} RESULT lines."
+            [ "$fail" -eq 0 ] || err "${fail} RESULT fail line(s)."
+            [ "$skip" -eq 0 ] || err "${skip} RESULT skip line(s): tools/referee does not sign a skipped suite."
+          fi
+          exit "$bad"

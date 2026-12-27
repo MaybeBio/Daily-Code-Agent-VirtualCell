@@ -56,7 +56,11 @@ plugin:
 
 # ── Paths (externalized — no hardcoded usr/ assumption) ─────────────────────
 paths:
-  sandbox_root: ".claude/usr"          # per-principal local AI sandboxes (gitignored): <sandbox_root>/<name>/
+  # This repo is on the committed airdlc/ tree (CONA-266). tools/config answers workstreams_root and
+  # sandbox_root from airdlc/context and airdlc/users, whatever is written here. The two values below, and
+  # instincts.store_dir, stay at the OLD folders: tools/tree-migrate reads them to find files that a
+  # branch cut before the move brings back when it merges.
+  sandbox_root: ".claude/usr"          # the old per-principal sandboxes; now airdlc/users/<name>/, committed except run state (.gitignore)
   worktree_base: "worktrees"           # git worktrees of modules/submodules: worktrees/<module>
                                        # (branch == <module>); gitignored.
   staging_worktree: "worktrees/staging"  # ephemeral integration worktree for /staging-preview
@@ -68,7 +72,7 @@ paths:
 
 # ── Framework version tracking ──────────────────────────────────────────────
 framework:
-  version: "0.12.0"
+  version: "0.13.0"
 
 # ── Agent defaults ──────────────────────────────────────────────────────────
 agents:
@@ -92,7 +96,7 @@ quality:
   test_command: ""                     # e.g. "pnpm exec jest"
   test_timeout: 900                    # CTO 2026-09-30 (#554): lung-on-chipsim suite measured 453s (one sample); a timer must not decide the row-61 final gate. A timeout is reported as a timeout, never as a substantive fail.
   # Per-role overrides (read by hooks/quality-check.sh as <key>_<role>; NOT yet by /quality-gate
-  # Step 8 or commit-precheck, which read only the global key; see .claude/aiadlc-feedback).
+  # Step 8 or commit-precheck, which read only the global key; see airdlc/learning/feedback/).
   # aviary-biosim (#329): tests proven able to fail (planted assert -> exit 1). format/lint/typecheck
   # deliberately unset: ruff defaults fail 93 pre-existing errors; lint adoption is scoped work after F08.
   test_command_aviary-biosim: "uv run --with pytest --with pyyaml --with fhaviary --with openai --with weave --with requests python -B -m pytest science/tests -q -p no:cacheprovider && uv run --with pytest --with pyyaml python -B -m pytest .claude/skills/v2r-loop/scripts/tests -q -p no:cacheprovider && if [ -d dashboard/tests ]; then uv run --with pytest --with pyyaml python -B -m pytest dashboard/tests -q -p no:cacheprovider; else echo 'SUITE-ABSENT dashboard/tests (not on this branch)'; fi && if [ -d paper/tests ]; then uv run --with pytest --with pyyaml --with requests --with matplotlib python -B -m pytest paper/tests -q -p no:cacheprovider; else echo 'SUITE-ABSENT paper/tests (not on this branch)'; fi"   # CTO 2026-10-02 (#565 Q30, corrected after #571): paper/ and dashboard/ exist only on the whitepaper branch, so the role's two worktrees have different layouts. if/else, never `&& cmd || echo` — the latter reports exit 0 for a FAILING suite, which is the defect family this repo documents. An absent suite prints SUITE-ABSENT; a present one that fails still stops the chain.
@@ -123,6 +127,14 @@ quality:
   lint_command_chipsim-transport: "cd projects/chipsim-transport && uv run ruff check ."
   typecheck_command_chipsim-transport: ""   # deliberate: no [tool.ty] config pinned yet (ty surfaces by-design import/negative diagnostics); a bounded config is a separate hygiene pass
   test_command_chipsim-transport: "cd projects/chipsim-transport && uv run --all-extras pytest -q -p no:cacheprovider tests"
+  # organ-chip-sim (CONA-267, 2026-12-23): a workstream, not a module; its code goes into chipsim-transport
+  # (airdlc/context/organ-chip-sim/PLAN.md). Reached only with the role named for the call, because Paperclip pins
+  # AIADLC_AGENT=worktree-agent: `AIADLC_AGENT=organ-chip-sim test-result run`. Every run checks the design
+  # documents against each other (scripts/design_docs_check.py, after its own tests). The chipsim-transport
+  # suite runs too, unless every path changed since the merge-base is a design document of this workstream, so
+  # this key cannot sign code on a document check and P0.1 does not have to replace it. If git cannot list the
+  # changed paths, the command fails.
+  test_command_organ-chip-sim: 'base=$(git merge-base origin/main HEAD) && paths=$(git -c core.quotePath=false diff --name-only --no-renames "$base") || exit 1; python3 -B scripts/test_design_docs_check.py && python3 -B scripts/design_docs_check.py organ-chip-sim || exit 1; if [ -n "$paths" ] && ! printf "%s\n" "$paths" | grep -qvE "^(airdlc/context/organ-chip-sim/.+[.]md|[.]claude/workstreams/organ-chip-sim/context[.]json)$"; then echo "design documents only ($(printf "%s\n" "$paths" | grep -c .) changed paths): design_docs_check passed, no code suite applies"; else cd projects/chipsim-transport && uv run --all-extras pytest -q -p no:cacheprovider tests; fi'
   # Definition of Done (Scrum) — the explicit, shared statement of what "complete"
   # means, checked at /phase-complete by tools/dod-check. Recognised MECHANICAL
   # keys are verified automatically (qg-receipt, docs-ticket-linked, ticket-linked,
@@ -375,6 +387,20 @@ tests:
   # Test Author (tools/git-push keeps a test/*-sealed push inside the sealed dir). A diff to this key is
   # a change to the referee (AIR-4491).
   referee_command_chipsim-transport: 'export GIT_NO_REPLACE_OBJECTS=1 && unset REFEREE_PYTHON && for v in $(env | sed -n -E "s/^((UV_|PYTHON|PYTEST_)[A-Za-z0-9_]*)=.*/\1/p"); do unset "$v"; done && export PYTHONSAFEPATH=1 && rd="$(mktemp -d "${TMPDIR:?}/referee-chipsim-transport.XXXXXXXX")" && trap ''rm -rf "$rd"'' EXIT && export UV_CACHE_DIR="$rd/cache" UV_PYTHON_INSTALL_DIR="$rd/python" && uv venv -q --no-config --no-project --managed-python --python 3.12 "$rd/venv" >/dev/null 2>&1 && uv pip install -q --no-config --python "$rd/venv/bin/python" pytest==9.0.3 "setuptools<81" "numpy<2" "rdkit<2024.3.1" pandas scikit-learn PyTDC==0.4.17 >/dev/null 2>&1 && REFEREE_PYTHON="$rd/venv/bin/python" && export REFEREE_PYTHON && git fetch -q origin refs/heads/test/chipsim-transport-poc-sealed && git show FETCH_HEAD:tests/sealed/chipsim-transport-poc/_referee/sealed_suite_results.sh | sh -s -- FETCH_HEAD'
+  # organ-chip-sim (CONA-292): the sealed suite of workstream organ-chip-sim (CONA-291), at
+  # tests/sealed/organ-chip-sim/ on test/organ-chip-sim-sealed. The code it tests lives in the
+  # chipsim-transport module, so this is that module's line above with the same env and the same open
+  # gaps: only the temp-dir name, the sealed branch and the suite path differ.
+  # No weave or wandb here either: the Test Author sealed the suite for an env without them (hand-off on
+  # CONA-291), which replaces "weave extra present" in the DevOps wiring note of PLAN.md.
+  # Its own key, not an extension of referee_command_chipsim-transport: each runner prints its own PLAN,
+  # and tools/referee refuses to sign a stream with two (multiple-plans), so a line that ran both suites
+  # could sign neither. Reached with `referee run --module organ-chip-sim`: without --module the v2r
+  # register's module or the agent identity picks the key, and in the build's worktree that is another
+  # one. It does not replace `referee run --module chipsim-transport`, which still covers the reused engine.
+  # Pinned by projects/chipsim-transport/tests/test_organ_chip_sim_referee.py and run in CI by
+  # .github/workflows/organ-chip-sim-sealed.yml. A diff to this key is a change to the referee (AIR-4491).
+  referee_command_organ-chip-sim: 'export GIT_NO_REPLACE_OBJECTS=1 && unset REFEREE_PYTHON && for v in $(env | sed -n -E "s/^((UV_|PYTHON|PYTEST_)[A-Za-z0-9_]*)=.*/\1/p"); do unset "$v"; done && export PYTHONSAFEPATH=1 && rd="$(mktemp -d "${TMPDIR:?}/referee-organ-chip-sim.XXXXXXXX")" && trap ''rm -rf "$rd"'' EXIT && export UV_CACHE_DIR="$rd/cache" UV_PYTHON_INSTALL_DIR="$rd/python" && uv venv -q --no-config --no-project --managed-python --python 3.12 "$rd/venv" >/dev/null 2>&1 && uv pip install -q --no-config --python "$rd/venv/bin/python" pytest==9.0.3 "setuptools<81" "numpy<2" "rdkit<2024.3.1" pandas scikit-learn PyTDC==0.4.17 >/dev/null 2>&1 && REFEREE_PYTHON="$rd/venv/bin/python" && export REFEREE_PYTHON && git fetch -q origin refs/heads/test/organ-chip-sim-sealed && git show FETCH_HEAD:tests/sealed/organ-chip-sim/_referee/sealed_suite_results.sh | sh -s -- FETCH_HEAD'
 
 # ── Review fan-out ──────────────────────────────────────────────────────────
 review:

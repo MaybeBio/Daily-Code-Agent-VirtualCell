@@ -144,14 +144,15 @@ def compute_marker_hit_rate(
     top_k: int = 10,
 ) -> dict[str, object]:
     """Check how many top-K attributed genes hit the canonical marker set."""
-    top_genes = [g.upper() for g in list(attributed_genes)[:top_k]]
+    k = max(int(top_k), 1)
+    top_genes = [g.upper() for g in list(attributed_genes)[:k]]
     canonical = [g.upper() for g in get_canonical_markers(cell_type)]
     canonical_set = set(canonical)
     hits = [g for g in top_genes if g in canonical_set]
-    denom = min(top_k, max(len(canonical_set), 1)) if canonical_set else top_k
+    denom = min(k, max(len(canonical_set), 1)) if canonical_set else k
     return {
         "cell_type": cell_type,
-        "top_k": top_k,
+        "top_k": k,
         "canonical_count": len(canonical_set),
         "hit_count": len(hits),
         "hits": hits,
@@ -159,6 +160,93 @@ def compute_marker_hit_rate(
         "hit_rate": round(len(hits) / denom, 4) if canonical_set else 0.0,
         "precision_at_k": round(len(hits) / max(len(top_genes), 1), 4),
     }
+
+
+def _normalize_tissue_tag(tissue_hint: str | None) -> str | None:
+    if not tissue_hint:
+        return None
+    t = tissue_hint.strip().lower()
+    if any(k in t for k in ("pancreas", "胰")):
+        return "pancreas"
+    if any(k in t for k in ("immune", "pbmc", "myeloid", "bone", "免疫", "髓系")):
+        return "immune"
+    if any(k in t for k in ("brain", "cns", "ms", "神经", "脑")):
+        return "brain"
+    if any(k in t for k in ("lung", "肺")):
+        return "lung"
+    return None
+
+
+CELLTYPE_TISSUE_MAP: dict[str, set[str]] = {
+    # Human Pancreas
+    "alpha": {"pancreas"},
+    "beta": {"pancreas"},
+    "delta": {"pancreas"},
+    "gamma": {"pancreas"},
+    "pp": {"pancreas"},
+    "epsilon": {"pancreas"},
+    "acinar": {"pancreas"},
+    "ductal": {"pancreas"},
+    "activated_stellate": {"pancreas"},
+    "quiescent_stellate": {"pancreas"},
+    "stellate": {"pancreas"},
+    "psc": {"pancreas"},
+    # Shared lineages
+    "endothelial": {"pancreas", "immune", "lung", "brain"},
+    "macrophage": {"pancreas", "immune", "lung"},
+    "mast": {"pancreas", "immune", "lung"},
+    "schwann": {"pancreas", "brain"},
+    "t_cell": {"pancreas", "immune", "lung"},
+    "fibroblast": {"pancreas", "lung"},
+    # Human Immune / PBMC / Bone Marrow / Myeloid
+    "cd4+ t cells": {"immune"},
+    "cd8+ t cells": {"immune"},
+    "nk cells": {"immune"},
+    "nkt cells": {"immune"},
+    "cd20+ b cells": {"immune"},
+    "b cells": {"immune"},
+    "plasma cells": {"immune"},
+    "cd14+ monocytes": {"immune"},
+    "cd16+ monocytes": {"immune"},
+    "monocyte-derived dendritic cells": {"immune"},
+    "plasmacytoid dendritic cells": {"immune"},
+    "erythroid cells": {"immune"},
+    "erythroid progenitors": {"immune"},
+    "megakaryocyte progenitors": {"immune"},
+    "hspcs": {"immune"},
+    "monocyte progenitors": {"immune"},
+    "dendritic cell": {"immune", "lung"},
+    "neutrophils": {"immune", "lung"},
+    "monocytes": {"immune", "lung"},
+    "mono_cd14": {"immune"},
+    "mono_cd16": {"immune"},
+    "macro_c1qc": {"immune"},
+    "macro_spp1": {"immune"},
+    "macro_lyve1": {"immune"},
+    "macro_nlrp3": {"immune"},
+    "macro_inhba": {"immune"},
+    "cdc1_clec9a": {"immune"},
+    "cdc2_cd1c": {"immune"},
+    "cdc3_lamp3": {"immune"},
+    "pdc_lilra4": {"immune"},
+    # Human Lung
+    "type 1": {"lung"},
+    "type 2": {"lung"},
+    "ciliated": {"lung"},
+    "secretory": {"lung"},
+    "basal 1": {"lung"},
+    "basal 2": {"lung"},
+    "lymphatic": {"lung"},
+    # Human Brain / CNS (MS)
+    "astrocyte": {"brain"},
+    "oligodendrocyte a": {"brain"},
+    "oligodendrocyte c": {"brain"},
+    "oligodendrocyte precursor cell": {"brain"},
+    "microglial cell": {"brain"},
+    "vip-expressing interneuron": {"brain"},
+    "pvalb-expressing interneuron": {"brain"},
+    "sst-expressing interneuron": {"brain"},
+}
 
 
 def offline_match_celltype_from_genes(
@@ -169,6 +257,7 @@ def offline_match_celltype_from_genes(
     """Deterministic offline GPTCelltype fallback using weighted overlap with canonical markers."""
     genes_upper = [g.strip().upper() for g in gene_list if g and g.strip()]
     rank_weights = {g: 1.0 / (1.0 + 0.15 * idx) for idx, g in enumerate(genes_upper)}
+    tissue_tag = _normalize_tissue_tag(tissue_hint)
 
     scored: list[dict[str, object]] = []
     for ct, markers in CANONICAL_MARKERS.items():
@@ -180,6 +269,9 @@ def offline_match_celltype_from_genes(
         # Small bonus for primary marker match (first 2 markers in canonical list)
         primary_hits = [g for g in matched if g in set(m_upper[:2])]
         score += 0.35 * len(primary_hits)
+        # Tissue-context bonus to disambiguate shared markers across organs (e.g., SST in pancreas vs CNS)
+        if tissue_tag is not None and tissue_tag in CELLTYPE_TISSUE_MAP.get(ct, set()):
+            score += 0.25
         scored.append(
             {
                 "cell_type": ct,

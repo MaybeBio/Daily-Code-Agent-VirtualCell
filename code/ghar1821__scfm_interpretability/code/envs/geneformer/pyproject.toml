@@ -1,0 +1,96 @@
+# Standalone uv project defining the Geneformer tokenisation/embedding-extraction
+# environment.
+#
+# Split out of the repo's main pyproject.toml so the main .venv no longer needs
+# Geneformer/transformers/torch just to run notebooks and the annotation/judge
+# pipeline. Covers:
+#   - code/token_embedding/geneformer/ (tokenise.py, get_token_embds.py and their tests)
+#   - code/token_embedding/common.py (+ code/token_embedding/tests/)
+#   - code/extract_background_genes/ (geneformer.py and scgpt.py; neither imports
+#     the scgpt package, so both run here)
+#
+# train_sae/ and interpret_sae/ (minus judge_feature_annotation/) do NOT depend on
+# Geneformer at all — they live in the separate envs/sae/ env instead.
+#
+# Build it into <repo>/.venv-geneformer (run on the cluster — needs linux + CUDA;
+# Geneformer itself is fetched by uv from its git source below, no local checkout
+# needed):
+#   bash envs/geneformer/setup.sh
+# or manually, from the repo root:
+#   UV_PROJECT_ENVIRONMENT="$(pwd)/.venv-geneformer" uv sync --project envs/geneformer
+#
+# The pipeline's own code (code/token_embedding/, code/extract_background_genes/)
+# is NOT installed here. Jobs run it as `python -m token_embedding.geneformer.<module>`
+# with code/ as the working directory or on PYTHONPATH, the same convention as
+# envs/scgpt/pyproject.toml.
+
+[project]
+name = "geneformer-env"
+version = "0.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    # --- Geneformer (tokenise.py) ---
+    "geneformer",
+    # Geneformer still uses SpecialTokensMixin which was deprecated from transformers
+    # v5 onwards. So have to use v4 to get it to work.
+    "transformers==4.57.6",
+    "datasets>=3.0.0",
+    # --- download_model_data.py: fetches the real (non-LFS-stub) model
+    # checkpoint and gene dictionary .pkl files, since the git source above
+    # only pulls LFS pointer stubs for those ---
+    "huggingface_hub>=0.24.0",
+    # --- get_token_embds.py model inference ---
+    "torch>=2.3.0",
+    "torchvision>=0.18.0",
+    # --- embedding output store (get_token_embds.py) ---
+    "zarr>=3.1.0",  # >=3.1 avoids the yanked, data-corrupting 3.0.0-3.0.7 releases
+    # <2.5 keeps uv on a stable (non-beta) numba build — numba's own numpy<2.5
+    # cap is what stops it from floating onto a beta whose np.row_stack
+    # reference breaks under numpy>=2.5 (see AttributeError seen 2026-07-22).
+    "numpy>=1.26.0,<2.5",
+    # <3: geneformer's own tokenizer.py indexes a Series with a positional int
+    # array on a non-integer index, relying on pandas' legacy fallback to
+    # positional access in that case. Pandas 3.0 removed that fallback
+    # entirely (it only raised a FutureWarning in 2.x), turning it into a
+    # KeyError ("None of [...] are in the [index]") in tokenize_anndata — see
+    # extract_background_genes.py for this env's own direct pandas usage.
+    "pandas<3",
+    "tqdm>=4.66.0",
+    "dask[array]>=2026.3.0",
+]
+
+[tool.uv]
+package = false
+prerelease = "allow"
+
+[tool.uv.sources]
+geneformer = { git = "https://huggingface.co/ctheodoris/Geneformer" }
+# cu121, not cu128: Gadi's gpuvolta queue is V100 (compute capability 7.0).
+# PyTorch's official cu128 wheels dropped kernel support for CC <7.5, which is
+# exactly "CUDA error: no kernel image is available for execution on the
+# device" on a V100. cu121 wheels still ship sm_70 kernels and run fine under
+# the cluster's newer CUDA driver (same reasoning as envs/sae and envs/scgpt,
+# which both already pin cu121 for this reason).
+torch = [
+  { index = "pytorch-cpu", marker = "sys_platform != 'linux'" },
+  { index = "pytorch-cu121", marker = "sys_platform == 'linux'" },
+]
+torchvision = [
+  { index = "pytorch-cpu", marker = "sys_platform != 'linux'" },
+  { index = "pytorch-cu121", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]

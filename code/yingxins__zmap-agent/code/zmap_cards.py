@@ -77,6 +77,54 @@ CARDS = (
              "differential expression of RA vs WT", "which genes differ between the two groups", "find marker genes per cluster",
              "what is upregulated in the treated cells", "run a DE test", "compare gene expression between conditions",
              "markers for each cell type", "genes enriched in one group versus the other")),
+    Card("preprocess", "预处理（normalize / log1p / 高变基因 / scale）", "按 ZMAP（zmap-tools）的做法预处理：先确认原始计数在哪一层，再确认 normalize、log1p、高变基因和 scale 的参数，在 C4 上算，结果另存为新文件。",
+         "预处理一下这个数据", "preprocess my data", title_en="Preprocessing (normalize / log1p / HVG / scale)",
+         summary_en="Preprocess the ZMAP (zmap-tools) way: confirm which layer holds the raw counts, then the normalize, log1p, HVG and scale settings; computed on C4 and saved as a new file.",
+         cue="预处理", cue_en="preprocess", action="preprocess", upload=True, c4=True, examples=(
+             "预处理一下这个数据", "帮我 normalize 和 log1p", "标准化一下计数", "做一下归一化和 scale", "选一下高变基因",
+             "按 ZMAP 的方式预处理", "数据有没有标准化过",
+             "preprocess my data", "normalize and log-transform the counts", "log-normalize the data",
+             "select highly variable genes", "is the data already normalized")),
+    Card("qc_filter", "去掉低质量的细胞和基因", "按 scanpy 的 filter_cells / filter_genes 去掉低质量细胞和基因：先看每个细胞的基因数和 counts、每个基因在多少细胞里检出的分布，拖动阈值看会去掉多少，再另存为新文件。",
+         "去掉低质量的细胞和基因", "remove low-quality cells and genes", title_en="Remove low-quality cells and genes",
+         summary_en="Remove low-quality cells and genes the scanpy way (filter_cells / filter_genes): look at the distributions of genes and counts per cell and cells per gene, drag the thresholds to see what would go, then save a new file.",
+         cue="去掉低质量的细胞和基因", cue_en="remove low-quality cells and genes", action="qc", upload=True, examples=(
+             "去掉低质量的细胞和基因", "过滤掉基因数太少的细胞", "去掉只在很少细胞里表达的基因", "做一下质控过滤", "min_genes 200 min_cells 3",
+             "remove low-quality cells and genes", "filter cells with few genes", "filter genes expressed in few cells",
+             "run QC filtering", "sc.pp.filter_cells and filter_genes")),
+    Card("pathway_enrichment", "通路富集（KEGG / GO / Reactome）", "对差异表达的结果、一串基因或 ZMAP 细胞类型的 marker 做通路富集：KEGG、GO（BP / MF / CC）、Reactome，方法有 ORA（超几何检验）和预排序 GSEA。先确认输入、数据库、方法和参数，再在本机计算；点图里的通路看它的基因、GSEA 曲线和数据库页面。",
+         "做 KEGG 和 GO 富集", "run KEGG and GO enrichment", title_en="Pathway enrichment (KEGG / GO / Reactome)",
+         summary_en="Pathway enrichment of a differential expression result, a list of genes or a ZMAP cell type's markers: KEGG, GO (BP / MF / CC) and Reactome, by ORA (hypergeometric test) and preranked GSEA. Confirm the input, databases, methods and parameters first; it then runs here. Click a pathway to see its genes, the GSEA curve and the database page.",
+         cue="做通路富集", cue_en="run pathway enrichment", action="enrichment", upload=False, examples=(
+             "做 KEGG 和 GO 富集", "差异基因富集在哪些通路", "跑一下 GSEA", "对 her1 her7 dlc tbx16 msgn1 做 GO 富集",
+             "notochord 的 marker 富集在哪些通路", "Reactome 通路分析",
+             "run KEGG and GO enrichment", "which pathways are the DE genes enriched in", "run GSEA on the DE results",
+             "GO enrichment of her1 her7 dlc tbx16 msgn1", "pathway analysis of the notochord markers")),
+    Card("literature", "文献检索（Europe PMC / PubMed）", "在免费文献库里搜一个基因、细胞类型或条件的论文：先确认检索词，再列出摘要里的原句、本机模型带出处的概括，并和 ZMAP 的表达对照。只发送检索词，不发送数据。",
+         "cdx4 在尾芽的表达，文献怎么说", "what do papers say about cdx4 in the tailbud", title_en="Literature search (Europe PMC / PubMed)",
+         summary_en="Search free literature databases for a gene, cell type or condition: confirm the query, then see the abstracts' own sentences, a cited summary by the local model, and a comparison with ZMAP expression. Only the search terms are sent, never data.",
+         cue="文献怎么说", cue_en="what do papers say", action="literature", upload=False, examples=(
+             "cdx4 在尾芽的表达，文献怎么说", "之前的研究怎么说 tbxta 在脊索的表达", "有没有论文报道过 her1 在体节的表达",
+             "tbx16 突变体的文献", "搜一下 myod1 的论文", "已发表的研究里 sox32 在哪里表达",
+             "what do papers say about cdx4 in the tailbud", "find literature on tbxta in the notochord",
+             "has her1 expression in somites been reported", "search pubmed for myod1 papers",
+             "previous studies on sox32 expression")),
+    Card("pseudobulk_de", "pseudobulk 差异表达（PyDESeq2 / edgeR）", "有生物学重复时，按样本×细胞类型把计数加起来，在 C4 上用 PyDESeq2 或 edgeR 比较两组条件；先确认条件、样本和细胞类型列。",
+         "用 DESeq2 做 RA 和 WT 的差异表达", "pseudobulk DE of RA vs WT with edgeR", title_en="Pseudobulk differential expression (PyDESeq2 / edgeR)",
+         summary_en="With biological replicates, sum counts per sample and cell type and compare two conditions on C4 with PyDESeq2 or edgeR, after confirming the condition, sample and cell-type columns.",
+         cue="pseudobulk 差异表达", cue_en="pseudobulk differential expression", action="differential", upload=True, c4=True, examples=(
+             "用 DESeq2 做 RA 和 WT 的差异表达", "pseudobulk 差异表达", "用 edgeR 比较两个条件", "按样本做 pseudobulk 比较 RA 和 WT",
+             "每种细胞类型分别做 DESeq2", "用 pydeseq2 找差异基因",
+             "pseudobulk DE of RA vs WT with edgeR", "run deseq2 between conditions", "pseudobulk differential expression per cell type",
+             "use edgeR for the condition comparison")),
+    Card("differential_abundance", "差异丰度（propeller / Milo / scCODA）", "比较两组条件里各细胞类型的比例变化：propeller 在本机算，Milo 和 scCODA 在 C4 上算；先确认条件、样本和细胞类型列。",
+         "RA 和 WT 的细胞比例有没有变化", "differential abundance between RA and WT", title_en="Differential abundance (propeller / Milo / scCODA)",
+         summary_en="Compare cell-type proportions between two conditions: propeller runs locally, Milo and scCODA on C4, after confirming the condition, sample and cell-type columns.",
+         cue="差异丰度", cue_en="differential abundance", action="differential", upload=True, examples=(
+             "RA 和 WT 的细胞比例有没有变化", "做一下差异丰度分析", "哪些细胞类型变多了", "用 milo 做差异丰度", "用 scCODA 看组成变化",
+             "细胞组成有没有变化", "用 propeller 比较细胞比例",
+             "differential abundance between RA and WT", "how do cell type proportions change", "run milo",
+             "compositional analysis with sccoda", "which cell types change in abundance")),
     Card("compare_reference", "和 ZMAP 对比", "把某个基因在上传数据和 ZMAP 里按细胞类型的表达并排比较。",
          "把我的数据和 ZMAP 里 cdx4 的分布对比一下", "compare cdx4 between my data and ZMAP", title_en='Compare with ZMAP', summary_en="Show a gene's expression by cell type in your data and in ZMAP side by side.", cue='和 ZMAP 对比', cue_en='compare with ZMAP', action="compare_reference", examples=(
              "把我的数据和 ZMAP 里 cdx4 的分布对比一下", "我的数据和参考图谱里这个基因的表达一致吗", "和 ZMAP 对比一下表达",
@@ -134,14 +182,15 @@ CARDS = (
              "evaluate the batch effect with scIB", "how strong is the batch effect", "compute iLISI and kBET",
              "did harmony remove the batch effect", "are the samples well mixed", "benchmark batch correction",
              "how much variance does batch explain")),
-    Card("batch_correction", "去除批次效应（Harmony）", "在 C4 上用 Harmony 校正主成分里的批次效应，先和你确认批次列、theta、lambda 等参数，结果和由它画的 UMAP 另存为新文件。",
-         "帮我去除批次效应", "remove the batch effect with harmony", title_en="Batch-effect removal (Harmony)",
-         summary_en="Correct the batch effect in the principal components with Harmony on C4, after confirming the batch column, theta, lambda and other parameters; the result and a UMAP from it are saved as a new file.",
+    Card("batch_correction", "去除批次效应（Harmony / Scanorama / scVI）", "在 C4 上用 Harmony、Scanorama 或 scVI 去除批次效应，先和你确认方法、批次列和参数，校正后的嵌入和由它画的 UMAP 另存为新文件。",
+         "帮我去除批次效应", "remove the batch effect with harmony", title_en="Batch-effect removal (Harmony / Scanorama / scVI)",
+         summary_en="Remove the batch effect on C4 with Harmony, Scanorama or scVI, after confirming the method, batch column and parameters; the corrected embedding and a UMAP from it are saved as a new file.",
          cue="去除批次效应", cue_en="remove the batch effect", action="batch_correction", upload=True, c4=True, examples=(
              "帮我去除批次效应", "用 harmony 去批次", "校正一下样本之间的批次", "把批次效应去掉", "把样本间的批次差异去掉",
-             "做一下批次校正", "消除批次影响", "用 harmony 校正 sample 之间的差异",
+             "做一下批次校正", "消除批次影响", "用 harmony 校正 sample 之间的差异", "用 scVI 去除批次效应", "用 scanorama 整合样本",
              "remove the batch effect with harmony", "correct for batch", "run harmony on my data", "integrate the samples",
-             "batch correction please", "get rid of the sample effect", "regress out the batch")),
+             "batch correction please", "get rid of the sample effect", "regress out the batch", "run scvi to remove the batch effect",
+             "correct the batches with scanorama")),
     Card("zmap_markers", "ZMAP marker 基因", "从 ZMAP 跨研究共识 marker 表查某个细胞类型或组织的 marker，推荐优先研究的基因，并给出和相近类型区分的基因。",
          "PSM 有哪些 marker", "what are the markers of the notochord", title_en="ZMAP marker genes",
          summary_en="Look up a cell type's or tissue's markers in the ZMAP cross-study consensus table, with the genes to study first and genes that tell it apart from similar types.",
@@ -179,10 +228,12 @@ CARDS = (
 # `eval/run_eval.py --cases cards` checks every card against this, so a card and its code cannot drift apart.
 STEPS = {
     "map_zmap": "mapping", "annotate_zmap": "annotate", "doublets": "doublets", "compute_embedding": "embedding",
-    "plot_embedding": "embedding|upload_analysis", "differential_expression": "upload_analysis",
+    "plot_embedding": "embedding|upload_analysis", "differential_expression": "differential|upload_analysis",
     "compare_reference": "upload_analysis", "distribution": "router", "pca_permutation": "upload_analysis",
     "annotation_threshold": "upload_analysis", "gene_panels": "upload_analysis", "celltype_crosstab": "upload_analysis",
-    "batch_effect": "batch", "batch_correction": "harmony", "zmap_markers": "markers", "help": "help", "zmap_expression": "router",
+    "batch_effect": "batch", "batch_correction": "harmony", "pseudobulk_de": "differential", "preprocess": "preprocess", "literature": "literature", "qc_filter": "qc",
+    "pathway_enrichment": "enrichment",
+    "differential_abundance": "differential", "zmap_markers": "markers", "help": "help", "zmap_expression": "router",
     "chitchat": "thanks", "metadata": "router|file_lookup",
 }
 FIXTURES = {"annotation_threshold": "annotated", "celltype_crosstab": "annotated", "gene_panels": "annotated"}
@@ -215,16 +266,63 @@ def cue(card):
     return (card.cue_en if current() == "en" else card.cue) or say(card)
 
 
-def help_text():
-    from zmap_i18n import T, current
+HELP_GROUPS = (   # (section, [(subgroup or None, [card keys])]) — the menu that 「hello」「你能做什么」 shows
+    ("Data Processing", [
+        ("质控与预处理", ["metadata", "distribution", "qc_filter", "doublets", "preprocess"]),
+        ("降维与批次", ["plot_embedding", "compute_embedding", "pca_permutation", "batch_effect", "batch_correction"]),
+        ("差异分析", ["differential_expression", "pseudobulk_de", "differential_abundance", "pathway_enrichment"]),
+    ]),
+    ("ZMAP search", [
+        ("查 ZMAP 参考图谱", ["zmap_expression", "zmap_markers"]),
+        ("用 ZMAP 注释你上传的数据", ["map_zmap", "annotate_zmap", "annotation_threshold", "celltype_crosstab",
+                                     "compare_reference", "gene_panels"]),
+    ]),
+    ("Literature search", [(None, ["literature"])]),
+)
+SHORT = {    # one line per entry in the menu (the cards' own summaries are longer: they also feed the matcher)
+    "metadata": "数细胞、基因和各组的数量，列出列名和取值",
+    "distribution": "数值列的分布图，拖动阈值可以另存过滤后的文件",
+    "qc_filter": "看基因数和 counts 的分布，拖动阈值去掉低质量的细胞和基因",
+    "doublets": "用 Scrublet / scDblFinder 算双细胞分数",
+    "preprocess": "确认原始 counts 所在的层，再做 normalize、log1p、HVG 和 scale",
+    "plot_embedding": "画文件里已有的 UMAP 或 PCA，按列或基因着色",
+    "compute_embedding": "重新计算 PCA 和 UMAP，先确认参数",
+    "pca_permutation": "打乱基因后重做 PCA，看有几个主成分高于随机",
+    "batch_effect": "用 scIB 指标评估批次效应",
+    "batch_correction": "先确认方法、批次列和参数，再去除批次效应",
+    "differential_expression": "两组细胞的 Wilcoxon 检验，或每组的 marker 基因",
+    "pseudobulk_de": "有生物学重复时，按样本加总后比较两个条件",
+    "differential_abundance": "比较两个条件之间细胞类型的比例",
+    "pathway_enrichment": "KEGG、GO、Reactome 的 ORA 和 GSEA，可以用差异表达结果、一串基因或 ZMAP 的 marker",
+    "zmap_expression": "一个基因在 ZMAP 哪些细胞类型里表达",
+    "zmap_markers": "一个细胞类型或组织的跨研究共识 marker 基因",
+    "map_zmap": "把你的数据投影到 ZMAP 的 UMAP 上",
+    "annotate_zmap": "预测每个细胞的细胞类型、组织和发育时间",
+    "annotation_threshold": "按预测概率拖动阈值，保留通过的细胞",
+    "celltype_crosstab": "你自己的注释和 ZMAP 预测的交叉表、热图和一致性",
+    "compare_reference": "同一个基因在你的数据和 ZMAP 里并排对比",
+    "gene_panels": "在这份文件的 UMAP 上并排看基因",
+    "literature": "搜论文，给出摘要原句、带出处的概括，和 ZMAP 对照，还能画研究之间的引用关系图",
+}
 
-    english = current() == "en"
-    lines = [T("这里可以做这些事（分析上传数据时，先在「已上传的数据」里选中一份 h5ad 文件）：")]
-    for card in CARDS:
-        if card.key == "help":
-            continue
-        mark = T("（C4 作业，先出计划再运行）") if card.c4 else ""
-        if card.key in ("chitchat",):
-            continue
-        lines.append(T("· {0}：{1}{2} 例如「{3}」", title(card), summary(card), mark, say(card)))
+
+def help_text():
+    """The menu: three highlighted sections (## …), bold subgroups (### …), one bold title per entry, a short line,
+    and the example in a lighter style ([[…]], drawn by index.html)."""
+    from zmap_i18n import T
+
+    by_key = {card.key: card for card in CARDS}
+    lines = [T("这里可以做这些事：")]
+    for section, groups in HELP_GROUPS:
+        lines.append(f"## {section}")
+        if section == "Data Processing":
+            lines.append(T("先在「已上传的数据」里选中一份 h5ad 文件。"))
+        for subgroup, keys in groups:
+            if subgroup:
+                lines.append(f"### {T(subgroup)}")
+            for key in keys:
+                card = by_key.get(key)
+                if card is None:
+                    continue
+                lines.append(f"· **{title(card)}** — {T(SHORT[key])} [[{T('例如「{0}」', say(card))}]]")
     return "\n".join(lines)

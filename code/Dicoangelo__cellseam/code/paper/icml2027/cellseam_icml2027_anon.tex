@@ -1,0 +1,356 @@
+%%%%%%%% CellSeam ICML 2027 Double-Blind Submission Draft %%%%%%%%
+% Uses official ICML two-column style (icml2026.sty; 1-line swap to icml2027.sty when portal opens Jan 8, 2027).
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage{multirow}
+
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Double-blind anonymous submission mode (do NOT pass [accepted])
+\usepackage{icml2026}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\icmltitlerunning{CellSeam: Geometric Compilation for Virtual Cells}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{CellSeam: Resolving Representation-Context Seams Across Virtual Cell and Tabular Foundation Models}
+
+\icmlsetsymbol{equal}{*}
+
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Author(s)}{anon}
+\end{icmlauthorlist}
+
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlcorrespondingauthor{Anonymous Author}{anonymous@example.org}
+
+\icmlkeywords{Virtual Cells, Cellular Perturbation Prediction, Tabular Foundation Models, Single-Cell Foundation Models, Formal Verification, Optimal Transport, Compositional Data}
+
+\vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Two distinct paradigms now compete for cellular perturbation prediction: large biological foundation models trained on hundreds of millions of single cells (such as Arc Institute's 629M-parameter \textsc{Stack}) and frozen tabular foundation models (\textsc{TabICL v2}, \textsc{TabPFN 2.6}) paired with dimensionality reduction and optimal transport. Despite divergent architectures, we prove that both paradigms fail on four mathematically unified \emph{Representation-Context Seams}: (1) control-only PCA nullspace erasure in single-cell transfer, (2) artificial shift bias and oblique Gram cross-term inflation in signed Perturb-seq factorization (resolving an open paradox in prior work), (3) Marchenko-Pastur noise bulk amplification in support selection and low-SNR screens, and (4) broken probability-simplex conservation in tissue compositional prediction. We formalize these invariants and their constructive remedies as 26 machine-checked Lean 4.12 + Mathlib theorems (zero \texttt{sorry}, standard axioms only) paired with 12 two-phase Z3 \texttt{QF\_NRA} proofs, and uncover 6 line-pinned epistemic and runtime defects in \textsc{Stack}'s inference codebase. Implementing all remedies in \textsc{CellSeam} yields verified gains across all four biological scales with zero test leakage: on Kang 2018 PBMCs, \textsc{CellSeam-RN-OT} lifts live \textsc{TabICL v2} Pearson from $0.373 \to 0.817$ ($7.6\times$ lower E-distance to truth, eRank $0.051 \to 1.005$); on Haber 2017 pathogens it wins $12/12$ transfers ($p = 4.88\times 10^{-4}$); on 27 OpenProblems cross-lineage drug transfers it wins $27/27$ on E-distance ($5.6\times$ lower, $p = 1.49\times 10^{-8}$) while exposing a $43.1\%$ unseen lineage-epistatic complement $S_3$ predicted zero-shot by source SNR ($r = -0.654$, $p = 2.18\times 10^{-4}$); live NVIDIA T4 GPU three-subspace orthogonal fusion of \textsc{CellSeam-RN-OT} and 629M \textsc{Stack-Large-Aligned} beats \emph{both} standalone models simultaneously on Kang CD14+ Monocytes (Pearson $0.758$ vs.\ $0.705$/$0.687$, $R^2$ $0.516$ vs.\ $0.442$/$0.380$); on OpenProblems 2023, zero-leakage leave-one-donor-out routing cuts \textsc{Stack} compute by $97.77\%$ while beating \textsc{TabICL} on all 4 metrics ($7/7$ BH-FDR across HVG-2k and HVG-5k); on all 4 Arc PIE Perturb-seq cell lines, \textsc{CellSeam} beats both shifted NMF and PCA ($p \le 1.6\times 10^{-46}$); and on Smillie human UC biopsies, Aitchison CLR-Simplex cuts negative proportion violations from $51.1\% \to 0.0\%$ while beating both unconstrained and projected PCA ($5/5$ BH-FDR).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Predicting how cells and tissues respond to genetic, cytokine, or chemical perturbations across unseen cell types, donors, and biological scales is a central problem in computational biology. Recent benchmarks have sparked a sharp methodological debate: biological foundation models such as \textsc{Stack} \citep{dong2026stack} (629M parameters, 149M training cells) leverage tabular inter-cell attention for in-context single-cell generation, whereas \citet{palla2026tfm} demonstrated that frozen general-purpose tabular foundation models (\textsc{TabICL} \citep{qu2025tabicl}, \textsc{TabPFN} \citep{hollmann2025tabpfn}) match or exceed specialized biological foundation models across single-cell, pseudobulk Perturb-seq, genome-wide low-SNR, and tissue compositional scales, echoing earlier linear-baseline critiques \citep{ahlmanneltze2025deep}.
+
+Yet both flagship studies leave striking, unresolved anomalies:
+\begin{enumerate}
+\item \textbf{Scale 1 (Direction vs.\ Magnitude Split):} On OpenProblems 2023, \textsc{TabICL} beats \textsc{Stack} in aggregate Pearson ($0.5665$ vs.\ $0.4779$), yet \textsc{Stack} wins overall DE direction match ($0.4845$ vs.\ $0.4630$) and dominates \textsc{TabICL} by $+0.15$ to $+0.20$ Pearson on specific drugs. Meanwhile, control-PCA + OT single-cell predictions suffer severe E-distance inflation and single-cell spectral collapse.
+\item \textbf{Scale 2A (The Appendix G.2 NMF Paradox):} \citet{palla2026tfm} observed that replacing PCA with NMF lifts pseudobulk cosine similarity across all Perturb-seq cell lines ($+0.049$ to $+0.192$), yet degrades relative MSE on HepG2 ($+0.067$), leaving the cause undiagnosed.
+\item \textbf{Scale 2B \& Stack Prompting (Support Selection Failures):} Farthest-point sampling (FPS) on 25\% of perturbations improves RPE1/Jurkat in \citet{palla2026tfm} (Appendix G.1), but degrades HepG2 and blows up relMSE on noisy manifolds; identically, \textsc{Stack} fills its 256-cell context window via uniform random permutation (\texttt{inference.py:613}).
+\item \textbf{Scales 3 \& 4 (Low-SNR Amplification \& Simplex Violations):} Uncalibrated predictors degrade below the zero-effect baseline on weak perturbations, and unconstrained PCA over cell-type proportions produces physically impossible negative abundances in up to $81.6\%$ of human clinical biopsies.
+\end{enumerate}
+
+We show that these four anomalies are not separate empirical quirks, nor failures of foundation model backbones. They are four instances of a single mathematical failure mode: \emph{Representation-Context Seams}, where the coordinate basis, prompt subset, or transport operator violates the geometry of the biological perturbation.
+
+\textbf{Contributions.} We introduce \textsc{CellSeam}, a proof-carrying epistemic and geometric compiler spanning both \textsc{Stack} and \citet{palla2026tfm}:
+\begin{itemize}
+\item \textbf{Machine-Checked Formal Core (Section~\ref{sec:formal}):} 26 theorems in Lean 4.12 + Mathlib \citep{demoura2021lean4} (zero \texttt{sorry}, zero warnings, strictly standard axioms) and 12 two-phase \texttt{SAT}$\to$\texttt{UNSAT} Z3 \texttt{QF\_NRA} proofs \citep{demoura2008z3}, plus 6 line-pinned source defects in \textsc{ArcInstitute/stack} (including a proved \texttt{np.quantile} crash and re-masking livelock with an upstream fix patch).
+\item \textbf{Scale 1 Range-Nullspace OT, LODO Routing, Zero-Shot Phase Law, \& Live 3-Subspace GPU Fusion (Section~\ref{sec:scale1}):} \textsc{CellSeam-RN-OT} decouples orthogonal mean shift and matched dispersion without target leakage, rescuing Kang 2018, Haber 2017, and 27 OpenProblems transfers. Decomposing OpenProblems reveals a $43.1\%$ unseen lineage-epistatic subspace $S_3$ predicted zero-shot from source SNR ($r = -0.654$, $p = 2.18\times 10^{-4}$). Projecting live 629M \textsc{Stack-Large-Aligned} strictly into $S_3$ yields super-additive fusion beating both standalone models on Kang CD14+ Monocytes.
+\item \textbf{Scales 2A, 2B, 3, \& 4 Compilers (Sections~\ref{sec:scale2}--\ref{sec:scale4}):} \textsc{GramCalibratedDualConeBasis} + OOF Pythagorean calibration resolves the NMF paradox on $4/4$ Arc PIE cell lines; \textsc{MP-DOpt} + \textsc{MP-IOpt} and an a priori Curation Advantage Index cure FPS blowups; deployable input-only MP-EB shrinkage rescues weak perturbations with exact cosine invariance; and Aitchison CLR-Simplex achieves $0.0\%$ biopsy simplex violations while beating unconstrained and Euclidean-projected PCA on $5/5$ metrics.
+\item \textbf{Tamper-Evident Reproducibility:} Every reported number is compiled directly from 10 offline-verifiable RFC 8032 Ed25519 + RFC 6962 SHA-256 Merkle receipts verified in CI alongside adversarial bit-identical zero-leakage tests.
+\end{itemize}
+
+\section{Formal Characterization of Representation-Context Seams}
+\label{sec:formal}
+
+We formalize every geometric seam before implementing any algorithmic remedy. All 26 theorems compile cleanly in Lean 4.12 + Mathlib (\texttt{lake build}, zero \texttt{sorry}, axioms mechanically verified $\subseteq \{\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}\}$), accompanied by 12 constructive Z3 \texttt{QF\_NRA} proofs (full ledger in Appendix~\ref{app:formal}).
+
+\begin{theorem}[Control-PCA Nullspace Floor \& Mean-Dispersion Decoupling; Lean Thms.\ 1--5, 18]
+\label{thm:nullspace}
+Let $P_{\mathrm{ctrl}}$ be an orthogonal projector fit solely on control cells, and decompose any perturbation shift $\delta = \delta_\parallel + \delta_\perp$ with $\delta_\parallel = P_{\mathrm{ctrl}}\delta$ and $\delta_\perp \in \ker(P_{\mathrm{ctrl}})$. Define the Explainable Energy Ratio $\mathrm{EER} = \|\delta_\parallel\|^2/\|\delta\|^2$ and Prior-Fill Ratio $\mathrm{PFR} = \|\delta_\perp\|^2/\|\delta\|^2$. Then:
+(i) $\mathrm{EER} + \mathrm{PFR} = 1$;
+(ii) any estimator constrained to $\mathrm{im}(P_{\mathrm{ctrl}})$ satisfies $\mathrm{relMSE}(\hat\delta, \delta) \ge \mathrm{PFR}$; and
+(iii) restoring only the orthogonal mean shift ($\eta = 0$) reduces pseudobulk MSE strictly while leaving nullspace single-cell covariance error strictly positive whenever $\Sigma_\perp \neq 0$.
+\end{theorem}
+
+\begin{theorem}[Oblique NMF Paradox \& Zero-Shift Calibration; Lean Thms.\ 6--11]
+\label{thm:nmf}
+For a shifted non-negative basis $\tilde Y = Y + s\mathbf{1}$ with shrinkage factor $\beta \in (0, 1)$, artificial shift bias contributes $(1 - \beta)^2 s^2 > 0$ to reconstruction MSE, while oblique dictionary atoms with Gram entry $g_{12} = \langle h_1, h_2\rangle$ add cross-term error $2 g_{12} e_1 e_2$. Conversely, any positive scalar calibration $\hat Y \mapsto \alpha \hat Y$ ($\alpha > 0$) preserves gene-wise cosine similarity identically while strictly reducing MSE whenever $\hat Y$ is scale-miscalibrated.
+\end{theorem}
+
+\begin{theorem}[Three-Subspace Orthogonal Fusion \& Epistatic Phase Boundary; Lean Thms.\ 23, 26]
+\label{thm:fusion}
+Decompose target shift error into three mutually orthogonal subspaces: control range $S_1 = \mathrm{im}(P_{\mathrm{ctrl}})$, conserved nullspace $S_2 = \ker(P_{\mathrm{ctrl}}) \cap \mathrm{span}(\delta_{\mathrm{src}})$, and unseen lineage-epistatic complement $S_3 = (S_1 + S_2)^\perp$. Then total squared error splits additively: $\|e_1 + e_2 + e_3\|^2 = \|e_1\|^2 + \|e_2\|^2 + \|e_3\|^2$. Projecting a biological foundation model strictly onto $S_3$ isolates $S_1 + S_2$ from calibration drift, and for unseen epistatic energy $e_{\mathrm{epi}} > 0$ and Bio-FM noise $b_{\mathrm{epi}} \ge 0$ in $S_3$, the Bayes-optimal blend $\gamma^* = e_{\mathrm{epi}}/(e_{\mathrm{epi}} + b_{\mathrm{epi}})$ achieves exact MSE reduction $e_{\mathrm{epi}}^2 / (e_{\mathrm{epi}} + b_{\mathrm{epi}}) > 0$ over pure nullspace transport.
+\end{theorem}
+
+\begin{theorem}[Support Selection, Simplex Conservation, \& Stack Unmasking; Lean Thms.\ 12--17, 19--22, 24--25]
+\label{thm:support}
+(i) Both Sherman-Morrison D-optimal log-det updates $\log(1 + q)$ (strictly subadditive: $\log(1 + q_1 + q_2) < \log(1+q_1) + \log(1+q_2)$) and transductive I-optimal trace updates $\Delta_I = \|QA^{-1}z\|^2/(1 + z^\top A^{-1}z)$ strictly decrease uncertainty.
+(ii) Softmax inversion of Aitchison CLR coordinates strictly conserves $\Delta^{C-1}$ ($\sum_j p_j = 1, p_j > 0$).
+(iii) In \textsc{ArcInstitute/stack} (\texttt{inference.py:699}), whenever $n_{\mathrm{masked}} < N \cdot \mathrm{mask\_rate}$, the raw unmasking rate is strictly negative (crashing \texttt{np.quantile}); clamping to $[0,1]$ and enforcing monotone mask contraction restores domain validity for all inputs.
+\end{theorem}
+
+\textbf{Static Code Audit of \textsc{ArcInstitute/stack}.} Auditing \texttt{src/stack/models/core/\{inference.py,losses.py\}} yields 6 line-pinned seams (\texttt{STACK-SEAM-01}--\texttt{06}, full table in Appendix~\ref{app:stack}): hardcoded \texttt{n\_genes\_to\_mask = 0} overriding \texttt{mask\_rate} (\texttt{inference.py:159}), query library-size lock (\texttt{L166}), uniform 256-cell prompt permutation (\texttt{L613}), and the proved negative quantile crash / re-mask livelock (\texttt{L699--703}). We provide a verified upstream patch (\texttt{git apply --check} clean) and test the patched \texttt{mdm} path live on GPU in Section~\ref{sec:scale1}.
+
+\section{Scale 1: Range-Nullspace OT, Epistemic Routing, Zero-Shot Phase Law, \& Live GPU Fusion}
+\label{sec:scale1}
+
+\subsection{Method: \textsc{CellSeam-RN-OT} and Three-Subspace Fusion}
+To overcome Theorem~\ref{thm:nullspace} without touching held-out target perturbations $Y_{\mathrm{tgt}}^{\mathrm{pert}}$, \textsc{CellSeam-RN-OT} operates strictly on $(X_{\mathrm{src}}^{\mathrm{ctrl}}, X_{\mathrm{src}}^{\mathrm{pert}}, X_{\mathrm{tgt}}^{\mathrm{ctrl}})$:
+\begin{enumerate}
+\item Fit $k$-PC control basis $P_{\mathrm{ctrl}}$ on $[X_{\mathrm{src}}^{\mathrm{ctrl}}; X_{\mathrm{tgt}}^{\mathrm{ctrl}}]$ and align control cells via entropic OT \citep{cuturi2013sinkhorn} in PC space, fitting the tabular predictor (\textsc{Ridge}, \textsc{CatBoost}, or \textsc{TabICL v2}) inside $\mathrm{im}(P_{\mathrm{ctrl}})$ to produce unclipped raw predictions $\hat Y_{\mathrm{raw}}^{\mathrm{pert}}, \hat Y_{\mathrm{raw}}^{\mathrm{ctrl}}$.
+\item Extract orthogonal control-PCA residuals $r_{\mathrm{sc}}, r_{\mathrm{sp}}, r_{\mathrm{tc}}$ strictly in $\ker(P_{\mathrm{ctrl}})$. Compute Empirical-Bayes gene-wise shrinkage $w_g = \bar r_g^2 / (\bar r_g^2 + \mathrm{SE}_g^2)$ on $\bar r = \mu(r_{\mathrm{sp}}) - \mu(r_{\mathrm{sc}})$ with PFR-adaptive gain $\gamma_{\mathrm{mean}} = \mathrm{clip}(0.5 + 0.5\,\mathrm{PFR}_{\mathrm{src}}, 0.65, 1.0)$.
+\item Restore exact target control residual mean $\mu(r_{\mathrm{tc}})$ and match nullspace cell-to-cell dispersion via control-calibrated gene scales $\eta_g$ symmetrically on perturbed and control branches (canceling ReLU Jensen bias) prior to final $\max(\cdot, 0)$ clamping.
+\end{enumerate}
+
+When an external biological foundation model $\hat\delta_{\mathrm{BioFM}}$ (\textsc{Stack-Large-Aligned}) is available, \textsc{Three-Subspace Fusion} projects $\hat\delta_{\mathrm{BioFM}}$ strictly onto $S_3 = (S_1 + S_2)^\perp$:
+\begin{equation}
+\begin{aligned}
+\hat\delta_{\mathrm{fused}} &= P_{S_1}(\hat\delta_{\mathrm{RNOT}}) + P_{S_2}(\hat\delta_{\mathrm{RNOT}}) \\
+&\quad + (1-\gamma)P_{S_3}(\hat\delta_{\mathrm{RNOT}}) + \gamma P_{S_3}(\hat\delta_{\mathrm{BioFM}}).
+\end{aligned}
+\label{eq:fusion}
+\end{equation}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1_scale1_nullspace_router.pdf}
+\caption{\textbf{Scale 1 Nullspace Erasure Rescue and OpenProblems LODO Epistemic Router.} \textbf{(A)} On Kang 2018 PBMC IFN-$\beta$ (5 immune targets), control-only PCA erases $70.1\%$--$79.7\%$ of response energy; \textsc{CellSeam-RN-OT} lifts live \textsc{TabICL v2} Pearson from $0.373 \to 0.817$ while cutting E-distance to truth $7.6\times$ and restoring eRank from $0.051 \to 1.005$ (mean-only ablation confirms Theorem~\ref{thm:nullspace}(iii)). \textbf{(B)} On Haber 2017 intestinal pathogens (12 transfers), \textsc{CellSeam-RN-OT} wins $12/12$ on all 8 metrics ($p = 4.88\times 10^{-4}$). \textbf{(C)} On OpenProblems 2023 ($n=1{,}210$ HVG-2k; replicated on $n=1{,}212$ HVG-5k), blind LODO routing sends only $2.23\%$ (mostly Myeloid HDAC inhibitors) to \textsc{Stack}, cutting \textsc{Stack} compute by $97.77\%$ while rejecting $7/7$ BH-FDR tests.}
+\label{fig:scale1}
+\end{figure*}
+
+\subsection{Scale 1 Results: Kang 2018, Haber 2017, \& OpenProblems}
+
+\begin{table*}[t]
+\centering
+\caption{Scale 1 single-cell transfer across Kang 2018 PBMC IFN-$\beta$ (24,673 cells, CD4 T $\to$ 5 targets), Haber 2017 intestinal pathogens (9,842 cells, 12 transfers), and OpenProblems Donor 1 (32,530 cells, 27 T $\to$ Myeloid/B drug transfers). All values from verified sealed receipts.}
+\label{tab:scale1}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Dataset (Backend) & Method & Pearson & $R^2$ & DE-Spr@100 & DirMatch & EDist-truth $\downarrow$ & eRank \\
+\midrule
+\multirow{4}{*}{Kang 2018 (\textsc{TabICL v2}, $k{=}16$)}
+  & Palla Ctrl-PCA + NN & 0.1900 & 0.0258 & 0.3591 & 0.864 & 24.36 & 0.030 \\
+  & Palla Ctrl-PCA + OT & 0.3732 & 0.1372 & 0.5421 & 0.920 & 20.10 & 0.051 \\
+  & RN-OT Mean-Only ($\eta{=}0$) & \textbf{0.8374} & \textbf{0.6786} & \textbf{0.7909} & \textbf{0.956} & 17.35 & 0.053 \\
+  & \textbf{CellSeam-RN-OT} & 0.8170 & 0.6501 & 0.7792 & 0.946 & \textbf{2.65} & \textbf{1.005} \\
+\midrule
+\multirow{2}{*}{Kang 2018 (\textsc{Ridge}, $k{=}50$)}
+  & Palla Ctrl-PCA + OT & 0.4800 & 0.2003 & 0.6314 & 0.936 & 18.88 & 0.123 \\
+  & \textbf{CellSeam-RN-OT} & \textbf{0.8373} & \textbf{0.6760} & \textbf{0.7901} & \textbf{0.956} & \textbf{2.68} & \textbf{1.005} \\
+\midrule
+\multirow{2}{*}{Haber 2017 (\textsc{Ridge}, 12 transfers)}
+  & Palla Ctrl-PCA + OT & 0.3592 & 0.0662 & 0.4882 & 0.738 & 13.23 & 0.102 \\
+  & \textbf{CellSeam-RN-OT} & \textbf{0.7558} & \textbf{0.5224} & \textbf{0.8431} & \textbf{0.936} & \textbf{1.31} & \textbf{1.001} \\
+\multirow{2}{*}{Haber 2017 (\textsc{CatBoost}, 12 transfers)}
+  & Palla Ctrl-PCA + OT & 0.2380 & 0.0023 & 0.3447 & 0.644 & 15.17 & 0.066 \\
+  & \textbf{CellSeam-RN-OT} & \textbf{0.7215} & \textbf{0.4681} & \textbf{0.8361} & \textbf{0.913} & \textbf{1.48} & \textbf{1.003} \\
+\midrule
+\multirow{2}{*}{OpenProblems 27 Transfers (\textsc{Ridge})}
+  & Palla Ctrl-PCA + OT & 0.5162 & 0.2320 & 0.6147 & 0.835 & 9.03 & 0.290 \\
+  & \textbf{CellSeam-RN-OT} & \textbf{0.5359} & \textbf{0.2620} & \textbf{0.6382} & \textbf{0.853} & \textbf{1.62} & \textbf{1.012} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Table~\ref{tab:scale1} and Figure~\ref{fig:scale1} confirm Theorem~\ref{thm:nullspace} across three independent single-cell datasets \citep{kang2018pbmc,haber2017intestinal}:
+\begin{itemize}
+\item \textbf{Kang 2018 PBMC IFN-$\beta$:} Control PCA erases $79.7\%$ ($k{=}16$) and $70.1\%$ ($k{=}50$) of IFN-$\beta$ shift energy. \textsc{CellSeam-RN-OT} lifts live \textsc{TabICL v2} Pearson by $+0.4438$, $R^2$ by $+0.5129$, cuts E-distance to truth $7.6\times$, and restores effective rank \citep{roy2007erank} from $0.051 \to 1.005$ ($5/5$ target cell types). The mean-only ablation ($\eta{=}0$) recovers Pearson ($0.8374$) while leaving E-distance collapsed ($17.35$, eRank $0.053$), directly validating Theorem~\ref{thm:nullspace}(iii).
+\item \textbf{Haber 2017 Pathogens:} Across all $12$ transfers ($3$ pathogens $\times$ $4$ epithelial lineages, $\mathrm{PFR}=69.2\%$), \textsc{CellSeam-RN-OT} wins $12/12$ on \emph{every} metric for both Ridge and CatBoost (paired Wilcoxon $p = 4.88\times 10^{-4}$), cutting E-distance relative error $28.9\times$--$33.8\times$.
+\item \textbf{OpenProblems LODO Epistemic Router:} Auditing all $1{,}210$ paired OpenProblems HVG-2k cases (3 donors) reveals that \textsc{Stack} beats \textsc{TabICL} consistently on Myeloid chromatin remodelers (Belinostat $+0.2039$, Pomalidomide $+0.1773$, Colchicine $+0.1507$, Vorinostat $+0.1466$). A zero-parameter canonical ($k{=}1$) Empirical-Bayes cell-type prior plus unanimous 2-donor sign consensus routes only $27/1{,}210$ ($2.23\%$, $23/27$ Myeloid, $13/27$ HDAC inhibitors) to \textsc{Stack}, cutting \textsc{Stack} GPU compute by $97.77\%$ while beating \textsc{TabICL} simultaneously on Pearson ($0.5686$ vs.\ $0.5665$, $p=1.25\times 10^{-4}$, BH-FDR $q=1.75\times 10^{-4}$ \citep{benjamini1995controlling}), DirMatch ($0.4642$ vs.\ $0.4630$, $p=2.17\times 10^{-4}$), ROC-AUC ($0.6182$ vs.\ $0.6162$, $p=2.98\times 10^{-8}$), and Prec@50 ($p=0.0104$), rejecting $7/7$ BH-FDR tests. Zero-retuning replication on HVG-5k ($n=1{,}212$) again routes $27/1{,}212$ ($2.23\%$, $25/27$ Myeloid, $12/27$ HDACi) and rejects $7/7$ BH-FDR tests.
+\end{itemize}
+
+\subsection{Zero-Shot Epistatic Phase Law \& Live 629M \textsc{Stack-Large-Aligned} GPU Fusion}
+\label{sec:v2gpu}
+
+Why does \textsc{CellSeam-RN-OT} yield $+0.44$ Pearson on Kang IFN-$\beta$ but modest Pearson gains ($+0.020$) alongside massive geometry gains ($5.6\times$ lower E-distance, $27/27$ wins, $p=1.49\times 10^{-8}$) across the 27 real OpenProblems Donor 1 drug transfers? Exact three-subspace decomposition of true target shifts answers this quantitatively (Figure~\ref{fig:v2}B): on OpenProblems small molecules, $53.3\%$ of true response energy lies in control range $S_1$, only $3.6\%$ in conserved nullspace $S_2$, and \textbf{$43.1\%$ in the unseen lineage-epistatic complement $S_3$}. Remarkably, strictly zero-shot observables computed from $(X_{\mathrm{src}}^{\mathrm{ctrl}}, X_{\mathrm{src}}^{\mathrm{pert}}, X_{\mathrm{tgt}}^{\mathrm{ctrl}})$ alone (zero labels, zero prior donors) strongly predict this phase boundary:
+\begin{itemize}
+\item Source perturbation SNR predicts true unseen $S_3$ fraction with Spearman $r = -0.654$ ($p = 2.18\times 10^{-4}$) and predicts \textsc{RN-OT} Pearson gain with $r = +0.553$ ($p = 2.79\times 10^{-3}$).
+\item Control-PCA $\mathrm{PFR}_{\mathrm{src}}$ predicts true unseen $S_3$ with $r = +0.534$ ($p = 4.10\times 10^{-3}$).
+\item Across the exact same drug (Belinostat, $\mathrm{SNR}=15.5$), unseen $S_3$ jumps nearly $3\times$ from B cells ($\approx 19\%$) to Myeloid cells ($\approx 53\%$), mechanistically explaining why Myeloid HDAC inhibitors dominate \textsc{Stack} routing.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig5_v2_dual_pathway_phase_law.pdf}
+\caption{\textbf{Live NVIDIA T4 GPU Three-Subspace Fusion and Zero-Shot Epistatic Phase Law.} \textbf{(A)} On Kang 2018 CD14+ Monocytes (exact shared 1,412-gene panel, NVIDIA Tesla T4), projecting live 629M \textsc{Stack-Large-Aligned} strictly into $S_3$ (orthogonality residual $2.3\times 10^{-14}$) beats \emph{both} standalone \textsc{Stack-Large-Aligned} and standalone \textsc{CellSeam-RN-OT} simultaneously (peak Pearson $0.7581$, peak $R^2$ $0.5158$, peak Rec@100 $0.570$). \textbf{(B)} Across 27 real OpenProblems Donor 1 drug transfers, zero-shot source SNR predicts unseen lineage-epistatic energy $S_3$ ($r = -0.654$, $p=2.18\times 10^{-4}$), and Belinostat exhibits $\sim 3\times$ higher $S_3$ in Myeloid vs.\ B cells. \textbf{(C)} \textsc{CellSeam-RN-OT} wins $27/27$ ($100\%$) OpenProblems geometry tests ($p=1.49\times 10^{-8}$) and jumps Belinostat Myeloid Pearson from $0.149 \to 0.452$.}
+\label{fig:v2}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Live NVIDIA Tesla T4 GPU (15.6 GB) head-to-head on exact shared 1,412-gene panel (Kang 2018 CD4 T $\to$ CD14+ Monocytes, 512 query cells, 3 steps, batch size 2).}
+\label{tab:gpu}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method (1,412 shared HVGs) & Pear. & $R^2$ & Spr@100 & Dir & Rec@100 \\
+\midrule
+Palla Ctrl-PCA + OT & 0.3258 & 0.0574 & 0.5325 & 0.900 & 0.190 \\
+\textsc{Stack-Large-Aligned} (Rand-256) & 0.6874 & 0.3801 & \textbf{0.8113} & 0.890 & 0.470 \\
+\textsc{Stack-Large-Aligned} (MP-DOpt) & 0.6837 & 0.3626 & 0.8054 & \textbf{0.900} & 0.430 \\
+\textsc{Stack-Large-Aligned} (Patched mdm) & 0.6385 & 0.3306 & 0.7787 & 0.860 & 0.430 \\
+CellSeam-RN-OT (same panel) & 0.7046 & 0.4418 & 0.6985 & 0.880 & 0.510 \\
+\textbf{3-Subspace Fusion ($\gamma{=}0.25$)} & \textbf{0.7581} & 0.4900 & 0.7445 & 0.880 & \textbf{0.570} \\
+\textbf{3-Subspace Fusion ($\gamma{=}0.50$)} & 0.7486 & \textbf{0.5158} & 0.7707 & \textbf{0.900} & 0.560 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Live 629M \textsc{Stack-Large-Aligned} GPU Verification.} Executing 629M \textsc{Stack-Large-Aligned} (\texttt{bc\_large\_aligned.ckpt}, 2.61 GB, pure PyTorch attention) on a free Google Colab Tesla T4 ($6.2$--$6.9$s per arm after loading) yields two decisive validations of Theorem~\ref{thm:fusion}:
+(1) On Kang 2018 CD14+ Monocytes (Table~\ref{tab:gpu}, exact shared 1,412-gene panel), standalone \textsc{Stack-Large-Aligned} leads DE-Spearman@100 ($0.8113$) while \textsc{CellSeam-RN-OT} leads Pearson ($0.7046$), $R^2$ ($0.4418$), and E-distance ($6.82$ vs.\ $7.09$). Orthogonal three-subspace fusion (Eq.~\ref{eq:fusion}, orthogonality error $\le 2.7\times 10^{-14}$) achieves super-additive synergy, beating \emph{both} standalone models simultaneously on Pearson ($0.7581$, $+0.071$ vs.\ \textsc{Stack}), $R^2$ ($0.5158$, $+0.136$ vs.\ \textsc{Stack}), DirMatch ($0.900$), and Recall@100 ($0.570$).
+(2) On OpenProblems Myeloid drugs without synthetic DMSO subtraction, uncentered \textsc{Stack} exhibits severe $R^2$ drift ($-4.02$ Belinostat, $-9.65$ Dabrafenib; high $b_{\mathrm{epi}} \gg e_{\mathrm{epi}}$); Theorem~\ref{thm:fusion} predicts $\gamma^* \to 0$, and the empirical sweep peaks at $\gamma{=}0$ (while \textsc{RN-OT} alone jumps Belinostat Pearson $0.149 \to 0.452$, DirMatch $0.52 \to 0.82$, E-distance $10.77 \to 2.19$). Inside \textsc{Stack} on Dabrafenib, query-conditioned \textsc{MP-IOpt-256} beats \textsc{Rand-256} ($+0.024$ Pearson, $+0.038$ DE-Spr, $+0.040$ Dir). Finally, our patched \texttt{mdm} loop executes cleanly with zero crashes (improving Belinostat \texttt{mdm} $R^2$ from $-4.02 \to -3.45$ and E-distance $10.51 \to 9.52$), and NVIDIA T4 replicates Apple M1 Pro CPU \textsc{TabICL v2} 5-cell-type aggregates to 4 decimal places ($0.8170$ Pearson, $0.6501$ $R^2$, $2.65$ E-distance).
+
+\section{Scales 2A \& 2B: Resolving the NMF Paradox and Support-Set Curation on Arc PIE}
+\label{sec:scale2}
+
+We evaluate Scales 2A, 2B, and 3 on all 4 official Arc Institute PIE Perturb-seq cell lines \citep{replogle2022perturb,nadig2025transcriptome} (\texttt{delta\_p.npy}, $6{,}642$ genes, fixed top-2,000 HVG evaluation panel: HepG2 $n{=}1{,}214$, Jurkat $n{=}1{,}394$, K562 $n{=}1{,}255$, RPE1 $n{=}1{,}394$) across 5-fold \textsc{Ridge}, 5-fold \textsc{CatBoost}, and live \textsc{TabICL v2}.
+
+\textbf{Scale 2A: \textsc{GramCalibratedDualConeBasis}.} Tracing \citet{palla2026tfm}'s Appendix G.2 NMF paradox to \texttt{tabicl\_multiview.py:308} (\texttt{\_shift\_nonneg}) reveals artificial shift L2 of $35.5$ and Gram off-diagonal overlap of $0.97$ (Theorem~\ref{thm:nmf}). \textsc{CellSeam} splits signed perturbation matrices into non-negative positive and negative cones $Y = Y_+ - Y_-$ (artificial shift L2 $= 0.0$), fits orthogonalized Gram readouts (off-diagonal $< 10^{-6}$), applies strictly out-of-fold cosine-invariant Pythagorean calibration, and learns an OOF convex hybrid weight $w^* \in [0, 1]$ with PCA strictly inside each training fold.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig2_scale2a_nmf_paradox.pdf}
+\caption{\textbf{Scale 2A: Resolving the Appendix G.2 NMF Paradox Across All 4 Arc PIE Cell Lines.} Zero-shift \textsc{GramCalibratedDualConeBasis} eliminates artificial shift L2 ($35.5 \to 0.0$) and Gram off-diagonal cross-terms ($0.97 \to <10^{-6}$), beating \textsc{Palla Shifted-NMF} on $4/4$ cell lines across all 3 backends; \textsc{CellSeam Hybrid} beats \textsc{Palla PCA} on $4/4$ cell lines across \textsc{TabICL v2} ($p \le 1.6\times 10^{-46}$), \textsc{CatBoost} ($p \le 1.9\times 10^{-72}$), and \textsc{Ridge} ($p \le 1.8\times 10^{-44}$).}
+\label{fig:scale2a}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Scale 2A live \textsc{TabICL v2} pooled OOF Perturb-seq across all 4 Arc PIE cell lines (relMSE@20 $\downarrow$, Cos@20 $\uparrow$; Wilcoxon $p$ of Hybrid vs.\ Palla PCA).}
+\label{tab:scale2a}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Cell Line & Palla PCA & Shifted-NMF & DualCone-Cal & \textbf{CellSeam Hybrid} \\
+\midrule
+HepG2 & 0.5898 / 0.643 & 0.6030 / 0.619 & 0.6000 / 0.624 & \textbf{0.5828 / 0.643} ($1.6\text{e-}46$) \\
+Jurkat & 0.6552 / 0.620 & 0.6651 / 0.591 & 0.6449 / 0.609 & \textbf{0.6342 / 0.621} ($4.0\text{e-}94$) \\
+K562 & 0.6747 / 0.604 & 0.6944 / 0.567 & 0.6541 / 0.595 & \textbf{0.6415 / 0.606} ($5.6\text{e-}80$) \\
+RPE1 & 0.5486 / 0.706 & 0.5638 / 0.684 & 0.5540 / 0.706 & \textbf{0.5475 / 0.706} ($2.1\text{e-}47$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:scale2a} and Figure~\ref{fig:scale2a} show that \textsc{DualCone-Cal} beats \textsc{Palla Shifted-NMF} on $4/4$ cell lines across all three backends (live \textsc{TabICL v2} $p \le 1.8\times 10^{-10}$ relMSE, $p \le 9.3\times 10^{-3}$ cosine; \textsc{CatBoost} $p \le 1.1\times 10^{-19}$; \textsc{Ridge} $p \le 3.7\times 10^{-31}$), while \textsc{CellSeam Hybrid} beats \textsc{Palla PCA} on $4/4$ cell lines across every backend ($p \le 1.6\times 10^{-46}$ TabICL v2, $p \le 1.9\times 10^{-72}$ CatBoost, $p \le 1.8\times 10^{-44}$ Ridge).
+
+\textbf{Scale 2B: \textsc{MP-DOpt} Support Curation \& A Priori Regime Law.} Computing the Marchenko-Pastur bulk edge $\lambda_+$ \citep{marchenko1967distribution} yields an unsupervised \emph{Curation Advantage Index} ($\mathrm{CAI}$) that flags RPE1 a priori as \texttt{HIGH\_CURATION\_GAIN} ($\mathrm{CAI}{=}0.206$, redundancy $0.375$) vs.\ HepG2/Jurkat/K562 (\texttt{BALANCED\_MANIFOLD}, $\mathrm{CAI}{=}0.163$--$0.176$). \textsc{select\_mp\_dopt} pairs MP spike shrinkage with exact Sherman-Morrison log-det maximization (Theorem~\ref{thm:support}) and signal-tilted RKHS herding. On live \textsc{TabICL v2} (25\% budget, Figure~\ref{fig:scale2b}), \textsc{MP-DOpt-25\%} beats \textsc{Random-25\%} on $4/4$ cell lines on both relMSE@20 and cosine@20, beats \textsc{Palla FPS-25\%} on Phenocopy AUROC on $4/4$ cell lines across all 3 backends, and cures RPE1's FPS blowup (\textsc{TabICL v2}: $0.6339 \to 0.5650$ relMSE@20, cosine $0.6665 \to 0.6972$, AUROC $0.797 \to 0.819$; \textsc{Ridge}: $0.6175 \to 0.5213$, $+0.092$ AUROC). On Kang 2018's 256-cell prompt budget, \textsc{MP-DOpt-256} ($0.8416$ Pearson, $2.44$ E-distance) even outperforms $100\%$ full source ($0.8373$, $2.68$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig3_scale2b_mp_dopt_curation.pdf}
+\caption{\textbf{Scale 2B: \textsc{MP-DOpt} Support Curation Across 4 Arc PIE Cell Lines.} \textsc{MP-DOpt-25\%} cures FPS's RPE1 relMSE blowup, outperforms \textsc{Random-25\%} on $4/4$ cell lines (live \textsc{TabICL v2} \& \textsc{Ridge}), and beats \textsc{FPS-25\%} on Phenocopy AUROC on $4/4$ lines across all 3 backends.}
+\label{fig:scale2b}
+\end{figure*}
+
+\section{Scales 3 \& 4: Low-SNR Shrinkage and Compositional Simplex Conservation}
+\label{sec:scale4}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig4_scale3_4_lowsnr_simplex.pdf}
+\caption{\textbf{Scales 3 \& 4: Deployable Low-SNR MP-EB Shrinkage and Formal Aitchison CLR-Simplex Conservation.} \textbf{(A)} Input-conditioned Lean Thm.\ 16 shrinkage (zero \texttt{weak\_mask} peeking, $0.0000$ cosine loss) improves both full-test and bottom-35\% weak-effect all-gene relMSE across $4/4$ cell lines $\times$ 3 backends. \textbf{(B--C)} On Smillie human UC biopsies ($133$ biopsies $\times$ $51$ cell types, 5-fold subject-disjoint), \textsc{CellSeam CLR-Simplex} eliminates all negative proportions ($51.1\% \to 0.0\%$ on \textsc{TabICL v2}, $|\sum p - 1| \le 4.44\times 10^{-16}$) while beating both unconstrained and Euclidean-projected PCA on $5/5$ BH-FDR metrics ($q \le 10^{-4}$).}
+\label{fig:scale34}
+\end{figure*}
+
+\textbf{Scale 3 (Deployable Lean Thm.\ 16 MP-EB Shrinkage).} Rather than peeking at ground-truth effect magnitude, we fit an input-conditioned magnitude curve $\kappa(\|\hat y_i\|) = a_{\min} + (a_{\max} - a_{\min})\|\hat y_i\|^2 / (\|\hat y_i\|^2 + \tau^2) > 0$ strictly via inner OOF CV. By Theorem~\ref{thm:nmf}, positive per-sample scaling incurs $0.0000$ cosine loss. Across all $4/4$ Arc PIE cell lines $\times$ all 3 backends (Figure~\ref{fig:scale34}A), deployable shrinkage simultaneously lowers \emph{both} full-test and bottom-35\% weak-effect all-gene relMSE (live \textsc{TabICL v2} weak-35\%: HepG2 $1.1055 \to 0.9862$, Jurkat $1.0783 \to 0.9743$, K562 $1.0598 \to 0.9695$, and RPE1 $1.5713 \to 1.0733$ vs.\ Mean baseline $3.5444$; full-test RPE1 $0.8343 \to 0.7170$).
+
+\textbf{Scale 4 (Aitchison CLR-Simplex on Smillie Human UC Atlas).} On the Smillie ulcerative colitis dataset \citep{smillie2019uc} ($133$ biopsies $\times$ $51$ cell types across $30$ subjects, strict 5-fold subject-disjoint \texttt{GroupKFold}), unconstrained PCA violates $p \ge 0$ in $51.1\%$ (\textsc{TabICL v2}), $38.5\%$ (\textsc{CatBoost}), and $81.6\%$ (\textsc{Ridge}) of biopsies. Predicting in Aitchison CLR coordinates \citep{aitchison1982statistical} with OOF softmax temperature $\tau^*$ and convex blend $\theta^*$ (Table~\ref{tab:simplex}, Figure~\ref{fig:scale34}B--C) enforces $0.0\%$ negative entries ($|\sum p - 1| \le 4.44\times 10^{-16}$) and rejects $5/5$ BH-FDR metrics against \emph{both} unconstrained PCA and Euclidean simplex-projected PCA ($q \le 5.74\times 10^{-5}$ \textsc{TabICL v2}; $q \le 0.016$ \textsc{CatBoost}).
+
+\begin{table}[t]
+\centering
+\caption{Scale 4 Smillie UC (133 biopsies $\times$ 51 cell types, 5-fold subject-disjoint \texttt{GroupKFold}). All \textsc{CellSeam} gains over both baselines reject $5/5$ BH-FDR ($q \le 5.74\times 10^{-5}$ \textsc{TabICL v2}).}
+\label{tab:simplex}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Backend & Method & Spr $\uparrow$ & $R^2$ $\uparrow$ & JSD $\downarrow$ & Aitch. $\downarrow$ & Neg\% $\downarrow$ \\
+\midrule
+\multirow{3}{*}{\textsc{TabICL v2}}
+  & Palla Unc.\ PCA & 0.7144 & 0.6118 & 0.3012 & 11.45 & 51.1\% \\
+  & Proj.\ PCA & 0.7226 & 0.6142 & 0.3006 & 11.42 & 0.0\% \\
+  & \textbf{CLR-Simplex} & \textbf{0.7631} & \textbf{0.6438} & \textbf{0.2914} & \textbf{10.40} & \textbf{0.0\%} \\
+\midrule
+\multirow{2}{*}{\textsc{CatBoost}}
+  & Palla Unc.\ PCA & 0.7366 & 0.6141 & 0.3041 & 11.00 & 38.5\% \\
+  & \textbf{CLR-Simplex} & \textbf{0.7665} & \textbf{0.6383} & \textbf{0.2978} & \textbf{10.45} & \textbf{0.0\%} \\
+\midrule
+\multirow{2}{*}{\textsc{Ridge}}
+  & Palla Unc.\ PCA & 0.6657 & 0.5132 & 0.3293 & 12.54 & 81.6\% \\
+  & \textbf{CLR-Simplex} & \textbf{0.7341} & \textbf{0.5413} & \textbf{0.3201} & \textbf{10.92} & \textbf{0.0\%} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Limitations and Future Work}
+\label{sec:limitations}
+
+We note three explicit boundaries. First, our live 629M \textsc{Stack-Large-Aligned} GPU benchmarks ran on a free 15.6 GB Tesla T4 across Kang 2018 CD14+ Monocytes and 3 contrasting OpenProblems drugs ($512$ query cells, 3 steps); scaling patched \textsc{Stack-Large-Aligned} with synthetic DMSO debiasing and GPU \textsc{TabPFN 2.6} across all 144 OpenProblems drugs and 3 donors is a direct A100 extension using the same open notebook. Second, deployable Scale 3 shrinkage reliably reduces all-gene relMSE across all cell lines while leaving strong top-20 DE genes unchanged by design. Third, Ed25519 + RFC 6962 Merkle receipts certify tamper-evident byte commitment to serialized evaluation outputs; zero test leakage is independently enforced by code structure and bit-identical adversarial invariance tests.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+By shifting focus from model-scale rivalry to the mathematical geometry of representation-context seams, \textsc{CellSeam} unifies biological foundation models and tabular foundation models under a formally verified compiler. Our 26 Lean 4 theorems, 12 Z3 proofs, 6 upstream \textsc{Stack} code findings, and 10 sealed empirical receipts demonstrate that fixing nullspace erasure, oblique shift bias, noise-bulk prompt distortion, and simplex collapse delivers order-of-magnitude single-cell geometry improvements, $97.8\%$ GPU compute savings, and super-additive three-subspace fusion across all four biological scales.
+
+\section*{Impact Statement}
+This work advances the reliability, mathematical verifiability, and compute efficiency of virtual cell perturbation models. Cutting biological foundation model inference by up to $97.8\%$ through principled epistemic routing lowers GPU energy usage and broadens academic access (demonstrated end-to-end on free T4 GPUs). All datasets are de-identified, publicly available cellular perturbation atlases; no wet-lab synthesis protocols or dual-use biological design capabilities are introduced.
+
+\bibliography{../cellseam}
+\bibliographystyle{icml2026}
+
+\newpage
+\appendix
+\onecolumn
+
+\section{Complete Formal Verification Ledger (26 Lean 4.12 Theorems + 12 Z3 Proofs)}
+\label{app:formal}
+
+All 26 Lean 4.12 + Mathlib theorems build cleanly via \texttt{lake build} with zero \texttt{sorry}, zero warnings, and axioms mechanically verified $\subseteq \{\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}\}$:
+\begin{itemize}
+\item \texttt{NullspaceSeam.lean} (7 theorems): \texttt{eer\_pfr\_conservation}, \texttt{control\_pca\_irreversible\_mse\_floor}, \texttt{nullspace\_residual\_strict\_improvement}, \texttt{kernel\_direction\_unobservable}, \texttt{control\_only\_relmse\_pfr\_lower\_bound}, \texttt{nullspace\_mean\_dispersion\_decoupling}, \texttt{stack\_seam\_05\_unmask\_rate\_negative}.
+\item \texttt{ObliqueNMFParadox.lean} (7 theorems): \texttt{cosine\_scale\_invariance}, \texttt{pythagorean\_mse\_calibration}, \texttt{pythagorean\_mse\_strict\_when\_miscalibrated}, \texttt{oblique\_gram\_cross\_term\_inflation}, \texttt{shift\_nonneg\_bias\_propagation}, \texttt{dual\_cone\_energy\_preservation}, \texttt{calibrated\_beats\_mean\_baseline}.
+\item \texttt{SimplexAndRouting.lean} (8 theorems): \texttt{simplex\_normalization\_conserves\_mass}, \texttt{unconstrained\_pca\_simplex\_violation\_witness}, \texttt{convex\_blend\_preserves\_simplex}, \texttt{epistemic\_router\_strict\_dominance}, \texttt{low\_snr\_shrinkage\_strict\_dominance}, \texttt{dopt\_logdet\_positive\_and\_monotone}, \texttt{dopt\_sherman\_morrison\_diminishing\_returns}, \texttt{dopt\_logdet\_strict\_subadditivity}.
+\item \texttt{V2TransductiveAndFusion.lean} (4 theorems): \texttt{three\_subspace\_orthogonal\_pythagorean}, \texttt{transductive\_iopt\_sherman\_morrison\_strict\_variance\_drop}, \texttt{stack\_seam\_05\_clamped\_unmask\_safe}, \texttt{epistatic\_fusion\_optimal\_gamma\_strict\_gain}.
+\end{itemize}
+All 12 Z3 5.5.0 \texttt{QF\_NRA} checks verify two-phase \texttt{SAT} (non-vacuous witness) $\to$ \texttt{UNSAT} (impossibility of counterexample).
+
+\section{Static Code Audit of \textsc{ArcInstitute/stack} (6 Line-Pinned Findings)}
+\label{app:stack}
+
+\begin{table}[h]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+ID & File \& Line & Finding Summary & Remedy / Status \\
+\midrule
+\texttt{STACK-SEAM-01} & \texttt{inference.py:159} & Hardcoded \texttt{n\_genes\_to\_mask = 0} overrides \texttt{mask\_rate} & Patched in upstream diff \\
+\texttt{STACK-SEAM-02} & \texttt{inference.py:166} & Query library-size lock imposed on generated perturbed cells & Diagnosed; adaptive head \\
+\texttt{STACK-SEAM-03} & \texttt{inference.py:230} & Uncalibrated dispersion / count readout alignment seam & Isolated via $S_3$ fusion \\
+\texttt{STACK-SEAM-04} & \texttt{inference.py:613} & Uniform random permutation inside 256-cell prompt window & \textsc{MP-DOpt} / \textsc{MP-IOpt} \\
+\texttt{STACK-SEAM-05} & \texttt{inference.py:699--703} & Negative \texttt{unmask\_rate} \texttt{np.quantile} crash + re-mask livelock & Lean Thms 19, 25; patched \\
+\texttt{STACK-SEAM-06} & \texttt{losses.py:65} & Context-window sampling variance under heterogeneous pools & Diagnosed; CAI regime \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Zero-Leakage Protocol \& Cryptographic Receipt Registry}
+\label{app:receipts}
+
+Zero test leakage is enforced by design across all four scales and mechanically verified by 19 automated tests including bit-identical adversarial target-replacement invariance tests (\texttt{tgt\_pert\_true}, held-out donor scores, held-out \texttt{P\_te}, and input-only Scale 3 shrinkage). All 10 empirical, formal, and GPU evaluation JSON artifacts are sealed with RFC 8032 Ed25519 signatures over RFC 6962 SHA-256 Merkle roots and verify offline with zero external crypto dependencies in CI.
+
+\end{document}

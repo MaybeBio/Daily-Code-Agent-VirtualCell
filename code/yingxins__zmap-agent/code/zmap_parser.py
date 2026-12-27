@@ -96,7 +96,9 @@ def read(question, lexicon, recent, decide, topic=None):
     """The model's reading of the question, as a dict that fits the schema (or ParserUnavailable)."""
     from zmap_cards import ACTIONS
 
-    actions = [card for card in ACTIONS if card.action not in ("help", "chitchat")]
+    # preprocessing is asked for by name (zmap_preprocess catches every wording before this): listing it here only
+    # gives the model one more card to misread a count question as
+    actions = [card for card in ACTIONS if card.action not in ("help", "chitchat", "preprocess")]
     if lexicon is None:
         actions = [card for card in actions if not card.upload]
         listing, columns, groupable = "(no file selected)", [], []
@@ -351,15 +353,26 @@ def local_decide():
 
 def in_process(gguf):
     """decide() on llama-cpp-python in this process; the model is loaded once."""
-    def decide(messages, schema_):
+    def decide(messages, schema_, max_tokens=220):
         global _LLAMA
         from llama_cpp import Llama
 
         if _LLAMA is None:
             _LLAMA = Llama(model_path=gguf, n_ctx=6144, n_threads=os.cpu_count() or 2, verbose=False)
+            # Consecutive calls already reuse their common beginning. A RAM cache also keeps older prompt states, so
+            # that the dispatcher's prompt (zmap_prompt) and this reader's prompt do not push each other out; each
+            # state is a few hundred MB for this model, so it is off unless ZMAP_LLAMA_CACHE_MB asks for it.
+            megabytes = int(os.environ.get("ZMAP_LLAMA_CACHE_MB", "0"))
+            if megabytes > 0:
+                try:
+                    from llama_cpp import LlamaRAMCache
+
+                    _LLAMA.set_cache(LlamaRAMCache(capacity_bytes=megabytes << 20))
+                except ImportError:
+                    pass
         last = dict(messages[-1])
         last["content"] = last["content"] + " /no_think"
-        out = _LLAMA.create_chat_completion(messages=[*messages[:-1], last], temperature=0, max_tokens=220,
+        out = _LLAMA.create_chat_completion(messages=[*messages[:-1], last], temperature=0, max_tokens=max_tokens,
                                             response_format={"type": "json_object", "schema": schema_})
         text = out["choices"][0]["message"]["content"]
         return json.loads(re.sub(r"(?s)<think>.*?</think>", "", text).strip())

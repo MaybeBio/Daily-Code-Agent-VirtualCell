@@ -1,0 +1,368 @@
+{
+ "GSE109142/GSE109142_raw_counts_GRCh38.p13_NCBI.tsv.gz": {
+  "bytes": 9794369,
+  "retrieved_utc": "2026-11-10T07:11:43+00:00",
+  "sha256": "5c45b213bdee248f203229fc5aa0db5d7d41bad5c60a8b78fd22f57693d671d8",
+  "url": "https://www.ncbi.nlm.nih.gov/geo/download/?type=rnaseq_counts&acc=GSE109142&format=file&file=GSE109142_raw_counts_GRCh38.p13_NCBI.tsv.gz"
+ },
+ "GSE109142/GSE109142_series_matrix.txt.gz": {
+  "bytes": 14243,
+  "retrieved_utc": "2026-11-10T07:11:39+00:00",
+  "sha256": "f4a54de3c90095a3ae59e91190fc2f1efe7cab337aac5e096504d40fba24702a",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE109nnn/GSE109142/matrix/GSE109142_series_matrix.txt.gz"
+ },
+ "GSE117993/GSE117993_raw_counts_GRCh38.p13_NCBI.tsv.gz": {
+  "bytes": 6824654,
+  "retrieved_utc": "2026-11-10T07:11:45+00:00",
+  "sha256": "66d65b9d0b64140eb7d69c33004cb819be7db0230aafa51e23dc2c5ab226c68c",
+  "url": "https://www.ncbi.nlm.nih.gov/geo/download/?type=rnaseq_counts&acc=GSE117993&format=file&file=GSE117993_raw_counts_GRCh38.p13_NCBI.tsv.gz"
+ },
+ "GSE117993/GSE117993_series_matrix.txt.gz": {
+  "bytes": 9846,
+  "retrieved_utc": "2026-11-10T07:11:43+00:00",
+  "sha256": "f9480b9a9ecbf194f8b79df9e0d2b70f738858cdb60f8157ba75a7d997d8f7df",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE117nnn/GSE117993/matrix/GSE117993_series_matrix.txt.gz"
+ },
+ "GSE165512/GSE165512_raw_counts_GRCh38.p13_NCBI.tsv.gz": {
+  "bytes": 6074452,
+  "retrieved_utc": "2026-11-10T07:11:49+00:00",
+  "sha256": "6e10066469b502b8f862a32c1764d1b9d9527ec80656d5db4d5da59046ed9aa0",
+  "url": "https://www.ncbi.nlm.nih.gov/geo/download/?type=rnaseq_counts&acc=GSE165512&format=file&file=GSE165512_raw_counts_GRCh38.p13_NCBI.tsv.gz"
+ },
+ "GSE165512/GSE165512_series_matrix.txt.gz": {
+  "bytes": 6097,
+  "retrieved_utc": "2026-11-10T07:11:45+00:00",
+  "sha256": "cc4dfcc1a5adc2fb691d6b12fa0636251d419fcfe295287ed5ca616f3d4d1a5c",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE165nnn/GSE165512/matrix/GSE165512_series_matrix.txt.gz"
+ },
+ "GSE16879/GSE16879_series_matrix.txt.gz": {
+  "bytes": 13614374,
+  "retrieved_utc": "2026-11-09T12:40:52+00:00",
+  "sha256": "8874d0d40217c3b92c44cead29bf15a0b157e45f62825c95b3c5183c0f513602",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE16nnn/GSE16879/matrix/GSE16879_series_matrix.txt.gz"
+ },
+ "GSE193677/GSE193677_MSCCR_Biopsy_counts.txt.gz": {
+  "bytes": 107824100,
+  "retrieved_utc": "2026-11-09T12:40:30+00:00",
+  "sha256": "94c85e2f97b5151292cf52f0792011521f11c456b9d4d9d3cdb9722683a8ced3",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE193nnn/GSE193677/suppl/GSE193677_MSCCR_Biopsy_counts.txt.gz"
+ },
+ "GSE193677/GSE193677_series_matrix.txt.gz": {
+  "bytes": 116251,
+  "retrieved_utc": "2026-11-09T12:40:12+00:00",
+  "sha256": "7b155e6b1c7d1c39343c06f39b1ca4cff8af2d6ea7e92ed2e057f42c49bac362",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE193nnn/GSE193677/matrix/GSE193677_series_matrix.txt.gz"
+ },
+ "GSE206285/GSE206285_additional_sample_metadata.tsv.gz": {
+  "bytes": 8447,
+  "retrieved_utc": "2026-11-09T12:40:44+00:00",
+  "sha256": "3b4ef2e061af0338e4e9194bd2652e91356bc2768056157f7dc529c23d8c8649",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE206nnn/GSE206285/suppl/GSE206285_additional_sample_metadata.tsv.gz"
+ },
+ "GSE206285/GSE206285_series_matrix.txt.gz": {
+  "bytes": 80780481,
+  "retrieved_utc": "2026-11-09T12:40:43+00:00",
+  "sha256": "a1d11a5234712e813f5c4f1eb3bdb6695f5c99283610f7ee31ad7552bd3b3f82",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE206nnn/GSE206285/matrix/GSE206285_series_matrix.txt.gz"
+ },
+ "GSE23597/GSE23597_series_matrix.txt.gz": {
+  "bytes": 31357273,
+  "retrieved_utc": "2026-11-10T14:43:34+00:00",
+  "sha256": "d36fe4df1b6903c2be9de761a66deb92598cce84105d26be48e956ea5a26ce50",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE23nnn/GSE23597/matrix/GSE23597_series_matrix.txt.gz"
+ },
+ "GSE72819/GSE72819_raw_counts_GRCh38.p13_NCBI.tsv.gz": {
+  "bytes": 2927382,
+  "retrieved_utc": "2026-11-10T14:43:26+00:00",
+  "sha256": "a95ee9602b0fecc4d45e4e134b9e713017bfc3d8c58ee65c7a7f8471de8922b1",
+  "url": "https://www.ncbi.nlm.nih.gov/geo/download/?type=rnaseq_counts&acc=GSE72819&format=file&file=GSE72819_raw_counts_GRCh38.p13_NCBI.tsv.gz"
+ },
+ "GSE72819/GSE72819_series_matrix.txt.gz": {
+  "bytes": 7756,
+  "retrieved_utc": "2026-11-10T14:43:25+00:00",
+  "sha256": "3205162e2a07bbe40aa3ca857a5fc2ab903a69a869036f85c8b8fa1f2a6656fb",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE72nnn/GSE72819/matrix/GSE72819_series_matrix.txt.gz"
+ },
+ "GSE73661/GSE73661_series_matrix.txt.gz": {
+  "bytes": 32063527,
+  "retrieved_utc": "2026-11-09T12:40:58+00:00",
+  "sha256": "3e988a71e35c69bfdc3dcaabb96554acf9e644d4ab7140ed770a958b2185437d",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE73nnn/GSE73661/matrix/GSE73661_series_matrix.txt.gz"
+ },
+ "GSE92415/GSE92415_series_matrix.txt.gz": {
+  "bytes": 27037708,
+  "retrieved_utc": "2026-11-09T12:40:49+00:00",
+  "sha256": "61cd218f97a47c94902fc4094284424041203f7c809447bf45aae321749c8bf1",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE92nnn/GSE92415/matrix/GSE92415_series_matrix.txt.gz"
+ },
+ "extra/gnomad_v4.1_constraint.tsv": {
+  "bytes": 95546041,
+  "retrieved_utc": "2026-11-10T18:06:40+00:00",
+  "sha256": "68d8abdb7fc48f570869b02dfaa74b9fecaece7fcc5f301ddca40ec1ce12da00",
+  "url": "https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/constraint/gnomad.v4.1.constraint_metrics.tsv"
+ },
+ "extra/hpa_rna_tissue_consensus.tsv.zip": {
+  "bytes": 5293680,
+  "retrieved_utc": "2026-11-09T14:50:14+00:00",
+  "sha256": "b001903da23f802c8dfbd1b6b3a8c20b831fedd4932f4bb721b06622d83ae60b",
+  "url": "https://www.proteinatlas.org/download/tsv/rna_tissue_consensus.tsv.zip"
+ },
+ "extra/mgi_hmd_human.rpt": {
+  "bytes": 1991561,
+  "retrieved_utc": "2026-11-10T14:44:49+00:00",
+  "sha256": "5cd812b1825038859ae1d18b7073ed5590d6f8303fa442df8a4d9772139a7dcb",
+  "url": "https://www.informatics.jax.org/downloads/reports/HMD_HumanPhenotype.rpt"
+ },
+ "extra/mgi_phenogenomp.rpt": {
+  "bytes": 54182559,
+  "retrieved_utc": "2026-11-10T14:44:46+00:00",
+  "sha256": "9da483fe0d119655758e636a2a951384b5f308d4f53af0a0a40876ae6653fdd6",
+  "url": "https://www.informatics.jax.org/downloads/reports/MGI_PhenoGenoMP.rpt"
+ },
+ "extra/mgi_voc_mp.rpt": {
+  "bytes": 630615,
+  "retrieved_utc": "2026-11-10T14:44:47+00:00",
+  "sha256": "6dc9d3ae41492e9725258ee7e2b99489d66192455848915efac967500538d37c",
+  "url": "https://www.informatics.jax.org/downloads/reports/VOC_MammalianPhenotype.rpt"
+ },
+ "extra/ot_clinical_precedence.parquet": {
+  "bytes": 39436998,
+  "retrieved_utc": "2026-11-09T12:59:44+00:00",
+  "sha256": "df235108bff0a9db4a313ae7c6997c6edeb30f9e74bf719c47753757bf6e1f47",
+  "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/evidence_clinical_precedence/part-00000-c18648ed-1b6a-4490-aecf-bfadcf459516-c000.zstd.parquet"
+ },
+ "extra/ot_colon_splicing_credible_sets.parquet": {
+  "bytes": 15890325,
+  "retrieved_utc": "2026-12-24T14:50:59+00:00",
+  "sha256": "954a863ed1639a7ade83e0e8c847120feb94ecb06168018023ab16abcfab8c7b",
+  "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/credible_set/ (200 parts, filtered to 48204 studies, p < 5e-08)"
+ },
+ "extra/ot_gut_eqtl_credible_sets.parquet": {
+  "bytes": 39747417,
+  "retrieved_utc": "2026-11-10T10:36:02+00:00",
+  "sha256": "5c9c87bdd755562b91cfcf7b9d9113c1cd23a502b8e9eab77a2ff8199bd4f120",
+  "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/credible_set/ (200 parts, filtered to GTEx-v10 colon gene eQTL, CEDAR colon/rectum eQTL and OTAR2057 IBDverse sc-eQTL studies, p < 5e-8)"
+ },
+ "extra/ot_pqtl_credible_sets.parquet": {
+  "bytes": 13643451,
+  "retrieved_utc": "2026-11-10T07:31:40+00:00",
+  "sha256": "39d271ab20ae0ac64fa9cc9514c6f6e252188fab2d11e66f304617c172ddb7d0",
+  "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/credible_set/ (200 parts, filtered to studyType pqtl and studyId UKB_PPP_EUR*)"
+ },
+ "extra/ot_study.parquet": {
+  "bytes": 97748879,
+  "retrieved_utc": "2026-11-10T07:14:04+00:00",
+  "sha256": "158296ab630ae2dbedc14d5a7c0393f92837d99ba59fd76d3c2f363327e48d40",
+  "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/study/part-00000-90d9a8f0-e00a-492e-b961-40b56a21dbd0-c000.zstd.parquet"
+ },
+ "extra/ot_target_tractability_0.parquet": {
+  "bytes": 55708,
+  "retrieved_utc": "2026-11-10T02:07:09+00:00",
+  "sha256": "c81b9d1c61d3fa1e23e67a5b91c082e7d20829aba578ffe95adc9ea1ef2332fe",
+  "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/target_tractability/part-00000-e2201205-916c-4b28-971d-6511ae9ea691-c000.zstd.parquet"
+ },
+ "extra/ot_target_tractability_1.parquet": {
+  "bytes": 72189,
+  "retrieved_utc": "2026-11-10T02:07:09+00:00",
+  "sha256": "ebc49a49ae182dee29be43664dfc61c21897bf3d776d9df18f7e0e73bc0990ea",
+  "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/target_tractability/part-00001-e2201205-916c-4b28-971d-6511ae9ea691-c000.zstd.parquet"
+ },
+ "extra/ot_uc_ibd_gwas_credible_sets.parquet": {
+  "bytes": 391553,
+  "retrieved_utc": "2026-11-12T22:51:33+00:00",
+  "sha256": "d91f7ca122cec0bedbb2f771dbfd47ac21dad6a1ffed58a38e7bab53f8e1ee3d",
+  "url": "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/credible_set/ (200 parts, filtered to the UC and IBD GWAS studies GCST90446794, GCST004133, FINNGEN_R12_K11_UC_STRICT2, GCST90480319, GCST90473823, GCST90292538, GCST004131, FINNGEN_R12_K11_IBD_STRICT)"
+ },
+ "extra/proteomics_schniers2019.xlsx": {
+  "bytes": 12188304,
+  "retrieved_utc": "2026-11-10T14:44:42+00:00",
+  "sha256": "c4b38a309d76b6932cc8d3b67d94415bd1c97d17c8a0b588ccc7f5da3313dd56",
+  "url": "https://static-content.springer.com/esm/art%3A10.1186%2Fs12014-019-9224-6/MediaObjects/12014_2019_9224_MOESM2_ESM.xlsx"
+ },
+ "extra/thomas2024_supplement.zip": {
+  "bytes": 35170558,
+  "retrieved_utc": "2026-11-10T18:18:37+00:00",
+  "sha256": "609ccb23202d6c0c5f102abd21b554fe207cd8b436c7d99ff09bf6c654d5e5f0",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11519010/supplementaryFiles"
+ },
+ "gwas/GCST004133_uc_delange2017.h.tsv.gz": {
+  "bytes": 299230653,
+  "retrieved_utc": "2026-11-10T07:13:31+00:00",
+  "sha256": "dafed0dbff579e7a131a095ba8db7927c9d266f64ef9b35a496a7c380e57970f",
+  "url": "https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST004001-GCST005000/GCST004133/harmonised/28067908-GCST004133-EFO_0000729.h.tsv.gz"
+ },
+ "gwas/GCST90446794_uc_liu2023.h.tsv.gz": {
+  "bytes": 822519117,
+  "retrieved_utc": "2026-11-10T18:06:36+00:00",
+  "sha256": "8c4dbb18cdc9d86b303db18dd3ef9f2a231315b3c299090d8ef9b561f5f288e8",
+  "url": "https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST90446001-GCST90447000/GCST90446794/harmonised/GCST90446794.h.tsv.gz"
+ },
+ "gwas/finngen_R12_K11_UC_STRICT2.gz": {
+  "bytes": 813163082,
+  "retrieved_utc": "2026-11-10T14:44:25+00:00",
+  "sha256": "1bd90b5a430a70bc3acc338f17f3f7cf776908b1bd42e2edf7e5e7a20af25a76",
+  "url": "https://storage.googleapis.com/finngen-public-data-r12/summary_stats/release/finngen_R12_K11_UC_STRICT2.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr1.txt.gz": {
+  "bytes": 25654911,
+  "retrieved_utc": "2026-11-12T22:43:09+00:00",
+  "sha256": "cbb1341f7a29893c1b118915e0858c289e4e59f75967147f5fa6d83132b26fe4",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr1.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr10.txt.gz": {
+  "bytes": 16902587,
+  "retrieved_utc": "2026-11-12T22:43:35+00:00",
+  "sha256": "0f3ddf725df4bd1c2d7a7e0616f9c01762952a56ce70a26338a6d0f6e3966b8d",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr10.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr11.txt.gz": {
+  "bytes": 16347679,
+  "retrieved_utc": "2026-11-12T22:43:38+00:00",
+  "sha256": "cf4d30c5fa1edf0cc1ca6d54f7bdbc4169d29e84194f4e5aca81af83399ddc53",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr11.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr12.txt.gz": {
+  "bytes": 15992391,
+  "retrieved_utc": "2026-11-12T22:43:40+00:00",
+  "sha256": "9cfc904c3794d8bf76cc4337cacda7b6caf7cd85fcfa284797af87e3263dbd59",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr12.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr13.txt.gz": {
+  "bytes": 12193352,
+  "retrieved_utc": "2026-11-12T22:43:43+00:00",
+  "sha256": "60e309d830c8d572b2c26839828f365e87ce00e0239934d370486e8793a9187b",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr13.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr14.txt.gz": {
+  "bytes": 10894523,
+  "retrieved_utc": "2026-11-12T22:43:45+00:00",
+  "sha256": "467f91fc502ede5a91be52d8b9ca5f071d0005e2ea1ee59468b0ec0a0a935486",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr14.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr15.txt.gz": {
+  "bytes": 9542063,
+  "retrieved_utc": "2026-11-12T22:43:47+00:00",
+  "sha256": "e41dec3f8e55f44d2fbdee99ebd8b4e84e423a885e532070eb584c2209b97391",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr15.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr16.txt.gz": {
+  "bytes": 10426862,
+  "retrieved_utc": "2026-11-12T22:43:49+00:00",
+  "sha256": "0fbc83e35217c5e87559f74cc5301f8b7bd14681592c79d90e03a1e1fa374edd",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr16.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr17.txt.gz": {
+  "bytes": 9110571,
+  "retrieved_utc": "2026-11-12T22:43:51+00:00",
+  "sha256": "083b501d588a030da2afce819d17200689f4f53b517a2462f38125732770a1f2",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr17.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr18.txt.gz": {
+  "bytes": 9492483,
+  "retrieved_utc": "2026-11-12T22:43:53+00:00",
+  "sha256": "6665eb2bd11e3b84d162303563bd3faf49d8b76e4a89deae104b1515a11fe9ce",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr18.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr19.txt.gz": {
+  "bytes": 7903059,
+  "retrieved_utc": "2026-11-12T22:43:55+00:00",
+  "sha256": "b9ad35628950cd2e870ee3a09d7a06419c64ea64693d5f636eb5478f95203475",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr19.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr2.txt.gz": {
+  "bytes": 27772388,
+  "retrieved_utc": "2026-11-12T22:43:13+00:00",
+  "sha256": "3fa296e006c89ea05cd468d3a02d5d5f36cf540087eb81d79030c0716e424169",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr2.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr20.txt.gz": {
+  "bytes": 7437625,
+  "retrieved_utc": "2026-11-12T22:43:57+00:00",
+  "sha256": "10cbc73ae6695204e4571e511674aae0871a420ab107c68935ddc939c6b90ff4",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr20.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr21.txt.gz": {
+  "bytes": 4562200,
+  "retrieved_utc": "2026-11-12T22:43:58+00:00",
+  "sha256": "2a720ca9c41e50e7b6db8f862f4b604195ceeca0114e1534c208b2ad3a7386f1",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr21.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr22.txt.gz": {
+  "bytes": 4717065,
+  "retrieved_utc": "2026-11-12T22:44:00+00:00",
+  "sha256": "6b8a1397e331726ae87dc3b0ad039057c69d35105a498a7e1e6016c53fb79864",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr22.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr3.txt.gz": {
+  "bytes": 23389461,
+  "retrieved_utc": "2026-11-12T22:43:16+00:00",
+  "sha256": "7de2fad9e540edaf1bba172d7e3ab4dde9e74e389596d46e6f224e8675949ed4",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr3.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr4.txt.gz": {
+  "bytes": 24012018,
+  "retrieved_utc": "2026-11-12T22:43:19+00:00",
+  "sha256": "534de5ade79f7aeff6cd9ec26604d1e912cf9591696c4f3284788cf3430e44c6",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr4.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr5.txt.gz": {
+  "bytes": 21304360,
+  "retrieved_utc": "2026-11-12T22:43:22+00:00",
+  "sha256": "1a3452560d910924c93434ffe829961a1cf979d52334248d5ec43897728ed993",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr5.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr6.txt.gz": {
+  "bytes": 22254034,
+  "retrieved_utc": "2026-11-12T22:43:25+00:00",
+  "sha256": "ac03376757de0021055000273ac494e671be552900b0255d214d7c23e6d2e9c1",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr6.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr7.txt.gz": {
+  "bytes": 19584672,
+  "retrieved_utc": "2026-11-12T22:43:28+00:00",
+  "sha256": "125f9bf81fda90dc3c51b0c49a03033cc28103ebd18f348449aec9908d85fb1b",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr7.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr8.txt.gz": {
+  "bytes": 18006360,
+  "retrieved_utc": "2026-11-12T22:43:30+00:00",
+  "sha256": "31bc60c6cd71e7d975fbcaa57fd47e72498c7327079d1ca3cf734eb1aa54f0fd",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr8.txt.gz"
+ },
+ "gwas/lyu2025_uc/EUR_UC_chr9.txt.gz": {
+  "bytes": 14403987,
+  "retrieved_utc": "2026-11-12T22:43:33+00:00",
+  "sha256": "afd303c9f355ef3965f07f5ee9f4da0677a7c1bf34914a2387ac863c4d0ba3dd",
+  "url": "https://raw.githubusercontent.com/XingyiGuo/IBD_genetics/d870c5d27bb6964e1659d35321f2a3ff8e8e3991/GWAS_Meta_SS/EUR_UC/EUR_UC_chr9.txt.gz"
+ },
+ "hgnc_complete_set.txt": {
+  "bytes": 16994064,
+  "retrieved_utc": "2026-11-09T12:41:05+00:00",
+  "sha256": "3944cdad7affce5bc2c7d63d7079d7e68762ed28ef414fc287cc0f57c4b0d78f",
+  "url": "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt"
+ },
+ "platforms/GPL13158.annot.gz": {
+  "bytes": 8313277,
+  "retrieved_utc": "2026-11-09T12:41:00+00:00",
+  "sha256": "d9eddd653c200c9ac1b282b441079a19e890914929b35792a4e99ce4eba3b0d0",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL13nnn/GPL13158/annot/GPL13158.annot.gz"
+ },
+ "platforms/GPL570.annot.gz": {
+  "bytes": 8471521,
+  "retrieved_utc": "2026-11-09T12:41:02+00:00",
+  "sha256": "d7cd44352127b1e34f3a720ebea86093ef255a38f1612a85a2962b71bde8f394",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPLnnn/GPL570/annot/GPL570.annot.gz"
+ },
+ "platforms/GPL6244.annot.gz": {
+  "bytes": 7193437,
+  "retrieved_utc": "2026-11-09T12:41:04+00:00",
+  "sha256": "99ee70f87e02c75ff1c8dc57b6c40c0482c7ef2760e004301315ac34344ac6dc",
+  "url": "https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL6nnn/GPL6244/annot/GPL6244.annot.gz"
+ },
+ "sc_garrido2023/ibd_hc_10x.h5ad": {
+  "bytes": 183688176,
+  "retrieved_utc": "2026-11-09T13:59:36+00:00",
+  "sha256": "64b5595c7c5375353918a2728c0f82c118cdfb731e4543e7cce43c461a20f1e9",
+  "url": "https://datasets.cellxgene.cziscience.com/5e75dd8f-5c5f-4056-ade2-117748429022.h5ad"
+ }
+}

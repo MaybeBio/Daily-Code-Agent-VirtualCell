@@ -1,7 +1,7 @@
 """Prepare the agent's world: Leiden clusters (unnamed integers, from measured expression), PanglaoDB mouse brain markers,
 and two expression tables for the marker genes: measured, and predicted from histology (ridge on DINOv2 embeddings,
 spatially blocked 5-fold CV, so every spot's prediction comes from a model that never saw its block)."""
-import json, gzip
+import json, gzip, os
 from pathlib import Path
 import numpy as np, pandas as pd, anndata as ad, scanpy as sc
 from sklearn.linear_model import RidgeCV
@@ -11,6 +11,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
+OUT = Path(os.environ.get("ST_OUT", ROOT / "results"))  # v2 gate writes elsewhere
 TYPES = ["Interneurons", "Neurons", "Oligodendrocytes", "Cajal-Retzius cells", "Microglia", "Astrocytes", "Ependymal cells",
          "Neural stem/precursor cells", "Neuroblasts", "Immature neurons", "Pyramidal cells", "Oligodendrocyte progenitor cells",
          "Tanycytes", "Neuroendocrine cells", "Choroid plexus cells", "Dopaminergic neurons", "Meningeal cells",
@@ -55,7 +56,7 @@ for t in TYPES:
 np.savez_compressed(ROOT / "cache" / "agent_world.npz", E=E, P=P, clusters=clusters, xy=xy, genes=np.array(genes))
 json.dump(dict(markers=markers, gt=gt, n_clusters=int(clusters.max() + 1),
                region_annotation_by_cluster=pd.crosstab(clusters, a.obs["cluster"]).idxmax(axis=1).to_dict() if "cluster" in a.obs else {}),
-          open(ROOT / "results" / "agent_world.json", "w"), indent=1, default=str)
+          open(OUT / "agent_world.json", "w"), indent=1, default=str)
 r = [np.corrcoef(P[:, j], E[:, j])[0, 1] for j in range(len(genes))]
 print(len(genes), "marker genes; clusters", clusters.max() + 1, "; median r of predicted marker genes", round(float(np.nanmedian(r)), 3))
 print({t: (gt[t]["n_markers"], gt[t]["ranking"][:3]) for t in TYPES})

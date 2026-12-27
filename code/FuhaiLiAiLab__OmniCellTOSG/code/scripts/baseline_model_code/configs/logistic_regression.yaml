@@ -1,0 +1,6 @@
+random_state: 0
+hyperparameters:
+  n_components: 50
+  solver: lbfgs
+  C: 1.0
+  max_iter: 1000

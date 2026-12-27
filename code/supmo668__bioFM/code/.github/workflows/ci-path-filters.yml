@@ -1,0 +1,35 @@
+name: ci-path-filters
+
+# A `paths:` filter that matches no file never triggers its workflow, and nothing says so. Moving a
+# folder does that to every filter that names the old path (CONA-266).
+#
+# This workflow has no path filter of its own, on purpose: the change that breaks a filter is a
+# move of any file in the repository, so it runs on every pull request. It takes a few seconds.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  path-filters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+
+      - name: Prove the check can fail
+        run: uv run --with pyyaml python scripts/test_ci_path_filters_check.py
+
+      - name: Every path filter matches a tracked file
+        run: uv run --with pyyaml python scripts/ci_path_filters_check.py

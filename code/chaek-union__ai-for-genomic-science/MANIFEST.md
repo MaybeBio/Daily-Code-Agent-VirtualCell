@@ -1,52 +1,52 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/chaek-union/ai-for-genomic-science
-- 快照日期: 2026-12-20
-- 快照 commit: [`a06f1c06db5b`](https://github.com/chaek-union/ai-for-genomic-science/commit/a06f1c06db5b5282b9a99d446ce56291b6746c75)
+- 快照日期: 2026-12-27
+- 快照 commit: [`233a0551d367`](https://github.com/chaek-union/ai-for-genomic-science/commit/233a0551d367d716082477c6cdb2758a4df118f7)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (37 个文件, 1.1 MB)
+## 保留 (179 个文件, 4.8 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 文档 | 19 | 640.3 KB |
-| 源码 | 17 | 490.9 KB |
-| README | 1 | 7.2 KB |
+| 文档 | 54 | 2.6 MB |
+| 源码 | 121 | 2.2 MB |
+| README | 4 | 21.1 KB |
 
-按后缀: `.md` 19 (646.9 KB)、`.html` 17 (490.9 KB)、`无后缀` 1 (613 B)
+按后缀: `.md` 57 (2.6 MB)、`.html` 118 (2.2 MB)、`.js` 2 (19.7 KB)、`.css` 1 (12.5 KB)、`无后缀` 1 (708 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (25 个文件, 6.7 MB)
+## 省略 (203 个文件, 40.5 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 25 | 6.7 MB |
+| 后缀不在白名单 | 203 | 40.5 MB |
 
 体积最大的省略文件:
 
 | 路径 | 大小 |
 |---|---:|
-| [`assets/figures/front-cover.jpg`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/front-cover.jpg) | 1.2 MB |
-| [`assets/figures/linear-vs-nonlinear-boundary.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/linear-vs-nonlinear-boundary.png) | 949.5 KB |
+| [`assets/ai-for-genomic-science-cover-en-v2.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/ai-for-genomic-science-cover-en-v2.png) | 1.5 MB |
+| [`assets/ai-for-genomic-science-cover-ko-v2.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/ai-for-genomic-science-cover-ko-v2.png) | 1.4 MB |
 | [`assets/figures/Bunne2024-Cell-Figure1.jpg`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/Bunne2024-Cell-Figure1.jpg) | 886.1 KB |
-| [`assets/figures/gradient-descent-landscape.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/gradient-descent-landscape.png) | 616.7 KB |
-| [`assets/figures/gemini_activation_squad.jpg`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/gemini_activation_squad.jpg) | 528.2 KB |
-| [`assets/figures/earth_daymap.jpg`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/earth_daymap.jpg) | 452.2 KB |
-| [`assets/figures/chapter2_posterior_calculation.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/chapter2_posterior_calculation.png) | 238.5 KB |
-| [`assets/figures/Blausen-Wiki-MultipolarNeuron.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/Blausen-Wiki-MultipolarNeuron.png) | 234.6 KB |
-| [`assets/figures/old-front-cover.jpg`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/old-front-cover.jpg) | 187.9 KB |
-| [`assets/figures/chapter2_training_climb.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/chapter2_training_climb.png) | 175.3 KB |
-| [`assets/figures/chapter2_protein_conformations.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/chapter2_protein_conformations.png) | 133.7 KB |
-| [`assets/figures/sigmoid-tanh-comparison.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/sigmoid-tanh-comparison.png) | 132.2 KB |
-| [`assets/figures/chapter2_map_100tosses.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/chapter2_map_100tosses.png) | 127.1 KB |
-| [`assets/figures/draw-the-owl.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/draw-the-owl.png) | 113.4 KB |
-| [`assets/figures/chapter2_giraffe_after.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/chapter2_giraffe_after.png) | 106.1 KB |
-| [`assets/figures/chapter2_map_9tosses.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/chapter2_map_9tosses.png) | 98.5 KB |
-| [`assets/figures/chapter4_attention_visualization.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/chapter4_attention_visualization.png) | 95.5 KB |
-| [`assets/figures/chapter2_giraffe_before.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/chapter2_giraffe_before.png) | 90.4 KB |
-| [`assets/figures/chapter1_ai_hierarchy.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/chapter1_ai_hierarchy.png) | 86.0 KB |
-| [`assets/figures/chapter2_il2_molecule_counts.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/chapter2_il2_molecule_counts.png) | 83.9 KB |
+| [`assets/animations/tumor-spheroid.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/tumor-spheroid.png) | 757.5 KB |
+| [`assets/animations/sequence-to-chromatin.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/sequence-to-chromatin.png) | 551.6 KB |
+| [`assets/figures/ch22_fig01_perturbation_benchmark_dialectic.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/figures/ch22_fig01_perturbation_benchmark_dialectic.png) | 415.2 KB |
+| [`assets/animations/same-correlation.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/same-correlation.png) | 401.8 KB |
+| [`assets/animations/whole-cell-step.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/whole-cell-step.png) | 383.3 KB |
+| [`assets/interactive/ch10-spliceai-architecture.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch10-spliceai-architecture.png) | 369.7 KB |
+| [`assets/animations/snapshot-to-transport.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/snapshot-to-transport.png) | 359.0 KB |
+| [`assets/interactive/ch25-knockout-cascade.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch25-knockout-cascade.png) | 350.5 KB |
+| [`assets/animations/wm-family-continuous-dynamics.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/wm-family-continuous-dynamics.png) | 339.2 KB |
+| [`assets/animations/spatial-niche-context.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/spatial-niche-context.png) | 333.0 KB |
+| [`assets/animations/wm-family-mechanism-centric.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/wm-family-mechanism-centric.png) | 321.7 KB |
+| [`assets/animations/cell-map.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/cell-map.png) | 321.4 KB |
+| [`assets/animations/discovery-loop.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/discovery-loop.png) | 316.0 KB |
+| [`assets/animations/latent-transition-velocity-closure.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/latent-transition-velocity-closure.png) | 307.2 KB |
+| [`assets/animations/sae-vs-causal-logic.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/sae-vs-causal-logic.png) | 306.1 KB |
+| [`assets/interactive/ch09-basenji-evolution.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/interactive/ch09-basenji-evolution.png) | 305.1 KB |
+| [`assets/animations/random-forest-vote.png`](https://github.com/chaek-union/ai-for-genomic-science/raw/HEAD/assets/animations/random-forest-vote.png) | 295.8 KB |
 
 > 省略规则:普通源码 >2 MB、文档/构建配置 >1 MB(README 与 .ipynb 不设限),或后缀不在白名单(图片/权重/数据表/二进制/通用 .txt/.log/.csv/.json/.xml 等)、以及子模块。需要全文时按上表链接直接取回,或用 git 克隆上游仓库。
 

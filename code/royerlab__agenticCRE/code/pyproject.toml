@@ -1,0 +1,234 @@
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = [
+  # 77 is the first release that reads a PEP 639 license expression and
+  # license-files. An older setuptools rejects the [project] table below.
+  "setuptools >= 77",
+  "wheel"
+]
+
+[project]
+name = "agenticcre"
+description = "Agentic Framework for Data-Driven Regulatory Element Design"
+readme = "docs/pypi.md"
+# Publication blocked pending distribution-wide license review (#706).
+# Preserve the existing declaration and all notices until that review.
+license = "MIT"
+license-files = [
+    "LICENSE.md",
+    "LICENSE",
+    "AUTHORS",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSES/*",
+]
+# An organisation is named here because AUTHORS and CITATION.cff are the only
+# tracked files that carry a personal name.
+authors = [
+    {name = "Royer Lab, Chan Zuckerberg Biohub San Francisco"},
+]
+keywords = [
+    "cis-regulatory elements",
+    "enhancer design",
+    "promoter design",
+    "genomics",
+    "sequence-to-function models",
+    "LLM agents",
+    "Claude",
+]
+requires-python = ">=3.10, <4.0"
+
+# The single source of truth for the package version. Keep the fallback in
+# src/agenticcre/__init__.py in step with this value.
+version = "0.1.0b1"
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12"
+]
+
+# list package dependencies here
+dependencies = [
+    "numpy>=1.20",
+    "pandas>=1.3",
+    "torch>=2.0",
+    "pytorch-lightning>=2.0",
+    "anndata>=0.9",
+    "scanpy>=1.9",
+    "scipy>=1.9",
+    # Imported directly by plotting and similarity modules.
+    "matplotlib",
+    "seaborn",
+    "scikit-learn",
+    # Upper bound is deliberate and must stay. The anthropic 1.x line removed
+    # `temperature` from Messages.create, and 1.x also renames the transport
+    # (httpx2). `<2` would not help, because 1.x is the break.
+    # tests/test_llm_backends.py, tests/test_llm_config.py and
+    # tests/test_llm_migration.py guard this bound. Raise it only with a run
+    # of tests/unit against the newer SDK.
+    "anthropic>=0.39.0,<1",
+    "openai>=1.0",
+    "claude-agent-sdk==0.2.165",
+    # Direct imports in mcp/server_factory.py, aligned with the SDK bounds.
+    "anyio>=4",
+    "jsonschema>=4.20",
+    "mcp>=1.23,<3",
+    "jupytext>=1.14",
+    "h5py>=3.7",
+    "tqdm>=4.65",
+    "pyyaml>=6.0",
+    # external-data resolution + downloads (agenticcre.paths / fetch-data)
+    "platformdirs>=3.0",
+    "huggingface-hub>=0.20",
+    # genomic flank retrieval for the Borzoi 524 kb safe-harbor context builder
+    "pyfaidx>=0.7",
+    # CLI dependencies
+    "rich>=13.0.0",
+    "typer>=0.9.0",
+    # CZ CELLxGENE Census atlas (human + mouse celltype discovery)
+    "cellxgene-census>=1.17",
+    # Public CELLxGENE Discover collection and versioned H5AD downloads
+    "requests>=2.28",
+]
+
+
+[project.optional-dependencies]
+# Public model-zoo implementation; weight downloads remain opt-in at model load.
+# This pins the top-level runtime, not its entire transitive environment.
+#
+# #870: the torch bound is declared here as well as in
+# requirements/validation/grelu-bootstrap.txt, because a wheel cannot apply a
+# constraints file. Without it, `pip install agenticcre[grelu]` resolved torch
+# 2.16.0 in a fresh macOS venv and on Linux, and the only validated version is
+# 2.6.0. A declared bound is part of the wheel metadata, so the documented
+# command resolves to the version the acceptance runs measured. The ledidi
+# extra inherits the bound through agenticcre[grelu]. The base install keeps
+# `torch>=2.0`, because the bound covers the gReLU and Ledidi paths only.
+# Raise it only after installation-validation.yaml passes on the new version
+# on each runner in its matrix.
+grelu = ["grelu==1.1.0", "torch>=2.6,<2.7"]
+# recommend_optimizer pins Ledidi on any host with no CUDA GPU and no SLURM.
+# A laptop run therefore needs both imports, ledidi and grelu.sequence.format.
+# gReLU 1.1.0 already depends on ledidi, but we name ledidi here because we
+# import it directly. Use -c requirements/validation/grelu-bootstrap.txt to
+# reproduce the whole audited environment, which also pins enformer-pytorch.
+# Keep gReLU optional so its size doesn't weigh down the default install.
+ledidi = ["agenticcre[grelu]", "ledidi"]
+# note that dev dependencies are only pinned to major versions
+dev = [
+    "black~=22.3",
+    "flake8~=5.0",
+    "isort~=5.10",
+    "pre-commit~=2.19",
+    "pylint~=2.14",
+    "pytest~=7.1",
+    "click",  # cli output assertions in tests/unit
+    "tomli>=2; python_version < '3.11'",
+    "pytest-asyncio>=0.21",
+    # GenBank source-map verification and its mandatory regression test.
+    "biopython>=1.80",
+    # Build/install distribution regression tests (no inference dependencies).
+    "build>=1.0",
+    "setuptools>=77",
+    "wheel",
+]
+notebook = [
+    "jupyterlab",
+]
+build = [
+    "twine",
+    "build",
+]
+scripts = ["pysam>=0.21"]
+
+
+[project.scripts]
+agenticcre = "agenticcre.cli.main:cli"
+
+
+[project.urls]
+Homepage = "https://github.com/royerlab/agenticCRE"
+Documentation = "https://github.com/royerlab/agenticCRE#documentation"
+Repository = "https://github.com/royerlab/agenticCRE"
+Issues = "https://github.com/royerlab/agenticCRE/issues"
+Changelog = "https://github.com/royerlab/agenticCRE/blob/main/CHANGELOG.md"
+
+
+[tool.setuptools]
+# explicitly specify the package name
+package-dir = { "" = "src" }
+zip-safe = false
+
+[tool.setuptools.package-data]
+# ship the external-data manifest + small vendored data files inside the wheel
+agenticcre = ["data/*.yaml", "data/*.csv", "skills/*/*.md"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["agenticcre", "agenticcre.*"]
+
+
+[tool.black]
+line-length = 95
+target-version = ['py38', 'py39', 'py310']
+include = '\.pyi?$'
+skip-string-normalization = true
+exclude = '''
+(
+  /(
+      \.eggs
+    | \.git
+    | \.hg
+    | \.mypy_cache
+    | \.tox
+    | \.venv
+    | _build
+    | build
+    | dist
+    | notebooks
+    | ignore
+  )/
+)
+'''
+
+
+[tool.isort]
+profile = "black"
+line_length = 95
+lines_between_types = 1
+default_section = "THIRDPARTY"
+no_lines_before = ["STDLIB",]
+ensure_newline_before_comments = true
+
+
+[tool.pylint]
+# disable all conventions, refactors, warnings (C, R, W) and the following:
+# E0401: unable-to-import (since it is possible that no one environment has all required packages)
+# E1136: unsubscriptable-object (anecdotal false positives for numpy objects)
+disable = ["C", "R", "W", "unsubscriptable-object", "import-error"]
+msg-template = "{line},{column},{category},{symbol}:{msg}"
+reports = "n"
+
+
+[tool.pytest.ini_options]
+log_cli = false
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+markers = [
+    "unit: Fast unit tests with no external dependencies",
+    "integration: Integration tests with mocked GPU tools (1-5min)",
+    "e2e: End-to-end tests requiring GPU and API access (10-30min)",
+    "gpu: Tests requiring GPU access",
+    "slow: Tests taking >10 seconds",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]

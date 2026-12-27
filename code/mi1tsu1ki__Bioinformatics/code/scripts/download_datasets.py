@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import ssl
 import sys
 import time
 import urllib.request
@@ -17,6 +18,17 @@ if str(ROOT / "src") not in sys.path:
 
 from scbridge_fm.configs import DATASET_FILES, HF_MIRROR_ENDPOINTS, RemoteDatasetFile
 from scbridge_fm.paths import configure_local_caches
+
+VALID_DATASET_KEYS = list(dict.fromkeys(f.dataset_key for f in DATASET_FILES))
+
+
+def _build_ssl_context() -> ssl.SSLContext:
+    try:
+        import certifi
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
 
 
 def sha256_file(path: Path) -> str:
@@ -48,13 +60,14 @@ def download_one(item: RemoteDatasetFile, raw_dir: Path, force: bool = False) ->
 
     last_err: Exception | None = None
     tmp_path = dest.with_suffix(dest.suffix + ".part")
+    ssl_ctx = _build_ssl_context()
     for ep in ordered_eps:
         url = f"{ep}/datasets/{item.repo_id}/resolve/main/{item.repo_path}"
         print(f"[DL] {item.local_relpath} ({item.size_bytes / 1e6:.1f} MB) <- {url}")
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "scBridge-FM/0.1"})
             t0 = time.time()
-            with urllib.request.urlopen(req, timeout=60) as resp, tmp_path.open("wb") as out:
+            with urllib.request.urlopen(req, timeout=60, context=ssl_ctx) as resp, tmp_path.open("wb") as out:
                 downloaded = 0
                 while True:
                     buf = resp.read(1024 * 1024)
@@ -85,7 +98,8 @@ def main() -> None:
     parser.add_argument(
         "--datasets",
         nargs="+",
-        default=["hpancreas", "myeloid", "ms", "lung", "pbmc10k"],
+        choices=VALID_DATASET_KEYS,
+        default=VALID_DATASET_KEYS,
         help="Dataset keys to download",
     )
     parser.add_argument("--force", action="store_true", help="Force re-download")
