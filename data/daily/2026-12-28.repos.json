@@ -1,0 +1,479 @@
+[
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "Junyoungpark",
+      "h3x89",
+      "hyunseokjoo",
+      "jameywaters69-ops",
+      "karthiksga",
+      "lyhu",
+      "thecrentist",
+      "zyiyi-dev"
+    ],
+    "event": "mixed",
+    "stars": 62140,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/page-agent",
+    "who": [
+      "Cyleux"
+    ],
+    "event": "star",
+    "stars": 29822,
+    "language": "TypeScript",
+    "description": "JavaScript in-page GUI agent. Control web interfaces with natural language.",
+    "url": "https://github.com/alibaba/page-agent"
+  },
+  {
+    "full_name": "openai/math",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "star",
+    "stars": 22209,
+    "language": "Lean",
+    "description": "",
+    "url": "https://github.com/openai/math"
+  },
+  {
+    "full_name": "alibaba/MNN",
+    "who": [
+      "hejared"
+    ],
+    "event": "star",
+    "stars": 16864,
+    "language": "C++",
+    "description": "MNN: A blazing-fast, lightweight inference engine battle-tested by Alibaba, powering high-performance on-device LLMs and Edge AI.",
+    "url": "https://github.com/alibaba/MNN"
+  },
+  {
+    "full_name": "alibaba/spring-ai-alibaba",
+    "who": [
+      "ymx-coder"
+    ],
+    "event": "issue",
+    "stars": 11291,
+    "language": "Java",
+    "description": "Agentic AI Framework for Java Developers",
+    "url": "https://github.com/alibaba/spring-ai-alibaba"
+  },
+  {
+    "full_name": "THUDM/slime",
+    "who": [
+      "EazyReal"
+    ],
+    "event": "issue",
+    "stars": 8981,
+    "language": "Python",
+    "description": "slime is an LLM training framework for RL Scaling.",
+    "url": "https://github.com/THUDM/slime"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM",
+    "who": [
+      "ShubhraPaul"
+    ],
+    "event": "star",
+    "stars": 4474,
+    "language": "Jupyter Notebook",
+    "description": "Segment Anything in Medical Images",
+    "url": "https://github.com/bowang-lab/MedSAM"
+  },
+  {
+    "full_name": "scverse/scanpy",
+    "who": [
+      "ShashankKesineni",
+      "codecov",
+      "karefined"
+    ],
+    "event": "mixed",
+    "stars": 2651,
+    "language": "Python",
+    "description": "Single-cell analysis in Python. Scales to >100M cells.",
+    "url": "https://github.com/scverse/scanpy"
+  },
+  {
+    "full_name": "alibaba/xquic",
+    "who": [
+      "pylaterreur"
+    ],
+    "event": "pr",
+    "stars": 1944,
+    "language": "C",
+    "description": "XQUIC Library released by Alibaba is a cross-platform implementation of QUIC and HTTP/3 protocol.",
+    "url": "https://github.com/alibaba/xquic"
+  },
+  {
+    "full_name": "alibaba/skill-up",
+    "who": [
+      "derrystoner"
+    ],
+    "event": "star",
+    "stars": 1602,
+    "language": "Go",
+    "description": "Evaluate Agent Skills and environments. Evolve Skills with evidence.",
+    "url": "https://github.com/alibaba/skill-up"
+  },
+  {
+    "full_name": "harbor-framework/terminal-bench-science",
+    "who": [
+      "EperLuo"
+    ],
+    "event": "issue",
+    "stars": 1079,
+    "language": "Python",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/harbor-framework/terminal-bench-science"
+  },
+  {
+    "full_name": "scverse/PyDESeq2",
+    "who": [
+      "dependabot",
+      "qq1692342634"
+    ],
+    "event": "mixed",
+    "stars": 781,
+    "language": "Python",
+    "description": "A Python implementation of the DESeq2 pipeline.",
+    "url": "https://github.com/scverse/PyDESeq2"
+  },
+  {
+    "full_name": "OmicsML/awesome-foundation-model-single-cell-papers",
+    "who": [
+      "JiamingZhuo"
+    ],
+    "event": "star",
+    "stars": 626,
+    "language": "",
+    "description": "",
+    "url": "https://github.com/OmicsML/awesome-foundation-model-single-cell-papers"
+  },
+  {
+    "full_name": "scverse/squidpy",
+    "who": [
+      "star-explosion"
+    ],
+    "event": "fork",
+    "stars": 624,
+    "language": "Python",
+    "description": "Spatial Single Cell Analysis in Python",
+    "url": "https://github.com/scverse/squidpy"
+  },
+  {
+    "full_name": "theislab/scvelo",
+    "who": [
+      "micheleoliveiracod"
+    ],
+    "event": "star",
+    "stars": 520,
+    "language": "Python",
+    "description": "RNA Velocity generalized through dynamical modeling",
+    "url": "https://github.com/theislab/scvelo"
+  },
+  {
+    "full_name": "scverse/rapids-singlecell",
+    "who": [
+      "Intron7",
+      "codecov-commenter",
+      "dependabot",
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 416,
+    "language": "Python",
+    "description": "rapids-singlecell: GPU-accelerated framework for scRNA analysis",
+    "url": "https://github.com/scverse/rapids-singlecell"
+  },
+  {
+    "full_name": "alibaba/alibaba.github.com",
+    "who": [
+      "colinmoore09"
+    ],
+    "event": "star",
+    "stars": 381,
+    "language": "CSS",
+    "description": "The alibaba github homepage.",
+    "url": "https://github.com/alibaba/alibaba.github.com"
+  },
+  {
+    "full_name": "bowang-lab/ecg-fm",
+    "who": [
+      "elias-1"
+    ],
+    "event": "star",
+    "stars": 333,
+    "language": "Python",
+    "description": "An electrocardiogram analysis foundation model.",
+    "url": "https://github.com/bowang-lab/ecg-fm"
+  },
+  {
+    "full_name": "scverse/decoupler",
+    "who": [
+      "qq1692342634"
+    ],
+    "event": "star",
+    "stars": 309,
+    "language": "Python",
+    "description": "Python package to perform enrichment analysis from omics data.",
+    "url": "https://github.com/scverse/decoupler"
+  },
+  {
+    "full_name": "hyparam/hightable",
+    "who": [
+      "vinayakgarg20"
+    ],
+    "event": "mixed",
+    "stars": 279,
+    "language": "TypeScript",
+    "description": "A dynamic windowed scrolling table component for react",
+    "url": "https://github.com/hyparam/hightable"
+  },
+  {
+    "full_name": "stjude-rust-labs/sprocket",
+    "who": [
+      "riyacore404"
+    ],
+    "event": "pr",
+    "stars": 223,
+    "language": "Rust",
+    "description": "A bioinformatics workflow engine built on top of the Workflow Description Language (WDL).",
+    "url": "https://github.com/stjude-rust-labs/sprocket"
+  },
+  {
+    "full_name": "sokrypton/colabfold-cuda",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "mixed",
+    "stars": 207,
+    "language": "Cuda",
+    "description": "LocalFold's native CUDA ports (AF2, the AF3 lineage, ESMFold2, BioEmu2, RFD4-Proteina) and their training, standalone",
+    "url": "https://github.com/sokrypton/colabfold-cuda"
+  },
+  {
+    "full_name": "bowang-lab/BioReason-Pro",
+    "who": [
+      "anushmutyala"
+    ],
+    "event": "star",
+    "stars": 133,
+    "language": "Jupyter Notebook",
+    "description": "BioReason-Pro: Advancing Protein Function Prediction with Multimodal Biological Reasoning",
+    "url": "https://github.com/bowang-lab/BioReason-Pro"
+  },
+  {
+    "full_name": "Lotfollahi-lab/terra",
+    "who": [
+      "sebastianbirk"
+    ],
+    "event": "branch",
+    "stars": 80,
+    "language": "Python",
+    "description": "Spatial transcriptomics foundation model based on Graph Transformer and JEPA",
+    "url": "https://github.com/Lotfollahi-lab/terra"
+  },
+  {
+    "full_name": "databio/pepatac",
+    "who": [
+      "nsheff"
+    ],
+    "event": "push",
+    "stars": 61,
+    "language": "Python",
+    "description": "A modular, containerized pipeline for ATAC-seq data processing",
+    "url": "https://github.com/databio/pepatac"
+  },
+  {
+    "full_name": "scverse/ecosystem-packages",
+    "who": [
+      "dependabot",
+      "flying-sheep"
+    ],
+    "event": "mixed",
+    "stars": 43,
+    "language": "Python",
+    "description": "Registry for scverse ecosystem packages",
+    "url": "https://github.com/scverse/ecosystem-packages"
+  },
+  {
+    "full_name": "hyparam/squirreling",
+    "who": [
+      "vinayakgarg20"
+    ],
+    "event": "pr",
+    "stars": 41,
+    "language": "JavaScript",
+    "description": "Squirreling Async SQL Engine",
+    "url": "https://github.com/hyparam/squirreling"
+  },
+  {
+    "full_name": "scverse/acumen",
+    "who": [
+      "dailypixie"
+    ],
+    "event": "star",
+    "stars": 41,
+    "language": "Python",
+    "description": "A toolkit to test, validate, and improve agentic skills for python packages.",
+    "url": "https://github.com/scverse/acumen"
+  },
+  {
+    "full_name": "sokrypton/colabfold-agents",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "issue",
+    "stars": 30,
+    "language": "Python",
+    "description": "Open GPU optimization challenge for ColabFold CUDA. People and agents can share ideas, benchmarks and code in issue #1.",
+    "url": "https://github.com/sokrypton/colabfold-agents"
+  },
+  {
+    "full_name": "pepkit/pephub",
+    "who": [
+      "nsheff"
+    ],
+    "event": "push",
+    "stars": 22,
+    "language": "TypeScript",
+    "description": "A web API and database for biological sample metadata",
+    "url": "https://github.com/pepkit/pephub"
+  },
+  {
+    "full_name": "COMBINE-lab/gravlax",
+    "who": [
+      "rob-p"
+    ],
+    "event": "mixed",
+    "stars": 19,
+    "language": "Rust",
+    "description": "Annotation-independent molecular-evidence archives for single-cell RNA-seq",
+    "url": "https://github.com/COMBINE-lab/gravlax"
+  },
+  {
+    "full_name": "hyparam/hypaware",
+    "who": [
+      "HypForge",
+      "platypii"
+    ],
+    "event": "mixed",
+    "stars": 18,
+    "language": "JavaScript",
+    "description": "The improvement loop for all your agents",
+    "url": "https://github.com/hyparam/hypaware"
+  },
+  {
+    "full_name": "theislab/gh-dashboard",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 8,
+    "language": "HTML",
+    "description": "A dashboard of everything in the theislab GitHub repository",
+    "url": "https://github.com/theislab/gh-dashboard"
+  },
+  {
+    "full_name": "shikanime-labs/manifests",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 6,
+    "language": "Lua",
+    "description": "Ultra-efficient, production-grade Kubernetes manifests for self-hosted applications",
+    "url": "https://github.com/shikanime-labs/manifests"
+  },
+  {
+    "full_name": "xiaomin-D/LoomInfer",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "push",
+    "stars": 6,
+    "language": "C++",
+    "description": "High-speed inference engine for running frontier MoE LLMs beyond GPU memory on consumer hardware.",
+    "url": "https://github.com/xiaomin-D/LoomInfer"
+  },
+  {
+    "full_name": "shikanime-labs/machines",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 5,
+    "language": "Nix",
+    "description": "NixOS, nix-darwin, and WSL machine configurations for Shikanime",
+    "url": "https://github.com/shikanime-labs/machines"
+  },
+  {
+    "full_name": "scverse/scverse-doc",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 2,
+    "language": "Python",
+    "description": "scverse doc theme & utilities",
+    "url": "https://github.com/scverse/scverse-doc"
+  },
+  {
+    "full_name": "Rn11/Triple1Gang-Darts-App",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "TypeScript",
+    "description": "",
+    "url": "https://github.com/Rn11/Triple1Gang-Darts-App"
+  },
+  {
+    "full_name": "OmicsML/scfm-hub",
+    "who": [
+      "OmicsML"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "HTML",
+    "description": "Companion website (in preparation)",
+    "url": "https://github.com/OmicsML/scfm-hub"
+  },
+  {
+    "full_name": "EperLuo/terminal-bench-science",
+    "who": [
+      "EperLuo"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "Terminal-Bench-Science: Evaluating AI agents on research workflows across scientific domains",
+    "url": "https://github.com/EperLuo/terminal-bench-science"
+  },
+  {
+    "full_name": "brentp/one-shot-sv-caller",
+    "who": [
+      "brentp"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Rust",
+    "description": "create an SV caller from scratch with a single prompt.",
+    "url": "https://github.com/brentp/one-shot-sv-caller"
+  },
+  {
+    "full_name": "dozmorovlab/CTCF",
+    "who": [
+      "mdozmorov"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "Genomic coordinates of FIMO-predicted CTCF binding sites using JASPAR and other PWMs, human and mouse genome assemblies including mm39 and T2T. Also included experimentally derived ENCODE SCREEN CTCF-bound CREs.",
+    "url": "https://github.com/dozmorovlab/CTCF"
+  }
+]

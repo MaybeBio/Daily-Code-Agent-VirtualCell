@@ -1,0 +1,123 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-28 08:25:52 | ⭐️ derrystoner starred alibaba/skill-up
+2026-12-28 08:25:30 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-28 08:23:39 | 🔀 riyacore404 opened PR in stjude-rust-labs/sprocket
+2026-12-28 08:23:37 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-28 08:22:18 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-28 08:22:04 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-28 08:21:06 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-28 08:18:42 | 💬 sokrypton created issue 'atomffn90ln: bit-exact FP16 FFN + E8 QKV fusion (DIFF_LATE_1A & atomFfnKeepsF16)' in sokrypton/colabfold-cuda
+2026-12-28 08:18:17 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-28 08:17:14 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-28 08:16:14 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-28 08:14:13 | ⭐️ hejared starred alibaba/MNN
+2026-12-28 08:12:41 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-28 08:11:13 | 🐛 ymx-coder labeled issue in alibaba/spring-ai-alibaba: 'DefaultTaskRepository drops in-flight futures without cancelling them and uses an unbounded cached thread pool'
+2026-12-28 08:11:13 | 🐛 ymx-coder labeled issue in alibaba/spring-ai-alibaba: 'DefaultTaskRepository drops in-flight futures without cancelling them and uses an unbounded cached thread pool'
+2026-12-28 08:11:13 | 🐛 ymx-coder opened issue in alibaba/spring-ai-alibaba: 'DefaultTaskRepository drops in-flight futures without cancelling them and uses an unbounded cached thread pool'
+2026-12-28 08:08:02 | 🔹 claude performed GollumEvent on Rn11/Triple1Gang-Darts-App
+2026-12-28 08:08:02 | 🔹 claude performed GollumEvent on Rn11/Triple1Gang-Darts-App
+2026-12-28 08:06:30 | ⭐️ hyunseokjoo starred alibaba/open-code-review
+2026-12-28 08:01:29 | 🔀 pylaterreur opened PR in alibaba/xquic
+2026-12-28 08:01:28 | ⭐️ Junyoungpark starred alibaba/open-code-review
+2026-12-28 08:01:08 | 🔀 pylaterreur opened PR in alibaba/xquic
+2026-12-28 08:00:25 | ⭐️ colinmoore09 starred alibaba/alibaba.github.com
+2026-12-28 07:50:57 | 💬 HypForge created issue 'Count the Copilot test's time window from a fixed time' in hyparam/hypaware
+2026-12-28 07:49:31 | ⭐️ thecrentist starred alibaba/open-code-review
+2026-12-28 07:48:59 | 🐛 ymx-coder labeled issue in alibaba/spring-ai-alibaba: 'LocalFilesystemBackend virtualMode allows symlink escape, skips maxFileSizeBytes in read(), and can deadlock ripgrep stderr'
+2026-12-28 07:48:59 | 🐛 ymx-coder labeled issue in alibaba/spring-ai-alibaba: 'LocalFilesystemBackend virtualMode allows symlink escape, skips maxFileSizeBytes in read(), and can deadlock ripgrep stderr'
+2026-12-28 07:48:59 | 🐛 ymx-coder opened issue in alibaba/spring-ai-alibaba: 'LocalFilesystemBackend virtualMode allows symlink escape, skips maxFileSizeBytes in read(), and can deadlock ripgrep stderr'
+2026-12-28 07:47:39 | 🐛 ymx-coder labeled issue in alibaba/spring-ai-alibaba: 'FileSystemSaver legacy mode does not validate threadId against path traversal'
+2026-12-28 07:47:39 | 🐛 ymx-coder labeled issue in alibaba/spring-ai-alibaba: 'FileSystemSaver legacy mode does not validate threadId against path traversal'
+2026-12-28 07:47:39 | 🐛 ymx-coder opened issue in alibaba/spring-ai-alibaba: 'FileSystemSaver legacy mode does not validate threadId against path traversal'
+2026-12-28 07:46:25 | 🐛 ymx-coder labeled issue in alibaba/spring-ai-alibaba: 'A2aNodeActionWithConfig can drop terminal signals on queue.add, block ForkJoinPool.commonPool, and leak SSE connections on cancel'
+2026-12-28 07:46:25 | 🐛 ymx-coder labeled issue in alibaba/spring-ai-alibaba: 'A2aNodeActionWithConfig can drop terminal signals on queue.add, block ForkJoinPool.commonPool, and leak SSE connections on cancel'
+2026-12-28 07:46:25 | 🐛 ymx-coder opened issue in alibaba/spring-ai-alibaba: 'A2aNodeActionWithConfig can drop terminal signals on queue.add, block ForkJoinPool.commonPool, and leak SSE connections on cancel'
+2026-12-28 07:43:07 | 🐛 ymx-coder labeled issue in alibaba/spring-ai-alibaba: 'MCP server tool discovery can self-deadlock on TOOL_TASK_EXECUTOR, race on HashMap, and leak SSE clients on timeout'
+2026-12-28 07:43:07 | 🐛 ymx-coder labeled issue in alibaba/spring-ai-alibaba: 'MCP server tool discovery can self-deadlock on TOOL_TASK_EXECUTOR, race on HashMap, and leak SSE clients on timeout'
+2026-12-28 07:43:07 | 🐛 ymx-coder opened issue in alibaba/spring-ai-alibaba: 'MCP server tool discovery can self-deadlock on TOOL_TASK_EXECUTOR, race on HashMap, and leak SSE clients on timeout'
+2026-12-28 07:42:39 | 🔀 dependabot merged PR in scverse/rapids-singlecell
+2026-12-28 07:41:44 | 🔀 HypForge opened PR in hyparam/hypaware
+2026-12-28 07:39:29 | 💬 zyiyi-dev created issue 'Report when a generated plan is included in a completed review group' in alibaba/open-code-review
+2026-12-28 07:39:02 | 🐛 HypForge opened issue in hyparam/hypaware: 'Flaky on Windows: copilot test 'agent-host: WAL source projection' expects to finish within ten seconds'
+2026-12-28 07:38:59 | 💬 HypForge created issue 'Flaky on Windows: cursor-native 'subagent recovery refuses ambiguous, missing, deep and oversized trees' timed out after 120 s and turned master CI red' in hyparam/hypaware
+2026-12-28 07:34:57 | 🐛 h3x89 opened issue in alibaba/open-code-review: 'Report when a generated plan is included in a completed review group'
+2026-12-28 07:22:40 | ⭐️ Cyleux starred alibaba/page-agent
+2026-12-28 07:21:13 | 💬 jameywaters69-ops created issue 'Expose a private ChatGPT registration binding for safe local review reuse across token refreshes' in alibaba/open-code-review
+2026-12-28 07:14:02 | 🔀 platypii merged PR in hyparam/hypaware
+2026-12-28 07:12:07 | ⭐️ lyhu starred alibaba/open-code-review
+2026-12-28 07:11:18 | ⭐️ karthiksga starred alibaba/open-code-review
+2026-12-28 07:10:28 | 💬 HypForge created issue 'Judge each turn of an imported Codex chat by the folder it worked in' in hyparam/hypaware
+2026-12-28 07:09:41 | 💬 HypForge created issue 'Reuse span handling for root traces' in hyparam/hypaware
+2026-12-28 07:05:53 | 💬 EazyReal created issue 'feat(megatron): report peak memory for log_probs and actor_train' in THUDM/slime
+2026-12-28 07:01:21 | 💬 HypForge created issue 'A deleted folder keeps the class its marker gave it' in hyparam/hypaware
+2026-12-28 07:00:12 | 🔀 platypii merged PR in hyparam/hypaware
+2026-12-28 06:55:46 | 🔀 rob-p merged PR in COMBINE-lab/gravlax
+2026-12-28 06:55:19 | 💬 HypForge created issue 'Remove obsolete OpenClaw and first-sync helpers' in hyparam/hypaware
+2026-12-28 06:49:46 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-28 06:48:07 | 🔀 HypForge merged PR in hyparam/hypaware
+2026-12-28 06:43:46 | 💬 HypForge created issue 'Judge each line of an imported Claude chat by the folder it belongs to' in hyparam/hypaware
+2026-12-28 06:41:18 | 💬 HypForge created issue 'Reuse span handling for root traces' in hyparam/hypaware
+2026-12-28 06:40:41 | 💬 HypForge created issue 'Remove obsolete OpenClaw and first-sync helpers' in hyparam/hypaware
+2026-12-28 06:22:25 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-28 06:22:25 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-28 06:22:25 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-28 06:22:24 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-28 06:22:24 | 🔀 dependabot labeled PR in scverse/rapids-singlecell
+2026-12-28 06:22:24 | 🔀 dependabot opened PR in scverse/rapids-singlecell
+2026-12-28 06:18:52 | 🔀 HypForge labeled PR in hyparam/hypaware
+2026-12-28 06:17:46 | 🔀 HypForge labeled PR in hyparam/hypaware
+2026-12-28 06:07:20 | 🔹 OmicsML performed MemberEvent on OmicsML/scfm-hub
+2026-12-28 05:57:46 | ⭐️ karefined starred scverse/scanpy
+2026-12-28 05:53:47 | 🔀 rob-p opened PR in COMBINE-lab/gravlax
+2026-12-28 05:22:11 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-28 05:22:11 | 💬 codecov-commenter created issue 'Fix integer reference groups in rank_genes_groups' in scverse/rapids-singlecell
+2026-12-28 05:16:36 | 🔹 claude performed GollumEvent on shikanime-labs/machines
+2026-12-28 05:16:36 | 🔹 claude performed GollumEvent on shikanime-labs/machines
+2026-12-28 05:16:35 | 🔹 claude performed GollumEvent on shikanime-labs/manifests
+2026-12-28 05:16:35 | 🔹 claude performed GollumEvent on shikanime-labs/manifests
+2026-12-28 04:55:36 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-28 04:50:29 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-28 04:41:32 | 🔀 Intron7 opened PR in scverse/rapids-singlecell
+2026-12-28 04:36:26 | 💬 codecov created issue 'feat(get): add sc.get.df for accessor-based DataFrame extraction (#4360)' in scverse/scanpy
+2026-12-28 04:33:55 | 🔀 ShashankKesineni opened PR in scverse/scanpy
+2026-12-28 03:50:07 | 🔀 vinayakgarg20 opened PR in hyparam/squirreling
+2026-12-28 03:41:25 | 🔀 vinayakgarg20 opened PR in hyparam/hightable
+2026-12-28 03:41:17 | 🍴 vinayakgarg20 forked hyparam/hightable
+2026-12-28 03:19:49 | 🍴 star-explosion forked scverse/squidpy
+2026-12-28 03:04:57 | 💬 HypForge created issue 'A deleted folder keeps the class its marker gave it' in hyparam/hypaware
+2026-12-28 02:34:31 | 🔀 platypii labeled PR in hyparam/hypaware
+2026-12-28 02:34:30 | 🔀 platypii labeled PR in hyparam/hypaware
+2026-12-28 01:30:52 | ⭐️ dailypixie starred scverse/acumen
+2026-12-28 01:12:57 | 🚀 nsheff pushed to databio/pepatac
+    - [f4d8602] (expanded) Stop early when --sob has no --fasta
+2026-12-27 23:47:05 | 🆕 sebastianbirk created branch 'fix/tokenize-memory' at Lotfollahi-lab/terra
+2026-12-27 23:00:48 | ⭐️ qq1692342634 starred scverse/decoupler
+2026-12-27 23:00:19 | ⭐️ qq1692342634 starred scverse/PyDESeq2
+2026-12-27 22:59:27 | 🔀 dependabot merged PR in scverse/PyDESeq2
+2026-12-27 22:40:48 | 🔀 dependabot merged PR in scverse/ecosystem-packages
+2026-12-27 22:40:43 | 🔹 flying-sheep performed PullRequestReviewEvent on scverse/ecosystem-packages
+2026-12-27 22:40:22 | 🔀 dependabot merged PR in scverse/scverse-doc
+2026-12-27 22:40:17 | 🔀 dependabot merged PR in scverse/ecosystem-packages
+2026-12-27 22:40:17 | 🔀 dependabot merged PR in scverse/scverse-doc
+2026-12-27 17:53:00 | ⭐️ xiaomin-D starred openai/math
+2026-12-27 16:23:22 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [302d016] (expanded) Require numeric fractions and clean up task authoring files
+2026-12-27 14:24:40 | ⭐️ JiamingZhuo starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-27 13:14:33 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [341546d] (expanded) Require numeric fractions and clean up task authoring files
+2026-12-27 12:56:11 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [afb6f30] (expanded) Audit indexed forecast exports and archive obsolete job records
+2026-12-27 11:26:41 | 💬 EperLuo created issue '[TASK: Biology] Ovarian spatial deconvolution and joint CD4/CD8 niche mapping' in harbor-framework/terminal-bench-science
+2026-12-27 10:14:21 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [ba8b1b9] (expanded) dev/opus: skip redundant part-0 replay commands on standalone mismatch (#570)
+2026-12-27 09:30:41 | 🚀 nsheff pushed to pepkit/pephub
+    - [692ed11] (expanded) Merge master into dev
+2026-12-27 09:09:01 | 🚀 brentp pushed to brentp/one-shot-sv-caller
+    - [cf43da2] (expanded) initial commit
+2026-12-27 06:39:13 | 🚀 mdozmorov pushed to dozmorovlab/CTCF
+    - [69745bd] (expanded) README: add table of contents, copy-paste BibTeX entry, and CTCF resources
+2026-12-27 03:57:35 | 🔹 rob-p performed DeleteEvent on COMBINE-lab/gravlax
+2026-12-27 01:43:18 | 🚀 xiaomin-D pushed to xiaomin-D/LoomInfer
+    - [a75f70e] (expanded) fix(hy4-vision): address PR #12 review findings (model pos==0 guard, processor fallback, decode lease, queue cap, lazy scratch)
