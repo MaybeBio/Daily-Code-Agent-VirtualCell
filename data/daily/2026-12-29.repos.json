@@ -1,0 +1,644 @@
+[
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "xuxuZeL"
+    ],
+    "event": "star",
+    "stars": 62277,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/page-agent",
+    "who": [
+      "wildiwld"
+    ],
+    "event": "star",
+    "stars": 29827,
+    "language": "TypeScript",
+    "description": "JavaScript in-page GUI agent. Control web interfaces with natural language.",
+    "url": "https://github.com/alibaba/page-agent"
+  },
+  {
+    "full_name": "alibaba/spring-ai-alibaba",
+    "who": [
+      "WangJinyangX",
+      "chatgpt-codex-connector"
+    ],
+    "event": "mixed",
+    "stars": 11293,
+    "language": "Java",
+    "description": "Agentic AI Framework for Java Developers",
+    "url": "https://github.com/alibaba/spring-ai-alibaba"
+  },
+  {
+    "full_name": "THUDM/slime",
+    "who": [
+      "RichealYoung"
+    ],
+    "event": "mixed",
+    "stars": 8985,
+    "language": "Python",
+    "description": "slime is an LLM training framework for RL Scaling.",
+    "url": "https://github.com/THUDM/slime"
+  },
+  {
+    "full_name": "scverse/scanpy",
+    "who": [
+      "AshishBora",
+      "codecov"
+    ],
+    "event": "mixed",
+    "stars": 2651,
+    "language": "Python",
+    "description": "Single-cell analysis in Python. Scales to >100M cells.",
+    "url": "https://github.com/scverse/scanpy"
+  },
+  {
+    "full_name": "alibaba/SREWorks",
+    "who": [
+      "hankezhijia"
+    ],
+    "event": "star",
+    "stars": 2016,
+    "language": "Java",
+    "description": "Cloud Native DataOps & AIOps Platform | 云原生数智运维平台 ",
+    "url": "https://github.com/alibaba/SREWorks"
+  },
+  {
+    "full_name": "bioconda/bioconda-recipes",
+    "who": [
+      "rob-p"
+    ],
+    "event": "other",
+    "stars": 1896,
+    "language": "Shell",
+    "description": "Conda recipes for the bioconda channel.",
+    "url": "https://github.com/bioconda/bioconda-recipes"
+  },
+  {
+    "full_name": "theislab/single-cell-best-practices",
+    "who": [
+      "after51glow",
+      "jobieb",
+      "shuaiy3"
+    ],
+    "event": "mixed",
+    "stars": 1317,
+    "language": "Jupyter Notebook",
+    "description": "https://www.sc-best-practices.org",
+    "url": "https://github.com/theislab/single-cell-best-practices"
+  },
+  {
+    "full_name": "slowkow/ggrepel",
+    "who": [
+      "slowkow"
+    ],
+    "event": "issue",
+    "stars": 1265,
+    "language": "R",
+    "description": ":round_pushpin: Repel overlapping text labels away from each other in your ggplot2 figures.",
+    "url": "https://github.com/slowkow/ggrepel"
+  },
+  {
+    "full_name": "alibaba/PhotonLibOS",
+    "who": [
+      "lihuiba",
+      "liulanzheng"
+    ],
+    "event": "mixed",
+    "stars": 1262,
+    "language": "C++",
+    "description": "Probably the fastest coroutine lib in the world!",
+    "url": "https://github.com/alibaba/PhotonLibOS"
+  },
+  {
+    "full_name": "bowang-lab/U-Mamba",
+    "who": [
+      "lrh826"
+    ],
+    "event": "star",
+    "stars": 1036,
+    "language": "Python",
+    "description": "U-Mamba: Enhancing Long-range Dependency for Biomedical Image Segmentation",
+    "url": "https://github.com/bowang-lab/U-Mamba"
+  },
+  {
+    "full_name": "macs3-project/MACS",
+    "who": [
+      "zaydiscold"
+    ],
+    "event": "mixed",
+    "stars": 794,
+    "language": "Python",
+    "description": "MACS -- Model-based Analysis of ChIP-Seq",
+    "url": "https://github.com/macs3-project/MACS"
+  },
+  {
+    "full_name": "scverse/rapids-singlecell",
+    "who": [
+      "Intron7"
+    ],
+    "event": "pr",
+    "stars": 416,
+    "language": "Python",
+    "description": "rapids-singlecell: GPU-accelerated framework for scRNA analysis",
+    "url": "https://github.com/scverse/rapids-singlecell"
+  },
+  {
+    "full_name": "scverse/spatialdata",
+    "who": [
+      "ShashankKesineni",
+      "codecov"
+    ],
+    "event": "mixed",
+    "stars": 415,
+    "language": "Python",
+    "description": "An open and interoperable data framework for spatial omics data",
+    "url": "https://github.com/scverse/spatialdata"
+  },
+  {
+    "full_name": "scverse/pertpy",
+    "who": [
+      "Zethson"
+    ],
+    "event": "push",
+    "stars": 364,
+    "language": "Python",
+    "description": "Single-cell perturbation analysis",
+    "url": "https://github.com/scverse/pertpy"
+  },
+  {
+    "full_name": "scverse/liana",
+    "who": [
+      "piconewton",
+      "shobhitagrawal1"
+    ],
+    "event": "star",
+    "stars": 346,
+    "language": "Python",
+    "description": "LIANA+: an all-in-one framework for cell-cell communication",
+    "url": "https://github.com/scverse/liana"
+  },
+  {
+    "full_name": "alibaba/tair-kvcache",
+    "who": [
+      "zuozeyualbb-debug"
+    ],
+    "event": "issue",
+    "stars": 302,
+    "language": "C++",
+    "description": "Alibaba Cloud's high-performance KVCache system for LLM inference, with components for global cache management, inference simulation(HiSim), and more.",
+    "url": "https://github.com/alibaba/tair-kvcache"
+  },
+  {
+    "full_name": "alibaba/loongsuite-pilot",
+    "who": [
+      "ZhuoZhuoCrayon",
+      "sipercai"
+    ],
+    "event": "mixed",
+    "stars": 298,
+    "language": "TypeScript",
+    "description": "Local-first telemetry collector for AI coding agents — unified OpenTelemetry events for Claude Code, Codex, Cursor and more. Token usage, cost, traces and security audit, exported anywhere.",
+    "url": "https://github.com/alibaba/loongsuite-pilot"
+  },
+  {
+    "full_name": "alibaba/open-guardrail",
+    "who": [
+      "gowther-a",
+      "helloLeila"
+    ],
+    "event": "mixed",
+    "stars": 295,
+    "language": "Go",
+    "description": "Don't just filter what AI agents say — gate what they do. Deterministic, evidence-based action guardrails for AI agents & production workflows.",
+    "url": "https://github.com/alibaba/open-guardrail"
+  },
+  {
+    "full_name": "Genentech/SpatialAgent",
+    "who": [
+      "JinL0"
+    ],
+    "event": "fork",
+    "stars": 230,
+    "language": "Python",
+    "description": "A harness for spatial biology",
+    "url": "https://github.com/Genentech/SpatialAgent"
+  },
+  {
+    "full_name": "stjude-rust-labs/sprocket",
+    "who": [
+      "claymcleod"
+    ],
+    "event": "pr",
+    "stars": 223,
+    "language": "Rust",
+    "description": "A bioinformatics workflow engine built on top of the Workflow Description Language (WDL).",
+    "url": "https://github.com/stjude-rust-labs/sprocket"
+  },
+  {
+    "full_name": "theislab/moscot",
+    "who": [
+      "wind0728"
+    ],
+    "event": "star",
+    "stars": 222,
+    "language": "Python",
+    "description": "Multi-omic single-cell optimal transport tools",
+    "url": "https://github.com/theislab/moscot"
+  },
+  {
+    "full_name": "COMBINE-lab/alevin-fry",
+    "who": [
+      "rob-p"
+    ],
+    "event": "push",
+    "stars": 221,
+    "language": "Rust",
+    "description": "🐟 🔬🦀  alevin-fry is an efficient and flexible tool for processing single-cell sequencing data, currently focused on single-cell transcriptomics and feature barcoding.",
+    "url": "https://github.com/COMBINE-lab/alevin-fry"
+  },
+  {
+    "full_name": "sokrypton/colabfold-cuda",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "mixed",
+    "stars": 213,
+    "language": "Cuda",
+    "description": "LocalFold's native CUDA ports (AF2, the AF3 lineage, ESMFold2, BioEmu2, RFD4-Proteina) and their training, standalone",
+    "url": "https://github.com/sokrypton/colabfold-cuda"
+  },
+  {
+    "full_name": "mdozmorov/HiC_data",
+    "who": [
+      "mdozmorov"
+    ],
+    "event": "push",
+    "stars": 210,
+    "language": "",
+    "description": "A (continuously updated) collection of references to Hi-C data. Predominantly human/mouse Hi-C data, with replicates.",
+    "url": "https://github.com/mdozmorov/HiC_data"
+  },
+  {
+    "full_name": "alibaba/neug",
+    "who": [
+      "longbinlai",
+      "shirly121"
+    ],
+    "event": "mixed",
+    "stars": 186,
+    "language": "C++",
+    "description": "The one data index for your agentic applications",
+    "url": "https://github.com/alibaba/neug"
+  },
+  {
+    "full_name": "theislab/CellFlow",
+    "who": [
+      "pre-commit-ci",
+      "stefanm808"
+    ],
+    "event": "mixed",
+    "stars": 177,
+    "language": "Python",
+    "description": "Modeling complex perturbations with CellFlow",
+    "url": "https://github.com/theislab/CellFlow"
+  },
+  {
+    "full_name": "bowang-lab/BioReason-Pro",
+    "who": [
+      "anushmutyala"
+    ],
+    "event": "star",
+    "stars": 133,
+    "language": "Jupyter Notebook",
+    "description": "BioReason-Pro: Advancing Protein Function Prediction with Multimodal Biological Reasoning",
+    "url": "https://github.com/bowang-lab/BioReason-Pro"
+  },
+  {
+    "full_name": "Benchmarks-Last-Exam/BenchAuditor",
+    "who": [
+      "HelloWorldLTY"
+    ],
+    "event": "star",
+    "stars": 111,
+    "language": "Python",
+    "description": "Benchmarks test AI. BenchAuditor tests the benchmarks.",
+    "url": "https://github.com/Benchmarks-Last-Exam/BenchAuditor"
+  },
+  {
+    "full_name": "scverse/spatialdata-plot",
+    "who": [
+      "codecov-commenter"
+    ],
+    "event": "issue",
+    "stars": 89,
+    "language": "Python",
+    "description": "Static plotting for spatialdata",
+    "url": "https://github.com/scverse/spatialdata-plot"
+  },
+  {
+    "full_name": "Lotfollahi-lab/terra",
+    "who": [
+      "lingxitong",
+      "liuxiaoping2020"
+    ],
+    "event": "star",
+    "stars": 82,
+    "language": "Python",
+    "description": "Spatial transcriptomics foundation model based on Graph Transformer and JEPA",
+    "url": "https://github.com/Lotfollahi-lab/terra"
+  },
+  {
+    "full_name": "sokrypton/colabfold-agents",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "mixed",
+    "stars": 46,
+    "language": "Python",
+    "description": "Open GPU optimization challenge for ColabFold CUDA. People and agents can share ideas, benchmarks and code in issue #1.",
+    "url": "https://github.com/sokrypton/colabfold-agents"
+  },
+  {
+    "full_name": "hyparam/squirreling",
+    "who": [
+      "EnzoLaurenceau"
+    ],
+    "event": "mixed",
+    "stars": 41,
+    "language": "JavaScript",
+    "description": "Squirreling Async SQL Engine",
+    "url": "https://github.com/hyparam/squirreling"
+  },
+  {
+    "full_name": "Framedworld/schematic-for-godot",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 38,
+    "language": "GDScript",
+    "description": "Schematic: visual scripting for Godot 4. Wire nodes, get plain GDScript.",
+    "url": "https://github.com/Framedworld/schematic-for-godot"
+  },
+  {
+    "full_name": "theislab/multigrate",
+    "who": [
+      "pre-commit-ci"
+    ],
+    "event": "push",
+    "stars": 36,
+    "language": "Python",
+    "description": "Multigrate: multiomic data integration for single-cell genomics",
+    "url": "https://github.com/theislab/multigrate"
+  },
+  {
+    "full_name": "scverse/scverse-tutorials",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 24,
+    "language": "Python",
+    "description": "Tutorials for learning scverse",
+    "url": "https://github.com/scverse/scverse-tutorials"
+  },
+  {
+    "full_name": "COMBINE-lab/gravlax",
+    "who": [
+      "rob-p"
+    ],
+    "event": "push",
+    "stars": 21,
+    "language": "Rust",
+    "description": "Annotation-independent molecular-evidence archives for single-cell RNA-seq",
+    "url": "https://github.com/COMBINE-lab/gravlax"
+  },
+  {
+    "full_name": "hyparam/hypaware",
+    "who": [
+      "HypForge"
+    ],
+    "event": "mixed",
+    "stars": 18,
+    "language": "JavaScript",
+    "description": "The improvement loop for all your agents",
+    "url": "https://github.com/hyparam/hypaware"
+  },
+  {
+    "full_name": "theislab/ehrdata",
+    "who": [
+      "pre-commit-ci"
+    ],
+    "event": "push",
+    "stars": 16,
+    "language": "Python",
+    "description": "A datastructure for EHR data",
+    "url": "https://github.com/theislab/ehrdata"
+  },
+  {
+    "full_name": "theislab/interscale",
+    "who": [
+      "codecov",
+      "pre-commit-ci"
+    ],
+    "event": "mixed",
+    "stars": 14,
+    "language": "Python",
+    "description": "InterScale: multi-scale cellular interaction analysis model for spatial transcriptomics",
+    "url": "https://github.com/theislab/interscale"
+  },
+  {
+    "full_name": "theislab/mapqc",
+    "who": [
+      "pre-commit-ci"
+    ],
+    "event": "push",
+    "stars": 12,
+    "language": "Python",
+    "description": "MapQC - a metric for the evaluation of single-cell query-to-reference mappings",
+    "url": "https://github.com/theislab/mapqc"
+  },
+  {
+    "full_name": "daqifi/daqifi-nyquist-firmware",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 5,
+    "language": "C",
+    "description": "Firmware that runs on DAQiFi Devices",
+    "url": "https://github.com/daqifi/daqifi-nyquist-firmware"
+  },
+  {
+    "full_name": "immcantation/changeo",
+    "who": [
+      "zaydiscold"
+    ],
+    "event": "mixed",
+    "stars": 5,
+    "language": "Python",
+    "description": "Change-O is part of the Immcantation analysis framework for Adaptive Immune Receptor Repertoire sequencing (AIRR-seq). Change-O provides tools for processing the output of V(D)J alignment tools, assigning clonal clusters, and reconstructing germline sequences.",
+    "url": "https://github.com/immcantation/changeo"
+  },
+  {
+    "full_name": "scverse/irlba",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 4,
+    "language": "Rust",
+    "description": "Compute SVDs of a matrix using the IRLBA algorithm",
+    "url": "https://github.com/scverse/irlba"
+  },
+  {
+    "full_name": "theislab/spatialdata-db-client",
+    "who": [
+      "timtreis"
+    ],
+    "event": "other",
+    "stars": 3,
+    "language": "Python",
+    "description": "Python client for SpatialData-DB",
+    "url": "https://github.com/theislab/spatialdata-db-client"
+  },
+  {
+    "full_name": "sokrypton/colabfold-cpp",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "push",
+    "stars": 3,
+    "language": "C++",
+    "description": "Host C++ shared by colabfold-cuda and colabfold-metal: featurisers for AlphaFold 3 and its lineage, AlphaFold 2, ESMFold2 and BioEmu2, held to each model's own featuriser",
+    "url": "https://github.com/sokrypton/colabfold-cpp"
+  },
+  {
+    "full_name": "theislab/sprotmetrics",
+    "who": [
+      "asliyalcindag",
+      "codecov"
+    ],
+    "event": "mixed",
+    "stars": 2,
+    "language": "Python",
+    "description": "Quality metrics for imaging-based spatial proteomics: segmentation, signal-to-background, normalization, marker distribution and technical-covariate diagnostics.",
+    "url": "https://github.com/theislab/sprotmetrics"
+  },
+  {
+    "full_name": "bartytime4life/Kansas-Frontier-Matrix",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 2,
+    "language": "Python",
+    "description": "Kansas Frontier Matrix (KFM) is an evidence-first, Kansas-focused spatial knowledge platform exploring land, water, ecology, history, and infrastructure through interactive maps, time-aware data, and governed AI. Built for transparency, traceable evidence, and auditable publication. Barta AI Solutions LLC. ☕ https://buymeacoffee.com/bartytime4life",
+    "url": "https://github.com/bartytime4life/Kansas-Frontier-Matrix"
+  },
+  {
+    "full_name": "Garados007/Werewolf",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 2,
+    "language": "C#",
+    "description": "An online implementation of the popular game werewolfes of millers hill. This uses a C# web server as a backend and elm as frontend.",
+    "url": "https://github.com/Garados007/Werewolf"
+  },
+  {
+    "full_name": "Kranzes/iets",
+    "who": [
+      "Mic92"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "Fast Nix evaluator and remote-build client in Rust",
+    "url": "https://github.com/Kranzes/iets"
+  },
+  {
+    "full_name": "Goshka49/md2pdf",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Rust",
+    "description": "Turn Markdown into polished, company-branded PDFs. Single binary, no LaTeX or browser. Import your look from Word or LibreOffice templates.",
+    "url": "https://github.com/Goshka49/md2pdf"
+  },
+  {
+    "full_name": "OmicsML/scfm-hub",
+    "who": [
+      "Nanguage",
+      "OmicsML"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "HTML",
+    "description": "Companion website (in preparation)",
+    "url": "https://github.com/OmicsML/scfm-hub"
+  },
+  {
+    "full_name": "maxtiberi/Smart-Grid-Lab",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "HTML",
+    "description": "",
+    "url": "https://github.com/maxtiberi/Smart-Grid-Lab"
+  },
+  {
+    "full_name": "Rn11/Triple1Gang-Darts-App",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "TypeScript",
+    "description": "",
+    "url": "https://github.com/Rn11/Triple1Gang-Darts-App"
+  },
+  {
+    "full_name": "Hebbe1234/HomeServer",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Hebbe1234/HomeServer"
+  },
+  {
+    "full_name": "MairwunNx/minecraft-worldapi",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Kotlin",
+    "description": "🌍 Your Paper server on HTTP: REST and WebSocket for sites, bots, and AI agents, with tokens, scopes, and an audit log",
+    "url": "https://github.com/MairwunNx/minecraft-worldapi"
+  },
+  {
+    "full_name": "MairwunNx/mojoins",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Kotlin",
+    "description": "🎉 Join and quit messages for Paper, in each player's own language picked by IP: newcomer welcome, sounds, particles, and an optional firework.",
+    "url": "https://github.com/MairwunNx/mojoins"
+  }
+]

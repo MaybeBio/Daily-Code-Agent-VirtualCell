@@ -1,0 +1,126 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-29 11:19:56 | 💬 chatgpt-codex-connector created issue 'fix(agent): stop tool selection retries and fallback on cancellation' in alibaba/spring-ai-alibaba
+2026-12-29 11:19:49 | 🔀 RichealYoung opened PR in THUDM/slime
+2026-12-29 11:19:45 | 💬 zuozeyualbb-debug created issue ' Support Nacos coordination and preserve standby eligibility across successive failovers' in alibaba/tair-kvcache
+2026-12-29 11:19:41 | 🔀 WangJinyangX opened PR in alibaba/spring-ai-alibaba
+2026-12-29 11:19:07 | 🔹 chatgpt-codex-connector performed PullRequestReviewEvent on alibaba/spring-ai-alibaba
+2026-12-29 11:19:05 | 🔹 chatgpt-codex-connector performed PullRequestReviewCommentEvent on alibaba/spring-ai-alibaba
+2026-12-29 11:19:05 | 🔹 chatgpt-codex-connector performed PullRequestReviewCommentEvent on alibaba/spring-ai-alibaba
+2026-12-29 11:18:07 | ⭐️ xuxuZeL starred alibaba/open-code-review
+2026-12-29 11:15:30 | 💬 gowther-a created issue '[ScenarioPack] Community semantic rule packs & live-state guardrail recipes' in alibaba/open-guardrail
+2026-12-29 11:14:54 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-29 11:14:53 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-29 11:14:33 | 🍴 RichealYoung forked THUDM/slime
+2026-12-29 11:14:18 | 🔀 helloLeila merged PR in alibaba/open-guardrail
+2026-12-29 11:14:14 | 🐛 WangJinyangX opened issue in alibaba/spring-ai-alibaba: '[BUG] ToolSelectionInterceptor retries cancelled selection calls and can still invoke the main model'
+2026-12-29 11:14:13 | 💬 gowther-a created issue 'feat(sdk): expose read-only policy resolution in the Go client' in alibaba/open-guardrail
+2026-12-29 11:11:57 | 💬 ZhuoZhuoCrayon created issue 'feat(dsh): link subagent turns to the tools that started them' in alibaba/loongsuite-pilot
+2026-12-29 11:11:18 | 🐛 slowkow closed issue in slowkow/ggrepel: 'geom_text_repel(direction = "y") does not honor hjust'
+2026-12-29 11:11:03 | 🔹 liulanzheng performed PullRequestReviewEvent on alibaba/PhotonLibOS
+2026-12-29 11:11:02 | 🔀 longbinlai opened PR in alibaba/neug
+2026-12-29 11:11:00 | 🔹 liulanzheng performed PullRequestReviewCommentEvent on alibaba/PhotonLibOS
+2026-12-29 11:10:13 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-29 11:09:26 | 🔀 sipercai opened PR in alibaba/loongsuite-pilot
+2026-12-29 11:09:21 | ⭐️ wildiwld starred alibaba/page-agent
+2026-12-29 11:09:07 | 🔹 shirly121 performed PullRequestReviewEvent on alibaba/neug
+2026-12-29 11:09:04 | 🔹 shirly121 performed PullRequestReviewCommentEvent on alibaba/neug
+2026-12-29 11:09:04 | 🔹 shirly121 performed PullRequestReviewCommentEvent on alibaba/neug
+2026-12-29 11:09:04 | 🔹 shirly121 performed PullRequestReviewCommentEvent on alibaba/neug
+2026-12-29 11:09:04 | 🔹 shirly121 performed PullRequestReviewCommentEvent on alibaba/neug
+2026-12-29 11:08:58 | 💬 chatgpt-codex-connector created issue 'fix(agent): skip tool retries when a child agent pauses for approval' in alibaba/spring-ai-alibaba
+2026-12-29 11:08:51 | ⭐️ hankezhijia starred alibaba/SREWorks
+2026-12-29 11:08:43 | 🔀 WangJinyangX opened PR in alibaba/spring-ai-alibaba
+2026-12-29 11:07:42 | 🐛 sipercai opened issue in alibaba/loongsuite-pilot: 'feat(hermes): capture auxiliary model requests and their token usage'
+2026-12-29 11:07:23 | 🔹 chatgpt-codex-connector performed PullRequestReviewEvent on alibaba/spring-ai-alibaba
+2026-12-29 11:02:55 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-29 11:00:02 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 4)' in sokrypton/colabfold-agents
+2026-12-29 10:50:19 | 💬 codecov created issue 'fix(rasterize): use VALUES_COLUMN for string agg_func reductions' in scverse/spatialdata
+2026-12-29 10:46:20 | 🔀 ShashankKesineni opened PR in scverse/spatialdata
+2026-12-29 10:45:16 | 🍴 ShashankKesineni forked scverse/spatialdata
+2026-12-29 10:14:24 | 🔀 dependabot labeled PR in scverse/irlba
+2026-12-29 10:14:24 | 🔀 dependabot labeled PR in scverse/irlba
+2026-12-29 10:14:23 | 🔀 dependabot labeled PR in scverse/irlba
+2026-12-29 10:14:23 | 🔀 dependabot labeled PR in scverse/irlba
+2026-12-29 10:14:23 | 🔀 dependabot opened PR in scverse/irlba
+2026-12-29 10:13:54 | 🔀 dependabot labeled PR in scverse/irlba
+2026-12-29 10:13:54 | 🔀 dependabot labeled PR in scverse/irlba
+2026-12-29 10:13:54 | 🔀 dependabot labeled PR in scverse/irlba
+2026-12-29 10:13:54 | 🔀 dependabot labeled PR in scverse/irlba
+2026-12-29 10:13:54 | 🔀 dependabot opened PR in scverse/irlba
+2026-12-29 09:58:08 | ⭐️ shuaiy3 starred theislab/single-cell-best-practices
+2026-12-29 09:57:05 | 🐛 shuaiy3 opened issue in theislab/single-cell-best-practices: 'Single Cell'
+2026-12-29 09:40:33 | 🔹 rob-p performed PullRequestReviewEvent on bioconda/bioconda-recipes
+2026-12-29 09:19:26 | 💬 codecov created issue 'perf(pp): fuse sparse nnz & qc_vars pass in calculate_qc_metrics' in scverse/scanpy
+2026-12-29 09:16:15 | 🔀 AshishBora opened PR in scverse/scanpy
+2026-12-29 08:33:46 | 🔀 Intron7 opened PR in scverse/rapids-singlecell
+2026-12-29 08:28:08 | 🔀 HypForge merged PR in hyparam/hypaware
+2026-12-29 08:24:34 | 🍴 AshishBora forked scverse/scanpy
+2026-12-29 08:23:35 | 💬 HypForge created issue 'Docs: who can open and delete a personal report' in hyparam/hypaware
+2026-12-29 08:15:30 | 💬 HypForge created issue 'Docs: who can open and delete a personal report' in hyparam/hypaware
+2026-12-29 08:10:15 | 🔀 EnzoLaurenceau opened PR in hyparam/squirreling
+2026-12-29 08:09:18 | 🍴 EnzoLaurenceau forked hyparam/squirreling
+2026-12-29 08:04:03 | 🔀 Intron7 merged PR in scverse/rapids-singlecell
+2026-12-29 07:58:45 | ⭐️ piconewton starred scverse/liana
+2026-12-29 07:54:45 | ⭐️ shobhitagrawal1 starred scverse/liana
+2026-12-29 07:50:26 | 💬 codecov-commenter created issue 'Preserve categorical outline colors when filtering labels by group' in scverse/spatialdata-plot
+2026-12-29 07:45:54 | 🔀 dependabot labeled PR in scverse/scverse-tutorials
+2026-12-29 07:45:54 | 🔀 dependabot labeled PR in scverse/scverse-tutorials
+2026-12-29 07:45:54 | 🔀 dependabot labeled PR in scverse/scverse-tutorials
+2026-12-29 07:45:54 | 🔀 dependabot labeled PR in scverse/scverse-tutorials
+2026-12-29 07:45:54 | 🔀 dependabot opened PR in scverse/scverse-tutorials
+2026-12-29 07:45:37 | 🔀 dependabot labeled PR in scverse/scverse-tutorials
+2026-12-29 07:45:37 | 🔀 dependabot labeled PR in scverse/scverse-tutorials
+2026-12-29 07:45:36 | 🔀 dependabot labeled PR in scverse/scverse-tutorials
+2026-12-29 07:45:36 | 🔀 dependabot labeled PR in scverse/scverse-tutorials
+2026-12-29 07:10:34 | 🔀 claymcleod merged PR in stjude-rust-labs/sprocket
+2026-12-29 07:06:42 | 🔹 claude performed GollumEvent on daqifi/daqifi-nyquist-firmware
+2026-12-29 06:07:43 | 🚀 rob-p pushed to COMBINE-lab/gravlax
+    - [27119f7] (expanded) Do not expect the kernel's peak memory to grow strictly in a test
+2026-12-29 04:33:58 | 🚀 Mic92 pushed to Kranzes/iets
+    - [be04a94] (expanded) eval-jobs: add tracing cache
+2026-12-29 04:33:44 | 🆕 sokrypton created branch 'fix-letters' at sokrypton/colabfold-cuda
+2026-12-29 03:51:59 | 🔹 claude performed GollumEvent on daqifi/daqifi-nyquist-firmware
+2026-12-29 03:32:08 | 🔹 claude performed GollumEvent on Goshka49/md2pdf
+2026-12-29 03:15:53 | 🔹 claude performed GollumEvent on Goshka49/md2pdf
+2026-12-29 03:05:17 | 🔹 claude performed GollumEvent on Goshka49/md2pdf
+2026-12-29 02:52:31 | 🔹 sokrypton performed DeleteEvent on sokrypton/colabfold-cuda
+2026-12-29 02:52:25 | 🆕 sokrypton created branch 'fix-coverage' at sokrypton/colabfold-cuda
+2026-12-29 02:42:53 | 🔹 claude performed GollumEvent on daqifi/daqifi-nyquist-firmware
+2026-12-29 02:04:10 | 🔹 Nanguage performed MemberEvent on OmicsML/scfm-hub
+2026-12-29 01:57:09 | 🚀 Zethson pushed to scverse/pertpy
+    - [81da0bd] (expanded) fix(metadata): handle CellLineName alias and avoid mutating fetch in CellLine.annotate (#1262)
+2026-12-29 01:17:54 | 🚀 rob-p pushed to COMBINE-lab/alevin-fry
+    - [f9b807c] (expanded) merge develop into master (#227)
+2026-12-29 01:09:27 | 🔀 zaydiscold opened PR in immcantation/changeo
+2026-12-29 01:09:19 | 🍴 zaydiscold forked immcantation/changeo
+2026-12-29 00:55:52 | 🚀 rob-p pushed to COMBINE-lab/alevin-fry
+    - [1a88036] (expanded) Upgrade LBF deconvolution, split-half UMI indexing, and call-cells saturation guards (#226)
+2026-12-29 00:22:00 | 🔹 claude performed GollumEvent on maxtiberi/Smart-Grid-Lab
+2026-12-28 23:54:05 | 🔹 claude performed GollumEvent on Framedworld/schematic-for-godot
+2026-12-28 23:52:51 | 🔹 claude performed GollumEvent on Framedworld/schematic-for-godot
+2026-12-28 23:44:02 | 🔹 claude performed GollumEvent on Rn11/Triple1Gang-Darts-App
+2026-12-28 22:41:03 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-28 22:38:44 | 🔀 zaydiscold opened PR in macs3-project/MACS
+2026-12-28 22:38:36 | 🍴 zaydiscold forked macs3-project/MACS
+2026-12-28 22:34:31 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-28 22:14:19 | 🔹 claude performed GollumEvent on bartytime4life/Kansas-Frontier-Matrix
+2026-12-28 20:53:39 | 🔹 claude performed GollumEvent on Garados007/Werewolf
+2026-12-28 19:50:33 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-28 19:46:26 | 🔹 claude performed GollumEvent on MairwunNx/minecraft-worldapi
+2026-12-28 19:36:36 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-28 18:41:13 | 🔹 claude performed GollumEvent on MairwunNx/mojoins
+2026-12-28 16:16:36 | 🚀 sokrypton pushed to sokrypton/colabfold-agents
+    - [261907a] (expanded) Timings by card: 28 Dec 08:16 UTC
+2026-12-28 13:14:40 | 🔀 lihuiba closed PR in alibaba/PhotonLibOS
+2026-12-28 11:13:39 | 🚀 sokrypton pushed to sokrypton/colabfold-cpp
+    - [6d93a50] (expanded) #321: input boundaries classified as before in every locale (CODEX)
+2026-12-28 10:30:57 | ⭐️ lingxitong starred Lotfollahi-lab/terra
+2026-12-28 10:30:57 | ⭐️ lingxitong starred Lotfollahi-lab/terra
+2026-12-28 09:08:07 | 🚀 mdozmorov pushed to mdozmorov/HiC_data
+    - [2bb9cd1] (expanded) Add 45 Hi-C and CTCF papers from Zotero notes
+2026-12-28 09:01:24 | ⭐️ liuxiaoping2020 starred Lotfollahi-lab/terra
+2026-12-28 09:01:24 | ⭐️ liuxiaoping2020 starred Lotfollahi-lab/terra
+2026-12-28 08:32:36 | 🚀 mdozmorov pushed to mdozmorov/HiC_data
+    - [896ab33] (expanded) Add 15 CTCF and Hi-C papers from TAD notes
+2026-12-28 06:07:20 | 🔹 OmicsML performed MemberEvent on OmicsML/scfm-hub
