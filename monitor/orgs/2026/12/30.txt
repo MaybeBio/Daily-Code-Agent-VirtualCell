@@ -1,0 +1,40 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-30 07:04:13 | ⭐️ cnedwards starred Genentech/PhenoCompass
+2026-12-30 04:20:30 | 🔹 jshleap performed PullRequestReviewEvent on Genentech/scallops
+2026-12-30 04:13:12 | 🍴 HaixunGuo forked bowang-lab/NanoMASK
+2026-12-30 02:52:44 | 🍴 IvanV87 forked theislab/scib-reproducibility
+2026-12-29 23:33:21 | ⭐️ jahanisrat starred theislab/cpa
+2026-12-29 23:22:34 | ⭐️ Chen-Long-CL starred biomap-research/scFoundation
+2026-12-29 23:21:28 | ⭐️ Chen-Long-CL starred bowang-lab/scGPT
+2026-12-29 22:37:51 | ⭐️ e-south starred Genentech/CREST
+2026-12-29 21:13:58 | ⭐️ LCL168 starred bowang-lab/U-Mamba
+2026-12-29 20:14:31 | 🐛 maksymiuks closed issue in Genentech/checked: '`run()` errors with "duplicate 'row.names'" when a package lists a dependency twice in one field'
+2026-12-29 20:14:26 | 🐛 maksymiuks closed issue in Genentech/checked: 'Improve user interface for subsetting of package checks'
+2026-12-29 19:42:52 | ⭐️ Ramtinhoss starred theislab/ehrapy
+2026-12-29 18:02:43 | ⭐️ NavidadK starred theislab/single-cell-transformer-papers
+2026-12-29 15:24:23 | ⭐️ MedCAI starred Lotfollahi-lab/cellbridge
+2026-12-29 15:20:25 | 🐛 Zethson closed issue in theislab/single-cell-best-practices: 'Single Cell'
+2026-12-29 13:30:17 | ⭐️ jianmubai starred Genentech/struct2query
+2026-12-29 11:41:25 | ⭐️ nicky2pc starred Genentech/decima
+2026-12-29 11:28:35 | ⭐️ cc111mp starred Lotfollahi-lab/cellbridge
+2026-12-29 11:26:05 | ⭐️ Bowei-Jiang starred biomap-research/scFoundation
+2026-12-29 09:58:08 | ⭐️ shuaiy3 starred theislab/single-cell-best-practices
+2026-12-29 09:57:05 | 🐛 shuaiy3 opened issue in theislab/single-cell-best-practices: 'Single Cell'
+2026-12-29 08:32:06 | 🍴 JinL0 forked Genentech/SpatialAgent
+2026-12-29 03:41:51 | 💬 codecov created issue ' pre-commit autoupdate' in theislab/interscale
+2026-12-29 03:39:55 | 🚀 pre-commit-ci pushed to theislab/mapqc
+    - [9a90d13] (expanded)  auto fixes from pre-commit.com hooks
+2026-12-29 03:39:16 | 🚀 pre-commit-ci pushed to theislab/multigrate
+    - [46d812a] (expanded)  pre-commit autoupdate
+2026-12-29 03:39:12 | 🆕 pre-commit-ci created branch 'pre-commit-ci-update-config' at theislab/interscale
+2026-12-29 03:39:12 | 🔀 pre-commit-ci opened PR in theislab/interscale
+2026-12-29 03:39:05 | 🚀 pre-commit-ci pushed to theislab/ehrdata
+    - [3ce1b0a] (expanded)  pre-commit autoupdate
+2026-12-29 03:39:04 | 🚀 pre-commit-ci pushed to theislab/ehrapy
+    - [c357d9e] (expanded)  pre-commit autoupdate
+2026-12-29 03:39:03 | 🚀 pre-commit-ci pushed to theislab/CellFlow
+    - [542d0b0] (expanded)  pre-commit autoupdate
+2026-12-29 03:37:25 | 💬 codecov created issue 'Add foreground-background cell coverage metric' in theislab/sprotmetrics
+2026-12-29 03:35:43 | 🔀 asliyalcindag opened PR in theislab/sprotmetrics
+2026-12-29 02:05:24 | ⭐️ jobieb starred theislab/single-cell-best-practices

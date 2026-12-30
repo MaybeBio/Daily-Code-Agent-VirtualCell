@@ -1,0 +1,176 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-30 09:45:28 | ⭐️ xiechuxi starred alibaba/open-guardrail
+2026-12-30 09:43:17 | 💬 Mic92 created issue ' store: speed up .drv parsing' in numtide/iets
+2026-12-30 09:42:52 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 5)' in sokrypton/colabfold-agents
+2026-12-30 09:42:15 | 🔹 chatgpt-codex-connector performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-30 09:42:13 | 🔹 chatgpt-codex-connector performed PullRequestReviewCommentEvent on alibaba/loongsuite-pilot
+2026-12-30 09:42:13 | 🔹 chatgpt-codex-connector performed PullRequestReviewCommentEvent on alibaba/loongsuite-pilot
+2026-12-30 09:41:12 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 5)' in sokrypton/colabfold-agents
+2026-12-30 09:40:26 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:26 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:26 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:26 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:25 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2026-12-30 09:40:21 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-30 09:40:21 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-30 09:40:21 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-30 09:40:21 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-30 09:40:21 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-30 09:40:21 | 🔀 sokrypton merged PR in sokrypton/colabfold-cpp
+2026-12-30 09:34:06 | 💬 github-actions created issue 'feat(examples): add Azure Pipelines integration example' in alibaba/open-code-review
+2026-12-30 09:33:30 | 🔹 changyi-ali performed PullRequestReviewEvent on alibaba/tair-kvcache
+2026-12-30 09:33:27 | 🔀 Trainingcqy opened PR in alibaba/open-code-review
+2026-12-30 09:31:20 | 🔀 dependabot labeled PR in alibaba/ice
+2026-12-30 09:31:20 | 🔀 dependabot labeled PR in alibaba/ice
+2026-12-30 09:31:20 | 🔀 dependabot labeled PR in alibaba/ice
+2026-12-30 09:31:20 | 🔀 dependabot labeled PR in alibaba/ice
+2026-12-30 09:31:20 | 🔀 dependabot opened PR in alibaba/ice
+2026-12-30 09:26:40 | ⭐️ aoa0531 starred THUDM/AgentBench
+2026-12-30 09:26:39 | 💬 kongxinjun created issue '[Core:Bugfix] Clamp StridedSlice begin below -dim to 0' in alibaba/MNN
+2026-12-30 09:25:13 | 🍴 KaustubhRai-89 forked alibaba/open-code-review
+2026-12-30 09:13:28 | 💬 CLAassistant created issue 'fix: return false from JSONPath.contains when filter matches nothing' in alibaba/fastjson2
+2026-12-30 09:13:22 | 🔀 HY-Kai741 opened PR in alibaba/fastjson2
+2026-12-30 09:12:35 | 🍴 HY-Kai741 forked alibaba/fastjson2
+2026-12-30 09:09:58 | 💬 hulkbig created issue '[Converter:Bugfix] Fix DequantizeLinear on non-constant 8-bit tensors (#5212)' in alibaba/MNN
+2026-12-30 09:06:20 | ⭐️ kevindai0902 starred alibaba/open-code-review
+2026-12-30 09:06:15 | ⭐️ JohnGxx starred alibaba/DataX
+2026-12-30 09:05:05 | 🐛 ralf0131 labeled issue in alibaba/loongsuite-python: 'feat(distro): support programmatic initialization with loongsuite.init()'
+2026-12-30 09:04:54 | 🐛 ralf0131 labeled issue in alibaba/loongsuite-pilot: 'feat(hermes): capture auxiliary model requests and their token usage'
+2026-12-30 09:04:15 | ⭐️ xfdzcoder-yt starred alibaba/open-code-review
+2026-12-30 09:03:27 | 💬 caojipian1991 created issue '[Feature] Explore stream-source for simpler agent and graph streaming in Spring AI Alibaba' in alibaba/spring-ai-alibaba
+2026-12-30 09:02:38 | 💬 caojipian1991 created issue '[Feature] 适配 AgentScope java v2' in alibaba/spring-ai-alibaba
+2026-12-30 09:02:27 | 🍴 venkatsaijanumpally forked alibaba/jetcache
+2026-12-30 08:58:11 | ⭐️ kevindaitv starred alibaba/open-code-review
+2026-12-30 08:56:43 | 🔹 ralf0131 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-30 08:56:41 | 🔹 ralf0131 performed PullRequestReviewCommentEvent on alibaba/loongsuite-pilot
+2026-12-30 08:48:29 | 🔹 claude performed GollumEvent on TeamPLJ/team
+2026-12-30 08:48:29 | 🔹 claude performed GollumEvent on TeamPLJ/team
+2026-12-30 08:32:08 | 🔹 claude performed GollumEvent on TeamPLJ/team
+2026-12-30 08:32:08 | 🔹 claude performed GollumEvent on TeamPLJ/team
+2026-12-30 08:23:49 | 🔀 dependabot labeled PR in scverse/anndata-rs
+2026-12-30 08:23:49 | 🔀 dependabot labeled PR in scverse/anndata-rs
+2026-12-30 08:23:48 | 🔀 dependabot labeled PR in scverse/anndata-rs
+2026-12-30 08:23:48 | 🔀 dependabot labeled PR in scverse/anndata-rs
+2026-12-30 08:23:48 | 🔀 dependabot opened PR in scverse/anndata-rs
+2026-12-30 08:23:11 | 💬 codecov-commenter created issue 'fix(estimators): return NaN p-values for undefined correlations in the permutation test' in scverse/cellrank
+2026-12-30 08:18:05 | 🔀 arashmparsa opened PR in scverse/cellrank
+2026-12-30 08:17:46 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/material-file-encryptor
+2026-12-30 08:17:46 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/material-file-encryptor
+2026-12-30 08:11:25 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/home-assistant-material
+2026-12-30 08:11:25 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/home-assistant-material
+2026-12-30 06:32:51 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/material-file-encryptor
+2026-12-30 06:32:51 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/material-file-encryptor
+2026-12-30 06:24:27 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-30 06:24:27 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-30 06:24:26 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-30 06:24:26 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-30 06:24:26 | 🔀 dependabot opened PR in scverse/integration-testing
+2026-12-30 06:24:23 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-30 06:24:23 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-30 06:24:23 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-30 06:24:23 | 🔀 dependabot labeled PR in scverse/integration-testing
+2026-12-30 06:24:23 | 🔀 dependabot opened PR in scverse/integration-testing
+2026-12-30 06:17:28 | 💬 Daesun-Ryu created issue 'Match neighbor counts in Ripley F and G simulations' in scverse/squidpy
+2026-12-30 05:37:33 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/material-file-encryptor
+2026-12-30 05:37:33 | 🔹 claude performed GollumEvent on Ding-Ding-Projects/material-file-encryptor
+2026-12-30 05:32:32 | 💬 mikelove created issue 'Gene-level import silently assigns counts to incorrect genes when row ordering differs among samples (v1.42.0)' in thelovelab/tximport
+2026-12-30 05:20:50 | 🔀 HypForge merged PR in hyparam/hypaware
+2026-12-30 05:16:11 | 💬 HypForge created issue 'Cursor: leave chats held with no folder open out of the unread count' in hyparam/hypaware
+2026-12-30 05:12:11 | 🔹 rbharath performed PullRequestReviewEvent on deepforestsci/physika
+2026-12-30 05:11:11 | 🔹 claude performed GollumEvent on Goshka49/md2pdf
+2026-12-30 05:11:11 | 🔹 claude performed GollumEvent on Goshka49/md2pdf
+2026-12-30 05:09:05 | 🐛 mikelove closed issue in thelovelab/tximport: 'Gene-level summarising from oarfish'
+2026-12-30 05:08:44 | 🐛 mikelove closed issue in thelovelab/tximport: 'Gene-level import silently assigns counts to incorrect genes when row ordering differs among samples (v1.42.0)'
+2026-12-30 05:07:46 | 🐛 Zethson closed issue in scverse/pertpy: 'CellLine.annotate(): CellLineName rename breaks documented reference_id='CellLineName', fetch list mutated in-place, and Celligner off-lineage QC'
+2026-12-30 05:07:46 | 🐛 Zethson closed issue in scverse/pertpy: 'CellLine.annotate(): CellLineName rename breaks documented reference_id='CellLineName', fetch list mutated in-place, and Celligner off-lineage QC'
+2026-12-30 05:06:52 | 🔀 HypForge merged PR in hyparam/hypaware
+2026-12-30 05:04:39 | 🐛 mikelove closed issue in thelovelab/tximport: 'Cutting down tximportData size'
+2026-12-30 05:02:13 | 💬 HypForge created issue 'Docs: deleted folders in hyp privacy list and hyp purge --ignored' in hyparam/hypaware
+2026-12-30 04:59:22 | 💬 HypForge created issue 'Cursor: leave chats held with no folder open out of the unread count' in hyparam/hypaware
+2026-12-30 04:56:09 | ⭐️ loot-fx-wolf starred scverse/anndata
+2026-12-30 04:46:47 | 💬 HypForge created issue 'Docs: deleted folders in hyp privacy list and hyp purge --ignored' in hyparam/hypaware
+2026-12-30 04:37:08 | 🔀 HypForge opened PR in hyparam/hypaware
+2026-12-30 04:34:29 | 🔀 HypForge merged PR in hyparam/hypaware
+2026-12-30 04:33:23 | 💬 mikelove created issue 'Gene-level import silently assigns counts to incorrect genes when row ordering differs among samples (v1.42.0)' in thelovelab/tximport
+2026-12-30 04:29:26 | 💬 HypForge created issue 'A deleted folder keeps the class its marker gave it' in hyparam/hypaware
+2026-12-30 04:27:54 | 🔀 marco8154 opened PR in hyparam/hyparquet-compressors
+2026-12-30 04:27:48 | 🔀 marco8154 opened PR in hyparam/hyparquet-compressors
+2026-12-30 04:27:42 | 🔀 marco8154 opened PR in hyparam/hyparquet-compressors
+2026-12-30 04:17:10 | 🔹 rob-p performed PullRequestReviewEvent on bioconda/bioconda-recipes
+2026-12-30 04:16:08 | 🍴 marco8154 forked hyparam/hyparquet-compressors
+2026-12-30 04:15:50 | 💬 github-actions created issue 'Bump bencherdev/bencher from 0.6.19 to 0.6.23' in scverse/anndataR
+2026-12-30 04:14:44 | ⭐️ cyrdax starred hyparam/HypGate
+2026-12-30 04:14:35 | 💬 mat10d created issue 'Add tl.bootstrap_calibration to test pseudo-genes of control guides' in scverse/mantispy
+2026-12-30 04:12:08 | 💬 HypForge created issue 'A deleted folder keeps the class its marker gave it' in hyparam/hypaware
+2026-12-30 04:04:45 | 💬 codecov created issue 'chore(wdl-doc): bump `maud` to 0.28' in stjude-rust-labs/sprocket
+2026-12-30 04:01:06 | 🔹 claude performed GollumEvent on wmyoon/EarthQuiz
+2026-12-30 04:01:06 | 🔹 claude performed GollumEvent on wmyoon/EarthQuiz
+2026-12-30 03:03:39 | 🚀 rob-p pushed to COMBINE-lab/isobath
+    - [c840b51] (expanded) chore(release): isobath v0.4.0
+2026-12-30 03:00:36 | 🚀 rob-p pushed to COMBINE-lab/isobath
+    - [fbad9fc] (expanded) Merge pull request #3 from COMBINE-lab/v0.4.0
+2026-12-30 02:03:43 | 🚀 rob-p pushed to COMBINE-lab/isobath-paper-scripts
+    - [3c61dce] (expanded) Sync v0.4.0 benchmark runners, figure script, and README with isobath-paper
+2026-12-30 01:41:38 | 🔹 claude performed GollumEvent on Garados007/Werewolf
+2026-12-29 23:33:21 | ⭐️ jahanisrat starred theislab/cpa
+2026-12-29 23:21:28 | ⭐️ Chen-Long-CL starred bowang-lab/scGPT
+2026-12-29 23:21:28 | ⭐️ Chen-Long-CL starred bowang-lab/scGPT
+2026-12-29 22:39:30 | 🚀 nsheff pushed to databio/lucidoc
+    - [9186314] (expanded) Prepare docs for the docs.databio.org archive
+2026-12-29 22:33:28 | 🆕 rob-p created branch 'v0.4.0' at COMBINE-lab/isobath
+2026-12-29 21:31:55 | 🔹 claude performed GollumEvent on Garados007/Werewolf
+2026-12-29 21:22:55 | 🔹 xiaomin-D performed DeleteEvent on xiaomin-D/LoomInfer
+2026-12-29 20:27:52 | 🚀 vjcitn pushed to vjcitn/spatialDataJourneys
+    - [438514d] (expanded) rctdParams(downsample = "once"): one reference subsample for all tiles
+2026-12-29 19:00:46 | 🔹 claude performed GollumEvent on Puzzlepart/prosjektportalen365
+2026-12-29 18:51:34 | 🚀 slowkow pushed to slowkow/ggrepel
+    - [aaa0745] (expanded) Update contributor list in man/ggrepel.Rd
+2026-12-29 18:39:05 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-12-29 18:01:35 | 🔹 claude performed GollumEvent on sparkycz1/ucc
+2026-12-29 17:43:47 | ⭐️ NavidadK starred OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-29 16:46:42 | 🔹 claude performed GollumEvent on TeamPLJ/team
+2026-12-29 15:48:34 | 🚀 xiaomin-D pushed to xiaomin-D/LoomInfer
+    - [53bb662] (expanded) chore(qwen4-vision): apply PR #13 non-blocking polish (processor null/i64 caps, shared loader probe helpers, Metal ring fallback)
+2026-12-29 15:27:41 | 🔹 xiaomin-D performed DeleteEvent on xiaomin-D/LoomInfer
+2026-12-29 15:24:23 | ⭐️ MedCAI starred Lotfollahi-lab/cellbridge
+2026-12-29 15:24:23 | ⭐️ MedCAI starred Lotfollahi-lab/cellbridge
+2026-12-29 15:20:25 | 🐛 Zethson closed issue in theislab/single-cell-best-practices: 'Single Cell'
+2026-12-29 14:35:22 | 🚀 EperLuo pushed to EperLuo/terminal-bench-science
+    - [09deacf] (expanded) Address final review of hematopoietic fate task
+2026-12-29 14:16:41 | 🚀 xiaomin-D pushed to xiaomin-D/LoomInfer
+    - [c68989a] (expanded) fix(hy4): fail closed on truncated Engram scales, share slot-bytes layout, and tighten expert bounds
+2026-12-29 13:25:16 | 🚀 xiaomin-D pushed to xiaomin-D/LoomInfer
+    - [8eeadeb] (expanded) fix(hy4): validate complete [0, n_routed_experts) coverage for every active MoE layer
+2026-12-29 13:20:54 | 🚀 xiaomin-D pushed to xiaomin-D/LoomInfer
+    - [f1819bd] (expanded) fix(hy4): reject empty MoE experts, add async buffer lifetime contract, and note NVMe for Hy4-NVFP4
+2026-12-29 13:02:01 | 🚀 xiaomin-D pushed to xiaomin-D/LoomInfer
+    - [7d1ea44] (expanded) fix(vision): keep partial-canvas GIFs decodeable, skip empty text blocks, and tighten tests/docs
+2026-12-29 12:56:57 | 🚀 xiaomin-D pushed to xiaomin-D/LoomInfer
+    - [b4d7d3e] (expanded) feat(server): unload idle models and reload on demand (#9)
+2026-12-29 11:28:35 | ⭐️ cc111mp starred Lotfollahi-lab/cellbridge
+2026-12-29 11:28:35 | ⭐️ cc111mp starred Lotfollahi-lab/cellbridge
+2026-12-29 09:58:08 | ⭐️ shuaiy3 starred theislab/single-cell-best-practices
+2026-12-29 09:57:05 | 🐛 shuaiy3 opened issue in theislab/single-cell-best-practices: 'Single Cell'
+2026-12-29 03:52:31 | 🚀 sokrypton pushed to sokrypton/colabfold-agents-foldbench
+    - [0873ef1] (expanded) distogram.py: an arm's maps are deleted once compared, and read from disk
+2026-12-29 02:04:10 | 🔹 Nanguage performed MemberEvent on OmicsML/scfm-hub
+2026-12-29 01:57:09 | 🚀 Zethson pushed to scverse/pertpy
+    - [81da0bd] (expanded) fix(metadata): handle CellLineName alias and avoid mutating fetch in CellLine.annotate (#1262)
+2026-12-29 01:09:27 | 🔀 zaydiscold opened PR in immcantation/changeo
+2026-12-29 01:09:19 | 🍴 zaydiscold forked immcantation/changeo
