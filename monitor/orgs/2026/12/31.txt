@@ -1,0 +1,35 @@
+Fetching events for target(s): theislab, bowang-lab, biomap-research, Genentech, Lotfollahi-lab...
+
+2026-12-31 06:39:11 | 🔀 amitrajput786 opened PR in bowang-lab/MedSAM
+2026-12-31 06:39:04 | 🍴 amitrajput786 forked bowang-lab/MedSAM
+2026-12-31 05:23:25 | 🔀 dependabot labeled PR in theislab/ehrdata
+2026-12-31 05:23:25 | 🔀 dependabot labeled PR in theislab/ehrdata
+2026-12-31 05:23:25 | 🔀 dependabot labeled PR in theislab/ehrdata
+2026-12-31 05:23:25 | 🔀 dependabot labeled PR in theislab/ehrdata
+2026-12-31 05:23:25 | 🔀 dependabot opened PR in theislab/ehrdata
+2026-12-31 03:52:38 | ⭐️ inoue0426 starred theislab/Chem-PerturBridge
+2026-12-31 01:18:35 | 🚀 allepalma pushed to theislab/LabCompass-reproducibility
+    - [3338e23] (expanded) Final analyses reviewer 1
+2026-12-30 23:47:32 | ⭐️ Chen-Long-CL starred theislab/ncem
+2026-12-30 23:03:52 | 💬 codecov created issue 'Release 0.2.9 / new changes' in theislab/DRVI
+2026-12-30 22:59:45 | 🔀 moinfar opened PR in theislab/DRVI
+2026-12-30 21:29:03 | 💬 maksymiuks created issue 'Relaying some user-facing API feedback' in Genentech/checked
+2026-12-30 21:29:03 | 🐛 maksymiuks closed issue in Genentech/checked: 'Relaying some user-facing API feedback'
+2026-12-30 21:26:30 | 🐛 maksymiuks closed issue in Genentech/checked: 'Report location of the results at the bottom of the check report?'
+2026-12-30 21:26:08 | 🐛 maksymiuks closed issue in Genentech/checked: 'Make terminal output for rev dep checks less ambiguous'
+2026-12-30 21:26:00 | 🔀 maksymiuks merged PR in Genentech/checked
+2026-12-30 21:25:20 | 🔀 moinfar closed PR in theislab/DRVI
+2026-12-30 21:22:04 | 🔀 moinfar opened PR in theislab/DRVI
+2026-12-30 21:21:12 | 🚀 moinfar pushed to theislab/DRVI
+    - [576111e] (expanded) Compare IND interpretability scores and latent dimension stats to z = 0
+2026-12-30 19:27:21 | 🔀 maksymiuks opened PR in Genentech/checked
+2026-12-30 15:01:51 | ⭐️ CharlesWangCW123 starred biomap-research/ProteinSage
+2026-12-30 14:57:02 | 🍴 cyuanfan forked bowang-lab/EchoJEPA
+2026-12-30 14:56:46 | ⭐️ cyuanfan starred bowang-lab/EchoJEPA
+2026-12-30 14:46:59 | ⭐️ BruthYU starred Genentech/AssayBench
+2026-12-30 10:34:42 | ⭐️ Chen-Long-CL starred theislab/scCODA
+2026-12-30 10:27:30 | ⭐️ Benny0323 starred bowang-lab/EchoJEPA
+2026-12-30 07:04:13 | ⭐️ cnedwards starred Genentech/PhenoCompass
+2026-12-30 04:20:30 | 🔹 jshleap performed PullRequestReviewEvent on Genentech/scallops
+2026-12-30 04:13:12 | 🍴 HaixunGuo forked bowang-lab/NanoMASK
+2026-12-30 02:52:44 | 🍴 IvanV87 forked theislab/scib-reproducibility

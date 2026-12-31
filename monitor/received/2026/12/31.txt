@@ -1,0 +1,171 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2026-12-31 09:26:17 | 💬 sokrypton created issue 'af2(sm_90a, opt-in): Mode-2 block-sparse TriAttn (--fp8) + Main MSA RowAttn (LF_AF2_SP=0)' in sokrypton/colabfold-cuda
+2026-12-31 09:25:37 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2026-12-31 09:25:28 | 🔹 yifanzhang-pro performed PublicEvent on math-ai-org/gravity-research
+2026-12-31 09:23:11 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2026-12-31 09:22:51 | 🔹 zpzjzj performed PullRequestReviewEvent on alibaba/skill-up
+2026-12-31 09:21:31 | 🔹 zpzjzj performed PullRequestReviewEvent on alibaba/skill-up
+2026-12-31 09:21:28 | ⭐️ zhujie9018 starred alibaba/open-code-review
+2026-12-31 09:20:02 | ⭐️ soar001 starred alibaba/open-code-review
+2026-12-31 09:19:43 | 💬 EazyReal created issue 'perf(metrics): compute pass@k from a histogram of per-prompt successes' in THUDM/slime
+2026-12-31 09:18:13 | ⭐️ lutratel starred alibaba/page-agent
+2026-12-31 09:17:37 | 💬 sokrypton created issue 'af3(sm_90a): opt-in 16-bit fused goutTrans3Tin16K with ROWCOL support (AF3_GT_TIN16)' in sokrypton/colabfold-cuda
+2026-12-31 09:17:24 | 🍴 tomsfan forked alibaba/spring-cloud-alibaba
+2026-12-31 09:16:59 | 💬 sokrypton created issue 'opus: bit-exact per-warp ring release + async TMA col stores in toutGinBoth90K_16_3WG (AF3_TGB_ASYNC)' in sokrypton/colabfold-cuda
+2026-12-31 09:16:21 | 💬 sokrypton created issue 'af2(sm_80, opt-in): block-sparse Evoformer TriAttn + MSA RowAttn (LF_AF2_SP80=0)' in sokrypton/colabfold-cuda
+2026-12-31 09:12:58 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2026-12-31 09:12:37 | ⭐️ j-brady starred alibaba/open-code-review
+2026-12-31 09:10:46 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2026-12-31 09:09:16 | 💬 sokrypton created issue 'af3: opt-in 8-bit --spatt Reverse-2D (b,r) adaptive TriAttn schedule (AF3_FL_SP_LATE8=0)' in sokrypton/colabfold-cuda
+2026-12-31 09:08:41 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2026-12-31 09:08:26 | ⭐️ winsunz starred alibaba/page-agent
+2026-12-31 09:08:23 | 💬 qicosmos created issue ' Preserve configured device port in ibverbs RTR transition' in alibaba/yalantinglibs
+2026-12-31 09:07:41 | 💬 sokrypton created issue 'af3: fix 8-bit biasT (swapBias + off-grid), CONF_LAST_BLOCK guard, sideSum abs-max, and PV8T kLow' in sokrypton/colabfold-cuda
+2026-12-31 09:07:00 | 🐛 ralf0131 labeled issue in alibaba/loongsuite-pilot: 'Codex includes project instructions and environment context in the user prompt'
+2026-12-31 09:06:48 | 🐛 ralf0131 labeled issue in alibaba/loongsuite-pilot: 'GNU tar prints hundreds of warnings for macOS metadata in the release archive'
+2026-12-31 09:06:40 | ⭐️ wbsantiago starred alibaba/open-code-review
+2026-12-31 09:06:18 | ⭐️ robertluwang starred alibaba/page-agent
+2026-12-31 09:04:48 | 💬 sokrypton created issue 'af3: opt-in diffusion SwiGLU I:1536->768 (AF3_SWI768=0, rebased onto C349)' in sokrypton/colabfold-cuda
+2026-12-31 09:04:44 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2026-12-31 09:03:00 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2026-12-31 09:01:35 | ⭐️ ad-Jun starred alibaba/open-code-review
+2026-12-31 09:00:05 | 🔹 ralf0131 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-31 08:58:57 | 💬 qicosmos created issue ' Fix CUDA stream checks, GPU consume copy, and 0-byte inline send in ibverbs' in alibaba/yalantinglibs
+2026-12-31 08:58:08 | 💬 sokrypton created issue '[Draft] af3(sm_89): coalesce triprod8h scalesK and keep toutTinG8K/toutGinP16K fusions' in sokrypton/colabfold-cuda
+2026-12-31 08:58:07 | 💬 sokrypton created issue '[Draft] af3(sm_89): opt-in safe CUBLAS_COMPUTE_16F in gemm16Lt (keeps diffI8K)' in sokrypton/colabfold-cuda
+2026-12-31 08:56:48 | 💬 sokrypton created issue 'af3 trunk: capture pass 0's blocks at --approx=2 on warm folds (--p0cap, 200 tokens)' in sokrypton/colabfold-cuda
+2026-12-31 08:56:11 | 🔹 ralf0131 performed PullRequestReviewEvent on alibaba/loongsuite-pilot
+2026-12-31 08:56:09 | 🔹 ralf0131 performed PullRequestReviewCommentEvent on alibaba/loongsuite-pilot
+2026-12-31 08:54:48 | 🐛 YZS17 opened issue in alibaba/MNN: '[Bug][LLM] Mixed sampler ignores penalty_sampler=greedy when only penalty is listed'
+2026-12-31 08:54:26 | 💬 sokrypton created issue 'af3/rowcol8_90: bit-exact KDA 4-group WGMMA pipeline for goutTrans3TinE8KBoth (AF3_RC8_GT3TIN_OPT=0)' in sokrypton/colabfold-cuda
+2026-12-31 08:50:20 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2026-12-31 08:49:29 | 🐛 YZS17 opened issue in alibaba/MNN: '[Bug][LLM] Sampler dispatch does not accept documented top_k/top_p aliases'
+2026-12-31 08:46:12 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2026-12-31 08:46:09 | ⭐️ zktzktzkt starred alibaba/page-agent
+2026-12-31 08:46:04 | 🔹 claude performed GollumEvent on devanshuDesai/spaniel
+2026-12-31 08:46:04 | 🔹 claude performed GollumEvent on devanshuDesai/spaniel
+2026-12-31 08:44:20 | 🔹 claude performed GollumEvent on devanshuDesai/spaniel
+2026-12-31 08:44:20 | 🔹 claude performed GollumEvent on devanshuDesai/spaniel
+2026-12-31 08:43:18 | ⭐️ 503huai starred alibaba/open-code-review
+2026-12-31 08:42:59 | ⭐️ bigjoehuang starred alibaba/page-agent
+2026-12-31 08:41:48 | ⭐️ xiwang126 starred alibaba/EasyRec
+2026-12-31 08:41:00 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2026-12-31 08:40:58 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2026-12-31 08:40:44 | ⭐️ lukeyeh starred THUDM/slime
+2026-12-31 08:40:19 | ⭐️ yisany starred alibaba/open-code-review
+2026-12-31 08:39:32 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2026-12-31 08:37:20 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2026-12-31 08:34:48 | 🍴 Tune-dey forked alibaba/open-code-review
+2026-12-31 08:25:44 | 💬 chenBright created issue ' Fix CUDA stream checks, GPU consume copy, and 0-byte inline send in ibverbs' in alibaba/yalantinglibs
+2026-12-31 07:46:44 | 🔹 claude performed GollumEvent on bagi002/ARMISKOP
+2026-12-31 07:46:44 | 🔹 claude performed GollumEvent on bagi002/ARMISKOP
+2026-12-31 07:45:05 | 💬 codecov created issue 'chore(deps): bump the actions-deps group with 2 updates' in scverse/anndata
+2026-12-31 07:43:33 | 🔀 dependabot labeled PR in scverse/anndata
+2026-12-31 07:43:33 | 🔀 dependabot opened PR in scverse/anndata
+2026-12-31 07:33:03 | 🔀 HypForge merged PR in hyparam/hypaware
+2026-12-31 07:27:44 | 💬 HypForge created issue 'Docs: Codex chats that change folder, and Cursor's saved exclusions' in hyparam/hypaware
+2026-12-31 07:20:46 | 💬 HypForge created issue 'Docs: Codex chats that change folder, and Cursor's saved exclusions' in hyparam/hypaware
+2026-12-31 07:19:53 | 🔀 HypForge opened PR in hyparam/hypaware
+2026-12-31 07:12:13 | 💬 j-andrews7 created issue 'dittoFreqPlot issues' in j-andrews7/sciVizModules
+2026-12-31 07:12:13 | 🐛 j-andrews7 closed issue in j-andrews7/sciVizModules: 'dittoFreqPlot issues'
+2026-12-31 07:11:07 | 🔀 j-andrews7 merged PR in j-andrews7/sciVizModules
+2026-12-31 07:07:15 | 🔀 platypii merged PR in hyparam/hypaware
+2026-12-31 06:54:23 | 🔀 platypii opened PR in hyparam/hypaware
+2026-12-31 06:51:30 | 🔀 platypii merged PR in hyparam/hypaware
+2026-12-31 06:46:10 | 💬 HypForge created issue 'Update Icebird, Hyparquet, Hysnappy and AWS dependencies' in hyparam/hypaware
+2026-12-31 06:45:50 | 🐛 johnhenry opened issue in hyparam/hyparquet: 'Is there a private address for a bug report?'
+2026-12-31 06:43:48 | 🔹 HypForge performed PullRequestReviewEvent on hyparam/hypaware
+2026-12-31 06:43:45 | 💬 HypForge created issue 'Update Icebird, Hyparquet, Hysnappy and AWS dependencies' in hyparam/hypaware
+2026-12-31 06:03:58 | 🐛 a-frantz opened issue in stjude-rust-labs/sprocket-action: 'feat request: `doc` command support'
+2026-12-31 06:03:05 | 🐛 a-frantz opened issue in stjude-rust-labs/sprocket.bio: 'graduate `doc` from `dev` sections'
+2026-12-31 05:58:18 | 🔀 HypForge labeled PR in hyparam/hypaware
+2026-12-31 05:56:07 | 🔀 platypii labeled PR in hyparam/hypaware
+2026-12-31 05:47:13 | 🔀 platypii opened PR in hyparam/hypaware
+2026-12-31 05:34:14 | 💬 codecov-commenter created issue 'perf: remove large temporaries from regress_out' in scverse/rapids-singlecell
+2026-12-31 05:25:29 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-31 05:25:29 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-31 05:19:15 | 💬 Tylman-M created issue 'feat request: user defined output layout' in stjude-rust-labs/sprocket
+2026-12-31 05:18:23 | 💬 philcunliffe created issue 'Build a repeatable isolated recorder workload to validate memory and deduplication fixes individually' in hyparam/hypaware
+2026-12-31 05:09:04 | 🔀 github-actions unlabeled PR in scverse/rapids-singlecell
+2026-12-31 05:08:37 | 🐛 philcunliffe opened issue in hyparam/hypaware: 'Build a repeatable isolated recorder workload to validate memory and deduplication fixes individually'
+2026-12-31 05:05:19 | 🐛 philcunliffe opened issue in hyparam/hypaware: 'Batch and bound concurrent stored-part deduplication lookups'
+2026-12-31 05:03:35 | 🔹 claude performed GollumEvent on o51r15/pinchfork
+2026-12-31 05:03:35 | 🔹 claude performed GollumEvent on o51r15/pinchfork
+2026-12-31 04:55:59 | 🔹 claude performed GollumEvent on Goshka49/benzaiten
+2026-12-31 04:55:59 | 🔹 claude performed GollumEvent on Goshka49/benzaiten
+2026-12-31 03:03:21 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-31 03:03:21 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-31 02:59:55 | 🔀 BSujanK closed PR in scverse/scanpy
+2026-12-31 02:50:44 | 💬 codecov created issue 'fix: import scanpy with NumPy 2.6' in scverse/scanpy
+2026-12-31 02:48:59 | 🔹 claude performed GollumEvent on KeithSloan/GDML
+2026-12-31 02:48:59 | 🔹 claude performed GollumEvent on KeithSloan/GDML
+2026-12-31 02:46:34 | 🔀 BSujanK opened PR in scverse/scanpy
+2026-12-31 02:15:10 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-31 02:15:10 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-31 01:51:19 | 🔹 claude performed GollumEvent on Rn11/Triple1Gang-Darts-App
+2026-12-31 01:51:19 | 🔹 claude performed GollumEvent on Rn11/Triple1Gang-Darts-App
+2026-12-31 01:50:32 | 🔀 ssnn-airr assigned PR in immcantation/changeo
+2026-12-31 01:50:32 | 🔀 ssnn-airr opened PR in immcantation/changeo
+2026-12-31 01:50:11 | 🔀 zaydiscold merged PR in immcantation/changeo
+2026-12-31 01:50:01 | 💬 ssnn-airr created issue 'Group sequences by shared V and J pairs in DefineClones --act set' in immcantation/changeo
+2026-12-31 01:49:38 | 🔹 claude performed GollumEvent on sparkycz1/honeypot-shelf
+2026-12-31 01:49:38 | 🔹 claude performed GollumEvent on sparkycz1/honeypot-shelf
+2026-12-31 01:49:35 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-12-31 01:49:35 | 🔹 claude performed GollumEvent on sparkycz1/debcontrol
+2026-12-31 01:49:27 | 🔹 claude performed GollumEvent on sparkycz1/ucc
+2026-12-31 01:49:27 | 🔹 claude performed GollumEvent on sparkycz1/ucc
+2026-12-31 00:25:10 | 🔹 claude performed GollumEvent on Framedworld/schematic-for-godot
+2026-12-31 00:25:10 | 🔹 claude performed GollumEvent on Framedworld/schematic-for-godot
+2026-12-31 00:03:11 | 🔹 claude performed GollumEvent on Framedworld/schematic-for-godot
+2026-12-31 00:03:11 | 🔹 claude performed GollumEvent on Framedworld/schematic-for-godot
+2026-12-30 23:47:32 | ⭐️ Chen-Long-CL starred theislab/ncem
+2026-12-30 23:43:19 | 🔀 dependabot labeled PR in scverse/benchmark
+2026-12-30 23:43:19 | 🔀 dependabot labeled PR in scverse/benchmark
+2026-12-30 23:43:19 | 🔀 dependabot labeled PR in scverse/benchmark
+2026-12-30 23:43:19 | 🔀 dependabot opened PR in scverse/benchmark
+2026-12-30 23:43:19 | 🔀 dependabot labeled PR in scverse/benchmark
+2026-12-30 23:38:47 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-30 23:38:47 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-30 23:28:20 | 🔹 claude performed GollumEvent on Framedworld/schematic-for-godot
+2026-12-30 21:48:07 | 🚀 nsheff pushed to databio/pepatac
+    - [67447e8] (expanded) Point links at the new docs sites
+2026-12-30 21:22:52 | 🔀 Intron7 labeled PR in scverse/rapids-singlecell
+2026-12-30 20:32:38 | 🔹 claude performed GollumEvent on Goshka49/benzaiten
+2026-12-30 19:17:07 | 🚀 sokrypton pushed to sokrypton/colabfold-cuda
+    - [bfe200f] (expanded) docs: record C369 (a8f556b7) + 8-bit single-track cap (3d105f6a) in COMMITS.md
+2026-12-30 18:48:32 | 🍴 JiangSuRan forked OmicsML/awesome-foundation-model-single-cell-papers
+2026-12-30 18:38:15 | 🚀 sokrypton pushed to sokrypton/colabfold-agents
+    - [47e128d] (expanded) Speedup charts: OpenBind-0, Protenix-2, Boltz-2 and RosettaFold3 on faster 39101233 (batch 46)
+2026-12-30 18:23:01 | 🚀 sokrypton pushed to sokrypton/colabfold-agents-foldbench
+    - [0e69ee9] (expanded) Rounds: R12, the INT8 pair transition for Chai-1 on Ada
+2026-12-30 18:20:39 | 🔹 claude performed GollumEvent on dhirajkkasar/dhanboard
+2026-12-30 18:11:22 | 🔹 sokrypton performed DeleteEvent on sokrypton/colabfold-cuda
+2026-12-30 17:50:31 | 🔹 claude performed GollumEvent on DnCraptor/murm386
+2026-12-30 17:13:07 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-30 15:08:02 | 🚀 vjcitn pushed to vjcitn/spatialDataJourneys
+    - [33a7eef] (expanded) Vignettes run what is cached: resourceCached() gates (0.0.32)
+2026-12-30 15:01:02 | 🆕 j-andrews7 created branch 'fix/reactive-default-palettes' at j-andrews7/VizModules
+2026-12-30 13:42:57 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-30 13:40:31 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-30 13:30:15 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-30 12:20:03 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2026-12-30 12:08:14 | 🔹 claude performed GollumEvent on Hebbe1234/HomeServer
+2026-12-30 12:04:25 | 🔹 claude performed GollumEvent on DnCraptor/murm386
+2026-12-30 11:40:24 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-30 11:21:41 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2026-12-30 09:34:10 | 🚀 michaelliao pushed to michaelliao/puppy-os
+    - [fa01c0e] (expanded) refactor vga driver
+2026-12-30 09:16:39 | 🚀 torvalds pushed to torvalds/linux
+    - [f69035c] (expanded) Merge tag 'kgdb-7.5-rc1' of git://git.kernel.org/pub/scm/linux/kernel/git/danielt/linux
+2026-12-30 09:11:31 | 🆕 sokrypton created branch 'replay-full-messages' at sokrypton/colabfold-agents
+2026-12-30 09:02:57 | 🚀 sokrypton pushed to sokrypton/aoe-beta
+    - [efb93ae] (expanded) Deploy 1b75134: 3D figures no longer jerk back mid-swing, wheat and thin lines while scrolling in 2D
+2026-12-30 05:08:33 | 🚀 mikelove pushed to thelovelab/tximport
+    - [c47a357] (expanded) rsem gene-level import check gene order, addresses #64
+2026-12-30 05:07:46 | 🐛 Zethson closed issue in scverse/pertpy: 'CellLine.annotate(): CellLineName rename breaks documented reference_id='CellLineName', fetch list mutated in-place, and Celligner off-lineage QC'
+2026-12-30 04:17:18 | 🔹 rob-p performed DeleteEvent on bioconda/bioconda-recipes
+2026-12-30 03:56:22 | 🚀 vjcitn pushed to vjcitn/spatialDataJourneys
+    - [40bc552] (expanded) punkst: no seed argument, --reproducible-init, vignette (0.0.28)
+2026-12-30 03:04:20 | 🚀 mdozmorov pushed to dozmorovlab/dozmorovlab.github.io
+    - [747c330] (expanded) Move Jasmine to Alumni
