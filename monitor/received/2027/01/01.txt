@@ -1,0 +1,111 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2027-01-01 09:46:37 | 💬 sokrypton created issue 'dev/af3: one seed is not a verdict, and 8wt6-assembly1 is bimodal' in sokrypton/colabfold-cuda
+2027-01-01 09:45:41 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2027-01-01 09:43:08 | 💬 sokrypton created issue 'grad/protenixperm.h: runtime AVX-512F/AVX2 SIMD, transposed promotion & branch-and-bound pruning (0-ULP)' in sokrypton/colabfold-cuda
+2027-01-01 09:42:49 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2027-01-01 09:41:45 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2027-01-01 09:40:09 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2027-01-01 09:39:04 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 6)' in sokrypton/colabfold-agents
+2027-01-01 09:38:57 | ⭐️ lu2547 starred alibaba/page-agent
+2027-01-01 09:37:21 | 💬 sokrypton created issue 'grad/rf3loss.h: runtime AVX-512F/AVX2 SIMD spatial-grid kernel for plddtLoss (0-ULP)' in sokrypton/colabfold-cuda
+2027-01-01 09:31:52 | 💬 codecov-commenter created issue 'build(deps): bump the pre-commit group with 4 updates' in scverse/cellrank
+2027-01-01 09:30:09 | ⭐️ jintao2728-design starred alibaba/open-code-review
+2027-01-01 09:27:15 | 💬 codecov-commenter created issue 'build(deps): bump the actions-deps group with 2 updates' in scverse/cellrank
+2027-01-01 09:24:57 | 🔀 dependabot labeled PR in scverse/cellrank
+2027-01-01 09:24:57 | 🔀 dependabot labeled PR in scverse/cellrank
+2027-01-01 09:24:57 | 🔀 dependabot labeled PR in scverse/cellrank
+2027-01-01 09:24:57 | 🔀 dependabot labeled PR in scverse/cellrank
+2027-01-01 09:24:57 | 🔀 dependabot opened PR in scverse/cellrank
+2027-01-01 09:21:36 | 🔀 dependabot labeled PR in scverse/cellrank
+2027-01-01 09:21:36 | 🔀 dependabot labeled PR in scverse/cellrank
+2027-01-01 09:21:35 | 🔀 dependabot labeled PR in scverse/cellrank
+2027-01-01 09:21:35 | 🔀 dependabot labeled PR in scverse/cellrank
+2027-01-01 09:21:35 | 🔀 dependabot opened PR in scverse/cellrank
+2027-01-01 09:20:21 | ⭐️ Aurora-Simba starred alibaba/MNN
+2027-01-01 09:14:38 | ⭐️ EnergyYou starred alibaba/arthas
+2027-01-01 09:13:26 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 09:13:26 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 09:11:53 | ⭐️ Menelthor starred alibaba/page-agent
+2027-01-01 09:06:03 | 🍴 Bhavesh189 forked alibaba/fastjson
+2027-01-01 08:59:56 | 🔀 lihuiba unlabeled PR in alibaba/PhotonLibOS
+2027-01-01 08:59:02 | 🔹 longbinlai performed PullRequestReviewEvent on alibaba/neug
+2027-01-01 08:59:00 | 🔀 lihuiba unlabeled PR in alibaba/PhotonLibOS
+2027-01-01 08:59:00 | 🔹 longbinlai performed PullRequestReviewCommentEvent on alibaba/neug
+2027-01-01 08:46:36 | 🏷️  github-actions published release v1.15.1 in alibaba/loongsuite-go
+2027-01-01 08:39:44 | ⭐️ merlinceo starred alibaba/page-agent
+2027-01-01 08:25:20 | ⭐️ kjhpro starred alibaba/open-code-review
+2027-01-01 07:44:41 | 💬 yahuichu created issue '[Bug] Ada GPUs (L4, sm_89): no attention backend works in actor training with slimerl/slime:latest (FlashAttention 2 missing); tested fix included' in THUDM/slime
+2027-01-01 07:42:52 | 💬 joinwell52-AI created issue '待你处理卡片的审批安全：确保操作对象与用户看到的内容一致' in alibaba/cc-stand
+2027-01-01 07:42:15 | ⭐️ hassaanz starred alibaba/open-code-review
+2027-01-01 07:38:04 | 🚀 torvalds pushed to torvalds/linux
+    - [4282ca8] (expanded) Merge tag 'drm-fixes-2027-01-01-1' of https://gitlab.freedesktop.org/drm/kernel
+2027-01-01 07:29:59 | 🐛 yahuichu labeled issue in THUDM/slime: '[Bug] Ada GPUs (L4, sm_89): no attention backend works in actor training with slimerl/slime:latest (FlashAttention 2 missing); tested fix included'
+2027-01-01 07:29:59 | 🐛 yahuichu opened issue in THUDM/slime: '[Bug] Ada GPUs (L4, sm_89): no attention backend works in actor training with slimerl/slime:latest (FlashAttention 2 missing); tested fix included'
+2027-01-01 07:18:35 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 07:18:35 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 07:17:43 | 💬 lloyd-todaro created issue 'Benchmarking & evaluation harness for perturbation prediction (baseline-aware)' in scverse/pertpy
+2027-01-01 07:17:22 | 🔹 qoderai performed PullRequestReviewEvent on alibaba/tair-kvcache
+2027-01-01 07:17:06 | 🔹 qoderai performed PullRequestReviewCommentEvent on alibaba/tair-kvcache
+2027-01-01 07:17:05 | 🔹 qoderai performed PullRequestReviewCommentEvent on alibaba/tair-kvcache
+2027-01-01 07:15:27 | 🔹 qoderai performed PullRequestReviewCommentEvent on alibaba/tair-kvcache
+2027-01-01 07:15:21 | 💬 CLAassistant created issue '[Converter:Bugfix] Support ONNX Resize nearest_mode round_prefer_ceil and ceil' in alibaba/MNN
+2027-01-01 07:15:15 | 🔀 arsalanghogari opened PR in alibaba/MNN
+2027-01-01 07:15:05 | 🔀 github-actions labeled PR in alibaba/tair-kvcache
+2027-01-01 07:15:04 | 🔹 chatgpt-codex-connector performed PullRequestReviewEvent on alibaba/tair-kvcache
+2027-01-01 07:15:02 | 🔹 chatgpt-codex-connector performed PullRequestReviewCommentEvent on alibaba/tair-kvcache
+2027-01-01 07:15:00 | 🍴 arsalanghogari forked alibaba/MNN
+2027-01-01 07:12:55 | 💬 chatgpt-codex-connector created issue ' Preserve write allocation errors and rebuild usage on synchronous Redis takeover' in alibaba/tair-kvcache
+2027-01-01 07:12:41 | 🔀 fengfeisha opened PR in alibaba/tair-kvcache
+2027-01-01 07:07:34 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 07:07:34 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 06:30:38 | 💬 codecov created issue 'fix: match table regions by whole element name' in scverse/spatialdata
+2027-01-01 06:27:38 | 🔀 prassu017 opened PR in scverse/spatialdata
+2027-01-01 05:49:34 | 🔹 claude performed GollumEvent on o51r15/pinchfork
+2027-01-01 05:49:34 | 🔹 claude performed GollumEvent on o51r15/pinchfork
+2027-01-01 05:07:19 | 💬 read-the-docs-community created issue 'Bump the actions-deps group across 1 directory with 2 updates' in scverse/liana
+2027-01-01 05:04:36 | 🔀 dependabot labeled PR in scverse/liana
+2027-01-01 05:04:36 | 🔀 dependabot labeled PR in scverse/liana
+2027-01-01 05:04:36 | 🔀 dependabot labeled PR in scverse/liana
+2027-01-01 05:04:36 | 🔀 dependabot labeled PR in scverse/liana
+2027-01-01 05:04:36 | 🔀 dependabot opened PR in scverse/liana
+2027-01-01 05:04:31 | 💬 dependabot created issue 'Bump astral-sh/setup-uv from 10.4.0 to 10.4.2 in the actions-deps group' in scverse/liana
+2027-01-01 05:03:44 | 🔀 dependabot closed PR in scverse/liana
+2027-01-01 05:01:35 | 🔹 claude performed GollumEvent on DnCraptor/murm386
+2027-01-01 05:01:35 | 🔹 claude performed GollumEvent on DnCraptor/murm386
+2027-01-01 04:22:05 | 🔹 claude performed GollumEvent on o51r15/pinchfork
+2027-01-01 04:22:05 | 🔹 claude performed GollumEvent on o51r15/pinchfork
+2027-01-01 04:08:06 | 🔹 claude performed GollumEvent on wheresdiasd/bug-finder-orchestrator
+2027-01-01 04:08:06 | 🔹 claude performed GollumEvent on wheresdiasd/bug-finder-orchestrator
+2027-01-01 03:13:16 | 🔹 claude performed GollumEvent on o51r15/pinchfork
+2027-01-01 02:53:03 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 02:36:48 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 02:23:18 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 02:15:45 | 🔹 claude performed GollumEvent on Goshka49/benzaiten
+2027-01-01 02:06:40 | 🔹 claude performed GollumEvent on o51r15/pinchfork
+2027-01-01 01:28:01 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 01:26:58 | 🔹 claude performed GollumEvent on elan-registry/registry
+2027-01-01 01:14:27 | 🔹 claude performed GollumEvent on elan-registry/registry
+2027-01-01 01:03:05 | 🔹 claude performed GollumEvent on wheresdiasd/bug-finder-orchestrator
+2027-01-01 00:59:13 | 🔹 claude performed GollumEvent on elan-registry/registry
+2027-01-01 00:34:50 | 🔹 Copilot performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2027-01-01 00:34:50 | 🔹 Copilot performed PullRequestReviewEvent on weili-lab/scMAGeCK
+2026-12-31 23:43:32 | 🔹 claude performed GollumEvent on synmux/miasma
+2026-12-31 23:31:46 | 🔀 davidliwei opened PR in weili-lab/scMAGeCK
+2026-12-31 23:30:59 | 🔹 claude performed GollumEvent on synmux/miasma
+2026-12-31 23:20:14 | 🔹 claude performed GollumEvent on Dandyyo/NordCAM
+2026-12-31 22:42:03 | 🔹 claude performed GollumEvent on synmux/miasma
+2026-12-31 22:09:55 | 🔹 claude performed GollumEvent on synmux/miasma
+2026-12-31 20:59:03 | 🔀 torvalds merged PR in sthamann/makera-pcb
+2026-12-31 20:05:33 | 🔹 claude performed GollumEvent on NotCryptid/ReCrafted-Public
+2026-12-31 19:37:59 | 🔹 claude performed GollumEvent on KeithSloan/GDML
+2026-12-31 18:06:58 | 🔹 claude performed GollumEvent on Shvquu/aethercloud
+2026-12-31 17:38:09 | 🔹 claude performed GollumEvent on Shvquu/aethercloud
+2026-12-31 09:29:49 | 🚀 mdozmorov pushed to dozmorovlab/SpectralTAD
+    - [021b14f] (expanded) Clean up packaging files
+2026-12-31 01:50:32 | 🔀 ssnn-airr assigned PR in immcantation/changeo
+2026-12-31 01:50:32 | 🔀 ssnn-airr opened PR in immcantation/changeo
+2026-12-31 01:50:12 | 🚀 ssnn-airr pushed to immcantation/changeo
+    - [0530b60] (expanded) Merge pull request #241 from zaydiscold/fix/act-set-grouping
+2026-12-31 01:50:11 | 🔀 zaydiscold merged PR in immcantation/changeo
+2026-12-31 01:50:01 | 💬 ssnn-airr created issue 'Group sequences by shared V and J pairs in DefineClones --act set' in immcantation/changeo

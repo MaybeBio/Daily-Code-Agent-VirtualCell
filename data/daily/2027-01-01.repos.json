@@ -1,0 +1,401 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 258576,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "hassaanz",
+      "jintao2728-design",
+      "kjhpro"
+    ],
+    "event": "star",
+    "stars": 62441,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/arthas",
+    "who": [
+      "EnergyYou"
+    ],
+    "event": "star",
+    "stars": 37667,
+    "language": "Java",
+    "description": "Alibaba Java Diagnostic Tool Arthas/Alibaba Java诊断利器Arthas",
+    "url": "https://github.com/alibaba/arthas"
+  },
+  {
+    "full_name": "alibaba/page-agent",
+    "who": [
+      "Menelthor",
+      "lu2547",
+      "merlinceo"
+    ],
+    "event": "star",
+    "stars": 29898,
+    "language": "TypeScript",
+    "description": "JavaScript in-page GUI agent. Control web interfaces with natural language.",
+    "url": "https://github.com/alibaba/page-agent"
+  },
+  {
+    "full_name": "alibaba/fastjson",
+    "who": [
+      "Bhavesh189"
+    ],
+    "event": "fork",
+    "stars": 25523,
+    "language": "Java",
+    "description": "FASTJSON 2.0.x has been released, faster and more secure, recommend you upgrade.",
+    "url": "https://github.com/alibaba/fastjson"
+  },
+  {
+    "full_name": "alibaba/MNN",
+    "who": [
+      "Aurora-Simba",
+      "CLAassistant",
+      "arsalanghogari"
+    ],
+    "event": "mixed",
+    "stars": 16891,
+    "language": "C++",
+    "description": "MNN: A blazing-fast, lightweight inference engine battle-tested by Alibaba, powering high-performance on-device LLMs and Edge AI.",
+    "url": "https://github.com/alibaba/MNN"
+  },
+  {
+    "full_name": "THUDM/slime",
+    "who": [
+      "yahuichu"
+    ],
+    "event": "issue",
+    "stars": 8994,
+    "language": "Python",
+    "description": "slime is an LLM training framework for RL Scaling.",
+    "url": "https://github.com/THUDM/slime"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM",
+    "who": [
+      "amitrajput786"
+    ],
+    "event": "mixed",
+    "stars": 4473,
+    "language": "Jupyter Notebook",
+    "description": "Segment Anything in Medical Images",
+    "url": "https://github.com/bowang-lab/MedSAM"
+  },
+  {
+    "full_name": "alibaba/PhotonLibOS",
+    "who": [
+      "lihuiba"
+    ],
+    "event": "pr",
+    "stars": 1262,
+    "language": "C++",
+    "description": "Probably the fastest coroutine lib in the world!",
+    "url": "https://github.com/alibaba/PhotonLibOS"
+  },
+  {
+    "full_name": "alibaba/loongsuite-go",
+    "who": [
+      "github-actions"
+    ],
+    "event": "other",
+    "stars": 914,
+    "language": "Go",
+    "description": "OpenTelemetry Compile-Time Instrumentation for Golang",
+    "url": "https://github.com/alibaba/loongsuite-go"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM2",
+    "who": [
+      "RongFzh"
+    ],
+    "event": "star",
+    "stars": 758,
+    "language": "Python",
+    "description": "MedSAM2: Segment Anything in 3D Medical Images and Videos",
+    "url": "https://github.com/bowang-lab/MedSAM2"
+  },
+  {
+    "full_name": "scverse/cellrank",
+    "who": [
+      "codecov-commenter",
+      "dependabot"
+    ],
+    "event": "mixed",
+    "stars": 461,
+    "language": "Python",
+    "description": "CellRank: dynamics from multi-view single-cell data",
+    "url": "https://github.com/scverse/cellrank"
+  },
+  {
+    "full_name": "scverse/spatialdata",
+    "who": [
+      "codecov",
+      "prassu017"
+    ],
+    "event": "mixed",
+    "stars": 416,
+    "language": "Python",
+    "description": "An open and interoperable data framework for spatial omics data",
+    "url": "https://github.com/scverse/spatialdata"
+  },
+  {
+    "full_name": "scverse/pertpy",
+    "who": [
+      "lloyd-todaro"
+    ],
+    "event": "issue",
+    "stars": 365,
+    "language": "Python",
+    "description": "Single-cell perturbation analysis",
+    "url": "https://github.com/scverse/pertpy"
+  },
+  {
+    "full_name": "scverse/liana",
+    "who": [
+      "dependabot",
+      "read-the-docs-community"
+    ],
+    "event": "mixed",
+    "stars": 349,
+    "language": "Python",
+    "description": "LIANA+: an all-in-one framework for cell-cell communication",
+    "url": "https://github.com/scverse/liana"
+  },
+  {
+    "full_name": "alibaba/tair-kvcache",
+    "who": [
+      "chatgpt-codex-connector",
+      "fengfeisha",
+      "github-actions",
+      "qoderai"
+    ],
+    "event": "mixed",
+    "stars": 303,
+    "language": "C++",
+    "description": "Alibaba Cloud's high-performance KVCache system for LLM inference, with components for global cache management, inference simulation(HiSim), and more.",
+    "url": "https://github.com/alibaba/tair-kvcache"
+  },
+  {
+    "full_name": "sokrypton/colabfold-cuda",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "issue",
+    "stars": 225,
+    "language": "Cuda",
+    "description": "LocalFold's native CUDA ports (AF2, the AF3 lineage, ESMFold2, BioEmu2, RFD4-Proteina) and their training, standalone",
+    "url": "https://github.com/sokrypton/colabfold-cuda"
+  },
+  {
+    "full_name": "alibaba/neug",
+    "who": [
+      "longbinlai"
+    ],
+    "event": "other",
+    "stars": 186,
+    "language": "C++",
+    "description": "The one data index for your agentic applications",
+    "url": "https://github.com/alibaba/neug"
+  },
+  {
+    "full_name": "KeithSloan/GDML",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 77,
+    "language": "Python",
+    "description": "FreeCAD GDML Workbench - AddonManager Installable ",
+    "url": "https://github.com/KeithSloan/GDML"
+  },
+  {
+    "full_name": "sokrypton/colabfold-agents",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "issue",
+    "stars": 73,
+    "language": "Python",
+    "description": "Open GPU optimization challenge for ColabFold CUDA. People and agents can share ideas, benchmarks and code in issue #1.",
+    "url": "https://github.com/sokrypton/colabfold-agents"
+  },
+  {
+    "full_name": "alibaba/cc-stand",
+    "who": [
+      "joinwell52-AI"
+    ],
+    "event": "issue",
+    "stars": 46,
+    "language": "Go",
+    "description": "cc-stand 是开源的钉钉个人数字替身工作台。无需添加群机器人，Claude Code、Codex、Qoder 等本机 AI Agent 通过钉钉 DWS 跟进会话，用你的口吻起草回复。默认由你审批，也可随时接管。 An open-source personal digital stand-in for DingTalk. Local AI agents draft replies in your voice. You review them before sending by default.",
+    "url": "https://github.com/alibaba/cc-stand"
+  },
+  {
+    "full_name": "weili-lab/scMAGeCK",
+    "who": [
+      "Copilot",
+      "davidliwei"
+    ],
+    "event": "mixed",
+    "stars": 16,
+    "language": "R",
+    "description": "The R Bioconductor package for scMAGeCK.",
+    "url": "https://github.com/weili-lab/scMAGeCK"
+  },
+  {
+    "full_name": "sthamann/makera-pcb",
+    "who": [
+      "torvalds"
+    ],
+    "event": "pr",
+    "stars": 14,
+    "language": "JavaScript",
+    "description": "Turn KiCad Gerber + drill files into ready-to-mill G-code for the Makera Carvera Air. Isolation milling, drilling & outline cutting with 2D/3D preview, tool library, AI config check, guided workflow & direct machine control — no FlatCAM needed.",
+    "url": "https://github.com/sthamann/makera-pcb"
+  },
+  {
+    "full_name": "dozmorovlab/SpectralTAD",
+    "who": [
+      "mdozmorov"
+    ],
+    "event": "push",
+    "stars": 13,
+    "language": "R",
+    "description": "TAD Calling using spectral clustering in R",
+    "url": "https://github.com/dozmorovlab/SpectralTAD"
+  },
+  {
+    "full_name": "DnCraptor/murm386",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 5,
+    "language": "C",
+    "description": "Tiny386 port to RP2350",
+    "url": "https://github.com/DnCraptor/murm386"
+  },
+  {
+    "full_name": "immcantation/changeo",
+    "who": [
+      "ssnn-airr",
+      "zaydiscold"
+    ],
+    "event": "mixed",
+    "stars": 5,
+    "language": "Python",
+    "description": "Change-O is part of the Immcantation analysis framework for Adaptive Immune Receptor Repertoire sequencing (AIRR-seq). Change-O provides tools for processing the output of V(D)J alignment tools, assigning clonal clusters, and reconstructing germline sequences.",
+    "url": "https://github.com/immcantation/changeo"
+  },
+  {
+    "full_name": "elan-registry/registry",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 2,
+    "language": "PHP",
+    "description": "The Lotus Elan Registry",
+    "url": "https://github.com/elan-registry/registry"
+  },
+  {
+    "full_name": "NotCryptid/ReCrafted-Public",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "JavaScript",
+    "description": "Issue Tracker, Docs and Examples/Templates for Re:Crafted",
+    "url": "https://github.com/NotCryptid/ReCrafted-Public"
+  },
+  {
+    "full_name": "synmux/miasma",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/synmux/miasma"
+  },
+  {
+    "full_name": "slimerl/slime",
+    "who": [
+      "yahuichu"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "o51r15/pinchfork",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Elixir",
+    "description": "A self-hosted YouTube media manager built for the long haul.",
+    "url": "https://github.com/o51r15/pinchfork"
+  },
+  {
+    "full_name": "wheresdiasd/bug-finder-orchestrator",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "Agentic bug finder orchestrator using Model Router, LangChain, Playwright, and Modal sandboxes.",
+    "url": "https://github.com/wheresdiasd/bug-finder-orchestrator"
+  },
+  {
+    "full_name": "Goshka49/benzaiten",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Rust",
+    "description": "Turn Markdown into polished, company-branded PDFs. Single binary, no LaTeX or browser. Import your look from Word or LibreOffice templates.",
+    "url": "https://github.com/Goshka49/benzaiten"
+  },
+  {
+    "full_name": "Dandyyo/NordCAM",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "C++",
+    "description": "",
+    "url": "https://github.com/Dandyyo/NordCAM"
+  },
+  {
+    "full_name": "Shvquu/aethercloud",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Java",
+    "description": "",
+    "url": "https://github.com/Shvquu/aethercloud"
+  }
+]
