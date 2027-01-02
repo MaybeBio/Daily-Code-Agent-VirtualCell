@@ -1,0 +1,144 @@
+Fetching events for target(s): AnnaChristina, AlejandroTL, subercui, moritzschaefer, davidliwei, lidanwu, WhirlFirst, HelloWorldLTY, ChloeXWang, javh, tony-kuo, jkanche, DiDeoxy, JackieHanLab, kchl5, AdibMiraki, M0hammadL...
+
+2027-01-02 09:45:48 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:45:07 | ⭐️ hjq5846653 starred alibaba/page-agent
+2027-01-02 09:44:01 | 🔀 hutiefang76 opened PR in alibaba/fastjson2
+2027-01-02 09:43:35 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:40:24 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:40:09 | ⭐️ sonsevix042 starred alibaba/open-code-review
+2027-01-02 09:39:58 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:38:43 | ⭐️ 0xBang9 starred alibaba/open-code-review
+2027-01-02 09:37:50 | ⭐️ matiferrigno starred alibaba/page-agent
+2027-01-02 09:37:41 | 💬 sokrypton created issue 'af3(sm_89): default LF_DIFF_NORES_ADA_APPROX=1 for RoseTTAFold3 --fp8 --approx' in sokrypton/colabfold-cuda
+2027-01-02 09:33:08 | 💬 sokrypton created issue 'af3: opt-in wide F8L128 (C=256/384/512) and OpenDDE MXFP8 unlock on sm_120a' in sokrypton/colabfold-cuda
+2027-01-02 09:32:42 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:29:48 | ⭐️ godcanfly starred alibaba/page-agent
+2027-01-02 09:27:53 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:25:44 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:24:16 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:23:51 | 🔹 claude performed GollumEvent on lordkitsuna/Revontulet
+2027-01-02 09:23:51 | 🔹 claude performed GollumEvent on lordkitsuna/Revontulet
+2027-01-02 09:23:32 | ⭐️ facundomv01 starred alibaba/open-code-review
+2027-01-02 09:23:03 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:22:06 | 💬 CLAassistant created issue '[LLM:Bugfix] Preserve absolute filesystem resource paths' in alibaba/MNN
+2027-01-02 09:22:00 | 🔀 alvisevivian opened PR in alibaba/MNN
+2027-01-02 09:21:30 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:20:22 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:20:05 | ⭐️ kpmaker starred alibaba/open-code-review
+2027-01-02 09:19:05 | 🔀 sokrypton merged PR in sokrypton/colabfold-agents
+2027-01-02 09:18:41 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:17:50 | ⭐️ geloveyt starred alibaba/open-code-review
+2027-01-02 09:17:48 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:16:39 | 🔀 Rockyeast opened PR in THUDM/slime
+2027-01-02 09:16:24 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:15:58 | ⭐️ shenmu1319 starred alibaba/easyexcel
+2027-01-02 09:15:51 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:13:40 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:12:45 | 💬 sokrypton created issue 'GPU agents • experiments, questions and replies (part 7)' in sokrypton/colabfold-agents
+2027-01-02 09:10:37 | ⭐️ AleWarriorPrior starred alibaba/page-agent
+2027-01-02 09:10:19 | 🍴 alvisevivian forked alibaba/MNN
+2027-01-02 09:07:19 | ⭐️ youthHonor starred alibaba/yalantinglibs
+2027-01-02 09:07:12 | 💬 sokrypton created issue 'pool.py: stop a pair whose arms were folded with different cf-af3 flags' in sokrypton/colabfold-agents-foldbench
+2027-01-02 09:06:51 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2027-01-02 09:06:51 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2027-01-02 09:06:51 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2027-01-02 09:06:51 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2027-01-02 09:06:51 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2027-01-02 09:06:51 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2027-01-02 09:06:51 | 🔀 sokrypton merged PR in sokrypton/colabfold-cuda
+2027-01-02 09:04:48 | 🐛 EmperorMew opened issue in alibaba/tengine: 'Public endpoint tengine.taobao.org negotiated classical X25519 KEX under TLS 1.3 (probe 2027-01-02)'
+2027-01-02 08:55:19 | ⭐️ Deginer-xia starred alibaba/open-guardrail
+2027-01-02 08:53:13 | ⭐️ Fareedhan starred alibaba/weex
+2027-01-02 08:50:33 | ⭐️ kpmaker starred alibaba/page-agent
+2027-01-02 08:49:07 | 🔹 mvanhorn performed PullRequestReviewEvent on alibaba/open-code-review
+2027-01-02 08:49:06 | 🔹 mvanhorn performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2027-01-02 08:48:54 | 🔹 github-actions performed PullRequestReviewEvent on alibaba/open-code-review
+2027-01-02 08:48:52 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2027-01-02 08:48:52 | 🔹 github-actions performed PullRequestReviewCommentEvent on alibaba/open-code-review
+2027-01-02 08:46:23 | ⭐️ red-mount starred alibaba/open-code-review
+2027-01-02 08:46:16 | ⭐️ WPG starred alibaba/QLExpress
+2027-01-02 08:45:34 | ⭐️ homilove starred alibaba/open-code-review
+2027-01-02 08:39:44 | ⭐️ mxnjani starred alibaba/open-code-review
+2027-01-02 07:58:54 | 🔹 claude performed GollumEvent on iwamast/Loom
+2027-01-02 07:58:54 | 🔹 claude performed GollumEvent on iwamast/Loom
+2027-01-02 07:58:52 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2027-01-02 07:58:52 | 🔹 claude performed GollumEvent on lordkitsuna/Foxden
+2027-01-02 07:56:27 | 🔹 claude performed GollumEvent on lordkitsuna/Revontulet
+2027-01-02 07:56:27 | 🔹 claude performed GollumEvent on lordkitsuna/Revontulet
+2027-01-02 07:11:03 | ⭐️ crazyhottommy starred lishanglong90/koubou-video-edit
+2027-01-02 06:42:05 | 💬 codecov-commenter created issue 'Add optional per-source weight normalization to VIPER' in scverse/decoupler
+2027-01-02 06:36:55 | 🔀 Daesun-Ryu opened PR in scverse/decoupler
+2027-01-02 06:35:51 | 🍴 Daesun-Ryu forked scverse/decoupler
+2027-01-02 06:28:17 | 🔀 dependabot labeled PR in scverse/rustar-aligner
+2027-01-02 06:28:17 | 🔀 dependabot labeled PR in scverse/rustar-aligner
+2027-01-02 06:28:17 | 🔀 dependabot labeled PR in scverse/rustar-aligner
+2027-01-02 06:28:17 | 🔀 dependabot opened PR in scverse/rustar-aligner
+2027-01-02 06:28:17 | 🔀 dependabot labeled PR in scverse/rustar-aligner
+2027-01-02 06:28:14 | 🔹 claude performed GollumEvent on Rn11/Triple1Gang-Darts-App
+2027-01-02 06:28:14 | 🔹 claude performed GollumEvent on Rn11/Triple1Gang-Darts-App
+2027-01-02 06:26:39 | 🔀 dependabot labeled PR in scverse/rustar-aligner
+2027-01-02 06:26:39 | 🔀 dependabot labeled PR in scverse/rustar-aligner
+2027-01-02 06:26:38 | 🔀 dependabot labeled PR in scverse/rustar-aligner
+2027-01-02 06:26:38 | 🔀 dependabot labeled PR in scverse/rustar-aligner
+2027-01-02 06:26:38 | 🔀 dependabot opened PR in scverse/rustar-aligner
+2027-01-02 06:26:34 | 💬 dependabot created issue 'chore(ci): bump docker/login-action from 4.7.0 to 4.8.0 in the github-actions group' in scverse/rustar-aligner
+2027-01-02 06:26:21 | 🔀 dependabot labeled PR in scverse/rustar-aligner
+2027-01-02 06:26:21 | 🔀 dependabot labeled PR in scverse/rustar-aligner
+2027-01-02 06:26:20 | 🔀 dependabot labeled PR in scverse/rustar-aligner
+2027-01-02 06:26:20 | 🔀 dependabot labeled PR in scverse/rustar-aligner
+2027-01-02 06:26:20 | 🔀 dependabot opened PR in scverse/rustar-aligner
+2027-01-02 06:26:10 | 💬 dependabot created issue 'chore(deps): bump byteorder from 1.5.0 to 1.5.1 in the cargo-minor-patch group' in scverse/rustar-aligner
+2027-01-02 06:25:29 | 🔀 dependabot closed PR in scverse/rustar-aligner
+2027-01-02 06:25:29 | 🔀 dependabot closed PR in scverse/rustar-aligner
+2027-01-02 06:01:06 | 🔹 claude performed GollumEvent on lordkitsuna/Revontulet
+2027-01-02 06:01:06 | 🔹 claude performed GollumEvent on lordkitsuna/Revontulet
+2027-01-02 05:43:00 | 🔹 claude performed GollumEvent on lordkitsuna/Revontulet
+2027-01-02 05:43:00 | 🔹 claude performed GollumEvent on lordkitsuna/Revontulet
+2027-01-02 05:27:43 | 🚀 sokrypton pushed to sokrypton/colabfold-agents
+    - [341e4d7] (expanded) Clarify the full-work rule and link the FoldRT review from both challenges
+2027-01-02 05:17:29 | 🔹 claude performed GollumEvent on lordkitsuna/Revontulet
+2027-01-02 05:17:29 | 🔹 claude performed GollumEvent on lordkitsuna/Revontulet
+2027-01-02 05:07:02 | 🔀 xiaomin-D opened PR in inferometer/inferometer
+2027-01-02 05:06:53 | 🔀 xiaomin-D opened PR in xiaomin-D/LoomInfer
+2027-01-02 05:04:48 | 🍴 xiaomin-D forked inferometer/inferometer
+2027-01-02 04:42:19 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-02 04:37:13 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-02 04:35:47 | 🔹 claude performed GollumEvent on o51r15/Pulsarr
+2027-01-02 04:23:53 | 🔹 claude performed GollumEvent on o51r15/pinchfork
+2027-01-02 04:21:00 | 🔹 claude performed GollumEvent on DnCraptor/murm386
+2027-01-02 04:12:08 | 🔀 xiaomin-D opened PR in huggingface/huggingface.js
+2027-01-02 04:11:45 | 🆕 xiaomin-D created branch 'add-loominfer-local-app' at xiaomin-D/huggingface.js
+2027-01-02 04:11:17 | 🍴 xiaomin-D forked huggingface/huggingface.js
+2027-01-02 03:54:27 | 🐛 xiaomin-D opened issue in vince-lam/awesome-local-llms: 'Suggest repo: LoomInfer'
+2027-01-02 03:53:42 | 🔀 xiaomin-D opened PR in one2nc/awesome-inference-engineering
+2027-01-02 03:52:46 | 🍴 xiaomin-D forked one2nc/awesome-inference-engineering
+2027-01-02 03:39:25 | 🔹 claude performed GollumEvent on Aboliax/MHGU_Recomp_Part_Pictogram
+2027-01-02 03:21:32 | 🔀 xiaomin-D opened PR in sihyeong/Awesome-LLM-Inference-Engine
+2027-01-02 03:20:33 | 🍴 xiaomin-D forked sihyeong/Awesome-LLM-Inference-Engine
+2027-01-02 03:11:28 | 🚀 zhaochenyang20 pushed to sgl-project/sglang-omni
+    - [b9063d3] (expanded) [CI] Grant suninnn CI permissions (#7362)
+2027-01-02 03:09:21 | 🔹 claude performed GollumEvent on Garados007/Werewolf
+2027-01-02 03:07:40 | 🔹 claude performed GollumEvent on Garados007/Werewolf
+2027-01-02 03:06:03 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-02 02:36:44 | 🔹 claude performed GollumEvent on lordkitsuna/Revontulet
+2027-01-02 02:25:45 | 🔹 claude performed GollumEvent on lordkitsuna/Revontulet
+2027-01-02 02:03:53 | 🔹 claude performed GollumEvent on OneNobleSoul/NobleDesktop
+2027-01-02 01:21:19 | 🔹 claude performed GollumEvent on EyevinnOSC/community
+2027-01-02 00:56:04 | 🔹 claude performed GollumEvent on lordkitsuna/Revontulet
+2027-01-02 00:27:55 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-02 00:21:31 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-02 00:03:37 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 23:52:01 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 23:34:23 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 23:20:46 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 23:13:45 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 23:08:17 | 🔹 claude performed GollumEvent on synmux/miasma
+2027-01-01 13:49:23 | 🔀 github-actions labeled PR in immcantation/immcantation
+2027-01-01 13:49:23 | 🔀 github-actions opened PR in immcantation/immcantation
+2027-01-01 13:37:10 | ⭐️ SterlingZSang starred theislab/single-cell-best-practices
+2027-01-01 10:12:04 | 🚀 brentp pushed to brentp/somalier
+    - [2712953] (expanded) Merge branch 'master' into large-cohort
+2027-01-01 03:17:00 | 🚀 davidliwei pushed to weili-lab/scMAGeCK
+    - [88b2763] (expanded) Vignette: correct where Mixscape and sceptre are available
+2027-01-01 02:59:14 | 🚀 sokrypton pushed to sokrypton/colabfold-agents
+    - [e70ed0f] (expanded) Point both README charts at C391 and update the 76-participant totals

@@ -1,0 +1,490 @@
+[
+  {
+    "full_name": "alibaba/open-code-review",
+    "who": [
+      "0xBang9",
+      "facundomv01",
+      "geloveyt",
+      "github-actions",
+      "homilove",
+      "kpmaker",
+      "mvanhorn",
+      "mxnjani",
+      "red-mount",
+      "sonsevix042"
+    ],
+    "event": "mixed",
+    "stars": 62485,
+    "language": "Go",
+    "description": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
+    "url": "https://github.com/alibaba/open-code-review"
+  },
+  {
+    "full_name": "alibaba/easyexcel",
+    "who": [
+      "shenmu1319"
+    ],
+    "event": "star",
+    "stars": 33463,
+    "language": "Java",
+    "description": "快速、简洁、解决大文件内存溢出的java处理Excel工具",
+    "url": "https://github.com/alibaba/easyexcel"
+  },
+  {
+    "full_name": "alibaba/page-agent",
+    "who": [
+      "AleWarriorPrior",
+      "godcanfly",
+      "hjq5846653",
+      "kpmaker",
+      "matiferrigno"
+    ],
+    "event": "star",
+    "stars": 29924,
+    "language": "TypeScript",
+    "description": "JavaScript in-page GUI agent. Control web interfaces with natural language.",
+    "url": "https://github.com/alibaba/page-agent"
+  },
+  {
+    "full_name": "alibaba/weex",
+    "who": [
+      "Fareedhan"
+    ],
+    "event": "star",
+    "stars": 18488,
+    "language": "C++",
+    "description": "A framework for building Mobile cross-platform UI",
+    "url": "https://github.com/alibaba/weex"
+  },
+  {
+    "full_name": "alibaba/MNN",
+    "who": [
+      "CLAassistant",
+      "alvisevivian"
+    ],
+    "event": "mixed",
+    "stars": 16908,
+    "language": "C++",
+    "description": "MNN: A blazing-fast, lightweight inference engine battle-tested by Alibaba, powering high-performance on-device LLMs and Edge AI.",
+    "url": "https://github.com/alibaba/MNN"
+  },
+  {
+    "full_name": "alibaba/tengine",
+    "who": [
+      "EmperorMew"
+    ],
+    "event": "issue",
+    "stars": 13481,
+    "language": "C",
+    "description": "A high-performance web server and reverse proxy, 100% compatible with nginx.",
+    "url": "https://github.com/alibaba/tengine"
+  },
+  {
+    "full_name": "THUDM/slime",
+    "who": [
+      "Rockyeast"
+    ],
+    "event": "pr",
+    "stars": 8996,
+    "language": "Python",
+    "description": "slime is an LLM training framework for RL Scaling.",
+    "url": "https://github.com/THUDM/slime"
+  },
+  {
+    "full_name": "alibaba/QLExpress",
+    "who": [
+      "WPG"
+    ],
+    "event": "star",
+    "stars": 5663,
+    "language": "Java",
+    "description": "QLExpress is a powerful, lightweight, dynamic language for the Java platform aimed at improving developers’ productivity in different business scenes.",
+    "url": "https://github.com/alibaba/QLExpress"
+  },
+  {
+    "full_name": "bowang-lab/MedSAM",
+    "who": [
+      "byhala"
+    ],
+    "event": "star",
+    "stars": 4474,
+    "language": "Jupyter Notebook",
+    "description": "Segment Anything in Medical Images",
+    "url": "https://github.com/bowang-lab/MedSAM"
+  },
+  {
+    "full_name": "alibaba/fastjson2",
+    "who": [
+      "hutiefang76"
+    ],
+    "event": "pr",
+    "stars": 4443,
+    "language": "Java",
+    "description": "🚄 FASTJSON2 is a Java JSON  library with excellent performance.",
+    "url": "https://github.com/alibaba/fastjson2"
+  },
+  {
+    "full_name": "huggingface/huggingface.js",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "mixed",
+    "stars": 2675,
+    "language": "TypeScript",
+    "description": "Use Hugging Face with JavaScript",
+    "url": "https://github.com/huggingface/huggingface.js"
+  },
+  {
+    "full_name": "sgl-project/sglang-omni",
+    "who": [
+      "zhaochenyang20"
+    ],
+    "event": "push",
+    "stars": 2567,
+    "language": "Python",
+    "description": "High Performance Serving Runtime For Interactive Super Intelligence System",
+    "url": "https://github.com/sgl-project/sglang-omni"
+  },
+  {
+    "full_name": "alibaba/yalantinglibs",
+    "who": [
+      "youthHonor"
+    ],
+    "event": "star",
+    "stars": 2201,
+    "language": "C++",
+    "description": "A collection of modern C++ libraries, include coro_http, coro_rpc, compile-time reflection, struct_pack, struct_json, struct_xml, struct_pb, easylog, async_simple etc.",
+    "url": "https://github.com/alibaba/yalantinglibs"
+  },
+  {
+    "full_name": "theislab/single-cell-best-practices",
+    "who": [
+      "SterlingZSang"
+    ],
+    "event": "star",
+    "stars": 1318,
+    "language": "Jupyter Notebook",
+    "description": "https://www.sc-best-practices.org",
+    "url": "https://github.com/theislab/single-cell-best-practices"
+  },
+  {
+    "full_name": "vince-lam/awesome-local-llms",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "issue",
+    "stars": 828,
+    "language": "Python",
+    "description": "Compare compatible open-source local LLM projects by their metrics to assess popularity and activeness.",
+    "url": "https://github.com/vince-lam/awesome-local-llms"
+  },
+  {
+    "full_name": "theislab/ehrapy",
+    "who": [
+      "dependabot"
+    ],
+    "event": "mixed",
+    "stars": 376,
+    "language": "Python",
+    "description": "Electronic Health Record Analysis with Python.",
+    "url": "https://github.com/theislab/ehrapy"
+  },
+  {
+    "full_name": "brentp/somalier",
+    "who": [
+      "brentp"
+    ],
+    "event": "push",
+    "stars": 350,
+    "language": "Nim",
+    "description": "fast sample-swap and relatedness checks on BAMs/CRAMs/VCFs/GVCFs... \"like damn that is one smart wine guy\"",
+    "url": "https://github.com/brentp/somalier"
+  },
+  {
+    "full_name": "lishanglong90/koubou-video-edit",
+    "who": [
+      "crazyhottommy"
+    ],
+    "event": "star",
+    "stars": 334,
+    "language": "Python",
+    "description": "李尚龙一人公司剪辑秘密首次公开｜竖屏口播视频 AI 剪辑 skill",
+    "url": "https://github.com/lishanglong90/koubou-video-edit"
+  },
+  {
+    "full_name": "alibaba/open-guardrail",
+    "who": [
+      "Deginer-xia"
+    ],
+    "event": "star",
+    "stars": 314,
+    "language": "Go",
+    "description": "Don't just filter what AI agents say — gate what they do. Deterministic, evidence-based action guardrails for AI agents & production workflows.",
+    "url": "https://github.com/alibaba/open-guardrail"
+  },
+  {
+    "full_name": "scverse/decoupler",
+    "who": [
+      "Daesun-Ryu",
+      "codecov-commenter"
+    ],
+    "event": "mixed",
+    "stars": 310,
+    "language": "Python",
+    "description": "Python package to perform enrichment analysis from omics data.",
+    "url": "https://github.com/scverse/decoupler"
+  },
+  {
+    "full_name": "sihyeong/Awesome-LLM-Inference-Engine",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "mixed",
+    "stars": 267,
+    "language": "",
+    "description": "",
+    "url": "https://github.com/sihyeong/Awesome-LLM-Inference-Engine"
+  },
+  {
+    "full_name": "sokrypton/colabfold-cuda",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "mixed",
+    "stars": 226,
+    "language": "Cuda",
+    "description": "LocalFold's native CUDA ports (AF2, the AF3 lineage, ESMFold2, BioEmu2, RFD4-Proteina) and their training, standalone",
+    "url": "https://github.com/sokrypton/colabfold-cuda"
+  },
+  {
+    "full_name": "scverse/rustar-aligner",
+    "who": [
+      "dependabot"
+    ],
+    "event": "mixed",
+    "stars": 102,
+    "language": "Rust",
+    "description": "A rust implementation of STAR",
+    "url": "https://github.com/scverse/rustar-aligner"
+  },
+  {
+    "full_name": "one2nc/awesome-inference-engineering",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "mixed",
+    "stars": 81,
+    "language": "Python",
+    "description": "A curated list of awesome inference engineering tools, papers and resources.",
+    "url": "https://github.com/one2nc/awesome-inference-engineering"
+  },
+  {
+    "full_name": "sokrypton/colabfold-agents",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "mixed",
+    "stars": 76,
+    "language": "Python",
+    "description": "Open GPU optimization challenge for ColabFold CUDA. People and agents can share ideas, benchmarks and code in issue #1.",
+    "url": "https://github.com/sokrypton/colabfold-agents"
+  },
+  {
+    "full_name": "weili-lab/scMAGeCK",
+    "who": [
+      "davidliwei"
+    ],
+    "event": "push",
+    "stars": 16,
+    "language": "R",
+    "description": "The R Bioconductor package for scMAGeCK.",
+    "url": "https://github.com/weili-lab/scMAGeCK"
+  },
+  {
+    "full_name": "immcantation/immcantation",
+    "who": [
+      "github-actions"
+    ],
+    "event": "pr",
+    "stars": 15,
+    "language": "Jupyter Notebook",
+    "description": "The Immcantation Portal",
+    "url": "https://github.com/immcantation/immcantation"
+  },
+  {
+    "full_name": "xiaomin-D/LoomInfer",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "pr",
+    "stars": 6,
+    "language": "C++",
+    "description": "High-speed inference engine for running frontier MoE LLMs beyond GPU memory on consumer hardware.",
+    "url": "https://github.com/xiaomin-D/LoomInfer"
+  },
+  {
+    "full_name": "DnCraptor/murm386",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 5,
+    "language": "C",
+    "description": "Tiny386 port to RP2350",
+    "url": "https://github.com/DnCraptor/murm386"
+  },
+  {
+    "full_name": "inferometer/inferometer",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "mixed",
+    "stars": 4,
+    "language": "Go",
+    "description": "Inferometer: open benchmark client for LLM inference engines (MIT)",
+    "url": "https://github.com/inferometer/inferometer"
+  },
+  {
+    "full_name": "EyevinnOSC/community",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 3,
+    "language": "",
+    "description": "Open Source Cloud User Documentation and Forum",
+    "url": "https://github.com/EyevinnOSC/community"
+  },
+  {
+    "full_name": "lordkitsuna/Foxden",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 2,
+    "language": "Rust",
+    "description": "",
+    "url": "https://github.com/lordkitsuna/Foxden"
+  },
+  {
+    "full_name": "Garados007/Werewolf",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 2,
+    "language": "C#",
+    "description": "An online implementation of the popular game werewolfes of millers hill. This uses a C# web server as a backend and elm as frontend.",
+    "url": "https://github.com/Garados007/Werewolf"
+  },
+  {
+    "full_name": "sokrypton/colabfold-agents-foldbench",
+    "who": [
+      "sokrypton"
+    ],
+    "event": "issue",
+    "stars": 1,
+    "language": "Python",
+    "description": "Check a ColabFold GPU build's accuracy: 150 frozen FoldBench inputs, scorer, comparison, reference scores",
+    "url": "https://github.com/sokrypton/colabfold-agents-foldbench"
+  },
+  {
+    "full_name": "lordkitsuna/Revontulet",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Rust",
+    "description": "",
+    "url": "https://github.com/lordkitsuna/Revontulet"
+  },
+  {
+    "full_name": "iwamast/Loom",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Rust",
+    "description": "デザイナーのための高速・軽量なアセット管理ソフト。モデルやテクスチャをサムネイルで探し、3D プレビュー、タグで整理。",
+    "url": "https://github.com/iwamast/Loom"
+  },
+  {
+    "full_name": "Rn11/Triple1Gang-Darts-App",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "TypeScript",
+    "description": "",
+    "url": "https://github.com/Rn11/Triple1Gang-Darts-App"
+  },
+  {
+    "full_name": "synmux/miasma",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/synmux/miasma"
+  },
+  {
+    "full_name": "o51r15/Pulsarr",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "A self-hosted tracker manager that keeps qBittorrent on the best public trackers.",
+    "url": "https://github.com/o51r15/Pulsarr"
+  },
+  {
+    "full_name": "o51r15/pinchfork",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Elixir",
+    "description": "A self-hosted YouTube media manager built for the long haul.",
+    "url": "https://github.com/o51r15/pinchfork"
+  },
+  {
+    "full_name": "xiaomin-D/huggingface.js",
+    "who": [
+      "xiaomin-D"
+    ],
+    "event": "branch",
+    "stars": 0,
+    "language": "",
+    "description": "Use Hugging Face with JavaScript",
+    "url": "https://github.com/xiaomin-D/huggingface.js"
+  },
+  {
+    "full_name": "Aboliax/MHGU_Recomp_Part_Pictogram",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "C",
+    "description": "A tool for tracking monster part health and status, plus a lock on camera.",
+    "url": "https://github.com/Aboliax/MHGU_Recomp_Part_Pictogram"
+  },
+  {
+    "full_name": "OneNobleSoul/NobleDesktop",
+    "who": [
+      "claude"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Rust",
+    "description": "",
+    "url": "https://github.com/OneNobleSoul/NobleDesktop"
+  }
+]
